@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct JSONNumber: Equatable {
+struct JSONNumber: Comparable, Sendable {
     // MARK: - Property
     // The largest integer of AKASHA-1, 2^53 - 1, so that every integer is exact in an IEEE double as well.
     private static let largestInteger = 9_007_199_254_740_991
@@ -96,8 +96,27 @@ struct JSONNumber: Equatable {
         lhs.isNegative == rhs.isNegative && lhs.digits == rhs.digits && lhs.exponent == rhs.exponent
     }
     
+    // By value.
+    static func < (lhs: JSONNumber, rhs: JSONNumber) -> Bool {
+        guard lhs.isNegative == rhs.isNegative else { return lhs.isNegative }
+        
+        return lhs.isNegative ? rhs.isSmaller(than: lhs) : lhs.isSmaller(than: rhs)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    // Whether the magnitude is less than `other`'s. The first digit is never 0, so the place of the first digit
+    // orders two magnitudes, and digits in the same places order them as text, a shorter one being followed by zeros.
+    private func isSmaller(than other: JSONNumber) -> Bool {
+        guard !digits.isEmpty, !other.digits.isEmpty else { return digits.isEmpty && !other.digits.isEmpty }
+        
+        let place = digits.count + exponent
+        let otherPlace = other.digits.count + other.exponent
+        guard place == otherPlace else { return place < otherPlace }
+        
+        return digits.lexicographicallyPrecedes(other.digits)
+    }
+    
     private static func isDigit(_ byte: UInt8) -> Bool {
         (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
     }

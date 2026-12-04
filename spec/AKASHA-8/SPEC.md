@@ -1,0 +1,188 @@
+# AKASHA-8: Points in world time
+
+Status: draft
+
+## Summary
+
+An event's start and end are points in world time, and a record places a point the way the author said it: on a date, some number of calendar units before or after another point, or within a part such as a night, all counted on the world's calendars ([AKASHA-3](../AKASHA-3/SPEC.md)). Akasha turns these into constraints on the points. A history is one placement of every point that meets them all, and every date, age and interval Akasha answers is read off the histories that remain. An entity is in world time over its **stages**, which events start and stop, and its age and what it knows are read in its own **personal time**, which runs with world time except where the records say otherwise.
+
+## Motivation
+
+People say "on the fifth day of the funeral, at night", "a month later", "the summer she turned thirteen", "the Friday of the following week". Each of these is a position on the world's calendar, counted the way people count, not a span of seconds: "a month after January 31" is some day in February, and "ten years since" holds when the years differ by ten. If whoever writes the records turned such phrases into dates, they would compute (which the canon forbids them, by [README](../README.md)), and the relation would be lost: in round 3 a recorder pinned "the fifth day after the funeral" as July 21, and when the funeral moved, the night stayed behind.
+
+The calendar says what a date, a part and a span are, whatever the world counts. Where an event lies, how a record says it, and what a history is are the same in every world, so they are given here once, over any calendar.
+
+An entity's own time is not always world time. In round 13 a woman of 41 went back to the night she was 9 and met herself: one person twice at one instant, in two places, with two ages, acting in 2009 on what she had learned in 2041 (#1 to #7). In round 15 a woodcutter watched a game in a cave for sixty years and stood up two hours older, while the axe beside him rotted (#1 to #4). Akasha computes ages and who knows what, so it has to say whose time each is counted in. Without that, the round 13 recorder split the woman into four entities, and lines the story holds true of the one person were judged false (#6, #7, #13).
+
+## Rules
+
+Instants, granules, dates, partial dates, windows, part lists and spans, and the granule a span places, are [AKASHA-3](../AKASHA-3/SPEC.md).
+
+### Points
+
+Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names. An **anchor** names an event's point: an event id names its start, `{"event": <id>, "point": "start" | "end"}`, both fields given, names either, and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
+
+A **history** gives every point an instant, meeting every constraint the records make, and fixes what else the records leave open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Whether one exists is the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
+
+### Ranges, lengths and ages
+
+A point's **range** is where it lies over the histories the records allow, written as dates of the reference calendar ([AKASHA-3](../AKASHA-3/SPEC.md)) to its last unit:
+
+```
+range = {"earliest": <date> | null, "latest": <date> | null}
+```
+
+`earliest` is the granule holding the greatest instant no history places the point before. `latest` is the granule holding the least instant no history places it after, or, where no history places it at that instant, the granule that ends there. Either is `null` where the point is unbounded on that side. An event's range is the range whose `earliest` is its start's and whose `latest` is its end's.
+
+The **length** from one point to another is, in one history, the instant of the second less the instant of the first, and over the histories the records allow it is written as its bounds, counted in granules of the reference calendar's last unit:
+
+```
+length = {"least": <bound> | null, "most": <bound> | null}
+bound  = {"value": <integer>, "strict": <boolean>}
+```
+
+`least` is the greatest number no length is below and `most` the least number no length is above, each `strict` when no history gives a length equal to it, and `null` where the length is unbounded on that side.
+
+An entity's **ages** at an anchor's point, or at a time over every instant the time allows, are written `{"least": <integer> | null, "most": <integer> | null}`: the least and the most of its age there (Time in propositions), in the stage a reference to it means there (Stages and personal time), over the histories in which it has one, each `null` where unbounded on that side. Where there is no such history, it has no ages there, written `null`.
+
+### Time forms
+
+A record places a point with a **time**: one form, or an array of one or more forms that all hold.
+
+| form | the point lies in |
+|---|---|
+| `{"at": <date>, "part"?: <part list>}` | a granule the date names, or the window of the part list in it |
+| `{"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the granule the span places after the one holding the anchor, or the window of the part list in it |
+| `{"before": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the same, placed before |
+| `{"after": <anchor>, "within"?: <span>}` | the instants from the anchor on, up to the end of the granule the span places after the one holding the anchor |
+| `{"before": <anchor>, "within"?: <span>}` | the instants up to the anchor, from the start of the granule the span places before the one holding the anchor |
+| `{"part": <part list>}` | the window of the part list in any granule of its unit: at night, in a spring tide, in winter |
+
+With `ordinal`, the granule holding the anchor is counted as the first, so the span's finest number is one less ("the fifth day of the funeral"). `ordinal` with a finest number of 0 refuses at the shape stage. Without `within`, `after` and `before` reach without end.
+
+Granules *n* after or before another are counted in order, crossing their parents: the granule after December's last day is January 1 of the next year. An offset of 0 is the anchor's own granule, so `{"after": "ev_funeral", "offset": {"day": 0}, "part": "night"}` is the night of the day the funeral began.
+
+The **form's granule** is, with `at`, the granule the date names, each one in turn where a partial date names many, and with `offset`, the granule the span places. The form's **unit** is that granule's unit, the date's unit or the span's unit.
+
+A part list written without `calendar` is of the form's calendar, the calendar of its date with `at` and of its span with `offset`, and its unit is the form's unit. Any other refuses at the shape stage.
+
+A part list of another calendar may have a unit of that calendar none of whose granules is longer than the shortest granule of the form's unit; any other refuses at the shape stage, so a season of a year cannot narrow a day. Its window is the first window of the list, over the granules of its unit, that starts at or after the start of the form's granule, and it may reach past the form's granule, as a night reaches into the next day. So `{"at": {"calendar": "cal_lunar", "year": 1, "month": 8, "day": 15}, "part": {"calendar": "cal_court", "part": "night"}}`, where the lunar day begins at the court's midnight, is the court's night from 21:00 of that day into the next; and where the lunar day begins at the court's 18:00, the court's morning of that lunar day is the morning of the court day after, inside the lunar day.
+
+**Note.** Offsets place calendar granules, not lengths, because that is how people count dates. "A month after January 31" is any day of February, and "the day after" a night at 23:00 is the next calendar day, an hour later or not. A writer who means a length says it in a smaller unit (`{"day": 30}`).
+
+### Events in time
+
+An event may have `time`, and has at most one of `duration` and `end`. A record with both refuses at the shape stage.
+
+- `time` places the start.
+- `duration`, a span: the end lies after the start by as long as the span lasts.
+- `end`, a time: places the end.
+- With `time` and neither of the others, the end is placed by the event's own `time`, as the start is. An event "on the night of the 14th" begins and ends in that night. An event only `after` another may end at any time after it begins.
+- What no field places is unbounded but for the other constraints of the records: an event without `time` lies wherever they allow.
+
+A participant entry ([AKASHA-5](../AKASHA-5/SPEC.md#events)) puts its entity in a stretch of its event, the entry's **presence**. Its `from` places the presence's start and its `to` its end, an anchor at the anchor's point and a time as an event's `time` places its start; without `from` the presence starts at the event's start, and without `to` it ends at the event's end. The event's start, the presence's start, the presence's end and the event's end lie in that order. Each of these is a time constraint.
+
+### Stages and personal time
+
+An `exists` effect ([AKASHA-5](../AKASHA-5/SPEC.md)) starts or stops its entity's being in world time. It has one of three forms:
+
+| form | it is | at |
+|---|---|---|
+| `{"kind": "exists", "entity": <id>}` | the **start** of the entity's first stage: a birth, a making, a founding | the start of its event |
+| `{"kind": "exists", "entity": <id>, "ends": true, "stage"?: <event id>}` | a **stop**: the stage it belongs to (below) ends there: a death, a vanishing, a departure | the end of its event |
+| `{"kind": "exists", "entity": <id>, "from": <event id>, "lived"?: <span>}` | the **start** of a later stage, which continues the entity's personal time from the stop of the entity that the event `from` names holds | the start of its event |
+
+An `exists` effect that holds `ends` with `from` or `lived`, or `stage` without `ends`, refuses at the shape stage. An entity has at most one start of a first stage, and each event that holds a stop of it is named by at most one `from` of it; more refuse at the shape stage. An event that `from` names holds exactly one stop of the entity; any other refuses at the reference stage.
+
+A **stage** of an entity is a stretch of world time in which the entity is in the world, from a start to the end of the event of its stop, both included. A first stage whose start is not recorded reaches back without end, and a stage with no stop reaches on without end, so an entity with no `exists` effect has one stage, the whole of world time. A stage **holds** an instant inside it, and an event or a presence that lies inside it: its start is not before the stage's start, and its end is not after the stage's stop. An entity **exists** at an instant when a stage of it holds the instant.
+
+In each history every stop belongs to one stage that holds its event: the stage its `stage` names, or else one the history picks. A stage has at most one stop. The stages of an entity form one **line**: each stage but the first is started `from` the stop of the stage before it, and every stage lies on the line once. Each of these is a time constraint, and a batch that leaves no history refuses at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md). A stop that no `from` names ends the line: no stage continues the entity's own time past it, as at a death, or at a vanishing until a start `from` it is recorded.
+
+In a world with branches, stages, their stops and the line are read in each branch, a stage may be continued `from` a stop in another branch, and a first stage whose start is not recorded is in world time only where no branch records one: [AKASHA-9](../AKASHA-9/SPEC.md#stages-across-branches).
+
+### References to an entity
+
+A record that names an entity at an event or at an instant means one of its stages: an entry of an event's `participants`, `involves` or `uses`, an effect's `entity`, a `relation` effect's `a`, a `learns` effect's `from` and an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)), and the entity of a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)). A place named as where an event happens or where an entity is put is a reference to the place, as [AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here) gives. Such a **reference** may hold `"stage": <event id>` (in a `learns` effect's `from` and a `says` effect's `to`, an object `{"entity", "stage"}` in place of the id), and then means the stage the start in that event begins; an event that holds no start of the entity refuses at the reference stage. A reference without `stage` means:
+
+- in an event that holds exactly one start or stop of the entity, the stage it begins or ends;
+- otherwise, a stage that holds the event, for an entry of `participants` its presence, or, in a proposition, the instant the proposition is read at; where more than one can, each history picks one ([AKASHA-2](../AKASHA-2/SPEC.md#truth));
+- where none can, the entity out of world time there.
+
+The stage an entry of `participants` means holds the entry's presence, and the stage of a `location` effect holds its event ([AKASHA-4](../AKASHA-4/SPEC.md)): an entity takes part in an event, and is put at a place, only while it exists. Each of these is a time constraint. Each entry is a reference of its own, so two entries of one entity in one event may mean one stage, as for one who leaves and comes back, or two, as for a traveller who meets her younger self; where no `stage` says which, each history picks.
+
+### Personal time
+
+In a history, each stage has a **personal time** at each instant it holds, a real number: how much of its own time the entity has lived there. The entity's **origin** is the start of its first stage, or, where that start is not recorded, an instant the history gives ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Personal time:
+
+- is 0 at the origin;
+- grows with world time inside a stage, by the length from one of its instants to a later one, except over a lived stretch of the stage;
+- over a **lived stretch**, the presence of a participant entry with `lived` ([AKASHA-5](../AKASHA-5/SPEC.md)) that means the stage, grows by a length the span lasts ([AKASHA-3](../AKASHA-3/SPEC.md#spans)) instead of the presence's length, and inside it lies between its values at the presence's start and end and does not decrease;
+- at the start of a later stage, is its value at the stop the stage is started `from`, in the stage that stop belongs to, grown by a length `lived` lasts where the start holds `lived`.
+
+Two lived stretches of one stage do not overlap: one ends no later than the other starts, a time constraint. What a history gives personal time where these leave it free, the length lived and its course inside a lived stretch, is fixed by the history as the origin is.
+
+An entity's knowing, believing and fluents are read in its **personal order** ([AKASHA-4](../AKASHA-4/SPEC.md), [AKASHA-2](../AKASHA-2/SPEC.md), [AKASHA-5](../AKASHA-5/SPEC.md)): of two of its points, each an instant read in a stage that holds it, the one with less personal time comes first, whatever their order in world time. A reference that means the entity out of world time at an instant reads there the personal time of the stage latest in the line whose stop is not later than the instant: its personal time at the stop where a `from` names the stop, and that grown by the length since the stop where none does. Where no stop is that early, it reads the personal time of the first stage, run back with world time from its start.
+
+### Time in propositions
+
+These give the time propositions of [AKASHA-2](../AKASHA-2/SPEC.md) their meaning in one history.
+
+- **age**: every granule of the first unit has one length, *L*. An entity is *n* at an instant when the stage a reference to it means there has a personal time there at least *nL* and less than (*n* + 1)*L*. Where the reference means no stage, or the personal time is below 0, the entity has no age there, and an age proposition is `false`. Age is counted in the first unit of the reference calendar, whatever it is named, or of the calendar an age proposition names with `"calendar"`, whose first unit then gives *L*. Where that calendar has `age` ([AKASHA-3](../AKASHA-3/SPEC.md)) with `unit` *u* and `first` *f*, let *w* be the instant at which the personal time, run with world time from the origin, would reach its value at the instant asked: the entity is *f* + *n* there, *n* being the number that holds as above for the length from the start of the granule of *u* that holds the origin to the start of the granule of *u* that holds *w*.
+- **lived**: `value` is a span, and the proposition holds when the personal time at `to` less the personal time at `from`, each in the stage a reference to the entity means at that point, is a length the span lasts ([AKASHA-3](../AKASHA-3/SPEC.md#spans)). Where the reference means no stage at either point, it is `false`.
+- **elapsed**: `value` is a span, and it holds when the point `to` lies in the granule the span places after the one holding `from`, as an offset places it.
+- **precedes**: the end of `a` is not later than the start of `b`.
+- **exists**: `true` at an instant when the reference to the entity means there a stage that holds it, the stage `stage` names where given, and, for a place, a stage of each place that contains it holds it as well ([AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here)); otherwise `false`.
+
+A proposition whose `at` is an anchor is read at the anchor's point. One whose `at` is a time is, in a history, `true` when it is `true` at some instant the time allows, and `false` otherwise. "Nine years old in the spring of 2003" is true if she is nine on some day of that spring.
+
+## Interactions
+
+A time refusal names the records of a minimal conflicting set, as [AKASHA-1](../AKASHA-1/SPEC.md) gives, and the points each record places with the ranges, written as above, that the rest of the set allows them.
+
+The truth of a proposition across the histories the records allow is [AKASHA-2](../AKASHA-2/SPEC.md). A statement there narrows the histories, so a statement of age, elapsed time or time lived is one more constraint on the points here. The `exists` effect and the `stage`, `from`, `to`, `lived` and `knows` fields of a participant entry are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Where each stage of an entity is, and what it knows, is [AKASHA-4](../AKASHA-4/SPEC.md), and how a calendar counts ages, its `age`, is [AKASHA-3](../AKASHA-3/SPEC.md). In a world with branches the points here are one clock for every branch, and stages, references and personal time are read in each branch as [AKASHA-9](../AKASHA-9/SPEC.md) gives.
+
+## Alternatives considered
+
+**Durations in a fixed unit, such as seconds.** Every phrase would have to be turned into a length, by whoever writes the records (forbidden: A5 of [the criteria](../review/CRITERIA.md)) or by a fixed rule that gets the calendar wrong. "A month after January 31" has no length that is right for every month.
+
+**Pinned dates with the relation kept as text.** The date would not follow when the event it was counted from moves. Round 3 lost "the fifth night of the funeral" this way.
+
+**Parts only of the form's own calendar.** In round 9 a people's lunar calendar had days but no hours, and the court's calendar had the hours and the night. "The night of the lunar 15th of the 8th month" could be recorded only through an event made to mark that day and an offset of 0 days from it, with the night as the court's part: a record the canon had no use for, made to carry a date to another calendar.
+
+**The window of another calendar's part list taken in the granule of its unit that holds the start of the form's granule.** It fits the night it was written for, but the court's morning of a lunar day that begins at the court's 18:00 then lies wholly before the lunar day, and a part of a coarser unit, such as a season, may lie months from the date, so the date stops placing the point.
+
+**The point kept in the form's granule and in a window of the part list taken in any granule of its unit that overlaps it.** It keeps the point in the date, but it cuts a night at the end of the day it starts in, where people count the whole night as that day's.
+
+**Parts of another calendar copied into each calendar.** A lunar calendar with no hours has nowhere to put a night, and a calendar with hours of its own would say twice what the court's hours already say.
+
+**A part only inside a dated granule.** In round 10 an author asked whether a day in the seventh month fell in a spring tide, the tide being a cycle beside the calendar: a part of the tide cycle could be given only with a date of the cycle's own unit, so the author dated each of nine days to ask, and "the spring tide in July" could not be said. A path across the flats open only on spring-tide evenings could not be said either. A part on its own, held in an array with other forms that all hold, says both: `[{"at": {"month": 7}}, {"part": "spring_tide"}]`, and `[{"part": "spring_tide"}, {"part": "evening"}]`.
+
+**`on <event>, unit` as its own form.** It meant the same as an offset of 0, and two spellings for one thing is one too many.
+
+**Personal time only between stages.** A draft of round 15 let personal time differ from world time only across the gap between a stop and a later start. In round 15 a woodcutter sat in a cave for sixty years and did not age, while the axe beside him rotted, and the author had to choose between his being there and his not ageing: as a gap he was nowhere for sixty years, so the line that he just sat there was judged false; as one stage he aged sixty years (#1 to #4). A lived stretch says it where the entity is present, with the same `lived` that says it across a gap.
+
+**An even rate inside a lived stretch.** Personal time inside a lived event could run at a fixed fraction of world time, so that an event inside it had an exact age. No record says the rate, and a story need not have one. Bounding it by its values at the event's ends gives only what the records say, and a statement narrows it where a line says more.
+
+**A stop at the last sighting for a vanishing.** It says the entity left the world at that moment, which the author has not said. In round 15 a man who vanished in the mist was then surely out of the world after it and nowhere on the mountain, and filling in his fate meant moving the stop as well as adding to it (#13, #15).
+
+**Ages counting on after death.** An age was once the time since the birth, alive or not, so the dead kept ageing. "She would have been 73", which round 13 needed, is the time elapsed since the birth, which `elapsed` says. An age is of an entity in the world, read in its personal time, and a stage that has stopped has none.
+
+## Notes
+
+**Note.** Without later stages and lived stretches, in the standard terms this is a simple temporal network (each constraint bounds the difference between two points) extended with granularities, as in temporal constraint networks with granularities. Over dense time some bounds are strict (after a start, before the next granule), so the network is solved over difference bounds that carry whether they are strict, as difference bound matrices do. Strictness changes no complexity. Where every constraint is such a bound, one way to decide whether a history exists, and the range of any point, is Floyd-Warshall over the network, polynomial in the points, with the granule start of each point added as its own point and its bounds rounded to calendar boundaries until they stop moving. That the rounding stops and that what it leaves is exact is a reading of these rules, not a proof or a measured result. Some records are disjunctions instead: a statement whose proposition holds in more than one region of the points (a `not` of a bound, a `located` of an entity with stays, which may hold at one of them or only before or after the others, [AKASHA-4](../AKASHA-4/SPEC.md), a fluent with more than one change, [AKASHA-5](../AKASHA-5/SPEC.md)), an occurrence of a recurrence, which may lie in any occurrence's window ([AKASHA-5](../AKASHA-5/SPEC.md)), a point at a partial date, which may lie in any granule it names, a point in a part form, which may lie in the window of any granule, and an offset or a part list counted from a point whose granule is not fixed, which leaves the point it places in several disjoint windows (the night of the day after an event that may lie on any of three days). With them deciding a history is a disjunctive temporal problem, which is not one simple temporal network: it grows exponentially with the disjunctions the other records leave undecided, and each choice of one side of every disjunction is one simple temporal network, solved as above. A refusal pays this once per record in the deletion filter.
+
+**Note.** Personal time adds one point to the network for each stage, its **personal origin**: the instant at which its personal time would read 0 if run back with world time. An age at a point of a stage is the length from the stage's personal origin to the point, so an age statement is still a difference constraint. The link from a stage to the one it continues is not: for a stage started at *a* from a stop *d* of a stage *s*, origin(*a*) = start(*a*) - (end(*d*) - origin(*s*)) - lived, and a lived stretch links the personal origins before and after it the same way. Each bounds a sum of two differences, which is not one simple temporal network, and with them deciding a history is linear programming over the points, polynomial over the reals, and the disjunctions above make it a disjunctive linear problem. Where the stop's and the start's points are fixed relative to each other, as when both are dated to the last unit, the link is a difference again. A solver that adds the link as a difference bounded by the current ranges of its points, solving again until they stop moving, is exact only there, and elsewhere may accept what these rules refuse.
+
+**Note.** Where nothing says otherwise an entity has one stage, from its start to its stop, and its personal time is world time from its origin, inside the stage and outside it, so every world written before stages means what it meant but for ages after death. A time traveller is a stop in 2041 and a start in 2009 `from` it. Someone away from the world, as in a fairy hill whose one night is thirty years outside, is a stop, and a start `from` it thirty years later with `lived: {"day": 1}`. Someone present while little of their own time passes, as the woodcutter in the cave, is a participant entry with `lived` of the event they sit through. A saint raised from the dead is a start `from` the death. Which of these a story is, the author says.
+
+**Note.** A stage with no recorded stop reaches on without end. So until the author records that a traveller has gone back, a later reference without `stage` may mean her as well as her younger self, and what rests on it is `open`. That is the archive not knowing yet, not a fault.
+
+**Note.** A vanishing whose outcome the author has not decided is a stop placed only after the last sighting, `{"after": <the sighting>}`, with no `from`: every later instant is then `open` for the entity's existence and its age, and filling it in places the stop, or adds a start `from` it. A stage holds the presence of every participant entry that means it, so a later sighting pushes such a stop after itself with no record changed (round 15: the man who vanished in the mist).
+
+**Note.** A body after death has no form of its own. A thing started at the death, recorded as its own entity, carries what the story says of it (round 15 #10).
+
+**Note.** Every bound the records give a point or a length is a whole number of granules of the reference calendar's last unit, strict or not, because every granule and every length the forms here give is. So a range's ends, a length's bounds and the ends of the stretches of [AKASHA-6](../AKASHA-6/SPEC.md) fall on starts of the last unit's granules.
+
+**Note.** The windows of a recurrence without `until`, of a partial date and of a part form go on without end. Where the other records bound the point they place, finitely many windows lie inside the bound. Where they do not, the windows past every bound the other points give differ only by a shift of whole granules of the first unit, the period of a calendar, or of the calendars together, so a few of them stand for all. That this keeps every answer computable is a reading of these rules, not a proof.
+
+**Note.** Two phrases from round 5 still have no form: "before the summer ends" (an anchor that is a part's end, not an event's), and "until Minjae comes, she tells no one" (a negation over a span of time). Each is a gap in what a record can say, not in what these rules mean.
