@@ -206,6 +206,11 @@ struct StageMap {
         (starts[event]?[entity] == nil) != (stops[event]?[entity] == nil)
     }
     
+    // The event of the stop the later stage's start is `from`; `nil` for a first stage.
+    func stop(continuedBy key: StageKey) -> String? {
+        froms[key]
+    }
+    
     func stopStages(of entity: String, at event: String) -> [StageKey] {
         stops[event]?[entity] ?? []
     }

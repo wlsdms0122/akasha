@@ -48,6 +48,13 @@ struct CalendarConformance {
         return reasons
     }
     
+    // Holds values read outside the copy, as a question's input, to their calendars, reporting into `reader`.
+    func hold(_ values: [CalendarValue], reader: FormReader) {
+        for value in values {
+            hold(value, reader: reader)
+        }
+    }
+    
     // MARK: - Private
     // `base` forms a cycle between calendars, or names a calendar of the canon and not a unit of it whose granules
     // all have one length (AKASHA-3, The calendar record). A `base` naming no calendar is the reference stage's.

@@ -18,7 +18,7 @@ public struct Command {
     }
     
     // MARK: - Public
-    // Runs the command; `input` reads standard input, which only `apply` reads.
+    // Runs the command; `input` reads standard input, which only `apply` and `ask` read.
     public func run(input: () throws -> [UInt8]) -> CommandResult {
         guard let form = CommandForm(arguments) else { return .failure }
         
@@ -28,6 +28,8 @@ public struct Command {
             return CommandResult(standardOutput: text(refusal.json), status: 1)
         } catch let refusal as StageRefusal<ShapeReason> {
             return CommandResult(standardOutput: text(Refusal.shape(refusal).json), status: 1)
+        } catch let refusal as QuestionRefusal {
+            return CommandResult(standardOutput: text(refusal.json), status: 1)
         } catch {
             return .failure
         }
@@ -58,6 +60,14 @@ public struct Command {
             let export = try ExportReader(url: folder).read()
             try BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator()).importing(export)
             return empty
+            
+        case let .ask(world, question, batch):
+            // The batch file is read first, so a file that cannot be opened stops the command before the world is.
+            let text = try batch.map { try [UInt8](Data(contentsOf: $0)) }
+            let applier = BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator())
+            let history = try text.map { try applier.asked($0) } ?? applier.stored()
+            
+            return try QuestionAsker(world: history).answer(question, input: try input())
         }
     }
     
