@@ -5,8 +5,9 @@
 
 // Reads a `fluent` proposition (AKASHA-5, Fluents) in the event calculus: its starts and stops are at the ends of
 // their events, each read in a stage its effect's reference may mean, and the fluent at a point is read in the
-// entity's personal order. In one choice of stage for the point and each change, with p the point's personal time
-// and q each change's:
+// entity's personal order over the line of the point's reading (AKASHA-9, Personal time across branches): a change
+// counts in the reading of its stage in a branch its event holds in, where that reading is on the line. In one choice
+// of stage for the point and each change, with p the point's personal time and q each change's:
 //
 // - it holds where some start lies at or before p and no stop lies from that start to p;
 // - it fails where some stop lies at or before p and no start lies after that stop and at or before p;
@@ -17,8 +18,8 @@
 //
 // The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
 // reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
-// entity has a lived stretch, whose personal time is not tracked, or where a change's event holds only in some
-// branches.
+// entity has a lived stretch, whose personal time is not tracked, or where the line, or whether a change counts on
+// it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
     private let events: [(id: String, event: Event)]
@@ -55,37 +56,38 @@ struct FluentTimeReader {
         guard
             map.tracksPersonalTime(of: fluent.entity),
             let point = stageReader.point(of: moment, isNegated: isNegated),
-            let changes = changes(of: fluent),
             let initial = choices.initial(fluent, isNegated: isNegated) ?? (isNegated ? .always : nil)
         else {
             return []
         }
         
-        let readings = stageReader.readings(of: fluent.entity, stage: stage, at: point.node, event: nil)
-        var choicesOfStage: [[PersonalPoint?]] = [[]]
-        for candidates in [readings.map { Optional($0) }] + changes.map(\.readings) {
-            guard !candidates.isEmpty else { return [] }
-            
-            choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-            guard choicesOfStage.count <= 64 else { return [] }
-        }
+        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
+        guard !lines.isEmpty else { return [] }
         
         var result = TimeConstraint.never
-        for choice in choicesOfStage {
-            guard
-                let reading = choice.first ?? nil,
-                let value = value(
-                    at: reading,
-                    changes: zip(changes, choice.dropFirst()).map { (isStart: $0.isStart, reading: $1) },
-                    initial: initial,
-                    isNegated: isNegated
-                ),
-                let joined = result.or(value)
-            else {
-                return []
-            }
+        for (reading, line) in lines {
+            guard let line, let changes = changes(of: fluent, on: line) else { return [] }
             
-            result = joined
+            var choicesOfStage: [[PersonalPoint?]] = [[]]
+            for candidates in changes.map(\.readings) {
+                choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
+                guard choicesOfStage.count <= 64 else { return [] }
+            }
+            for choice in choicesOfStage {
+                guard
+                    let value = value(
+                        at: reading,
+                        changes: zip(changes, choice).map { (isStart: $0.isStart, reading: $1) },
+                        initial: initial,
+                        isNegated: isNegated
+                    ),
+                    let joined = result.or(value)
+                else {
+                    return []
+                }
+                
+                result = joined
+            }
         }
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -150,9 +152,9 @@ struct FluentTimeReader {
         return TimeConstraint([first.atMost(second, isStrict: isStrict)])
     }
     
-    // Its changes: each effect that starts or stops it, and the entity's `attributes` or `relations`; `nil` where an
-    // event of one holds only in some branches.
-    private func changes(of fluent: Fluent) -> [FluentChange]? {
+    // Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
+    // `attributes` or `relations`; `nil` where whether one counts on the line is not known.
+    private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
         for (id, event) in events {
             for effect in event.effects ?? [] {
@@ -174,15 +176,21 @@ struct FluentTimeReader {
                 default:
                     continue
                 }
-                guard event.branches == nil else { return nil }
+                guard
+                    let readings = stageReader.readings(
+                        of: fluent.entity,
+                        stage: stage,
+                        at: table.node(.event(id, .end)),
+                        event: id,
+                        on: line
+                    )
+                else {
+                    return nil
+                }
                 
-                let readings = stageReader.readings(
-                    of: fluent.entity,
-                    stage: stage,
-                    at: table.node(.event(id, .end)),
-                    event: id
-                )
-                changes.append(FluentChange(isStart: isStart, readings: readings))
+                if !readings.isEmpty {
+                    changes.append(FluentChange(isStart: isStart, readings: readings))
+                }
             }
         }
         let entity = entities[fluent.entity]

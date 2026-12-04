@@ -70,6 +70,59 @@ struct SupervaluationTests {
         TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
         TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#)
     ]
+    // Mara is born in year 1 and is angry from year 15. In `br_a` she is at a funeral at the inn in year 20, comes to
+    // believe x in year 25 and leaves in year 31, arriving in `br_b` in year 5 as old as she left. Kael is in both
+    // branches. A statement says rain in `br_a`, and another says no rain in `br_b`.
+    private static let lines = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "kael", "kind": "person"}"#,
+        mara,
+        #"{"type": "entity", "id": "inn", "kind": "place"}"#,
+        #"{"type": "branch", "id": "br_a"}"#,
+        #"{"type": "branch", "id": "br_b"}"#,
+        TimeFixture.event("ev_anger", #"\#(TimeFixture.year(15)), "effects": [\#(angry)]"#),
+        TimeFixture.event("ev_arrive", #"""
+            \#(TimeFixture.year(5)), "branches": ["br_b"],
+            "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]
+            """#),
+        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [\#(born)]"#),
+        TimeFixture.event("ev_depart", #"""
+            \#(TimeFixture.year(31)), "branches": ["br_a"],
+            "effects": [{"kind": "exists", "entity": "mara", "ends": true}]
+            """#),
+        TimeFixture.event("ev_funeral", #"""
+            \#(TimeFixture.year(20)), "branches": ["br_a"], "place": "inn", "participants": [{"entity": "mara"}]
+            """#),
+        TimeFixture.event("ev_omen", #"""
+            \#(TimeFixture.year(25)), "branches": ["br_a"],
+            "effects": [{"kind": "believes", "entity": "mara", "claim": {"text": "x"}}]
+            """#),
+        TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
+        TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#),
+        #"{"type": "statement", "id": "st_a", "branches": ["br_a"], "holds": {"text": "rain"}}"#,
+        #"{"type": "statement", "id": "st_b", "branches": ["br_b"], "holds": {"not": {"text": "rain"}}}"#
+    ]
+    // Kai is born in year 1. In the first loop he and Ana fall in year 12 and he dies in year 15; in the second he
+    // wakes in year 11 from that death.
+    private static let loops = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "ana", "kind": "person"}"#,
+        #"{"type": "entity", "id": "kai", "kind": "person"}"#,
+        #"{"type": "branch", "id": "l1"}"#,
+        #"{"type": "branch", "id": "l2"}"#,
+        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "kai"}]"#),
+        TimeFixture.event("ev_die", #"""
+            \#(TimeFixture.year(15)), "branches": ["l1"], "effects": [{"kind": "exists", "entity": "kai", "ends": true}]
+            """#),
+        TimeFixture.event("ev_fall", #"""
+            \#(TimeFixture.year(12)), "branches": ["l1"], "participants": [{"entity": "kai"}, {"entity": "ana"}]
+            """#),
+        TimeFixture.event("ev_late", #""time": {"at": {"year": 13, "month": 1, "day": 1, "hour": 12}}"#),
+        TimeFixture.event("ev_wake", #"""
+            \#(TimeFixture.year(11)), "branches": ["l2"],
+            "effects": [{"kind": "exists", "entity": "kai", "from": "ev_die"}]
+            """#)
+    ]
     // Mara, calm until day 3, says x on day 1; a statement says the sky is red.
     private static let moods = [
         TimeFixture.calendar,
@@ -296,6 +349,27 @@ struct SupervaluationTests {
         (crossing, age(39, stage: "ev_birth", at: "ev_x"), "br_a", .false),
         (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_a", .false),
         (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_b", .true),
+        // The regressor knows in the second loop what he took part in in the first; the girl knows it only there.
+        (loops, knows("kai", stage: "ev_wake", event: "ev_fall", at: "ev_late"), "l2", .true),
+        (loops, knows("ana", event: "ev_fall", at: "ev_late"), "l1", .true),
+        (loops, knows("ana", event: "ev_fall", at: "ev_late"), "l2", .false),
+        // The woman who came back knows the funeral of the branch she left, along her predecessor.
+        (lines, knows("mara", stage: "ev_arrive", event: "ev_funeral", at: "ev_q"), "br_b", .true),
+        (lines, knows("mara", stage: "ev_birth", event: "ev_funeral", at: "ev_x"), "br_b", .false),
+        // The friend who stayed has no way to the departure, and no instant of knowing it, in `br_b`.
+        (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_b", .false),
+        (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_a", .open),
+        (lines, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#, "br_b", .true),
+        (
+            lines,
+            #"{"believes": {"entity": "mara", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_q"}}"#,
+            "br_b",
+            .true
+        ),
+        (lines, #"{"text": "rain"}"#, "br_a", .true),
+        (lines, #"{"text": "rain"}"#, "br_b", .false),
+        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_a", .true),
+        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_b", .open),
         (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]
