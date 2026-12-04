@@ -20,12 +20,13 @@ struct BatchApplier<Validator: RecordValidator> {
     }
     
     // MARK: - Public
-    // Takes the world's write lock before it reads the world and holds it until the batch is written; a refusal
-    // drops the lock, and closing its connection rolls back what it holds, so nothing is written.
+    // Takes the world's write lock before it reads the world, and reads the world before the batch (AKASHA-7, A
+    // bundle that is not a world); holds the lock until the batch is written. A refusal drops the lock, and closing
+    // its connection rolls back what it holds, so nothing is written.
     func apply(_ text: [UInt8]) throws -> Impact {
-        let value = try batch(text)
         let lock = try writeLock()
-        let acceptance = try accept(value, world: lock.world)
+        let value = try batch(text)
+        let acceptance = try accept(value, copy: WorldCopy(records: lock.world.records))
         try lock.write(acceptance.batch)
         
         return acceptance.impact
@@ -34,10 +35,34 @@ struct BatchApplier<Validator: RecordValidator> {
     // Applies and validates the batch as `apply` does and reports the same refusal or impact, but takes no write
     // lock and writes nothing.
     func dryRun(_ text: [UInt8]) throws -> Impact {
-        let value = try batch(text)
         let world = try world()
+        let value = try batch(text)
         
-        return try accept(value, world: world).impact
+        return try accept(value, copy: WorldCopy(records: world.records)).impact
+    }
+    
+    // Makes the bundle from an export read as a world (AKASHA-7, Export and import): validates its records as one
+    // batch applied to an empty world, whose `ops` put each record in ascending code point order of their ids, and
+    // where the stages accept it, makes the world of those records and the export's log. A refused import makes
+    // nothing. An export without records has no batch to validate, as a batch's `ops` is not empty; it makes the
+    // empty world `init` makes, with the export's log.
+    func importing(_ export: World) throws {
+        guard !export.records.isEmpty else {
+            try bundle.create(records: [], log: export.log)
+            return
+        }
+        
+        let operations = export.records.enumerated().map { index, record in
+            Operation.put(record, index: index).json
+        }
+        let value = JSONValue.object(
+            JSONObject(distinct: [
+                JSONMember(name: "rationale", value: .string("")),
+                JSONMember(name: "ops", value: .array(operations))
+            ])
+        )
+        _ = try accept(value, copy: .export)
+        try bundle.create(records: export.records, log: export.log)
     }
     
     // MARK: - Private
@@ -66,10 +91,11 @@ struct BatchApplier<Validator: RecordValidator> {
         }
     }
     
-    private func accept(_ value: JSONValue, world: World) throws(Refusal) -> Acceptance {
+    // Applies the batch `value` to `copy` and holds the copy to the stages.
+    private func accept(_ value: JSONValue, copy: WorldCopy) throws(Refusal) -> Acceptance {
         var reasons: [ShapeReason] = []
         let batch = BatchReader().read(value, reasons: &reasons)
-        var copy = WorldCopy(records: world.records)
+        var copy = copy
         reasons += batch.apply(to: &copy)
         reasons += copy.records.flatMap { recordReasons(of: $0, in: copy) }
         

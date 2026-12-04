@@ -23,12 +23,18 @@ struct WorldBundle {
     }
     
     // MARK: - Public
+    // Makes an empty world.
     func create() throws {
+        try create(records: [], log: [])
+    }
+    
+    // Makes a world of the implementation's version that holds `records` and `log`, in one transaction.
+    func create(records: [Record], log: [LogEntry]) throws {
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { throw WorldError.exists }
         
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
         do {
-            try makeTables()
+            try makeTables(records: records, log: log)
         } catch {
             // Making a world leaves nothing of it where it fails.
             try? FileManager.default.removeItem(at: url)
@@ -88,7 +94,7 @@ struct WorldBundle {
         return database
     }
     
-    private func makeTables() throws {
+    private func makeTables(records: [Record], log: [LogEntry]) throws {
         let database = try Database(path: databaseURL.path(percentEncoded: false), creating: true)
         try configure(database)
         try database.execute("PRAGMA encoding = 'UTF-8'")
@@ -102,6 +108,26 @@ struct WorldBundle {
             """
         )
         try database.execute("INSERT INTO akasha (version) VALUES (?1)", [DatabaseValue(Version.implementation.text)])
+        let writer = JSONWriter(form: .compact)
+        for record in records {
+            try database.execute(
+                "INSERT INTO records (id, record) VALUES (?1, ?2)",
+                [DatabaseValue(record.id), DatabaseValue(writer.write(.object(record.object)))]
+            )
+        }
+        for entry in log {
+            try database.execute(
+                "INSERT INTO log (batch, rationale, ops, added, replaced, deleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                [
+                    .integer(Int64(entry.batch)),
+                    DatabaseValue(entry.rationale),
+                    DatabaseValue(writer.write(.array(entry.operations))),
+                    DatabaseValue(writer.write(.array(entry.added.map { .string($0) }))),
+                    DatabaseValue(writer.write(.array(entry.replaced.map { .string($0) }))),
+                    DatabaseValue(writer.write(.array(entry.deleted.map { .string($0) })))
+                ]
+            )
+        }
         try database.execute("COMMIT")
     }
     
