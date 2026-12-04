@@ -47,6 +47,15 @@ struct TimeFormReader {
         table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
     }
     
+    // L of an age counted in the calendar (AKASHA-8, Time in propositions): the length of every granule of its first
+    // unit. `nil` where those differ, or where the calendar counts ages by its `age`, which this stage does not read.
+    func ageLength(in calendar: String?) throws(TimeOverflow) -> Int? {
+        let grid = try frame(calendar).grid
+        guard grid.calendar.age == nil, grid.isAlike(0) else { return nil }
+        
+        return try grid.instant(grid.length(0, at: 0))
+    }
+    
     // How long the span lasts: at least the sum over its keys of the number times the key's shortest granule, and
     // less than the sum times the longest plus the longest granule of its unit (AKASHA-3, Spans).
     func lasting(_ span: Span) throws(TimeOverflow) -> DistanceRange {

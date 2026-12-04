@@ -4,9 +4,10 @@
 //
 
 // Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
-// (AKASHA-8, Events in time), another calendar's start and each era's (AKASHA-3), and a statement whose proposition
-// speaks of time alone (AKASHA-8, Time in propositions). A statement of what this stage does not read yet, such as
-// knowing, location or a fluent, adds no constraint.
+// (AKASHA-8, Events in time), the stages its `exists` effects and participant entries mean (AKASHA-8, Stages and
+// personal time), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of
+// time, stages or personal time (AKASHA-8, Time in propositions). A statement of what this stage does not read yet,
+// such as knowing, location or a fluent, adds no constraint.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -14,11 +15,13 @@ struct RecordTimeReader {
     
     private let table: PointTable
     private let reader: TimeFormReader
+    private let stageReader: StageTimeReader
     
     // MARK: - Initializer
-    init(table: PointTable, reader: TimeFormReader) {
+    init(table: PointTable, reader: TimeFormReader, stageReader: StageTimeReader) {
         self.table = table
         self.reader = reader
+        self.stageReader = stageReader
     }
     
     // MARK: - Public
@@ -75,6 +78,7 @@ struct RecordTimeReader {
                 }))
             }
         }
+        constraints += stageReader.constraints(of: event, id: record.id)
         
         return RecordTime(
             id: record.id,
@@ -155,6 +159,9 @@ struct RecordTimeReader {
         case let .holdsIn(_, inner):
             return constraints(of: inner, isNegated: isNegated)
             
+        case .exists, .age, .lived:
+            return stageReader.constraints(of: proposition, isNegated: isNegated)
+            
         default:
             return []
         }
@@ -189,6 +196,12 @@ struct RecordTimeReader {
             
         case let .holdsIn(_, inner):
             return points(of: inner)
+            
+        case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _):
+            return [point(of: anchor)]
+            
+        case let .lived(_, _, from, to, _):
+            return [point(of: from), point(of: to)]
             
         default:
             return []

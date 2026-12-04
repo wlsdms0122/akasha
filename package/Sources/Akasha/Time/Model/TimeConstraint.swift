@@ -19,5 +19,26 @@ struct TimeConstraint {
     }
     
     // MARK: - Public
+    // The constraint that holds where this one does not: for each alternative one of its atoms fails, so one
+    // alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
+    // `nil` where an atom has no negation as atoms or the ways number more than `limit`; adding none is then sound.
+    func negation(limit: Int = 64) -> TimeConstraint? {
+        var result: [[TimeAtom]] = [[]]
+        for alternative in alternatives {
+            guard !alternative.contains(where: \.isNever) else { continue }
+            
+            var failures: [TimeAtom] = []
+            for atom in alternative {
+                guard let negation = atom.negation() else { return nil }
+                
+                failures += negation
+            }
+            result = result.flatMap { prefix in failures.map { prefix + [$0] } }
+            guard result.count <= limit else { return nil }
+        }
+        
+        return TimeConstraint(alternatives: result)
+    }
+    
     // MARK: - Private
 }
