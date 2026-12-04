@@ -12,7 +12,9 @@ enum ReferenceRequirement: Equatable {
     // An entity of kind `place`.
     case place
     case event
-    case recurrence
+    // A recurrence that holds in every branch of `branches`, the `occurrence_of` of an event holding in them, every
+    // branch where `nil` (AKASHA-9; AKASHA-1, Refusals, `"mismatch"`).
+    case recurrence(branches: [String]?)
     case branch
     case calendar
     // An event that holds a start of the entity: a `stage` (AKASHA-8, References to an entity).
@@ -37,8 +39,10 @@ enum ReferenceRequirement: Equatable {
         case .event:
             return record.event != nil
             
-        case .recurrence:
-            return record.form == .recurrence
+        case let .recurrence(branches):
+            guard let recurrence = record.recurrence else { return false }
+            
+            return (branches ?? canon.branches).allSatisfy { recurrence.holds(in: $0) }
             
         case .branch:
             guard case .branch = record.form else { return false }
@@ -46,7 +50,7 @@ enum ReferenceRequirement: Equatable {
             return true
             
         case .calendar:
-            return record.form == .calendar
+            return record.calendar != nil
             
         case let .start(entity):
             return record.event?.stageChanges(of: entity).contains { $0.isStart } == true

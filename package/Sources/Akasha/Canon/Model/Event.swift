@@ -43,7 +43,7 @@ struct Event: Equatable {
         let effects = reader.array(object.field("effects"))?.compactMap {
             Effect($0, branches: branches, reader: reader)
         }
-        let occurrenceOf = reader.id(object.field("occurrence_of"), of: .recurrence)
+        let occurrenceOf = reader.id(object.field("occurrence_of"), of: .recurrence(branches: branches))
         guard reader.problemCount == start, let summary else { return nil }
         
         self.summary = summary

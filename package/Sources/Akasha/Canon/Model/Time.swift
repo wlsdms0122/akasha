@@ -9,10 +9,13 @@ struct Time: Equatable {
     let forms: [TimeForm]
     
     // MARK: - Initializer
-    init?(_ field: Field?, reader: FormReader) {
+    // A partial date stands in its forms' `at` where `isPartialDateAllowed` (AKASHA-3, Instants and granules).
+    init?(_ field: Field?, reader: FormReader, isPartialDateAllowed: Bool = true) {
         guard let field else { return nil }
         guard case let .array(values) = field.value else {
-            guard let form = TimeForm(field, reader: reader) else { return nil }
+            guard let form = TimeForm(field, reader: reader, isPartialDateAllowed: isPartialDateAllowed) else {
+                return nil
+            }
             
             self.forms = [form]
             return
@@ -22,7 +25,7 @@ struct Time: Equatable {
             return nil
         }
         
-        let forms = elements.compactMap { TimeForm($0, reader: reader) }
+        let forms = elements.compactMap { TimeForm($0, reader: reader, isPartialDateAllowed: isPartialDateAllowed) }
         guard forms.count == elements.count else { return nil }
         
         self.forms = forms

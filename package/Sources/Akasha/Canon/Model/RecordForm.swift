@@ -13,10 +13,8 @@ enum RecordForm: Equatable {
     case rule(Rule)
     case open(OpenQuestion)
     case branch(Branch)
-    // Calendars (AKASHA-3) and recurrences (AKASHA-5) are known types whose forms are not read yet: they hold no
-    // value and pass the shape stage whatever they hold.
-    case calendar
-    case recurrence
+    case calendar(WorldCalendar)
+    case recurrence(Recurrence)
     
     // MARK: - Initializer
     // A record whose `type` is not a string has its reason from the batch applier already.
@@ -51,12 +49,10 @@ enum RecordForm: Equatable {
             form = Branch(&object, reader: reader).map { .branch($0) }
             
         case "calendar":
-            self = .calendar
-            return
+            form = WorldCalendar(&object, reader: reader).map { .calendar($0) }
             
         case "recurrence":
-            self = .recurrence
-            return
+            form = Recurrence(&object, reader: reader).map { .recurrence($0) }
             
         default:
             reader.report(.form, at: JSONPointer())

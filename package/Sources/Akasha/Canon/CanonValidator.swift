@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// The record types' stages (AKASHA-2, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads each record
-// into its type's form and counts what the forms bound across records, and the reference stage holds every id a
-// record refers to. The time and checks stages are not implemented yet: they find nothing.
+// The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
+// each record into its type's form and holds what the forms bound across records, and the reference stage holds
+// every id a record refers to. The time and checks stages are not implemented yet: they find nothing.
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer
@@ -20,7 +20,13 @@ struct CanonValidator: RecordValidator {
             let form = RecordForm(record, reader: reader)
             reasons += reader.problems.map { $0.reason(about: record.id, in: copy) }
             if let form {
-                records.append(CanonRecord(id: record.id, form: form, references: reader.references))
+                let canonRecord = CanonRecord(
+                    id: record.id,
+                    form: form,
+                    references: reader.references,
+                    calendarValues: reader.calendarValues
+                )
+                records.append(canonRecord)
             }
         }
         
@@ -28,6 +34,7 @@ struct CanonValidator: RecordValidator {
         let canon = Canon(records: records, branches: branches)
         reasons += StageCounter().reasons(in: canon, copy: copy)
         reasons += PlaceNesting().reasons(in: canon, copy: copy)
+        reasons += CalendarConformance(canon: canon).reasons(copy: copy)
         guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
         
         return canon
