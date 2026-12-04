@@ -1,0 +1,242 @@
+//
+//  WorldCalendar.swift
+//  Akasha
+//
+
+// A record of type `calendar`: a chain of units from the biggest, the cycles beside it, the parts of its units and
+// cycles, and its eras (AKASHA-3, The calendar record). Named apart from Foundation's `Calendar`.
+struct WorldCalendar: Equatable {
+    // MARK: - Property
+    // At least one.
+    let units: [CalendarUnit]
+    let cycles: [CalendarCycle]
+    let parts: [CalendarPart]
+    let eras: [CalendarEra]
+    let age: CalendarAge?
+    // Another calendar's alone; the calendar without it is the world's reference calendar (AKASHA-3, Other
+    // calendars).
+    let base: CalendarBase?
+    let start: CalendarStart?
+    
+    // MARK: - Initializer
+    // The rules across its own fields are held once every field reads.
+    init?(_ object: inout FieldObject, reader: FormReader) {
+        let problemStart = reader.problemCount
+        _ = reader.string(object.field("epoch"))
+        let unitFields = reader.array(object.required("units", in: reader))
+        if unitFields?.isEmpty == true {
+            reader.report(.form, at: object.pointer.appending("units"))
+        }
+        let units = unitFields?.enumerated().compactMap { index, field in
+            CalendarUnit(field, isFirst: index == 0, reader: reader)
+        }
+        let cycles = reader.array(object.field("cycles"))?.compactMap { CalendarCycle($0, reader: reader) }
+        let parts = reader.array(object.field("parts"))?.compactMap { CalendarPart($0, reader: reader) }
+        let eras = reader.array(object.field("eras"))?.compactMap { CalendarEra($0, reader: reader) }
+        let age = CalendarAge(object.field("age"), reader: reader)
+        let base = CalendarBase(object.field("base"), reader: reader)
+        // Another calendar has `start` with its `base`; on the reference calendar it is `extra`.
+        let start = object.holds("base") ? CalendarStart(object.required("start", in: reader), reader: reader) : nil
+        guard reader.problemCount == problemStart, let units else { return nil }
+        
+        self.units = units
+        self.cycles = cycles ?? []
+        self.parts = parts ?? []
+        self.eras = eras ?? []
+        self.age = age
+        self.base = base
+        self.start = start
+        holdChain(at: object.pointer, reader: reader)
+        holdNames(at: object.pointer, reader: reader)
+        holdCycles(at: object.pointer, reader: reader)
+        holdParts(at: object.pointer, reader: reader)
+        if let age, unitIndex(named: age.unit) == nil {
+            reader.report(.form, at: object.pointer.appending("age").appending("unit"))
+        }
+        guard reader.problemCount == problemStart else { return nil }
+    }
+    
+    // MARK: - Public
+    // The index in the chain of the unit `name`.
+    func unitIndex(named name: String) -> Int? {
+        units.firstIndex { isName($0.name, name) }
+    }
+    
+    func cycle(named name: String) -> CalendarCycle? {
+        cycles.first { isName($0.name, name) }
+    }
+    
+    func part(named name: String) -> CalendarPart? {
+        parts.first { isName($0.name, name) }
+    }
+    
+    func era(named name: String) -> CalendarEra? {
+        eras.first { isName($0.name, name) }
+    }
+    
+    // The numbers of the unit at `index` inside its parent numbered `parentNumber`, inside any parent where that is
+    // `nil`; `nil` for the first unit, whose granules are numbered by every integer (AKASHA-3, Instants and granules).
+    func numbers(of index: Int, inParentNumbered parentNumber: Int?) -> ClosedRange<Int>? {
+        let unit = units[index]
+        guard let per = unit.per else { return nil }
+        
+        let position = parentNumber.map { $0 - units[index - 1].first }
+        
+        return unit.first...(unit.first + per.count(at: position) - 1)
+    }
+    
+    // The unit after a chain unit, or a cycle's unit; a chain's last unit has none (AKASHA-3, The calendar record).
+    func subUnit(of name: String) -> String? {
+        if let cycle = cycle(named: name) {
+            return cycle.unit
+        }
+        guard let index = unitIndex(named: name), index + 1 < units.count else { return nil }
+        
+        return units[index + 1].name
+    }
+    
+    // The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
+    // cycle's are `per` times its unit's, which bound it where its unit's granules differ in length.
+    func lengths(of name: String) -> ClosedRange<Double>? {
+        if let cycle = cycle(named: name) {
+            guard let lengths = lengths(of: cycle.unit) else { return nil }
+            
+            return (lengths.lowerBound * Double(cycle.per))...(lengths.upperBound * Double(cycle.per))
+        }
+        guard let index = unitIndex(named: name) else { return nil }
+        
+        let lengths = positionalLengths()[index]
+        
+        return (lengths.min() ?? 1)...(lengths.max() ?? 1)
+    }
+    
+    // MARK: - Private
+    // Names compare by code points, as ids and keys do.
+    private func isName(_ name: String, _ other: String) -> Bool {
+        name.utf8.elementsEqual(other.utf8)
+    }
+    
+    // Each unit's granule lengths in granules of the last unit, by its number inside its parent, or one where all
+    // are alike. A unit counted by parent is held by a unit counted by one count, so its own granules are alike.
+    private func positionalLengths() -> [[Double]] {
+        var lengths = Array(repeating: [1.0], count: units.count)
+        for index in units.indices.dropLast().reversed() {
+            let children = lengths[index + 1]
+            switch units[index + 1].per {
+            case let .constant(count):
+                lengths[index] = [children.count == 1 ? Double(count) * children[0] : children.reduce(0, +)]
+                
+            case let .byParent(counts):
+                lengths[index] = counts.map { Double($0) * children[0] }
+                
+            case .none:
+                break
+            }
+        }
+        
+        return lengths
+    }
+    
+    // `per` is an array only after a unit that is not the first and has an integer `per`, with that many entries.
+    private func holdChain(at pointer: JSONPointer, reader: FormReader) {
+        for index in units.indices.dropFirst() {
+            guard case let .byParent(counts) = units[index].per else { continue }
+            
+            if index == 1 || units[index - 1].per != .constant(counts.count) {
+                reader.report(.form, at: pointer.appending("units").appending(index).appending("per"))
+            }
+        }
+    }
+    
+    // Every unit, cycle, part and era has its own name, and no unit or cycle is named `era` or `calendar`, the keys a
+    // date holds besides units; a name taken before is refused at the later one.
+    private func holdNames(at pointer: JSONPointer, reader: FormReader) {
+        var taken: Set<[UInt8]> = []
+        for (index, unit) in units.enumerated() {
+            let namePointer = pointer.appending("units").appending(index).appending("name")
+            holdName(unit.name, isKeyAllowed: false, at: namePointer, taken: &taken, reader: reader)
+        }
+        for (index, cycle) in cycles.enumerated() {
+            let namePointer = pointer.appending("cycles").appending(index).appending("name")
+            holdName(cycle.name, isKeyAllowed: false, at: namePointer, taken: &taken, reader: reader)
+        }
+        for (index, part) in parts.enumerated() {
+            let namePointer = pointer.appending("parts").appending(index).appending("name")
+            holdName(part.name, isKeyAllowed: true, at: namePointer, taken: &taken, reader: reader)
+        }
+        for (index, era) in eras.enumerated() {
+            let namePointer = pointer.appending("eras").appending(index).appending("name")
+            holdName(era.name, isKeyAllowed: true, at: namePointer, taken: &taken, reader: reader)
+        }
+    }
+    
+    // `isKeyAllowed` where the name may be one of a date's keys besides units, `era` and `calendar`.
+    private func holdName(
+        _ name: String,
+        isKeyAllowed: Bool,
+        at pointer: JSONPointer,
+        taken: inout Set<[UInt8]>,
+        reader: FormReader
+    ) {
+        let isKey = ["era", "calendar"].contains { isName($0, name) }
+        let isTaken = !taken.insert(Array(name.utf8)).inserted
+        if isTaken || isKey && !isKeyAllowed {
+            reader.report(.form, at: pointer)
+        }
+    }
+    
+    // A cycle counts a chain unit, and its `start` is a date of its own calendar, so without `calendar`, whose unit
+    // is that unit.
+    private func holdCycles(at pointer: JSONPointer, reader: FormReader) {
+        for (index, cycle) in cycles.enumerated() {
+            let cyclePointer = pointer.appending("cycles").appending(index)
+            guard unitIndex(named: cycle.unit) != nil else {
+                reader.report(.form, at: cyclePointer.appending("unit"))
+                continue
+            }
+            
+            let startPointer = cyclePointer.appending("start")
+            guard cycle.start.calendar == nil else {
+                reader.report(.form, at: startPointer)
+                continue
+            }
+            let unit = cycle.start.unit(in: self, at: startPointer, isPartialAllowed: false, reader: reader)
+            if let unit, !isName(unit, cycle.unit) {
+                reader.report(.form, at: startPointer)
+            }
+        }
+    }
+    
+    // A part is of a unit with a sub-unit or of a cycle, and its `from` and `to` lie in the numbers of the sub-unit
+    // that the granule of `of` holding the fewest sub-granules holds.
+    private func holdParts(at pointer: JSONPointer, reader: FormReader) {
+        for (index, part) in parts.enumerated() {
+            let partPointer = pointer.appending("parts").appending(index)
+            guard let numbers = subUnitNumbers(of: part.of) else {
+                reader.report(.form, at: partPointer.appending("of"))
+                continue
+            }
+            
+            if !numbers.contains(part.from) {
+                reader.report(.form, at: partPointer.appending("from"))
+            }
+            if !numbers.contains(part.to) {
+                reader.report(.form, at: partPointer.appending("to"))
+            }
+        }
+    }
+    
+    // Inside one granule of a cycle the sub-unit runs from 1, and inside one of a chain unit from its `first`.
+    private func subUnitNumbers(of name: String) -> ClosedRange<Int>? {
+        if let cycle = cycle(named: name) {
+            return 1...cycle.per
+        }
+        guard let index = unitIndex(named: name), index + 1 < units.count, let per = units[index + 1].per else {
+            return nil
+        }
+        
+        let first = units[index + 1].first
+        
+        return first...(first + per.smallest - 1)
+    }
+}

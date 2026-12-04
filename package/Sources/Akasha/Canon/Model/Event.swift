@@ -1,0 +1,79 @@
+//
+//  Event.swift
+//  Akasha
+//
+
+// A record of type `event` (AKASHA-5, Events).
+struct Event: Equatable {
+    // MARK: - Property
+    let summary: String
+    let place: String?
+    let participants: [Participant]?
+    let involves: [EntityReference]?
+    let time: Time?
+    let duration: Span?
+    let end: Time?
+    let isPublic: Bool
+    let uses: [Use]?
+    let effects: [Effect]?
+    // The recurrence this event is an occurrence of.
+    let occurrenceOf: String?
+    // The branches it holds in, every branch where `nil` (AKASHA-9).
+    let branches: [String]?
+    
+    // MARK: - Initializer
+    init?(_ object: inout FieldObject, reader: FormReader) {
+        let start = reader.problemCount
+        let summary = reader.string(object.required("summary", in: reader))
+        let place = reader.id(object.field("place"), of: .place)
+        let participants = reader.array(object.field("participants"))?.compactMap { Participant($0, reader: reader) }
+        let involves = reader.array(object.field("involves"))?.compactMap {
+            EntityReference(entry: $0, reader: reader)
+        }
+        let time = Time(object.field("time"), reader: reader)
+        let duration = Span(object.field("duration"), reader: reader)
+        let end = Time(object.field("end"), reader: reader)
+        // AKASHA-8, Events in time: at most one of `duration` and `end`.
+        if object.holds("duration"), object.holds("end") {
+            reader.report(.form, at: object.pointer)
+        }
+        let isPublic = reader.flag(object.field("public"), holding: true)
+        let uses = reader.array(object.field("uses"))?.compactMap { Use($0, reader: reader) }
+        let branches = reader.branches(object.field("branches"))
+        let effects = reader.array(object.field("effects"))?.compactMap {
+            Effect($0, branches: branches, reader: reader)
+        }
+        let occurrenceOf = reader.id(object.field("occurrence_of"), of: .recurrence(branches: branches))
+        guard reader.problemCount == start, let summary else { return nil }
+        
+        self.summary = summary
+        self.place = place
+        self.participants = participants
+        self.involves = involves
+        self.time = time
+        self.duration = duration
+        self.end = end
+        self.isPublic = isPublic
+        self.uses = uses
+        self.effects = effects
+        self.occurrenceOf = occurrenceOf
+        self.branches = branches
+    }
+    
+    // MARK: - Public
+    // Whether it holds in `branch` (AKASHA-9, What holds in a branch).
+    func holds(in branch: String) -> Bool {
+        branches?.contains(branch) ?? true
+    }
+    
+    // The changes its `exists` effects make to `entity`, in the order of its effects.
+    func stageChanges(of entity: String) -> [StageChange] {
+        (effects ?? []).compactMap { effect in
+            guard case let .exists(changed, change) = effect, changed == entity else { return nil }
+            
+            return change
+        }
+    }
+    
+    // MARK: - Private
+}

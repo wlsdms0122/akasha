@@ -95,12 +95,12 @@ struct WriteLockTests {
         let sut = try bundle.lock()
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { _ = try bundle.lock() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { _ = try bundle.lock() }
         let world = try bundle.read()
         try sut.release()
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
+        #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
         #expect(world == World(version: .implementation, records: [], log: []))
         let next = try bundle.lock()
         try next.release()
@@ -146,7 +146,7 @@ struct WriteLockTests {
     @Test("a batch written to a world of an earlier version writes the implementation's version")
     func raisesEarlierVersion() throws {
         // Given
-        try database().execute("UPDATE akasha SET version = '0.0'")
+        try database().execute("UPDATE akasha SET version = '0.0.0'")
         let batch = AcceptedBatch(rationale: "", operations: [], added: [], replaced: [], deleted: [])
         
         // When
@@ -155,7 +155,7 @@ struct WriteLockTests {
         try sut.write(batch)
         
         // Then
-        #expect(earlier == Version(major: 0, minor: 0))
+        #expect(earlier == Version(major: 0, minor: 0, patch: 0))
         #expect(try bundle.read().version == .implementation)
     }
     

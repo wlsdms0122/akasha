@@ -3,8 +3,6 @@
 //  Akasha
 //
 
-import Foundation
-
 // Reads the world's tables within the transaction its caller holds, and refuses a bundle that is not a world
 // (AKASHA-7) with every fault it finds.
 struct WorldReader {
@@ -32,21 +30,21 @@ struct WorldReader {
         let version = akashaVersion(of: akasha, reasons: &reasons)
         let records = self.records(of: recordRows ?? [], reasons: &reasons)
         let entries = self.entries(of: logRows ?? [], reasons: &reasons)
-        guard reasons.isEmpty, let version else { throw ShapeRefusal(reasons: reasons) }
+        guard reasons.isEmpty, let version else { throw StageRefusal(reasons: reasons) }
         
         return World(version: version, records: records, log: entries)
     }
     
     // MARK: - Private
     // A world later than the implementation is read no further, since its other tables may be of a later form.
-    private func refuseLaterVersion(_ rows: [[String: DatabaseValue]]?) throws(ShapeRefusal) {
+    private func refuseLaterVersion(_ rows: [[String: DatabaseValue]]?) throws(StageRefusal<ShapeReason>) {
         guard let rows, rows.count == 1, let value = rows[0]["version"], let later = version(value),
             later > .implementation
         else {
             return
         }
         
-        throw ShapeRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)])
+        throw StageRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)])
     }
     
     // The rows of a table of the world, each by the names of the columns it holds of `columns`; `nil` where the
@@ -72,7 +70,7 @@ struct WorldReader {
             reasons.append(ShapeReason(file: table, field: "/\(column)", problem: .missing))
         }
         for column in declared where !columns.contains(where: { isSameName($0, column) }) {
-            reasons.append(ShapeReason(file: table, field: pointer(column), problem: .extra))
+            reasons.append(ShapeReason(file: table, field: JSONPointer().appending(column).text, problem: .extra))
         }
         
         let selection = held.isEmpty ? "1" : held.map { "\"\($0)\"" }.joined(separator: ", ")
@@ -222,10 +220,5 @@ struct WorldReader {
     
     private func foldedCase(_ byte: UInt8) -> UInt8 {
         (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte) ? byte + 32 : byte
-    }
-    
-    // A column's name as a JSON Pointer (RFC 6901) within the table.
-    private func pointer(_ column: String) -> String {
-        "/" + column.replacingOccurrences(of: "~", with: "~0").replacingOccurrences(of: "/", with: "~1")
     }
 }

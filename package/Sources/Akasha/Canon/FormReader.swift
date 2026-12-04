@@ -1,0 +1,207 @@
+//
+//  FormReader.swift
+//  Akasha
+//
+
+// Reads one record's values into their forms, gathering every value not of its form and every id the record refers
+// to. A reader is shared by the values of one record as they read each other, so it is a reference.
+final class FormReader {
+    // MARK: - Property
+    private(set) var problems: [FieldProblem] = []
+    private(set) var references: [Reference] = []
+    private(set) var calendarValues: [CalendarValue] = []
+    
+    var problemCount: Int {
+        problems.count
+    }
+    
+    // MARK: - Initializer
+    init() {}
+    
+    // MARK: - Public
+    func report(_ problem: ShapeProblem, at pointer: JSONPointer) {
+        problems.append(FieldProblem(pointer: pointer, problem: problem))
+    }
+    
+    // A value its calendar holds once every record is read.
+    func add(_ value: CalendarValue) {
+        calendarValues.append(value)
+    }
+    
+    func object(_ field: Field?) -> FieldObject? {
+        guard let field else { return nil }
+        guard case let .object(object) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return FieldObject(object: object, pointer: field.pointer)
+    }
+    
+    // An object of any members, read as it is.
+    func jsonObject(_ field: Field?) -> JSONObject? {
+        guard let field else { return nil }
+        guard case let .object(object) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return object
+    }
+    
+    func array(_ field: Field?) -> [Field]? {
+        guard let field else { return nil }
+        guard case let .array(values) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return values.enumerated().map { Field(value: $1, pointer: field.pointer.appending($0)) }
+    }
+    
+    func string(_ field: Field?) -> String? {
+        guard let field else { return nil }
+        guard case let .string(text) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return text
+    }
+    
+    func strings(_ field: Field?) -> [String]? {
+        guard let elements = array(field) else { return nil }
+        
+        let texts = elements.compactMap { string($0) }
+        guard texts.count == elements.count else { return nil }
+        
+        return texts
+    }
+    
+    func boolean(_ field: Field?) -> Bool? {
+        guard let field else { return nil }
+        guard case let .bool(value) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return value
+    }
+    
+    // An integer of AKASHA-1, JSON values.
+    func integer(_ field: Field?) -> Int? {
+        guard let field else { return nil }
+        guard case let .number(number) = field.value, let integer = number.integer else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return integer
+    }
+    
+    func positiveInteger(_ field: Field?) -> Int? {
+        guard let field, let integer = integer(field) else { return nil }
+        guard integer > 0 else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return integer
+    }
+    
+    // Whether the field holds `value`, for a field that may hold that value and no other (`"public": true`,
+    // `"ends": true`, `"knows": false`); absent, it does not.
+    func flag(_ field: Field?, holding value: Bool) -> Bool {
+        guard let field else { return false }
+        guard field.value == .bool(value) else {
+            report(.form, at: field.pointer)
+            return false
+        }
+        
+        return true
+    }
+    
+    // An id (AKASHA-1, Records), which the reference stage holds to `requirement`.
+    func id(_ field: Field?, of requirement: ReferenceRequirement) -> String? {
+        guard let field else { return nil }
+        guard case let .string(text) = field.value, RecordID(text) != nil else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        references.append(Reference(pointer: field.pointer, target: text, requirement: requirement))
+        
+        return text
+    }
+    
+    func ids(_ field: Field?, of requirement: ReferenceRequirement) -> [String]? {
+        guard let elements = array(field) else { return nil }
+        
+        let ids = elements.compactMap { id($0, of: requirement) }
+        guard ids.count == elements.count else { return nil }
+        
+        return ids
+    }
+    
+    // An event id naming the stage of `entity` its start begins; the entity unread, its form alone.
+    func stage(_ field: Field?, of entity: String?) -> String? {
+        guard let entity else { return id(field, of: .event) }
+        
+        return id(field, of: .start(of: entity))
+    }
+    
+    // At least one branch id, each once (AKASHA-5, Fields).
+    func branches(_ field: Field?) -> [String]? {
+        guard let field, let elements = array(field) else { return nil }
+        guard !elements.isEmpty else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        let start = problemCount
+        var branches: [String] = []
+        for element in elements {
+            guard let branch = id(element, of: .branch) else { continue }
+            guard !branches.contains(branch) else {
+                report(.form, at: element.pointer)
+                continue
+            }
+            
+            branches.append(branch)
+        }
+        guard problemCount == start else { return nil }
+        
+        return branches
+    }
+    
+    // A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
+    // under `calendar` and, where `era` is allowed, a date's, a string under `era` (AKASHA-1, Validation). Holding
+    // it to its calendar's units is AKASHA-3's.
+    func calendarObject(_ field: Field?, era allowsEra: Bool) -> JSONObject? {
+        guard let field else { return nil }
+        guard case let .object(object) = field.value else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        let start = problemCount
+        for member in object.members {
+            let value = Field(value: member.value, pointer: field.pointer.appending(member.name))
+            switch member.name {
+            case "calendar":
+                _ = id(value, of: .calendar)
+                
+            case "era" where allowsEra:
+                _ = string(value)
+                
+            default:
+                _ = integer(value)
+            }
+        }
+        guard problemCount == start else { return nil }
+        
+        return object
+    }
+    
+    // MARK: - Private
+}

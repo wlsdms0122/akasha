@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct JSONObject: Equatable {
+struct JSONObject: Equatable, Sendable {
     // MARK: - Property
     // In ascending code point order of their names, which is the order of their UTF-8 bytes; the text forms write
     // them so, and two objects of equal members hold them alike.
@@ -16,6 +16,13 @@ struct JSONObject: Equatable {
         guard !zip(names, names.dropFirst()).contains(where: { $0 == $1 }) else { return nil }
         
         self.members = members
+    }
+    
+    // Members whose names the code gives, no two alike.
+    init(distinct members: [JSONMember]) {
+        guard let object = JSONObject(members: members) else { preconditionFailure("two members of one name") }
+        
+        self = object
     }
     
     // MARK: - Public
