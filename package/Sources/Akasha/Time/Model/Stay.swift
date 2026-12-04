@@ -17,8 +17,6 @@ struct Stay {
     // The `means` of the `location` effect that gives it; `nil` for an entry's stay.
     let means: String?
     let isLocation: Bool
-    // Whether its event holds only in some branches (AKASHA-9).
-    let isBranched: Bool
     
     // MARK: - Initializer
     init(
@@ -29,8 +27,7 @@ struct Stay {
         from: Int,
         to: Int,
         means: String?,
-        isLocation: Bool,
-        isBranched: Bool
+        isLocation: Bool
     ) {
         self.entity = entity
         self.stage = stage
@@ -40,7 +37,6 @@ struct Stay {
         self.to = to
         self.means = means
         self.isLocation = isLocation
-        self.isBranched = isBranched
     }
     
     // MARK: - Public

@@ -108,13 +108,67 @@ struct StageTimeReader {
     
     // The personal times a reference to `entity` may read at `node` (AKASHA-8, Personal time): in the stage `stage`
     // names, in the one an event's single start or stop of it gives, or in any of its stages. Where the entity has
-    // more than one stage, a reference out of world time may also read a stage's personal time at its stop.
+    // more than one stage, a reference out of world time may also read a stage's personal time at its stop, where a
+    // start in the branch is `from` that stop (AKASHA-9, Personal time across branches).
     func readings(of entity: String, stage: String?, at node: Int, event: String?) -> [PersonalPoint] {
+        lines(of: entity, stage: stage, at: node, event: event).map(\.point)
+    }
+    
+    // The personal times `readings(of:stage:at:event:)` gives, each with the line of its reading (`StageMap`), `nil`
+    // where that is not known.
+    func lines(
+        of entity: String,
+        stage: String?,
+        at node: Int,
+        event: String?
+    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
         let stages = map.stages(meant: entity, stage: stage, at: event)
-        var readings = stages.compactMap { key in map.frames[key].map { PersonalPoint(node: node, origin: $0.origin) } }
+        var lines = stages.compactMap { key in
+            map.frames[key].map { (point: PersonalPoint(node: node, origin: $0.origin), line: map.line(of: key)) }
+        }
         if stage == nil, stages.count > 1 {
-            readings += stages.compactMap { key in
-                map.frames[key].flatMap { frame in frame.stop.map { PersonalPoint(node: $0, origin: frame.origin) } }
+            lines += stages.compactMap { key in
+                guard let frame = map.frames[key], let stop = frame.stop, map.isContinued(key) else { return nil }
+                
+                return (point: PersonalPoint(node: stop, origin: frame.origin), line: map.line(of: key))
+            }
+        }
+        
+        return lines
+    }
+    
+    // The personal times a reference to `entity` in `event` may read at `node` in the readings of `line` it counts
+    // in (AKASHA-9, Personal time across branches): each a stage it may mean, read in a branch the event holds in.
+    // None where it counts in no reading of the line, and `nil` where that is not known: a stage it may mean is on
+    // the line in more than one branch, one is on it and another is not, or it may mean none.
+    func readings(
+        of entity: String,
+        stage: String?,
+        at node: Int,
+        event: String,
+        on line: [String?: Set<StageKey>]
+    ) -> [PersonalPoint]? {
+        let stages = map.stages(meant: entity, stage: stage, at: event)
+        let held = map.branches(of: event)
+        var counted: [(key: StageKey, branch: String?, frame: StageFrame)] = []
+        for key in stages {
+            let branches = held.filter { line[$0]?.contains(key) == true }
+            guard branches.count <= 1 else { return nil }
+            
+            if let branch = branches.first, let frame = map.frame(of: key, in: branch) {
+                counted.append((key: key, branch: branch, frame: frame))
+            }
+        }
+        guard !stages.isEmpty, counted.isEmpty || counted.count == stages.count else { return nil }
+        
+        var readings = counted.map { PersonalPoint(node: node, origin: $0.frame.origin) }
+        if stage == nil, stages.count > 1 {
+            readings += counted.compactMap { counted in
+                guard let stop = counted.frame.stop, map.reading(in: counted.branch).isContinued(counted.key) else {
+                    return nil
+                }
+                
+                return PersonalPoint(node: stop, origin: counted.frame.origin)
             }
         }
         
