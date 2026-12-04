@@ -5,18 +5,22 @@
 
 // The finite choices a history makes that more than one record may read (AKASHA-2, Truth): the value of each `text`
 // proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
-// first change, and each stage's position at the point of each anchor a `located` statement is read at. Each is one
-// node, whose distance after node 0 names the choice, so every constraint that reads a choice reads the same one and
-// its negation is that of its difference bounds:
+// first change, each stage's position at the point of each anchor a `located` statement is read at, and, for each
+// entity and what it knows, the instant before its first change of knowing at which it came to know through no
+// recorded way, or none (AKASHA-4, Knowledge in one history). Each is one node, whose distance after node 0 names the
+// choice, so every constraint that reads a choice reads the same one and its negation is that of its difference
+// bounds:
 //
-// - a truth value is `true` where the node lies after node 0, and `false` where it does not;
+// - a truth value is `true` where the node lies after node 0, and `false` where it does not, as whether there is an
+//   instant of coming to know is;
+// - the instant of coming to know is a node of its own, read only where there is one;
 // - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
 //   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
 // - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
 //   somewhere no record names where it lies at most 0 or after the last number.
 //
 // The nodes are made once, from every record, so dropping a record drops what it reads of a choice, not the choice.
-// A string, key, relation or position that no record reads gets a node of its own each time it is read. So does
+// A string, key, relation, position or knowing that no record reads gets nodes of its own each time it is read. So does
 // every one in a world with branches, where a history fixes each choice in each branch (AKASHA-2, Truth), and two
 // reads in two branches may differ.
 struct ChoiceTable {
@@ -31,6 +35,8 @@ struct ChoiceTable {
     private let relations: [String: [String: [String: Int]]]
     // By stage and the anchor's point.
     private let positions: [StageKey: [TimePoint: Int]]
+    // By entity, then what is known in the order the records name it: the instant's node and the truth's.
+    private let knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]
     
     // MARK: - Initializer
     init(canon: Canon, map: StageMap, table: PointTable) {
@@ -41,6 +47,7 @@ struct ChoiceTable {
             self.values = [:]
             self.relations = [:]
             self.positions = [:]
+            self.knowings = [:]
             return
         }
         
@@ -49,6 +56,7 @@ struct ChoiceTable {
         var values: [String: [String: [JSONValue]]] = [:]
         var relations: [String: [String: [String: Int]]] = [:]
         var positions: [StageKey: [TimePoint: Int]] = [:]
+        var knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]] = [:]
         func noteAttribute(entity: String, key: String, value: JSONValue) {
             if attributes[entity]?[key] == nil {
                 attributes[entity, default: [:]][key] = table.makeNode()
@@ -60,6 +68,12 @@ struct ChoiceTable {
         func noteRelation(entity: String, relation: String, counterpart: String) {
             if relations[entity]?[relation]?[counterpart] == nil {
                 relations[entity, default: [:]][relation, default: [:]][counterpart] = table.makeNode()
+            }
+        }
+        func noteKnowing(entity: String, knowledge: Knowledge) {
+            if !(knowings[entity] ?? []).contains(where: { $0.knowledge == knowledge }) {
+                let instant = (knowledge: knowledge, node: table.makeNode(), truth: table.makeNode())
+                knowings[entity, default: []].append(instant)
             }
         }
         func noteProposition(_ proposition: Proposition) {
@@ -81,6 +95,15 @@ struct ChoiceTable {
                     positions[key, default: [:]][point] = table.makeNode()
                 }
                 
+            case let .knows(.some(entity), _, knowledge, _, _):
+                noteKnowing(entity: entity, knowledge: knowledge)
+                if case let .proposition(inner) = knowledge {
+                    noteProposition(inner)
+                    if case let .did(_, _, event, _) = inner {
+                        noteKnowing(entity: entity, knowledge: .event(event))
+                    }
+                }
+                
             case let .not(inner), let .holdsIn(_, inner):
                 noteProposition(inner)
                 
@@ -92,6 +115,11 @@ struct ChoiceTable {
             if let statement = record.statement {
                 noteProposition(statement.holds)
             }
+            for use in record.event?.uses ?? [] {
+                if case let .proposition(proposition) = use.knowledge {
+                    noteProposition(proposition)
+                }
+            }
             for effect in record.event?.effects ?? [] {
                 switch effect {
                 case let .attribute(entity, _, key, value):
@@ -99,6 +127,9 @@ struct ChoiceTable {
                     
                 case let .relation(entity, _, relation, counterpart, _):
                     noteRelation(entity: entity, relation: relation, counterpart: counterpart)
+                    
+                case let .learns(_, _, .proposition(proposition), _, _):
+                    noteProposition(proposition)
                     
                 default:
                     break
@@ -111,6 +142,7 @@ struct ChoiceTable {
         self.values = values
         self.relations = relations
         self.positions = positions
+        self.knowings = knowings
     }
     
     // MARK: - Public
@@ -163,10 +195,21 @@ struct ChoiceTable {
         return isNegated ? holding.negation() ?? .always : holding
     }
     
-    // MARK: - Private
-    private func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
+    // The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.
+    func instant(of knowledge: Knowledge, by entity: String) -> (node: Int, truth: Int) {
+        guard let known = knowings[entity]?.first(where: { $0.knowledge == knowledge }) else {
+            return (node: table.makeNode(), truth: table.makeNode())
+        }
+        
+        return (node: known.node, truth: known.truth)
+    }
+    
+    // Where the truth value the node names is `true`, or where it is `false` when negated.
+    func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
         isNegated
             ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
             : TimeConstraint([.difference(from: node, to: 0, most: Bound(0, isStrict: true))])
     }
+    
+    // MARK: - Private
 }
