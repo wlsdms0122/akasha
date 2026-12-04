@@ -11,6 +11,10 @@
 // stage of a `location` effect's entity holds its event. A reference that may mean more than one stage is one
 // alternative for each, as a negated window is.
 //
+// A time `at` read on its failing side, false at every instant it allows, is read over its instants where they form
+// one interval (`window(of:)`, `StageWindow`), in each stage the reference may mean there, and adds nothing where
+// they do not.
+//
 // An event's constraints hold in every branch it holds in, over the readings there (AKASHA-9, Histories): a
 // reference or a stop in it means one stage, the same in each of those branches. A proposition is read in the
 // branch of the map.
@@ -75,7 +79,11 @@ struct StageTimeReader {
     
     // The constraint a time proposition of stages makes, or its negation; none where this stage cannot state it.
     func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
-        reading(proposition, isNegated: isNegated).map { [$0] } ?? []
+        if isNegated, let failing = failing(proposition) {
+            return failing
+        }
+        
+        return reading(proposition, isNegated: isNegated).map { [$0] } ?? []
     }
     
     // Where a reference to `entity` at `event`, holding `from` to `to`, means `stage`, or where it does not. It is
@@ -175,8 +183,8 @@ struct StageTimeReader {
         return readings
     }
     
-    // A time `at` is read at a node of its own placed in the time, which holds where some instant of it does; its
-    // negation, at every instant, is no set of alternatives and is not read.
+    // A time `at` is read at a node of its own placed in the time, which holds where some instant of it does. Its
+    // negation, at every instant, is read over `window(of:)` instead, and not here.
     func point(of moment: Moment, isNegated: Bool) -> StagePoint? {
         switch moment {
         case let .anchor(anchor):
@@ -192,7 +200,155 @@ struct StageTimeReader {
         }
     }
     
+    // The instants a time `at` allows, where they form one interval: each edge of each form bounds them, at a node
+    // of its own where it lies at an offset from its node. `nil` for an anchor, and where a form's instants are not
+    // one interval: it has conditions or exclusions, its outside is not known, or it leans on the granule holding the
+    // point, as a partial date or a part list in any granule does.
+    func window(of moment: Moment) -> StageWindow? {
+        guard case let .time(time) = moment else { return nil }
+        
+        let probe = table.makeNode()
+        var definitions: [TimeAtom] = []
+        var lowers: [(node: Int, isInclusive: Bool)] = []
+        var uppers: [(node: Int, isInclusive: Bool)] = []
+        for window in reader.windows(of: time, for: probe) {
+            guard
+                window.isComplementable,
+                window.conditions.isEmpty,
+                window.exclusions.isEmpty,
+                !window.definitions.contains(where: { $0.mentions(probe) })
+            else {
+                return nil
+            }
+            
+            definitions += window.definitions
+            for (edge, isLower) in [(window.lower, true), (window.upper, false)] {
+                guard let edge else { continue }
+                guard let placed = placing(edge) else { return nil }
+                
+                definitions += placed.atoms
+                if isLower {
+                    lowers.append((node: placed.node, isInclusive: edge.isInclusive))
+                } else {
+                    uppers.append((node: placed.node, isInclusive: edge.isInclusive))
+                }
+            }
+        }
+        
+        return StageWindow(definitions: definitions, lowers: lowers, uppers: uppers)
+    }
+    
+    // Each stage a reference to `entity` may mean at an instant of `window`, with the window read in it, and where
+    // another of those stages holds an instant of that, which the reference may mean there instead (AKASHA-8,
+    // References to an entity). Never where `stage` names the stage.
+    func readings(
+        of entity: String,
+        stage: String?,
+        in window: StageWindow
+    ) -> [(key: StageKey, window: StageWindow, others: TimeConstraint)] {
+        let stages = map.stages(meant: entity, stage: stage, at: nil)
+        
+        return stages.compactMap { key in
+            guard let frame = map.frames[key] else { return nil }
+            
+            let read = window.within(frame)
+            var others = TimeConstraint.never
+            if stage == nil {
+                for other in stages where other != key {
+                    guard let otherFrame = map.frames[other] else { continue }
+                    guard let meeting = read.meeting(otherFrame), let joined = others.or(meeting) else {
+                        others = .always
+                        break
+                    }
+                    
+                    others = joined
+                }
+            }
+            
+            return (key: key, window: read, others: others)
+        }
+    }
+    
     // MARK: - Private
+    // The node at the edge, a node of its own `offset` after the edge's node unless that is 0; `nil` where the offset
+    // has no negation in `Int`'s range.
+    private func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom])? {
+        guard edge.offset != 0 else { return (node: edge.node, atoms: []) }
+        guard let back = try? edge.offset.negated() else { return nil }
+        
+        let node = table.makeNode()
+        
+        return (node: node, atoms: [
+            .difference(from: edge.node, to: node, most: Bound(edge.offset)),
+            .difference(from: node, to: edge.node, most: Bound(back))
+        ])
+    }
+    
+    // Where `exists` or `age` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
+    // propositions): each stage that may be meant there misses the window, or, for `age`, the stretch of its personal
+    // time at that age does, or another stage holds the instants the reference reads in it. `nil` for any other
+    // proposition or `at`, which `reading` reads.
+    //
+    // A place exists only where a stage of each place that contains it holds the instant as well; its failing is
+    // not read where a container may not exist somewhere.
+    private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
+        switch proposition {
+        case let .exists(entity, stage, at):
+            guard let window = window(of: at) else { return nil }
+            
+            for container in containment.containers(of: entity) {
+                let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
+                guard frames.contains(where: { $0.start == nil && $0.stop == nil }) else { return [] }
+            }
+            let missed = map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
+                map.frames[key].map { window.within($0).emptiness() }
+            }
+            
+            return [TimeConstraint(window.definitions)] + missed
+            
+        case let .age(entity, stage, value, at, calendar):
+            guard let window = window(of: at) else { return nil }
+            guard
+                map.tracksPersonalTime(of: entity),
+                value >= 0,
+                let length = try? reader.ageLength(in: calendar),
+                let least = try? value.multiplied(by: length),
+                let most = try? least.adding(length),
+                let backLeast = try? least.negated(),
+                let backMost = try? most.negated()
+            else {
+                return []
+            }
+            
+            var constraints = [TimeConstraint(window.definitions)]
+            for reading in readings(of: entity, stage: stage, in: window) {
+                let young = table.makeNode()
+                let old = table.makeNode()
+                let origin = reading.window.origin
+                constraints.append(TimeConstraint([
+                    .difference(from: origin, to: young, most: Bound(least)),
+                    .difference(from: young, to: origin, most: Bound(backLeast)),
+                    .difference(from: origin, to: old, most: Bound(most)),
+                    .difference(from: old, to: origin, most: Bound(backMost))
+                ]))
+                let missed = reading.window.misses(
+                    from: [PersonalPoint(node: young, origin: origin)],
+                    absent: .never,
+                    ends: [(reading: PersonalPoint(node: old, origin: origin), given: .always)],
+                    isEndedEarlier: false
+                )
+                if let failed = missed?.or(reading.others) {
+                    constraints.append(failed)
+                }
+            }
+            
+            return constraints
+            
+        default:
+            return nil
+        }
+    }
+    
     // A stage the reference may mean holds `from` to `to` in every branch `event` holds in, the same stage in each;
     // none where a stage that reaches both ways without end there holds every span.
     private func held(_ entity: String, stage: String?, at event: String, from: Int, to: Int) -> TimeConstraint? {
