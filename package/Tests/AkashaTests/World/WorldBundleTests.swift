@@ -137,10 +137,10 @@ struct WorldBundleTests {
         }
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { try sut.read() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.read() }
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: [ShapeReason(file: "", field: "", problem: .form)]))
+        #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "", field: "", problem: .form)]))
     }
     
     @Test("a world later than the implementation refuses with version alone, and is read no further")
@@ -151,10 +151,10 @@ struct WorldBundleTests {
         try database().execute("DROP TABLE log")
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { try sut.read() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.read() }
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
+        #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
     }
     
     @Test("a table or the row of akasha not of the forms of a world refuses with a reason for each fault",
@@ -167,10 +167,10 @@ struct WorldBundleTests {
         }
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { try sut.read() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.read() }
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: reasons))
+        #expect(refusal == StageRefusal(reasons: reasons))
     }
     
     @Test("a row of records or log not of the forms of a world refuses with a reason for each fault",
@@ -183,10 +183,10 @@ struct WorldBundleTests {
         }
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { try sut.read() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.read() }
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: reasons))
+        #expect(refusal == StageRefusal(reasons: reasons))
     }
     
     @Test("a world reads its records by id and its log by batch, whatever else the database and bundle hold")
@@ -247,10 +247,10 @@ struct WorldBundleTests {
         try database().execute("UPDATE akasha SET version = '1.0'")
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { _ = try sut.lock() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { _ = try sut.lock() }
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
+        #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
         try database().execute("UPDATE akasha SET version = '0.1'")
         let lock = try sut.lock()
         #expect(lock.world == World(version: .implementation, records: [], log: []))

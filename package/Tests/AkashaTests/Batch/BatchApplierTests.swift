@@ -1,0 +1,198 @@
+//
+//  BatchApplierTests.swift
+//  AkashaTests
+//
+
+import Foundation
+import Testing
+@testable import Akasha
+
+@Suite("Batch Applier Tests")
+struct BatchApplierTests {
+    // MARK: - Property
+    private let folder: TemporaryFolder
+    private let bundle: WorldBundle
+    private let parser = JSONParser()
+    
+    private let first = """
+        {"rationale": "the twins", "ops": [{"op": "put", "record": {"id": "a", "type": "event", "participants": []}}, \
+        {"op": "put", "record": {"id": "b", "type": "entity"}}]}
+        """
+    private let second = """
+        {"rationale": "the funeral moves", "ops": [{"op": "put", "record": {"id": "c", "type": "entity"}}, \
+        {"op": "delete", "id": "b"}, \
+        {"op": "put", "record": {"id": "a", "type": "event", "participants": [{"entity": "c"}]}}]}
+        """
+    
+    // MARK: - Initializer
+    init() throws {
+        folder = try TemporaryFolder()
+        bundle = WorldBundle(url: folder.url.appending(path: "sollae.akasha"))
+        try bundle.create()
+    }
+    
+    // MARK: - Test
+    @Test("an accepted batch replaces the world with the copy, is logged with its changes and reports its impact")
+    func acceptsBatch() throws {
+        // Given
+        let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
+        _ = try sut.apply(bytes(first))
+        
+        // When
+        let impact = try sut.apply(bytes(second))
+        
+        // Then
+        let entities = EntityChange(old: try parser.parse("[]"), new: try parser.parse(#"[{"entity": "c"}]"#))
+        #expect(impact == Impact(records: [
+            .replaced("a", fields: [.changed("participants", entities: entities)]),
+            .deleted("b"),
+            .added("c")
+        ]))
+        let world = try bundle.read()
+        #expect(world.records == [
+            try record(#"{"id": "a", "type": "event", "participants": [{"entity": "c"}]}"#),
+            try record(#"{"id": "c", "type": "entity"}"#)
+        ])
+        guard case let .object(batch) = try parser.parse(second), case let .array(operations) = batch["ops"] else {
+            Issue.record("the batch has no ops")
+            return
+        }
+        #expect(world.log.last == LogEntry(
+            batch: 2,
+            rationale: "the funeral moves",
+            operations: operations,
+            added: ["c"],
+            replaced: ["a"],
+            deleted: ["b"]
+        ))
+    }
+    
+    @Test("a dry run reports what apply would, writes nothing and does not wait for the write lock")
+    func dryRunWritesNothing() throws {
+        // Given
+        let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
+        _ = try sut.apply(bytes(first))
+        let before = try bundle.read()
+        let lock = try bundle.lock()
+        
+        // When
+        let impact = try sut.dryRun(bytes(second))
+        
+        // Then
+        try lock.release()
+        #expect(try bundle.read() == before)
+        let applied = try sut.apply(bytes(second))
+        #expect(impact == applied)
+    }
+    
+    @Test("a batch that is not JSON refuses at the shape stage with one reason at the whole batch")
+    func refusesNotJSON() throws {
+        // Given
+        let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(#"{"rationale": "\ud800", "ops": []}"#)) }
+        
+        // Then
+        #expect(refusal == .shape(StageRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)])))
+    }
+    
+    @Test("an apply while another command holds the write lock refuses with locked")
+    func refusesLocked() throws {
+        // Given
+        let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
+        let lock = try bundle.lock()
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(first)) }
+        
+        // Then
+        try lock.release()
+        #expect(refusal == .shape(StageRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])))
+    }
+    
+    @Test("the shape stage lists the batch's, the records' and the validator's reasons, each where its record is from")
+    func refusesShape() throws {
+        // Given
+        try database().execute(#"INSERT INTO records VALUES ('z', '{"id": "z"}')"#)
+        let validator = RecordValidatorMock(shape: { copy throws(StageRefusal<ShapeReason>) in
+            throw StageRefusal(reasons: [copy.reason(about: "a", field: "/n", problem: .missing)])
+        })
+        let sut = BatchApplier(bundle: bundle, validator: validator)
+        let batch = """
+            {"rationale": "", "ops": [{"op": "put", "record": {"id": "Bad", "type": "t"}}, \
+            {"op": "delete", "id": "q"}, {"op": "put", "record": {"id": "a"}}, \
+            {"op": "put", "record": {"id": "a", "type": 1}}, {"op": "move"}]}
+            """
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(batch)) }
+        
+        // Then
+        #expect(refusal == .shape(StageRefusal(reasons: [
+            ShapeReason(operation: 0, id: "Bad", file: nil, field: "/id", problem: .form),
+            ShapeReason(operation: 1, id: "q", file: nil, field: "/id", problem: .absent),
+            ShapeReason(operation: 3, id: "a", file: nil, field: "", problem: .form),
+            ShapeReason(operation: 3, id: "a", file: nil, field: "/n", problem: .missing),
+            ShapeReason(operation: 4, file: nil, field: "", problem: .form),
+            ShapeReason(id: "z", file: "records/z", field: "", problem: .form)
+        ])))
+        #expect(validator.stages == ["shape"])
+        #expect(try bundle.read().log.isEmpty)
+    }
+    
+    @Test("the first stage after shape that finds anything refuses, and the stages after it are not run")
+    func stopsAtFirstStage() throws {
+        // Given
+        let reason = ReferenceReason(id: "a", field: "/at", target: "x", problem: .absent)
+        let validator = RecordValidatorMock(reference: { _ throws(StageRefusal<ReferenceReason>) in
+            throw StageRefusal(reasons: [reason])
+        })
+        let sut = BatchApplier(bundle: bundle, validator: validator)
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(first)) }
+        
+        // Then
+        #expect(refusal == .reference(StageRefusal(reasons: [reason])))
+        #expect(validator.stages == ["shape", "reference"])
+        #expect(try bundle.read().records.isEmpty)
+    }
+    
+    @Test("a checks refusal reports the impact the batch would have had and writes nothing")
+    func refusesChecksWithImpact() throws {
+        // Given
+        let reason = CheckReason(check: "travel", fields: [JSONMember(name: "entity", value: .string("b"))])
+        let validator = RecordValidatorMock(check: { _ throws(StageRefusal<CheckReason>) in
+            throw StageRefusal(reasons: [reason])
+        })
+        let sut = BatchApplier(bundle: bundle, validator: validator)
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(first)) }
+        
+        // Then
+        let impact = Impact(records: [.added("a"), .added("b")])
+        #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
+        #expect(validator.stages == ["shape", "reference", "time", "checks"])
+        #expect(try bundle.read() == World(version: .implementation, records: [], log: []))
+        let next = try bundle.lock()
+        try next.release()
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private func bytes(_ text: String) -> [UInt8] {
+        Array(text.utf8)
+    }
+    
+    private func record(_ text: String) throws -> Record {
+        guard case let .object(object) = try parser.parse(text) else { throw JSONParseError.syntax(offset: 0) }
+        
+        return try #require(Record(object))
+    }
+    
+    private func database() throws -> Database {
+        try Database(path: bundle.url.appending(path: "world.db").path(percentEncoded: false), creating: false)
+    }
+}
