@@ -49,6 +49,27 @@ struct SupervaluationTests {
             "participants": [{"entity": "mara"}]
             """#)
     ]
+    // Mara is born at hour 0 of year 1 and leaves `br_a` at hour 0 of year 31, arriving in `br_b` at hour 0 of year 5,
+    // as old as she left. Events of no participant lie at hour 12 of years 7 and 40.
+    private static let crossing = [
+        TimeFixture.calendar,
+        mara,
+        #"{"type": "branch", "id": "br_a"}"#,
+        #"{"type": "branch", "id": "br_b"}"#,
+        TimeFixture.event("ev_arrive", #"""
+            "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"],
+            "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]
+            """#),
+        TimeFixture.event("ev_birth", #"""
+            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [\#(born)]
+            """#),
+        TimeFixture.event("ev_depart", #"""
+            "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"],
+            "effects": [{"kind": "exists", "entity": "mara", "ends": true}]
+            """#),
+        TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
+        TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#)
+    ]
     // Mara, calm until day 3, says x on day 1; a statement says the sky is red.
     private static let moods = [
         TimeFixture.calendar,
@@ -260,6 +281,25 @@ struct SupervaluationTests {
         (believing, somebody(believes: "x", except: #"["kael"]"#, at: "ev_mid"), .open)
     ]
     
+    // Propositions read in one branch of `crossing`, or in the one branch of a world without branches.
+    private static let branchReadings: [([String], String, String?, Truth)] = [
+        (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_a", .true),
+        (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_b", .false),
+        (crossing, #"{"not": {"did": {"event": "ev_depart"}}}"#, "br_b", .true),
+        (crossing, #"{"in": "br_a", "holds": {"did": {"event": "ev_depart"}}}"#, "br_b", .true),
+        (crossing, #"{"in": "br_b", "holds": {"did": {"event": "ev_depart"}}}"#, "br_a", .false),
+        // Along her predecessor, read in `br_a`, she is 30 at her arrival and 32 two and a half years later.
+        (crossing, age(32, stage: "ev_arrive", at: "ev_q"), "br_b", .true),
+        (crossing, age(33, stage: "ev_arrive", at: "ev_q"), "br_b", .false),
+        (crossing, age(32, stage: "ev_arrive", at: "ev_q"), "br_a", .false),
+        (crossing, age(39, stage: "ev_birth", at: "ev_x"), "br_b", .true),
+        (crossing, age(39, stage: "ev_birth", at: "ev_x"), "br_a", .false),
+        (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_a", .false),
+        (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_b", .true),
+        (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
+        (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -271,6 +311,19 @@ struct SupervaluationTests {
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))
+        
+        // Then
+        #expect(read == truth)
+    }
+    
+    @Test("a proposition read in one branch is true, false or open across the histories of that branch",
+          arguments: branchReadings)
+    func readsTruthInBranch(records: [String], proposition: String, branch: String?, truth: Truth) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(proposition), in: branch)
         
         // Then
         #expect(read == truth)
@@ -312,6 +365,10 @@ struct SupervaluationTests {
     
     // MARK: - Public
     // MARK: - Private
+    private static func age(_ value: Int, stage: String, at anchor: String) -> String {
+        #"{"age": {"entity": "mara", "stage": "\#(stage)", "value": \#(value), "at": "\#(anchor)"}}"#
+    }
+    
     private static func knows(_ entity: String, event: String, at anchor: String) -> String {
         #"{"knows": {"entity": "\#(entity)", "event": "\#(event)", "at": "\#(anchor)"}}"#
     }
