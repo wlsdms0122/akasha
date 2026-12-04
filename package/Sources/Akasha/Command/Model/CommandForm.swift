@@ -13,6 +13,8 @@ enum CommandForm: Equatable {
     case apply(world: URL, isDryRun: Bool)
     case export(world: URL, folder: URL)
     case `import`(folder: URL, world: URL)
+    // `akasha ask <world> <question>`, with `--with <batch file>` the file's batch.
+    case ask(world: URL, question: String, batch: URL?)
     
     // MARK: - Initializer
     // The form of `arguments`, the command line's after the program's name; `nil` where they are of none.
@@ -35,6 +37,12 @@ enum CommandForm: Equatable {
             
         case ("import", 2):
             self = .import(folder: paths[0], world: paths[1])
+            
+        case ("ask", 2) where QuestionAsker.names.contains(arguments[2]):
+            self = .ask(world: paths[0], question: arguments[2], batch: nil)
+            
+        case ("ask", 4) where QuestionAsker.names.contains(arguments[2]) && arguments[3] == "--with":
+            self = .ask(world: paths[0], question: arguments[2], batch: paths[3])
             
         default:
             return nil

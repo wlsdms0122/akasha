@@ -1,0 +1,65 @@
+//
+//  QuestionAsker.swift
+//  Akasha
+//
+
+// Asks a question of a world (AKASHA-6): reads its input, refuses with every value at fault, and otherwise answers
+// it, in a world with branches in the branch the input names or else in each branch (AKASHA-6, Branches).
+struct QuestionAsker {
+    // MARK: - Property
+    // The questions this implementation answers, by name.
+    private static let questions: [String: any Question.Type] = [
+        "record": RecordQuestion.self,
+        "find": FindQuestion.self,
+        "between": BetweenQuestion.self,
+        "order": OrderQuestion.self,
+        "age": AgeQuestion.self,
+        "stages": StagesQuestion.self,
+        "where": WhereQuestion.self,
+        "truth": TruthQuestion.self
+    ]
+    
+    static var names: Set<String> {
+        Set(questions.keys)
+    }
+    
+    private let world: WorldHistory
+    // The input as a whole is not of its form.
+    private let whole = QuestionReason(field: "", problem: .form)
+    
+    // MARK: - Initializer
+    init(world: WorldHistory) {
+        self.world = world
+    }
+    
+    // MARK: - Public
+    // The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
+    func answer(_ name: String, input text: [UInt8]) throws(QuestionRefusal) -> JSONValue {
+        guard let type = Self.questions[name] else { throw QuestionRefusal(reasons: [whole]) }
+        guard case let .object(object)? = try? JSONParser().parse(text) else {
+            throw QuestionRefusal(reasons: [whole])
+        }
+        
+        let input = QuestionInput(object: object, world: world)
+        let question = type.init(input)
+        let branches = world.canon.branches
+        let branch = branches.isEmpty ? nil : input.reader.id(input.field("branch"), of: .branch)
+        let reasons = input.closedReasons()
+        guard reasons.isEmpty, let question else { throw QuestionRefusal(reasons: reasons.isEmpty ? [whole] : reasons) }
+        
+        guard !branches.isEmpty, branch == nil, !type.isAnsweredOnce else {
+            let answers = try question.answers(in: [branch])
+            
+            return .object(JSONObject(distinct: answers.first ?? []))
+        }
+        
+        let answers = try question.answers(in: branches)
+        let entries = zip(branches, answers).map { branch, members in
+            JSONValue.object(JSONObject(distinct: [JSONMember(name: "branch", value: .string(branch))] + members))
+        }
+        
+        return .object(JSONObject(distinct: [JSONMember(name: "branches", value: .array(entries))]))
+    }
+    
+    // MARK: - Private
+}

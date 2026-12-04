@@ -33,5 +33,23 @@ struct AgeRange: Equatable {
     }
     
     // MARK: - Public
+    // As AKASHA-8 writes ages; `nil` is no ages, `null`.
+    static func json(of ages: AgeRange?) -> JSONValue {
+        guard let ages else { return .null }
+        
+        return .object(JSONObject(distinct: [
+            JSONMember(name: "least", value: JSONValue(ages.least)),
+            JSONMember(name: "most", value: JSONValue(ages.most))
+        ]))
+    }
+    
+    // The ages holding both, over histories of either.
+    func joined(with other: AgeRange) -> AgeRange {
+        let least = least.flatMap { own in other.least.map { min(own, $0) } }
+        let most = most.flatMap { own in other.most.map { max(own, $0) } }
+        
+        return AgeRange(least: least, most: most)
+    }
+    
     // MARK: - Private
 }
