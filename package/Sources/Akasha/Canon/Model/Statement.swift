@@ -22,5 +22,13 @@ struct Statement: Equatable {
     }
     
     // MARK: - Public
+    // Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
+    // branches.
+    func holds(in branch: String?) -> Bool {
+        guard let branch else { return true }
+        
+        return branches?.contains(branch) ?? true
+    }
+    
     // MARK: - Private
 }

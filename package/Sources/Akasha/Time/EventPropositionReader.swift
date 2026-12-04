@@ -5,16 +5,17 @@
 
 // Reads `did` and `says` (AKASHA-2, Propositions). An event's participants and effects are recorded whole, so without
 // `stage` each is a constant of the records. With `stage` it depends on which stage each entry or effect means
-// (AKASHA-8, References to an entity), a choice each constraint reads on its own. An event that holds only in some
-// branches is not read, as its truth differs between branches (AKASHA-9).
+// (AKASHA-8, References to an entity), a choice each constraint reads on its own. Each is read in `branch`, where
+// both are `false` of an event that does not hold there (AKASHA-2, Truth).
 struct EventPropositionReader {
     // MARK: - Property
     private let events: [String: Event]
+    private let branch: String?
     private let stageReader: StageTimeReader
     private let table: PointTable
     
     // MARK: - Initializer
-    init(canon: Canon, stageReader: StageTimeReader, table: PointTable) {
+    init(canon: Canon, branch: String?, stageReader: StageTimeReader, table: PointTable) {
         var events: [String: Event] = [:]
         for record in canon.records {
             if let event = record.event {
@@ -23,6 +24,7 @@ struct EventPropositionReader {
         }
         
         self.events = events
+        self.branch = branch
         self.stageReader = stageReader
         self.table = table
     }
@@ -55,7 +57,8 @@ struct EventPropositionReader {
         role: String?,
         isNegated: Bool
     ) -> TimeConstraint? {
-        guard let event = events[id], event.branches == nil else { return nil }
+        guard let event = events[id] else { return nil }
+        guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
         guard let entity else { return constant(true, isNegated: isNegated) }
         
         let start = table.node(.event(id, .start))
@@ -88,7 +91,8 @@ struct EventPropositionReader {
         event id: String,
         isNegated: Bool
     ) -> TimeConstraint? {
-        guard let event = events[id], event.branches == nil else { return nil }
+        guard let event = events[id] else { return nil }
+        guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
         
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))

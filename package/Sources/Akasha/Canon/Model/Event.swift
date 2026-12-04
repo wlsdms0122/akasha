@@ -61,9 +61,12 @@ struct Event: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch).
-    func holds(in branch: String) -> Bool {
-        branches?.contains(branch) ?? true
+    // Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
+    // branches.
+    func holds(in branch: String?) -> Bool {
+        guard let branch else { return true }
+        
+        return branches?.contains(branch) ?? true
     }
     
     // The changes its `exists` effects make to `entity`, in the order of its effects.
