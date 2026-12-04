@@ -112,6 +112,11 @@ struct TravelTime {
         return giving.min().map { ids[$0] }
     }
     
+    // The least the route at `index` of `routes` lasts; `nil` where its numbers leave `Int`'s range.
+    func least(ofRoute index: Int) -> Bound? {
+        leasts[index]
+    }
+    
     // MARK: - Private
     // The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none is.
     private func leastTravel(

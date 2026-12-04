@@ -22,7 +22,8 @@ struct QuestionAsker {
             "claims": ClaimsQuestion.self,
             "changes": ChangesQuestion.self,
             "timeline": TimelineQuestion.self,
-            "search": SearchQuestion.self
+            "search": SearchQuestion.self,
+            "open": OpenListQuestion.self
         ]
     }
     
