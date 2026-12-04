@@ -5,8 +5,8 @@
 
 // The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
 // each record into its type's form and holds what the forms bound across records, the reference stage holds every
-// id a record refers to, and the time stage places the points. The checks stage is not implemented yet: it finds
-// nothing. It stands apart from the canon and the time modules, as it runs both.
+// id a record refers to, the time stage places the points, and the checks stage runs the `travel` check over the
+// histories (AKASHA-4, Checks). It stands apart from the canon and the time modules, as it runs both.
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer
@@ -53,7 +53,10 @@ struct CanonValidator: RecordValidator {
         try TimeStage(canon: canon).history()
     }
     
-    func check(_ history: History) throws(StageRefusal<CheckReason>) {}
+    func check(_ history: History) throws(StageRefusal<CheckReason>) {
+        let reasons = TravelCheck(history: history).reasons()
+        guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
+    }
     
     // MARK: - Public
     // MARK: - Private

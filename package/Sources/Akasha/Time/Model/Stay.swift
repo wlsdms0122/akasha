@@ -17,6 +17,9 @@ struct Stay {
     // The `means` of the `location` effect that gives it; `nil` for an entry's stay.
     let means: String?
     let isLocation: Bool
+    // Whether the `location` effect that gives it has `way`, an explained move (AKASHA-4, Whereabouts in one
+    // history).
+    let isExplained: Bool
     
     // MARK: - Initializer
     init(
@@ -27,7 +30,8 @@ struct Stay {
         from: Int,
         to: Int,
         means: String?,
-        isLocation: Bool
+        isLocation: Bool,
+        isExplained: Bool
     ) {
         self.entity = entity
         self.stage = stage
@@ -37,6 +41,7 @@ struct Stay {
         self.to = to
         self.means = means
         self.isLocation = isLocation
+        self.isExplained = isExplained
     }
     
     // MARK: - Public
