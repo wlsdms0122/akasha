@@ -6,18 +6,23 @@
 // Reads the time constraints of stages and personal time (AKASHA-8, Stages and personal time, References to an
 // entity, Personal time): each stop's stage holds its event, each participant entry's stage holds its presence, a
 // later start continues its predecessor's personal time, and `exists`, `age` and `lived` read stages and personal
-// time. A reference that may mean more than one stage is one alternative for each, as a negated window is.
+// time. A place an event names is a reference to it too (AKASHA-4, Event fields read here): the stage it means, and a
+// stage of each place that contains it, holds the event, or, for an entry's `place`, the entry's presence; and the
+// stage of a `location` effect's entity holds its event. A reference that may mean more than one stage is one
+// alternative for each, as a negated window is.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
     private let table: PointTable
     private let reader: TimeFormReader
+    private let containment: PlaceContainment
     
     // MARK: - Initializer
-    init(map: StageMap, table: PointTable, reader: TimeFormReader) {
+    init(map: StageMap, table: PointTable, reader: TimeFormReader, containment: PlaceContainment) {
         self.map = map
         self.table = table
         self.reader = reader
+        self.containment = containment
     }
     
     // MARK: - Public
@@ -25,7 +30,16 @@ struct StageTimeReader {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
         var constraints: [TimeConstraint] = []
+        if let place = event.place {
+            constraints += placing(place, at: id, from: start, to: end)
+        }
         for effect in event.effects ?? [] {
+            if case let .location(entity, stage, place, _, _) = effect {
+                constraints += placing(place, at: id, from: start, to: end)
+                if let constraint = held(entity, stage: stage, at: id, from: start, to: end) {
+                    constraints.append(constraint)
+                }
+            }
             guard case let .exists(entity, change) = effect else { continue }
             
             switch change {
@@ -44,12 +58,12 @@ struct StageTimeReader {
         for (index, participant) in (event.participants ?? []).enumerated() {
             let from = participant.from == nil ? start : table.node(.entry(id, index: index, .start))
             let to = participant.to == nil ? end : table.node(.entry(id, index: index, .end))
-            let stages = map.stages(meant: participant.entity, stage: participant.stage, at: id)
-            let alternatives = stages.map { map.holding($0, from: from, to: to) }
-            // A stage that reaches both ways without end holds every presence.
-            guard !alternatives.isEmpty, !alternatives.contains(where: \.isEmpty) else { continue }
-            
-            constraints.append(TimeConstraint(alternatives: alternatives))
+            if let constraint = held(participant.entity, stage: participant.stage, at: id, from: from, to: to) {
+                constraints.append(constraint)
+            }
+            if let place = participant.place {
+                constraints += placing(place, at: id, from: from, to: to)
+            }
         }
         
         return constraints
@@ -121,6 +135,25 @@ struct StageTimeReader {
     }
     
     // MARK: - Private
+    // A stage the reference may mean holds `from` to `to`; none where a stage that reaches both ways without end
+    // holds every span.
+    private func held(_ entity: String, stage: String?, at event: String?, from: Int, to: Int) -> TimeConstraint? {
+        let alternatives = map.stages(meant: entity, stage: stage, at: event).map {
+            map.holding($0, from: from, to: to)
+        }
+        guard !alternatives.isEmpty, !alternatives.contains(where: \.isEmpty) else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives)
+    }
+    
+    // The stage the reference to `place` at `event` means holds `from` to `to`, and so does a stage of each place
+    // that contains it.
+    private func placing(_ place: String, at event: String, from: Int, to: Int) -> [TimeConstraint] {
+        let containers = containment.containers(of: place).map { held($0, stage: nil, at: nil, from: from, to: to) }
+        
+        return ([held(place, stage: nil, at: event, from: from, to: to)] + containers).compactMap { $0 }
+    }
+    
     // The stop is that of one stage it may belong to, which holds its event, and the stage's origin is the stop's.
     private func stopping(_ entity: String, at event: String, start: Int, end: Int) -> TimeConstraint {
         let lag = map.lag(ofStopOf: entity, at: event)
@@ -178,8 +211,18 @@ struct StageTimeReader {
             
             let stages = map.stages(meant: entity, stage: stage, at: nil)
             let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
+            // A place exists only where a stage of each place that contains it holds the instant as well.
+            var result = picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
+            for container in containment.containers(of: entity) {
+                let holding = TimeConstraint(alternatives: map.stages(meant: container, stage: nil, at: nil).map {
+                    map.holding($0, from: point.node, to: point.node)
+                })
+                result = isNegated
+                    ? holding.negation().flatMap { result?.or($0) }
+                    : result?.and(holding)
+            }
             
-            return picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
+            return result
             
         case let .age(entity, stage, value, at, calendar):
             guard

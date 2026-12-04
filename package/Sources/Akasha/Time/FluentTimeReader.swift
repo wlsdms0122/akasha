@@ -12,6 +12,9 @@
 // - it fails where some stop lies at or before p and no start lies after that stop and at or before p;
 // - with no change at or before p, it has the value the history gives it before its first change (`ChoiceTable`).
 //
+// A stage `stage` names that does not hold the point has no personal time there, and the fluent read through it is
+// `false` there (AKASHA-8, Personal time).
+//
 // The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
 // reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
 // entity has a lived stretch, whose personal time is not tracked, or where a change's event holds only in some
@@ -83,6 +86,17 @@ struct FluentTimeReader {
             }
             
             result = joined
+        }
+        if let stage {
+            let holding = TimeConstraint(map.holding(
+                StageKey(entity: fluent.entity, start: stage),
+                from: point.node,
+                to: point.node
+            ))
+            let held = holding.and(result)
+            guard let read = isNegated ? held.flatMap { holding.negation()?.or($0) } : held else { return [] }
+            
+            result = read
         }
         
         return TimeConstraint(point.atoms).and(result).map { [$0] } ?? []
