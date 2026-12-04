@@ -13,7 +13,7 @@ enum TimeForm: Equatable {
     case part(PartList)
     
     // MARK: - Initializer
-    init?(_ field: Field, reader: FormReader) {
+    init?(_ field: Field, reader: FormReader, isPartialDateAllowed: Bool) {
         guard var object = reader.object(field) else { return nil }
         
         let start = reader.problemCount
@@ -43,10 +43,9 @@ enum TimeForm: Equatable {
         guard reader.problemCount == start, let form else { return nil }
         
         self = form
+        reader.add(.form(form, at: field.pointer, isPartialDateAllowed: isPartialDateAllowed))
     }
     
-    // `ordinal` with a finest number of 0 refuses at the shape stage, which needs the span's calendar to know its
-    // finest unit (AKASHA-3), so it is not held here.
     private init?(
         offsetFrom anchor: Anchor?,
         _ direction: TimeDirection,

@@ -1,0 +1,224 @@
+//
+//  CalendarConformance.swift
+//  Akasha
+//
+
+// Holds what AKASHA-3 bounds across records at the shape stage: one reference calendar in a world where any record
+// holds a time, a date or a span; each `base` naming a unit of one length and forming no cycle between calendars;
+// and every date, span and part list to its calendar where that calendar is in the copy and passes the stage itself
+// (AKASHA-1, Validation). A calendar passes it itself when it reads into its form and its `base` holds; the dates
+// its own `start` and eras hold do not decide it, so that two calendars may start from each other's dates.
+struct CalendarConformance {
+    // MARK: - Property
+    private let canon: Canon
+    // The calendars without `base`, of which a world holding a time holds one.
+    private let referenceCalendars: [String]
+    
+    // The calendar a date, a span or a part list without `calendar` is of, where the world holds one.
+    private var reference: String? {
+        referenceCalendars.count == 1 ? referenceCalendars.first : nil
+    }
+    
+    // MARK: - Initializer
+    init(canon: Canon) {
+        self.canon = canon
+        self.referenceCalendars = canon.records.filter { $0.calendar != nil && $0.calendar?.base == nil }.map(\.id)
+    }
+    
+    // MARK: - Public
+    func reasons(copy: WorldCopy) -> [ShapeReason] {
+        var reasons: [ShapeReason] = []
+        // A count no record takes part in has one reason with every other field `null` (AKASHA-1, Refusals).
+        if canon.records.contains(where: { !$0.calendarValues.isEmpty }), referenceCalendars.count != 1 {
+            reasons += referenceCalendars.isEmpty
+                ? [copy.reason(about: nil, field: nil, problem: .count)]
+                : referenceCalendars.map { copy.reason(about: $0, field: "", problem: .count) }
+        }
+        for record in canon.records {
+            let reader = FormReader()
+            if let problem = baseProblem(of: record.id) {
+                reader.report(problem.problem, at: problem.pointer)
+            }
+            for value in record.calendarValues {
+                hold(value, reader: reader)
+            }
+            reasons += reader.problems.map { $0.reason(about: record.id, in: copy) }
+        }
+        
+        return reasons
+    }
+    
+    // MARK: - Private
+    // `base` forms a cycle between calendars, or names a calendar of the canon and not a unit of it whose granules
+    // all have one length (AKASHA-3, The calendar record). A `base` naming no calendar is the reference stage's.
+    private func baseProblem(of id: String) -> FieldProblem? {
+        guard let base = canon.record(id)?.calendar?.base else { return nil }
+        
+        let pointer = JSONPointer().appending("base")
+        guard !isInBaseCycle(id) else { return FieldProblem(pointer: pointer.appending("calendar"), problem: .cycle) }
+        guard let named = canon.record(base.calendar)?.calendar else { return nil }
+        guard
+            named.unitIndex(named: base.unit) != nil,
+            let lengths = named.lengths(of: base.unit),
+            lengths.lowerBound == lengths.upperBound
+        else {
+            return FieldProblem(pointer: pointer.appending("unit"), problem: .form)
+        }
+        
+        return nil
+    }
+    
+    private func isInBaseCycle(_ id: String) -> Bool {
+        var visited: Set<String> = []
+        var current = canon.record(id)?.calendar?.base?.calendar
+        while let calendar = current, !visited.contains(calendar) {
+            guard calendar != id else { return true }
+            
+            visited.insert(calendar)
+            current = canon.record(calendar)?.calendar?.base?.calendar
+        }
+        
+        return false
+    }
+    
+    // The calendar `id` names where it is in the canon and passes the stage itself.
+    private func calendar(_ id: String) -> WorldCalendar? {
+        guard let calendar = canon.record(id)?.calendar, baseProblem(of: id) == nil else { return nil }
+        
+        return calendar
+    }
+    
+    // The calendar a value naming `named` is of: the reference calendar where it names none. A value naming the
+    // reference calendar is not of its form (AKASHA-3, Other calendars).
+    private func calendarID(named: String?, at pointer: JSONPointer, reader: FormReader) -> String? {
+        guard let named else { return reference }
+        guard named != reference else {
+            reader.report(.form, at: pointer)
+            return nil
+        }
+        
+        return named
+    }
+    
+    // The length of one granule of the last unit of the calendar `id`, in granules of the reference calendar's
+    // last unit, through the `base` of each calendar to it.
+    private func scale(of id: String) -> Double? {
+        guard let calendar = self.calendar(id) else { return nil }
+        guard let base = calendar.base else { return id == reference ? 1 : nil }
+        guard
+            let length = self.calendar(base.calendar)?.lengths(of: base.unit),
+            let scale = scale(of: base.calendar)
+        else {
+            return nil
+        }
+        
+        return Double(base.count) * length.lowerBound * scale
+    }
+    
+    private func hold(_ value: CalendarValue, reader: FormReader) {
+        switch value {
+        case let .date(date, pointer, isPartialAllowed):
+            guard
+                let id = calendarID(named: date.calendar, at: pointer, reader: reader),
+                let calendar = self.calendar(id)
+            else {
+                return
+            }
+            
+            _ = date.unit(in: calendar, at: pointer, isPartialAllowed: isPartialAllowed, reader: reader)
+            
+        case let .span(span, pointer):
+            guard
+                let id = calendarID(named: span.calendar, at: pointer, reader: reader),
+                let calendar = self.calendar(id)
+            else {
+                return
+            }
+            
+            _ = span.unit(in: calendar, at: pointer, reader: reader)
+            
+        case let .form(form, pointer, isPartialDateAllowed):
+            hold(form, at: pointer, isPartialDateAllowed: isPartialDateAllowed, reader: reader)
+        }
+    }
+    
+    private func hold(_ form: TimeForm, at pointer: JSONPointer, isPartialDateAllowed: Bool, reader: FormReader) {
+        switch form {
+        case let .at(date, part):
+            let datePointer = pointer.appending("at")
+            let id = calendarID(named: date.calendar, at: datePointer, reader: reader)
+            let unit = id.flatMap { self.calendar($0) }.flatMap { calendar in
+                date.unit(in: calendar, at: datePointer, isPartialAllowed: isPartialDateAllowed, reader: reader)
+            }
+            if let part {
+                hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)
+            }
+            
+        case let .offset(_, _, span, isOrdinal, part):
+            // The span is held as a value of its own, so its unit is found here without its reasons.
+            let silent = FormReader()
+            let id = calendarID(named: span.calendar, at: pointer, reader: silent)
+            let unit = id.flatMap { self.calendar($0) }.flatMap { calendar in
+                span.unit(in: calendar, at: pointer, reader: silent)
+            }
+            // With `ordinal` the anchor's granule is the first, so the finest number counts from 1 (AKASHA-8, Time
+            // forms).
+            if isOrdinal, let unit, case let .number(number) = span.object[unit], number.integer == 0 {
+                reader.report(.form, at: pointer)
+            }
+            if let part {
+                hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)
+            }
+            
+        case .within:
+            break
+            
+        case let .part(list):
+            // A part form has no date or span, so its list may name any calendar.
+            hold(list, at: pointer.appending("part"), formCalendar: nil, formUnit: nil, reader: reader)
+        }
+    }
+    
+    // A part list without `calendar` is of the form's calendar and has the form's unit; one naming the form's
+    // calendar is not of its form, and one of another calendar has a unit none of whose granules is longer than the
+    // form's unit's shortest (AKASHA-3, Instants and granules; AKASHA-8, Time forms).
+    private func hold(
+        _ list: PartList,
+        at pointer: JSONPointer,
+        formCalendar: String?,
+        formUnit: String?,
+        reader: FormReader
+    ) {
+        if let named = list.calendar, named == formCalendar {
+            reader.report(.form, at: pointer)
+            return
+        }
+        guard
+            let id = list.calendar ?? formCalendar ?? reference,
+            let calendar = self.calendar(id),
+            let unit = list.unit(in: calendar, at: pointer, reader: reader),
+            let formCalendar,
+            let formUnit
+        else {
+            return
+        }
+        guard list.calendar != nil else {
+            if !unit.utf8.elementsEqual(formUnit.utf8) {
+                reader.report(.form, at: pointer)
+            }
+            return
+        }
+        guard
+            let listLongest = calendar.lengths(of: unit)?.upperBound,
+            let formShortest = self.calendar(formCalendar)?.lengths(of: formUnit)?.lowerBound,
+            let listScale = scale(of: id),
+            let formScale = scale(of: formCalendar)
+        else {
+            return
+        }
+        
+        if listLongest * listScale > formShortest * formScale {
+            reader.report(.form, at: pointer)
+        }
+    }
+}

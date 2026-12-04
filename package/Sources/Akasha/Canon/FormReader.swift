@@ -9,6 +9,7 @@ final class FormReader {
     // MARK: - Property
     private(set) var problems: [FieldProblem] = []
     private(set) var references: [Reference] = []
+    private(set) var calendarValues: [CalendarValue] = []
     
     var problemCount: Int {
         problems.count
@@ -20,6 +21,11 @@ final class FormReader {
     // MARK: - Public
     func report(_ problem: ShapeProblem, at pointer: JSONPointer) {
         problems.append(FieldProblem(pointer: pointer, problem: problem))
+    }
+    
+    // A value its calendar holds once every record is read.
+    func add(_ value: CalendarValue) {
+        calendarValues.append(value)
     }
     
     func object(_ field: Field?) -> FieldObject? {
@@ -86,6 +92,16 @@ final class FormReader {
     func integer(_ field: Field?) -> Int? {
         guard let field else { return nil }
         guard case let .number(number) = field.value, let integer = number.integer else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return integer
+    }
+    
+    func positiveInteger(_ field: Field?) -> Int? {
+        guard let field, let integer = integer(field) else { return nil }
+        guard integer > 0 else {
             report(.form, at: field.pointer)
             return nil
         }
