@@ -40,7 +40,7 @@ struct CommandTests {
         ["export", "/nonexistent-akasha/a.akasha"],
         ["import", "/nonexistent-akasha/export"],
         ["ask", "/nonexistent-akasha/a.akasha"],
-        ["ask", "/nonexistent-akasha/a.akasha", "open"],
+        ["ask", "/nonexistent-akasha/a.akasha", "unknown"],
         ["ask", "/nonexistent-akasha/a.akasha", "record", "--with"],
         ["ask", "/nonexistent-akasha/a.akasha", "record", "--dry-run", "/nonexistent-akasha/b.json"],
         ["Init", "/nonexistent-akasha/a.akasha"],

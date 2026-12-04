@@ -218,13 +218,18 @@ struct BatchApplierTests {
              "latest": {"year": 1, "month": 1, "day": 2, "hour": 23}}
             """#)
         let ages = try parser.parse(#"{"least": 0, "most": null}"#)
+        let way = try parser.parse(#"""
+            {"kind": "way", "entity": "mara", "places": ["inn", "keep"],
+             "trips": [{"stays": ["ev_a", "ev_b"], "gap": {"value": 48, "strict": true}}], "known": 72}
+            """#)
         let impact = Impact(
             records: [.added("cal"), .added("ev_a", range: first), .added("ev_b", range: second)]
                 + ["inn", "keep", "mara", "rt"].map { .added($0) },
             order: [OrderChange(first: "ev_a", second: "ev_b", old: nil, new: .before)],
             age: ["ev_a", "ev_b"].map { event in
                 AgeChange(event: event, entity: "mara", stage: nil, old: .null, new: ages, branch: nil)
-            }
+            },
+            open: [OpenChange(question: way, change: "opened", branch: nil)]
         )
         #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
         #expect(try bundle.read().records.isEmpty)
