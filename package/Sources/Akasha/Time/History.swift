@@ -1,0 +1,105 @@
+//
+//  History.swift
+//  Akasha
+//
+
+// The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
+// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
+// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
+// lies after another.
+struct History {
+    // MARK: - Property
+    private let solutions: [DistanceMatrix]
+    private let nodes: [TimePoint: Int]
+    // The reference calendar, in which ranges are written; a world without one has no bounded range.
+    private let reference: CalendarGrid?
+    private let stages: [StageKey: StageFrame]
+    // L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
+    private let ageLength: Int?
+    
+    // MARK: - Initializer
+    init(
+        solutions: [DistanceMatrix],
+        nodes: [TimePoint: Int],
+        reference: CalendarGrid?,
+        stages: [StageKey: StageFrame] = [:],
+        ageLength: Int? = nil
+    ) {
+        self.solutions = solutions
+        self.nodes = nodes
+        self.reference = reference
+        self.stages = stages
+        self.ageLength = ageLength
+    }
+    
+    // MARK: - Public
+    // How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
+    // point of the records.
+    func distance(from: TimePoint, to: TimePoint) -> DistanceRange? {
+        guard let start = nodes[from], let end = nodes[to] else { return nil }
+        
+        return distance(fromNode: start, toNode: end)
+    }
+    
+    // Where the point lies, as its distance after instant 0 of the reference calendar.
+    func range(of point: TimePoint) -> DistanceRange? {
+        guard let node = nodes[point] else { return nil }
+        
+        return distance(fromNode: 0, toNode: node)
+    }
+    
+    // Its range as AKASHA-8 writes it: `earliest` the granule of the last unit holding the greatest instant no
+    // history places it before, `latest` the one holding the least instant none places it after, or the one ending
+    // there where none places it at that instant.
+    func timeRange(of point: TimePoint) -> TimeRange {
+        timeRange(ofNode: nodes[point])
+    }
+    
+    // Where the stage's start lies; `nil` where the stage reaches back without end.
+    func startRange(of stage: StageKey) -> TimeRange? {
+        stages[stage]?.start.map { timeRange(ofNode: $0) }
+    }
+    
+    // Where the stage's stop lies; `nil` where no stop can belong to it and it reaches on without end.
+    func stopRange(of stage: StageKey) -> TimeRange? {
+        stages[stage]?.stop.map { timeRange(ofNode: $0) }
+    }
+    
+    // The stage's personal time at the point, in granules of the reference calendar's last unit, where no lived
+    // stretch lies before the point in the stage. Whether the stage holds the point is the caller's.
+    func personalTime(of stage: StageKey, at point: TimePoint) -> DistanceRange? {
+        guard let origin = stages[stage]?.origin, let node = nodes[point] else { return nil }
+        
+        return distance(fromNode: origin, toNode: node)
+    }
+    
+    // The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted in the reference calendar's first
+    // unit, read as `personalTime(of:at:)` is.
+    func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
+        guard let ageLength, let personalTime = personalTime(of: stage, at: point) else { return nil }
+        
+        return AgeRange(personalTime: personalTime, length: ageLength)
+    }
+    
+    // MARK: - Private
+    private func timeRange(ofNode node: Int?) -> TimeRange {
+        let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
+        let earliest = range?.least.flatMap { date(holding: $0.value) }
+        let latest = range?.most.flatMap { most in
+            date(holding: most.isStrict && most.value > Int.min ? most.value - 1 : most.value)
+        }
+        
+        return TimeRange(earliest: earliest, latest: latest)
+    }
+    
+    private func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
+        let ranges = solutions.map { $0.distance(from: start, to: end) }
+        guard let first = ranges.first else { return nil }
+        
+        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
+    }
+    
+    private func date(holding instant: Int) -> JSONObject? {
+        try? reference?.date(holding: instant)
+    }
+}

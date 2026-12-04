@@ -122,7 +122,7 @@ A **fluent** is one of:
 | `{"attribute": {"entity", "key", "value"}}` | the entity's attribute `key` has `value` |
 | `{"relation": {"a", "relation", "b"}}` | `a` is `relation` of `b` |
 
-A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)): an `attribute` fluent in its `entity`'s and a `relation` fluent in its `a`'s. A fluent's **changes** are points at which it starts or stops holding, each at the end of its event in the stage the effect's reference means:
+A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)): an `attribute` fluent in its `entity`'s and a `relation` fluent in its `a`'s. A fluent's **changes** are points at which it starts or stops holding, each at the end of its event in the stage the effect's reference means, or, where it means the entity out of world time, at the personal time [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) gives there:
 
 - An `attribute` effect of an entity and key starts, at the end of its event, the fluent with that value, and stops every fluent of that entity and key with a value not equal to it ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)).
 - A `relation` effect starts the fluent it names at the end of its event, or with `ends`, stops it there.

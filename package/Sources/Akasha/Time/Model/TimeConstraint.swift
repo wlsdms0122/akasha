@@ -1,0 +1,70 @@
+//
+//  TimeConstraint.swift
+//  Akasha
+//
+
+// A time constraint: one of `alternatives` holds, each a set of atoms that all hold. Most have one; a negated form
+// has one for each way a point can lie outside it.
+struct TimeConstraint {
+    // MARK: - Property
+    let alternatives: [[TimeAtom]]
+    
+    // Holds in every placement.
+    static var always: TimeConstraint {
+        TimeConstraint([])
+    }
+    
+    // Holds in no placement.
+    static var never: TimeConstraint {
+        TimeConstraint(alternatives: [])
+    }
+    
+    // MARK: - Initializer
+    init(_ atoms: [TimeAtom]) {
+        self.alternatives = [atoms]
+    }
+    
+    init(alternatives: [[TimeAtom]]) {
+        self.alternatives = alternatives
+    }
+    
+    // MARK: - Public
+    // The constraint that holds where this one does not: for each alternative one of its atoms fails, so one
+    // alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
+    // `nil` where an atom has no negation as atoms or the ways number more than `limit`; adding none is then sound.
+    func negation(limit: Int = 64) -> TimeConstraint? {
+        var result: [[TimeAtom]] = [[]]
+        for alternative in alternatives {
+            guard !alternative.contains(where: \.isNever) else { continue }
+            
+            var failures: [TimeAtom] = []
+            for atom in alternative {
+                guard let negation = atom.negation() else { return nil }
+                
+                failures += negation
+            }
+            result = result.flatMap { prefix in failures.map { prefix + [$0] } }
+            guard result.count <= limit else { return nil }
+        }
+        
+        return TimeConstraint(alternatives: result)
+    }
+    
+    // Where both hold: one alternative for each pair; `nil` where they number more than `limit`.
+    func and(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint? {
+        guard alternatives.count * other.alternatives.count <= limit else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives.flatMap { first in
+            other.alternatives.map { first + $0 }
+        })
+    }
+    
+    // Where either holds; `nil` where the alternatives number more than `limit`.
+    func or(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint? {
+        guard alternatives.count + other.alternatives.count <= limit else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives + other.alternatives)
+    }
+    
+    // MARK: - Private
+}

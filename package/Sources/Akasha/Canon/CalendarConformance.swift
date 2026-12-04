@@ -57,11 +57,9 @@ struct CalendarConformance {
         let pointer = JSONPointer().appending("base")
         guard !isInBaseCycle(id) else { return FieldProblem(pointer: pointer.appending("calendar"), problem: .cycle) }
         guard let named = canon.record(base.calendar)?.calendar else { return nil }
-        guard
-            named.unitIndex(named: base.unit) != nil,
-            let lengths = named.lengths(of: base.unit),
-            lengths.lowerBound == lengths.upperBound
-        else {
+        // Lengths past `Int`'s range are the time stage's: no placement reaches them.
+        let lengths = named.lengths(of: base.unit)
+        guard named.unitIndex(named: base.unit) != nil, lengths.map({ $0.lowerBound == $0.upperBound }) ?? true else {
             return FieldProblem(pointer: pointer.appending("unit"), problem: .form)
         }
         
@@ -101,8 +99,8 @@ struct CalendarConformance {
     }
     
     // The length of one granule of the last unit of the calendar `id`, in granules of the reference calendar's
-    // last unit, through the `base` of each calendar to it.
-    private func scale(of id: String) -> Double? {
+    // last unit, through the `base` of each calendar to it; `nil` past `Int`'s range.
+    private func scale(of id: String) -> Int? {
         guard let calendar = self.calendar(id) else { return nil }
         guard let base = calendar.base else { return id == reference ? 1 : nil }
         guard
@@ -112,7 +110,11 @@ struct CalendarConformance {
             return nil
         }
         
-        return Double(base.count) * length.lowerBound * scale
+        let unitScale = length.lowerBound.multipliedReportingOverflow(by: scale)
+        let product = unitScale.partialValue.multipliedReportingOverflow(by: base.count)
+        guard !unitScale.overflow, !product.overflow else { return nil }
+        
+        return product.partialValue
     }
     
     private func hold(_ value: CalendarValue, reader: FormReader) {
@@ -217,7 +219,10 @@ struct CalendarConformance {
             return
         }
         
-        if listLongest * listScale > formShortest * formScale {
+        // A length past `Int`'s range is the time stage's to refuse.
+        let listLength = listLongest.multipliedReportingOverflow(by: listScale)
+        let formLength = formShortest.multipliedReportingOverflow(by: formScale)
+        if !listLength.overflow, !formLength.overflow, listLength.partialValue > formLength.partialValue {
             reader.report(.form, at: pointer)
         }
     }

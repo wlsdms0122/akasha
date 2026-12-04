@@ -1,0 +1,34 @@
+//
+//  GridUnit.swift
+//  Akasha
+//
+
+// A unit whose granules a point may be held to: a unit of the chain by its level, or a cycle of `per` granules of
+// the chain unit at `level`, one of which begins at that unit's granule `startIndex` (AKASHA-3, Instants and
+// granules).
+enum GridUnit: Equatable {
+    // MARK: - Property
+    case chain(level: Int)
+    case cycle(level: Int, per: Int, startIndex: Int)
+    
+    var level: Int {
+        switch self {
+        case let .chain(level):
+            return level
+            
+        case let .cycle(level, _, _):
+            return level
+        }
+    }
+    
+    // How many granules of `level` one granule of it holds, and so lies from one of its starts to the next.
+    var stride: Int {
+        guard case let .cycle(_, per, _) = self else { return 1 }
+        
+        return per
+    }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
+}
