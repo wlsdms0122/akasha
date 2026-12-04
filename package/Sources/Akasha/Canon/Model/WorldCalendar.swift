@@ -96,38 +96,57 @@ struct WorldCalendar: Equatable {
     }
     
     // The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
-    // cycle's are `per` times its unit's, which bound it where its unit's granules differ in length.
-    func lengths(of name: String) -> ClosedRange<Double>? {
+    // cycle's are `per` times its unit's, which bound it where its unit's granules differ in length. `nil` where a
+    // length leaves `Int`'s range, which no placement reaches (AKASHA-8).
+    func lengths(of name: String) -> ClosedRange<Int>? {
         if let cycle = cycle(named: name) {
             guard let lengths = lengths(of: cycle.unit) else { return nil }
             
-            return (lengths.lowerBound * Double(cycle.per))...(lengths.upperBound * Double(cycle.per))
+            let shortest = lengths.lowerBound.multipliedReportingOverflow(by: cycle.per)
+            let longest = lengths.upperBound.multipliedReportingOverflow(by: cycle.per)
+            guard !shortest.overflow, !longest.overflow else { return nil }
+            
+            return shortest.partialValue...longest.partialValue
         }
-        guard let index = unitIndex(named: name) else { return nil }
-        
-        let lengths = positionalLengths()[index]
+        guard let index = unitIndex(named: name), let lengths = granuleLengths()?[index] else { return nil }
         
         return (lengths.min() ?? 1)...(lengths.max() ?? 1)
     }
     
-    // MARK: - Private
-    // Names compare by code points, as ids and keys do.
-    private func isName(_ name: String, _ other: String) -> Bool {
-        name.utf8.elementsEqual(other.utf8)
-    }
-    
-    // Each unit's granule lengths in granules of the last unit, by its number inside its parent, or one where all
-    // are alike. A unit counted by parent is held by a unit counted by one count, so its own granules are alike.
-    private func positionalLengths() -> [[Double]] {
-        var lengths = Array(repeating: [1.0], count: units.count)
+    // Each unit's granule lengths in granules of the last unit, by its number inside its parent from its `first`, or
+    // one where all are alike. A unit counted by parent is held by a unit counted by one count, so its own granules
+    // are alike, and a granule's length and inner order follow from its own number alone. `nil` where a length leaves
+    // `Int`'s range.
+    func granuleLengths() -> [[Int]]? {
+        var lengths = Array(repeating: [1], count: units.count)
         for index in units.indices.dropLast().reversed() {
             let children = lengths[index + 1]
             switch units[index + 1].per {
-            case let .constant(count):
-                lengths[index] = [children.count == 1 ? Double(count) * children[0] : children.reduce(0, +)]
+            case let .constant(count) where children.count == 1:
+                let length = children[0].multipliedReportingOverflow(by: count)
+                guard !length.overflow else { return nil }
+                
+                lengths[index] = [length.partialValue]
+                
+            case .constant:
+                var sum = 0
+                for child in children {
+                    let next = sum.addingReportingOverflow(child)
+                    guard !next.overflow else { return nil }
+                    
+                    sum = next.partialValue
+                }
+                lengths[index] = [sum]
                 
             case let .byParent(counts):
-                lengths[index] = counts.map { Double($0) * children[0] }
+                var byNumber: [Int] = []
+                for count in counts {
+                    let length = children[0].multipliedReportingOverflow(by: count)
+                    guard !length.overflow else { return nil }
+                    
+                    byNumber.append(length.partialValue)
+                }
+                lengths[index] = byNumber
                 
             case .none:
                 break
@@ -135,6 +154,12 @@ struct WorldCalendar: Equatable {
         }
         
         return lengths
+    }
+    
+    // MARK: - Private
+    // Names compare by code points, as ids and keys do.
+    private func isName(_ name: String, _ other: String) -> Bool {
+        name.utf8.elementsEqual(other.utf8)
     }
     
     // `per` is an array only after a unit that is not the first and has an integer `per`, with that many entries.
