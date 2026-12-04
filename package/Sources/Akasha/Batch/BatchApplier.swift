@@ -77,9 +77,9 @@ struct BatchApplier<Validator: RecordValidator> {
         do throws(StageRefusal<ShapeReason>) {
             canon = try validator.shape(copy)
         } catch {
-            throw .shape(StageRefusal(reasons: reasons + error.reasons))
+            throw .shape(StageRefusal(reasons: written(reasons + error.reasons, in: copy)))
         }
-        guard reasons.isEmpty else { throw .shape(StageRefusal(reasons: reasons)) }
+        guard reasons.isEmpty else { throw .shape(StageRefusal(reasons: written(reasons, in: copy))) }
         
         do throws(StageRefusal<ReferenceReason>) {
             try validator.reference(canon)
@@ -102,6 +102,12 @@ struct BatchApplier<Validator: RecordValidator> {
         }
         
         return acceptance
+    }
+    
+    private func written(_ reasons: [ShapeReason], in copy: WorldCopy) -> [ShapeReason] {
+        guard copy.hasBranches else { return reasons }
+        
+        return reasons.map { $0.inBranchedWorld() }
     }
     
     // A record is an object with a string `type`, its discriminator, and an `id` of the id grammar (AKASHA-1,
