@@ -6,22 +6,25 @@
 // An entry of an impact's `records`: an id held on one side only, or whose records before and after are not equal.
 enum RecordChange: Equatable, Sendable {
     // MARK: - Property
-    case added(String)
+    // For an added event, with its range as AKASHA-8 writes it.
+    case added(String, range: JSONValue? = nil)
     // With the fields that differ, in ascending code point order of their names.
     case replaced(String, fields: [FieldChange])
     case deleted(String)
     
     var id: String {
         switch self {
-        case let .added(id), let .replaced(id, _), let .deleted(id):
+        case let .added(id, _), let .replaced(id, _), let .deleted(id):
             return id
         }
     }
     
     var json: JSONValue {
         switch self {
-        case let .added(id):
-            return entry(id, change: "added", fields: [])
+        case let .added(id, range):
+            let member = range.map { [JSONMember(name: "range", value: $0)] } ?? []
+            
+            return entry(id, change: "added", fields: member)
             
         case let .replaced(id, fields):
             let member = JSONMember(name: "fields", value: .array(fields.map(\.json)))

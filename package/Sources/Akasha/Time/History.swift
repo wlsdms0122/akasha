@@ -10,15 +10,15 @@
 struct History {
     // MARK: - Property
     // The stages of the world's entities and their readings in each branch; ages and personal time are read in the
-    // map's branch, the world's first.
+    // map's branch, the world's first unless `reading(in:)` gives another.
     let map: StageMap
     let stays: StayTable
     let travel: TravelTime
+    // The reference calendar, in which ranges are written; a world without one has no bounded range.
+    let reference: CalendarGrid?
     
     private let solutions: [DistanceMatrix]
     private let nodes: [TimePoint: Int]
-    // The reference calendar, in which ranges are written; a world without one has no bounded range.
-    private let reference: CalendarGrid?
     // L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
     private let ageLength: Int?
     
@@ -42,6 +42,19 @@ struct History {
     }
     
     // MARK: - Public
+    // The same histories, with the stages read in `branch`.
+    func reading(in branch: String?) -> History {
+        History(
+            solutions: solutions,
+            nodes: nodes,
+            reference: reference,
+            map: map.reading(in: branch),
+            stays: stays,
+            travel: travel,
+            ageLength: ageLength
+        )
+    }
+    
     // How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
     // point of the records.
     func distance(from: TimePoint, to: TimePoint) -> DistanceRange? {

@@ -10,11 +10,11 @@ struct Acceptance {
     let impact: Impact
     
     // MARK: - Initializer
-    // `batch` applied to `copy`.
-    init(batch: Batch, copy: WorldCopy) {
+    // `batch` applied to `copy`, with its impact.
+    init(batch: Batch, copy: WorldCopy, impact: Impact) {
         let changes = copy.changes
         let added: [Record] = changes.compactMap { change in
-            guard case let .added(id) = change else { return nil }
+            guard case let .added(id, _) = change else { return nil }
             
             return copy.record(id)
         }
@@ -36,7 +36,7 @@ struct Acceptance {
             replaced: replaced,
             deleted: deleted
         )
-        self.impact = Impact(records: changes)
+        self.impact = impact
     }
     
     // MARK: - Public
