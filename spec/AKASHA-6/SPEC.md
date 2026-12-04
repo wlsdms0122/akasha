@@ -1,0 +1,163 @@
+# AKASHA-6: Questions Akasha answers
+
+Status: draft
+
+## Summary
+
+Whoever works with a world, an author or the person making a work from it, asks it questions: when could this have happened, how old was she then, did he know, where was she, is this line true, what is still undecided, where could this event go instead. This spec gives each question Akasha answers, what it takes and what its answer holds. Every answer is computed from the histories the records allow and never changes the world.
+
+## Motivation
+
+The rules of [AKASHA-1](../AKASHA-1/SPEC.md) to [AKASHA-5](../AKASHA-5/SPEC.md) say what is true in a world. They do not say what a reader of the world can ask, so two implementations would answer "when was the siege" one with a date and one with a range, or list the open questions in different orders. In the simulations the recorders asked a small fixed set of questions again and again: a scene check in round 3 took 97 single questions until one question could take a whole scene, and in round 7 a quest designer's five lines were answered in one call. The questions below are that set.
+
+## Rules
+
+### Answers
+
+Every question is asked of the world as it stands, or of the copy a batch leaves, as for a dry run ([AKASHA-1](../AKASHA-1/SPEC.md)); a batch that refuses makes the question refuse with the batch's refusal. A question's input is a JSON object, and its answer is a JSON object, each of the form its row below gives.
+
+A question whose input is not of its form, or that names an id the world does not hold or, where its input holds an event id, a recurrence id, a branch id or an anchor, a record of another type, refuses. An id in an input is of its form only under the grammar of [AKASHA-1](../AKASHA-1/SPEC.md#records). A `stage` in an input that names an event holding no start of the input's entity refuses as a record of another type does. The refusal is:
+
+```
+{"refused": {"stage": "question", "reasons": [{"field": <JSON Pointer>, "problem": <problem>}, ...]}}
+```
+
+with one reason for each value at fault: `field` points to it within the input ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)), and `problem` is `"missing"`, `"extra"` or `"form"`, as at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md), `"absent"` or `"mismatch"`, as at its reference stage, `"time"`, for marks no history can place (below), or `"unbounded"`, for a `fit` whose answer would hold stretches without end (below). `"time"` and `"unbounded"` are found only where the input has no other reason. Reasons are ordered by `field` and then `problem`, in ascending code point order. The ids inside a `truth` item are the exception: they are not looked up (Items).
+
+Every answer but one is **exact**: it follows from the records by the rules of these specs, and two implementations give equal answers. The answer of `search` is a **reference**: it ranks candidates by a method each implementation chooses, and it says so by holding `"reference": true` (Search).
+
+Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives, and a truth as [AKASHA-2](../AKASHA-2/SPEC.md) gives. Every list in an answer is ordered by its entries' first field, or by the entries themselves where they are ids, in ascending code point order, unless its row says otherwise. A list of ids, or of entries, holds each one once. A string *contains* another when the other's code points occur in it in a row, compared exactly.
+
+### Questions
+
+| question | input | answer |
+|---|---|---|
+| `record` | `{"id": <id>}` | `{"record": <record>, "start"?: <range>, "end"?: <range>}`: the record, and for an event the ranges of its start and of its end |
+| `find` | `{"text": <string>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text |
+| `search` | `{"text": <string>, "limit"?: <positive integer>}` | `{"reference": true, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, best first, at most `limit` of them (below) |
+| `timeline` | `{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}`, at least one of the three | `{"events": [{"id": <id>, "range": <range>, "truth": "true" \| "open"}]}`: every event that each given field picks, each with the event's range ([Timeline](#timeline)) |
+| `between` | `{"from": <anchor>, "to": <anchor>}` | a length: from the point `from` names to the point `to` names |
+| `order` | `{"a": <event id>, "b": <event id>}` | `{"order": "before" \| "after" \| "open"}`: the order of `a` and `b` ([AKASHA-1](../AKASHA-1/SPEC.md)) |
+| `age` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"ages": <ages> \| null}`: the entity's ages at `at`, in the stage `stage` names or else in the stage a reference without it means there ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), `null` where it has none there |
+| `stages` | `{"entity": <id>}` | `{"stages": [{"start": <id> \| null, "from": <id> \| null, "stops": [<id>], "lived": [<id>]}]}`: each stage of the entity ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)): the event of its start, `null` for a first stage whose start is not recorded, the event its start's `from` names, `null` for the first stage, the events of the stops that belong to it in some history, and the events of its lived stretches in some history, ordered by `start` with `null` first. In a world with branches each entry also holds `from_branch`, the branch the stop `from` names is read in, `null` for the first stage ([AKASHA-9](../AKASHA-9/SPEC.md#stages-across-branches)) |
+| `who` | `{"event": <event id>}` or `{"that": <proposition>}` | with `event`, `{"participants": [...], "involves": [...], "knowers": [{"entity": <id>, "ways": [{"way": <way>, "event": <id>}], "stops": [<id>]}]}`: its `participants` and `involves` as recorded and in the record's order, empty where it has none, and each entity with a way of knowing it or a stop of knowing it in every history, with each way's name ([AKASHA-4](../AKASHA-4/SPEC.md)) and the event that gives it, ordered as that table and then by event, and the events that give each stop. With `that`, `{"knowers": [...]}` alone, of the same form: each entity with a way of knowing the proposition or a stop of knowing it in every history ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)), and, where the proposition is a `did` of an event and is not `"false"`, with a way of knowing that event or a stop of knowing it in every history. A way of knowing that event is listed under its own name with `"of": <event id>` beside `event`, after the ways of the same name and event without it, and the stops are those of the proposition and of that event |
+| `where` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"places": [{"place": <id>, "truth": "true" \| "open", "stays": [<id>]}]}`: each place where the `located` proposition of the entity, with `stage` where given, is `"true"`, and each where it is `"open"` and a stay makes it `true` in some history, with the events of the stays that make it so |
+| `truth` | `{"marks"?: {<name>: <mark>}, "items": [{"label": <string>, "proposition": <proposition>}]}` | `{"items": [{"label": <string>, "truth": <truth> \| "not-in-canon"}]}`: each item's truth (below), in the order asked |
+| `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" \| "stop", "range": <range>, "ages": <ages> \| null, "lived": <length> \| null}]}`: every effect that starts or stops a fluent the pattern matches (below) |
+| `claims` | `{"entity"?: <id>}` | `{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>]}]}`: every claim ([AKASHA-2](../AKASHA-2/SPEC.md)), or, given an entity, every claim whose `says` or `believes` effect has it as `entity`, each with that effect's `entity` and its truth, and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history |
+| `open` | `{}` | `{"questions": [<open question>]}`: the open questions (below) |
+| `fit` | `{"event": <event id>, "point": "start" \| "end", "from"?: <date>, "to"?: <date>}` | `{"stretches": [<stretch>]}`: the stretches of world time where that point can lie with every other record kept and every check met, within `from` and `to` (below) |
+
+### Branches
+
+In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the input of every question may hold `"branch": <branch id>` beside the fields its row gives, and the question is then answered in that branch: over the records that hold there and the histories of that branch. A question without it is asked in each branch, and its answer is
+
+```
+{"branches": [{"branch": <branch id>, ...}]}
+```
+
+each entry holding the fields of the answer in that branch beside `branch`, ordered by `branch`. `record`, `between`, `order` and `fit` read only the records and the one world clock, which every branch shares, and answer once whether `branch` is given or not; `record` gives the record with its `branches`. `find` and `search` answer once, and with `branch` hold only the records that hold in it.
+
+In a branch, `timeline`, `changes` and `claims` read the events that hold there. `who` of an event that does not hold in the branch has no `participants` and no `involves`, and its `knowers` are the entities that know it there along predecessors or by a way the records of that branch give ([AKASHA-9](../AKASHA-9/SPEC.md#knowing-across-branches)). A knower's ways and stops are those that count for its readings in the branch and for their predecessors, and each way also holds `branch`, the branch whose records give it. `stages` lists the stages in the branch, and `stage` in `age` or `where` that names a start whose event does not hold in the branch means no stage there.
+
+### Timeline
+
+`timeline` picks events by what they are about. `entity` picks every event the entity is a participant of, is involved in, or is named in an effect of, as the value of one of the effect's own fields or an element of one, and not inside its claim. `place` picks every event with a place reference to a place the given place contains: its `place`, the `place` of an entry of its `participants`, or the `place` of a `location` effect ([AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here)). `during` picks the events that the event selector `{"during": <time>}` picks ([AKASHA-4](../AKASHA-4/SPEC.md)). An event is in the answer when every given field picks it. Its `truth` is `"true"` where it is picked in every history, and `"open"` where `during` picks it in some histories and not in others: its start may lie in the time or outside it.
+
+So "what happened with her", "what happened at the old house" and "what happened in 1996" are one question, and "who passed the back corridor that night" is `place` and `during` together.
+
+### Search
+
+A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, by similarity of meaning, or by both, as the implementation chooses. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. Without `limit` an implementation returns as many as it chooses.
+
+`search` is for finding the records a person may mean by a word. What holds of them is asked of the exact questions, with the ids it finds.
+
+### Changes
+
+A **fluent pattern** is a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) with any of its fields left out but `key` of an `attribute` and `relation` of a `relation`. It matches every fluent of its form that has the values it gives.
+
+`changes` answers one entry for each effect of an event that starts a fluent the pattern matches, and for each `relation` effect with `ends` that stops one: the event's id, the fluent the effect names, `"start"` or `"stop"`, the range of the event's end, where the change takes place, the ages there of the fluent's entity, its `a` for a relation, in the stage the effect's reference means, or `null` where it has none ([AKASHA-8](../AKASHA-8/SPEC.md)), and the time that entity has lived there: its personal time in that stage at the change, written as a length ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)), or `null` where its first stage has no recorded start or the reference means no stage there. An `attribute` effect stops every other value of its key; those stops are not entries, and a pattern without `value` lists every value its key is given, in turn. An entity's own `attributes` and `relations` hold before every point and are not changes. Entries are ordered by event and then by fluent, as JSON text in the compact form of [AKASHA-7](../AKASHA-7/SPEC.md#text-forms).
+
+The answer lays out what the records give, and judges nothing of it: the ages and the time lived at which each recorded general was made one, from which the asker sees whether one was the youngest. In round 11 whole years could not tell 16..17 from 17, and the asker needed `between` for each general to separate them. That is a fact of the records, not of the world, which may hold generals no record names.
+
+### Marks
+
+A work shows its history from moments that are often no event of the canon: a quest set in some winter, a scene three days after a man arrived, the year's festival a character says is already past. `truth` may take **marks**, points of the question's own, each under a name of the id grammar ([AKASHA-1](../AKASHA-1/SPEC.md#records)):
+
+```
+mark = {"time": <time>, "occurrence_of"?: <recurrence id>}
+```
+
+A mark lies where its time places a point ([AKASHA-8](../AKASHA-8/SPEC.md)), and with `occurrence_of` it is an occurrence of that recurrence as an event with `occurrence_of` is ([AKASHA-5](../AKASHA-5/SPEC.md)). An item, and the time of a mark, may use the anchor `{"mark": <name>}` for the mark's point. Marks are added to the histories only while the items are answered, and never to the world. Where the marks may lie at more than one place, each item is answered over every placement, so an item is `true` only when it holds wherever the marks may be.
+
+The scene of an episode set in the seventh month of the people's calendar, and that year's festival, are:
+
+```
+{"scene": {"time": {"at": {"calendar": "cal_lunar", "month": 7}}},
+ "festival": {"time": {"after": {"mark": "scene"}, "offset": {"calendar": "cal_lunar", "year": 0}}, "occurrence_of": "rec_lantern"}}
+```
+
+and "this year's festival is already past" is the item `{"when": {"point": {"mark": "scene"}, "time": {"after": {"mark": "festival"}}}}`.
+
+Marks that leave no history refuse the question, with one reason at `/marks` whose problem is `"time"`. An item or a mark's time that uses `{"mark": <name>}` for a name not among the marks is not of its form.
+
+### Items
+
+An item of `truth` is answered with its proposition's truth ([AKASHA-2](../AKASHA-2/SPEC.md)). An item whose proposition names an id the world does not hold, or one whose record is not of the type or kind its field requires ([AKASHA-5](../AKASHA-5/SPEC.md#fields)), is answered `"not-in-canon"`, and the question does not refuse for it. An item's `label` is the asker's name for it, returned as given and not looked up.
+
+### Open questions
+
+The open questions are, in this order of kinds and within a kind by its key, compared field by field in ascending code point order (an array element by element):
+
+| kind | entry | key |
+|---|---|---|
+| `undecided` | `{"kind": "undecided", "id": <id>}`: an `open` record ([AKASHA-5](../AKASHA-5/SPEC.md)) | `id` |
+| `time` | `{"kind": "time", "event": <id>}`: an event whose start is unbounded on either side | `event` |
+| `source` | `{"kind": "source", "entity": <id>, "event": <id>, "by": [<id>]}` or `{"kind": "source", "entity": <id>, "that": <proposition>, "by": [<id>]}`: an entity, an event or a proposition, and the events of the tellings and actings that need a source ([AKASHA-4](../AKASHA-4/SPEC.md#open-questions)), in ascending code point order | `entity`, then `event` or `that`, a `that` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)) |
+| `way` | `{"kind": "way", "entity": <id>, "places": [<id>, <id>], "trips": [{"stays": [<id>, <id>], "gap": <bound>}], "known": <integer>}`: an entity and two places in ascending code point order; for each pair of its stays between them that raises the question, the events that give the two stays, in ascending code point order, and the most time between them, a bound ([AKASHA-8](../AKASHA-8/SPEC.md)); and the known-way time in granules of the reference calendar's last unit ([AKASHA-4](../AKASHA-4/SPEC.md)). `trips` is ordered by `stays` | `entity`, `places` |
+| `claim` | `{"kind": "claim", "claim": <name>}`: a claim whose truth is `"open"` | `claim` |
+
+### Fit
+
+`fit` removes the constraints the event's own `time`, `duration` and `end` put on the given point, and keeps every other constraint, including those they put on the other point alone. It answers the stretches where the point can lie such that the world with the point there passes the time and checks stages of [AKASHA-1](../AKASHA-1/SPEC.md):
+
+```
+stretch = {"from": <end> | null, "to": <end> | null}
+end     = {"date": <date>, "strict": <boolean>}
+```
+
+An end is the instant at the start of the granule of the reference calendar's last unit that `date` names, written as [AKASHA-8](../AKASHA-8/SPEC.md) writes a range's dates, and `strict` is `true` when the point cannot lie at that instant itself. `null` is an unbounded side. Stretches are disjoint and in time order. The answer is exact: a stretch holds no instant where the point cannot lie, and no instant where it can lies outside every stretch.
+
+`from` and `to` are dates of the reference calendar without `era`. With `from`, the answer holds only the instants from the start of its granule on, and with `to`, only those before the end of its granule; a stretch `from` cuts starts at the start of its granule, not strict, and one `to` cuts ends at the start of the granule after it, strict. Where the point can lie in a recurrence's window, a partial date's granule ([AKASHA-3](../AKASHA-3/SPEC.md)) or a part form's window ([AKASHA-8](../AKASHA-8/SPEC.md)) and nothing bounds them on a side, the stretches go on without end on that side. A `fit` whose answer would then hold infinitely many stretches refuses, with one reason for each such side not bounded by `from` or `to`: at `/from` for the earlier side and `/to` for the later, with problem `"unbounded"`.
+
+## Interactions
+
+Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, stays and the open questions they derive are [AKASHA-4](../AKASHA-4/SPEC.md). `open` records and fluents are [AKASHA-5](../AKASHA-5/SPEC.md). The impact report of a change is [AKASHA-1](../AKASHA-1/SPEC.md), not a question here. What holds in a branch is [AKASHA-9](../AKASHA-9/SPEC.md).
+
+## Alternatives considered
+
+**A general query language.** It would let a reader ask anything, and every implementation would need to agree on its whole grammar and evaluation. The questions here are the ones the simulations asked; a proposition already covers any yes-or-no question about the history, through `truth`.
+
+**Scene times as events of the canon.** In rounds 7 to 9 recorders had to put a quest's or an episode's moment into a copy of the world as an event, because propositions could anchor only on events. A work's moment is not the history's, and an event made for it would sit in the canon for every other work.
+
+**A verdict by the line's voice.** Each item could say how the work presents it, as narration, a thought or speech, and be answered `ok`, `contradicts` or `pov` (a character wrong or lying) from its truth. How a work reads a false line, a narrator's contradiction or a character's lie, is the work's: those voices belong to a narrative medium, and Akasha is not weighted toward any kind of work (A3 of [the criteria](../review/CRITERIA.md)). Such a verdict is a fixed function of the truth and a voice the asker supplies, so the asker derives it from the truth (A1).
+
+**A scene as an event in a batch given with `--with`.** It answers the same items, but the asker must invent an id and a record the canon will never hold for each point, and points placed from one another, such as a scene and that year's festival, become records of a batch that refer to one another by those ids. Marks are named within the one question that holds them and refer to one another there. A mark adds a point and nothing else.
+
+**One scene time per question.** An earlier draft gave `truth` one point, the scene. In round 9 a character in the seventh month says that this year's festival is already past: the line is about a second point, the occurrence of the festival in the scene's year, which no event of the canon records, because occurrences are recorded only when something is said of them. Named marks say both, and a mark that is an occurrence is what a scene time would have needed a form of its own for.
+
+**An anchor for "the occurrence of a recurrence in the granule holding a point".** It names the festival of the scene's year directly, but it is one more anchor form for one case, and a mark with `occurrence_of` and an offset of 0 says the same with the forms there are.
+
+**`fit` by sampling instants.** The simulation engine probes a grid and bisects, and it missed a narrow stretch where an event could not go. The answer has to be exact, because the author chooses from it.
+
+**A question that answers "the youngest" or "the usual".** Such a question judges a whole class, and the canon is an open world: a record not yet written may hold a younger general. Laid out as `changes` lays it out, the same facts let the asker judge, and say "of the generals recorded".
+
+**A question per selector.** `at` for a place and `during` for a period could each be a question of its own. Each would answer the same list of events in the same shape, and a question that needs a place and a period together would need a third. One question whose fields each pick events, and which keeps the events they all pick, gives every combination.
+
+**`find` matching by relevance.** `find` answers exactly, so two implementations agree on it. A ranking cannot be fixed without fixing an index and a scoring method every implementation must reproduce, so it is a question of its own whose answer says it is a reference.
+
+## Notes
+
+**Note.** Full-text search over text without spaces between words, or with words that change their endings, such as Korean or Japanese, needs a tokenizer that does not split at spaces alone; SQLite's FTS5 trigram tokenizer is one. An implementation's index is its own table ([AKASHA-7](../AKASHA-7/SPEC.md)).
+
+**Note.** One way to compute `fit` without sampling: within `from` and `to`, or wherever the answer is finite, the time stage alone leaves the point finitely many intervals, one where every constraint is a difference bound and more where some are disjunctions ([AKASHA-8](../AKASHA-8/SPEC.md)), and the checks split them only at instants derived from the other points' ranges and the travel times between places, finitely many. Testing one instant between each two of them costs one solve each. This is a reading of the checks of [AKASHA-4](../AKASHA-4/SPEC.md), not a measured result.

@@ -1,0 +1,173 @@
+# AKASHA-5: Entities, events and fluents
+
+Status: draft
+
+## Summary
+
+A world's records are mostly entities, the people, places, things and groups in it, and events, what happened to them. This spec gives both types whole, the effects an event has, and what holds over a stretch of time: what an entity's attribute is, and how two entities are related, such as which group one belongs to. Each of these is a **fluent**, as in the event calculus: an effect of an event starts or ends it, and whether it holds at a given time is computed from the history, true, false or open like any other proposition. The spec also gives the two record types that hold the author's words without Akasha reading them, a rule of the world and an open question, and the record that names a branch, one course of the world's history ([AKASHA-9](../AKASHA-9/SPEC.md)).
+
+## Motivation
+
+[AKASHA-1](../AKASHA-1/SPEC.md) leaves what each record type holds to the spec that introduces it, and the entity and the event have had no such spec: their fields were read piecemeal, time by [AKASHA-8](../AKASHA-8/SPEC.md), knowledge and place by [AKASHA-4](../AKASHA-4/SPEC.md). Two implementations would disagree on what an entity may hold, when an effect takes hold, and what a record with an unknown field means.
+
+Things that hold for a while are everywhere in a world's history: a steward who is dismissed, a guard captain who was once a thief, a duchess from the day she succeeded, a person counted as a Hassari. In round 6 a recorder could say when one of these began but not when it ended, so "Meren was the baron's steward" stayed true for good, and "Iska used to be a thief in Corvaine" went into a summary where nothing could check it. What holds until an end needs the end recorded and its truth computed at each time, the same way an age is.
+
+## Rules
+
+### Entities
+
+| field | value |
+|---|---|
+| `type` | `"entity"` |
+| `id` | the record's id |
+| `kind` | a string: what sort of entity it is, for people. Akasha reads one kind, `"place"` |
+| `name` | optional string |
+| `aliases` | optional array of strings |
+| `within` | a place only: optional place id, the place that holds it ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `attributes` | optional object from a key (string) to a value (any JSON value): values the entity has before any event changes them |
+| `relations` | optional array of `{"relation": <string>, "b": <id>}`: the entity is `relation` of `b`, the fluent `{"relation": {"a": <the entity>, "relation", "b"}}`, before any event changes it |
+
+`name` and `aliases` are for finding the entity and Akasha computes nothing from them.
+
+### Events
+
+| field | value |
+|---|---|
+| `type` | `"event"` |
+| `id` | the record's id |
+| `summary` | a string: what happened, in the author's words |
+| `place` | optional place id ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `participants` | optional array of participant entries (below) |
+| `involves` | optional array of `{"entity": <id>, "stage"?: <event id>}` ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `time` | optional time ([AKASHA-8](../AKASHA-8/SPEC.md)) |
+| `duration` | optional span ([AKASHA-3](../AKASHA-3/SPEC.md)) |
+| `end` | optional time ([AKASHA-8](../AKASHA-8/SPEC.md)) |
+| `public` | optional, the value `true` and no other ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `uses` | optional array of `{"entity": <id>, "stage"?: <event id>, "of": <event id>}` or `{"entity": <id>, "stage"?: <event id>, "that": <proposition>}`, each entry holding exactly one of `of` and `that`, a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)) ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `effects` | optional array of effects (below) |
+| `occurrence_of` | optional id of a recurrence: this event is one of its occurrences (below) |
+| `branches` | optional array of branch ids, at least one and each once: the branches the event holds in ([AKASHA-9](../AKASHA-9/SPEC.md)) |
+
+A **participant entry** is an object:
+
+| field | value |
+|---|---|
+| `entity` | an id: the entity that takes part |
+| `stage` | optional event id: the stage of the entity that takes part ([AKASHA-8](../AKASHA-8/SPEC.md)) |
+| `role` | optional string ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `place` | optional place id ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `from` | optional anchor or time: where the entity's presence in the event begins, the event's start without it ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) |
+| `to` | optional anchor or time: where its presence ends, the event's end without it ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) |
+| `lived` | optional span: how much of its own time the entity lives over its presence, instead of the presence's length ([AKASHA-8](../AKASHA-8/SPEC.md)) |
+| `knows` | optional, the value `false` and no other: taking part is not a way of knowing the event ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+
+One entity may have more than one entry in an event's `participants`, each its own presence: one who leaves a meeting for an hour and comes back has two.
+
+### Effects
+
+An effect is an object with a `kind`:
+
+| kind | fields | spec |
+|---|---|---|
+| `exists` | `entity`, `ends` (optional `true`), `stage` (optional event id), `from` (optional event id), `lived` (optional span), in the three forms [AKASHA-8](../AKASHA-8/SPEC.md) gives | [AKASHA-8](../AKASHA-8/SPEC.md) |
+| `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none) | this spec |
+| `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`) | this spec |
+| `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-4](../AKASHA-4/SPEC.md) |
+| `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), and at most one of `from` (an entity reference) and `ends` (`true`), each optional | [AKASHA-4](../AKASHA-4/SPEC.md) |
+| `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
+| `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`) | [AKASHA-2](../AKASHA-2/SPEC.md) |
+
+An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage of it ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and an effect may name the stage with `stage` (an event id) beside it, an `exists` effect only in the form that allows it. A group an entity belongs to is a `relation` named `"member"` whose `b` is the group.
+
+An **entity reference**, the `from` of a `learns` effect and each entry of a `says` effect's `to`, is an entity id, or `{"entity": <id>, "stage": <event id>}` to name the stage as every other reference to an entity may ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)).
+
+An **event selector** is `{"during": <time>}` or `{"involves": <id>}`. Which events it picks is [AKASHA-4](../AKASHA-4/SPEC.md).
+
+### Rules, open questions and branches
+
+| type | fields | meaning |
+|---|---|---|
+| `rule` | `id`, `text` | a rule of the world in the author's words. Akasha does not read it |
+| `open` | `id`, `question` (string), `about` (array of ids) | a question the author has left undecided. Akasha lists it with the questions it derives |
+| `branch` | `id`, `summary` (optional string) | a course the world's history takes ([AKASHA-9](../AKASHA-9/SPEC.md)) |
+
+### Recurrences
+
+A **recurrence** is something that happens again and again: a council that opens on the first day of every year, a report sent every week. Its occurrences are not records each; one is recorded as an event only when something is said about it.
+
+| field | value |
+|---|---|
+| `type` | `"recurrence"` |
+| `id` | the record's id |
+| `summary` | a string: what recurs, in the author's words |
+| `first` | a time ([AKASHA-8](../AKASHA-8/SPEC.md)): where the first occurrence starts |
+| `every` | a span: occurrence *k* lies where the span, each number times *k*, places after the first point (below) |
+| `until` | optional anchor: no occurrence starts after it |
+| `branches` | optional array of branch ids, as for an event |
+
+The recurrence's **first point** is a point of the history, placed by `first` as an event's `time` places its start. Each occurrence *k*, from 0, has a **window**, the instants where it may start. Occurrence 0's is where `first` places the first point. Occurrence *k*'s, for *k* from 1, is found from each form of `first` that names a granule of the span's calendar, of the span's unit or a unit after it: an `at` form or an offset form ([AKASHA-8](../AKASHA-8/SPEC.md)). From such a form it is the granule of the form's unit that the span, each number times *k* and with 0 for each unit after its finest down to the form's unit, places after the form's granule, or, where the form has a part list, that part list's window taken in that granule as the form takes it. Where several forms name such granules, the window is where all of theirs meet. Where none does, it is the granule of the span's unit that the span, each number times *k*, places after the one holding the first point.
+
+An event with `occurrence_of` is an occurrence, and has the time constraint that its start lies in the window of some occurrence and, with `until`, not after `until`'s point. A batch that leaves no history refuses at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md). Which occurrence an event is, is not said: an author who says "the anniversary when he was ten" records the event with `occurrence_of` and an age statement, and Akasha finds where it can lie.
+
+### Fields
+
+An effect is held to the fields its kind gives as a record is to the fields its type gives, at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md). Every id a field holds refers to a record of the world, checked at the reference stage. Where a field is said to hold an entity id, a place id, an event id, the id of a recurrence or a branch id, the record it names is, in that order, a record of type `entity`, an entity of kind `place`, a record of type `event`, a record of type `recurrence` or a record of type `branch`; any other refuses at the reference stage. A `branches` that is empty or names one branch twice refuses at the shape stage.
+
+### Fluents
+
+A **fluent** is one of:
+
+| form | holds when |
+|---|---|
+| `{"attribute": {"entity", "key", "value"}}` | the entity's attribute `key` has `value` |
+| `{"relation": {"a", "relation", "b"}}` | `a` is `relation` of `b` |
+
+A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)): an `attribute` fluent in its `entity`'s and a `relation` fluent in its `a`'s. A fluent's **changes** are points at which it starts or stops holding, each at the end of its event in the stage the effect's reference means:
+
+- An `attribute` effect of an entity and key starts, at the end of its event, the fluent with that value, and stops every fluent of that entity and key with a value not equal to it ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)).
+- A `relation` effect starts the fluent it names at the end of its event, or with `ends`, stops it there.
+- An entity's `attributes` start their fluents, and stop every fluent of that entity and key with a value not equal to theirs, before every point of world time. Its `relations` start their fluents before every point of world time. These come before every point in its personal order too.
+
+In one history, a fluent at an instant *t* is read at the personal time there of the stage the reference to its entity means, and *at or before t* and *after* below compare personal times. It is:
+
+- `true` when it has a start at or before *t*, and no stop after that start and at or before *t*;
+- `false` when it has a stop at or before *t*, and no start after that stop and at or before *t*;
+- otherwise, where it has no change at or before *t*, the value the history gives it before its first change ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Of the `attribute` fluents of one entity and key, a history makes at most one `true` before their first change, so a key has at most one value there as everywhere.
+
+A start and a stop of one fluent at the same personal time leave it stopped.
+
+In one history the proposition `{"fluent": <fluent>, "stage"?: <event id>, "at": <anchor or time>}` has, at an instant, the fluent's value there, `stage` naming the stage of the fluent's entity, or of its `a`, that the proposition is about: at an anchor's point, and over the instants a time allows as [AKASHA-8](../AKASHA-8/SPEC.md) gives. Its truth across histories, as a claim or a statement, is [AKASHA-2](../AKASHA-2/SPEC.md).
+
+## Interactions
+
+A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propositions. A statement that holds one narrows the histories to those in which it is `true` ([AKASHA-2](../AKASHA-2/SPEC.md)), so a statement that a steward still served at the audience keeps his dismissal after it. Whereabouts, the fluent of where an entity is, keep their own rules in [AKASHA-4](../AKASHA-4/SPEC.md), because travel time bounds them. Knowing an event and holding a belief are started and stopped by effects as the fluents here are, and their rules are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-2](../AKASHA-2/SPEC.md). Stages, the stage a reference means, and the personal time fluents are read in are [AKASHA-8](../AKASHA-8/SPEC.md). What a branch holds, and how fluents are read in each, is [AKASHA-9](../AKASHA-9/SPEC.md).
+
+## Alternatives considered
+
+**Four kinds of existence effect.** `born` and `died`, with a vanishing and a return beside them, would each start or stop a stage and compute nothing else. A kind of effect is given only where Akasha computes something of its own with it, and death and vanishing compute the same, the stage stops. What kind of ending it was is the event's `summary`, or an attribute. In round 13 a traveller pulled back out of 2009 could be said only as dead or as still there (#17), and a battery made in 2040 could not light a fire in 2009 (#9).
+
+**`member` as its own kind.** Earlier drafts had a `member` effect and fluent beside `relation`. It computed nothing a `relation` does not: a state of many values between an entity and a group, started and stopped by effects. Round 15 used nothing of its own from it, and `{"kind": "relation", "a": <entity>, "relation": "member", "b": <group>}` says the same.
+
+**Relations as static fields only.** That is what the records had before this spec. It cannot say when a relation ended, so a steward dismissed in one chapter stays steward in every answer after it.
+
+**A period on the fluent (`from` and `until` anchors) instead of effects that start and stop it.** It says the same for one period, but a fluent that holds, stops and holds again needs a list of periods, and a period's end would be a second way to say what an event's effect already says. Starting and stopping by events is the event calculus's way, and it lets the event that ends a fluent carry everything else that happened then.
+
+**An attribute that holds several values at once.** Then a new value could not stop the old one, and "his trade became wanderer" would leave him a steward as well. A key with several values at once is said as relations instead.
+
+**Every occurrence as its own event.** A yearly festival held since the year 1 would be hundreds of records nobody says anything about. In rounds 6 to 8 each recurring thing (weekly reports, a yearly festival, a yearly council, a yearly anniversary) went into a rule's text, where nothing could check the one occurrence a work did show.
+
+**A law: a rule over a class of events that Akasha checks.** Rounds 7 to 9 wrote 15 rules. Eight of them said what the forms of these specs now say: two calendars, an era, three recurrences, a gate open for a period, age counted in a people's calendar. Four were norms (a coming-of-age, a succession, a reputation, which calendar a people uses), one was a fact about a place (a planet's day of thirty standard hours), and one was a legend the story breaks: no one living comes back from the road through the dead, until the heroine does, and that is the secret of the first part. One held without exception and could have been checked: a jump drive that cannot jump again for ten days. A law needs a class of events it covers, which either reads the author's words (Akasha does not) or is a tag the recorder chooses for each event (a judgement the recorder makes without the author). And a world may break its own laws, as worlds break physics, by the author's word. Akasha keeps what the records say coherent; it does not model the world the text describes. The one law found is said instance by instance with statements, which the author asks for where it matters.
+
+**Closed world for fluents: a fluent with no start before *t* is false.** A missing record is not evidence ([AKASHA-4](../AKASHA-4/SPEC.md)). Before its first recorded start, a fluent may have held under a record not yet written.
+
+## Notes
+
+**Note.** A statement that holds a fluent leaves only the histories in which it is `true` at the time: its last change at or before the time is a start, or it has no change there and the history gives it the value `true` before its first change. No start is needed, so a role whose beginning nobody recorded can still be stated. With more than one start or stop that is a choice between orderings, and an occurrence of a recurrence is a choice between windows: both are the disjunctions whose cost the Notes of [AKASHA-8](../AKASHA-8/SPEC.md) give.
+
+**Note.** A rule of the world, such as a coming-of-age at fifteen, is kept as text and checks nothing. A world's rules are often norms its people keep or break, and an exception may be the story: a character who came of age a year early is not a contradiction. Where an author wants one instance of a rule held, a statement holds it ([AKASHA-2](../AKASHA-2/SPEC.md)): "ten days at least between these two jumps" is a statement that the second jump does not lie within nine days after the end of the first.
+
+**Note.** Occurrence *k* is placed once from the first occurrence with the span multiplied by *k*, not again from occurrence *k* − 1, so a monthly recurrence from January 31 falls on the last day of each shorter month without carrying that day on: March 31, not March 28. java.time's `Period.multipliedBy` followed by one addition gives the same.
+
+**Note.** A character's inner life is said with the forms there are. A thought that can be put as a proposition is a `believes` claim ([AKASHA-2](../AKASHA-2/SPEC.md)). A feeling or a state of mind that later scenes depend on, such as guilt or a grudge, is an `attribute` fluent, started and stopped by events. Akasha does not judge whether a feeling is plausible or what it caused. The words of a monologue stay in the work.
+
+**Note.** How many occurrences of a recurrence lie between two points has no proposition yet. In round 10 a child's "the thirtieth festival" could not be checked, and the author counted it.
