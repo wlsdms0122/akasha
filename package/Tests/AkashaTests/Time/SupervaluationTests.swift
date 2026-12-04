@@ -96,6 +96,36 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     
+    // Mara takes part in a poisoning in year 2 and forgets it in year 6; Kael learns that x in year 3 and is told of
+    // the poisoning by Mara in year 4. Plain events lie in years 1, 3, 5 and 7, and one has no time.
+    private static let knowing = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "kael", "kind": "person"}"#,
+        mara,
+        TimeFixture.event("ev_early", TimeFixture.year(1)),
+        TimeFixture.event("ev_poison", #"\#(TimeFixture.year(2)), "participants": [{"entity": "mara"}]"#),
+        TimeFixture.event("ev_mid", TimeFixture.year(3)),
+        TimeFixture.event(
+            "ev_rumor",
+            #"\#(TimeFixture.year(3)), "effects": [{"kind": "learns", "entity": "kael", "that": {"text": "x"}}]"#
+        ),
+        TimeFixture.event("ev_tell", #"""
+            \#(TimeFixture.year(4)),
+            "effects": [{"kind": "learns", "entity": "kael", "of": "ev_poison", "from": "mara"}]
+            """#),
+        TimeFixture.event("ev_late", TimeFixture.year(5)),
+        TimeFixture.event(
+            "ev_forget",
+            #"""
+            \#(TimeFixture.year(6)),
+            "effects": [{"kind": "learns", "entity": "mara", "of": "ev_poison", "ends": true}]
+            """#
+        ),
+        TimeFixture.event("ev_after", TimeFixture.year(7)),
+        TimeFixture.event("ev_free", "")
+    ]
+    private static let didPoison = #"{"did": {"entity": "mara", "event": "ev_poison"}}"#
+    
     // Worlds, a proposition asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
         (days, #"{"text": "x", "truth": true}"#, .true),
@@ -163,7 +193,25 @@ struct SupervaluationTests {
         (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_late"}}"#, .false),
         (burned, #"{"not": {"exists": {"entity": "room", "at": "ev_late"}}}"#, .true),
-        (burned, #"{"exists": {"entity": "room", "at": "ev_free"}}"#, .open)
+        (burned, #"{"exists": {"entity": "room", "at": "ev_free"}}"#, .open),
+        (knowing, knows("mara", event: "ev_poison", at: "ev_mid"), .true),
+        (knowing, knows("mara", event: "ev_poison", at: "ev_after"), .false),
+        (knowing, #"{"not": \#(knows("mara", event: "ev_poison", at: "ev_after"))}"#, .true),
+        (knowing, knows("kael", event: "ev_poison", at: "ev_late"), .true),
+        (knowing, knows("kael", event: "ev_poison", at: "ev_mid"), .open),
+        (knowing, knows("kael", event: "ev_poison", at: "ev_early"), .false),
+        (knowing, #"{"not": \#(knows("kael", event: "ev_poison", at: "ev_early"))}"#, .true),
+        (knowing, knows("kael", event: "ev_poison", at: "ev_free"), .open),
+        (knowing, knows("kael", that: didPoison, at: "ev_late"), .true),
+        (knowing, knows("kael", that: didPoison, at: "ev_early"), .false),
+        (knowing, knows("mara", that: didPoison, at: "ev_after"), .open),
+        (knowing, knows("kael", that: #"{"text": "x"}"#, at: "ev_late"), .true),
+        (knowing, knows("kael", that: #"{"text": "x"}"#, at: "ev_early"), .open),
+        (knowing, knows("kael", that: #"{"text": "y"}"#, at: "ev_late"), .open),
+        (knowing, knows("kael", that: #"{"not": {"text": "x"}}"#, at: "ev_late"), .false),
+        (knowing, #"{"not": \#(knows("kael", that: #"{"text": "x"}"#, at: "ev_late"))}"#, .false),
+        (traveller, knows("mara", stage: "ev_arrive", event: "ev_early", at: "ev_late"), .true),
+        (traveller, knows("mara", stage: "ev_arrive", event: "ev_early", at: "ev_early"), .false)
     ]
     
     private let fixture = TimeFixture()
@@ -218,6 +266,18 @@ struct SupervaluationTests {
     
     // MARK: - Public
     // MARK: - Private
+    private static func knows(_ entity: String, event: String, at anchor: String) -> String {
+        #"{"knows": {"entity": "\#(entity)", "event": "\#(event)", "at": "\#(anchor)"}}"#
+    }
+    
+    private static func knows(_ entity: String, stage: String, event: String, at anchor: String) -> String {
+        #"{"knows": {"entity": "\#(entity)", "stage": "\#(stage)", "event": "\#(event)", "at": "\#(anchor)"}}"#
+    }
+    
+    private static func knows(_ entity: String, that proposition: String, at anchor: String) -> String {
+        #"{"knows": {"entity": "\#(entity)", "that": \#(proposition), "at": "\#(anchor)"}}"#
+    }
+    
     private static func moodFluent(_ value: String) -> String {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
     }
