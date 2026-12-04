@@ -16,6 +16,14 @@ struct StageMapTests {
     private static let born = #"{"kind": "exists", "entity": "mara"}"#
     private static let ends = #"{"kind": "exists", "entity": "mara", "ends": true}"#
     private static let present = #""participants": [{"entity": "mara"}]"#
+    private static let kael = #"{"type": "entity", "id": "kael", "kind": "person"}"#
+    private static let inn = #"{"type": "entity", "id": "inn", "kind": "place"}"#
+    // Kael, who stays in `br_b`, knows Mara's departure from `br_a` in year 40.
+    private static let kaelKnowsDeparture = #"{"knows": {"entity": "kael", "event": "ev_depart", "at": "ev_x"}}"#
+    // Mara, as read in her arriving stage in year 7, does not know the funeral she went to in `br_a` in year 20.
+    private static let arrivalForgetsFuneral = #"""
+        {"not": {"knows": {"entity": "mara", "stage": "ev_arrive", "event": "ev_funeral", "at": "ev_q"}}}
+        """#
     // Mara is born in year 1, and her first stage stops at a fire in year 10 in `br_a`.
     private static let mother = [
         TimeFixture.calendar,
@@ -71,7 +79,16 @@ struct StageMapTests {
         // In year 12 her first stage holds the event in both branches.
         crossed(meeting: 12),
         // She is in `br_b` only from her arrival.
-        newcomer + [event("ev_late", hour(40), branches: #"["br_b"]"#, fields: present)]
+        newcomer + [event("ev_late", hour(40), branches: #"["br_b"]"#, fields: present)],
+        // Each branch fixes its own value of a `text` and its own position.
+        traveller + [
+            inn,
+            event("ev_q", hour(7)),
+            statement("st_a", branches: #"["br_a"]"#, #"{"text": "rain"}"#),
+            statement("st_b", branches: #"["br_b"]"#, #"{"not": {"text": "rain"}}"#),
+            statement("st_c", branches: #"["br_a"]"#, located(at: "ev_q")),
+            statement("st_d", branches: #"["br_b"]"#, #"{"not": \#(located(at: "ev_q"))}"#)
+        ]
     ]
     
     // Worlds that have no history, with their minimal conflicting sets.
@@ -88,6 +105,27 @@ struct StageMapTests {
         (
             mother + [statement("st", branches: #"["br_a"]"#, exists(at: "ev_late"))] + [event("ev_late", hour(20))],
             ["ev_fire", "ev_late", "st"]
+        ),
+        (
+            traveller + [kael, event("ev_x", hour(40)), statement("st", branches: #"["br_b"]"#, kaelKnowsDeparture)],
+            ["st"]
+        ),
+        (
+            traveller + [
+                event("ev_funeral", hour(20), branches: #"["br_a"]"#, fields: present),
+                event("ev_q", hour(7)),
+                statement("st", branches: #"["br_b"]"#, arrivalForgetsFuneral)
+            ],
+            ["ev_arrive", "ev_depart", "ev_funeral", "ev_q", "st"]
+        ),
+        // The two statements of `br_a` conflict; that of `br_b` reads another choice.
+        (
+            traveller + [
+                statement("st_a", branches: #"["br_a"]"#, #"{"text": "rain"}"#),
+                statement("st_b", branches: #"["br_b"]"#, #"{"text": "rain"}"#),
+                statement("st_c", branches: #"["br_a"]"#, #"{"not": {"text": "rain"}}"#)
+            ],
+            ["st_a", "st_c"]
         )
     ]
     
@@ -154,6 +192,34 @@ struct StageMapTests {
         ]))
     }
     
+    @Test("a friend who stayed is refused knowing a departure of the branch the traveller left")
+    func refusesKnowingAcrossBranches() throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(Self.traveller + [
+            Self.kael,
+            Self.event("ev_x", Self.hour(40)),
+            Self.statement("st", branches: #"["br_b"]"#, Self.kaelKnowsDeparture)
+        ]))
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            TimeReason(
+                id: "st",
+                branches: ["br_b"],
+                says: try fixture.object(#"{"/holds": \#(Self.kaelKnowsDeparture)}"#),
+                points: [
+                    PointRange(
+                        point: .event("ev_x", .start),
+                        allows: TimeRange(earliest: nil, latest: nil)
+                    )
+                ]
+            )
+        ]))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     // Mara is born in year 1 and begins a later stage in year 5 from her death in `br_b` in year 15; in `br_a` that
@@ -209,6 +275,10 @@ struct StageMapTests {
     
     private static func statement(_ id: String, branches: String, _ proposition: String) -> String {
         #"{"type": "statement", "id": "\#(id)", "branches": \#(branches), "holds": \#(proposition)}"#
+    }
+    
+    private static func located(at event: String) -> String {
+        #"{"located": {"entity": "mara", "place": "inn", "at": "\#(event)"}}"#
     }
     
     private static func exists(at event: String) -> String {
