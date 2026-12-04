@@ -55,8 +55,9 @@ struct TimeStage {
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
-        let stageReader = StageTimeReader(map: stages, table: table, reader: formReader)
-        let choices = ChoiceTable(canon: canon, table: table)
+        let containment = PlaceContainment(canon: canon)
+        let stageReader = StageTimeReader(map: stages, table: table, reader: formReader, containment: containment)
+        let choices = ChoiceTable(canon: canon, map: stages, table: table)
         let reader = RecordTimeReader(
             table: table,
             reader: formReader,
@@ -67,6 +68,16 @@ struct TimeStage {
                 stageReader: stageReader,
                 map: stages,
                 choices: choices,
+                table: table
+            ),
+            whereaboutsReader: WhereaboutsReader(
+                canon: canon,
+                map: stages,
+                stageReader: stageReader,
+                containment: containment,
+                travel: TravelTime(canon: canon, containment: containment, reader: formReader),
+                choices: choices,
+                reader: formReader,
                 table: table
             ),
             choices: choices

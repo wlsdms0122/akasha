@@ -4,10 +4,11 @@
 //
 
 // Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
-// (AKASHA-8, Events in time), the stages its `exists` effects and participant entries mean (AKASHA-8, Stages and
-// personal time), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of
-// time, stages, personal time, events, fluents or `text` (AKASHA-8, Time in propositions; AKASHA-2, Propositions). A
-// statement of what this stage does not read yet, such as knowing or location, adds no constraint.
+// (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
+// and personal time; AKASHA-4, Event fields read here), another calendar's start and each era's (AKASHA-3), and a
+// statement whose proposition speaks of time, stages, personal time, events, fluents, whereabouts or `text` (AKASHA-8,
+// Time in propositions; AKASHA-2, Propositions; AKASHA-4, Whereabouts in one history). A statement of what this stage
+// does not read yet, such as knowing, adds no constraint.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -18,6 +19,7 @@ struct RecordTimeReader {
     private let stageReader: StageTimeReader
     private let eventReader: EventPropositionReader
     private let fluentReader: FluentTimeReader
+    private let whereaboutsReader: WhereaboutsReader
     private let choices: ChoiceTable
     
     // MARK: - Initializer
@@ -27,6 +29,7 @@ struct RecordTimeReader {
         stageReader: StageTimeReader,
         eventReader: EventPropositionReader,
         fluentReader: FluentTimeReader,
+        whereaboutsReader: WhereaboutsReader,
         choices: ChoiceTable
     ) {
         self.table = table
@@ -34,6 +37,7 @@ struct RecordTimeReader {
         self.stageReader = stageReader
         self.eventReader = eventReader
         self.fluentReader = fluentReader
+        self.whereaboutsReader = whereaboutsReader
         self.choices = choices
     }
     
@@ -93,6 +97,9 @@ struct RecordTimeReader {
         case let .fluent(fluent, stage, at):
             return fluentReader.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated)
             
+        case let .located(entity, stage, place, at):
+            return whereaboutsReader.constraints(of: entity, stage: stage, place: place, at: at, isNegated: isNegated)
+            
         case let .text(_, .some(truth)):
             return truth != isNegated ? [] : [.never]
             
@@ -145,7 +152,7 @@ struct RecordTimeReader {
         
         return RecordTime(
             id: record.id,
-            says: says(record, fields: ["time", "duration", "end", "occurrence_of"]),
+            says: says(record, fields: ["time", "duration", "end", "occurrence_of", "place"]),
             points: points,
             constraints: constraints
         )
@@ -224,7 +231,7 @@ struct RecordTimeReader {
             return points(of: inner)
             
         case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _),
-            let .fluent(_, _, .anchor(anchor)):
+            let .fluent(_, _, .anchor(anchor)), let .located(_, _, _, .anchor(anchor)):
             return [point(of: anchor)]
             
         case let .lived(_, _, from, to, _):
