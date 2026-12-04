@@ -47,23 +47,13 @@ struct OrderReader {
     
     // MARK: - Private
     private func order(_ first: String, _ second: String, in history: History) -> EventOrder {
-        if precedes(first, second, in: history) {
+        if history.precedes(first, second) {
             return .before
         }
-        if precedes(second, first, in: history) {
+        if history.precedes(second, first) {
             return .after
         }
         
         return .open
-    }
-    
-    // Whether `first` ends no later than `second` starts in every history: no distance from the one point to the other
-    // is below 0.
-    private func precedes(_ first: String, _ second: String, in history: History) -> Bool {
-        guard let least = history.distance(from: .event(first, .end), to: .event(second, .start))?.least else {
-            return false
-        }
-        
-        return least.value >= 0
     }
 }

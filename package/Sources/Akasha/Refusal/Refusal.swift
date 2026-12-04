@@ -9,8 +9,9 @@ enum Refusal: Error, Equatable {
     case shape(StageRefusal<ShapeReason>)
     case reference(StageRefusal<ReferenceReason>)
     case time(StageRefusal<TimeReason>)
-    // Histories exist at the checks stage, so its refusal reports the impact the batch would have had.
-    case checks(StageRefusal<CheckReason>, impact: Impact)
+    // Histories exist at the checks stage, so a batch's refusal reports the impact the batch would have had; a world
+    // as stored that `ask` holds to the stages has none (AKASHA-7, Reading and changing the world).
+    case checks(StageRefusal<CheckReason>, impact: Impact?)
     
     // As AKASHA-1, Refusals, writes it.
     var json: JSONValue {
@@ -25,9 +26,9 @@ enum Refusal: Error, Equatable {
             return .object(JSONObject(distinct: [refused("time", refusal.json)]))
             
         case let .checks(refusal, impact):
-            return .object(
-                JSONObject(distinct: [refused("checks", refusal.json), JSONMember(name: "impact", value: impact.json)])
-            )
+            let impact = impact.map { [JSONMember(name: "impact", value: $0.json)] } ?? []
+            
+            return .object(JSONObject(distinct: [refused("checks", refusal.json)] + impact))
         }
     }
     

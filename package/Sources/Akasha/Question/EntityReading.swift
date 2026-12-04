@@ -1,0 +1,65 @@
+//
+//  EntityReading.swift
+//  Akasha
+//
+
+// An entity read at an anchor's point or at a time, in the stage `stage` names or else in one a reference to it
+// without `stage` may mean there (AKASHA-8, References to an entity), as `age` and `where` take it. A time is read
+// over every instant it allows, as a mark placed by it (AKASHA-6, Marks).
+struct EntityReading {
+    // MARK: - Property
+    let entity: String
+    let stage: String?
+    let moment: Moment
+    
+    private let world: WorldHistory
+    // The time as written, where `at` is one.
+    private let time: JSONValue?
+    
+    // MARK: - Initializer
+    init?(_ input: QuestionInput) {
+        let entity = input.reader.id(input.required("entity"), of: .entity)
+        let stage = input.reader.stage(input.field("stage"), of: entity)
+        let field = input.required("at")
+        let moment = Moment(field, reader: input.reader)
+        guard let entity, let moment, let field else { return nil }
+        
+        self.entity = entity
+        self.stage = stage
+        self.moment = moment
+        self.world = input.world
+        if case .time = moment {
+            self.time = field.value
+        } else {
+            self.time = nil
+        }
+    }
+    
+    // MARK: - Public
+    // The world whose histories place the point read at, and the point; `nil` where a time allows no instant in any
+    // history.
+    func placed() -> (world: WorldHistory, point: TimePoint)? {
+        if case let .anchor(anchor) = moment {
+            return (world: world, point: .event(anchor.event, anchor.point == .start ? .start : .end))
+        }
+        guard let time else { return nil }
+        
+        let placer = MarkPlacer(world: world)
+        let id = placer.ids(for: [""])[""] ?? ""
+        guard let marked = placer.history(with: [Mark(id: id, time: time, occurrenceOf: nil)]) else { return nil }
+        
+        return (world: marked, point: .event(id, .start))
+    }
+    
+    // The stages, read in the branch of `history`, that the reading may mean at `point` and that may hold it in some
+    // history: the one `stage` names where it is in the branch, or else any of the entity's there.
+    func stages(in history: History, at point: TimePoint) -> [StageKey] {
+        guard let node = history.node(of: point) else { return [] }
+        
+        return history.map.stages(meant: entity, stage: stage, at: nil).filter { key in
+            history.mayHold(key, from: node, to: node)
+        }
+    }
+    
+    // MARK: - Private
+}
