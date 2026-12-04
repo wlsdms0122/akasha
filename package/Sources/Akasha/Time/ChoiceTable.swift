@@ -4,18 +4,21 @@
 //
 
 // The finite choices a history makes that more than one record may read (AKASHA-2, Truth): the value of each `text`
-// proposition without `truth`, one for every such proposition with the same string, and each fluent's value before
-// its first change. Each is one node, whose distance after node 0 names the choice, so every constraint that reads
-// a choice reads the same one and its negation is that of its difference bounds:
+// proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
+// first change, and each stage's position at the point of each anchor a `located` statement is read at. Each is one
+// node, whose distance after node 0 names the choice, so every constraint that reads a choice reads the same one and
+// its negation is that of its difference bounds:
 //
 // - a truth value is `true` where the node lies after node 0, and `false` where it does not;
 // - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
-//   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0.
+//   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
+// - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
+//   somewhere no record names where it lies at most 0 or after the last number.
 //
 // The nodes are made once, from every record, so dropping a record drops what it reads of a choice, not the choice.
-// A string, key or relation that no record names gets a node of its own each time it is read. So does every one in
-// a world with branches, where a history fixes each choice in each branch (AKASHA-2, Truth), and two reads in two
-// branches may differ.
+// A string, key, relation or position that no record reads gets a node of its own each time it is read. So does
+// every one in a world with branches, where a history fixes each choice in each branch (AKASHA-2, Truth), and two
+// reads in two branches may differ.
 struct ChoiceTable {
     // MARK: - Property
     private let table: PointTable
@@ -26,15 +29,18 @@ struct ChoiceTable {
     private let values: [String: [String: [JSONValue]]]
     // By `a`, relation and `b`.
     private let relations: [String: [String: [String: Int]]]
+    // By stage and the anchor's point.
+    private let positions: [StageKey: [TimePoint: Int]]
     
     // MARK: - Initializer
-    init(canon: Canon, table: PointTable) {
+    init(canon: Canon, map: StageMap, table: PointTable) {
         self.table = table
         guard canon.branches.isEmpty else {
             self.texts = [:]
             self.attributes = [:]
             self.values = [:]
             self.relations = [:]
+            self.positions = [:]
             return
         }
         
@@ -42,6 +48,7 @@ struct ChoiceTable {
         var attributes: [String: [String: Int]] = [:]
         var values: [String: [String: [JSONValue]]] = [:]
         var relations: [String: [String: [String: Int]]] = [:]
+        var positions: [StageKey: [TimePoint: Int]] = [:]
         func noteAttribute(entity: String, key: String, value: JSONValue) {
             if attributes[entity]?[key] == nil {
                 attributes[entity, default: [:]][key] = table.makeNode()
@@ -67,6 +74,12 @@ struct ChoiceTable {
                 
             case let .fluent(.relation(entity, relation, counterpart), _, _):
                 noteRelation(entity: entity, relation: relation, counterpart: counterpart)
+                
+            case let .located(entity, stage, _, .anchor(anchor)):
+                let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
+                for key in map.stages(meant: entity, stage: stage, at: nil) where positions[key]?[point] == nil {
+                    positions[key, default: [:]][point] = table.makeNode()
+                }
                 
             case let .not(inner), let .holdsIn(_, inner):
                 noteProposition(inner)
@@ -97,6 +110,7 @@ struct ChoiceTable {
         self.attributes = attributes
         self.values = values
         self.relations = relations
+        self.positions = positions
     }
     
     // MARK: - Public
@@ -130,6 +144,23 @@ struct ChoiceTable {
             
             return truth(of: node, isNegated: isNegated)
         }
+    }
+    
+    // Where the position of the stage at `point`, an anchor's point or `nil` for a node of its own, is one of the
+    // places numbered `run`, or where it is not.
+    func position(
+        of stage: StageKey,
+        at point: TimePoint?,
+        in run: ClosedRange<Int>,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = point.flatMap { positions[stage]?[$0] } ?? table.makeNode()
+        let holding = TimeConstraint([
+            .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
+            .difference(from: 0, to: node, most: Bound(run.upperBound))
+        ])
+        
+        return isNegated ? holding.negation() ?? .always : holding
     }
     
     // MARK: - Private

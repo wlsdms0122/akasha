@@ -36,7 +36,7 @@ The forms of these fields are [AKASHA-5](../AKASHA-5/SPEC.md)'s. What each means
 
 A place entity's `within` names the place that holds it. A place **contains** itself, the places within it, and so on down. A `within` that forms a cycle between places refuses at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md).
 
-An event's `place`, the `place` of an entry of its `participants` and the `place` of a `location` effect are references to the place ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), like any reference to an entity: the stage of the place a reference means holds the event, or, for the `place` of a participant entry, the entry's presence. A place exists only where every place that contains it exists, so a stage of each place that contains it holds the event as well. Each of these is a time constraint. A place with no `exists` effect of its own or of a place that contains it is in world time throughout, so it holds every event.
+An event's `place`, the `place` of an entry of its `participants` and the `place` of a `location` effect are references to the place ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), like any reference to an entity: the stage of the place a reference means holds the event, or, for the `place` of a participant entry, the entry's presence. A place exists only where every place that contains it exists, so a stage of each place that contains it holds the same as well: the event, or the entry's presence. Each of these is a time constraint. A place with no `exists` effect of its own or of a place that contains it is in world time throughout, so it holds every event.
 
 ### Routes
 
