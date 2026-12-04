@@ -5,10 +5,12 @@
 
 // Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
 // (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
-// and personal time; AKASHA-4, Event fields read here), another calendar's start and each era's (AKASHA-3), and a
-// statement whose proposition speaks of time, stages, personal time, events, fluents, whereabouts or `text` (AKASHA-8,
-// Time in propositions; AKASHA-2, Propositions; AKASHA-4, Whereabouts in one history). A statement of what this stage
-// does not read yet, such as knowing, adds no constraint.
+// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give puts on
+// coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of knowing; AKASHA-2,
+// Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of time,
+// stages, personal time, events, fluents, whereabouts, knowing with an entity or `text` (AKASHA-8, Time in
+// propositions; AKASHA-2, Propositions; AKASHA-4). A statement of what this stage does not read yet, such as
+// `believes`, adds no constraint.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -20,6 +22,7 @@ struct RecordTimeReader {
     private let eventReader: EventPropositionReader
     private let fluentReader: FluentTimeReader
     private let whereaboutsReader: WhereaboutsReader
+    private let knowledgeReader: KnowledgeReader
     private let choices: ChoiceTable
     
     // MARK: - Initializer
@@ -30,6 +33,7 @@ struct RecordTimeReader {
         eventReader: EventPropositionReader,
         fluentReader: FluentTimeReader,
         whereaboutsReader: WhereaboutsReader,
+        knowledgeReader: KnowledgeReader,
         choices: ChoiceTable
     ) {
         self.table = table
@@ -38,6 +42,7 @@ struct RecordTimeReader {
         self.eventReader = eventReader
         self.fluentReader = fluentReader
         self.whereaboutsReader = whereaboutsReader
+        self.knowledgeReader = knowledgeReader
         self.choices = choices
     }
     
@@ -100,6 +105,23 @@ struct RecordTimeReader {
         case let .located(entity, stage, place, at):
             return whereaboutsReader.constraints(of: entity, stage: stage, place: place, at: at, isNegated: isNegated)
             
+        case let .knows(.some(entity), stage, knowledge, at, nil):
+            var truth: TimeConstraint?
+            if case let .proposition(inner) = knowledge {
+                // A conjunct left out where the alternatives are too many leaves a wider set.
+                let read = constraints(of: inner, isNegated: isNegated)
+                truth = read.reduce(TimeConstraint.always) { truth, constraint in truth.and(constraint) ?? truth }
+            }
+            
+            return knowledgeReader.constraints(
+                of: entity,
+                stage: stage,
+                knowledge: knowledge,
+                at: at,
+                truth: truth,
+                isNegated: isNegated
+            )
+            
         case let .text(_, .some(truth)):
             return truth != isNegated ? [] : [.never]
             
@@ -149,6 +171,12 @@ struct RecordTimeReader {
             }
         }
         constraints += stageReader.constraints(of: event, id: record.id)
+        constraints += knowledgeReader.constraints(of: event, id: record.id)
+        if event.branches == nil {
+            for proposition in knowledgeReader.asserted(by: event) {
+                constraints += self.constraints(of: proposition, isNegated: false)
+            }
+        }
         
         return RecordTime(
             id: record.id,
@@ -231,7 +259,8 @@ struct RecordTimeReader {
             return points(of: inner)
             
         case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _),
-            let .fluent(_, _, .anchor(anchor)), let .located(_, _, _, .anchor(anchor)):
+            let .fluent(_, _, .anchor(anchor)), let .located(_, _, _, .anchor(anchor)),
+            let .knows(_, _, _, .anchor(anchor), _):
             return [point(of: anchor)]
             
         case let .lived(_, _, from, to, _):
