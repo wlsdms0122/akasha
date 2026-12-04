@@ -20,8 +20,10 @@ struct Impact: Equatable, Sendable {
     let fluent: [FluentEntry]
     // By the claim's name or the statement's id, then `branch`.
     let truth: [TruthChange]
+    // In the order of AKASHA-6's open questions, then by `branch`.
+    let open: [OpenChange]
     
-    // The parts in the order of AKASHA-1's table. `open`, after `truth`, is not read.
+    // The parts in the order of AKASHA-1's table.
     var json: JSONValue {
         .object(JSONObject(distinct: [
             JSONMember(name: "records", value: .array(records.map(\.json))),
@@ -29,7 +31,8 @@ struct Impact: Equatable, Sendable {
             JSONMember(name: "order", value: .array(order.map(\.json))),
             JSONMember(name: "age", value: .array(age.map(\.json))),
             JSONMember(name: "fluent", value: .array(fluent.map(\.json))),
-            JSONMember(name: "truth", value: .array(truth.map(\.json)))
+            JSONMember(name: "truth", value: .array(truth.map(\.json))),
+            JSONMember(name: "open", value: .array(open.map(\.json)))
         ]))
     }
     
@@ -40,7 +43,8 @@ struct Impact: Equatable, Sendable {
         order: [OrderChange] = [],
         age: [AgeChange] = [],
         fluent: [FluentEntry] = [],
-        truth: [TruthChange] = []
+        truth: [TruthChange] = [],
+        open: [OpenChange] = []
     ) {
         self.records = records
         self.moved = moved
@@ -48,6 +52,7 @@ struct Impact: Equatable, Sendable {
         self.age = age
         self.fluent = fluent
         self.truth = truth
+        self.open = open
     }
     
     // MARK: - Lifecycle

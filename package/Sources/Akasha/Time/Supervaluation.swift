@@ -51,6 +51,12 @@ struct Supervaluation {
         }
     }
     
+    // Whether some history of the records also meets `added`, as `truth(of:in:)` searches: a search that stops at its
+    // limit counts as having one.
+    func hasHistory(adding added: [TimeConstraint]) -> Bool {
+        hasHistory(with: added)
+    }
+    
     // MARK: - Private
     // The proposition's constraints may add nodes, so the network counts them after they are read.
     private func hasHistory(with added: [TimeConstraint]) -> Bool {
