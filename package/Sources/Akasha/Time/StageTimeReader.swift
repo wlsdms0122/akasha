@@ -10,6 +10,10 @@
 // stage of each place that contains it, holds the event, or, for an entry's `place`, the entry's presence; and the
 // stage of a `location` effect's entity holds its event. A reference that may mean more than one stage is one
 // alternative for each, as a negated window is.
+//
+// An event's constraints hold in every branch it holds in, over the readings there (AKASHA-9, Histories): a
+// reference or a stop in it means one stage, the same in each of those branches. A proposition is read in the
+// branch of the map.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
@@ -135,68 +139,102 @@ struct StageTimeReader {
     }
     
     // MARK: - Private
-    // A stage the reference may mean holds `from` to `to`; none where a stage that reaches both ways without end
-    // holds every span.
-    private func held(_ entity: String, stage: String?, at event: String?, from: Int, to: Int) -> TimeConstraint? {
-        let alternatives = map.stages(meant: entity, stage: stage, at: event).map {
-            map.holding($0, from: from, to: to)
+    // A stage the reference may mean holds `from` to `to` in every branch `event` holds in, the same stage in each;
+    // none where a stage that reaches both ways without end there holds every span.
+    private func held(_ entity: String, stage: String?, at event: String, from: Int, to: Int) -> TimeConstraint? {
+        let branches = map.branches(of: event)
+        var alternatives: [[TimeAtom]] = []
+        for key in map.stages(meant: entity, stage: stage, at: event) {
+            let atoms = branches.flatMap { map.holding(key, in: $0, from: from, to: to) }
+            guard !atoms.isEmpty else { return nil }
+            
+            alternatives.append(atoms)
         }
-        guard !alternatives.isEmpty, !alternatives.contains(where: \.isEmpty) else { return nil }
         
         return TimeConstraint(alternatives: alternatives)
     }
     
-    // The stage the reference to `place` at `event` means holds `from` to `to`, and so does a stage of each place
-    // that contains it.
+    // The stage the reference to `place` at `event` means holds `from` to `to`, and, in each branch the event holds
+    // in, so does a stage there of each place that contains it.
     private func placing(_ place: String, at event: String, from: Int, to: Int) -> [TimeConstraint] {
-        let containers = containment.containers(of: place).map { held($0, stage: nil, at: nil, from: from, to: to) }
+        var constraints = [held(place, stage: nil, at: event, from: from, to: to)].compactMap { $0 }
+        for container in containment.containers(of: place) {
+            for branch in map.branches(of: event) {
+                let alternatives = map.reading(in: branch).stages(meant: container, stage: nil, at: nil).map {
+                    map.holding($0, in: branch, from: from, to: to)
+                }
+                guard !alternatives.contains(where: \.isEmpty) else { continue }
+                
+                constraints.append(TimeConstraint(alternatives: alternatives))
+            }
+        }
         
-        return ([held(place, stage: nil, at: event, from: from, to: to)] + containers).compactMap { $0 }
+        return constraints
     }
     
-    // The stop is that of one stage it may belong to, which holds its event, and the stage's origin is the stop's.
+    // The stop is that of one stage it may belong to, which holds its event in every branch the event holds in, and
+    // the origin of the stage's reading there is the stop's there.
     private func stopping(_ entity: String, at event: String, start: Int, end: Int) -> TimeConstraint {
-        let lag = map.lag(ofStopOf: entity, at: event)
+        let branches = map.branches(of: event)
         let alternatives = map.stopStages(of: entity, at: event).map { key in
-            var atoms = map.holding(key, from: start, to: end)
-            guard let frame = map.frames[key], let stop = frame.stop else { return atoms }
-            
-            atoms += equal(stop, end)
-            if let lag {
-                atoms += equal(lag, frame.origin)
+            branches.flatMap { branch in
+                var atoms = map.holding(key, in: branch, from: start, to: end)
+                guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
+                
+                atoms += equal(stop, end)
+                if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
+                    atoms += equal(lag, frame.origin)
+                }
+                
+                return atoms
+            }
+        }
+        
+        return TimeConstraint(alternatives: alternatives)
+    }
+    
+    // In each branch the later start holds in, personal time at it is that at the stop it continues, grown by as long
+    // as `lived` lasts: the stop as read in that branch where the stop's event holds there, and otherwise as read in
+    // the one branch it holds in (AKASHA-9, Stages across branches).
+    private func continuing(_ entity: String, at event: String, from stop: String, lived: Span?) -> TimeConstraint? {
+        guard map.tracksPersonalTime(of: entity) else { return nil }
+        
+        let range: DistanceRange?
+        do {
+            range = try lived.map { span throws(TimeOverflow) in try reader.lasting(span) }
+        } catch {
+            return TimeConstraint([.never])
+        }
+        
+        let stopBranches = map.branches(of: stop)
+        var atoms: [TimeAtom] = []
+        for branch in map.branches(of: event) {
+            let read: String?
+            if stopBranches.contains(branch) {
+                read = branch
+            } else if stopBranches.count == 1 {
+                read = stopBranches[0]
+            } else {
+                continue
+            }
+            guard
+                let frame = map.frame(of: StageKey(entity: entity, start: event), in: branch),
+                let start = frame.start,
+                let lag = map.lag(ofStopOf: entity, at: stop, in: read)
+            else {
+                continue
             }
             
-            return atoms
-        }
-        
-        return TimeConstraint(alternatives: alternatives)
-    }
-    
-    // Personal time at the later start is that at the stop it continues, grown by as long as `lived` lasts.
-    private func continuing(_ entity: String, at event: String, from stop: String, lived: Span?) -> TimeConstraint? {
-        guard
-            map.tracksPersonalTime(of: entity),
-            let frame = map.frames[StageKey(entity: entity, start: event)],
-            let start = frame.start,
-            let lag = map.lag(ofStopOf: entity, at: stop)
-        else {
-            return nil
-        }
-        
-        do {
-            let range = try lived.map { span throws(TimeOverflow) in try reader.lasting(span) }
-            let link = DifferenceLink(
+            atoms.append(.link(DifferenceLink(
                 from: frame.origin,
                 to: start,
                 baseFrom: lag,
                 baseTo: table.node(.event(stop, .end)),
                 range: range ?? DistanceRange(least: Bound(0), most: Bound(0))
-            )
-            
-            return TimeConstraint([.link(link)])
-        } catch {
-            return TimeConstraint([.never])
+            )))
         }
+        
+        return atoms.isEmpty ? nil : TimeConstraint(atoms)
     }
     
     // A reference without `stage` means one of the stages that hold the point, as the history picks, and the entity
