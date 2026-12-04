@@ -4,8 +4,9 @@
 //
 
 // The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
-// choice of the alternatives the records leave, over which a range is taken whole. Later stages read where a point
-// lies and how far one lies after another.
+// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
+// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
+// lies after another.
 struct History {
     // MARK: - Property
     private let solutions: [DistanceMatrix]

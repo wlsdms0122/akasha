@@ -36,32 +36,41 @@ struct TimeNetwork {
     }
     
     // MARK: - Public
-    // The network under each choice of alternatives that leaves a placement.
+    // The network under each choice of alternatives that leaves a placement. A search stopped at the limit leaves
+    // choices unvisited whose placements may lie outside every one found, so the network without the choices, which
+    // holds in every placement, then stands for them all.
     func solutions(limit: Int = TimeNetwork.solutionLimit) -> [DistanceMatrix] {
         let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
         let choices = constraints.filter { $0.alternatives.count != 1 }
         var found: [DistanceMatrix] = []
-        search(fixed, choices: choices[...], limit: limit, found: &found)
+        let isComplete = search(fixed, choices: choices[...], limit: limit, found: &found)
+        guard !isComplete, let relaxed = settle(fixed) else { return found }
         
-        return found
+        return [relaxed]
     }
     
     // MARK: - Private
+    // Whether every choice below was visited.
     private func search(
         _ atoms: [TimeAtom],
         choices: ArraySlice<TimeConstraint>,
         limit: Int,
         found: inout [DistanceMatrix]
-    ) {
-        guard found.count < limit, let matrix = settle(atoms) else { return }
+    ) -> Bool {
+        guard found.count < limit else { return false }
+        guard let matrix = settle(atoms) else { return true }
         guard let choice = choices.first else {
             found.append(matrix)
-            return
+            return true
         }
         
         for alternative in choice.alternatives {
-            search(atoms + alternative, choices: choices.dropFirst(), limit: limit, found: &found)
+            guard search(atoms + alternative, choices: choices.dropFirst(), limit: limit, found: &found) else {
+                return false
+            }
         }
+        
+        return true
     }
     
     private func settle(_ atoms: [TimeAtom]) -> DistanceMatrix? {
