@@ -91,10 +91,12 @@ struct BatchApplier<Validator: RecordValidator> {
         }
     }
     
-    // Applies the batch `value` to `copy` and holds the copy to the stages.
+    // Applies the batch `value` to `copy` and holds the copy to the stages. Once the copy passes the time stage, the
+    // world before is held to the stages too, for the impact the checks stage's refusal or the acceptance reports.
     private func accept(_ value: JSONValue, copy: WorldCopy) throws(Refusal) -> Acceptance {
         var reasons: [ShapeReason] = []
         let batch = BatchReader().read(value, reasons: &reasons)
+        let world = copy
         var copy = copy
         reasons += batch.apply(to: &copy)
         reasons += copy.records.flatMap { recordReasons(of: $0, in: copy) }
@@ -120,14 +122,17 @@ struct BatchApplier<Validator: RecordValidator> {
             throw .time(error)
         }
         
-        let acceptance = Acceptance(batch: batch, copy: copy)
+        let before = world.records.allSatisfy { recordReasons(of: $0, in: world).isEmpty }
+            ? validator.history(of: world)
+            : nil
+        let impact = validator.impact(of: copy.changes, puts: batch.puts, before: before, after: history)
         do throws(StageRefusal<CheckReason>) {
             try validator.check(history)
         } catch {
-            throw .checks(error, impact: acceptance.impact)
+            throw .checks(error, impact: impact)
         }
         
-        return acceptance
+        return Acceptance(batch: batch, copy: copy, impact: impact)
     }
     
     private func written(_ reasons: [ShapeReason], in copy: WorldCopy) -> [ShapeReason] {
