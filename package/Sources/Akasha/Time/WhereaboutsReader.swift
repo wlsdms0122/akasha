@@ -26,8 +26,7 @@
 // (AKASHA-9, What holds in a branch).
 struct WhereaboutsReader {
     // MARK: - Property
-    // By entity, in ascending code point order of their events' ids.
-    private let stays: [String: [Stay]]
+    private let stays: StayTable
     private let map: StageMap
     private let stageReader: StageTimeReader
     private let containment: PlaceContainment
@@ -38,7 +37,7 @@ struct WhereaboutsReader {
     
     // MARK: - Initializer
     init(
-        canon: Canon,
+        stays: StayTable,
         map: StageMap,
         stageReader: StageTimeReader,
         containment: PlaceContainment,
@@ -47,43 +46,6 @@ struct WhereaboutsReader {
         reader: TimeFormReader,
         table: PointTable
     ) {
-        var stays: [String: [Stay]] = [:]
-        for record in canon.records {
-            guard let event = record.event else { continue }
-            
-            let id = record.id
-            let start = table.node(.event(id, .start))
-            let end = table.node(.event(id, .end))
-            for (index, participant) in (event.participants ?? []).enumerated() {
-                guard let place = participant.place ?? event.place else { continue }
-                
-                stays[participant.entity, default: []].append(Stay(
-                    entity: participant.entity,
-                    stage: participant.stage,
-                    event: id,
-                    place: place,
-                    from: participant.from == nil ? start : table.node(.entry(id, index: index, .start)),
-                    to: participant.to == nil ? end : table.node(.entry(id, index: index, .end)),
-                    means: nil,
-                    isLocation: false
-                ))
-            }
-            for effect in event.effects ?? [] {
-                guard case let .location(entity, stage, place, _, means) = effect else { continue }
-                
-                stays[entity, default: []].append(Stay(
-                    entity: entity,
-                    stage: stage,
-                    event: id,
-                    place: place,
-                    from: end,
-                    to: end,
-                    means: means,
-                    isLocation: true
-                ))
-            }
-        }
-        
         self.stays = stays
         self.map = map
         self.stageReader = stageReader
@@ -221,12 +183,8 @@ struct WhereaboutsReader {
         return refuted.or(position).flatMap { absent.and($0) }
     }
     
-    // The stays of the entity whose event holds in the branch and whose entry or effect may mean the stage.
     private func stays(of key: StageKey) -> [Stay] {
-        (stays[key.entity] ?? []).filter { stay in
-            map.branches(of: stay.event).contains(map.branch)
-                && map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).contains(key)
-        }
+        stays.stays(of: key, in: map)
     }
     
     private func meaning(_ stay: Stay, _ key: StageKey, isNegated: Bool) -> TimeConstraint? {
@@ -329,15 +287,12 @@ struct WhereaboutsReader {
         var weakest = Bound(0)
         var strongest = Bound(0)
         var isFirst = true
-        for mask in 0..<(1 << routes.undecided.count) {
-            let chosen = routes.undecided.indices.filter { mask & (1 << $0) != 0 }.map { routes.undecided[$0] }
-            for byMeans in means {
-                let time = try travel.time(between: place, and: other, taking: routes.taken + chosen, means: byMeans)
-                let reach = time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
-                weakest = isFirst || reach.isTighter(than: weakest) ? reach : weakest
-                strongest = isFirst || strongest.isTighter(than: reach) ? reach : strongest
-                isFirst = false
-            }
+        for choice in travel.choices(of: routes, means: means) {
+            let time = try travel.time(between: place, and: other, taking: choice.taken, means: choice.means)
+            let reach = travel.reach(of: time)
+            weakest = isFirst || reach.isTighter(than: weakest) ? reach : weakest
+            strongest = isFirst || strongest.isTighter(than: reach) ? reach : strongest
+            isFirst = false
         }
         
         return (weakest: weakest, strongest: strongest)

@@ -96,7 +96,7 @@ struct FluentTimeReader {
                 to: point.node
             ))
             let held = holding.and(result)
-            guard let read = isNegated ? held.flatMap { holding.negation()?.or($0) } : held else { return [] }
+            guard let read = isNegated ? held.flatMap({ holding.negation()?.or($0) }) : held else { return [] }
             
             result = read
         }
