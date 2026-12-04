@@ -8,9 +8,8 @@
 // and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give puts on
 // coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of knowing; AKASHA-2,
 // Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of time,
-// stages, personal time, events, fluents, whereabouts, knowing with an entity or `text` (AKASHA-8, Time in
-// propositions; AKASHA-2, Propositions; AKASHA-4). A statement of what this stage does not read yet, such as
-// `believes`, adds no constraint.
+// stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in propositions;
+// AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its own.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -105,7 +104,7 @@ struct RecordTimeReader {
         case let .located(entity, stage, place, at):
             return whereaboutsReader.constraints(of: entity, stage: stage, place: place, at: at, isNegated: isNegated)
             
-        case let .knows(.some(entity), stage, knowledge, at, nil):
+        case let .knows(entity, stage, knowledge, at, except):
             var truth: TimeConstraint?
             if case let .proposition(inner) = knowledge {
                 // A conjunct left out where the alternatives are too many leaves a wider set.
@@ -118,7 +117,18 @@ struct RecordTimeReader {
                 stage: stage,
                 knowledge: knowledge,
                 at: at,
+                except: except ?? [],
                 truth: truth,
+                isNegated: isNegated
+            )
+            
+        case let .believes(entity, stage, that, at, except):
+            return knowledgeReader.constraints(
+                of: entity,
+                stage: stage,
+                believing: that,
+                at: at,
+                except: except ?? [],
                 isNegated: isNegated
             )
             
@@ -127,9 +137,6 @@ struct RecordTimeReader {
             
         case let .text(text, nil):
             return [choices.text(text, isNegated: isNegated)]
-            
-        default:
-            return []
         }
     }
     
@@ -260,7 +267,7 @@ struct RecordTimeReader {
             
         case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _),
             let .fluent(_, _, .anchor(anchor)), let .located(_, _, _, .anchor(anchor)),
-            let .knows(_, _, _, .anchor(anchor), _):
+            let .knows(_, _, _, .anchor(anchor), _), let .believes(_, _, _, .anchor(anchor), _):
             return [point(of: anchor)]
             
         case let .lived(_, _, from, to, _):
