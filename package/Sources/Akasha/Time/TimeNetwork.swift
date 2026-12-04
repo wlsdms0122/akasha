@@ -6,12 +6,14 @@
 // The placements a set of time constraints allows. Their differences form a simple temporal network; each alignment
 // rounds a node's bounds from its calendar's start to the starts it may lie on, each step carries bounds from one
 // granule's start to the other's both ways, and two nodes on one lattice of starts lie a whole number of its steps
-// apart. Each tightens the network, and they are repeated until nothing changes. A constraint of more than one
-// alternative is searched: each placement of the network is found under one choice of alternative for each.
+// apart, and a link bounds each of its distances by the other's. Each tightens the network, and they are repeated
+// until nothing changes. A constraint of more than one alternative is searched: each placement of the network is
+// found under one choice of alternative for each.
 //
 // The differences alone are decided exactly. The rest is sound, as every tightening holds in every placement, but not
 // complete: rounding bounds may leave bounds no placement on the starts reaches, where granules differ in length or
-// a constraint ties two calendars or a filter's granules.
+// a constraint ties two calendars or a filter's granules, and a link's bounds are those of its distances taken one
+// at a time, so two links over one pair of free distances may leave bounds no placement meets at once.
 struct TimeNetwork {
     // MARK: - Property
     // Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
@@ -77,7 +79,7 @@ struct TimeNetwork {
                     lattices[[origin, lattice.step, lattice.phase], default: []].append(node)
                 }
                 
-            case .step:
+            case .step, .link:
                 rounded.append(atom)
                 
             case .never:
@@ -124,6 +126,11 @@ struct TimeNetwork {
             
         case let .step(from, to, origin, step):
             return carry(&matrix, from: from, to: to, origin: origin, through: step)
+            
+        case let .link(link):
+            return [link, link.crossed, link.reversed, link.crossed.reversed].reduce(.unchanged) { result, link in
+                combine(result, narrow(&matrix, by: link))
+            }
             
         case .difference, .never:
             return .unchanged
@@ -215,6 +222,26 @@ struct TimeNetwork {
                     result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
                 }
             }
+        }
+        
+        return result
+    }
+    
+    // Bounds the link's first distance by the base distance's bounds moved by its range.
+    private func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
+        let base = matrix.distance(from: link.baseFrom, to: link.baseTo)
+        var result = Tightening.unchanged
+        if let most = base.most, let extra = link.range.most, let bound = try? most.adding(extra) {
+            result = combine(result, matrix.tighten(from: link.from, to: link.to, bound))
+        }
+        if
+            let least = base.least,
+            let extra = link.range.least,
+            let bound = try? least.adding(extra),
+            let value = try? bound.value.negated()
+        {
+            let reversed = Bound(value, isStrict: bound.isStrict)
+            result = combine(result, matrix.tighten(from: link.to, to: link.from, reversed))
         }
         
         return result

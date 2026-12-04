@@ -13,10 +13,35 @@ enum TimeAtom {
     case alignment(node: Int, origin: Int, Granularity)
     // `to` lies where `step` maps `from`, both counted from `origin`.
     case step(from: Int, to: Int, origin: Int, GranuleStep)
+    // Two distances tied by `DifferenceLink`.
+    case link(DifferenceLink)
     // A number past `Int`'s range: no placement meets it.
     case never
     
+    var isNever: Bool {
+        guard case .never = self else { return false }
+        
+        return true
+    }
+    
     // MARK: - Initializer
     // MARK: - Public
+    // The atoms of which one holds where this one does not; `nil` where that is not a set of atoms, as for a
+    // granule's start.
+    func negation() -> [TimeAtom]? {
+        switch self {
+        case let .difference(from, to, most):
+            guard let value = try? most.value.negated() else { return nil }
+            
+            return [.difference(from: to, to: from, most: Bound(value, isStrict: !most.isStrict))]
+            
+        case let .link(link):
+            return link.negation().map { .link($0) }
+            
+        case .alignment, .step, .never:
+            return nil
+        }
+    }
+    
     // MARK: - Private
 }

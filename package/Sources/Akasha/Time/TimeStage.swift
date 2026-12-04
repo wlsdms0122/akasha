@@ -13,6 +13,9 @@ struct TimeStage {
     // In ascending code point order of their ids, as the canon holds them.
     private let records: [RecordTime]
     private let reference: CalendarGrid?
+    private let stages: [StageKey: StageFrame]
+    // L of an age in the reference calendar, which `History` counts ages in.
+    private let ageLength: Int?
     
     // MARK: - Initializer
     init(canon: Canon) {
@@ -49,14 +52,19 @@ struct TimeStage {
             
             frames[id] = CalendarFrame(grid: grid, origin: id == referenceID ? 0 : table.node(.calendar(id, era: nil)))
         }
+        let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
+        let stages = StageMap(canon: canon, table: table)
         let reader = RecordTimeReader(
             table: table,
-            reader: TimeFormReader(table: table, frames: frames, reference: referenceID)
+            reader: formReader,
+            stageReader: StageTimeReader(map: stages, table: table, reader: formReader)
         )
         
         self.table = table
         self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
         self.reference = referenceID.flatMap { frames[$0]?.grid }
+        self.stages = stages.frames
+        self.ageLength = try? formReader.ageLength(in: nil)
     }
     
     // MARK: - Public
@@ -98,6 +106,12 @@ struct TimeStage {
     }
     
     private func history(of solutions: [DistanceMatrix]) -> History {
-        History(solutions: solutions, nodes: table.nodes, reference: reference)
+        History(
+            solutions: solutions,
+            nodes: table.nodes,
+            reference: reference,
+            stages: stages,
+            ageLength: ageLength
+        )
     }
 }
