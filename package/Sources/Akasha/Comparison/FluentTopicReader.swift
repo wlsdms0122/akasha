@@ -16,6 +16,7 @@ struct FluentTopicReader {
     private let world: WorldHistory
     // The world compared with it.
     private let other: Canon
+    private let wayReader = KnowingWayReader()
     
     // MARK: - Initializer
     init(world: WorldHistory, other: Canon) {
@@ -40,15 +41,11 @@ struct FluentTopicReader {
             if event.isPublic {
                 publicEvents.append(record.id)
             }
-            for participant in event.participants ?? [] where participant.knows {
-                add(.event(record.id), of: participant.entity, into: &gathered)
-            }
-            for (index, use) in (event.uses ?? []).enumerated() {
-                let written = element(index, of: "uses", in: record)?["that"]
-                gather(use.knowledge, written: written, of: use.entity, into: &gathered)
+            for way in wayReader.ways(of: record) {
+                gather(way, branch: branch, into: &gathered)
             }
             for (index, effect) in (event.effects ?? []).enumerated() {
-                gather(effect, written: element(index, of: "effects", in: record), branch: branch, into: &gathered)
+                gather(effect, written: element(index, of: "effects", in: record), into: &gathered)
             }
         }
         var topics: [String: [FluentTopic]] = [:]
@@ -99,41 +96,14 @@ struct FluentTopicReader {
         }
     }
     
-    // An effect's own fluent, the knowing of a `learns` effect's learner and of whoever its `from` names, and the
-    // believing of a `believes` effect; the propositions it holds are gathered too.
-    private func gather(
-        _ effect: Effect,
-        written: JSONObject?,
-        branch: String?,
-        into gathered: inout [String: [FluentTopic]]
-    ) {
+    // An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
+    private func gather(_ effect: Effect, written: JSONObject?, into gathered: inout [String: [FluentTopic]]) {
         switch effect {
         case let .attribute(entity, _, key, value):
             add(.attribute(entity: entity, key: key, value: value), into: &gathered)
             
         case let .relation(entity, _, relation, counterpart, _):
             add(.relation(entity: entity, relation: relation, counterpart: counterpart), into: &gathered)
-            
-        case let .learns(entity, _, learning, from, ends):
-            let learners = [entity] + (from.map { [$0.entity] } ?? [])
-            switch learning {
-            case let .event(event):
-                learners.forEach { add(.event(event), of: $0, into: &gathered) }
-                
-            case let .selected(selector):
-                for event in events(picked: selector, in: branch) {
-                    learners.forEach { add(.event(event), of: $0, into: &gathered) }
-                }
-                
-            case let .proposition(proposition):
-                for learner in learners {
-                    gather(.proposition(proposition), written: written?["that"], of: learner, into: &gathered)
-                }
-                // A stop of knowing a `did` of an event is a stop of knowing the event.
-                if ends, case let .did(_, _, event, _) = proposition {
-                    add(.event(event), of: entity, into: &gathered)
-                }
-            }
             
         case let .says(_, _, _, claim):
             gather(claim, written: written?["claim"], into: &gathered)
@@ -144,8 +114,28 @@ struct FluentTopicReader {
             }
             gather(claim, written: written?["claim"], into: &gathered)
             
-        case .exists, .location:
+        case .exists, .location, .learns:
             break
+        }
+    }
+    
+    // Knowing what a way or a stop of knowing is of, and what its proposition holds: each event a selector may pick,
+    // and for a stop that a `did` of an event, that event too.
+    private func gather(_ way: KnowingWay, branch: String?, into gathered: inout [String: [FluentTopic]]) {
+        switch way.learning {
+        case let .event(event):
+            add(.event(event), of: way.entity, into: &gathered)
+            
+        case let .selected(selector):
+            for event in events(picked: selector, in: branch) {
+                add(.event(event), of: way.entity, into: &gathered)
+            }
+            
+        case let .proposition(proposition):
+            gather(.proposition(proposition), written: way.written, of: way.entity, into: &gathered)
+            if way.isStop, case let .did(_, _, event, _) = proposition {
+                add(.event(event), of: way.entity, into: &gathered)
+            }
         }
     }
     

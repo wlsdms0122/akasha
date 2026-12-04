@@ -1,0 +1,57 @@
+//
+//  WhoQuestion.swift
+//  Akasha
+//
+
+// `who` (AKASHA-6, Questions): of an event, its `participants` and `involves` as recorded, and its knowers; of a
+// proposition, its knowers alone (`KnowerReader`). In a branch the event does not hold in, it has no `participants` and
+// no `involves` (AKASHA-6, Branches).
+struct WhoQuestion: Question {
+    // MARK: - Property
+    static let isAnsweredOnce = false
+    
+    private let world: WorldHistory
+    private let knowledge: Knowledge
+    
+    // MARK: - Initializer
+    // Exactly one of `event` and `that`, else `"form"` at the input.
+    init?(_ input: QuestionInput) {
+        let field = input.field("event")
+        let that = input.field("that")
+        let event = input.reader.id(field, of: .event)
+        let proposition = Proposition(that, reader: input.reader)
+        guard (field == nil) != (that == nil) else {
+            input.report(.form, at: JSONPointer())
+            return nil
+        }
+        
+        if let event {
+            self.knowledge = .event(event)
+        } else if let proposition {
+            self.knowledge = .proposition(proposition)
+        } else {
+            return nil
+        }
+        self.world = input.world
+    }
+    
+    // MARK: - Public
+    func answers(in branches: [String?]) -> [[JSONMember]] {
+        let reader = KnowerReader(world: world)
+        
+        return branches.map { branch in
+            var members: [JSONMember] = []
+            if case let .event(event) = knowledge, let record = world.canon.record(event),
+                record.holds(in: branch) {
+                for name in ["participants", "involves"] {
+                    members.append(JSONMember(name: name, value: record.object[name] ?? .array([])))
+                }
+            }
+            members.append(JSONMember(name: "knowers", value: .array(reader.knowers(of: knowledge, in: branch))))
+            
+            return members
+        }
+    }
+    
+    // MARK: - Private
+}
