@@ -29,9 +29,16 @@ struct RecordTimeReader {
     private let knowledgeReaders: [String?: KnowledgeReader]
     
     // MARK: - Initializer
-    init(canon: Canon, table: PointTable, reader: TimeFormReader, map: StageMap, choices: ChoiceTable) {
-        let containment = PlaceContainment(canon: canon)
-        let travel = TravelTime(canon: canon, containment: containment, reader: reader)
+    init(
+        canon: Canon,
+        table: PointTable,
+        reader: TimeFormReader,
+        map: StageMap,
+        choices: ChoiceTable,
+        stays: StayTable,
+        travel: TravelTime,
+        containment: PlaceContainment
+    ) {
         var stageReaders: [String?: StageTimeReader] = [:]
         var eventReaders: [String?: EventPropositionReader] = [:]
         var fluentReaders: [String?: FluentTimeReader] = [:]
@@ -56,7 +63,7 @@ struct RecordTimeReader {
                 table: table
             )
             whereaboutsReaders[branch] = WhereaboutsReader(
-                canon: canon,
+                stays: stays,
                 map: branchMap,
                 stageReader: stageReader,
                 containment: containment,

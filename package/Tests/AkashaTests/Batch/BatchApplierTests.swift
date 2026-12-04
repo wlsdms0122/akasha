@@ -180,6 +180,40 @@ struct BatchApplierTests {
         try next.release()
     }
     
+    @Test("a batch whose stays lie too near for the route between them is refused at the checks stage")
+    func refusesTravel() throws {
+        // Given
+        let records = [
+            TimeFixture.calendar,
+            #"{"type": "entity", "id": "inn", "kind": "place"}"#,
+            #"{"type": "entity", "id": "keep", "kind": "place"}"#,
+            #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+            #"{"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}}"#,
+            TimeFixture.event("ev_a", #"\#(TimeFixture.day(1)), "place": "inn", "participants": [{"entity": "mara"}]"#),
+            TimeFixture.event("ev_b", #"\#(TimeFixture.day(2)), "place": "keep", "participants": [{"entity": "mara"}]"#)
+        ]
+        let operations = records.map { #"{"op": "put", "record": \#($0)}"# }.joined(separator: ", ")
+        let sut = BatchApplier(bundle: bundle, validator: CanonValidator())
+        
+        // When
+        let refusal = #expect(throws: Refusal.self) {
+            try sut.apply(bytes(#"{"rationale": "the ride", "ops": [\#(operations)]}"#))
+        }
+        
+        // Then
+        let gap = try parser.parse(#"{"value": 48, "strict": true}"#)
+        let reason = CheckReason(check: "travel", fields: [
+            JSONMember(name: "entity", value: .string("mara")),
+            JSONMember(name: "stays", value: .array([.string("ev_a"), .string("ev_b")])),
+            JSONMember(name: "gap", value: gap),
+            JSONMember(name: "needed", value: JSONValue(72)),
+            JSONMember(name: "route", value: .string("rt"))
+        ])
+        let impact = Impact(records: ["cal", "ev_a", "ev_b", "inn", "keep", "mara", "rt"].map { .added($0) })
+        #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
+        #expect(try bundle.read().records.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func bytes(_ text: String) -> [UInt8] {
