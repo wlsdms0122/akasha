@@ -63,6 +63,39 @@ struct SupervaluationTests {
         TimeFixture.statement("st", #"{"text": "the sky is red"}"#)
     ]
     
+    // Mara is at the inn, in the town, at hour 12 of day 1 and at the keep on day 20; a route between them takes
+    // three days. Events lie on days 2 and 10, and one has no time.
+    private static let whereabouts = [
+        TimeFixture.calendar,
+        mara,
+        #"{"type": "entity", "id": "town", "kind": "place"}"#,
+        #"{"type": "entity", "id": "inn", "kind": "place", "within": "town"}"#,
+        #"{"type": "entity", "id": "keep", "kind": "place"}"#,
+        #"{"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}}"#,
+        TimeFixture.event("ev_p", #"""
+            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 12}}, "place": "inn",
+            "participants": [{"entity": "mara"}]
+            """#),
+        TimeFixture.event("ev_r", #"\#(TimeFixture.day(20)), "place": "keep", "participants": [{"entity": "mara"}]"#),
+        TimeFixture.event("ev_q", TimeFixture.day(2)),
+        TimeFixture.event("ev_far", TimeFixture.day(10)),
+        TimeFixture.event("ev_free", "")
+    ]
+    // A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
+    private static let burned = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "house", "kind": "place"}"#,
+        #"{"type": "entity", "id": "room", "kind": "place", "within": "house"}"#,
+        TimeFixture.event("ev_build", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "house"}]"#),
+        TimeFixture.event(
+            "ev_fire",
+            #"\#(TimeFixture.year(3)), "effects": [{"kind": "exists", "entity": "house", "ends": true}]"#
+        ),
+        TimeFixture.event("ev_mid", TimeFixture.year(2)),
+        TimeFixture.event("ev_late", TimeFixture.year(5)),
+        TimeFixture.event("ev_free", "")
+    ]
+    
     // Worlds, a proposition asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
         (days, #"{"text": "x", "truth": true}"#, .true),
@@ -111,7 +144,26 @@ struct SupervaluationTests {
         (moods, mood("angry", at: #"{"at": {"year": 1, "month": 1, "day": 2}}"#), .false),
         (days, mood("angry", at: #""ev_c""#), .open),
         (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_late"}"#, .true),
-        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_birth", "at": "ev_early"}"#, .open)
+        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_birth", "at": "ev_early"}"#, .open),
+        // The later stage does not hold year 3, so a fluent read through it is false there.
+        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}"#, .false),
+        (traveller, #"{"not": {"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}}"#, .true),
+        (whereabouts, located("inn", at: #""ev_p""#), .true),
+        (whereabouts, located("town", at: #""ev_p""#), .true),
+        (whereabouts, located("keep", at: #""ev_p""#), .false),
+        (whereabouts, #"{"not": \#(located("keep", at: #""ev_p""#))}"#, .true),
+        (whereabouts, #"{"not": \#(located("town", at: #""ev_p""#))}"#, .false),
+        (whereabouts, located("keep", at: #""ev_q""#), .false),
+        (whereabouts, located("town", at: #""ev_r""#), .false),
+        (whereabouts, located("keep", at: #""ev_far""#), .open),
+        (whereabouts, located("inn", at: #""ev_far""#), .open),
+        (whereabouts, located("inn", at: #""ev_free""#), .open),
+        (whereabouts, located("keep", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .false),
+        (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .open),
+        (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
+        (burned, #"{"exists": {"entity": "room", "at": "ev_late"}}"#, .false),
+        (burned, #"{"not": {"exists": {"entity": "room", "at": "ev_late"}}}"#, .true),
+        (burned, #"{"exists": {"entity": "room", "at": "ev_free"}}"#, .open)
     ]
     
     private let fixture = TimeFixture()
@@ -148,10 +200,30 @@ struct SupervaluationTests {
         #expect(truths == [.true, .false, .open])
     }
     
+    @Test("two located propositions at one anchor read one position, which a statement fixes")
+    func sharesPosition() throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(Self.whereabouts + [
+            TimeFixture.statement("st", Self.located("keep", at: #""ev_far""#))
+        ])).supervaluation()
+        
+        // When
+        let truths = try ["keep", "inn", "town"].map { place in
+            sut.truth(of: try fixture.proposition(Self.located(place, at: #""ev_far""#)))
+        }
+        
+        // Then
+        #expect(truths == [.true, .false, .false])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func moodFluent(_ value: String) -> String {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
+    }
+    
+    private static func located(_ place: String, at moment: String) -> String {
+        #"{"located": {"entity": "mara", "place": "\#(place)", "at": \#(moment)}}"#
     }
     
     private static func mood(_ value: String, at moment: String) -> String {
