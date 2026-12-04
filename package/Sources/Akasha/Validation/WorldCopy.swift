@@ -28,6 +28,11 @@ struct WorldCopy {
         }
     }
     
+    // A world has branches when it holds a branch record (AKASHA-9, The branch record).
+    var hasBranches: Bool {
+        held.values.contains { $0.type == "branch" }
+    }
+    
     // MARK: - Initializer
     // A copy of the world's records.
     init(records: [Record]) {
@@ -61,13 +66,18 @@ struct WorldCopy {
     
     // A reason at the shape stage about the record with `id`, `field` within it: at its last `put` where the batch
     // put it, and at its row of the world otherwise. About no record where `id` is `nil`.
-    func reason(about id: String?, field: String?, problem: ShapeProblem) -> ShapeReason {
-        guard let id else { return ShapeReason(file: nil, field: field, problem: problem) }
+    func reason(
+        about id: String?,
+        field: String?,
+        problem: ShapeProblem,
+        branch: ReasonBranch = .unwritten
+    ) -> ShapeReason {
+        guard let id else { return ShapeReason(file: nil, field: field, problem: problem, branch: branch) }
         guard let operation = puts[Array(id.utf8)] else {
-            return ShapeReason(id: id, file: "records/\(id)", field: field, problem: problem)
+            return ShapeReason(id: id, file: "records/\(id)", field: field, problem: problem, branch: branch)
         }
         
-        return ShapeReason(operation: operation, id: id, file: nil, field: field, problem: problem)
+        return ShapeReason(operation: operation, id: id, file: nil, field: field, problem: problem, branch: branch)
     }
     
     // MARK: - Private
