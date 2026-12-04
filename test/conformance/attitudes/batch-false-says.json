@@ -1,0 +1,44 @@
+{
+ "rationale": "seori learns that kongsae said it was yeon: false",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-misheard",
+    "summary": "ev-misheard",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 4,
+      "hour": 11
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "says": {
+        "entity": "kongsae",
+        "that": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        },
+        "event": "ev-reports"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

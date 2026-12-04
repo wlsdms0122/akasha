@@ -1,0 +1,524 @@
+{
+ "rationale": "only darae (and yeon) know who the thief is until the bridge; only gal, yeon and seori know the alias",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "AD",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "yeon",
+    "kind": "person",
+    "name": "yeon"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "darae",
+    "kind": "person",
+    "name": "darae"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mado",
+    "kind": "person",
+    "name": "mado"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baekho",
+    "kind": "person",
+    "name": "baekho"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "seori",
+    "kind": "person",
+    "name": "seori"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "gal",
+    "kind": "person",
+    "name": "gal"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-forge",
+    "summary": "ev-forge",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 1,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "gal"
+     },
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "yeon",
+      "key": "alias",
+      "value": "이율"
+     },
+     {
+      "kind": "learns",
+      "entity": "gal",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "alias",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge",
+        "point": "end"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "yeon",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "alias",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge",
+        "point": "end"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-1",
+    "summary": "ev-rob-1",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 14,
+      "hour": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-guard",
+    "summary": "ev-guard",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 14,
+      "hour": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "baekho"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-confides",
+    "summary": "ev-confides",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 7,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "darae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-1",
+      "from": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-prologue",
+    "summary": "ev-prologue",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     },
+     {
+      "entity": "seori"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1",
+    "summary": "ev-n1",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     },
+     {
+      "entity": "baekho"
+     },
+     {
+      "entity": "seori"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n2-gal",
+    "summary": "ev-n2-gal",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 11,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "gal"
+     },
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "not": {
+        "knows": {
+         "that": {
+          "fluent": {
+           "attribute": {
+            "entity": "yeon",
+            "key": "alias",
+            "value": "이율"
+           }
+          },
+          "at": {
+           "event": "ev-forge",
+           "point": "end"
+          }
+         },
+         "at": "ev-n2-gal",
+         "except": [
+          "gal",
+          "yeon",
+          "seori"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "alias",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge",
+        "point": "end"
+       }
+      },
+      "from": "gal"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n2-late",
+    "summary": "ev-n2-late",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 12,
+      "hour": 3
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "knows": {
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         },
+         "at": "ev-n2-late",
+         "except": [
+          "darae",
+          "yeon"
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-bridge",
+    "summary": "ev-bridge",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 12,
+      "hour": 21
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     },
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "from": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-after",
+    "summary": "ev-after",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 13,
+      "hour": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     },
+     {
+      "entity": "mado"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nobody",
+    "holds": {
+     "not": {
+      "knows": {
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       },
+       "at": [
+        {
+         "after": "ev-prologue"
+        },
+        {
+         "before": "ev-bridge"
+        }
+       ],
+       "except": [
+        "darae",
+        "yeon"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-alias",
+    "holds": {
+     "not": {
+      "knows": {
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "alias",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge",
+         "point": "end"
+        }
+       },
+       "at": [
+        {
+         "after": "ev-forge"
+        },
+        {
+         "before": "ev-bridge"
+        }
+       ],
+       "except": [
+        "gal",
+        "yeon",
+        "seori"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

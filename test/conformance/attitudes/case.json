@@ -1,0 +1,33 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "batch-bound.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-reports",
+    "ev-too-early"
+   ]
+  },
+  {
+   "batch": "batch-believer.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time"
+  },
+  {
+   "batch": "batch-false-says.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-misheard"
+   ]
+  }
+ ]
+}

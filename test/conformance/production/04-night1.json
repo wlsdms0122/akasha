@@ -1,0 +1,785 @@
+{
+ "rationale": "Night 1 (312-9-10): 콩새 names 백호 (her belief, said again); 다래 lies for 연 (claims); 백호 denies (true claims). The guild meeting with 연 as clerk; 연 slips out to rob the vault with an excuse (a lie 주형 believes). 서리 arrives when the meeting is under way: she is not a participant of the meeting (that would make her know it from its start), her arrival is its own scene event and she learns of the meeting there. The robbery found at the end. Workaround: the archive is moved out of the guild hall to a building of its own beside it, because engine20 reads anyone at the hall (the meeting) as located in the archive inside it, which made 연's alibi lie true. 서리's report to 마도 moved to 01h so her learning at the discovery surely comes first. Scenes are placed by start and end hours, not by a duration (a 1-hour span lasts 1 to 2 hours, which left the order of scenes open). The not-knowing statements move forward to the last event of the night, so they cover every scene of it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-archive",
+    "kind": "place",
+    "name": "조합 서고",
+    "within": "haemun",
+    "aliases": [
+     "조합 회관 옆 서고"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1-kongsae",
+    "summary": "밤 1: 서리가 시장 골목에서 콩새를 만난다. 콩새는 도둑이 백호였다고 말한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 14
+     }
+    },
+    "place": "pl-market",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 15
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae",
+      "role": "목격자"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1-inn",
+    "summary": "밤 1: 서리가 물안개 여관에서 다래를 만난다. 다래는 연을 감싸며 거짓말을 한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 16
+     }
+    },
+    "place": "pl-inn",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 17
+     }
+    },
+    "participants": [
+     {
+      "entity": "darae",
+      "role": "여관 주인"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     }
+    ],
+    "involves": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-guild-meeting"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "located": {
+        "entity": "yeon",
+        "place": "pl-inn",
+        "at": "ev-rob-3"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1-baekho",
+    "summary": "밤 1: 서리가 주형 저택에서 백호를 만난다. 백호는 부인한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 18
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 19
+     }
+    },
+    "participants": [
+     {
+      "entity": "baekho",
+      "role": "집사"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "baekho",
+      "claim": {
+       "located": {
+        "entity": "baekho",
+        "place": "pl-juhyeong-house",
+        "at": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "baekho",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "baekho",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "baekho",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "baekho",
+         "at": "ev-n1-baekho",
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-guild-meeting",
+    "summary": "상인 조합 회의. 의장 주형, 서기 연, 호위 백호",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "place": "pl-guildhall",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong",
+      "role": "의장"
+     },
+     {
+      "entity": "yeon",
+      "role": "서기"
+     },
+     {
+      "entity": "baekho",
+      "role": "호위"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-yeon-excuse",
+    "summary": "회의 중 연이 서고에서 지난 장부를 가져오겠다며 자리를 뜬다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 21
+     }
+    },
+    "place": "pl-guildhall",
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "juhyeong"
+     },
+     {
+      "entity": "baekho"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "located": {
+        "entity": "yeon",
+        "place": "pl-archive",
+        "at": "ev-rob-4"
+       }
+      },
+      "to": [
+       "juhyeong",
+       "baekho"
+      ]
+     },
+     {
+      "kind": "believes",
+      "entity": "juhyeong",
+      "claim": {
+       "located": {
+        "entity": "yeon",
+        "place": "pl-archive",
+        "at": "ev-rob-4"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-4",
+    "summary": "검은 나비의 네 번째 도둑질: 회의 중인 조합 회관 금고",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 21
+     }
+    },
+    "place": "pl-vault",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "도둑"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1-guildhall",
+    "summary": "밤 1: 서리가 이미 진행 중인 조합 회의에 도착한다. 서기 자리는 비어 있다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 21
+     }
+    },
+    "place": "pl-guildhall",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "juhyeong",
+      "role": "의장"
+     },
+     {
+      "entity": "baekho",
+      "role": "호위"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "of": "ev-guild-meeting"
+     },
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "fluent": {
+        "attribute": {
+         "entity": "baekho",
+         "key": "자물쇠",
+         "value": "못 다룸"
+        }
+       },
+       "at": "ev-n1-guildhall"
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "located": {
+        "entity": "yeon",
+        "place": "pl-archive",
+        "at": "ev-rob-4"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob4-found",
+    "summary": "회의가 끝나고 금고가 열린 것이 발견된다. 나비 쪽지",
+    "time": [
+     {
+      "at": {
+       "year": 312,
+       "month": 9,
+       "day": 10,
+       "hour": 23
+      }
+     },
+     {
+      "after": {
+       "event": "ev-guild-meeting",
+       "point": "end"
+      }
+     }
+    ],
+    "place": "pl-vault",
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "juhyeong"
+     },
+     {
+      "entity": "baekho"
+     },
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "juhyeong",
+      "that": {
+       "did": {
+        "event": "ev-rob-4"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "baekho",
+      "that": {
+       "did": {
+        "event": "ev-rob-4"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "event": "ev-rob-4"
+       }
+      }
+     },
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "did": {
+        "event": "ev-rob-4"
+       }
+      },
+      "to": [
+       "seori",
+       "baekho",
+       "yeon"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "located": {
+        "entity": "yeon",
+        "place": "pl-archive",
+        "at": "ev-rob-4"
+       }
+      },
+      "to": [
+       "seori",
+       "juhyeong"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-4"
+        }
+       }
+      },
+      "to": [
+       "seori",
+       "juhyeong"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob4-reported",
+    "summary": "서리가 초소로 돌아가 마도에게 네 번째 도둑질을 보고한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 1
+     }
+    },
+    "place": "pl-watch",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 2
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     },
+     {
+      "entity": "mado"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "event": "ev-rob-4"
+       }
+      },
+      "from": "seori"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n1-yeon-returns",
+    "summary": "연이 여관으로 돌아와 다래에게 네 번째 도둑질을 털어놓는다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 3
+     }
+    },
+    "place": "pl-inn",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 4
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "darae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-4",
+      "from": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-n1-yeon-returns",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

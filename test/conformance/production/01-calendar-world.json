@@ -1,0 +1,392 @@
+{
+ "rationale": "Calendar of 해문 (30-day months, hours; ages by day), the two endings as branches from the start (the designer knows them before writing), places, people, the forged papers. 백호 cannot pick locks (attribute): 주형 will say so in night 1.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal-haemun",
+    "epoch": "해문 개항",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "새벽",
+      "of": "day",
+      "from": 4,
+      "to": 5
+     },
+     {
+      "name": "저녁",
+      "of": "day",
+      "from": 17,
+      "to": 19
+     },
+     {
+      "name": "밤",
+      "of": "day",
+      "from": 20,
+      "to": 3
+     }
+    ],
+    "age": {
+     "unit": "day"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "expose",
+    "summary": "결말 A: 서리가 등불 축제의 군중 앞에서 연의 가면을 벗긴다. 추격 중에 항구 다리가 불탄다"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "release",
+    "summary": "결말 B: 서리가 연을 놓아준다. 연은 새벽 배로 이율이라는 이름으로 떠난다. 다리는 남는다. 서리, 다래, 연만 안다"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "rule",
+    "id": "rule-choice",
+    "text": "312년 9월 12일 밤 항구 다리 위에서 서리의 선택으로 이야기가 두 결말로 갈린다. 그 전의 모든 일은 두 결말에 같다."
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "rule",
+    "id": "rule-butterfly",
+    "text": "검은 나비는 털고 간 자리에 검은 나비 문양을 찍은 쪽지를 남긴다. 해문 사람들은 도둑을 그 이름으로 부른다."
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "haemun",
+    "kind": "place",
+    "name": "해문",
+    "aliases": [
+     "해문성",
+     "성곽 항구 도시"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-watch",
+    "kind": "place",
+    "name": "경비대 초소",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-inn",
+    "kind": "place",
+    "name": "물안개 여관",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-guildhall",
+    "kind": "place",
+    "name": "상인 조합 회관",
+    "within": "haemun",
+    "aliases": [
+     "조합 회관"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-vault",
+    "kind": "place",
+    "name": "조합 회관 금고",
+    "within": "pl-guildhall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-archive",
+    "kind": "place",
+    "name": "조합 회관 서고",
+    "within": "pl-guildhall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-salt-house",
+    "kind": "place",
+    "name": "소금 조합관",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-silk-house",
+    "kind": "place",
+    "name": "비단 조합관",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-rice-house",
+    "kind": "place",
+    "name": "쌀 조합관",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-market",
+    "kind": "place",
+    "name": "시장 골목",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-juhyeong-house",
+    "kind": "place",
+    "name": "주형 저택",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-gal-shop",
+    "kind": "place",
+    "name": "갈 노인의 공방",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-harbor",
+    "kind": "place",
+    "name": "해문 항구",
+    "within": "haemun"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-bridge",
+    "kind": "place",
+    "name": "항구 다리",
+    "within": "pl-harbor",
+    "aliases": [
+     "다리"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-pier",
+    "kind": "place",
+    "name": "북쪽 부두",
+    "within": "pl-harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-sea",
+    "kind": "place",
+    "name": "북쪽 바다"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "seori",
+    "kind": "person",
+    "name": "서리",
+    "aliases": [
+     "신입 경비대원"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mado",
+    "kind": "person",
+    "name": "마도",
+    "aliases": [
+     "경비대장"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "yeon",
+    "kind": "person",
+    "name": "연",
+    "aliases": [
+     "검은 나비",
+     "조합 서기",
+     "이율"
+    ],
+    "relations": [
+     {
+      "relation": "사촌",
+      "b": "darae"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "darae",
+    "kind": "person",
+    "name": "다래",
+    "aliases": [
+     "물안개 여관 주인"
+    ],
+    "relations": [
+     {
+      "relation": "사촌",
+      "b": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "juhyeong",
+    "kind": "person",
+    "name": "주형",
+    "aliases": [
+     "조합장"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baekho",
+    "kind": "person",
+    "name": "백호",
+    "aliases": [
+     "주형의 집사"
+    ],
+    "attributes": {
+     "자물쇠": "못 다룸"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kongsae",
+    "kind": "person",
+    "name": "콩새",
+    "aliases": [
+     "거리의 아이"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "gal",
+    "kind": "person",
+    "name": "갈",
+    "aliases": [
+     "노인 갈",
+     "위조꾼"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sohwa",
+    "kind": "person",
+    "name": "소화",
+    "aliases": [
+     "연의 어머니"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "papers",
+    "kind": "thing",
+    "name": "위조 신분패",
+    "aliases": [
+     "이율의 신분패"
+    ]
+   }
+  }
+ ]
+}

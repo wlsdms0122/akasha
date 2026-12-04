@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "r-from-after-to.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-x"
+   ]
+  },
+  {
+   "batch": "r-from-before-start.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-x"
+   ]
+  },
+  {
+   "batch": "r-born-whole.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-birth",
+    "ev-siege2"
+   ]
+  },
+  {
+   "batch": "r-from-entity.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "reference",
+   "ids": [
+    "ev-x"
+   ]
+  }
+ ]
+}

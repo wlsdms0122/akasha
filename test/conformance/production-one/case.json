@@ -1,0 +1,38 @@
+{
+ "steps": [
+  {
+   "batch": "../production/01-calendar-world.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/02-past.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/03-prologue.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/04-night1.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/05-night2.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/05s-one-statement.json",
+   "status": 0
+  },
+  {
+   "batch": "../production/06-retcon-one.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev-baekho-sees-lock",
+    "st-nobody-thief"
+   ]
+  }
+ ]
+}

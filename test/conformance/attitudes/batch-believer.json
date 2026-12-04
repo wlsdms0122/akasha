@@ -1,0 +1,35 @@
+{
+ "rationale": "seori believes the tiger story after all",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-believer",
+    "summary": "ev-believer",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 4,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "seori",
+      "claim": {
+       "text": "범이 소를 물어 갔다"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
