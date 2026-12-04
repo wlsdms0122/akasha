@@ -6,13 +6,17 @@
 // The time stage (AKASHA-1, Validation): the records allow at least one history (AKASHA-8). Where they allow none,
 // the refusal names a minimal conflicting set, found by a deletion filter over the records that make a time
 // constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
-// set allows each point the record's constraints place.
+// set allows each point the record's constraints place. In a world with branches one placement meets the constraints of
+// every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
 struct TimeStage {
     // MARK: - Property
     private let table: PointTable
     // In ascending code point order of their ids, as the canon holds them.
     private let records: [RecordTime]
+    // By record id, written in a world with branches only.
+    private let branches: [String: [String]]
     private let reference: CalendarGrid?
+    // The readings in the world's first branch, which `History` reads.
     private let stages: [StageKey: StageFrame]
     private let reader: RecordTimeReader
     // L of an age in the reference calendar, which `History` counts ages in.
@@ -55,44 +59,25 @@ struct TimeStage {
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
-        let containment = PlaceContainment(canon: canon)
-        let stageReader = StageTimeReader(map: stages, table: table, reader: formReader, containment: containment)
-        let choices = ChoiceTable(canon: canon, map: stages, table: table)
         let reader = RecordTimeReader(
+            canon: canon,
             table: table,
             reader: formReader,
-            stageReader: stageReader,
-            eventReader: EventPropositionReader(canon: canon, stageReader: stageReader, table: table),
-            fluentReader: FluentTimeReader(
-                canon: canon,
-                stageReader: stageReader,
-                map: stages,
-                choices: choices,
-                table: table
-            ),
-            whereaboutsReader: WhereaboutsReader(
-                canon: canon,
-                map: stages,
-                stageReader: stageReader,
-                containment: containment,
-                travel: TravelTime(canon: canon, containment: containment, reader: formReader),
-                choices: choices,
-                reader: formReader,
-                table: table
-            ),
-            knowledgeReader: KnowledgeReader(
-                canon: canon,
-                stageReader: stageReader,
-                map: stages,
-                choices: choices,
-                table: table,
-                reader: formReader
-            ),
-            choices: choices
+            map: stages,
+            choices: ChoiceTable(canon: canon, map: stages, table: table)
         )
+        // In a world with branches, the branches each record holds in, in ascending code point order.
+        var branches: [String: [String]] = [:]
+        if !canon.branches.isEmpty {
+            for record in canon.records {
+                let held = record.event?.branches ?? record.statement?.branches ?? canon.branches
+                branches[record.id] = held.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+            }
+        }
         
         self.table = table
         self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
+        self.branches = branches
         self.reference = referenceID.flatMap { frames[$0]?.grid }
         self.stages = stages.frames
         self.reader = reader
@@ -111,7 +96,7 @@ struct TimeStage {
             let record = conflict[index]
             let points = record.points.map { PointRange(point: $0, allows: history.timeRange(of: $0)) }
             
-            return TimeReason(id: record.id, says: record.says, points: points)
+            return TimeReason(id: record.id, branches: branches[record.id], says: record.says, points: points)
         }
         throw StageRefusal(reasons: reasons)
     }

@@ -7,6 +7,9 @@ struct TimeReason: StageReason {
     // MARK: - Property
     // A record of the minimal conflicting set.
     let id: String
+    // In a world with branches, the branches the record holds in, in ascending code point order; `nil` elsewhere,
+    // where it is not written.
+    let branches: [String]?
     // From a JSON Pointer within the record to the value there, as the record writes it, for each value of the
     // record that makes a time constraint.
     let says: JSONObject
@@ -14,18 +17,23 @@ struct TimeReason: StageReason {
     let points: [PointRange]
     
     var members: [JSONMember] {
-        [
-            JSONMember(name: "id", value: .string(id)),
+        var members = [JSONMember(name: "id", value: .string(id))]
+        if let branches {
+            members.append(JSONMember(name: "branches", value: .array(branches.map { .string($0) })))
+        }
+        
+        return members + [
             JSONMember(name: "says", value: .object(says)),
             JSONMember(name: "points", value: .array(points.map(\.json)))
         ]
     }
     
     // MARK: - Initializer
-    init(id: String, says: JSONObject, points: [PointRange]) {
+    init(id: String, branches: [String]? = nil, says: JSONObject, points: [PointRange]) {
         let order = ReasonOrder()
         
         self.id = id
+        self.branches = branches
         self.says = says
         self.points = points.sorted { order.precedes($0.point.key, $1.point.key) }
     }
