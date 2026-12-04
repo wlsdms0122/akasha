@@ -125,6 +125,25 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     private static let didPoison = #"{"did": {"entity": "mara", "event": "ev_poison"}}"#
+    // Kael comes to believe x in year 2 and gives it up in year 4; Mara has no belief recorded. Plain events lie in
+    // years 1, 3 and 5, and one has no time.
+    private static let believing = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "kael", "kind": "person"}"#,
+        mara,
+        TimeFixture.event("ev_early", TimeFixture.year(1)),
+        TimeFixture.event(
+            "ev_omen",
+            #"\#(TimeFixture.year(2)), "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}}]"#
+        ),
+        TimeFixture.event("ev_mid", TimeFixture.year(3)),
+        TimeFixture.event("ev_doubt", #"""
+            \#(TimeFixture.year(4)),
+            "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}, "ends": true}]
+            """#),
+        TimeFixture.event("ev_after", TimeFixture.year(5)),
+        TimeFixture.event("ev_free", "")
+    ]
     
     // Worlds, a proposition asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
@@ -211,7 +230,34 @@ struct SupervaluationTests {
         (knowing, knows("kael", that: #"{"not": {"text": "x"}}"#, at: "ev_late"), .false),
         (knowing, #"{"not": \#(knows("kael", that: #"{"text": "x"}"#, at: "ev_late"))}"#, .false),
         (traveller, knows("mara", stage: "ev_arrive", event: "ev_early", at: "ev_late"), .true),
-        (traveller, knows("mara", stage: "ev_arrive", event: "ev_early", at: "ev_early"), .false)
+        (traveller, knows("mara", stage: "ev_arrive", event: "ev_early", at: "ev_early"), .false),
+        (believing, believes("kael", "x", at: "ev_mid"), .true),
+        (believing, believes("kael", "x", at: "ev_after"), .false),
+        (believing, #"{"not": \#(believes("kael", "x", at: "ev_after"))}"#, .true),
+        (believing, #"{"not": \#(believes("kael", "x", at: "ev_mid"))}"#, .false),
+        (believing, believes("kael", "x", at: "ev_early"), .open),
+        (believing, believes("kael", "x", at: "ev_free"), .open),
+        (believing, believes("kael", "y", at: "ev_mid"), .open),
+        (believing, believes("mara", "x", at: "ev_mid"), .open),
+        (believing, #"{"knows": {"entity": "kael", "that": {"text": "x"}, "at": "ev_mid"}}"#, .open),
+        (
+            traveller,
+            #"{"believes": {"entity": "mara", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_early"}}"#,
+            .false
+        ),
+        (knowing, somebody(knows: #""event": "ev_poison""#, except: nil, at: "ev_mid"), .true),
+        (knowing, somebody(knows: #""event": "ev_poison""#, except: nil, at: "ev_early"), .false),
+        (knowing, #"{"not": \#(somebody(knows: #""event": "ev_poison""#, except: nil, at: "ev_early"))}"#, .true),
+        (knowing, somebody(knows: #""event": "ev_poison""#, except: #"["mara"]"#, at: "ev_mid"), .open),
+        (knowing, somebody(knows: #""event": "ev_poison""#, except: #"["mara"]"#, at: "ev_late"), .true),
+        (knowing, somebody(knows: #""event": "ev_poison""#, except: #"["kael"]"#, at: "ev_after"), .false),
+        (knowing, somebody(knows: #""that": \#(didPoison)"#, except: nil, at: "ev_mid"), .true),
+        (knowing, somebody(knows: #""that": {"text": "x"}"#, except: #"["kael"]"#, at: "ev_late"), .open),
+        (believing, somebody(believes: "x", except: nil, at: "ev_mid"), .true),
+        (believing, somebody(believes: "x", except: nil, at: "ev_after"), .open),
+        (believing, somebody(believes: "x", except: #"["mara"]"#, at: "ev_after"), .false),
+        (believing, #"{"not": \#(somebody(believes: "x", except: #"["mara"]"#, at: "ev_after"))}"#, .true),
+        (believing, somebody(believes: "x", except: #"["kael"]"#, at: "ev_mid"), .open)
     ]
     
     private let fixture = TimeFixture()
@@ -276,6 +322,23 @@ struct SupervaluationTests {
     
     private static func knows(_ entity: String, that proposition: String, at anchor: String) -> String {
         #"{"knows": {"entity": "\#(entity)", "that": \#(proposition), "at": "\#(anchor)"}}"#
+    }
+    
+    private static func believes(_ entity: String, _ text: String, at anchor: String) -> String {
+        #"{"believes": {"entity": "\#(entity)", "that": {"text": "\#(text)"}, "at": "\#(anchor)"}}"#
+    }
+    
+    // A `knows` without an entity, of what `knowledge`, an `event` or `that` field, gives.
+    private static func somebody(knows knowledge: String, except: String?, at anchor: String) -> String {
+        let left = except.map { #", "except": \#($0)"# } ?? ""
+        
+        return #"{"knows": {\#(knowledge), "at": "\#(anchor)"\#(left)}}"#
+    }
+    
+    private static func somebody(believes text: String, except: String?, at anchor: String) -> String {
+        let left = except.map { #", "except": \#($0)"# } ?? ""
+        
+        return #"{"believes": {"that": {"text": "\#(text)"}, "at": "\#(anchor)"\#(left)}}"#
     }
     
     private static func moodFluent(_ value: String) -> String {
