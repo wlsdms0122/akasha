@@ -4,9 +4,9 @@
 //
 
 // Reads the impact of an accepted batch (AKASHA-1, Acceptance) from the world before and the world after. `records`,
-// `moved` and `order` are of the records and the one world clock, and are read once; `age` and `truth` are read in
-// each branch of either world, or in the one branch, `nil`, where neither has branches. Where the world before does
-// not pass the stages, there is nothing to compare with, and the impact is its `records` alone.
+// `moved` and `order` are of the records and the one world clock, and are read once; `age`, `fluent` and `truth` are
+// read in each branch of either world, or in the one branch, `nil`, where neither has branches. Where the world
+// before does not pass the stages, there is nothing to compare with, and the impact is its `records` alone.
 struct ImpactReader {
     // MARK: - Property
     private let before: WorldHistory?
@@ -37,9 +37,10 @@ struct ImpactReader {
         let read: [String?] = branches.isEmpty ? [nil] : branches.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         let ages = AgeReader(before: before, after: after)
         let age = read.flatMap { ages.changes(in: $0) }.sorted { isOrdered($0, before: $1) }
+        let fluent = FluentReader(before: before, after: after).changes(in: read)
         let truth = TruthReader(before: before, after: after).changes(in: read)
         
-        return Impact(records: records, moved: moved, order: order, age: age, truth: truth)
+        return Impact(records: records, moved: moved, order: order, age: age, fluent: fluent, truth: truth)
     }
     
     // MARK: - Private
