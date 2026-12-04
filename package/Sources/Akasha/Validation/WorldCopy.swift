@@ -4,16 +4,23 @@
 //
 
 // The copy of the world's records a batch is applied to (AKASHA-1, Batches). It knows where each record came from,
-// the batch's last `put` of it or the world's row, which is where a reason about it points (AKASHA-1, Refusals;
-// AKASHA-7).
+// the batch's last `put` of it, the world's row or an export's file, which is where a reason about it points
+// (AKASHA-1, Refusals; AKASHA-7).
 struct WorldCopy {
     // MARK: - Property
+    // A copy of an empty world for an import's batch, which puts the records of an export: a reason about one of them
+    // is at its file in the export, not at its `put` (AKASHA-7, Export and import).
+    static var export: WorldCopy {
+        WorldCopy(original: [:], isExport: true)
+    }
+    
     // Keyed by the UTF-8 of the id, since ids are equal by their code points and Swift's strings by canonical
     // equivalence.
     private let original: [[UInt8]: Record]
     private var held: [[UInt8]: Record]
     // The index in `ops` of the last `put` of each record the batch put.
     private var puts: [[UInt8]: Int] = [:]
+    private let isExport: Bool
     
     // In ascending code point order of their ids.
     var records: [Record] {
@@ -38,8 +45,13 @@ struct WorldCopy {
     init(records: [Record]) {
         let keyed = Dictionary(records.map { (Array($0.id.utf8), $0) }) { _, last in last }
         
-        self.original = keyed
-        self.held = keyed
+        self.init(original: keyed, isExport: false)
+    }
+    
+    private init(original: [[UInt8]: Record], isExport: Bool) {
+        self.original = original
+        self.held = original
+        self.isExport = isExport
     }
     
     // MARK: - Public
@@ -65,7 +77,8 @@ struct WorldCopy {
     }
     
     // A reason at the shape stage about the record with `id`, `field` within it: at its last `put` where the batch
-    // put it, and at its row of the world otherwise. About no record where `id` is `nil`.
+    // put it, or at its file `records/<id>.json` where that batch is an import's, and at its row of the world
+    // otherwise. About no record where `id` is `nil`.
     func reason(
         about id: String?,
         field: String?,
@@ -75,6 +88,9 @@ struct WorldCopy {
         guard let id else { return ShapeReason(file: nil, field: field, problem: problem, branch: branch) }
         guard let operation = puts[Array(id.utf8)] else {
             return ShapeReason(id: id, file: "records/\(id)", field: field, problem: problem, branch: branch)
+        }
+        guard !isExport else {
+            return ShapeReason(id: id, file: "records/\(id).json", field: field, problem: problem, branch: branch)
         }
         
         return ShapeReason(operation: operation, id: id, file: nil, field: field, problem: problem, branch: branch)
