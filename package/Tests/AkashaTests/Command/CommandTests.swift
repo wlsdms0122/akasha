@@ -39,7 +39,10 @@ struct CommandTests {
         ["apply", "/nonexistent-akasha/a.akasha", "--dry-run", "extra"],
         ["export", "/nonexistent-akasha/a.akasha"],
         ["import", "/nonexistent-akasha/export"],
-        ["ask", "/nonexistent-akasha/a.akasha", "where"],
+        ["ask", "/nonexistent-akasha/a.akasha"],
+        ["ask", "/nonexistent-akasha/a.akasha", "who"],
+        ["ask", "/nonexistent-akasha/a.akasha", "record", "--with"],
+        ["ask", "/nonexistent-akasha/a.akasha", "record", "--dry-run", "/nonexistent-akasha/b.json"],
         ["Init", "/nonexistent-akasha/a.akasha"],
         ["--dry-run", "apply", "/nonexistent-akasha/a.akasha"]
     ]
@@ -211,7 +214,7 @@ struct CommandTests {
         #expect(result == applied)
     }
     
-    @Test("arguments of no command's form, ask among them for now, exit 2 with nothing written",
+    @Test("arguments of no command's form, a question not answered among them, exit 2 with nothing written",
         arguments: badArguments)
     func refusesBadArguments(arguments: [String]) {
         // Given
@@ -231,7 +234,8 @@ struct CommandTests {
         "apply",
         "dry run",
         "export",
-        "import"
+        "import",
+        "ask"
     ])
     func refusesNonFolder(command: String) throws {
         // Given
@@ -245,7 +249,8 @@ struct CommandTests {
                 "apply": ["apply", path],
                 "dry run": ["apply", path, "--dry-run"],
                 "export": ["export", path, target],
-                "import": ["import", path, target]
+                "import": ["import", path, target],
+                "ask": ["ask", path, "record"]
             ]
             let sut = Command(arguments: arguments[command] ?? [])
             
@@ -458,6 +463,66 @@ struct CommandTests {
     }
     
     // MARK: - Public
+    @Test("ask answers of the world as stored, exits 0, and refuses a question with the question stage, exit 1")
+    func askAnswers() throws {
+        // Given
+        try WorldBundle(url: world).create()
+        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
+        let sut = Command(arguments: ["ask", path(world), "find"])
+        
+        // When
+        let found = sut.run { Array(#"{"text": "ar"}"#.utf8) }
+        let refused = sut.run { Array("not json".utf8) }
+        
+        // Then
+        #expect(found == CommandResult(standardOutput: text(try parser.parse(#"{"ids": ["mara"]}"#)), status: 0))
+        let refusal = #"{"refused": {"stage": "question", "reasons": [{"field": "", "problem": "form"}]}}"#
+        #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
+    }
+    
+    @Test("ask with a batch answers of the copy it leaves and leaves the world as it was")
+    func askWithAcceptedBatch() throws {
+        // Given
+        try WorldBundle(url: world).create()
+        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
+        let before = try WorldBundle(url: world).read()
+        let batch = folder.url.appending(path: "batch.json")
+        try Data(second.utf8).write(to: batch)
+        let sut = Command(arguments: ["ask", path(world), "find", "--with", path(batch)])
+        
+        // When
+        let result = sut.run { Array(#"{"text": "i"}"#.utf8) }
+        
+        // Then
+        #expect(result == CommandResult(standardOutput: text(try parser.parse(#"{"ids": ["inn"]}"#)), status: 0))
+        #expect(try WorldBundle(url: world).read() == before)
+    }
+    
+    @Test("ask with a batch that refuses refuses with the batch's refusal, and with no batch file exits 2")
+    func askWithRefusedBatch() throws {
+        // Given
+        try WorldBundle(url: world).create()
+        let batch = folder.url.appending(path: "batch.json")
+        try Data(dangling.utf8).write(to: batch)
+        let missing = folder.url.appending(path: "missing.json")
+        let sut = (
+            refused: Command(arguments: ["ask", path(world), "find", "--with", path(batch)]),
+            missing: Command(arguments: ["ask", path(world), "find", "--with", path(missing)])
+        )
+        
+        // When
+        let refused = sut.refused.run { Array(#"{"text": "i"}"#.utf8) }
+        let failed = sut.missing.run { Array(#"{"text": "i"}"#.utf8) }
+        
+        // Then
+        let refusal = """
+            {"refused": {"stage": "reference", "reasons": \
+            [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
+            """
+        #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
+        #expect(failed == CommandResult(standardOutput: "", status: 2))
+    }
+    
     // MARK: - Private
     private func path(_ url: URL) -> String {
         url.path(percentEncoded: false)
