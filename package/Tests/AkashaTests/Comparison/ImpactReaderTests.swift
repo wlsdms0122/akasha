@@ -226,7 +226,7 @@ struct ImpactReaderTests {
             {"records": [{"id": "ev_a", "change": "added",
                           "range": {"earliest": {"year": 1, "month": 1, "day": 1, "hour": 0},
                                     "latest": {"year": 1, "month": 1, "day": 1, "hour": 23}}}],
-             "moved": [], "order": [], "age": [], "fluent": [], "truth": []}
+             "moved": [], "order": [], "age": [], "fluent": [], "truth": [], "open": []}
             """#)))
     }
     
