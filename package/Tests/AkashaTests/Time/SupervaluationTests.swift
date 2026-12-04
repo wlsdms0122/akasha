@@ -282,7 +282,7 @@ struct SupervaluationTests {
         (whereabouts, located("inn", at: #""ev_far""#), .open),
         (whereabouts, located("inn", at: #""ev_free""#), .open),
         (whereabouts, located("keep", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .false),
-        (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .open),
+        (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_late"}}"#, .false),
         (burned, #"{"not": {"exists": {"entity": "room", "at": "ev_late"}}}"#, .true),
