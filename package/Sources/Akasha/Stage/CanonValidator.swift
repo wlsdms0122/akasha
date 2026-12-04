@@ -6,7 +6,8 @@
 // The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
 // each record into its type's form and holds what the forms bound across records, the reference stage holds every
 // id a record refers to, the time stage places the points, and the checks stage runs the `travel` check over the
-// histories (AKASHA-4, Checks). It stands apart from the canon and the time modules, as it runs both.
+// histories (AKASHA-4, Checks). It stands apart from the canon and the time modules, as it runs both, and reads the
+// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer
@@ -49,13 +50,37 @@ struct CanonValidator: RecordValidator {
         guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
     }
     
-    func time(_ canon: Canon) throws(StageRefusal<TimeReason>) -> History {
-        try TimeStage(canon: canon).history()
+    func time(_ canon: Canon) throws(StageRefusal<TimeReason>) -> WorldHistory {
+        let stage = TimeStage(canon: canon)
+        
+        return WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
     }
     
-    func check(_ history: History) throws(StageRefusal<CheckReason>) {
-        let reasons = TravelCheck(history: history).reasons()
+    func check(_ history: WorldHistory) throws(StageRefusal<CheckReason>) {
+        let reasons = TravelCheck(history: history.history).reasons()
         guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
+    }
+    
+    func history(of world: WorldCopy) -> WorldHistory? {
+        do {
+            let canon = try shape(world)
+            try reference(canon)
+            let history = try time(canon)
+            try check(history)
+            
+            return history
+        } catch {
+            return nil
+        }
+    }
+    
+    func impact(
+        of changes: [RecordChange],
+        puts: Set<String>,
+        before: WorldHistory?,
+        after: WorldHistory
+    ) -> Impact {
+        ImpactReader(before: before, after: after, puts: puts).impact(of: changes)
     }
     
     // MARK: - Public

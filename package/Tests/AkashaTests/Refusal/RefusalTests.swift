@@ -117,7 +117,8 @@ struct RefusalTests {
         
         // Then
         #expect(writer.write(sut.json) == """
-            {"impact":{"records":[{"change":"added","id":"b"},{"change":"deleted","id":"c"}]},\
+            {"impact":{"age":[],"moved":[],"order":[],\
+            "records":[{"change":"added","id":"b"},{"change":"deleted","id":"c"}],"truth":[]},\
             "refused":{"reasons":[{"check":"travel","entity":"orban","route":null}],"stage":"checks"}}
             """)
     }

@@ -4,19 +4,46 @@
 //
 
 // What differs between the world before a batch and the world after (AKASHA-1, Acceptance). Each part is its own
-// property, so a part read from histories joins without touching the others.
+// property, so a part read from histories joins without touching the others. Where the world before does not pass
+// the stages, every part but `records` is empty.
 struct Impact: Equatable, Sendable {
     // MARK: - Property
     // In ascending code point order of their ids.
     let records: [RecordChange]
+    // In ascending code point order of their ids.
+    let moved: [MovedEvent]
+    // By `a`, then `b`.
+    let order: [OrderChange]
+    // By `event`, `entity`, `stage` and `branch`, each entry once.
+    let age: [AgeChange]
+    // By the claim's name or the statement's id, then `branch`.
+    let truth: [TruthChange]
     
+    // The parts in the order of AKASHA-1's table. `fluent`, between `age` and `truth`, and `open`, after `truth`, are
+    // not read.
     var json: JSONValue {
-        .object(JSONObject(distinct: [JSONMember(name: "records", value: .array(records.map(\.json)))]))
+        .object(JSONObject(distinct: [
+            JSONMember(name: "records", value: .array(records.map(\.json))),
+            JSONMember(name: "moved", value: .array(moved.map(\.json))),
+            JSONMember(name: "order", value: .array(order.map(\.json))),
+            JSONMember(name: "age", value: .array(age.map(\.json))),
+            JSONMember(name: "truth", value: .array(truth.map(\.json)))
+        ]))
     }
     
     // MARK: - Initializer
-    init(records: [RecordChange]) {
+    init(
+        records: [RecordChange],
+        moved: [MovedEvent] = [],
+        order: [OrderChange] = [],
+        age: [AgeChange] = [],
+        truth: [TruthChange] = []
+    ) {
         self.records = records
+        self.moved = moved
+        self.order = order
+        self.age = age
+        self.truth = truth
     }
     
     // MARK: - Lifecycle
