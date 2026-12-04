@@ -1,0 +1,47 @@
+//
+//  TimeAtom.swift
+//  Akasha
+//
+
+// One condition a placement of the points meets. Points and the instants a record's forms lean on are nodes, by
+// index; node 0 is instant 0 of the reference calendar.
+enum TimeAtom {
+    // MARK: - Property
+    // `to` lies after `from` by at most `most`.
+    case difference(from: Int, to: Int, most: Bound)
+    // `node` lies on a start of `granularity`, counted from `origin`, its calendar's start.
+    case alignment(node: Int, origin: Int, Granularity)
+    // `to` lies where `step` maps `from`, both counted from `origin`.
+    case step(from: Int, to: Int, origin: Int, GranuleStep)
+    // Two distances tied by `DifferenceLink`.
+    case link(DifferenceLink)
+    // A number past `Int`'s range: no placement meets it.
+    case never
+    
+    var isNever: Bool {
+        guard case .never = self else { return false }
+        
+        return true
+    }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // The atoms of which one holds where this one does not; `nil` where that is not a set of atoms, as for a
+    // granule's start.
+    func negation() -> [TimeAtom]? {
+        switch self {
+        case let .difference(from, to, most):
+            guard let value = try? most.value.negated() else { return nil }
+            
+            return [.difference(from: to, to: from, most: Bound(value, isStrict: !most.isStrict))]
+            
+        case let .link(link):
+            return link.negation().map { .link($0) }
+            
+        case .alignment, .step, .never:
+            return nil
+        }
+    }
+    
+    // MARK: - Private
+}

@@ -4,7 +4,7 @@
 //
 
 // A point a time refusal names (AKASHA-1, Refusals).
-enum TimePoint: Sendable {
+enum TimePoint: Hashable, Sendable {
     // MARK: - Property
     case event(String, Boundary)
     // The point an entry of the event's `participants` places, by its index: `from` its start, `to` its end.

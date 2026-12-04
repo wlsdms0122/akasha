@@ -3,7 +3,8 @@
 //  Akasha
 //
 
-// A record of the canon: its id, its form, and every id it refers to.
+// A record of the canon: its id, its form, every id it refers to, and its object as written, which a time refusal
+// quotes (AKASHA-1, Refusals).
 struct CanonRecord: Equatable {
     // MARK: - Property
     let id: String
@@ -11,6 +12,7 @@ struct CanonRecord: Equatable {
     let references: [Reference]
     // Its dates, spans and time forms, which their calendars hold once every record is read.
     let calendarValues: [CalendarValue]
+    let object: JSONObject
     
     var event: Event? {
         guard case let .event(event) = form else { return nil }
@@ -30,6 +32,12 @@ struct CanonRecord: Equatable {
         return calendar
     }
     
+    var statement: Statement? {
+        guard case let .statement(statement) = form else { return nil }
+        
+        return statement
+    }
+    
     var recurrence: Recurrence? {
         guard case let .recurrence(recurrence) = form else { return nil }
         
@@ -37,11 +45,18 @@ struct CanonRecord: Equatable {
     }
     
     // MARK: - Initializer
-    init(id: String, form: RecordForm, references: [Reference], calendarValues: [CalendarValue]) {
+    init(
+        id: String,
+        form: RecordForm,
+        references: [Reference],
+        calendarValues: [CalendarValue],
+        object: JSONObject
+    ) {
         self.id = id
         self.form = form
         self.references = references
         self.calendarValues = calendarValues
+        self.object = object
     }
     
     // MARK: - Public

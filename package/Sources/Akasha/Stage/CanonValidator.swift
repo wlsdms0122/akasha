@@ -4,8 +4,9 @@
 //
 
 // The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
-// each record into its type's form and holds what the forms bound across records, and the reference stage holds
-// every id a record refers to. The time and checks stages are not implemented yet: they find nothing.
+// each record into its type's form and holds what the forms bound across records, the reference stage holds every
+// id a record refers to, and the time stage places the points. The checks stage is not implemented yet: it finds
+// nothing. It stands apart from the canon and the time modules, as it runs both.
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer
@@ -24,7 +25,8 @@ struct CanonValidator: RecordValidator {
                     id: record.id,
                     form: form,
                     references: reader.references,
-                    calendarValues: reader.calendarValues
+                    calendarValues: reader.calendarValues,
+                    object: record.object
                 )
                 records.append(canonRecord)
             }
@@ -48,7 +50,7 @@ struct CanonValidator: RecordValidator {
     }
     
     func time(_ canon: Canon) throws(StageRefusal<TimeReason>) -> History {
-        History()
+        try TimeStage(canon: canon).history()
     }
     
     func check(_ history: History) throws(StageRefusal<CheckReason>) {}
