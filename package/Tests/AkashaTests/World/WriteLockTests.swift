@@ -95,12 +95,12 @@ struct WriteLockTests {
         let sut = try bundle.lock()
         
         // When
-        let refusal = #expect(throws: ShapeRefusal.self) { _ = try bundle.lock() }
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { _ = try bundle.lock() }
         let world = try bundle.read()
         try sut.release()
         
         // Then
-        #expect(refusal == ShapeRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
+        #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
         #expect(world == World(version: .implementation, records: [], log: []))
         let next = try bundle.lock()
         try next.release()

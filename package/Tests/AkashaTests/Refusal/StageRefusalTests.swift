@@ -1,13 +1,13 @@
 //
-//  ShapeRefusalTests.swift
+//  StageRefusalTests.swift
 //  AkashaTests
 //
 
 import Testing
 @testable import Akasha
 
-@Suite("Shape Refusal Tests")
-struct ShapeRefusalTests {
+@Suite("Stage Refusal Tests")
+struct StageRefusalTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
@@ -28,7 +28,7 @@ struct ShapeRefusalTests {
         ]
         
         // When
-        let sut = ShapeRefusal(reasons: reasons)
+        let sut = StageRefusal(reasons: reasons)
         
         // Then
         #expect(sut.reasons == [
@@ -51,7 +51,7 @@ struct ShapeRefusalTests {
         let reason = ShapeReason(file: "akasha", field: "/version", problem: .form)
         
         // When
-        let sut = ShapeRefusal(reasons: [reason, reason, reason])
+        let sut = StageRefusal(reasons: [reason, reason, reason])
         
         // Then
         #expect(sut.reasons == [reason])
