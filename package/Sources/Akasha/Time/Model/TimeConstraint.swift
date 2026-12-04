@@ -9,6 +9,16 @@ struct TimeConstraint {
     // MARK: - Property
     let alternatives: [[TimeAtom]]
     
+    // Holds in every placement.
+    static var always: TimeConstraint {
+        TimeConstraint([])
+    }
+    
+    // Holds in no placement.
+    static var never: TimeConstraint {
+        TimeConstraint(alternatives: [])
+    }
+    
     // MARK: - Initializer
     init(_ atoms: [TimeAtom]) {
         self.alternatives = [atoms]
@@ -38,6 +48,22 @@ struct TimeConstraint {
         }
         
         return TimeConstraint(alternatives: result)
+    }
+    
+    // Where both hold: one alternative for each pair; `nil` where they number more than `limit`.
+    func and(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint? {
+        guard alternatives.count * other.alternatives.count <= limit else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives.flatMap { first in
+            other.alternatives.map { first + $0 }
+        })
+    }
+    
+    // Where either holds; `nil` where the alternatives number more than `limit`.
+    func or(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint? {
+        guard alternatives.count + other.alternatives.count <= limit else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives + other.alternatives)
     }
     
     // MARK: - Private

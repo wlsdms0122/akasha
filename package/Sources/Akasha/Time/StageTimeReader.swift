@@ -57,10 +57,67 @@ struct StageTimeReader {
     
     // The constraint a time proposition of stages makes, or its negation; none where this stage cannot state it.
     func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
-        guard let constraint = positive(proposition, isNegated: isNegated) else { return [] }
-        guard isNegated else { return [constraint] }
+        reading(proposition, isNegated: isNegated).map { [$0] } ?? []
+    }
+    
+    // Where a reference to `entity` at `event`, holding `from` to `to`, means `stage`, or where it does not. It is
+    // a constant where the reference can mean that stage alone and `named` names it, the event gives it, or `isHeld`,
+    // as an entry's stage holds its presence; and where it can never mean it. Otherwise it is that the stage holds
+    // the span, or, negated, that the stage does not hold the span or another one does.
+    func meaning(
+        _ stage: StageKey,
+        by entity: String,
+        named: String?,
+        at event: String,
+        from: Int,
+        to: Int,
+        isHeld: Bool,
+        isNegated: Bool
+    ) -> TimeConstraint? {
+        let stages = map.stages(meant: entity, stage: named, at: event)
+        guard stages.contains(stage) else { return isNegated ? .always : .never }
+        if stages.count == 1, named != nil || isHeld || map.fixesStage(of: entity, at: event) {
+            return isNegated ? .never : .always
+        }
         
-        return constraint.negation().map { [$0] } ?? []
+        let holding = TimeConstraint(map.holding(stage, from: from, to: to))
+        guard isNegated else { return holding }
+        
+        let others = stages.filter { $0 != stage }.map { map.holding($0, from: from, to: to) }
+        
+        return holding.negation()?.or(TimeConstraint(alternatives: others))
+    }
+    
+    // The personal times a reference to `entity` may read at `node` (AKASHA-8, Personal time): in the stage `stage`
+    // names, in the one an event's single start or stop of it gives, or in any of its stages. Where the entity has
+    // more than one stage, a reference out of world time may also read a stage's personal time at its stop.
+    func readings(of entity: String, stage: String?, at node: Int, event: String?) -> [PersonalPoint] {
+        let stages = map.stages(meant: entity, stage: stage, at: event)
+        var readings = stages.compactMap { key in map.frames[key].map { PersonalPoint(node: node, origin: $0.origin) } }
+        if stage == nil, stages.count > 1 {
+            readings += stages.compactMap { key in
+                map.frames[key].flatMap { frame in frame.stop.map { PersonalPoint(node: $0, origin: frame.origin) } }
+            }
+        }
+        
+        return readings
+    }
+    
+    // A time `at` is read at a node of its own placed in the time, which holds where some instant of it does; its
+    // negation, at every instant, is no set of alternatives and is not read.
+    func point(of moment: Moment, isNegated: Bool) -> StagePoint? {
+        switch moment {
+        case let .anchor(anchor):
+            return StagePoint(node: reader.node(of: anchor), atoms: [])
+            
+        case let .time(time):
+            guard !isNegated else { return nil }
+            
+            let node = table.makeNode()
+            let atoms = reader.windows(of: time, for: node).flatMap { $0.membership(of: node) }
+            
+            return StagePoint(node: node, atoms: atoms)
+        }
     }
     
     // MARK: - Private
@@ -109,18 +166,20 @@ struct StageTimeReader {
         }
     }
     
-    // A time `at` is read at a node of its own placed in the time, which holds where some instant of it does; its
-    // negation, at every instant, is no set of alternatives and is not read.
-    private func positive(_ proposition: Proposition, isNegated: Bool) -> TimeConstraint? {
+    // A reference without `stage` means one of the stages that hold the point, as the history picks, and the entity
+    // out of world time where none does (AKASHA-8, References to an entity). So the proposition holds where some
+    // stage holds the point and the proposition holds in it, and fails where no stage holds it or one does and the
+    // proposition fails in it. `exists` holds in every stage that holds the point, `age` and `lived` fail out of world
+    // time.
+    private func reading(_ proposition: Proposition, isNegated: Bool) -> TimeConstraint? {
         switch proposition {
         case let .exists(entity, stage, at):
             guard let point = point(of: at, isNegated: isNegated) else { return nil }
             
             let stages = map.stages(meant: entity, stage: stage, at: nil)
+            let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
             
-            return TimeConstraint(alternatives: stages.map { key in
-                point.atoms + map.holding(key, from: point.node, to: point.node)
-            })
+            return picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
             
         case let .age(entity, stage, value, at, calendar):
             guard
@@ -133,20 +192,58 @@ struct StageTimeReader {
             
             let stages = map.stages(meant: entity, stage: stage, at: nil)
             
-            return TimeConstraint(alternatives: stages.map { key in
-                let holding = map.holding(key, from: point.node, to: point.node)
-                
-                return point.atoms + holding + aging(key, at: point.node, value, length)
-            })
+            return picking(
+                stages.map { map.holding($0, from: point.node, to: point.node) },
+                bodies: stages.map { aging($0, at: point.node, value, length) },
+                point: point,
+                isNegated: isNegated
+            )
             
         case let .lived(entity, stage, from, to, value):
             guard map.tracksPersonalTime(of: entity) else { return nil }
             
-            return living(entity, stage: stage, from: reader.node(of: from), to: reader.node(of: to), value)
+            return living(
+                entity,
+                stage: stage,
+                from: reader.node(of: from),
+                to: reader.node(of: to),
+                value,
+                isNegated: isNegated
+            )
             
         default:
             return nil
         }
+    }
+    
+    // One alternative for each stage the reference may mean: the stage holds the point (`guards`) and the proposition
+    // holds in it (`bodies`). Negated: no stage holds the point, or one does and the proposition fails in it; a body
+    // whose failure is no set of alternatives is taken as failing wherever its stage holds the point.
+    private func picking(
+        _ guards: [[TimeAtom]],
+        bodies: [[TimeAtom]],
+        point: StagePoint,
+        isNegated: Bool,
+        outside: TimeConstraint? = nil
+    ) -> TimeConstraint? {
+        guard isNegated else {
+            return TimeConstraint(alternatives: zip(guards, bodies).map { point.atoms + $0 + $1 })
+        }
+        guard var result = outside ?? TimeConstraint(alternatives: guards).negation() else { return nil }
+        
+        for (holding, body) in zip(guards, bodies) {
+            let failing = TimeConstraint(body).negation() ?? .always
+            guard
+                let picked = TimeConstraint(holding).and(failing),
+                let joined = result.or(picked)
+            else {
+                return nil
+            }
+            
+            result = joined
+        }
+        
+        return result
     }
     
     // Personal time at `node` lies from `value` granules of L up to, not including, one more.
@@ -168,22 +265,30 @@ struct StageTimeReader {
     }
     
     // Personal time at `to` less that at `from`, each in a stage holding its point, lasts as long as the span: a
-    // distance where both are read in one stage, and a link of the two stages' origins otherwise.
-    private func living(_ entity: String, stage: String?, from: Int, to: Int, _ value: Span) -> TimeConstraint {
+    // distance where both are read in one stage, and a link of the two stages' origins otherwise. It fails where no
+    // stage holds either point.
+    private func living(
+        _ entity: String,
+        stage: String?,
+        from: Int,
+        to: Int,
+        _ value: Span,
+        isNegated: Bool
+    ) -> TimeConstraint? {
         let range: DistanceRange
         do {
             range = try reader.lasting(value)
         } catch {
-            return TimeConstraint([.never])
+            return isNegated ? nil : .never
         }
         
         let stages = map.stages(meant: entity, stage: stage, at: nil)
-        var alternatives: [[TimeAtom]] = []
+        var guards: [[TimeAtom]] = []
+        var bodies: [[TimeAtom]] = []
         for first in stages {
             for second in stages {
                 guard let earlier = map.frames[first], let later = map.frames[second] else { continue }
                 
-                let holding = map.holding(first, from: from, to: from) + map.holding(second, from: to, to: to)
                 let link = DifferenceLink(
                     from: later.origin,
                     to: to,
@@ -191,11 +296,32 @@ struct StageTimeReader {
                     baseTo: from,
                     range: range
                 )
-                alternatives.append(holding + (first == second ? lasting(range, from: from, to: to) : [.link(link)]))
+                guards.append(map.holding(first, from: from, to: from) + map.holding(second, from: to, to: to))
+                bodies.append(first == second ? lasting(range, from: from, to: to) : [.link(link)])
             }
         }
+        var outside: TimeConstraint?
+        if isNegated {
+            let atFrom = TimeConstraint(alternatives: stages.map { map.holding($0, from: from, to: from) })
+            let atTo = TimeConstraint(alternatives: stages.map { map.holding($0, from: to, to: to) })
+            guard
+                let noneAtFrom = atFrom.negation(),
+                let noneAtTo = atTo.negation(),
+                let none = noneAtFrom.or(noneAtTo)
+            else {
+                return nil
+            }
+            
+            outside = none
+        }
         
-        return TimeConstraint(alternatives: alternatives)
+        return picking(
+            guards,
+            bodies: bodies,
+            point: StagePoint(node: from, atoms: []),
+            isNegated: isNegated,
+            outside: outside
+        )
     }
     
     private func lasting(_ range: DistanceRange, from: Int, to: Int) -> [TimeAtom] {
@@ -210,22 +336,6 @@ struct StageTimeReader {
         }
         
         return atoms
-    }
-    
-    private func point(of moment: Moment, isNegated: Bool) -> StagePoint? {
-        switch moment {
-        case let .anchor(anchor):
-            return StagePoint(node: reader.node(of: anchor), atoms: [])
-            
-        case let .time(time):
-            guard !isNegated else { return nil }
-            
-            let node = table.makeNode()
-            
-            let atoms = reader.windows(of: time, for: node).flatMap { $0.membership(of: node) }
-            
-            return StagePoint(node: node, atoms: atoms)
-        }
     }
     
     private func equal(_ first: Int, _ second: Int) -> [TimeAtom] {

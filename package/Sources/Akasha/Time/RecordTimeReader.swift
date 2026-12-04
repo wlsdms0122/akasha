@@ -6,8 +6,8 @@
 // Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
 // (AKASHA-8, Events in time), the stages its `exists` effects and participant entries mean (AKASHA-8, Stages and
 // personal time), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of
-// time, stages or personal time (AKASHA-8, Time in propositions). A statement of what this stage does not read yet,
-// such as knowing, location or a fluent, adds no constraint.
+// time, stages, personal time, events, fluents or `text` (AKASHA-8, Time in propositions; AKASHA-2, Propositions). A
+// statement of what this stage does not read yet, such as knowing or location, adds no constraint.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -16,12 +16,25 @@ struct RecordTimeReader {
     private let table: PointTable
     private let reader: TimeFormReader
     private let stageReader: StageTimeReader
+    private let eventReader: EventPropositionReader
+    private let fluentReader: FluentTimeReader
+    private let choices: ChoiceTable
     
     // MARK: - Initializer
-    init(table: PointTable, reader: TimeFormReader, stageReader: StageTimeReader) {
+    init(
+        table: PointTable,
+        reader: TimeFormReader,
+        stageReader: StageTimeReader,
+        eventReader: EventPropositionReader,
+        fluentReader: FluentTimeReader,
+        choices: ChoiceTable
+    ) {
         self.table = table
         self.reader = reader
         self.stageReader = stageReader
+        self.eventReader = eventReader
+        self.fluentReader = fluentReader
+        self.choices = choices
     }
     
     // MARK: - Public
@@ -38,6 +51,56 @@ struct RecordTimeReader {
             
         default:
             return nil
+        }
+    }
+    
+    // The constraints a proposition makes in one history, or its negation: `not` swaps them and `in` reads its
+    // proposition at the same instants, as one placement of the points serves every branch (AKASHA-1, Validation).
+    // Outside a window is one of several alternatives. Each set of constraints holds in every history where the
+    // proposition holds, or fails where negated, so a negation whose outside is not known adds no constraint.
+    func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
+        switch proposition {
+        case let .when(point, time):
+            let node = reader.node(of: point)
+            
+            return holding(node, in: reader.windows(of: time, for: node), isNegated: isNegated)
+            
+        case let .elapsed(from, to, value):
+            let node = reader.node(of: to)
+            
+            return holding(node, in: [reader.window(placing: value, after: from, for: node)], isNegated: isNegated)
+            
+        case let .precedes(earlier, later):
+            let end = table.node(.event(earlier, .end))
+            let start = table.node(.event(later, .start))
+            
+            return isNegated
+                ? [TimeConstraint([.difference(from: end, to: start, most: Bound(0, isStrict: true))])]
+                : [TimeConstraint([.difference(from: start, to: end, most: Bound(0))])]
+            
+        case let .not(inner):
+            return constraints(of: inner, isNegated: !isNegated)
+            
+        case let .holdsIn(_, inner):
+            return constraints(of: inner, isNegated: isNegated)
+            
+        case .exists, .age, .lived:
+            return stageReader.constraints(of: proposition, isNegated: isNegated)
+            
+        case .did, .says:
+            return eventReader.constraints(of: proposition, isNegated: isNegated)
+            
+        case let .fluent(fluent, stage, at):
+            return fluentReader.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated)
+            
+        case let .text(_, .some(truth)):
+            return truth != isNegated ? [] : [.never]
+            
+        case let .text(text, nil):
+            return [choices.text(text, isNegated: isNegated)]
+            
+        default:
+            return []
         }
     }
     
@@ -130,43 +193,6 @@ struct RecordTimeReader {
         )
     }
     
-    // The constraints a proposition of time makes, or its negation: `not` swaps them and `in` reads its proposition
-    // at the same instants, as one placement of the points serves every branch (AKASHA-1, Validation). Outside a
-    // window is one of several alternatives, and a negation whose outside is not known adds no constraint.
-    private func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
-        switch proposition {
-        case let .when(point, time):
-            let node = reader.node(of: point)
-            
-            return holding(node, in: reader.windows(of: time, for: node), isNegated: isNegated)
-            
-        case let .elapsed(from, to, value):
-            let node = reader.node(of: to)
-            
-            return holding(node, in: [reader.window(placing: value, after: from, for: node)], isNegated: isNegated)
-            
-        case let .precedes(earlier, later):
-            let end = table.node(.event(earlier, .end))
-            let start = table.node(.event(later, .start))
-            
-            return isNegated
-                ? [TimeConstraint([.difference(from: end, to: start, most: Bound(0, isStrict: true))])]
-                : [TimeConstraint([.difference(from: start, to: end, most: Bound(0))])]
-            
-        case let .not(inner):
-            return constraints(of: inner, isNegated: !isNegated)
-            
-        case let .holdsIn(_, inner):
-            return constraints(of: inner, isNegated: isNegated)
-            
-        case .exists, .age, .lived:
-            return stageReader.constraints(of: proposition, isNegated: isNegated)
-            
-        default:
-            return []
-        }
-    }
-    
     private func holding(_ node: Int, in windows: [PointWindow], isNegated: Bool) -> [TimeConstraint] {
         guard isNegated else { return [TimeConstraint(windows.flatMap { $0.membership(of: node) })] }
         
@@ -197,7 +223,8 @@ struct RecordTimeReader {
         case let .holdsIn(_, inner):
             return points(of: inner)
             
-        case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _):
+        case let .exists(_, _, .anchor(anchor)), let .age(_, _, _, .anchor(anchor), _),
+            let .fluent(_, _, .anchor(anchor)):
             return [point(of: anchor)]
             
         case let .lived(_, _, from, to, _):

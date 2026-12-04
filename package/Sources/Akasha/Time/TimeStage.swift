@@ -14,6 +14,7 @@ struct TimeStage {
     private let records: [RecordTime]
     private let reference: CalendarGrid?
     private let stages: [StageKey: StageFrame]
+    private let reader: RecordTimeReader
     // L of an age in the reference calendar, which `History` counts ages in.
     private let ageLength: Int?
     
@@ -54,16 +55,28 @@ struct TimeStage {
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
+        let stageReader = StageTimeReader(map: stages, table: table, reader: formReader)
+        let choices = ChoiceTable(canon: canon, table: table)
         let reader = RecordTimeReader(
             table: table,
             reader: formReader,
-            stageReader: StageTimeReader(map: stages, table: table, reader: formReader)
+            stageReader: stageReader,
+            eventReader: EventPropositionReader(canon: canon, stageReader: stageReader, table: table),
+            fluentReader: FluentTimeReader(
+                canon: canon,
+                stageReader: stageReader,
+                map: stages,
+                choices: choices,
+                table: table
+            ),
+            choices: choices
         )
         
         self.table = table
         self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
         self.reference = referenceID.flatMap { frames[$0]?.grid }
         self.stages = stages.frames
+        self.reader = reader
         self.ageLength = try? formReader.ageLength(in: nil)
     }
     
@@ -82,6 +95,11 @@ struct TimeStage {
             return TimeReason(id: record.id, says: record.says, points: points)
         }
         throw StageRefusal(reasons: reasons)
+    }
+    
+    // The truth of propositions across the histories the records allow. Where they allow none, it is `open`.
+    func supervaluation() -> Supervaluation {
+        Supervaluation(table: table, reader: reader, constraints: records.flatMap(\.constraints))
     }
     
     // MARK: - Private
