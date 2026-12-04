@@ -39,6 +39,7 @@ struct RecordTimeReader {
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
+            let branchChoices = choices.reading(in: branch)
             let stageReader = StageTimeReader(map: branchMap, table: table, reader: reader, containment: containment)
             stageReaders[branch] = stageReader
             eventReaders[branch] = EventPropositionReader(
@@ -51,7 +52,7 @@ struct RecordTimeReader {
                 canon: canon,
                 stageReader: stageReader,
                 map: branchMap,
-                choices: choices,
+                choices: branchChoices,
                 table: table
             )
             whereaboutsReaders[branch] = WhereaboutsReader(
@@ -60,7 +61,7 @@ struct RecordTimeReader {
                 stageReader: stageReader,
                 containment: containment,
                 travel: travel,
-                choices: choices,
+                choices: branchChoices,
                 reader: reader,
                 table: table
             )
@@ -68,7 +69,7 @@ struct RecordTimeReader {
                 canon: canon,
                 stageReader: stageReader,
                 map: branchMap,
-                choices: choices,
+                choices: branchChoices,
                 table: table,
                 reader: reader
             )
@@ -185,7 +186,7 @@ struct RecordTimeReader {
             return truth != isNegated ? [] : [.never]
             
         case let .text(text, nil):
-            return [choices.text(text, isNegated: isNegated)]
+            return [choices.reading(in: branch).text(text, isNegated: isNegated)]
         }
     }
     
