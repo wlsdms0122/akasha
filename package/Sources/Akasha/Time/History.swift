@@ -63,6 +63,14 @@ struct History {
         return distance(fromNode: start, toNode: end)
     }
     
+    // Whether the event `first` ends no later than the event `second` starts in every history: no distance from the
+    // one point to the other is below 0.
+    func precedes(_ first: String, _ second: String) -> Bool {
+        guard let least = distance(from: .event(first, .end), to: .event(second, .start))?.least else { return false }
+        
+        return least.value >= 0
+    }
+    
     // Where the point lies, as its distance after instant 0 of the reference calendar.
     func range(of point: TimePoint) -> DistanceRange? {
         guard let node = nodes[point] else { return nil }
@@ -101,6 +109,25 @@ struct History {
         guard let ageLength, let personalTime = personalTime(of: stage, at: point) else { return nil }
         
         return AgeRange(personalTime: personalTime, length: ageLength)
+    }
+    
+    // Whether the node `end` may lie no earlier than the node `start` in some history, as far as the bounds between
+    // the two tell: a history that places both so may still be one the records leave none of.
+    func mayFollow(fromNode start: Int, toNode end: Int) -> Bool {
+        guard let most = distance(fromNode: start, toNode: end)?.most else { return true }
+        
+        return most.value > 0 || most.value == 0 && !most.isStrict
+    }
+    
+    // Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
+    // some history, as `mayFollow` tells it; a stage not in the branch holds none.
+    func mayHold(_ key: StageKey, from: Int, to: Int) -> Bool {
+        guard let frame = map.frames[key] else { return false }
+        
+        let isAfterStart = frame.start.map { mayFollow(fromNode: $0, toNode: from) } ?? true
+        let isBeforeStop = frame.stop.map { mayFollow(fromNode: to, toNode: $0) } ?? true
+        
+        return isAfterStart && isBeforeStop
     }
     
     // The point's node; `nil` where it is not a point of the records.

@@ -1,0 +1,39 @@
+//
+//  BetweenQuestion.swift
+//  Akasha
+//
+
+// `between` (AKASHA-6, Questions): the length from the point `from` names to the point `to` names (AKASHA-8, Ranges,
+// lengths and ages).
+struct BetweenQuestion: Question {
+    // MARK: - Property
+    static let isAnsweredOnce = true
+    
+    private let world: WorldHistory
+    private let from: Anchor
+    private let to: Anchor
+    
+    // MARK: - Initializer
+    init?(_ input: QuestionInput) {
+        let from = Anchor(input.required("from"), reader: input.reader)
+        let to = Anchor(input.required("to"), reader: input.reader)
+        guard let from, let to else { return nil }
+        
+        self.world = input.world
+        self.from = from
+        self.to = to
+    }
+    
+    // MARK: - Public
+    func answers(in branches: [String?]) -> [[JSONMember]] {
+        let length = world.history.distance(from: point(of: from), to: point(of: to))
+        let members = (length ?? DistanceRange(least: nil, most: nil)).members
+        
+        return branches.map { _ in members }
+    }
+    
+    // MARK: - Private
+    private func point(of anchor: Anchor) -> TimePoint {
+        .event(anchor.event, anchor.point == .start ? .start : .end)
+    }
+}

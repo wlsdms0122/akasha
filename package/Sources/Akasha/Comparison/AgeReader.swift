@@ -54,8 +54,8 @@ struct AgeReader {
                     event: record.id,
                     entity: participant.entity,
                     stage: participant.stage,
-                    old: json(of: old),
-                    new: json(of: new),
+                    old: AgeRange.json(of: old),
+                    new: AgeRange.json(of: new),
                     branch: branch
                 )
                 if !changes.contains(change) {
@@ -94,20 +94,6 @@ struct AgeReader {
         let ranges = stages.compactMap { history.ages(of: $0, at: point) }
         guard let first = ranges.first else { return nil }
         
-        return ranges.dropFirst().reduce(first) { joined, range in
-            let least = joined.least.flatMap { own in range.least.map { min(own, $0) } }
-            let most = joined.most.flatMap { own in range.most.map { max(own, $0) } }
-            
-            return AgeRange(least: least, most: most)
-        }
-    }
-    
-    private func json(of ages: AgeRange?) -> JSONValue {
-        guard let ages else { return .null }
-        
-        return .object(JSONObject(distinct: [
-            JSONMember(name: "least", value: JSONValue(ages.least)),
-            JSONMember(name: "most", value: JSONValue(ages.most))
-        ]))
+        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
     }
 }
