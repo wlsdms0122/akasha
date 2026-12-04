@@ -14,7 +14,8 @@
 // - with no change at or before p, it has the value the history gives it before its first change (`ChoiceTable`).
 //
 // A stage `stage` names that does not hold the point has no personal time there, and the fluent read through it is
-// `false` there (AKASHA-8, Personal time).
+// `false` there (AKASHA-8, Personal time). Failing at every instant of a time `at` is read over a window whose
+// instants are one interval, as each stretch from a start to the next stop missing it (`StageWindow`).
 //
 // The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
 // reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
@@ -53,6 +54,9 @@ struct FluentTimeReader {
     // MARK: - Public
     // The constraint the proposition makes, or its negation; none where it is not read.
     func constraints(of fluent: Fluent, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
+        if isNegated, case .time = moment {
+            return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? []
+        }
         guard
             map.tracksPersonalTime(of: fluent.entity),
             let point = stageReader.point(of: moment, isNegated: isNegated),
@@ -105,6 +109,44 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
+    // Where the fluent fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
+    // propositions), in each stage the reference may mean there: before its first change it does not hold, or a
+    // change is given at or before the window, and each start lies after the window, or a stop at or after it is
+    // given at or before the window; or another stage holds the instants. A start or stop with more than one reading
+    // may have any of them, each a choice the constraint reads on its own.
+    private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
+        guard map.tracksPersonalTime(of: fluent.entity) else { return [] }
+        
+        let initial = choices.initial(fluent, isNegated: true) ?? .always
+        var constraints = [TimeConstraint(window.definitions)]
+        for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
+            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else { continue }
+            
+            func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
+                changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
+            }
+            let stops = ends(changes.filter { !$0.isStart })
+            var stretches = [
+                reading.window.misses(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
+            ]
+            for start in changes where start.isStart {
+                stretches.append(reading.window.misses(
+                    from: start.readings,
+                    absent: .never,
+                    ends: stops,
+                    isEndedEarlier: false
+                ))
+            }
+            for stretch in stretches {
+                if let failed = stretch?.or(reading.others) {
+                    constraints.append(failed)
+                }
+            }
+        }
+        
+        return constraints
+    }
+    
     // Where the fluent holds at `point` under one choice of stages, or, negated, where it fails.
     private func value(
         at point: PersonalPoint,
