@@ -1,0 +1,192 @@
+# AKASHA-1: Changes are atomic batches
+
+Status: draft
+
+## Summary
+
+A world is changed only by a batch: an ordered list of operations that put or delete whole records. Akasha applies the batch to a copy of the world, validates the result, and either keeps all of it or refuses all of it. A refusal names what conflicts in terms the author can act on. An accepted batch, or one tried as a dry run, reports what it moves: every event whose place in time changed, and every claim and statement whose truth changed. The accepted batches, in order, are the world's revision history, which has nothing to do with world time or with the order of any work.
+
+## Motivation
+
+An author changes their mind while the world is being built: the twin did it, the funeral moves, someone is a year younger. One such decision touches several records at once, and every intermediate state may be contradictory. If records were changed one at a time, Akasha would either refuse a step the author means to fix two steps later, or accept a world that is wrong until the last step lands. A batch is the unit the author thinks in, so it is the unit Akasha validates.
+
+In the simulation (round 2), the twin twist was one batch that changed the poisoner, moved Orban's whereabouts and touched four claims. Refused whole, it came back with the five records that could not hold together, which told the recorder exactly what the author had to decide.
+
+## Rules
+
+### Records
+
+A world is a set of records. Every record has a `type` and an `id`. An id is unique in the world across all types, and it is how every other record refers to it. What each type holds is decided by the spec that introduces the type.
+
+An id is a string of this grammar:
+
+```
+id = [a-z] [a-z0-9_-]*
+```
+
+that is, ASCII lower-case letters, digits, `_` and `-`, starting with a letter, at most 200 characters long, and none of `con`, `prn`, `aux`, `nul`, `com1` to `com9` and `lpt1` to `lpt9`. A record whose id is not of this form refuses at the shape stage.
+
+**Note.** An id is typed in batches and questions, and in an export ([AKASHA-7](../AKASHA-7/SPEC.md#export-and-import)) it names its record's file, `<id>.json`, and an export is meant to be written on any system. Lower-case ASCII keeps two ids from naming one file on a file system that folds case or normalizes Unicode, such as the default ones of macOS and Windows. The excluded names are device names that Windows does not allow as a file name, with or without an extension, so without them an export of a world holding `con` could not be written there. APFS, ext4 and NTFS each take a file name of at most 255 bytes or UTF-16 units, as their documentation gives, and 200 leaves room for `.json`. A system that limits a whole path, as Windows does unless long paths are enabled, may still fail on a deep folder, which no bound on an id prevents.
+
+### JSON values
+
+Every JSON text Akasha reads, a batch, a question's input, a value stored in a world or a file of an export, is UTF-8 JSON ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) in which no object holds one name twice and no string holds a lone surrogate (such as `"\ud800"`). A text that is not is not JSON to Akasha, and is refused where text that does not parse is ([AKASHA-7](../AKASHA-7/SPEC.md)).
+
+An **integer** is a JSON number written without a fraction or an exponent, from -(2^53 - 1) to 2^53 - 1. Any other number where a form requires an integer is not of that form, and refuses at the shape stage.
+
+Two JSON values are **equal** when they are equal after parsing: numbers by value, strings by their code points, arrays by their elements in order, and objects when they hold the same names with equal values. Values of two JSON types are not equal. Wherever the specification compares values, records or fields, this is the comparison.
+
+### Batches
+
+A batch is a JSON object:
+
+| field | value |
+|---|---|
+| `rationale` | a string: why the change is made, in the author's terms |
+| `ops` | a non-empty array of operations, applied in order |
+
+An operation is one of:
+
+| op | form | effect |
+|---|---|---|
+| put | `{"op": "put", "record": <record>}` | inserts the record, or replaces the record with the same id whole |
+| delete | `{"op": "delete", "id": <id>}` | removes the record with that id |
+
+Operations are applied in order to a copy of the world. A later `put` of the same id replaces an earlier one in the same batch. A batch or an operation not of these forms, and a `delete` of an id that is not in the copy at that point, refuse at the shape stage.
+
+### Validation
+
+The copy is then validated in four stages, in this order. The first stage that finds anything refuses the batch, and later stages are not run.
+
+1. **shape**: the batch and its operations have the forms above, and every record has the fields its type requires, each holding a value of the form its type gives, and no field its type does not give (below).
+2. **reference**: every id a record refers to names a record in the copy, of the type or kind its field requires.
+3. **time**: the records allow at least one history ([AKASHA-8](../AKASHA-8/SPEC.md)) in which every statement is true ([AKASHA-2](../AKASHA-2/SPEC.md)). A refusal names a minimal conflicting set of records (below).
+4. **checks**: every check the live set defines holds. Histories exist at this stage, so the refusal also reports the impact the batch would have had (below), for the author to weigh the change against what fails.
+
+In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), a count the live set gives per entity is counted in each branch at the shape stage, the time stage finds one placement of the points for every branch at once, and each check runs in each branch, as [AKASHA-9](../AKASHA-9/SPEC.md#checking) gives.
+
+A value that may take one of several forms is held to the one its **discriminator** names:
+
+| value | its form is named by |
+|---|---|
+| an operation | `op` |
+| a record | `type` |
+| an effect ([AKASHA-5](../AKASHA-5/SPEC.md)) | `kind` |
+| a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) | which one of `attribute`, `relation` it holds |
+| a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)) | which one of `did`, `knows`, `believes`, `says`, `exists`, `located`, `age`, `lived`, `elapsed`, `precedes`, `when`, `fluent`, `not`, `in`, `text` it holds |
+| a time ([AKASHA-8](../AKASHA-8/SPEC.md)) | an array: an array of time forms; an object: one time form |
+| a time form ([AKASHA-8](../AKASHA-8/SPEC.md)) | the first of `at`, `after`, `before` it holds; with `after` or `before`, an offset form when it holds `offset` and a `within` form when it does not; holding none of them, a part form when it holds `part` |
+| an anchor ([AKASHA-8](../AKASHA-8/SPEC.md)) | a string: an event id; an object: `event`, or, in a `truth` question only, `mark` ([AKASHA-6](../AKASHA-6/SPEC.md)) |
+| a `learns` effect's `of` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an event id; an object: an event selector, by which one of `during`, `involves` it holds |
+| a `learns` effect's `from`, an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an entity id; an object: `{"entity", "stage"}` |
+| a calendar's `start` ([AKASHA-3](../AKASHA-3/SPEC.md)) | a string or an object with `event`: an anchor; an array, or an object with `at`, `after` or `before`: a time; any other object: a date |
+| a part list ([AKASHA-3](../AKASHA-3/SPEC.md)) | a string: a part's name; an array: an array of them; or `{"calendar": <id>, "part": <string or array of strings>}` |
+
+A value whose discriminator is missing, names no form, or, for a fluent, a proposition, an anchor object or an event selector, is more than one of the keys its row names, has one reason, `"form"`, at the value. Otherwise its fields are held to the form named, as a record's are to its type. A form that allows a field only with another, or not with it, refuses a value that breaks this with one reason, `"form"`, at the value.
+
+A date, a span or a part list is held to its calendar's units, cycles, parts and eras ([AKASHA-3](../AKASHA-3/SPEC.md)) only where that calendar is in the copy and passes the shape stage itself. Otherwise only its JSON form is checked at this stage: for a date or a span an object whose values are integers, but for an id under `calendar` and, in a date, a string under `era`; for a part list a string, an array of strings, or an object of `calendar`, an id, and `part`, one of those. A calendar that is absent refuses at the reference stage.
+
+The records that add a time constraint are the events, calendars, recurrences and statements. A minimal conflicting set is found by a deletion filter: start from every record that adds a time constraint, take them in ascending code point order of their ids, and drop each one whose removal leaves the remaining set still without a history. Dropping a record removes every time constraint it makes, alone or with another record, and nothing else: its points stay, unconstrained by it, and so does what it gives that is not a time constraint, such as a calendar's units. What is left is the set reported.
+
+A refused batch changes nothing.
+
+### Refusals
+
+A refusal is a JSON object:
+
+```
+{"refused": {"stage": <stage>, "reasons": [<reason>, ...]}, "impact"?: <impact>}
+```
+
+`stage` is `"shape"`, `"reference"`, `"time"` or `"checks"`, and `impact` is written at the checks stage only. A refusal lists every reason its stage finds, and a reason is an object whose fields depend on the stage:
+
+| stage | field | value |
+|---|---|---|
+| shape | `op` | the index in `ops`, from 0, of the operation the reason is about, or, for a record the batch put, of its last `put`; otherwise `null` |
+| | `id` | the record's `id` where the reason is about a record whose `id` is a string; for `"absent"`, the `delete`'s `id`; otherwise `null` |
+| | `file` | where the reason is about a world's database, an export's file, or a record read from either, whatever the command: where in the world or the export it is, as [AKASHA-7](../AKASHA-7/SPEC.md) gives; otherwise `null` |
+| | `field` | a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) to the value that is wrong: within the record when the value is in a record and `id` is not `null`, else within the operation when `op` is not `null`, else within what `file` names, as [AKASHA-7](../AKASHA-7/SPEC.md) gives, when `file` is not `null`, else within the batch. For `"count"`, the value counted (an `exists` effect at `/effects/<n>`, a calendar at `""`), and for `"cycle"` the field that forms it. `""` for a batch that is not JSON or not an object. `null` for a `"count"` no record takes part in, and as [AKASHA-7](../AKASHA-7/SPEC.md) gives for `"locked"` |
+| | `problem` | `"missing"`: a required field, or a table, column or file a world or an export must hold, is absent; `"extra"`: a field, or a column of a world, its form does not give; `"form"`: a value not of its field's form; `"absent"`: a `delete` of an id not in the copy; `"count"`: the world holds more or fewer of something than a rule allows, one reason per record that takes part, or one with every other field `null` when none does; `"cycle"`: a field forms a cycle between records, one reason per record in it; `"locked"`: another command holds the world's write lock; `"version"`: the version of a world or an export is later than the implementation's (both [AKASHA-7](../AKASHA-7/SPEC.md)) |
+| | `branch` | written only in a world with branches: for a `"count"` of what is counted in each branch ([AKASHA-9](../AKASHA-9/SPEC.md#checking)), the branch it fails in; otherwise `null` |
+| reference | `id` | the referring record |
+| | `field` | a JSON Pointer to the reference within it |
+| | `target` | the id referred to |
+| | `problem` | `"absent"`: no record has the id; `"mismatch"`: the record is not of the type or kind the field requires, or, for a `stage` or a `from` of an `exists` effect, is an event without the start or the stop of the entity that [AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time) requires; for a `from`, also a stop whose event holds in more than one branch and not in a branch the start's event holds in, and for an `occurrence_of`, a recurrence that does not hold in a branch the event holds in ([AKASHA-9](../AKASHA-9/SPEC.md)) |
+| time | `id` | a record of the minimal conflicting set |
+| | `branches` | written only in a world with branches: the ids of the branches the record holds in ([AKASHA-9](../AKASHA-9/SPEC.md)), in ascending code point order |
+| | `says` | an object from a JSON Pointer within the record to the value there, as the record writes it, for each value of the record that makes a time constraint: of an event `/time`, `/duration`, `/end`, `/occurrence_of`, `/participants/<n>` for each entry of `participants`, `/uses/<n>` for each entry of `uses`, and `/effects/<n>` for each `exists`, `location` and `learns` effect; of a calendar `/start` and `/eras/<n>/start`; of a recurrence `/first`, `/every` and `/until`; of a statement `/holds`. A pointer is written only where the record holds the value |
+| | `points` | an array of `{"point": <point>, "allows": <range>}`, one for each point those constraints place: the range ([AKASHA-8](../AKASHA-8/SPEC.md)) the rest of the set allows it |
+| checks | `check` | the name of the failing check, and beside it the fields the spec that defines the check gives |
+| | `branch` | written only in a world with branches: the branch the check fails in ([AKASHA-9](../AKASHA-9/SPEC.md#checking)) |
+
+At the time stage a `point` is an anchor written `{"event": <id>, "point": "start" \| "end"}`, for the point a participant entry's `from` or `to` places ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) `{"event": <id>, "entry": <n>, "point": "start" \| "end"}`, *n* the entry's index in `participants` from 0 and `"start"` for `from`, for a calendar's or an era's start `{"calendar": <id>, "era"?: <name>}`, and for a recurrence's first point ([AKASHA-5](../AKASHA-5/SPEC.md)) `{"recurrence": <id>}`.
+
+Reasons are ordered by their fields in the order the table gives them, and at the checks stage then by the fields of the check in the order its spec gives them, `branch` before them: a string in ascending code point order, a number by value, an array element by element, `null` before any value. `points` is ordered by event, calendar or recurrence id, then an event's own points before its entries' and entries by index, then a start before an end and a calendar's start before its eras', eras by name.
+
+### Acceptance
+
+An accepted batch replaces the world with the copy and reports its **impact**: what differs between the world before and the world after. The impact is a JSON object with the seven parts below, each an array of entries. Where the world before does not pass the stages (a world written under an earlier version of this specification, [AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), it has no histories to compare with: the impact lists `records` only, and its other parts are empty.
+
+| part | lists | entry |
+|---|---|---|
+| `records` | every id held on one side only, or whose records before and after are not equal | `{"id", "change", "range"?, "fields"?}`: `change` is `"added"`, `"replaced"` or `"deleted"`; `range` the event's range, for an added event; `fields` the fields that differ, for a replaced record |
+| `moved` | every event that exists before and after, either of whose points has a different range | `{"id", "put", "start", "end"}`: `put` is `true` when the batch put the event and `false` when it moved only because of what the batch put; `start` and `end` are each `{"old": <range>, "new": <range>, "change"}` for that point |
+| `order` | every pair of events, at least one of them in `moved` or added, whose order differs, or, for an added event, whose order is not `"open"` | `{"a", "b", "old", "new"}`: the order before (`null` when either event is added) and after |
+| `age` | every entry of the `participants` of an event the world after holds whose ages at the start of its presence ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) differ before and after, equal entries of the part written once | `{"event", "entity", "stage", "old", "new"}`: the entry's `stage`, `null` where it has none, and the ages ([AKASHA-8](../AKASHA-8/SPEC.md)) of the stage it means before (`null` when the event is new) and after, each `null` where the entity has none there |
+| `fluent` | every event that exists before and after, with, for each participant *x* the event has after, each of these whose truth at the event's start differs: every fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) that names *x* and that a record of the world before or after starts or stops by name (an effect's own fluent, with its value for `attribute`, or an entity's `attributes` or `relations`) or holds in a proposition; knowing each event or proposition that *x* has a way or a stop of knowing in either world, or that a `knows` proposition of *x* in either world holds ([AKASHA-4](../AKASHA-4/SPEC.md)); and believing each proposition that a `believes` effect of *x* in either world holds as its claim, or a `believes` proposition of *x* in either world holds ([AKASHA-2](../AKASHA-2/SPEC.md#claims)). An event or proposition that is or names ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)) an event only one of the two worlds holds is left out | `{"event", "holds", "old", "new"}`: `holds` the proposition read, `{"fluent": <fluent>, "at": <event>}`, `{"knows": {"entity": <x>, "event" \| "that", "at": <event>}}` or `{"believes": {"entity": <x>, "that", "at": <event>}}`, and its truth there ([AKASHA-2](../AKASHA-2/SPEC.md)) before and after |
+| `truth` | every claim and statement whose truth differs, that is new, or that is gone | `{"claim": <name>, "old", "new"}` for a claim and `{"statement": <id>, "old", "new"}` for a statement ([AKASHA-2](../AKASHA-2/SPEC.md)): its truth before (`null` when new) and after (`null` when gone) |
+| `open` | every open question that appears or goes away | `{"question", "change"}`: the open question as [AKASHA-6](../AKASHA-6/SPEC.md#open-questions) writes it, and `"opened"` or `"closed"` |
+
+In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), `records`, `moved` and `order` are of the records and of the one world clock, and are listed once. `age`, `fluent`, `truth` and `open` are listed for each branch, each entry holding `"branch": <id>` beside its other fields, and are read over the records and histories of that branch. Where one of the two worlds has branches and the other has none, the one without is read as holding each branch of the other, every record in each. A branch that only one of the two worlds holds is compared with nothing: an entry of it has `null` on the other side, and its open questions are each `"opened"` or `"closed"`.
+
+Ranges, an event's range and ages are [AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages). Two ranges on one reference calendar differ when their written forms differ. Where the reference calendars before and after are not equal, `old` is written on the calendar before, and a point's two ranges are compared by the granules their ends name in the units the two calendars share from the first (the longest run of first units with the same names in both): each end is cut to those units and read on the calendar after, and the ranges differ when a cut end differs. An old end whose cut date the calendar after does not hold, or, where the calendars share no unit, any old end that is not `null`, makes the point's `change` `"shifted"`. Otherwise a point's `change` is `"narrowed"` when its new range lies inside the old, `"widened"` when the old lies inside the new, `"shifted"` otherwise, and `null` when its range does not differ.
+
+The **order** of two events *a* and *b* is `"before"` when *a* ends no later than *b* starts in every history, `"after"` when *b* ends no later than *a* starts in every history, and `"open"` otherwise. A pair is written with the lesser id as `a`.
+
+The **fields that differ** between two versions of a record are its top-level fields whose values are not equal, each an entry:
+
+| field | value |
+|---|---|
+| `field` | the field's name |
+| `change` | `"added"` when only the new version has it, `"removed"` when only the old one does, `"changed"` otherwise |
+| `gains`, `loses` | with `"changed"`, for an array of objects each of which, in both versions, has an `entity`: the entity ids only the new version's array holds, and those only the old one's holds, each in ascending code point order. Absent otherwise |
+
+`fields` is ordered by `field`. `records` and `moved` are ordered by `id`, `truth` by its claim's name or statement's id, `order` by `a` and then `b`, `age` by `event`, then `entity`, then `stage`, and `fluent` by `event` and then `holds` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)), compared by code points, each in ascending code point order. `open` is in the order of [AKASHA-6](../AKASHA-6/SPEC.md#open-questions), and an open question appears or goes away when no question of the other world has the same kind and key. Entries that hold `branch` are ordered by it last, after these fields, and an open question is compared with those of the same branch.
+
+### Dry run
+
+A batch given as a dry run is applied and validated exactly as above, and reports the same refusal or the same impact, but the world is left as it was.
+
+### Revision history
+
+Akasha keeps, for every accepted batch in the order accepted, its rationale, its operations, and the ids its impact's `records` part lists, with their `change`. Applying the kept operations in order to an empty world gives the world as it stood after any accepted batch. A refused batch and a dry run leave no entry.
+
+## Interactions
+
+What a claim and a statement are, and how their truth is computed, is [AKASHA-2](../AKASHA-2/SPEC.md). A statement narrows the histories the records allow, so a batch that contradicts one refuses at the time stage. Points, ranges and histories are [AKASHA-8](../AKASHA-8/SPEC.md).
+
+## Alternatives considered
+
+**One record at a time.** Rejected by the motivation: a single decision of the author's spans several records, and its intermediate states are not meant to be valid.
+
+**Accept and report contradictions as findings.** The world would hold a contradiction until someone fixes it, and every answer computed from it would be unreliable in a way no query could show. The owner chose to refuse what is surely contradictory.
+
+**Batches tied to a passage of a work, replaced when the passage is rewritten.** The first design (before round 2) keyed records by the manuscript scene they came from. It was set aside when the owner fixed that the canon is the history and works are made from it, outside it. A change is the author's decision about the history, so its unit is the decision, not a scene.
+
+**Report only truth changes.** A change can move every date of a whole year without turning any claim, and the author is left to find it.
+
+**Fluent lines for added events.** The `fluent` part once listed added events too, each fluent from `null` to its truth. In round 14 a new event listed every fluent of its participants, about 150 lines a batch, and buried the eight that mattered. An added event is in `records`, and a fluent only changes where there was a value before.
+
+**Knowing as its own part.** Knowing is a fluent ([AKASHA-4](../AKASHA-4/SPEC.md#knowledge-in-one-history)), and so is believing, and two parts that list fluents at events would differ only in name.
+
+**Report every minimal conflicting set.** There can be many, and finding them all grows exponentially with the records involved. One set, found in a fixed order, is enough to act on and is the same for every implementation.
+
+## Notes
+
+**Note.** The deletion filter solves the time network once per record that adds a constraint, so a refusal costs that many solves more than an acceptance. It is paid only on refusal.
+
+**Note.** The shape stage exists because a malformed record that passes is found later by whoever reads it. In round 4 a recorder wrote `involves` as a list of plain ids instead of objects; the batch was accepted and two queries failed on it afterwards.
+
+**Note.** The impact report is what keeps a revision honest. In round 3, shortening Orban's patrol silently turned his alibi from true to undecided. Nothing was contradictory, so nothing refused, and the author would not have known. The owner asked for more (2026-12-03): a change made in one go can carry something the author did not mean, and how far it reaches matters as much as whether it is accepted. Moved ranges show a reach that no truth value does, such as an embezzlement moved by three days carrying a resignation, a journey and a reunion into the next month. The `fluent` part shows what holds for a while and moves with it: in round 8 a batch turned whether an insignia was its owner's, at the moment of an episode's scene, from false to true, and the report had no line for it, because no claim or statement held that fluent; and a funeral moved two weeks later can carry the dismissal that ends a stewardship past an audience the steward attends. Knowing and believing are listed there as fluents of the participants: in rounds 16 and 18 a change that made a character know something at a scene showed nowhere unless a claim read it, and in round 18 three of the five lines it broke went unshown. Whereabouts have no part of their own: their changes show through `truth`, the `open` part (`way`) and the checks stage, and no round has missed them.
+
+**Note.** Whoever writes records for the author is expected to run a revision as a dry run first and show its impact before applying it. That is a practice of the tools around Akasha, so no rule here requires it.
