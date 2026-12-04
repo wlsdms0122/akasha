@@ -8,16 +8,18 @@
 struct QuestionAsker {
     // MARK: - Property
     // The questions this implementation answers, by name.
-    private static let questions: [String: any Question.Type] = [
-        "record": RecordQuestion.self,
-        "find": FindQuestion.self,
-        "between": BetweenQuestion.self,
-        "order": OrderQuestion.self,
-        "age": AgeQuestion.self,
-        "stages": StagesQuestion.self,
-        "where": WhereQuestion.self,
-        "truth": TruthQuestion.self
-    ]
+    private static var questions: [String: any Question.Type] {
+        [
+            "record": RecordQuestion.self,
+            "find": FindQuestion.self,
+            "between": BetweenQuestion.self,
+            "order": OrderQuestion.self,
+            "age": AgeQuestion.self,
+            "stages": StagesQuestion.self,
+            "where": WhereQuestion.self,
+            "truth": TruthQuestion.self
+        ]
+    }
     
     static var names: Set<String> {
         Set(questions.keys)
