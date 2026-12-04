@@ -60,5 +60,23 @@ struct CanonRecord: Equatable {
     }
     
     // MARK: - Public
+    // Whether it holds in `branch` (AKASHA-9, What holds in a branch): an event, a statement or a recurrence in the
+    // branches it names, every other record in every branch. `nil` is the one branch of a world without branches.
+    func holds(in branch: String?) -> Bool {
+        guard let branch else { return true }
+        
+        if let event {
+            return event.holds(in: branch)
+        }
+        if let statement {
+            return statement.holds(in: branch)
+        }
+        if let recurrence {
+            return recurrence.holds(in: branch)
+        }
+        
+        return true
+    }
+    
     // MARK: - Private
 }

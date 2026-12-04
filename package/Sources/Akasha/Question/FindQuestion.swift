@@ -24,7 +24,7 @@ struct FindQuestion: Question {
     func answers(in branches: [String?]) -> [[JSONMember]] {
         branches.map { branch in
             let ids = world.canon.records.filter { record in
-                holds(record, in: branch) && texts(of: record).contains { contains($0) }
+                record.holds(in: branch) && texts(of: record).contains { contains($0) }
             }
             
             return [JSONMember(name: "ids", value: .array(ids.map { .string($0.id) }))]
@@ -32,22 +32,6 @@ struct FindQuestion: Question {
     }
     
     // MARK: - Private
-    private func holds(_ record: CanonRecord, in branch: String?) -> Bool {
-        guard let branch else { return true }
-        
-        if let event = record.event {
-            return event.holds(in: branch)
-        }
-        if let statement = record.statement {
-            return statement.holds(in: branch)
-        }
-        if let recurrence = record.recurrence {
-            return recurrence.holds(in: branch)
-        }
-        
-        return true
-    }
-    
     // Its id and the strings of its `name`, `aliases`, `summary` and `question`, as written.
     private func texts(of record: CanonRecord) -> [String] {
         var texts = [record.id]
