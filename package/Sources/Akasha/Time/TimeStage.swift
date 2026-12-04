@@ -80,6 +80,14 @@ struct TimeStage {
                 reader: formReader,
                 table: table
             ),
+            knowledgeReader: KnowledgeReader(
+                canon: canon,
+                stageReader: stageReader,
+                map: stages,
+                choices: choices,
+                table: table,
+                reader: formReader
+            ),
             choices: choices
         )
         

@@ -1,0 +1,17 @@
+//
+//  KnowingKind.swift
+//  Akasha
+//
+
+// What a point of knowing is (AKASHA-4, Ways of knowing): a start, the point of a source; a stop; or the point of a
+// `tells` or `uses` way, by which the entity knew and which is no change.
+enum KnowingKind {
+    // MARK: - Property
+    case start
+    case stop
+    case way
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
+}
