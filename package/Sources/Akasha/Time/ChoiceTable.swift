@@ -19,43 +19,157 @@
 // - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
 //   somewhere no record names where it lies at most 0 or after the last number.
 //
-// The nodes are made once, from every record, so dropping a record drops what it reads of a choice, not the choice.
-// A `knows` or `believes` without `entity` reads the choice of every entity but those of `except`, and a `tells` or
-// `uses` way that of the entity it is a way of. A string, key, relation, position, knowing or believing that no record
-// reads gets nodes of its own each time it is read. So does
-// every one in a world with branches, where a history fixes each choice in each branch (AKASHA-2, Truth), and two
-// reads in two branches may differ.
+// A history fixes each choice in each branch (AKASHA-2, Truth), so every node is made once for each branch, from
+// every record, and a table reads in `branch` as `StageMap` does; a world without branches is the one branch `nil`.
+// Dropping a record drops what it reads of a choice, not the choice. A `knows` or `believes` without `entity` reads
+// the choice of every entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of. A
+// string, key, relation, position, knowing or believing that no record reads gets nodes of its own each time it is
+// read.
 struct ChoiceTable {
     // MARK: - Property
+    private(set) var branch: String?
     private let table: PointTable
-    // By the UTF-8 of the string, as JSON strings are equal by their code points.
-    private let texts: [[UInt8]: Int]
-    // By entity and key: the node and the values the records give the key, in the order the records give them.
-    private let attributes: [String: [String: Int]]
+    // By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
+    private let texts: [String?: [[UInt8]: Int]]
+    // By branch, entity and key, the node; by entity and key, the values the records give the key, in the order the
+    // records give them.
+    private let attributes: [String?: [String: [String: Int]]]
     private let values: [String: [String: [JSONValue]]]
-    // By `a`, relation and `b`.
-    private let relations: [String: [String: [String: Int]]]
-    // By stage and the anchor's point.
-    private let positions: [StageKey: [TimePoint: Int]]
-    // By entity, then what is known in the order the records name it: the instant's node and the truth's.
-    private let knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]
-    // By entity, then what is believed in the order the records name it: the instant's node and the truth's.
-    private let beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]]
+    // By branch, `a`, relation and `b`.
+    private let relations: [String?: [String: [String: [String: Int]]]]
+    // By branch, stage and the anchor's point.
+    private let positions: [String?: [StageKey: [TimePoint: Int]]]
+    // By branch and entity, then what is known in the order the records name it: the instant's node and the truth's.
+    private let knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]]
+    // By branch and entity, then what is believed in the order the records name it: the instant's node and the
+    // truth's.
+    private let beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]]
     
     // MARK: - Initializer
     init(canon: Canon, map: StageMap, table: PointTable) {
-        self.table = table
-        guard canon.branches.isEmpty else {
-            self.texts = [:]
-            self.attributes = [:]
-            self.values = [:]
-            self.relations = [:]
-            self.positions = [:]
-            self.knowings = [:]
-            self.beliefs = [:]
-            return
+        var texts: [String?: [[UInt8]: Int]] = [:]
+        var attributes: [String?: [String: [String: Int]]] = [:]
+        var values: [String: [String: [JSONValue]]] = [:]
+        var relations: [String?: [String: [String: [String: Int]]]] = [:]
+        var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
+        var knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]] = [:]
+        var beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]] = [:]
+        for branch in map.branches {
+            let read = Self.read(canon: canon, map: map.reading(in: branch), table: table)
+            texts[branch] = read.texts
+            attributes[branch] = read.attributes
+            values = read.values
+            relations[branch] = read.relations
+            positions[branch] = read.positions
+            knowings[branch] = read.knowings
+            beliefs[branch] = read.beliefs
         }
         
+        self.branch = map.branches[0]
+        self.table = table
+        self.texts = texts
+        self.attributes = attributes
+        self.values = values
+        self.relations = relations
+        self.positions = positions
+        self.knowings = knowings
+        self.beliefs = beliefs
+    }
+    
+    // MARK: - Public
+    // The same choices, read in `branch`.
+    func reading(in branch: String?) -> ChoiceTable {
+        var choices = self
+        choices.branch = branch
+        
+        return choices
+    }
+        // Where the `text` proposition without `truth` holds, or where it does not.
+    func text(_ text: String, isNegated: Bool) -> TimeConstraint {
+        truth(of: texts[branch]?[Array(text.utf8)] ?? table.makeNode(), isNegated: isNegated)
+    }
+    
+    // Where the fluent holds before its first change, or where it does not; `nil` where that is no set of
+    // alternatives here, as for a value the records never give.
+    func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint? {
+        switch fluent {
+        case let .attribute(entity, key, value):
+            let node = attributes[branch]?[entity]?[key] ?? table.makeNode()
+            let given = values[entity]?[key] ?? []
+            guard let index = given.firstIndex(of: value) else {
+                // Another value lies where none the records give does, among other choices.
+                return isNegated ? nil : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
+            }
+            
+            var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
+            if index + 1 < given.count {
+                atoms.append(.difference(from: 0, to: node, most: Bound(index + 1)))
+            }
+            let holding = TimeConstraint(atoms)
+            
+            return isNegated ? holding.negation() : holding
+            
+        case let .relation(entity, relation, counterpart):
+            let node = relations[branch]?[entity]?[relation]?[counterpart] ?? table.makeNode()
+            
+            return truth(of: node, isNegated: isNegated)
+        }
+    }
+    
+    // Where the position of the stage at `point`, an anchor's point or `nil` for a node of its own, is one of the
+    // places numbered `run`, or where it is not.
+    func position(
+        of stage: StageKey,
+        at point: TimePoint?,
+        in run: ClosedRange<Int>,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = point.flatMap { positions[branch]?[stage]?[$0] } ?? table.makeNode()
+        let holding = TimeConstraint([
+            .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
+            .difference(from: 0, to: node, most: Bound(run.upperBound))
+        ])
+        
+        return isNegated ? holding.negation() ?? .always : holding
+    }
+    
+    // The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.
+    func instant(of knowledge: Knowledge, by entity: String) -> (node: Int, truth: Int) {
+        guard let known = knowings[branch]?[entity]?.first(where: { $0.knowledge == knowledge }) else {
+            return (node: table.makeNode(), truth: table.makeNode())
+        }
+        
+        return (node: known.node, truth: known.truth)
+    }
+    
+    // The nodes of the instant at which the entity came to believe the proposition through no recorded way, and of
+    // whether there is one.
+    func instant(believing proposition: Proposition, by entity: String) -> (node: Int, truth: Int) {
+        guard let believed = beliefs[branch]?[entity]?.first(where: { $0.proposition == proposition }) else {
+            return (node: table.makeNode(), truth: table.makeNode())
+        }
+        
+        return (node: believed.node, truth: believed.truth)
+    }
+    
+    // Where the truth value the node names is `true`, or where it is `false` when negated.
+    func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
+        isNegated
+            ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
+            : TimeConstraint([.difference(from: node, to: 0, most: Bound(0, isStrict: true))])
+    }
+    
+    // MARK: - Private
+    // The nodes of one branch, made from every record over the stages `map` reads in that branch.
+    private static func read(canon: Canon, map: StageMap, table: PointTable) -> (
+        texts: [[UInt8]: Int],
+        attributes: [String: [String: Int]],
+        values: [String: [String: [JSONValue]]],
+        relations: [String: [String: [String: Int]]],
+        positions: [StageKey: [TimePoint: Int]],
+        knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]],
+        beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]]
+    ) {
         var texts: [[UInt8]: Int] = [:]
         var attributes: [String: [String: Int]] = [:]
         var values: [String: [String: [JSONValue]]] = [:]
@@ -168,90 +282,14 @@ struct ChoiceTable {
             }
         }
         
-        self.texts = texts
-        self.attributes = attributes
-        self.values = values
-        self.relations = relations
-        self.positions = positions
-        self.knowings = knowings
-        self.beliefs = beliefs
+        return (
+            texts: texts,
+            attributes: attributes,
+            values: values,
+            relations: relations,
+            positions: positions,
+            knowings: knowings,
+            beliefs: beliefs
+        )
     }
-    
-    // MARK: - Public
-    // Where the `text` proposition without `truth` holds, or where it does not.
-    func text(_ text: String, isNegated: Bool) -> TimeConstraint {
-        truth(of: texts[Array(text.utf8)] ?? table.makeNode(), isNegated: isNegated)
-    }
-    
-    // Where the fluent holds before its first change, or where it does not; `nil` where that is no set of
-    // alternatives here, as for a value the records never give.
-    func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint? {
-        switch fluent {
-        case let .attribute(entity, key, value):
-            let node = attributes[entity]?[key] ?? table.makeNode()
-            let given = values[entity]?[key] ?? []
-            guard let index = given.firstIndex(of: value) else {
-                // Another value lies where none the records give does, among other choices.
-                return isNegated ? nil : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
-            }
-            
-            var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
-            if index + 1 < given.count {
-                atoms.append(.difference(from: 0, to: node, most: Bound(index + 1)))
-            }
-            let holding = TimeConstraint(atoms)
-            
-            return isNegated ? holding.negation() : holding
-            
-        case let .relation(entity, relation, counterpart):
-            let node = relations[entity]?[relation]?[counterpart] ?? table.makeNode()
-            
-            return truth(of: node, isNegated: isNegated)
-        }
-    }
-    
-    // Where the position of the stage at `point`, an anchor's point or `nil` for a node of its own, is one of the
-    // places numbered `run`, or where it is not.
-    func position(
-        of stage: StageKey,
-        at point: TimePoint?,
-        in run: ClosedRange<Int>,
-        isNegated: Bool
-    ) -> TimeConstraint {
-        let node = point.flatMap { positions[stage]?[$0] } ?? table.makeNode()
-        let holding = TimeConstraint([
-            .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
-            .difference(from: 0, to: node, most: Bound(run.upperBound))
-        ])
-        
-        return isNegated ? holding.negation() ?? .always : holding
-    }
-    
-    // The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.
-    func instant(of knowledge: Knowledge, by entity: String) -> (node: Int, truth: Int) {
-        guard let known = knowings[entity]?.first(where: { $0.knowledge == knowledge }) else {
-            return (node: table.makeNode(), truth: table.makeNode())
-        }
-        
-        return (node: known.node, truth: known.truth)
-    }
-    
-    // The nodes of the instant at which the entity came to believe the proposition through no recorded way, and of
-    // whether there is one.
-    func instant(believing proposition: Proposition, by entity: String) -> (node: Int, truth: Int) {
-        guard let believed = beliefs[entity]?.first(where: { $0.proposition == proposition }) else {
-            return (node: table.makeNode(), truth: table.makeNode())
-        }
-        
-        return (node: believed.node, truth: believed.truth)
-    }
-    
-    // Where the truth value the node names is `true`, or where it is `false` when negated.
-    func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
-        isNegated
-            ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
-            : TimeConstraint([.difference(from: node, to: 0, most: Bound(0, isStrict: true))])
-    }
-    
-    // MARK: - Private
 }

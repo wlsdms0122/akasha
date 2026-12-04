@@ -11,6 +11,13 @@
 //
 // A reading is a stage read in one branch. Its start is its event's start, one point in every branch, and its stop
 // and origin are nodes of its own. A map reads in `branch`; `reading(in:)` gives the map reading in another.
+//
+// A later reading's predecessor is the reading its start continues: the stage of the stop its `from` names, read in
+// the branch of the later reading where the stop's event holds there, and otherwise in the one branch it holds in. A
+// reading's line (AKASHA-9, Personal time across branches) is its predecessors, itself, and the readings of its own
+// branch that have it among their predecessors. The readings of a branch that reach one root there through
+// predecessors in that branch, a first stage or a reading whose predecessor is in another branch, are taken as one
+// course, each on the line of every other, as in a world of one course.
 struct StageMap {
     // MARK: - Property
     private(set) var branch: String?
@@ -30,6 +37,8 @@ struct StageMap {
     private let lags: [String?: [String: [String: Int]]]
     // By event and then entity, the stage a start in the event begins.
     private let starts: [String: [String: StageKey]]
+    // By later stage, the event of the stop its start is `from`.
+    private let froms: [StageKey: String]
     // Entities with a lived stretch, whose personal time this stage does not track yet.
     private let stretched: Set<String>
     
@@ -47,6 +56,7 @@ struct StageMap {
         var starts: [String: [String: StageKey]] = [:]
         var named: [String: [(event: String, stage: String?)]] = [:]
         var continued: [String: [String: Set<String>]] = [:]
+        var froms: [StageKey: String] = [:]
         var holders: [String: [String?]] = [:]
         var stretched: Set<String> = []
         for record in canon.records {
@@ -71,6 +81,7 @@ struct StageMap {
                     laters[entity, default: []].append(record.id)
                     starts[record.id, default: [:]][entity] = StageKey(entity: entity, start: record.id)
                     continued[entity, default: [:]][from, default: []].insert(record.id)
+                    froms[StageKey(entity: entity, start: record.id)] = from
                 }
             }
             for participant in event.participants ?? [] where participant.lived != nil {
@@ -145,6 +156,7 @@ struct StageMap {
         self.stops = stops
         self.lags = lags
         self.starts = starts
+        self.froms = froms
         self.stretched = stretched
     }
     
@@ -202,6 +214,53 @@ struct StageMap {
         lags[branch]?[event]?[entity]
     }
     
+    // The line of the stage's reading in `branch`: by branch, the stages whose readings there are on it. `nil` where
+    // it is not known: a predecessor is one of several stages, or one is reached twice.
+    func line(of key: StageKey) -> [String?: Set<StageKey>]? {
+        let stages = (lines[key.entity] ?? []).filter { frame(of: $0, in: branch) != nil }
+        let roots = stages.filter { isRoot($0, in: branch) }
+        var root = roots.first
+        var course = stages
+        if roots.count != 1 {
+            root = self.root(of: key, in: branch, visited: [])
+            course = []
+            for stage in stages {
+                guard let other = self.root(of: stage, in: branch, visited: []) else { return nil }
+                
+                if other == root {
+                    course.append(stage)
+                }
+            }
+        }
+        guard var current = root.map({ (key: $0, branch: branch) }) else { return nil }
+        
+        var line: [String?: Set<StageKey>] = [branch: Set(course)]
+        while let predecessor = predecessors(of: current.key, in: current.branch) {
+            guard
+                predecessor.stages.count == 1,
+                line[predecessor.branch]?.contains(predecessor.stages[0]) != true
+            else {
+                return nil
+            }
+            
+            current = (key: predecessor.stages[0], branch: predecessor.branch)
+            line[current.branch, default: []].insert(current.key)
+        }
+        
+        return line
+    }
+    
+    // Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
+    // time may read the stage's personal time at its stop (AKASHA-9, Personal time across branches).
+    func isContinued(_ key: StageKey) -> Bool {
+        froms.contains { later, stop in
+            later.entity == key.entity
+                && frame(of: later, in: branch) != nil
+                && holders[stop]?.contains(branch) == true
+                && stops[stop]?[key.entity]?.contains(key) == true
+        }
+    }
+    
     func tracksPersonalTime(of entity: String) -> Bool {
         !stretched.contains(entity)
     }
@@ -227,4 +286,37 @@ struct StageMap {
     }
     
     // MARK: - Private
+    // The stages the reading's predecessor may be, and the branch it is read in; `nil` for a first stage. No stage
+    // where that branch is not known, as for a stop whose event holds in several branches but not in `branch`.
+    private func predecessors(of key: StageKey, in branch: String?) -> (branch: String?, stages: [StageKey])? {
+        guard let stop = froms[key] else { return nil }
+        
+        let held = holders[stop] ?? []
+        if held.contains(branch) {
+            return (branch: branch, stages: stops[stop]?[key.entity] ?? [])
+        }
+        guard held.count == 1 else { return (branch: branch, stages: []) }
+        
+        return (branch: held[0], stages: stops[stop]?[key.entity] ?? [])
+    }
+    
+    // A first stage, or a reading whose predecessor is read in another branch.
+    private func isRoot(_ key: StageKey, in branch: String?) -> Bool {
+        predecessors(of: key, in: branch).map { $0.branch != branch } ?? true
+    }
+    
+    // The root the reading reaches through predecessors read in its own branch; `nil` where they reach more than one,
+    // or none.
+    private func root(of key: StageKey, in branch: String?, visited: Set<StageKey>) -> StageKey? {
+        guard !isRoot(key, in: branch), let predecessor = predecessors(of: key, in: branch) else { return key }
+        
+        var roots: Set<StageKey> = []
+        for stage in predecessor.stages where !visited.contains(stage) && stage != key {
+            guard let root = root(of: stage, in: branch, visited: visited.union([key])) else { return nil }
+            
+            roots.insert(root)
+        }
+        
+        return roots.count == 1 ? roots.first : nil
+    }
 }

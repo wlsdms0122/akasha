@@ -21,8 +21,9 @@
 // - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
 //   other stay, and may have it or none otherwise; a trip from a stay to t has none.
 //
-// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stay whose
-// event holds only in some branches is read where adding it widens, and left out where it narrows.
+// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stage's
+// stays are those of the records holding in the branch read in, and its position is the one the history fixes there
+// (AKASHA-9, What holds in a branch).
 struct WhereaboutsReader {
     // MARK: - Property
     // By entity, in ascending code point order of their events' ids.
@@ -53,7 +54,6 @@ struct WhereaboutsReader {
             let id = record.id
             let start = table.node(.event(id, .start))
             let end = table.node(.event(id, .end))
-            let isBranched = event.branches != nil
             for (index, participant) in (event.participants ?? []).enumerated() {
                 guard let place = participant.place ?? event.place else { continue }
                 
@@ -65,8 +65,7 @@ struct WhereaboutsReader {
                     from: participant.from == nil ? start : table.node(.entry(id, index: index, .start)),
                     to: participant.to == nil ? end : table.node(.entry(id, index: index, .end)),
                     means: nil,
-                    isLocation: false,
-                    isBranched: isBranched
+                    isLocation: false
                 ))
             }
             for effect in event.effects ?? [] {
@@ -80,8 +79,7 @@ struct WhereaboutsReader {
                     from: end,
                     to: end,
                     means: means,
-                    isLocation: true,
-                    isBranched: isBranched
+                    isLocation: true
                 ))
             }
         }
@@ -165,7 +163,7 @@ struct WhereaboutsReader {
                 }
                 
                 present = joined
-            } else if !stay.isBranched {
+            } else {
                 guard
                     let other = meaning(stay, key, isNegated: true),
                     let clear = nearness(of: stay, key, to: place, at: node, isNegated: true),
@@ -196,7 +194,6 @@ struct WhereaboutsReader {
         var refuted = TimeConstraint.never
         for stay in stays(of: key) {
             if containment.contains(place, stay.place) {
-                guard !stay.isBranched else { continue }
                 guard
                     let other = meaning(stay, key, isNegated: true),
                     let either = other.or(TimeConstraint(alternatives: outside(stay, node))),
@@ -224,10 +221,11 @@ struct WhereaboutsReader {
         return refuted.or(position).flatMap { absent.and($0) }
     }
     
-    // The stays of the entity whose entry or effect may mean the stage.
+    // The stays of the entity whose event holds in the branch and whose entry or effect may mean the stage.
     private func stays(of key: StageKey) -> [Stay] {
         (stays[key.entity] ?? []).filter { stay in
-            map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).contains(key)
+            map.branches(of: stay.event).contains(map.branch)
+                && map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).contains(key)
         }
     }
     
