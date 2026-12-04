@@ -125,6 +125,11 @@ struct StageMap {
         return lines[entity] ?? []
     }
     
+    // Whether the event holds exactly one start or stop of the entity, which gives the stage a reference there means.
+    func fixesStage(of entity: String, at event: String) -> Bool {
+        (starts[event]?[entity] == nil) != (stops[event]?[entity] == nil)
+    }
+    
     func stopStages(of entity: String, at event: String) -> [StageKey] {
         stops[event]?[entity] ?? []
     }
