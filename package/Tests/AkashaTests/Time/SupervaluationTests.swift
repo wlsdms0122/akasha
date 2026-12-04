@@ -1,0 +1,160 @@
+//
+//  SupervaluationTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+// The truth of propositions across the histories the records allow.
+@Suite("Supervaluation Tests")
+struct SupervaluationTests {
+    // MARK: - Property
+    private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
+    private static let calmMara = #"""
+        {"type": "entity", "id": "mara", "kind": "person", "attributes": {"mood": "calm"}}
+        """#
+    private static let born = #"{"kind": "exists", "entity": "mara"}"#
+    private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
+    private static let saysX = #"{"kind": "says", "entity": "mara", "claim": {"text": "x"}}"#
+    // Events on days 1, 3 and 5, Mara born on day 3 and saying x on days 1 and 5, and an event of no time.
+    private static let days = [
+        TimeFixture.calendar,
+        mara,
+        #"{"type": "branch", "id": "br"}"#,
+        TimeFixture.event("ev_a", #"\#(TimeFixture.day(1)), "effects": [\#(saysX)]"#),
+        TimeFixture.event("ev_b", #"\#(TimeFixture.day(3)), "effects": [\#(born)]"#),
+        TimeFixture.event("ev_c", #"\#(TimeFixture.day(5)), "effects": [\#(saysX)]"#),
+        TimeFixture.event("ev_free", "")
+    ]
+    // Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5; she meets someone in
+    // year 3, in year 6, and is angry from year 20 of her first stage.
+    private static let traveller = [
+        TimeFixture.calendar,
+        mara,
+        TimeFixture.event(
+            "ev_arrive",
+            #"\#(TimeFixture.year(5)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]"#
+        ),
+        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [\#(born)]"#),
+        TimeFixture.event(
+            "ev_depart",
+            #"\#(TimeFixture.year(31)), "effects": [{"kind": "exists", "entity": "mara", "ends": true}]"#
+        ),
+        TimeFixture.event("ev_early", #"\#(TimeFixture.year(3)), "participants": [{"entity": "mara"}]"#),
+        TimeFixture.event("ev_late", #"\#(TimeFixture.year(6)), "participants": [{"entity": "mara"}]"#),
+        TimeFixture.event("ev_x", #"""
+            \#(TimeFixture.year(20)),
+            "effects": [{"kind": "attribute", "entity": "mara", "stage": "ev_birth", "key": "mood", "value": "angry"}],
+            "participants": [{"entity": "mara"}]
+            """#)
+    ]
+    // Mara, calm until day 3, says x on day 1; a statement says the sky is red.
+    private static let moods = [
+        TimeFixture.calendar,
+        calmMara,
+        TimeFixture.event("ev_a", #"""
+            \#(TimeFixture.day(1)), "participants": [{"entity": "mara", "role": "host"}],
+            "effects": [{"kind": "says", "entity": "mara", "claim": {"text": "x"}}]
+            """#),
+        TimeFixture.event("ev_b", #"\#(TimeFixture.day(3)), "effects": [\#(angry)]"#),
+        TimeFixture.event("ev_c", TimeFixture.day(5)),
+        TimeFixture.event("ev_free", ""),
+        TimeFixture.statement("st", #"{"text": "the sky is red"}"#)
+    ]
+    
+    // Worlds, a proposition asked of them, and its truth.
+    private static let readings: [([String], String, Truth)] = [
+        (days, #"{"text": "x", "truth": true}"#, .true),
+        (days, #"{"text": "x", "truth": false}"#, .false),
+        (days, #"{"not": {"text": "x", "truth": false}}"#, .true),
+        (days, #"{"text": "x"}"#, .open),
+        (moods, #"{"text": "the sky is red"}"#, .true),
+        (moods, #"{"not": {"text": "the sky is red"}}"#, .false),
+        (days, #"{"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 3}}}}"#, .true),
+        (days, #"{"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#, .false),
+        (days, #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#, .open),
+        (days, #"{"not": {"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}}"#, .true),
+        (days, #"{"elapsed": {"from": "ev_a", "to": "ev_c", "value": {"day": 4}}}"#, .true),
+        (days, #"{"elapsed": {"from": "ev_a", "to": "ev_c", "value": {"day": 3}}}"#, .false),
+        (days, #"{"precedes": {"a": "ev_a", "b": "ev_c"}}"#, .true),
+        (days, #"{"precedes": {"a": "ev_c", "b": "ev_a"}}"#, .false),
+        (days, #"{"precedes": {"a": "ev_a", "b": "ev_free"}}"#, .open),
+        (days, #"{"exists": {"entity": "mara", "at": "ev_c"}}"#, .true),
+        (days, #"{"exists": {"entity": "mara", "at": "ev_a"}}"#, .false),
+        (days, #"{"not": {"exists": {"entity": "mara", "at": "ev_a"}}}"#, .true),
+        (days, #"{"exists": {"entity": "mara", "at": "ev_free"}}"#, .open),
+        (days, #"{"age": {"entity": "mara", "value": 0, "at": "ev_c"}}"#, .true),
+        (days, #"{"age": {"entity": "mara", "value": 1, "at": "ev_c"}}"#, .false),
+        (days, #"{"age": {"entity": "mara", "value": 0, "at": "ev_a"}}"#, .false),
+        (days, #"{"lived": {"entity": "mara", "from": "ev_b", "to": "ev_c", "value": {"day": 2}}}"#, .open),
+        (days, #"{"lived": {"entity": "mara", "from": "ev_b", "to": "ev_c", "value": {"day": 5}}}"#, .false),
+        (days, #"{"in": "br", "holds": {"precedes": {"a": "ev_a", "b": "ev_c"}}}"#, .true),
+        (days, #"{"in": "br", "holds": {"not": {"precedes": {"a": "ev_a", "b": "ev_c"}}}}"#, .false),
+        (moods, #"{"did": {"event": "ev_c"}}"#, .true),
+        (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, .true),
+        (moods, #"{"did": {"entity": "mara", "event": "ev_a", "role": "guest"}}"#, .false),
+        (moods, #"{"not": {"did": {"entity": "mara", "event": "ev_c"}}}"#, .true),
+        (moods, #"{"says": {"entity": "mara", "that": {"text": "x"}, "event": "ev_a"}}"#, .true),
+        (moods, #"{"says": {"entity": "mara", "that": {"text": "y"}, "event": "ev_a"}}"#, .false),
+        (days, #"{"says": {"entity": "mara", "stage": "ev_b", "that": {"text": "x"}, "event": "ev_c"}}"#, .true),
+        (days, #"{"says": {"entity": "mara", "stage": "ev_b", "that": {"text": "x"}, "event": "ev_a"}}"#, .false),
+        (traveller, #"{"did": {"entity": "mara", "stage": "ev_birth", "event": "ev_early"}}"#, .true),
+        (traveller, #"{"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_early"}}"#, .false),
+        (traveller, #"{"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_late"}}"#, .open),
+        (traveller, #"{"not": {"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_late"}}}"#, .open),
+        (moods, mood("angry", at: #""ev_c""#), .true),
+        (moods, mood("angry", at: #""ev_a""#), .false),
+        (moods, mood("calm", at: #""ev_a""#), .true),
+        (moods, #"{"not": \#(mood("calm", at: #""ev_c""#))}"#, .true),
+        (moods, mood("angry", at: #""ev_free""#), .open),
+        (moods, mood("angry", at: #"{"at": {"year": 1, "month": 1, "day": 2}}"#), .false),
+        (days, mood("angry", at: #""ev_c""#), .open),
+        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_late"}"#, .true),
+        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_birth", "at": "ev_early"}"#, .open)
+    ]
+    
+    private let fixture = TimeFixture()
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("a proposition is true, false or open across the histories the records allow", arguments: readings)
+    func readsTruth(records: [String], proposition: String, truth: Truth) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(proposition))
+        
+        // Then
+        #expect(read == truth)
+    }
+    
+    @Test("two text propositions of one string read one choice, which a statement fixes")
+    func sharesTextChoice() throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon([
+            Self.mara,
+            TimeFixture.statement("st_a", #"{"text": "x"}"#),
+            TimeFixture.statement("st_b", #"{"not": {"text": "y"}}"#)
+        ])).supervaluation()
+        
+        // When
+        let truths = try [#"{"text": "x"}"#, #"{"text": "y"}"#, #"{"text": "z"}"#].map { text in
+            sut.truth(of: try fixture.proposition(text))
+        }
+        
+        // Then
+        #expect(truths == [.true, .false, .open])
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private static func moodFluent(_ value: String) -> String {
+        #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
+    }
+    
+    private static func mood(_ value: String, at moment: String) -> String {
+        #"{"fluent": \#(moodFluent(value)), "at": \#(moment)}"#
+    }
+}

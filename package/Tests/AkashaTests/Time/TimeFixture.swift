@@ -67,11 +67,35 @@ struct TimeFixture {
         return date
     }
     
+    func proposition(_ text: String) throws -> Proposition {
+        let field = Field(value: .object(try object(text)), pointer: JSONPointer())
+        guard let proposition = Proposition(field, reader: FormReader()) else { throw JSONParseError.syntax(offset: 0) }
+        
+        return proposition
+    }
+    
     // A date of `cal` to its hour, as Akasha writes it.
     func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) -> JSONObject {
         let numbers = [("year", year), ("month", month), ("day", day), ("hour", hour)]
         
         return JSONObject(distinct: numbers.map { JSONMember(name: $0.0, value: JSONValue($0.1)) })
+    }
+    
+    static func event(_ id: String, _ fields: String) -> String {
+        #"{"type": "event", "id": "\#(id)", "summary": "s"\#(fields.isEmpty ? "" : ", ")\#(fields)}"#
+    }
+    
+    static func statement(_ id: String, _ proposition: String) -> String {
+        #"{"type": "statement", "id": "\#(id)", "holds": \#(proposition)}"#
+    }
+    
+    // The `time` field placing an event in a day of month 1 of year 1, or in day 1 of a year.
+    static func day(_ day: Int) -> String {
+        #""time": {"at": {"year": 1, "month": 1, "day": \#(day)}}"#
+    }
+    
+    static func year(_ year: Int) -> String {
+        #""time": {"at": {"year": \#(year), "month": 1, "day": 1, "hour": 0}}"#
     }
     
     // MARK: - Private
