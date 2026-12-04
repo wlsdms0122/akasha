@@ -9,6 +9,27 @@ import Testing
 @Suite("Canon Validator Tests")
 struct CanonValidatorTests {
     // MARK: - Property
+    // A reference calendar of two months of 30 and 29 days, a week, parts of its year, months and days, and an era.
+    private static let calendar = #"""
+        {"type": "calendar", "id": "cal",
+         "units": [{"name": "year"}, {"name": "month", "per": 2}, {"name": "day", "per": [30, 29]},
+                   {"name": "hour", "per": 24, "first": 0}],
+         "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 1}}],
+         "parts": [{"name": "summer", "of": "year", "from": 1, "to": 1},
+                   {"name": "last_day", "of": "month", "from": 29, "to": 29},
+                   {"name": "night", "of": "day", "from": 21, "to": 3},
+                   {"name": "dawn", "of": "day", "from": 5, "to": 6},
+                   {"name": "weekend", "of": "week", "from": 6, "to": 7}],
+         "eras": [{"name": "new", "start": {"at": {"year": 10}}}]}
+        """#
+    // Another calendar whose watch lasts a day of `cal`, so its day lasts four.
+    private static let moonCalendar = #"""
+        {"type": "calendar", "id": "cal_moon",
+         "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
+         "parts": [{"name": "first_watch", "of": "day", "from": 1, "to": 1}],
+         "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 1, "day": 1}}
+        """#
+    
     private let parser = JSONParser()
     
     // MARK: - Initializer
@@ -18,8 +39,26 @@ struct CanonValidatorTests {
         // Given
         let sut = CanonValidator()
         let copy = try world(
-            #"{"type": "calendar", "id": "cal", "units": "read in a later unit"}"#,
-            #"{"type": "recurrence", "id": "rec"}"#,
+            #"""
+            {"type": "calendar", "id": "cal", "epoch": "the founding",
+             "units": [{"name": "year"}, {"name": "month", "per": 12},
+                       {"name": "day", "per": [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]},
+                       {"name": "hour", "per": 24, "first": 0}],
+             "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 3}}],
+             "parts": [{"name": "night", "of": "day", "from": 21, "to": 3},
+                       {"name": "dawn", "of": "day", "from": 5, "to": 6},
+                       {"name": "daytime", "of": "day", "from": 8, "to": 17}],
+             "eras": [{"name": "new", "start": {"after": "ev_birth", "offset": {"year": 1}}}],
+             "age": {"unit": "year", "first": 1}}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_lunar", "units": [{"name": "year"}, {"name": "day", "per": 354}],
+             "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 1, "day": 1}}
+            """#,
+            #"""
+            {"type": "recurrence", "id": "rec", "summary": "the fair", "first": {"at": {"year": 2, "month": 3}},
+             "every": {"year": 1}, "until": "ev_return", "branches": ["br_a"]}
+            """#,
             #"{"type": "branch", "id": "br_a", "summary": "the course"}"#,
             #"{"type": "entity", "id": "city", "kind": "place"}"#,
             #"{"type": "entity", "id": "inn", "kind": "place", "within": "city"}"#,
@@ -34,7 +73,7 @@ struct CanonValidatorTests {
             """#,
             #"""
             {"type": "event", "id": "ev_meeting", "summary": "meeting", "place": "inn", "public": true,
-             "time": [{"after": "ev_birth", "offset": {"year": 20}, "ordinal": true, "part": "night"},
+             "time": [{"after": "ev_birth", "offset": {"day": 20}, "ordinal": true, "part": "night"},
                       {"before": {"event": "ev_birth", "point": "end"}, "within": {"day": 3}}],
              "duration": {"hour": 2},
              "participants": [
@@ -82,7 +121,7 @@ struct CanonValidatorTests {
             """#,
             #"""
             {"type": "statement", "id": "st_e", "holds": {"elapsed": {"from": "ev_birth", "to": "ev_meeting",
-             "value": {"calendar": "cal", "year": 20}}}}
+             "value": {"calendar": "cal_lunar", "year": 20}}}}
             """#,
             #"{"type": "statement", "id": "st_f", "holds": {"precedes": {"a": "ev_birth", "b": "ev_meeting"}}}"#,
             #"""
@@ -95,7 +134,7 @@ struct CanonValidatorTests {
             """#,
             #"""
             {"type": "route", "id": "rt", "a": "inn", "b": "city", "travel": {"hour": 1}, "means": "cart",
-             "period": [{"part": "day"}]}
+             "period": [{"part": "daytime"}]}
             """#,
             #"{"type": "rule", "id": "rl", "text": "magic is rare"}"#,
             #"{"type": "open", "id": "op", "question": "who?", "about": ["mara", "ev_birth"]}"#
@@ -106,13 +145,14 @@ struct CanonValidatorTests {
         try sut.reference(canon)
         
         // Then
-        #expect(canon.records.count == 21)
+        #expect(canon.records.count == 22)
         #expect(canon.branches == ["br_a"])
         #expect(canon.record("ev_meeting")?.event?.participants?.map(\.entity) == ["mara", "mara"])
         #expect(canon.record("ev_return")?.event?.effects == [
             .exists(entity: "mara", change: .laterStart(from: "ev_meeting", lived: try span(#"{"year": 1}"#)))
         ])
-        #expect(canon.record("cal")?.form == .calendar)
+        #expect(canon.record("cal")?.calendar?.units.map(\.name) == ["year", "month", "day", "hour"])
+        #expect(canon.record("rec")?.recurrence?.branches == ["br_a"])
     }
     
     @Test("every value not of its form has its own reason, and a type that names no form has one at the record")
@@ -316,6 +356,292 @@ struct CanonValidatorTests {
             ReferenceReason(id: "ev_bad", field: "/involves/0/entity", target: "nobody", problem: .absent),
             ReferenceReason(id: "ev_bad", field: "/effects/0/from", target: "ev_stop", problem: .mismatch),
             ReferenceReason(id: "ev_none", field: "/effects/0/from", target: "ev_bad", problem: .mismatch)
+        ]))
+    }
+    
+    @Test("a calendar holds its units, cycles, parts, eras and age to each other, and start only with base")
+    func refusesCalendarsNotOfTheirForm() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            #"{"type": "calendar", "id": "cal_a", "units": [], "start": "ev"}"#,
+            #"""
+            {"type": "calendar", "id": "cal_b", "units": [{"name": "year", "per": 1}, {"name": "day"}],
+             "base": {"calendar": "cal_c", "unit": "day", "count": 0}}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_c",
+             "units": [{"name": "year"}, {"name": "month", "per": 2}, {"name": "day", "per": [30, 29]},
+                       {"name": "hour", "per": 24, "first": 0}],
+             "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 1}},
+                        {"name": "era", "unit": "hour", "per": 6, "start": {"year": 1, "month": 1, "day": 1}},
+                        {"name": "fortnight", "unit": "moon", "per": 2, "start": {"year": 1}},
+                        {"name": "dekad", "unit": "day", "per": 10, "start": {"month": 1, "day": 1}}],
+             "parts": [{"name": "night", "of": "day", "from": 21, "to": 3},
+                       {"name": "late", "of": "month", "from": 1, "to": 30},
+                       {"name": "week", "of": "hour", "from": 0, "to": 0},
+                       {"name": "weekend", "of": "week", "from": 6, "to": 8}],
+             "eras": [{"name": "night", "start": {"at": {"year": 1}}}],
+             "age": {"unit": "week"}}
+            """#,
+            #"{"type": "calendar", "id": "cal_d", "units": [{"name": "year"}, {"name": "month", "per": [12]}]}"#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("cal_a", "/units", .form),
+            reason("cal_a", "/start", .extra),
+            reason("cal_b", "/units/0/per", .extra),
+            reason("cal_b", "/units/1/per", .missing),
+            reason("cal_b", "/base/count", .form),
+            reason("cal_b", "/start", .missing),
+            reason("cal_c", "/cycles/1/name", .form),
+            reason("cal_c", "/cycles/1/start", .form),
+            reason("cal_c", "/cycles/2/unit", .form),
+            reason("cal_c", "/cycles/3/start", .form),
+            reason("cal_c", "/parts/1/to", .form),
+            reason("cal_c", "/parts/2/name", .form),
+            reason("cal_c", "/parts/2/of", .form),
+            reason("cal_c", "/parts/3/to", .form),
+            reason("cal_c", "/eras/0/name", .form),
+            reason("cal_c", "/age/unit", .form),
+            reason("cal_d", "/units/1/per", .form)
+        ]))
+    }
+    
+    @Test("a date and a span are held to the units, counts, cycles and eras of their calendar")
+    func holdsDatesAndSpansToTheirCalendar() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            Self.moonCalendar,
+            #"""
+            {"type": "calendar", "id": "cal_sun", "units": [{"name": "year"}],
+             "base": {"calendar": "cal", "unit": "year", "count": 1}, "start": {"month": 1}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a", "time": {"at": {"year": 1, "month": 2, "day": 30}},
+             "duration": {"week": 1, "month": 1}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_b", "summary": "b", "time": {"at": {"year": 1, "day": 3}},
+             "duration": {"weekday": 1}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_c", "summary": "c", "time": {"at": {"month": 3}}, "duration": {"day": -1}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_d", "summary": "d", "time": {"at": {"era": "old", "year": 1}},
+             "end": {"at": {"era": "new", "month": 1}}}
+            """#,
+            #"{"type": "event", "id": "ev_e", "summary": "e", "time": {"at": {"calendar": "cal", "year": 1}}}"#,
+            #"""
+            {"type": "event", "id": "ev_ok", "summary": "ok",
+             "time": [{"at": {"era": "new", "year": 2, "month": 2, "day": 29}}, {"at": {"day": 30}}],
+             "duration": {"week": 1, "day": 2}}
+            """#,
+            #"""
+            {"type": "statement", "id": "st_a", "holds": {"elapsed": {"from": "ev_ok", "to": "ev_ok",
+             "value": {"calendar": "cal_moon", "week": 1}}}}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("cal_sun", "/start", .form),
+            reason("ev_a", "/time/at/day", .form),
+            reason("ev_a", "/duration", .form),
+            reason("ev_b", "/time/at", .form),
+            reason("ev_b", "/duration/weekday", .extra),
+            reason("ev_c", "/time/at/month", .form),
+            reason("ev_c", "/duration/day", .form),
+            reason("ev_d", "/time/at/era", .form),
+            reason("ev_d", "/end/at", .form),
+            reason("ev_e", "/time/at", .form),
+            reason("st_a", "/holds/elapsed/value/week", .extra)
+        ]))
+    }
+    
+    @Test("a part list takes its form's calendar and unit or names another calendar, and ordinal counts from 1")
+    func holdsPartListsToTheirForm() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            Self.moonCalendar,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a", "time": {"after": "ev_b", "offset": {"day": 0},
+             "ordinal": true}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_b", "summary": "b", "time": {"at": {"year": 1, "month": 1},
+             "part": "night"}}
+            """#,
+            #"{"type": "event", "id": "ev_c", "summary": "c", "time": {"part": ["summer", "dawn"]}}"#,
+            #"""
+            {"type": "event", "id": "ev_d", "summary": "d", "time": {"at": {"year": 1},
+             "part": {"calendar": "cal", "part": "summer"}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_e", "summary": "e", "time": {"after": "ev_b", "offset": {"day": 1},
+             "part": {"calendar": "cal_moon", "part": "first_watch"}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_f", "summary": "f", "time": {"at": {"year": 1}, "part": "summer"},
+             "end": {"part": "noon"}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_ok", "summary": "ok",
+             "time": [{"part": ["last_day", "night"]},
+                      {"after": "ev_b", "offset": {"month": 1},
+                       "part": {"calendar": "cal_moon", "part": "first_watch"}},
+                      {"after": "ev_b", "offset": {"day": 1}, "ordinal": true, "part": "night"},
+                      {"after": "ev_b", "offset": {"week": 1}, "part": "weekend"}]}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("ev_a", "/time", .form),
+            reason("ev_b", "/time/part", .form),
+            reason("ev_c", "/time/part", .form),
+            reason("ev_d", "/time/part", .form),
+            reason("ev_e", "/time/part", .form),
+            reason("ev_f", "/end/part", .form)
+        ]))
+    }
+    
+    @Test("a world holding a time holds one calendar without base, and a count no record takes part in has no id")
+    func countsReferenceCalendars() throws {
+        // Given
+        let sut = CanonValidator()
+        let event = #"{"type": "event", "id": "ev", "summary": "s", "duration": {"day": 1}}"#
+        let bare = try world(event)
+        let doubled = try world(
+            event,
+            #"{"type": "calendar", "id": "cal_a", "units": [{"name": "day"}]}"#,
+            #"{"type": "calendar", "id": "cal_b", "units": [{"name": "day"}]}"#
+        )
+        
+        // When
+        let bareRefusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(bare) }
+        let doubledRefusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(doubled) }
+        
+        // Then
+        #expect(bareRefusal == StageRefusal(reasons: [ShapeReason(file: nil, field: nil, problem: .count)]))
+        #expect(doubledRefusal == StageRefusal(reasons: [
+            reason("cal_a", "", .count),
+            reason("cal_b", "", .count)
+        ]))
+    }
+    
+    @Test("a base names a unit of one length of its calendar and forms no cycle between calendars")
+    func refusesBases() throws {
+        // Given
+        let sut = CanonValidator()
+        let start = #""start": {"year": 1}"#
+        let copy = try world(
+            Self.calendar,
+            #"""
+            {"type": "calendar", "id": "cal_x", "units": [{"name": "day"}],
+             "base": {"calendar": "cal_y", "unit": "day", "count": 1}, \#(start)}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_y", "units": [{"name": "day"}],
+             "base": {"calendar": "cal_x", "unit": "day", "count": 1}, \#(start)}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_z", "units": [{"name": "moon"}],
+             "base": {"calendar": "cal", "unit": "month", "count": 1}, \#(start)}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_w", "units": [{"name": "span"}],
+             "base": {"calendar": "cal", "unit": "week", "count": 1}, \#(start)}
+            """#,
+            #"""
+            {"type": "calendar", "id": "cal_v", "units": [{"name": "day"}],
+             "base": {"calendar": "cal_x", "unit": "day", "count": 2}, \#(start)}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("cal_w", "/base/unit", .form),
+            reason("cal_x", "/base/calendar", .cycle),
+            reason("cal_y", "/base/calendar", .cycle),
+            reason("cal_z", "/base/unit", .form)
+        ]))
+    }
+    
+    @Test("a recurrence has a summary, a first time of whole dates and a span to repeat by")
+    func readsRecurrences() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            #"{"type": "recurrence", "id": "rec_a", "every": {"year": 1}, "until": 1, "note": "x"}"#,
+            #"""
+            {"type": "recurrence", "id": "rec_b", "summary": "the fair", "first": {"at": {"month": 1}},
+             "every": {"year": 1}, "branches": []}
+            """#,
+            #"""
+            {"type": "recurrence", "id": "rec_c", "summary": "the fair", "first": {"at": {"month": 1}},
+             "every": {"year": 1}}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("rec_a", "/summary", .missing),
+            reason("rec_a", "/first", .missing),
+            reason("rec_a", "/until", .form),
+            reason("rec_a", "/note", .extra),
+            reason("rec_b", "/branches", .form),
+            reason("rec_c", "/first/at", .form)
+        ]))
+    }
+    
+    @Test("an occurrence names a recurrence that holds in every branch the event holds in")
+    func refusesOccurrencesOutsideTheirRecurrence() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            #"{"type": "branch", "id": "br_a"}"#,
+            #"{"type": "branch", "id": "br_b"}"#,
+            #"""
+            {"type": "recurrence", "id": "rec", "summary": "the fair", "first": {"at": {"year": 2}},
+             "every": {"year": 1}, "branches": ["br_a"]}
+            """#,
+            #"{"type": "event", "id": "ev_a", "summary": "a", "occurrence_of": "rec", "branches": ["br_a"]}"#,
+            #"{"type": "event", "id": "ev_b", "summary": "b", "occurrence_of": "rec"}"#,
+            #"{"type": "event", "id": "ev_c", "summary": "c", "occurrence_of": "ev_a"}"#
+        )
+        let canon = try sut.shape(copy)
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ReferenceReason>.self) { try sut.reference(canon) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            ReferenceReason(id: "ev_b", field: "/occurrence_of", target: "rec", problem: .mismatch),
+            ReferenceReason(id: "ev_c", field: "/occurrence_of", target: "ev_a", problem: .mismatch)
         ]))
     }
     
