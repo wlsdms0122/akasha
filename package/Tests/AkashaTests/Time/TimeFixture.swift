@@ -1,0 +1,83 @@
+//
+//  TimeFixture.swift
+//  AkashaTests
+//
+
+@testable import Akasha
+
+// Worlds for the time stage's tests, read through the shape and reference stages as a batch's copy would be.
+struct TimeFixture {
+    // MARK: - Property
+    // A reference calendar of three months of 31, 28 and 31 days, so a year is 2160 hours and instant 0 is hour 0 of
+    // its first day. Day 1 of year 1 is the first day of a week.
+    static let calendar = #"""
+        {"type": "calendar", "id": "cal",
+         "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
+                   {"name": "hour", "per": 24, "first": 0}],
+         "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 1}}],
+         "parts": [{"name": "spring", "of": "year", "from": 1, "to": 1},
+                   {"name": "night", "of": "day", "from": 21, "to": 3},
+                   {"name": "morning", "of": "day", "from": 6, "to": 11},
+                   {"name": "weekend", "of": "week", "from": 6, "to": 7}]}
+        """#
+    // The same calendar with an era whose first year is year 3.
+    static let eraCalendar = #"""
+        {"type": "calendar", "id": "cal",
+         "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
+                   {"name": "hour", "per": 24, "first": 0}],
+         "eras": [{"name": "new", "start": {"at": {"year": 3, "month": 2}}}]}
+        """#
+    // Another calendar whose watch lasts a day of `cal`, so its day lasts four, from the start of day 3 of `cal`.
+    static let moonCalendar = #"""
+        {"type": "calendar", "id": "cal_moon",
+         "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
+         "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 1, "day": 3}}
+        """#
+    
+    private let parser = JSONParser()
+    
+    // MARK: - Initializer
+    init() {}
+    
+    // MARK: - Public
+    func canon(_ texts: [String]) throws -> Canon {
+        let validator = CanonValidator()
+        let canon = try validator.shape(WorldCopy(records: try texts.map { try record($0) }))
+        try validator.reference(canon)
+        
+        return canon
+    }
+    
+    func calendar(_ text: String) throws -> WorldCalendar {
+        guard let calendar = try canon([text]).records.first?.calendar else { throw JSONParseError.syntax(offset: 0) }
+        
+        return calendar
+    }
+    
+    func object(_ text: String) throws -> JSONObject {
+        guard case let .object(object) = try parser.parse(text) else { throw JSONParseError.syntax(offset: 0) }
+        
+        return object
+    }
+    
+    func calendarDate(_ object: JSONObject) throws -> CalendarDate {
+        let field = Field(value: .object(object), pointer: JSONPointer())
+        guard let date = CalendarDate(field, reader: FormReader()) else { throw JSONParseError.syntax(offset: 0) }
+        
+        return date
+    }
+    
+    // A date of `cal` to its hour, as Akasha writes it.
+    func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) -> JSONObject {
+        let numbers = [("year", year), ("month", month), ("day", day), ("hour", hour)]
+        
+        return JSONObject(distinct: numbers.map { JSONMember(name: $0.0, value: JSONValue($0.1)) })
+    }
+    
+    // MARK: - Private
+    private func record(_ text: String) throws -> Record {
+        guard let record = Record(try object(text)) else { throw JSONParseError.syntax(offset: 0) }
+        
+        return record
+    }
+}
