@@ -209,7 +209,23 @@ struct BatchApplierTests {
             JSONMember(name: "needed", value: JSONValue(72)),
             JSONMember(name: "route", value: .string("rt"))
         ])
-        let impact = Impact(records: ["cal", "ev_a", "ev_b", "inn", "keep", "mara", "rt"].map { .added($0) })
+        let first = try parser.parse(#"""
+            {"earliest": {"year": 1, "month": 1, "day": 1, "hour": 0},
+             "latest": {"year": 1, "month": 1, "day": 1, "hour": 23}}
+            """#)
+        let second = try parser.parse(#"""
+            {"earliest": {"year": 1, "month": 1, "day": 2, "hour": 0},
+             "latest": {"year": 1, "month": 1, "day": 2, "hour": 23}}
+            """#)
+        let ages = try parser.parse(#"{"least": 0, "most": null}"#)
+        let impact = Impact(
+            records: [.added("cal"), .added("ev_a", range: first), .added("ev_b", range: second)]
+                + ["inn", "keep", "mara", "rt"].map { .added($0) },
+            order: [OrderChange(first: "ev_a", second: "ev_b", old: nil, new: .before)],
+            age: ["ev_a", "ev_b"].map { event in
+                AgeChange(event: event, entity: "mara", stage: nil, old: .null, new: ages, branch: nil)
+            }
+        )
         #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
         #expect(try bundle.read().records.isEmpty)
     }

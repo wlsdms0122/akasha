@@ -6,6 +6,7 @@
 @testable import Akasha
 
 // A validator whose stages are closures, each passing unless given one, that keeps the names of the stages it ran.
+// The world before a batch passes the stages, and the impact is the records part alone.
 final class RecordValidatorMock: RecordValidator {
     // MARK: - Property
     private(set) var stages: [String] = []
@@ -51,6 +52,14 @@ final class RecordValidatorMock: RecordValidator {
     func check(_ history: [Record]) throws(StageRefusal<CheckReason>) {
         stages.append("checks")
         try checkStage(history)
+    }
+    
+    func history(of world: WorldCopy) -> [Record]? {
+        world.records
+    }
+    
+    func impact(of changes: [RecordChange], puts: Set<String>, before: [Record]?, after: [Record]) -> Impact {
+        Impact(records: changes)
     }
     
     // MARK: - Public
