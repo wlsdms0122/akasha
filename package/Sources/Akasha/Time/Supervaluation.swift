@@ -26,9 +26,19 @@ struct Supervaluation {
     }
     
     // MARK: - Public
+    // The truth in every branch: `true` or `false` where it is so in each, and `open` otherwise. In a world without
+    // branches, the truth in its one branch.
     func truth(of proposition: Proposition) -> Truth {
-        let holds = hasHistory(with: reader.constraints(of: proposition, isNegated: false))
-        let fails = hasHistory(with: reader.constraints(of: proposition, isNegated: true))
+        let truths = Set(reader.branches.map { truth(of: proposition, in: $0) })
+        
+        return truths.count == 1 ? truths.first ?? .open : .open
+    }
+    
+    // The truth across the histories of `branch` (AKASHA-9, Histories): the proposition is read there, over the
+    // readings there. `nil` is the one branch of a world without branches.
+    func truth(of proposition: Proposition, in branch: String?) -> Truth {
+        let holds = hasHistory(with: reader.constraints(of: proposition, isNegated: false, in: branch))
+        let fails = hasHistory(with: reader.constraints(of: proposition, isNegated: true, in: branch))
         switch (holds, fails) {
         case (true, false):
             return .true
