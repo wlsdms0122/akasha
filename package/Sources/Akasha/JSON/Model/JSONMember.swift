@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct JSONMember: Equatable {
+struct JSONMember: Equatable, Sendable {
     // MARK: - Property
     let name: String
     let value: JSONValue

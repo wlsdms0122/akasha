@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-enum JSONValue: Equatable {
+enum JSONValue: Equatable, Sendable {
     // MARK: - Property
     case null
     case bool(Bool)
@@ -13,6 +13,15 @@ enum JSONValue: Equatable {
     case object(JSONObject)
     
     // MARK: - Initializer
+    // A value a form may leave out, `nil` written `null`.
+    init(_ text: String?) {
+        self = text.map { .string($0) } ?? .null
+    }
+    
+    init(_ integer: Int?) {
+        self = integer.map { .number(JSONNumber($0)) } ?? .null
+    }
+    
     // MARK: - Lifecycle
     static func == (lhs: JSONValue, rhs: JSONValue) -> Bool {
         switch (lhs, rhs) {
