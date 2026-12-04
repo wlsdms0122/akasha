@@ -6,14 +6,19 @@
 // The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
 // choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
 // `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
-// lies after another.
+// lies after another, and the checks stage reads the stages, stays and routes the time stage read, on its nodes.
 struct History {
     // MARK: - Property
+    // The stages of the world's entities and their readings in each branch; ages and personal time are read in the
+    // map's branch, the world's first.
+    let map: StageMap
+    let stays: StayTable
+    let travel: TravelTime
+    
     private let solutions: [DistanceMatrix]
     private let nodes: [TimePoint: Int]
     // The reference calendar, in which ranges are written; a world without one has no bounded range.
     private let reference: CalendarGrid?
-    private let stages: [StageKey: StageFrame]
     // L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
     private let ageLength: Int?
     
@@ -22,13 +27,17 @@ struct History {
         solutions: [DistanceMatrix],
         nodes: [TimePoint: Int],
         reference: CalendarGrid?,
-        stages: [StageKey: StageFrame] = [:],
-        ageLength: Int? = nil
+        map: StageMap,
+        stays: StayTable,
+        travel: TravelTime,
+        ageLength: Int?
     ) {
+        self.map = map
+        self.stays = stays
+        self.travel = travel
         self.solutions = solutions
         self.nodes = nodes
         self.reference = reference
-        self.stages = stages
         self.ageLength = ageLength
     }
     
@@ -57,18 +66,18 @@ struct History {
     
     // Where the stage's start lies; `nil` where the stage reaches back without end.
     func startRange(of stage: StageKey) -> TimeRange? {
-        stages[stage]?.start.map { timeRange(ofNode: $0) }
+        map.frames[stage]?.start.map { timeRange(ofNode: $0) }
     }
     
     // Where the stage's stop lies; `nil` where no stop can belong to it and it reaches on without end.
     func stopRange(of stage: StageKey) -> TimeRange? {
-        stages[stage]?.stop.map { timeRange(ofNode: $0) }
+        map.frames[stage]?.stop.map { timeRange(ofNode: $0) }
     }
     
     // The stage's personal time at the point, in granules of the reference calendar's last unit, where no lived
     // stretch lies before the point in the stage. Whether the stage holds the point is the caller's.
     func personalTime(of stage: StageKey, at point: TimePoint) -> DistanceRange? {
-        guard let origin = stages[stage]?.origin, let node = nodes[point] else { return nil }
+        guard let origin = map.frames[stage]?.origin, let node = nodes[point] else { return nil }
         
         return distance(fromNode: origin, toNode: node)
     }
@@ -81,6 +90,19 @@ struct History {
         return AgeRange(personalTime: personalTime, length: ageLength)
     }
     
+    // The point's node; `nil` where it is not a point of the records.
+    func node(of point: TimePoint) -> Int? {
+        nodes[point]
+    }
+    
+    // How far the node `end` lies after the node `start`.
+    func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
+        let ranges = solutions.map { $0.distance(from: start, to: end) }
+        guard let first = ranges.first else { return nil }
+        
+        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
+    }
+    
     // MARK: - Private
     private func timeRange(ofNode node: Int?) -> TimeRange {
         let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
@@ -90,13 +112,6 @@ struct History {
         }
         
         return TimeRange(earliest: earliest, latest: latest)
-    }
-    
-    private func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
-        let ranges = solutions.map { $0.distance(from: start, to: end) }
-        guard let first = ranges.first else { return nil }
-        
-        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
     }
     
     private func date(holding instant: Int) -> JSONObject? {

@@ -11,19 +11,23 @@ struct TravelTime {
     // MARK: - Property
     // The world's routes, in ascending code point order of their ids.
     let routes: [Route]
+    // The routes' ids, in the order of `routes`.
+    private let ids: [String]
     // By route, the least its `travel` lasts; `nil` where its numbers leave `Int`'s range.
     private let leasts: [Bound?]
     private let containment: PlaceContainment
     
     // MARK: - Initializer
     init(canon: Canon, containment: PlaceContainment, reader: TimeFormReader) {
-        let routes = canon.records.compactMap { record -> Route? in
+        let records = canon.records.compactMap { record -> (id: String, route: Route)? in
             guard case let .route(route) = record.form else { return nil }
             
-            return route
+            return (id: record.id, route: route)
         }
+        let routes = records.map(\.route)
         
         self.routes = routes
+        self.ids = records.map(\.id)
         self.leasts = routes.map { route in
             guard let lasting = try? reader.lasting(route.travel) else { return nil }
             
@@ -49,6 +53,16 @@ struct TravelTime {
         }
     }
     
+    // Each set of routes a trip may take and each means it may have: the routes `routes` takes, with any of those it
+    // may or may not take, by each of `means`.
+    func choices(of routes: TripRoutes, means: [String?]) -> [(taken: [Int], means: String?)] {
+        (0..<(1 << routes.undecided.count)).flatMap { mask in
+            let chosen = routes.undecided.indices.filter { mask & (1 << $0) != 0 }.map { routes.undecided[$0] }
+            
+            return means.map { (taken: routes.taken + chosen, means: $0) }
+        }
+    }
+    
     // The travel time of a trip between the two places that may take the routes `taken`, by `means`; `nil` where
     // there is none.
     func time(
@@ -59,6 +73,51 @@ struct TravelTime {
     ) throws(TimeOverflow) -> Bound? {
         guard !isNested(place, other) else { return Bound(0) }
         
+        let kinds = try leastTravel(of: taken, means: means)
+        guard let general = kinds.general else { return kinds.byMeans }
+        guard let byMeans = kinds.byMeans else { return general }
+        
+        return isBelow(general, byMeans) ? byMeans : general
+    }
+    
+    // How far apart two instants may lie and be too near for the travel time `time` (AKASHA-4, Checks): less than
+    // it, or up to it where no trip lasts exactly that long; with no travel time, 0, as only being in both at once is
+    // ruled out. A travel time of 0 leaves none too near.
+    func reach(of time: Bound?) -> Bound {
+        time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
+    }
+    
+    // The least id of the routes that give the travel time of that trip; `nil` where it has none, or where one place
+    // contains the other and no route gives it.
+    func route(
+        between place: String,
+        and other: String,
+        taking taken: [Int],
+        means: String?
+    ) throws(TimeOverflow) -> String? {
+        guard
+            !isNested(place, other),
+            let time = try time(between: place, and: other, taking: taken, means: means)
+        else {
+            return nil
+        }
+        
+        let kinds = try leastTravel(of: taken, means: means)
+        let giving = taken.filter { index in
+            guard leasts[index] == time else { return false }
+            
+            return routes[index].means == nil ? kinds.general == time : kinds.byMeans == time
+        }
+        
+        return giving.min().map { ids[$0] }
+    }
+    
+    // MARK: - Private
+    // The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none is.
+    private func leastTravel(
+        of taken: [Int],
+        means: String?
+    ) throws(TimeOverflow) -> (general: Bound?, byMeans: Bound?) {
         var general: Bound?
         var byMeans: Bound?
         for index in taken {
@@ -70,13 +129,10 @@ struct TravelTime {
                 byMeans = byMeans.map { isBelow(least, $0) ? least : $0 } ?? least
             }
         }
-        guard let general else { return byMeans }
-        guard let byMeans else { return general }
         
-        return isBelow(general, byMeans) ? byMeans : general
+        return (general: general, byMeans: byMeans)
     }
     
-    // MARK: - Private
     // Whether a trip may last less under `least` than under `other`.
     private func isBelow(_ least: Bound, _ other: Bound) -> Bool {
         least.value < other.value || least.value == other.value && !least.isStrict && other.isStrict

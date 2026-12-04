@@ -16,8 +16,9 @@ struct TimeStage {
     // By record id, written in a world with branches only.
     private let branches: [String: [String]]
     private let reference: CalendarGrid?
-    // The readings in the world's first branch, which `History` reads.
-    private let stages: [StageKey: StageFrame]
+    private let map: StageMap
+    private let stays: StayTable
+    private let travel: TravelTime
     private let reader: RecordTimeReader
     // L of an age in the reference calendar, which `History` counts ages in.
     private let ageLength: Int?
@@ -59,12 +60,18 @@ struct TimeStage {
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
+        let containment = PlaceContainment(canon: canon)
+        let stays = StayTable(canon: canon, table: table)
+        let travel = TravelTime(canon: canon, containment: containment, reader: formReader)
         let reader = RecordTimeReader(
             canon: canon,
             table: table,
             reader: formReader,
             map: stages,
-            choices: ChoiceTable(canon: canon, map: stages, table: table)
+            choices: ChoiceTable(canon: canon, map: stages, table: table),
+            stays: stays,
+            travel: travel,
+            containment: containment
         )
         // In a world with branches, the branches each record holds in, in ascending code point order.
         var branches: [String: [String]] = [:]
@@ -79,7 +86,9 @@ struct TimeStage {
         self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
         self.branches = branches
         self.reference = referenceID.flatMap { frames[$0]?.grid }
-        self.stages = stages.frames
+        self.map = stages
+        self.stays = stays
+        self.travel = travel
         self.reader = reader
         self.ageLength = try? formReader.ageLength(in: nil)
     }
@@ -132,7 +141,9 @@ struct TimeStage {
             solutions: solutions,
             nodes: table.nodes,
             reference: reference,
-            stages: stages,
+            map: map,
+            stays: stays,
+            travel: travel,
             ageLength: ageLength
         )
     }
