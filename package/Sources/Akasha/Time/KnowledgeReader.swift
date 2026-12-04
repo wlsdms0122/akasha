@@ -3,12 +3,13 @@
 //  Akasha
 //
 
-// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history): a `knows` with an entity, and the bounds and
-// assertions of an event's `learns` effects and `uses` entries. Knowing an event or a proposition is a fluent of the
-// entity, read in its personal order as `FluentTimeReader` reads fluents: each source is a start, each stop a stop,
-// and before the first change the history gives the instant at which the entity came to know through no recorded
-// way, or none (`ChoiceTable`). In one choice of stage for the point, for each way and stop, and for the instant, with
-// p the point's personal time:
+// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims): a `knows` or
+// `believes`, and the bounds and assertions of an event's `learns` effects and `uses` entries. Knowing an event or a
+// proposition is a fluent of the entity, read in its personal order as `FluentTimeReader` reads fluents: each source
+// is a start, each stop a stop, and before the first change the history gives the instant at which the entity came
+// to know through no recorded way, or none (`ChoiceTable`). Believing a proposition is the same fluent over the
+// entity's `believes` effects of an equal claim, with no way, no bound on the instant and no truth of its own. In one
+// choice of stage for the point, for each way and stop, and for the instant, with p the point's personal time:
 //
 // - it holds where some start given at or before p has no stop given from it to p, or where no change is given at or
 //   before p and the instant lies at or before p, not before the start of any event the known names;
@@ -17,13 +18,15 @@
 //
 // A `tells` or `uses` way with no change before it puts the instant at or before itself, so no such way lies at or
 // before p where knowing fails before the first change. Knowing a proposition holds where the proposition is true and
-// the entity knows an event it is a `did` of, or the proposition's own fluent holds.
+// the entity knows an event it is a `did` of, or the proposition's own fluent holds. Without an entity, some entity
+// but those of `except` holds it, read in a stage of it that holds the point.
 //
 // It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the entity has a lived
 // stretch, whose personal time is not tracked, or where the known event or the event of a way or a stop holds only in
 // some branches.
 struct KnowledgeReader {
     // MARK: - Property
+    private let entities: [String]
     private let events: [(id: String, event: Event)]
     private let records: [String: Event]
     private let stageReader: StageTimeReader
@@ -48,6 +51,7 @@ struct KnowledgeReader {
             }
         }
         
+        self.entities = canon.records.filter { $0.entity != nil }.map(\.id)
         self.events = events
         self.records = Dictionary(events.map { ($0.id, $0.event) }) { first, _ in first }
         self.stageReader = stageReader
@@ -60,25 +64,43 @@ struct KnowledgeReader {
     // MARK: - Public
     // Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
     // the event it names, or of each event the proposition names (AKASHA-4, Ways of knowing). An event selector picks
-    // only events that start no later than that end.
+    // only events that start no later than that end. Each `tells` or `uses` way of the event is held to the coming to
+    // know it rests on (`resting`).
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
+        let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
         var known: [String] = []
+        var ways: [(entity: String, stage: String?, knowledge: Knowledge)] = []
         for effect in event.effects ?? [] {
             switch effect {
-            case let .learns(_, _, .event(learned), _, false):
+            case let .learns(_, _, .event(learned), from, false):
                 known.append(learned)
+                if let from {
+                    ways.append((entity: from.entity, stage: from.stage, knowledge: .event(learned)))
+                }
                 
-            case let .learns(_, _, .proposition(proposition), _, false):
+            case let .learns(_, _, .proposition(proposition), from, false):
                 known += named(by: proposition)
+                if let from {
+                    ways.append((entity: from.entity, stage: from.stage, knowledge: .proposition(proposition)))
+                }
                 
             default:
                 continue
             }
         }
+        for use in event.uses ?? [] {
+            ways.append((entity: use.entity, stage: use.stage, knowledge: use.knowledge))
+        }
         
-        return known.map { learned in
+        let bounds = known.map { learned in
             TimeConstraint([.difference(from: end, to: table.node(.event(learned, .start)), most: Bound(0))])
+        }
+        
+        return bounds + ways.compactMap { way in
+            let readings = stageReader.readings(of: way.entity, stage: way.stage, at: start, event: id)
+            
+            return resting(of: way.knowledge, by: way.entity, readings: readings)
         }
     }
     
@@ -100,73 +122,43 @@ struct KnowledgeReader {
         return asserted
     }
     
-    // Where the entity knows what is known at `moment`, or, negated, where it does not. `truth` is where the known
-    // proposition holds, or where it fails when negated, and `nil` for an event. None where it is not read.
+    // Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
+    // entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
+    // when negated, and `nil` for an event. None where it is not read.
     func constraints(
-        of entity: String,
+        of entity: String?,
         stage: String?,
         knowledge: Knowledge,
         at moment: Moment,
+        except: [String],
         truth: TimeConstraint?,
         isNegated: Bool
     ) -> [TimeConstraint] {
-        guard
-            map.tracksPersonalTime(of: entity),
-            let point = stageReader.point(of: moment, isNegated: isNegated)
-        else {
-            return []
+        read(of: entity, stage: stage, at: moment, except: except, truth: truth, isNegated: isNegated) {
+            knowing(knowledge, by: $0, readings: $1, isNegated: isNegated)
         }
-        
-        let readings = stageReader.readings(of: entity, stage: stage, at: point.node, event: nil)
-        var knowing: TimeConstraint?
-        switch knowledge {
-        case let .event(event):
-            knowing = fluent(of: knowledge, named: [event], by: entity, readings: readings, isNegated: isNegated)
-            
-        case let .proposition(proposition):
-            let own = fluent(
-                of: knowledge,
-                named: named(by: proposition),
-                by: entity,
-                readings: readings,
+    }
+    
+    // Where the entity believes the proposition at `moment` (AKASHA-2, Claims), or, negated, where it does not;
+    // without an entity, where some entity but those of `except` does, or none does. None where it is not read.
+    func constraints(
+        of entity: String?,
+        stage: String?,
+        believing proposition: Proposition,
+        at moment: Moment,
+        except: [String],
+        isNegated: Bool
+    ) -> [TimeConstraint] {
+        read(of: entity, stage: stage, at: moment, except: except, truth: nil, isNegated: isNegated) {
+            fluent(
+                points: points(believing: proposition, by: $0),
+                instant: choices.instant(believing: proposition, by: $0),
+                named: [],
+                by: $0,
+                readings: $1,
                 isNegated: isNegated
             )
-            knowing = own
-            if case let .did(_, _, event, _) = proposition {
-                let known = fluent(
-                    of: .event(event),
-                    named: [event],
-                    by: entity,
-                    readings: readings,
-                    isNegated: isNegated
-                )
-                if isNegated {
-                    knowing = own.flatMap { own in known.map { own.and($0) ?? own } ?? own } ?? known
-                } else {
-                    knowing = own.flatMap { own in known.flatMap { own.or($0) } }
-                }
-            }
         }
-        let read: TimeConstraint?
-        if let truth {
-            read = isNegated ? knowing.flatMap { truth.or($0) } : knowing.flatMap { truth.and($0) } ?? truth
-        } else {
-            read = knowing
-        }
-        guard var result = read, !result.alternatives.contains(where: \.isEmpty) else { return [] }
-        
-        if let stage {
-            let holding = TimeConstraint(map.holding(
-                StageKey(entity: entity, start: stage),
-                from: point.node,
-                to: point.node
-            ))
-            guard let held = isNegated ? holding.negation()?.or(result) : holding.and(result) else { return [] }
-            
-            result = held
-        }
-        
-        return TimeConstraint(point.atoms).and(result).map { [$0] } ?? []
     }
     
     // The events a proposition names (AKASHA-4, Ways of knowing): those whose ids it holds, itself or in a proposition
@@ -261,18 +253,200 @@ struct KnowledgeReader {
     }
     
     // MARK: - Private
-    // Where the entity's knowing holds at a point it may read at `readings`, or where it fails when negated; `nil`
-    // where it is not read. `named` are the events whose starts the instant before the first change is not before.
+    // The fluent `fluent` gives of an entity at the points it may read, read at `moment` for `entity`, or for some
+    // entity but those of `except` where it is `nil`. `truth` is conjoined, or, negated, disjoined.
+    private func read(
+        of entity: String?,
+        stage: String?,
+        at moment: Moment,
+        except: [String],
+        truth: TimeConstraint?,
+        isNegated: Bool,
+        fluent: (String, [PersonalPoint]) -> TimeConstraint?
+    ) -> [TimeConstraint] {
+        guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [] }
+        guard let entity else {
+            return some(at: point, except: except, truth: truth, isNegated: isNegated, fluent: fluent)
+        }
+        guard map.tracksPersonalTime(of: entity) else { return [] }
+        
+        let readings = stageReader.readings(of: entity, stage: stage, at: point.node, event: nil)
+        let read = fluent(entity, readings).flatMap { value in
+            truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
+        }
+        guard var result = read, !result.alternatives.contains(where: \.isEmpty) else { return [] }
+        
+        if let stage {
+            let holding = TimeConstraint(map.holding(
+                StageKey(entity: entity, start: stage),
+                from: point.node,
+                to: point.node
+            ))
+            guard let held = isNegated ? holding.negation()?.or(result) : holding.and(result) else { return [] }
+            
+            result = held
+        }
+        
+        return TimeConstraint(point.atoms).and(result).map { [$0] } ?? []
+    }
+    
+    // Some entity but those of `except` holds the fluent read in a stage of it that holds the point (AKASHA-2,
+    // Propositions): one alternative for each stage of each entity. Negated, none does: one constraint for each
+    // stage, that it does not hold the point, the fluent fails in it or `truth` holds. A stage not read leaves its
+    // constraint out, which only widens the set.
+    private func some(
+        at point: StagePoint,
+        except: [String],
+        truth: TimeConstraint?,
+        isNegated: Bool,
+        fluent: (String, [PersonalPoint]) -> TimeConstraint?
+    ) -> [TimeConstraint] {
+        var held = TimeConstraint.never
+        var failing: [TimeConstraint] = []
+        for entity in entities where !except.contains(entity) {
+            for key in map.stages(meant: entity, stage: nil, at: nil) {
+                let holding = TimeConstraint(map.holding(key, from: point.node, to: point.node))
+                let read = map.frames[key].flatMap { frame in
+                    map.tracksPersonalTime(of: entity)
+                        ? fluent(entity, [PersonalPoint(node: point.node, origin: frame.origin)])
+                        : nil
+                }
+                if isNegated {
+                    let outside = read.flatMap { read in holding.negation()?.or(read) }
+                    let failed = outside.flatMap { outside in truth.map { $0.or(outside) } ?? outside }
+                    if let failed, !failed.alternatives.contains(where: \.isEmpty) {
+                        failing.append(failed)
+                    }
+                } else {
+                    guard let read, let inside = holding.and(read), let joined = held.or(inside) else { return [] }
+                    
+                    held = joined
+                }
+            }
+        }
+        guard !isNegated else { return failing }
+        guard
+            let value = truth.map({ $0.and(held) }) ?? held,
+            let placed = TimeConstraint(point.atoms).and(value),
+            !placed.alternatives.contains(where: \.isEmpty)
+        else {
+            return []
+        }
+        
+        return [placed]
+    }
+    
+    // Where a `tells` or `uses` way at one of `readings` rests on a coming to know (AKASHA-4, Ways of knowing): a
+    // start or stop of the entity knowing it is given at or before the way, or, before the first change, the instant
+    // lies in a stage that holds it, at or before the way and not before the start of any event the known names.
+    // `nil` where it is not read, and for a `did`, which may rest on knowing its event.
+    private func resting(of knowledge: Knowledge, by entity: String, readings: [PersonalPoint]) -> TimeConstraint? {
+        let named: [String]
+        switch knowledge {
+        case let .event(event):
+            named = [event]
+            
+        case .proposition(.did):
+            return nil
+            
+        case let .proposition(proposition):
+            named = self.named(by: proposition)
+        }
+        guard
+            !readings.isEmpty,
+            map.tracksPersonalTime(of: entity),
+            let points = points(of: knowledge, by: entity)
+        else {
+            return nil
+        }
+        
+        let coming = choices.instant(of: knowledge, by: entity)
+        let exists = choices.truth(of: coming.truth, isNegated: false)
+        let bounds = TimeConstraint(named.map { event in
+            .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
+        })
+        var result = TimeConstraint.never
+        for way in readings {
+            for change in points where change.kind != .way {
+                for reading in change.readings {
+                    guard
+                        let earlier = change.given.and(compare(reading, way, isStrict: false)),
+                        let joined = result.or(earlier)
+                    else {
+                        return nil
+                    }
+                    
+                    result = joined
+                }
+            }
+            for key in map.stages(meant: entity, stage: nil, at: nil) {
+                guard let frame = map.frames[key] else { return nil }
+                
+                let holding = TimeConstraint(map.holding(key, from: coming.node, to: coming.node))
+                let reached = compare(PersonalPoint(node: coming.node, origin: frame.origin), way, isStrict: false)
+                guard
+                    let initial = exists.and(holding)?.and(bounds)?.and(reached),
+                    let joined = result.or(initial)
+                else {
+                    return nil
+                }
+                
+                result = joined
+            }
+        }
+        
+        return result
+    }
+    
+    // Where the entity knows at a point it may read at `readings`, or where it does not when negated; `nil` where it
+    // is not read. Knowing that a `did` of an event holds where the entity knows the event, too.
+    private func knowing(
+        _ knowledge: Knowledge,
+        by entity: String,
+        readings: [PersonalPoint],
+        isNegated: Bool
+    ) -> TimeConstraint? {
+        func reading(_ knowledge: Knowledge, named: [String]) -> TimeConstraint? {
+            fluent(
+                points: points(of: knowledge, by: entity),
+                instant: choices.instant(of: knowledge, by: entity),
+                named: named,
+                by: entity,
+                readings: readings,
+                isNegated: isNegated
+            )
+        }
+        switch knowledge {
+        case let .event(event):
+            return reading(knowledge, named: [event])
+            
+        case let .proposition(proposition):
+            let own = reading(knowledge, named: named(by: proposition))
+            guard case let .did(_, _, event, _) = proposition else { return own }
+            
+            let known = reading(.event(event), named: [event])
+            if isNegated {
+                return own.flatMap { own in known.map { own.and($0) ?? own } ?? own } ?? known
+            }
+            
+            return own.flatMap { own in known.flatMap { own.or($0) } }
+        }
+    }
+    
+    // Where the entity's knowing or believing holds at a point it may read at `readings`, or where it fails when
+    // negated; `nil` where it is not read. `points` are its changes and ways, `nil` where they are not read, `coming`
+    // the nodes of its coming to know or believe before the first change, and `named` the events whose starts that
+    // instant is not before.
     private func fluent(
-        of knowledge: Knowledge,
+        points: [KnowingPoint]?,
+        instant coming: (node: Int, truth: Int),
         named: [String],
         by entity: String,
         readings: [PersonalPoint],
         isNegated: Bool
     ) -> TimeConstraint? {
-        guard let points = points(of: knowledge, by: entity) else { return nil }
+        guard let points else { return nil }
         
-        let coming = choices.instant(of: knowledge, by: entity)
         let instants = map.stages(meant: entity, stage: nil, at: nil).compactMap { key in
             map.frames[key].map { frame in
                 (
@@ -443,6 +617,31 @@ struct KnowledgeReader {
                 
                 let readings = stageReader.readings(of: entity, stage: use.stage, at: start, event: id)
                 points.append(KnowingPoint(kind: .way, readings: readings))
+            }
+        }
+        
+        return points
+    }
+    
+    // Each start and stop of the entity believing the proposition (AKASHA-2, Claims): the end of each event with a
+    // `believes` effect of the entity whose claim is equal to it, a stop where the effect has `ends`, in the stages
+    // the effect's reference may mean; `nil` where such an event holds only in some branches.
+    private func points(believing proposition: Proposition, by entity: String) -> [KnowingPoint]? {
+        var points: [KnowingPoint] = []
+        for (id, event) in events {
+            for effect in event.effects ?? [] {
+                guard
+                    case let .believes(believer, stage, claim, ends) = effect,
+                    believer == entity,
+                    claim == proposition
+                else {
+                    continue
+                }
+                guard event.branches == nil else { return nil }
+                
+                let end = table.node(.event(id, .end))
+                let readings = stageReader.readings(of: entity, stage: stage, at: end, event: id)
+                points.append(KnowingPoint(kind: ends ? .stop : .start, readings: readings))
             }
         }
         
