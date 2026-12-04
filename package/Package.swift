@@ -8,10 +8,12 @@ let package = Package(
         .macOS(.v15)
     ],
     products: [
-        .library(name: "Akasha", targets: ["Akasha"])
+        .library(name: "Akasha", targets: ["Akasha"]),
+        .executable(name: "akasha", targets: ["AkashaCommandLine"])
     ],
     targets: [
         .target(name: "Akasha"),
+        .executableTarget(name: "AkashaCommandLine", dependencies: ["Akasha"]),
         .testTarget(name: "AkashaTests", dependencies: ["Akasha"])
     ]
 )

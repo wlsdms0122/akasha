@@ -5,10 +5,12 @@
 
 enum WorldError: Error, Equatable {
     // MARK: - Property
-    // The bundle to make already exists.
+    // The bundle or the export to make already exists.
     case exists
-    // The bundle to read is not a folder.
+    // The bundle or the export to read is not a folder.
     case notFolder
+    // A record's id that an export cannot name a file after.
+    case notFileName
     
     // MARK: - Initializer
     // MARK: - Public
