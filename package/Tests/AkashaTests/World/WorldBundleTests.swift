@@ -23,9 +23,9 @@ struct WorldBundleTests {
         (["ALTER TABLE records ADD COLUMN \"a/b~c\""], [reason("records", "/a~1b~0c", .extra)]),
         (["DROP TABLE akasha", "CREATE VIEW akasha AS SELECT '0.1' AS version"], [reason("akasha", "", .missing)]),
         (["DELETE FROM akasha"], [reason("akasha", "", .form)]),
-        (["INSERT INTO akasha VALUES ('0.1')"], [reason("akasha", "", .form)]),
+        (["INSERT INTO akasha VALUES ('0.1.0')"], [reason("akasha", "", .form)]),
         (["INSERT INTO akasha VALUES ('x')"], [reason("akasha", "", .form), reason("akasha", "/version", .form)]),
-        (["UPDATE akasha SET version = '1.0.0'"], [reason("akasha", "/version", .form)]),
+        (["UPDATE akasha SET version = '1.0'"], [reason("akasha", "/version", .form)]),
         (["UPDATE akasha SET version = X'302E31'"], [reason("akasha", "/version", .form)])
     ]
     private static let rowFaults: [([String], [ShapeReason])] = [
@@ -147,7 +147,7 @@ struct WorldBundleTests {
     func refusesLaterVersion() throws {
         // Given
         try sut.create()
-        try database().execute("UPDATE akasha SET version = '0.10'")
+        try database().execute("UPDATE akasha SET version = '0.10.0'")
         try database().execute("DROP TABLE log")
         
         // When
@@ -231,7 +231,7 @@ struct WorldBundleTests {
         try sut.create()
         try database().execute("DROP TABLE akasha")
         try database().execute("CREATE TABLE Akasha (VERSION TEXT)")
-        try database().execute("INSERT INTO Akasha VALUES ('0.1')")
+        try database().execute("INSERT INTO Akasha VALUES ('0.1.0')")
         
         // When
         let world = try sut.read()
@@ -244,14 +244,14 @@ struct WorldBundleTests {
     func readsUnderLock() throws {
         // Given
         try sut.create()
-        try database().execute("UPDATE akasha SET version = '1.0'")
+        try database().execute("UPDATE akasha SET version = '1.0.0'")
         
         // When
         let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { _ = try sut.lock() }
         
         // Then
         #expect(refusal == StageRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
-        try database().execute("UPDATE akasha SET version = '0.1'")
+        try database().execute("UPDATE akasha SET version = '0.1.0'")
         let lock = try sut.lock()
         #expect(lock.world == World(version: .implementation, records: [], log: []))
         try lock.release()

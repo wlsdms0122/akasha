@@ -1,0 +1,148 @@
+# AKASHA-2: Facts, claims and statements
+
+Status: draft
+
+## Summary
+
+The canon is written from the omniscient view, so it separates what is so from what someone holds to be so. Records state facts. A claim is a proposition a character says or believes; it is never refused, and its truth is computed. A statement is a proposition the canon itself asserts, so only the histories in which it holds remain, and a change that leaves none is refused. Propositions read the records, what was said and believed among them, and can speak of everyone at once: "nobody but these two knows". Truth is one of three values, decided by one principle: a proposition is true when it holds in every history the records allow, false when it holds in none, and open otherwise. Where the world's history runs more than one course, truth is taken in each.
+
+## Motivation
+
+A world's history runs on people being wrong. Rina sees Osric through a door and believes it was Orban. Orban says he was at Grass, and he was. Kael accuses the wrong man in a letter. If these went in as facts, the canon would contradict itself where the history is exactly as the author meant. If they went in as free text, nothing would follow them when the author changes the history: in round 2 every structured claim flipped truth on its own after the twin twist, and every text claim had to be fixed by hand.
+
+The author also fixes things that must stay true while the rest moves, such as "Kael knows nothing about the poisoning at the funeral". In round 3 that sentence could only be stored as text, and a later revision broke it without a word. A statement makes such a sentence part of the canon.
+
+## Rules
+
+### Propositions
+
+A proposition is one of these JSON forms:
+
+| form | holds when |
+|---|---|
+| `{"did": {"entity"?, "stage"?, "event", "role"?}}` | with `entity`, an entry of the event's `participants` has the entity, in that role if one is given, and means that stage if one is given; without it, the event happened |
+| `{"says": {"entity", "stage"?, "that", "event"}}` | the event has a `says` effect of the entity, meaning that stage if one is given, whose claim is equal ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) to `that` |
+| `{"knows": {"entity"?, "stage"?, "event" \| "that", "at", "except"?}}` | the entity knows at `at` the event `event`, or the proposition `that` ([AKASHA-4](../AKASHA-4/SPEC.md)); without `entity`, some entity does (below) |
+| `{"believes": {"entity"?, "stage"?, "that", "at", "except"?}}` | the entity believes `that` at `at` ([Claims](#claims)); without `entity`, some entity does (below) |
+| `{"located": {"entity", "stage"?, "place", "at"}}` | at `at` the entity is at the place or inside it |
+| `{"exists": {"entity", "stage"?, "at"}}` | the reference to the entity means at `at` a stage that holds it ([AKASHA-8](../AKASHA-8/SPEC.md#time-in-propositions)) |
+| `{"age": {"entity", "stage"?, "value", "at", "calendar"?}}` | the entity's age at `at` is `value` |
+| `{"lived": {"entity", "stage"?, "from", "to", "value"}}` | `value`, a span, is how much of its own time the entity lives from the anchor `from` to the anchor `to` |
+| `{"elapsed": {"from", "to", "value"}}` | `value`, a span, is how far the anchor `to` lies from the anchor `from` |
+| `{"precedes": {"a", "b"}}` | the event `a` ends no later than the event `b` starts |
+| `{"when": {"point", "time"}}` | the anchor `point` lies where the time places a point ("today is the first day of the colony's year 50") |
+| `{"fluent": <fluent>, "stage"?, "at"}` | the fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) holds at `at` |
+| `{"not": proposition}` | the inner proposition does not hold |
+| `{"in": <branch id>, "holds": proposition}` | the inner proposition holds in that branch ([AKASHA-9](../AKASHA-9/SPEC.md)), read at the same instants |
+| `{"text": <string>, "truth"?: true \| false}` | the recorder says so; Akasha does not evaluate it |
+
+Every `at` is an anchor or a time. Anchors and times, what a proposition whose `at` is a time means, and what age, lived, elapsed and precedes mean in one history, are [AKASHA-8](../AKASHA-8/SPEC.md). Spans are [AKASHA-3](../AKASHA-3/SPEC.md).
+
+The entity of a `knows`, `believes`, `located`, `exists`, `age`, `lived` or `fluent` proposition, the `entity` of an `attribute` fluent or the `a` of a `relation` fluent, is a reference to one of its stages, read at each instant the proposition is read at ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)). `stage`, an event id, names the stage the start in that event begins; without it, the reference means a stage that holds the instant, as the history picks. A `did` without `stage` holds when any stage of the entity takes part, and a `says` without `stage` when any stage of it says so. A `did` with `stage` or `role` and no `entity` refuses at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md). A `knows` holds exactly one of `event` and `that`. The proposition of a `that` is read as it reads on its own, at its own `at` and with its own references, whatever the `at` of the `knows` or `believes` that holds it.
+
+A `knows` or `believes` without `entity` speaks of every entity of the world. In one history it is `true` at an instant when, for some entity, the same proposition with that entity as its `entity` is `true` there, read in a stage of the entity that holds the instant ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and `false` otherwise. `except`, an array of entity ids, leaves those entities out. Every entity counts, places and things included: whether a place or a thing can know or believe is the world's law, not Akasha's. A `knows` or `believes` with `entity` and `except`, or with `stage` and no `entity`, refuses at the shape stage.
+
+### Truth
+
+In one history a proposition is `true` or `false`. A history ([AKASHA-8](../AKASHA-8/SPEC.md)) gives every point an instant, and it also fixes everything else the records leave open that a proposition reads:
+
+- for each entity and each event or proposition, before the entity's first recorded change of knowing it, the instant it came to know it through no recorded way, or that it did not, which for a proposition `false` in the history is always that it did not ([AKASHA-4](../AKASHA-4/SPEC.md));
+- where each entity is, wherever its stays do not decide it: at a place of the world, or somewhere no record names ([AKASHA-4](../AKASHA-4/SPEC.md));
+- for each entity and each proposition, before the entity's first recorded change of believing it, the instant it came to believe it through no recorded way, or that it did not ([Claims](#claims));
+- each fluent's value before its first change ([AKASHA-5](../AKASHA-5/SPEC.md));
+- for each reference to an entity without `stage` that more than one stage can mean, which one it means; for each stop without `stage`, the stage it belongs to ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time));
+- each entity's personal time where the records leave it free: its origin where its first stage has no recorded start, how much it lives over each lived stretch and from each stop to the start continuing it, and its course inside each lived stretch ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time));
+- the value of each `text` proposition without `truth`, the same for every such proposition with the same string.
+
+In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)) a proposition is read in a branch: over the records that hold there, the stages read there, and what the history fixes there. `did` of an event that does not hold in the branch is `false` there, with or without `entity`, and so is `says` of it. An `in` reads its inner proposition in the branch it names instead, at the same instants, with what the same history fixes in that branch.
+
+Each is held to the records as the spec it names gives. What a history fixes beyond the records is not a record: it is no way of knowing, no stay and no change of a fluent, no check reads it, and it closes no open question ([AKASHA-6](../AKASHA-6/SPEC.md#open-questions)). `not` swaps `true` and `false`. A `text` proposition with `truth` has, in every history, the value its `truth` field gives, a JSON boolean and not a truth across histories.
+
+Across the histories the records allow, the truth of a proposition is `true`, `false` or `open`.
+
+- `true` when it is true in every one.
+- `false` when it is false in every one.
+- `open` otherwise.
+
+In JSON a truth is written as the string `"true"`, `"false"` or `"open"`. In a world with branches a truth is of a branch: a proposition's truth in a branch is taken across the histories of that branch.
+
+**Note.** The histories the records allow differ in when things happened, within the windows the time constraints leave, and in what else the records leave open (above). They do not differ in who took part in an event: an event's participants are recorded whole, so `did` without `stage` is never `open` for an event that exists. Nor do they differ in what was said at it: its effects are recorded whole too, so neither is `says` without `stage`. Which stage took part may differ, where an entry without `stage` could mean more than one, and a `did` with `stage` may then be `open`.
+
+### Facts
+
+Every record other than the proposition of a `says`, `believes` or `learns` effect or of a `uses` entry, and a statement, is a fact, and is true by being recorded. The proposition a `learns` effect or a `uses` entry **asserts**, as [AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing) gives, is a fact as well, and narrows the histories as a statement's proposition does (Statements).
+
+### Claims
+
+A claim is the proposition in a `says` effect, or a `believes` effect without `ends`, of an event: the character said it, or came to believe it, at that event. A claim is named `<event id>/<n>`, where *n* is the index of its effect in the event's `effects`, from 0, written in decimal without leading zeros. A claim is named by where it stands: a batch that reorders an event's effects replaces the record, and the impact ([AKASHA-1](../AKASHA-1/SPEC.md)) compares each name with the claim that holds it before and the one that holds it after. A claim never refuses a batch, whatever its truth. Akasha answers the truth of every claim against the current world, in each branch its event holds in.
+
+A `believes` effect with `"ends": true` holds no claim. It stops, at the end of its event, the belief of each claim of its entity's `believes` effects that is equal ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) to its proposition. In one history, an entity holds a `believes` claim from the end of the claim's event until the end of the first event that stops it and ends no earlier, in the entity's personal order ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)); a stop at the same instant gives it up there. Believing it again is another `believes` effect, and another claim. Giving a claim up does not change its truth: what changes is when the entity holds it.
+
+**Believing** a proposition *p* is a fluent of an entity *x* and *p*, read in *x*'s personal order by the three clauses that give knowing in one history ([AKASHA-4](../AKASHA-4/SPEC.md#knowledge-in-one-history)), over the changes by which *x* holds its claims: the end of each event with a `believes` effect of *x* without `ends` whose claim is equal to *p* is a start, and the end of each event with such an effect with `ends` is a stop, each in the stage the effect's reference means. Before the first change, a history gives one instant, in a stage of *x* that holds it, at which *x* came to believe *p* through no recorded way, or none ([Truth](#truth)). Believing has no bound in time and is not factive: that instant may lie before an event *p* names ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)), and *p* may be `false`, as people believe prophecies and lies. In one history `{"believes": {"entity": x, "that": p, "at": a}}` has at an instant the value of that fluent there, *a* read as for `knows`. In a world with branches a reading believes along its predecessors as it knows ([AKASHA-9](../AKASHA-9/SPEC.md#knowing-across-branches)).
+
+Akasha derives no belief from knowing and no knowing from belief: `believes` reads `believes` effects, and `knows` the ways of knowing.
+
+### Statements
+
+A statement is a record the canon asserts:
+
+| field | value |
+|---|---|
+| `type` | `"statement"` |
+| `id` | the record's id |
+| `holds` | a proposition |
+| `branches` | optional array of branch ids, at least one and each once: the branches the statement holds in ([AKASHA-9](../AKASHA-9/SPEC.md)) |
+
+The histories the records allow are those in which every statement's proposition is `true`, in each branch the statement holds in, and every asserted proposition (Facts) is `true`, in each branch its event holds in. A statement therefore narrows the history like any other record: "Kael knows nothing of the poisoning at the funeral" leaves only the histories in which Kael does not know of it when the funeral begins, so every way he could learn of it comes after the funeral began, or a record has him stop knowing it by then. A batch that leaves no history refuses at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md), and the minimal conflicting set it names may include the statement. So a statement is always `true`, and a claim that says the same or the opposite is `true` or `false` with it.
+
+A statement over everyone is one record. "Nobody but Osric and Mara knows who poisoned the well, until the funeral" is
+
+```
+{"not": {"knows": {"that": {"did": {"entity": "osric", "event": "ev_poisoning"}},
+                   "at": [{"after": "ev_poisoning"}, {"before": "ev_funeral"}],
+                   "except": ["mara", "osric"]}}}
+```
+
+A proposition whose `at` is a time is `true` when it is `true` at some instant the time allows ([AKASHA-8](../AKASHA-8/SPEC.md#time-in-propositions)), so this `not` is `true` when no entity but those two knows it at any instant of the window. It leaves only the histories in which no other entity knows it inside the window, and a recorded learning by anyone else that lies inside the window in every history refuses at the time stage. No outsider is listed, and no statement is moved forward as the story goes on. The same form makes a line such as "nobody knows" or "only three know her name" a claim whose truth is computed.
+
+## Interactions
+
+Batches, stages and the truth-change report are [AKASHA-1](../AKASHA-1/SPEC.md). What holds in a branch, and the histories of a branch, are [AKASHA-9](../AKASHA-9/SPEC.md).
+
+## Alternatives considered
+
+**Claims as facts with a flag for lies.** The recorder would have to decide truth when recording, and every revision would leave stale flags. Computing truth puts the decision where the facts are.
+
+**Two truth values across histories, with what the records leave open as false.** A history that is still being written leaves most things open. Calling them false would make every statement the records do not yet decide a contradiction and every such claim a lie. Each history gives them a value, and the truth across histories keeps them open.
+
+**A third value within a history, settled by statements.** A history could leave `unknown` what the records do not decide, and a statement could make its proposition `true` within the histories it allows. Two statements could then each be `unknown` alone and together settle one thing both ways: a proposition and its `not`, two ages or two places far apart at one point, two values of one attribute. Refusing such a pair needs a rule for each form that holds one value at a time, saying which pairs clash, and every new form would need its own. A history that fixes everything makes such a pair leave no history, as any contradiction does.
+
+**Statements checked, not asserted.** A statement could be evaluated like a claim, refusing when `false` and accepted when `open`. Then a statement the other records do not yet decide would protect nothing: it would be open, and a batch that kept it open would be accepted however close it moved the history to breaking it. Asserting it keeps every allowed history true to it. In round 5 the round 3 revision that moved Kael's learning before the funeral, accepted then without a word, refused against the asserted statement and named it.
+
+**A claim named by its content, or by an id of its own.** Naming a claim by its effect's kind, entity and proposition would keep its name through a reordering, but two equal claims in one event would share it; an id field on `says` and `believes` would be one more thing for whoever writes records to keep unique. A claim's index is given by the record, and a reordering shows in the impact as the names whose claims changed truth.
+
+**A lie test.** A claim could be marked a lie when it is false and its entity knows the event that makes it false. Round 14 tried it, and it flagged honest mistakes along with the lies: a character who took one man for another, and one who no longer knew what he had done. What a reader calls a lie rests on more than the records hold.
+
+**A reference without `stage` meaning the first stage, or refused where several stages can hold it.** The first stage would read a line about a traveller of 41 as one about the girl of 9 she meets, a choice the author did not make, read without a word. Refusing, as the prototype of round 15 did, asks the recorder to name a stage where the author said only the person, and refuses every reference after a departure whose return is not recorded yet. A pick in each history keeps what the author did not decide `open`, as every other undecided thing is.
+
+**A claim about another branch read in the speaker's own.** In round 16 a woman who had crossed said in one course, truly, that the water never rose in the other, and a reporter wrote what happened there; read in the course they spoke in, every such line came out false, while `when` of the same event came out true, since points are of the one clock (#8, #19). Truth in a named branch is computed, so it is a form, `in`, and not a convention of the recorder's.
+
+**One `claims` proposition for `says` and `believes`.** A lie is said and not believed, so the two answers differ, as they did for the liar of round 18.
+
+**Belief from knowing**, knowing *p* being believing it. It is true of the attitudes, but Akasha does not reason for the character, and a `believes` that comes out `true` is how the records say "she believed it, rightly".
+
+**A closed-world record**, "from here on, everyone knows *p* only by recorded ways", the form the round 18 report named. It speaks of the records, not of the world, and holds no truth a claim can repeat; the statement over everyone says what the author meant as a fact the checks can hold.
+
+**Statements only for numbers.** The first formats (v0, v1) let a manuscript's narration assert ages and elapsed time and nothing else. The round 3 revision showed the author fixing a fact about knowledge, which no number expresses. One rule for every proposition keeps them the same.
+
+## Notes
+
+**Note.** `text` is the last resort. A text claim does not follow a change to the history, so the recorder writes an act as an event and refers to it with `did` wherever the act can be named. Its `truth` is the author's word, carried by whoever writes the record and computed by no one, so it does not change when the history does, and no impact report shows it going stale.
+
+**Note.** `{"did": {"event": <id>}}` says that an event happened. In a world of one course it is `true` of every event, as recording the event says; it reads something only in a branch, where an event of another branch did not happen, and with `in` it says what happened in another course: "over there the water never rose", said in `na` by a woman from `ga`, is `{"in": "ga", "holds": {"not": {"did": {"event": "ev_flood"}}}}`.
+
+**Note.** The canon, what an entity says, what it believes and what it knows are separate layers. "Doyun did it, Doyun no longer knows it, and Doyun believes he did not" holds without contradiction: his taking part, a stop of his knowing, and a `believes` claim that is `false`. Akasha lays the layers side by side and does not judge them. A false `says` beside a `believes` of the opposite that is `true` is what a reader calls a lie, and a false `says` beside a matching false `believes` a mistake. Naming either is interpretation, outside Akasha.
+
+**Note.** A `knows` without `entity` counts places and things, so a claim that nobody else knows stays `open` in a world that says only, person by person, that each does not: a place may still know by no recorded way. The statement over everyone (Statements) is the form that closes it.
+
+**Note.** Truth over a set of histories, each of which fixes everything the records leave open, is the standard reading of a set of possible worlds: each history is one completion of what the records say, and a proposition's truth across them is its supervaluation (van Fraassen, "Singular terms, truth-value gaps, and free logic", 1966): `true` when it is true in every completion, `false` when false in every one, and `open` otherwise. A missing record is still no evidence: what the records leave open is `open` across histories, though each history gives it a value.
