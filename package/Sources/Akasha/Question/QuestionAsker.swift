@@ -17,7 +17,12 @@ struct QuestionAsker {
             "age": AgeQuestion.self,
             "stages": StagesQuestion.self,
             "where": WhereQuestion.self,
-            "truth": TruthQuestion.self
+            "truth": TruthQuestion.self,
+            "who": WhoQuestion.self,
+            "claims": ClaimsQuestion.self,
+            "changes": ChangesQuestion.self,
+            "timeline": TimelineQuestion.self,
+            "search": SearchQuestion.self
         ]
     }
     
