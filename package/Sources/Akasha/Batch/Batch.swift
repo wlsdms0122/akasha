@@ -11,6 +11,15 @@ struct Batch {
     // In order.
     let operations: [Operation]
     
+    // The ids of the records it puts.
+    var puts: Set<String> {
+        Set(operations.compactMap { operation in
+            guard case let .put(record, _) = operation else { return nil }
+            
+            return record.id
+        })
+    }
+    
     // MARK: - Initializer
     init(rationale: String, operations: [Operation]) {
         self.rationale = rationale
