@@ -1,0 +1,398 @@
+//
+//  WhereaboutsReader.swift
+//  Akasha
+//
+
+// Reads `located` (AKASHA-4, Whereabouts in one history). In the stage the reference means at t, it is:
+//
+// - `false` where the reference means no stage, and where the stage `stage` names does not hold t;
+// - `true` where a stay of the stage at a place p contains holds t;
+// - `false` where a stay of the stage at a place q that p does not contain lies nearer to t than the travel time
+//   between q and p, or, with no travel time, holds t;
+// - otherwise the stage's position at t (`ChoiceTable`).
+//
+// Each polarity is written on its own as alternatives that hold wherever it does. Which stage an entry or effect
+// means is read through `StageTimeReader.meaning`, a choice each constraint reads on its own. What a trip may take is
+// fixed across histories, so in one history it is known only in part:
+//
+// - a route without `period` may be taken;
+// - a route whose `period` allows an instant inside the trip in this history may be taken, as some history has one;
+// - a route whose `period` allows none in this history, or of which that is not known, may or may not be;
+// - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
+//   other stay, and may have it or none otherwise; a trip from a stay to t has none.
+//
+// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stay whose
+// event holds only in some branches is read where adding it widens, and left out where it narrows.
+struct WhereaboutsReader {
+    // MARK: - Property
+    // By entity, in ascending code point order of their events' ids.
+    private let stays: [String: [Stay]]
+    private let map: StageMap
+    private let stageReader: StageTimeReader
+    private let containment: PlaceContainment
+    private let travel: TravelTime
+    private let choices: ChoiceTable
+    private let reader: TimeFormReader
+    private let table: PointTable
+    
+    // MARK: - Initializer
+    init(
+        canon: Canon,
+        map: StageMap,
+        stageReader: StageTimeReader,
+        containment: PlaceContainment,
+        travel: TravelTime,
+        choices: ChoiceTable,
+        reader: TimeFormReader,
+        table: PointTable
+    ) {
+        var stays: [String: [Stay]] = [:]
+        for record in canon.records {
+            guard let event = record.event else { continue }
+            
+            let id = record.id
+            let start = table.node(.event(id, .start))
+            let end = table.node(.event(id, .end))
+            let isBranched = event.branches != nil
+            for (index, participant) in (event.participants ?? []).enumerated() {
+                guard let place = participant.place ?? event.place else { continue }
+                
+                stays[participant.entity, default: []].append(Stay(
+                    entity: participant.entity,
+                    stage: participant.stage,
+                    event: id,
+                    place: place,
+                    from: participant.from == nil ? start : table.node(.entry(id, index: index, .start)),
+                    to: participant.to == nil ? end : table.node(.entry(id, index: index, .end)),
+                    means: nil,
+                    isLocation: false,
+                    isBranched: isBranched
+                ))
+            }
+            for effect in event.effects ?? [] {
+                guard case let .location(entity, stage, place, _, means) = effect else { continue }
+                
+                stays[entity, default: []].append(Stay(
+                    entity: entity,
+                    stage: stage,
+                    event: id,
+                    place: place,
+                    from: end,
+                    to: end,
+                    means: means,
+                    isLocation: true,
+                    isBranched: isBranched
+                ))
+            }
+        }
+        
+        self.stays = stays
+        self.map = map
+        self.stageReader = stageReader
+        self.containment = containment
+        self.travel = travel
+        self.choices = choices
+        self.reader = reader
+        self.table = table
+    }
+    
+    // MARK: - Public
+    // The constraint `located` makes, or its negation; none where it is not read.
+    func constraints(
+        of entity: String,
+        stage: String?,
+        place: String,
+        at moment: Moment,
+        isNegated: Bool
+    ) -> [TimeConstraint] {
+        guard
+            let point = stageReader.point(of: moment, isNegated: isNegated),
+            let run = containment.run(of: place)
+        else {
+            return []
+        }
+        
+        var anchor: TimePoint?
+        if case let .anchor(given) = moment {
+            anchor = .event(given.event, given.point == .start ? .start : .end)
+        }
+        let stages = map.stages(meant: entity, stage: stage, at: nil)
+        let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
+        var result = TimeConstraint.never
+        if isNegated {
+            guard let none = TimeConstraint(alternatives: guards).negation() else { return [] }
+            
+            result = none
+        }
+        for (key, held) in zip(stages, guards) {
+            let body = isNegated
+                ? failing(key, place: place, run: run, at: point.node, anchor: anchor)
+                : holding(key, place: place, run: run, at: point.node, anchor: anchor)
+            guard
+                let body,
+                let picked = TimeConstraint(point.atoms + held).and(body),
+                let joined = result.or(picked)
+            else {
+                return []
+            }
+            
+            result = joined
+        }
+        
+        return [result]
+    }
+    
+    // MARK: - Private
+    // Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
+    // is too near and the position is there.
+    private func holding(
+        _ key: StageKey,
+        place: String,
+        run: ClosedRange<Int>,
+        at node: Int,
+        anchor: TimePoint?
+    ) -> TimeConstraint? {
+        var present = TimeConstraint.never
+        var unrefuted = TimeConstraint.always
+        for stay in stays(of: key) {
+            if containment.contains(place, stay.place) {
+                guard
+                    let meant = meaning(stay, key, isNegated: false),
+                    let inside = meant.and(TimeConstraint(inside(stay, node))),
+                    let joined = present.or(inside)
+                else {
+                    return nil
+                }
+                
+                present = joined
+            } else if !stay.isBranched {
+                guard
+                    let other = meaning(stay, key, isNegated: true),
+                    let clear = nearness(of: stay, key, to: place, at: node, isNegated: true),
+                    let either = other.or(clear),
+                    let narrowed = unrefuted.and(either)
+                else {
+                    return nil
+                }
+                
+                unrefuted = narrowed
+            }
+        }
+        let position = choices.position(of: key, at: anchor, in: run, isNegated: false)
+        
+        return unrefuted.and(position).flatMap { present.or($0) }
+    }
+    
+    // Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
+    // is too near or the position is not there.
+    private func failing(
+        _ key: StageKey,
+        place: String,
+        run: ClosedRange<Int>,
+        at node: Int,
+        anchor: TimePoint?
+    ) -> TimeConstraint? {
+        var absent = TimeConstraint.always
+        var refuted = TimeConstraint.never
+        for stay in stays(of: key) {
+            if containment.contains(place, stay.place) {
+                guard !stay.isBranched else { continue }
+                guard
+                    let other = meaning(stay, key, isNegated: true),
+                    let either = other.or(TimeConstraint(alternatives: outside(stay, node))),
+                    let narrowed = absent.and(either)
+                else {
+                    return nil
+                }
+                
+                absent = narrowed
+            } else {
+                guard
+                    let meant = meaning(stay, key, isNegated: false),
+                    let near = nearness(of: stay, key, to: place, at: node, isNegated: false),
+                    let both = meant.and(near),
+                    let joined = refuted.or(both)
+                else {
+                    return nil
+                }
+                
+                refuted = joined
+            }
+        }
+        let position = choices.position(of: key, at: anchor, in: run, isNegated: true)
+        
+        return refuted.or(position).flatMap { absent.and($0) }
+    }
+    
+    // The stays of the entity whose entry or effect may mean the stage.
+    private func stays(of key: StageKey) -> [Stay] {
+        (stays[key.entity] ?? []).filter { stay in
+            map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).contains(key)
+        }
+    }
+    
+    private func meaning(_ stay: Stay, _ key: StageKey, isNegated: Bool) -> TimeConstraint? {
+        stageReader.meaning(
+            key,
+            by: stay.entity,
+            named: stay.stage,
+            at: stay.event,
+            from: stay.from,
+            to: stay.to,
+            isHeld: true,
+            isNegated: isNegated
+        )
+    }
+    
+    // Where `node` lies nearer to the stay than the travel time between its place and `place`, with the strongest
+    // travel time the trip may have; negated, where it does not, with the weakest. One alternative inside the stay,
+    // and on each side of it one for each way the routes' periods may stand.
+    private func nearness(
+        of stay: Stay,
+        _ key: StageKey,
+        to place: String,
+        at node: Int,
+        isNegated: Bool
+    ) -> TimeConstraint? {
+        guard !travel.isNested(stay.place, place) else { return isNegated ? .always : .never }
+        
+        let serving = travel.serving(stay.place, place)
+        let fixed = serving.filter { travel.routes[$0].period == nil }
+        let periodic = serving.filter { travel.routes[$0].period != nil }
+        guard periodic.count <= 6 else { return nil }
+        
+        let byMeans: [String?] = stay.means.map { stays(of: key).count == 1 ? [$0] : [nil, $0] } ?? [nil]
+        var alternatives: [[TimeAtom]] = []
+        do {
+            // Inside the stay no trip lies between, so no period decides a route there.
+            let anyRoutes = TripRoutes(atoms: [], taken: fixed, undecided: periodic)
+            let inside = try reach(stay.place, place, routes: anyRoutes, means: [nil] + byMeans)
+            if (isNegated ? inside.weakest : inside.strongest).isSatisfiable != isNegated {
+                alternatives.append(self.inside(stay, node))
+            }
+            let sides: [(leave: Int, arrive: Int, means: [String?])] = [
+                (leave: stay.to, arrive: node, means: [nil]),
+                (leave: node, arrive: stay.from, means: byMeans)
+            ]
+            for side in sides {
+                guard let ways = try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) else { return nil }
+                
+                for way in ways {
+                    let routes = TripRoutes(atoms: way.atoms, taken: fixed + way.taken, undecided: way.undecided)
+                    let bounds = try reach(stay.place, place, routes: routes, means: side.means)
+                    let within = TimeAtom.difference(
+                        from: side.leave,
+                        to: side.arrive,
+                        most: isNegated ? bounds.weakest : bounds.strongest
+                    )
+                    let distance = isNegated ? within.negation() ?? [] : [within]
+                    let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
+                    alternatives.append([after] + way.atoms + distance)
+                }
+            }
+        } catch {
+            return nil
+        }
+        guard alternatives.count <= 64 else { return nil }
+        
+        return TimeConstraint(alternatives: alternatives)
+    }
+    
+    // For each periodic route, either an instant its period allows lies inside the trip, so some history has one and
+    // the trip may take it, or none does or that is not known, and it may or may not: one way for each choice.
+    private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
+        var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
+        for index in periodic {
+            guard let period = travel.routes[index].period else { continue }
+            
+            let allowed = allowing(period, after: leave, before: arrive)
+            let barred = try barring(period, after: leave, before: arrive)?.alternatives ?? [[]]
+            ways = ways.flatMap { way in
+                [TripRoutes(atoms: way.atoms + allowed, taken: way.taken + [index], undecided: way.undecided)]
+                    + barred.map { atoms in
+                        TripRoutes(atoms: way.atoms + atoms, taken: way.taken, undecided: way.undecided + [index])
+                    }
+            }
+            guard ways.count <= 64 else { return nil }
+        }
+        
+        return ways
+    }
+    
+    // The weakest and the strongest reach over the route sets and means the trip may have. A reach is the distance
+    // up to which a point is nearer than the travel time: `Bound(0)` where there is none, so only the stay's own
+    // instants are, and none where the travel time is 0.
+    private func reach(
+        _ place: String,
+        _ other: String,
+        routes: TripRoutes,
+        means: [String?]
+    ) throws(TimeOverflow) -> (weakest: Bound, strongest: Bound) {
+        var weakest = Bound(0)
+        var strongest = Bound(0)
+        var isFirst = true
+        for mask in 0..<(1 << routes.undecided.count) {
+            let chosen = routes.undecided.indices.filter { mask & (1 << $0) != 0 }.map { routes.undecided[$0] }
+            for byMeans in means {
+                let time = try travel.time(between: place, and: other, taking: routes.taken + chosen, means: byMeans)
+                let reach = time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
+                weakest = isFirst || reach.isTighter(than: weakest) ? reach : weakest
+                strongest = isFirst || strongest.isTighter(than: reach) ? reach : strongest
+                isFirst = false
+            }
+        }
+        
+        return (weakest: weakest, strongest: strongest)
+    }
+    
+    // An instant the period allows lies after `leave` and before `arrive`: a node of its own placed there.
+    private func allowing(_ period: Time, after leave: Int, before arrive: Int) -> [TimeAtom] {
+        let node = table.makeNode()
+        
+        return reader.windows(of: period, for: node).flatMap { $0.membership(of: node) } + [
+            .difference(from: node, to: leave, most: Bound(0, isStrict: true)),
+            .difference(from: arrive, to: node, most: Bound(0, isStrict: true))
+        ]
+    }
+    
+    // No instant the period allows lies after `leave` and before `arrive`: the trip is empty, it arrives by a
+    // window's start, it leaves at or after a window's end, or the windows leave no instant. `nil` where that is not
+    // known, for a window with conditions or exclusions.
+    private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> TimeConstraint? {
+        let windows = reader.windows(of: period, for: table.makeNode())
+        guard windows.allSatisfy({ $0.isComplementable && $0.conditions.isEmpty && $0.exclusions.isEmpty }) else {
+            return nil
+        }
+        
+        let lowers = windows.compactMap(\.lower)
+        let uppers = windows.compactMap(\.upper)
+        var ways: [[TimeAtom]] = [[.difference(from: leave, to: arrive, most: Bound(0))]]
+        for lower in lowers {
+            ways.append([.difference(from: lower.node, to: arrive, most: Bound(lower.offset))])
+        }
+        for upper in uppers {
+            ways.append([.difference(from: leave, to: upper.node, most: Bound(try upper.offset.negated()))])
+        }
+        for lower in lowers {
+            for upper in uppers {
+                let gap = try lower.offset.subtracting(upper.offset)
+                let isClosed = lower.isInclusive && upper.isInclusive
+                ways.append([.difference(from: lower.node, to: upper.node, most: Bound(gap, isStrict: isClosed))])
+            }
+        }
+        let definitions = windows.flatMap(\.definitions)
+        
+        return TimeConstraint(alternatives: ways.map { definitions + $0 })
+    }
+    
+    private func inside(_ stay: Stay, _ node: Int) -> [TimeAtom] {
+        [.difference(from: node, to: stay.from, most: Bound(0)), .difference(from: stay.to, to: node, most: Bound(0))]
+    }
+    
+    private func outside(_ stay: Stay, _ node: Int) -> [[TimeAtom]] {
+        [
+            [.difference(from: stay.from, to: node, most: Bound(0, isStrict: true))],
+            [.difference(from: node, to: stay.to, most: Bound(0, isStrict: true))]
+        ]
+    }
+}
