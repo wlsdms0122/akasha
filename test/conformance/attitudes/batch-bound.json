@@ -1,0 +1,44 @@
+{
+ "rationale": "seori learns what kongsae says before kongsae says it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-too-early",
+    "summary": "ev-too-early",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 15,
+      "hour": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "says": {
+        "entity": "kongsae",
+        "that": {
+         "did": {
+          "entity": "baekho",
+          "event": "ev-rob-1"
+         }
+        },
+        "event": "ev-reports"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

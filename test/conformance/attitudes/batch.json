@@ -1,0 +1,617 @@
+{
+ "rationale": "kongsae takes the thief for baekho and says so; mado repeats what she said; darae lies to seori; manbok tells the tiger story and no one believes it; the bridge burns in expose only",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "AD",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "expose",
+    "summary": "course expose"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "release",
+    "summary": "course release"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-salt",
+    "kind": "place",
+    "name": "pl-salt"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-watch",
+    "kind": "place",
+    "name": "pl-watch"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-harbor",
+    "kind": "place",
+    "name": "pl-harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-bridge",
+    "kind": "place",
+    "name": "pl-bridge",
+    "within": "pl-harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kongsae",
+    "kind": "person",
+    "name": "kongsae"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mado",
+    "kind": "person",
+    "name": "mado"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baekho",
+    "kind": "person",
+    "name": "baekho"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "yeon",
+    "kind": "person",
+    "name": "yeon"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "darae",
+    "kind": "person",
+    "name": "darae"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "seori",
+    "kind": "person",
+    "name": "seori"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "manbok",
+    "kind": "person",
+    "name": "manbok"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-early",
+    "summary": "ev-early",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 1,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-1",
+    "summary": "ev-rob-1",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 14,
+      "hour": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "place": "pl-salt"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-sees",
+    "summary": "ev-sees",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 14,
+      "hour": 2
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kongsae",
+      "that": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ],
+    "place": "pl-salt"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-reports",
+    "summary": "ev-reports",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 15,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     },
+     {
+      "entity": "mado"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     }
+    ],
+    "place": "pl-watch"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-confides",
+    "summary": "ev-confides",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 8,
+      "day": 20,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "darae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-1",
+      "from": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-briefing",
+    "summary": "ev-briefing",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 1,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     },
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "says": {
+        "entity": "kongsae",
+        "that": {
+         "did": {
+          "entity": "baekho",
+          "event": "ev-rob-1"
+         }
+        },
+        "event": "ev-reports"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "says": {
+        "entity": "kongsae",
+        "that": {
+         "did": {
+          "entity": "baekho",
+          "event": "ev-rob-1"
+         }
+        },
+        "event": "ev-reports"
+       }
+      },
+      "from": "mado"
+     }
+    ],
+    "place": "pl-watch"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-darae-lies",
+    "summary": "ev-darae-lies",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 2,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "darae"
+     },
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-tiger-tale",
+    "summary": "ev-tiger-tale",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 3,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "manbok"
+     },
+     {
+      "entity": "seori"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "manbok",
+      "claim": {
+       "text": "범이 소를 물어 갔다"
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-later",
+    "summary": "ev-later",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 5,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     },
+     {
+      "entity": "seori"
+     },
+     {
+      "entity": "darae"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-unmask",
+    "summary": "ev-unmask",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 6,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     },
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "ends": true
+     }
+    ],
+    "branches": [
+     "expose"
+    ],
+    "place": "pl-bridge"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-burns",
+    "summary": "ev-burns",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 6,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl-bridge",
+      "ends": true
+     }
+    ],
+    "branches": [
+     "expose"
+    ],
+    "place": "pl-bridge"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-epilogue",
+    "summary": "ev-epilogue",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 8,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     },
+     {
+      "entity": "mado"
+     }
+    ],
+    "place": "pl-watch"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-lie",
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "darae",
+       "that": {
+        "not": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        }
+       },
+       "at": "ev-darae-lies"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-tiger",
+    "holds": {
+     "not": {
+      "believes": {
+       "that": {
+        "text": "범이 소를 물어 갔다"
+       },
+       "at": {
+        "after": "ev-tiger-tale"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

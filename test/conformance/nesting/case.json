@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "batch-delete.json",
+   "dryRun": true,
+   "status": 0
+  }
+ ]
+}

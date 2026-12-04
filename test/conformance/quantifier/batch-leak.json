@@ -1,0 +1,38 @@
+{
+ "rationale": "mado learns who the thief is at night 1: an outsider inside the window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-leak",
+    "summary": "ev-leak",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

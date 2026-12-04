@@ -1,0 +1,385 @@
+{
+ "rationale": "Prologue (day 1, 312-9-10 morning): 서리 joins; 마도 briefs her (each briefing line that states something is a `says` of 마도). Nobody but 다래 (and 연) knows who the thief is: a `not knows` statement per outsider at the briefing. Also the source the open list asked for: 주형 knows of 백호's watch because 백호 reported to him that morning.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-seori-joins",
+    "summary": "서리가 해문 경비대에 입대한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 8
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "신입"
+     },
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "seori",
+      "key": "직업",
+      "value": "경비대원"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-pro-briefing",
+    "summary": "프롤로그: 마도 대장이 서리에게 세 번의 도둑질을 브리핑한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 10,
+      "hour": 9
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     },
+     {
+      "entity": "seori",
+      "role": "신입"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      },
+      "from": "mado"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "event": "ev-rob-2"
+       }
+      },
+      "from": "mado"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "event": "ev-rob-3"
+       }
+      },
+      "from": "mado"
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "event": "ev-rob-2"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "event": "ev-rob-3"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "when": {
+        "point": "ev-rob-1",
+        "time": {
+         "at": {
+          "year": 312,
+          "month": 8,
+          "day": 14
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "mado",
+         "at": "ev-pro-briefing",
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "entity": "kongsae",
+        "event": "ev-kongsae-reports"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "located": {
+        "entity": "baekho",
+        "place": "pl-juhyeong-house",
+        "at": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "baekho",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-guard-handover",
+    "summary": "백호가 불침번을 마치고 주형에게 밤사이 이상 없었다고 보고한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 6
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "baekho"
+     },
+     {
+      "entity": "juhyeong"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "juhyeong",
+      "of": "ev-baekho-guard",
+      "from": "baekho"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-pro-briefing",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

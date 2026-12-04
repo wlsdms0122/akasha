@@ -1,0 +1,60 @@
+{
+ "rationale": "the six per-outsider thief statements as one quantified statement",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "st-nk-thief-mado"
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-juhyeong"
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-baekho"
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-kongsae"
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-gal"
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-seori"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nobody-thief",
+    "holds": {
+     "not": {
+      "knows": {
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       },
+       "at": [
+        {
+         "after": "ev-pro-briefing"
+        },
+        {
+         "before": "ev-n2-gal"
+        }
+       ],
+       "except": [
+        "darae",
+        "yeon"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

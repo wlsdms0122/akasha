@@ -1,0 +1,9 @@
+{
+ "rationale": "the statement is deleted",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "st-x"
+  }
+ ]
+}
