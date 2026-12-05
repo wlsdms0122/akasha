@@ -106,6 +106,33 @@ struct TimeNetwork {
         return isComplete ? found.map(\.matrix) : nil
     }
     
+    // The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint. Each
+    // network the search settles is tried as it is and with the nodes its links read held first, and in each a
+    // placement read finely and one read in whole granules; the first that lies on whole instants is given, or else
+    // the first that meets every constraint.
+    func witness() -> (outcome: SearchOutcome, placement: Placement?) {
+        let (found, isComplete) = searched(limit: 1, isWitness: true)
+        guard !found.isEmpty else { return (outcome: isComplete ? .empty : .cut, placement: nil) }
+        
+        var first: Placement?
+        for network in found {
+            for isPinned in [false, true] {
+                guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
+                
+                for isWhole in [false, true] {
+                    guard let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) else {
+                        continue
+                    }
+                    guard !placement.isWhole else { return (outcome: .found, placement: placement) }
+                    
+                    first = first ?? placement
+                }
+            }
+        }
+        
+        return (outcome: first == nil ? .unconfirmed : .found, placement: first)
+    }
+    
     // The network with the constraints added, settled onto this one. Nodes from `nodeCount` on are read by the added
     // constraints alone, so each is numbered after this network's nodes in the order they are first read, and a node
     // none of them reads is left out, as it is free in every placement. Where this network leaves a placement, a branch
@@ -175,9 +202,13 @@ struct TimeNetwork {
     }
     
     private func isMet(within network: SettledNetwork) -> Bool {
-        guard let placement = Placement(within: network), placement.meets(fixed) else { return false }
+        guard let placement = Placement(within: network) else { return false }
         
-        return choices.allSatisfy { alternatives in alternatives.contains(where: placement.meets) }
+        return isMet(by: placement)
+    }
+    
+    private func isMet(by placement: Placement) -> Bool {
+        placement.meets(fixed) && choices.allSatisfy { alternatives in alternatives.contains(where: placement.meets) }
     }
     
     // Whether every choice below was visited: `false` where a placement past `limit` is found, the visits run out, or,
