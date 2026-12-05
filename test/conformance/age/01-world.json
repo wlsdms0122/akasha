@@ -1,0 +1,18 @@
+{
+  "rationale": "A calendar that counts ages by the day, a second whose years start in the ninth month and count one at birth, and a mother and her son",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "calendar", "id": "cal",
+      "units": [{"name": "year"}, {"name": "month", "per": 12}, {"name": "day", "per": 30}, {"name": "hour", "per": 24, "first": 0}],
+      "age": {"unit": "day"}
+    }},
+    {"op": "put", "record": {
+      "type": "calendar", "id": "cal_new",
+      "units": [{"name": "year"}, {"name": "month", "per": 12}, {"name": "day", "per": 30}],
+      "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1000, "month": 9, "day": 1},
+      "age": {"unit": "year", "first": 1}
+    }},
+    {"op": "put", "record": {"type": "entity", "id": "hana", "kind": "person", "name": "Hana"}},
+    {"op": "put", "record": {"type": "entity", "id": "jun", "kind": "person", "name": "Jun"}}
+  ]
+}
