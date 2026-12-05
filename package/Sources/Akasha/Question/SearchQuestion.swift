@@ -3,14 +3,9 @@
 //  Akasha
 //
 
-/// `search` (AKASHA-6, Questions, Search): the records whose text matches the input's, best first, as a reference
-/// answer. A record's text is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`; with `branch`
-/// only the records that hold in it count.
-///
-/// The ranking: the input's text, in lower case, is split at white space into terms. A record matches where one of its
-/// fields holds a term. Its score is, for each term, the times the term occurs in each field, without overlap, 3 for
-/// each in its id, `name` or an alias and 1 for each in another field, plus 10 for each field equal to the whole input
-/// text in lower case. Hits are ordered by descending score and then by id, at most `limit` of them.
+/// `search` (AKASHA-6, Questions, Search). The ranking chosen here: the input's text, in lower case, is split at white
+/// space into terms, and a record scores, for each term, 3 for each time it occurs without overlap in the id, `name`
+/// or an alias and 1 in another field, plus 10 for each field equal to the whole text in lower case.
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

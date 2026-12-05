@@ -3,14 +3,9 @@
 //  Akasha
 //
 
-/// `claims` (AKASHA-6, Questions; AKASHA-2, Claims): each claim of the events that hold in the branch, or, given an
-/// entity, each whose `says` or `believes` effect has it as `entity`, with that entity and the claim's truth there,
-/// and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, ordered by
-/// name.
-///
-/// A stop of the claim's entity with an equal proposition gives it up in some history where it may end no earlier than
-/// the claim's event and no other such stop surely ends between them, as far as the bounds between their ends tell in
-/// world time.
+/// `claims` (AKASHA-6, Questions; AKASHA-2, Claims). A stop of the claim's entity with an equal proposition gives it up
+/// in some history where it may end no earlier than the claim's event and no other such stop surely ends between them,
+/// as far as the bounds between their ends tell in world time.
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
