@@ -6,12 +6,12 @@
 import Testing
 @testable import Akasha
 
-// A proposition whose `at` is a window, read on its failing side: false at every instant the window allows, solved by
-// the time stage and read across its histories.
+/// A proposition whose `at` is a window, read on its failing side: false at every instant the window allows, solved by
+/// the time stage and read across its histories.
 @Suite("Stage Window Tests")
 struct StageWindowTests {
     // MARK: - Property
-    // Kael is calm until a record changes his mood; the window opens with `ev_open` in year 3.
+    /// Kael is calm until a record changes his mood; the window opens with `ev_open` in year 3.
     private static let people = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "kael", "kind": "person", "attributes": {"mood": "calm"}}"#,
@@ -24,25 +24,25 @@ struct StageWindowTests {
         event("ev_open", TimeFixture.year(3)),
         event("ev_poison", #"\#(TimeFixture.year(1)), "participants": [{"entity": "osric"}]"#)
     ]
-    // From the start of year 3 up to the end of year 4.
+    /// From the start of year 3 up to the end of year 4.
     private static let closed = #"{"after": "ev_open", "within": {"year": 1}}"#
-    // From the start of year 3 on, without end.
+    /// From the start of year 3 on, without end.
     private static let open = #"{"after": "ev_open"}"#
-    // At night, in any day: not one interval.
+    /// At night, in any day: not one interval.
     private static let nights = #"{"part": "night"}"#
     private static let poisoned = #"{"did": {"entity": "osric", "event": "ev_poison"}}"#
-    // Nobody but Kael and Osric knows that Osric poisoned, from year 3 up to the end of year 4.
+    /// Nobody but Kael and Osric knows that Osric poisoned, from year 3 up to the end of year 4.
     private static let secret = people + [
         event("ev_mid", TimeFixture.year(4)),
         statement("st", #"{"not": \#(nobody(knows: #""that": \#(poisoned)"#, at: closed))}"#)
     ]
-    // Nobody believes x from year 3 on.
+    /// Nobody believes x from year 3 on.
     private static let unbelieved = people + [
         event("ev_late", TimeFixture.year(5)),
         statement("st", #"{"not": {"believes": {"that": {"text": "x"}, "at": \#(open)}}}"#)
     ]
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         people + [
             angering("ev_anger", year: 1),
@@ -91,7 +91,7 @@ struct StageWindowTests {
         ]
     ]
     
-    // Worlds that leave no history, with the minimal set the refusal names.
+    /// Worlds that leave no history, with the minimal set the refusal names.
     private static let conflicts: [([String], [String])] = [
         (
             people + [angering("ev_anger", year: 4), statement("st", #"{"not": \#(fluent("angry", at: closed))}"#)],
@@ -176,7 +176,7 @@ struct StageWindowTests {
         )
     ]
     
-    // A proposition over a window and its truth across the histories.
+    /// A proposition over a window and its truth across the histories.
     private static let readings: [([String], String, Truth)] = [
         (people + [angering("ev_anger", year: 6)], fluent("angry", at: closed), .false),
         (people + [angering("ev_anger", year: 6)], #"{"not": \#(fluent("angry", at: closed))}"#, .true),
@@ -198,8 +198,8 @@ struct StageWindowTests {
         // year 4 in every history.
         (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .undecided)
     ]
-    // Readings and worlds added last, of which one runs past the test alarm; not yet narrowed. Born in year 1, Ida is
-    // 3 in year 4. The statements close every other entity at every instant of their windows.
+    /// Readings and worlds added last, of which one runs past the test alarm; not yet narrowed. Born in year 1, Ida is
+    /// 3 in year 4. The statements close every other entity at every instant of their windows.
     private static let pending: [([String], String, Truth)] = [
         (people + [born("ev_birth", year: 1)], #"{"not": \#(age(3, at: closed))}"#, .false),
         (
@@ -296,22 +296,22 @@ struct StageWindowTests {
         #"{"kind": "attribute", "entity": "\#(entity)", "key": "mood", "value": "\#(value)"}"#
     }
     
-    // An event in `year` that makes Kael angry.
+    /// An event in `year` that makes Kael angry.
     private static func angering(_ id: String, year: Int) -> String {
         event(id, #"\#(TimeFixture.year(year)), "effects": [\#(mood("kael", "angry"))]"#)
     }
     
-    // An event in `year` at which Ida's first stage starts.
+    /// An event in `year` at which Ida's first stage starts.
     private static func born(_ id: String, year: Int) -> String {
         event(id, #"\#(TimeFixture.year(year)), "effects": [{"kind": "exists", "entity": "ida"}]"#)
     }
     
-    // An event in `year` whose one effect is a `learns` of `entity` with `fields`.
+    /// An event in `year` whose one effect is a `learns` of `entity` with `fields`.
     private static func learning(_ id: String, _ entity: String, year: Int, _ fields: String) -> String {
         event(id, #"\#(TimeFixture.year(year)), "effects": [{"kind": "learns", "entity": "\#(entity)", \#(fields)}]"#)
     }
     
-    // An event in `year` whose one effect is a `believes` of Kael that x, or, with `ends`, its stop.
+    /// An event in `year` whose one effect is a `believes` of Kael that x, or, with `ends`, its stop.
     private static func believing(_ id: String, year: Int, ends: Bool) -> String {
         let stop = ends ? #", "ends": true"# : ""
         
@@ -321,7 +321,7 @@ struct StageWindowTests {
             """#)
     }
     
-    // An event in `year` at `place` in which Mara takes part.
+    /// An event in `year` at `place` in which Mara takes part.
     private static func visiting(_ id: String, _ place: String, year: Int) -> String {
         event(id, #"\#(TimeFixture.year(year)), "place": "\#(place)", "participants": [{"entity": "mara"}]"#)
     }
@@ -350,8 +350,8 @@ struct StageWindowTests {
         #"{"located": {"entity": "mara", "place": "\#(place)", "at": \#(moment)}}"#
     }
     
-    // A `knows` without an entity, of what `knowledge`, an `event` or `that` field, gives, leaving Kael and Osric
-    // out.
+    /// A `knows` without an entity, of what `knowledge`, an `event` or `that` field, gives, leaving Kael and Osric
+    /// out.
     private static func nobody(knows knowledge: String, at moment: String) -> String {
         #"{"knows": {\#(knowledge), "at": \#(moment), "except": ["kael", "osric"]}}"#
     }

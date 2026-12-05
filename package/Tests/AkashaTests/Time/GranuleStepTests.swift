@@ -9,7 +9,7 @@ import Testing
 @Suite("Granule Step Tests")
 struct GranuleStepTests {
     // MARK: - Property
-    // A day's start, a span's keys as level and count, its direction, and the start of the day it places.
+    /// A day's start, a span's keys as level and count, its direction, and the start of the day it places.
     private static let placements: [(Int, [[Int]], TimeDirection, Int)] = [
         (720, [[1, 1]], .after, 744 + 27 * 24),
         (720, [[1, 1], [2, 3]], .after, 1416 + 2 * 24),

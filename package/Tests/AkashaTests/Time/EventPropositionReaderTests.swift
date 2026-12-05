@@ -6,13 +6,13 @@
 import Testing
 @testable import Akasha
 
-// The truth of `did` across the histories the records allow, of an event that lists all those present and of one
-// with `others`.
+/// The truth of `did` across the histories the records allow, of an event that lists all those present and of one
+/// with `others`.
 @Suite("Event Proposition Reader Tests")
 struct EventPropositionReaderTests {
     // MARK: - Property
-    // Kael feasts at the inn at hour 12 of day 5 with others, and dines there again on day 6 alone. Orin keeps watch
-    // at the keep, three days from the inn, at the hour of the feast; Osric is born on day 10.
+    /// Kael feasts at the inn at hour 12 of day 5 with others, and dines there again on day 6 alone. Orin keeps watch
+    /// at the keep, three days from the inn, at the hour of the feast; Osric is born on day 10.
     private static let feast = [
         TimeFixture.calendar,
         entity("kael"),
@@ -30,7 +30,7 @@ struct EventPropositionReaderTests {
         TimeFixture.event("ev_watch", #"\#(hour(5, 12)), "place": "keep", "participants": [{"entity": "orin"}]"#)
     ]
     
-    // Worlds, a proposition and its truth across their histories.
+    /// Worlds, a proposition and its truth across their histories.
     private static let readings: [([String], String, Truth)] = [
         (feast, did("mara", event: "ev_feast"), .open),
         (feast, did("mara", event: "ev_feast", role: "guest"), .open),
@@ -120,7 +120,7 @@ struct EventPropositionReaderTests {
         return #"{"did": {"entity": "\#(entity)", "event": "\#(event)"\#(named)}}"#
     }
     
-    // That Mara is at `place` at some instant of the hour of the feast.
+    /// That Mara is at `place` at some instant of the hour of the feast.
     private static func located(_ place: String) -> String {
         #"""
         {"located": {"entity": "mara", "place": "\#(place)",
@@ -128,7 +128,7 @@ struct EventPropositionReaderTests {
         """#
     }
     
-    // The `time` field placing an event in an hour of a day of month 1 of year 1.
+    /// The `time` field placing an event in an hour of a day of month 1 of year 1.
     private static func hour(_ day: Int, _ hour: Int) -> String {
         #""time": {"at": {"year": 1, "month": 1, "day": \#(day), "hour": \#(hour)}}"#
     }

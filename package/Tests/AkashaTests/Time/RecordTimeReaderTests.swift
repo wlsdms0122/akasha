@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-// The constraints statements of `text`, `did`, `says` and `fluent` make, solved by the time stage that reads them.
+/// The constraints statements of `text`, `did`, `says` and `fluent` make, solved by the time stage that reads them.
 @Suite("Record Time Reader Tests")
 struct RecordTimeReaderTests {
     // MARK: - Property
@@ -19,7 +19,7 @@ struct RecordTimeReaderTests {
     private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
     private static let calm = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "calm"}"#
     private static let leaves = #"{"kind": "relation", "a": "mara", "relation": "member", "b": "guild", "ends": true}"#
-    // Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5.
+    /// Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5.
     private static let traveller = [
         TimeFixture.calendar,
         mara,
@@ -32,7 +32,7 @@ struct RecordTimeReaderTests {
     ]
     private static let arrives = #"{"kind": "exists", "entity": "mara", "from": "ev_depart"}"#
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         [mara, statement("st", #"{"text": "the sky is red", "truth": true}"#)],
         [mara, statement("st_a", #"{"text": "x"}"#), statement("st_b", #"{"text": "x"}"#)],
@@ -104,7 +104,7 @@ struct RecordTimeReaderTests {
         ]
     ]
     
-    // Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
+    /// Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
     private static let placements: [([String], TimePoint, [Int], [Int])] = [
         (
             [
@@ -149,7 +149,7 @@ struct RecordTimeReaderTests {
         )
     ]
     
-    // Worlds that leave no history, and the ids of their minimal conflicting set.
+    /// Worlds that leave no history, and the ids of their minimal conflicting set.
     private static let conflicts: [([String], [String])] = [
         ([mara, statement("st", #"{"text": "x", "truth": false}"#)], ["st"]),
         ([mara, statement("st_a", #"{"text": "x"}"#), statement("st_b", #"{"not": {"text": "x"}}"#)], ["st_a", "st_b"]),
@@ -344,7 +344,7 @@ struct RecordTimeReaderTests {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
     }
     
-    // Mara's mood is `value` at `at`, an event's id or a time.
+    /// Mara's mood is `value` at `at`, an event's id or a time.
     private static func mood(_ value: String, at: String) -> String {
         let moment = at.hasPrefix("{") ? at : #""\#(at)""#
         

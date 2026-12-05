@@ -9,7 +9,7 @@ import Testing
 @Suite("Timeline Question Tests")
 struct TimelineQuestionTests {
     // MARK: - Property
-    // A wandering at the inn somewhere in year 11, whose start may or may not lie in month 2 of year 11.
+    /// A wandering at the inn somewhere in year 11, whose start may or may not lie in month 2 of year 11.
     private static let world = QuestionFixture.world + [
         TimeFixture.event("ev_wander", #""time": {"at": {"year": 11}}, "place": "inn""#)
     ]

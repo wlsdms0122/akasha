@@ -12,7 +12,7 @@ struct BatchReaderTests {
     private let sut = BatchReader()
     private let parser = JSONParser()
     
-    // Each case is a batch not of its form and the reasons it has.
+    /// Each case is a batch not of its form and the reasons it has.
     private static let faults: [(String, [ShapeReason])] = [
         ("[]", [reason(nil, "", .form)]),
         (#"{"ops": [{"op": "delete", "id": "a"}]}"#, [reason(nil, "/rationale", .missing)]),

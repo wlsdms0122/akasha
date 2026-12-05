@@ -9,8 +9,8 @@ import Testing
 @Suite("Changes Question Tests")
 struct ChangesQuestionTests {
     // MARK: - Property
-    // Mara is made a general at the start of year 21, becomes Orin's ward at the start of year 22 and stops being it at
-    // the start of year 25.
+    /// Mara is made a general at the start of year 21, becomes Orin's ward at the start of year 22 and stops being it
+    /// at the start of year 25.
     private static let world = QuestionFixture.world + [
         #"{"type": "entity", "id": "orin", "kind": "person"}"#,
         TimeFixture.event("ev_crown", TimeFixture.year(21) + #"""
@@ -91,14 +91,14 @@ struct ChangesQuestionTests {
     
     // MARK: - Public
     // MARK: - Private
-    // The range of the start of a year, whose events are instants.
+    /// The range of the start of a year, whose events are instants.
     private static func range(_ year: Int) -> String {
         let hour = #"{"year": \#(year), "month": 1, "day": 1, "hour": 0}"#
         
         return #"{"earliest": \#(hour), "latest": \#(hour)}"#
     }
     
-    // The time lived between two hours, each a granule an instant lies anywhere in.
+    /// The time lived between two hours, each a granule an instant lies anywhere in.
     private static func length(_ hours: Int) -> String {
         #"{"least": {"value": \#(hours - 1), "strict": true}, "most": {"value": \#(hours + 1), "strict": true}}"#
     }

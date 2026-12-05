@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-// The truth of propositions across the histories the records allow.
+/// The truth of propositions across the histories the records allow.
 @Suite("Supervaluation Tests")
 struct SupervaluationTests {
     // MARK: - Property
@@ -17,7 +17,7 @@ struct SupervaluationTests {
     private static let born = #"{"kind": "exists", "entity": "mara"}"#
     private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
     private static let saysX = #"{"kind": "says", "entity": "mara", "claim": {"text": "x"}}"#
-    // Events on days 1, 3 and 5, Mara born on day 3 and saying x on days 1 and 5, and an event of no time.
+    /// Events on days 1, 3 and 5, Mara born on day 3 and saying x on days 1 and 5, and an event of no time.
     private static let days = [
         TimeFixture.calendar,
         mara,
@@ -27,8 +27,8 @@ struct SupervaluationTests {
         TimeFixture.event("ev_c", #"\#(TimeFixture.day(5)), "effects": [\#(saysX)]"#),
         TimeFixture.event("ev_free", "")
     ]
-    // Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5; she meets someone in
-    // year 3, in year 6, and is angry from year 20 of her first stage.
+    /// Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5; she meets someone in
+    /// year 3, in year 6, and is angry from year 20 of her first stage.
     private static let traveller = [
         TimeFixture.calendar,
         mara,
@@ -49,8 +49,8 @@ struct SupervaluationTests {
             "participants": [{"entity": "mara"}]
             """#)
     ]
-    // Mara is born at hour 0 of year 1 and leaves `br_a` at hour 0 of year 31, arriving in `br_b` at hour 0 of year 5,
-    // as old as she left. Events of no participant lie at hour 12 of years 7 and 40.
+    /// Mara is born at hour 0 of year 1 and leaves `br_a` at hour 0 of year 31, arriving in `br_b` at hour 0 of year 5,
+    /// as old as she left. Events of no participant lie at hour 12 of years 7 and 40.
     private static let crossing = [
         TimeFixture.calendar,
         mara,
@@ -70,9 +70,9 @@ struct SupervaluationTests {
         TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
         TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#)
     ]
-    // Mara is born in year 1 and is angry from year 15. In `br_a` she is at a funeral at the inn in year 20, comes to
-    // believe x in year 25 and leaves in year 31, arriving in `br_b` in year 5 as old as she left. Kael is in both
-    // branches. A statement says rain in `br_a`, and another says no rain in `br_b`.
+    /// Mara is born in year 1 and is angry from year 15. In `br_a` she is at a funeral at the inn in year 20, comes to
+    /// believe x in year 25 and leaves in year 31, arriving in `br_b` in year 5 as old as she left. Kael is in both
+    /// branches. A statement says rain in `br_a`, and another says no rain in `br_b`.
     private static let lines = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "kael", "kind": "person"}"#,
@@ -102,8 +102,8 @@ struct SupervaluationTests {
         #"{"type": "statement", "id": "st_a", "branches": ["br_a"], "holds": {"text": "rain"}}"#,
         #"{"type": "statement", "id": "st_b", "branches": ["br_b"], "holds": {"not": {"text": "rain"}}}"#
     ]
-    // Kai is born in year 1. In the first loop he and Ana fall in year 12 and he dies in year 15; in the second he
-    // wakes in year 11 from that death.
+    /// Kai is born in year 1. In the first loop he and Ana fall in year 12 and he dies in year 15; in the second he
+    /// wakes in year 11 from that death.
     private static let loops = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "ana", "kind": "person"}"#,
@@ -123,7 +123,7 @@ struct SupervaluationTests {
             "effects": [{"kind": "exists", "entity": "kai", "from": "ev_die"}]
             """#)
     ]
-    // Mara, calm until day 3, says x on day 1; a statement says the sky is red.
+    /// Mara, calm until day 3, says x on day 1; a statement says the sky is red.
     private static let moods = [
         TimeFixture.calendar,
         calmMara,
@@ -137,8 +137,8 @@ struct SupervaluationTests {
         TimeFixture.statement("st", #"{"text": "the sky is red"}"#)
     ]
     
-    // Mara is at the inn, in the town, at hour 12 of day 1 and at the keep on day 20; a route between them takes
-    // three days. Events lie on days 2 and 10, and one has no time.
+    /// Mara is at the inn, in the town, at hour 12 of day 1 and at the keep on day 20; a route between them takes
+    /// three days. Events lie on days 2 and 10, and one has no time.
     private static let whereabouts = [
         TimeFixture.calendar,
         mara,
@@ -155,8 +155,8 @@ struct SupervaluationTests {
         TimeFixture.event("ev_far", TimeFixture.day(10)),
         TimeFixture.event("ev_free", "")
     ]
-    // Mara is at the inn at hour 12 of day 1, and a route of three days between the inn and the keep holds in `br_b`
-    // alone. An event lies on day 2.
+    /// Mara is at the inn at hour 12 of day 1, and a route of three days between the inn and the keep holds in `br_b`
+    /// alone. An event lies on day 2.
     private static let bridged = [
         TimeFixture.calendar,
         mara,
@@ -171,8 +171,8 @@ struct SupervaluationTests {
             """#),
         TimeFixture.event("ev_q", TimeFixture.day(2))
     ]
-    // Beside `whereabouts`, a carriage takes five days between the inn and the keep, and Mara comes to the keep by
-    // carriage on day 28. An event lies on day 25.
+    /// Beside `whereabouts`, a carriage takes five days between the inn and the keep, and Mara comes to the keep by
+    /// carriage on day 28. An event lies on day 25.
     private static let riding = whereabouts + [
         #"{"type": "route", "id": "rt_carriage", "a": "inn", "b": "keep", "travel": {"day": 5}, "means": "carriage"}"#,
         TimeFixture.event("ev_ride", #"""
@@ -181,7 +181,7 @@ struct SupervaluationTests {
             """#),
         TimeFixture.event("ev_s", TimeFixture.day(25))
     ]
-    // Beside `whereabouts`, Mara is taken to the keep by a spell on day 2. An event lies on day 3.
+    /// Beside `whereabouts`, Mara is taken to the keep by a spell on day 2. An event lies on day 3.
     private static let warping = whereabouts + [
         TimeFixture.event("ev_warp", #"""
             \#(TimeFixture.day(2)),
@@ -189,7 +189,7 @@ struct SupervaluationTests {
             """#),
         TimeFixture.event("ev_after", TimeFixture.day(3))
     ]
-    // A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
+    /// A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
     private static let burned = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "house", "kind": "place"}"#,
@@ -204,8 +204,8 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     
-    // Mara takes part in a poisoning in year 2 and forgets it in year 6; Kael learns that x in year 3 and is told of
-    // the poisoning by Mara in year 4. Plain events lie in years 1, 3, 5 and 7, and one has no time.
+    /// Mara takes part in a poisoning in year 2 and forgets it in year 6; Kael learns that x in year 3 and is told of
+    /// the poisoning by Mara in year 4. Plain events lie in years 1, 3, 5 and 7, and one has no time.
     private static let knowing = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "kael", "kind": "person"}"#,
@@ -233,12 +233,12 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     private static let didPoison = #"{"did": {"entity": "mara", "event": "ev_poison"}}"#
-    // The knowing world, where Kael uses in year 5 that Mara poisoned, which he knows from the telling of year 4.
+    /// The knowing world, where Kael uses in year 5 that Mara poisoned, which he knows from the telling of year 4.
     private static let boasting = knowing + [
         TimeFixture.event("ev_boast", #"\#(TimeFixture.year(5)), "uses": [{"entity": "kael", "that": \#(didPoison)}]"#)
     ]
-    // Kael comes to believe x in year 2 and gives it up in year 4; Mara has no belief recorded. Plain events lie in
-    // years 1, 3 and 5, and one has no time.
+    /// Kael comes to believe x in year 2 and gives it up in year 4; Mara has no belief recorded. Plain events lie in
+    /// years 1, 3 and 5, and one has no time.
     private static let believing = [
         TimeFixture.calendar,
         #"{"type": "entity", "id": "kael", "kind": "person"}"#,
@@ -257,7 +257,7 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     
-    // Worlds, a proposition asked of them, and its truth.
+    /// Worlds, a proposition asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
         (days, #"{"text": "x", "truth": true}"#, .true),
         (days, #"{"text": "x", "truth": false}"#, .false),
@@ -384,7 +384,7 @@ struct SupervaluationTests {
         (believing, somebody(believes: "x", except: #"["kael"]"#, at: "ev_mid"), .open)
     ]
     
-    // Propositions read in one branch of `crossing`, or in the one branch of a world without branches.
+    /// Propositions read in one branch of `crossing`, or in the one branch of a world without branches.
     private static let branchReadings: [([String], String, String?, Truth)] = [
         (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_a", .true),
         (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_b", .false),
@@ -431,7 +431,7 @@ struct SupervaluationTests {
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]
     
-    // The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
+    /// The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
     private static let outcomes: [(SearchOutcome, SearchOutcome, Truth)] = [
         (.found, .empty, .true),
         (.cut, .empty, .true),
@@ -581,7 +581,7 @@ struct SupervaluationTests {
         #"{"believes": {"entity": "\#(entity)", "that": {"text": "\#(text)"}, "at": "\#(anchor)"}}"#
     }
     
-    // A `knows` without an entity, of what `knowledge`, an `event` or `that` field, gives.
+    /// A `knows` without an entity, of what `knowledge`, an `event` or `that` field, gives.
     private static func somebody(knows knowledge: String, except: String?, at anchor: String) -> String {
         let left = except.map { #", "except": \#($0)"# } ?? ""
         
