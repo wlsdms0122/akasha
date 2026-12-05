@@ -133,7 +133,7 @@ struct WhereaboutsReader {
     }
     
     // Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
-    // is too near and the position is there.
+    // is too near, with no explained move between, and the position is there.
     private func holding(
         _ key: StageKey,
         place: String,
@@ -148,6 +148,7 @@ struct WhereaboutsReader {
                 present = present.or(meaning(stay, key, isNegated: false).and(TimeConstraint(inside(stay, node))))
             } else {
                 let clear = nearness(of: stay, key, to: place, at: node, isNegated: true)
+                    .or(crossing(stay, key, at: node, isNegated: false))
                 unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(clear))
             }
         }
@@ -157,7 +158,7 @@ struct WhereaboutsReader {
     }
     
     // Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
-    // is too near or the position is not there.
+    // is too near, with no explained move between, or the position is not there.
     private func failing(
         _ key: StageKey,
         place: String,
@@ -173,12 +174,38 @@ struct WhereaboutsReader {
                 absent = absent.and(other.or(TimeConstraint(alternatives: outside(stay, node))))
             } else {
                 let near = nearness(of: stay, key, to: place, at: node, isNegated: false)
+                    .and(crossing(stay, key, at: node, isNegated: true))
                 refuted = refuted.or(meaning(stay, key, isNegated: false).and(near))
             }
         }
         let position = choices.position(of: key, at: anchor, in: run, isNegated: true)
         
         return absent.and(refuted.or(position))
+    }
+    
+    // Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
+    // the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
+    // than its start. Negated, where none does.
+    private func crossing(_ stay: Stay, _ key: StageKey, at node: Int, isNegated: Bool) -> TimeConstraint {
+        var result = isNegated ? TimeConstraint.always : .never
+        for move in stays(of: key) where move.isExplained {
+            let start = table.node(.event(move.event, .start))
+            let isOwn = stay.event == move.event && stay.isLocation
+            let isParticipant = stay.event == move.event && !stay.isLocation
+            let before: [[TimeAtom]] = isOwn ? [] : isParticipant ? [[]] : [[
+                .difference(from: start, to: stay.to, most: Bound(0))
+            ]]
+            let after: [[TimeAtom]] = isOwn ? [[]] : [[.difference(from: stay.from, to: move.to, most: Bound(0))]]
+            let later = TimeConstraint([.difference(from: node, to: move.to, most: Bound(0))])
+            let earlier = TimeConstraint([.difference(from: start, to: node, most: Bound(0))])
+            let crossed = TimeConstraint(alternatives: before).and(later)
+                .or(TimeConstraint(alternatives: after).and(earlier))
+            result = isNegated
+                ? result.and(meaning(move, key, isNegated: true).or(crossed.negation()))
+                : result.or(meaning(move, key, isNegated: false).and(crossed))
+        }
+        
+        return result
     }
     
     private func stays(of key: StageKey) -> [Stay] {
