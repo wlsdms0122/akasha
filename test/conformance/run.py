@@ -3,12 +3,15 @@
 Usage: python3 run.py <akasha executable> [<case> ...]
 
 Each case is a folder holding `case.json`: `{"steps": [<step>]}`. The steps run in order on one world that the case
-makes with `akasha init`. A step applies a batch file, a path relative to the case's folder, on standard input:
+makes with `akasha init`. A step applies a batch file, or asks a question its input file gives, each a path relative
+to the case's folder read on standard input:
 
     {"batch": <path>, "dryRun"?: true, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>]}
+    {"ask": <question>, "input": <path>, "status": 0 | 1, "answer"?: <path>}
 
 `status` is the exit status the step expects. For a refusal, `stage` is the stage it expects to refuse at, and `ids`
-the `id` of each of its reasons, in their order. Exits 0 when every step of every case gives what it expects.
+the `id` of each of its reasons, in their order. `answer` is a file holding the answer the question expects, compared
+as JSON values. Exits 0 when every step of every case gives what it expects.
 """
 
 import json
@@ -20,6 +23,8 @@ import tempfile
 
 def run_step(executable, world, folder, step):
     """The problems of one step, empty when it gives what it expects."""
+    if "ask" in step:
+        return run_question(executable, world, folder, step)
     arguments = [executable, "apply", world] + (["--dry-run"] if step.get("dryRun") else [])
     with open(os.path.join(folder, step["batch"]), "rb") as batch:
         result = subprocess.run(arguments, stdin=batch, capture_output=True)
@@ -37,12 +42,33 @@ def run_step(executable, world, folder, step):
     return problems + summary(result.stdout, problems)
 
 
+def run_question(executable, world, folder, step):
+    """The problems of one question step, empty when it gives what it expects."""
+    with open(os.path.join(folder, step["input"]), "rb") as question:
+        result = subprocess.run([executable, "ask", world, step["ask"]], stdin=question, capture_output=True)
+    problems = []
+    if result.returncode != step["status"]:
+        problems.append(f"exit {result.returncode}, expected {step['status']}")
+    if "answer" in step and not problems:
+        with open(os.path.join(folder, step["answer"]), encoding="utf-8") as answer:
+            if json.loads(result.stdout) != json.load(answer):
+                problems.append(f"answer differs from {step['answer']}")
+    return problems + summary(result.stdout, problems)
+
+
 def summary(output, problems):
     """The start of the command's output, where a step has problems."""
     if not problems:
         return []
     text = output.decode("utf-8", "replace")
     return ["output: " + " ".join(text.split())[:400]]
+
+
+def name(step):
+    """How a step is named in the runner's output."""
+    if "ask" in step:
+        return f"ask {step['ask']} {step['input']}"
+    return step["batch"] + (" (dry run)" if step.get("dryRun") else "")
 
 
 def run_case(executable, folder):
@@ -56,7 +82,7 @@ def run_case(executable, folder):
         for step in steps:
             problems = run_step(executable, world, folder, step)
             mark = "ok  " if not problems else "FAIL"
-            print(f"{mark} {os.path.basename(folder)}: {step['batch']}{' (dry run)' if step.get('dryRun') else ''}")
+            print(f"{mark} {os.path.basename(folder)}: {name(step)}")
             for problem in problems:
                 print(f"       {problem}")
             failed += 1 if problems else 0
