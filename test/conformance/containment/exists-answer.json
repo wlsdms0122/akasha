@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "cabin-at-look-9",
+   "truth": "false"
+  },
+  {
+   "label": "cabin-at-look-12",
+   "truth": "undecided"
+  },
+  {
+   "label": "cabin-at-look-25",
+   "truth": "true"
+  }
+ ]
+}
