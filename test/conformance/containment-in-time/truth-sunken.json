@@ -1,0 +1,31 @@
+{
+ "items": [
+  {
+   "label": "the cabin does not exist while the ship lies in the sunken harbor",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_9"
+    }
+   }
+  },
+  {
+   "label": "the cabin exists where the ship lies in harbor B",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_25"
+    }
+   }
+  },
+  {
+   "label": "between its stays the ship may lie in a place that exists or one that does not",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_12"
+    }
+   }
+  }
+ ]
+}

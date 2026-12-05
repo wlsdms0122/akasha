@@ -1,0 +1,29 @@
+{
+ "rationale": "riverton is ceded to kingdom B within hour 0 of day 300, which may take no time",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cede",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ]
+   }
+  }
+ ]
+}

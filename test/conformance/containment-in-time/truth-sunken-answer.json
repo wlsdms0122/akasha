@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the cabin does not exist while the ship lies in the sunken harbor",
+   "truth": "false"
+  },
+  {
+   "label": "the cabin exists where the ship lies in harbor B",
+   "truth": "true"
+  },
+  {
+   "label": "between its stays the ship may lie in a place that exists or one that does not",
+   "truth": "undecided"
+  }
+ ]
+}

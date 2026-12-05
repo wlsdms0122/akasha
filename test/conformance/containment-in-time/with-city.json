@@ -1,0 +1,76 @@
+{
+ "rationale": "riverton is ceded to kingdom B from day 300 to day 301, between oren's fair on day 200 and census on day 400",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_census",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  }
+ ]
+}

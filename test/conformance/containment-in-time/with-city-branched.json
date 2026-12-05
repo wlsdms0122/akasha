@@ -1,0 +1,93 @@
+{
+ "rationale": "riverton is ceded to kingdom B in br_a alone",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ],
+    "branches": [
+     "br_a"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_census",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "oren is in kingdom A at the fair",
+   "truth": "true"
+  },
+  {
+   "label": "oren is not in kingdom A at the census",
+   "truth": "false"
+  },
+  {
+   "label": "oren is in kingdom B at the census",
+   "truth": "true"
+  }
+ ]
+}

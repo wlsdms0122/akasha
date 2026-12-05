@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "back in harbor A, mira toasts in kingdom A",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_a",
+     "at": "ev_toast"
+    }
+   }
+  },
+  {
+   "label": "and not in kingdom B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_b",
+     "at": "ev_toast"
+    }
+   }
+  },
+  {
+   "label": "two days out of harbor B, the dinner is not in harbor A",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  }
+ ]
+}

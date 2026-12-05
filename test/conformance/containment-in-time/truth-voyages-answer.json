@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "back in harbor A, mira toasts in kingdom A",
+   "truth": "true"
+  },
+  {
+   "label": "and not in kingdom B",
+   "truth": "false"
+  },
+  {
+   "label": "two days out of harbor B, the dinner is not in harbor A",
+   "truth": "false"
+  }
+ ]
+}
