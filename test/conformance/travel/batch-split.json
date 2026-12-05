@@ -1,0 +1,143 @@
+{
+ "rationale": "Mara splits on day 5 into two stages, one at the inn and one at the keep at the same hour",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_part",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 11
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_north",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 11
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_part"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_south",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 11
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_part"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_inn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "stage": "ev_north",
+      "place": "inn"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_keep",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "stage": "ev_south",
+      "place": "keep"
+     }
+    ]
+   }
+  }
+ ]
+}

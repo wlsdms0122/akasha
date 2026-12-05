@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the statement fixes her at the keep",
+   "truth": "true"
+  },
+  {
+   "label": "so not at the inn",
+   "truth": "false"
+  },
+  {
+   "label": "nor in the town",
+   "truth": "false"
+  }
+ ]
+}

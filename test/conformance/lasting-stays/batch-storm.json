@@ -1,0 +1,32 @@
+{
+ "rationale": "the ship carried to harbor B by a storm in two days",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 2
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b",
+      "way": "carried by the storm"
+     }
+    ]
+   }
+  }
+ ]
+}

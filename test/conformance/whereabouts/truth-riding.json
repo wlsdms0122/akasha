@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "whether the trip to the ride has the carriage's five days or the route's three is not read, so day 25 is undecided",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_s"
+    }
+   }
+  },
+  {
+   "label": "on day 10 she may be at the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_far"
+    }
+   }
+  }
+ ]
+}

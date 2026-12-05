@@ -1,0 +1,27 @@
+{
+ "rationale": "the ship takes part in an event in its own cabin",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dock",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "pl_ship"
+     }
+    ]
+   }
+  }
+ ]
+}

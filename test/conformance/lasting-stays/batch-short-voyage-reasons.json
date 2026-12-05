@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "pl_ship",
+  "gap": {
+   "strict": true,
+   "value": 72
+  },
+  "needed": 96,
+  "route": "rt_strait",
+  "stays": [
+   "ev_voyage",
+   "pl_ship"
+  ]
+ }
+]

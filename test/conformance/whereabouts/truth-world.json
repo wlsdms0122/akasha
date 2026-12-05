@@ -1,0 +1,140 @@
+{
+ "items": [
+  {
+   "label": "at the inn at the event she is at there",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "label": "and in the town that contains the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "town",
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "label": "not at the keep then",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "label": "so not at the keep is true",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "mara",
+      "place": "keep",
+      "at": "ev_p"
+     }
+    }
+   }
+  },
+  {
+   "label": "and not in the town is false",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "mara",
+      "place": "town",
+      "at": "ev_p"
+     }
+    }
+   }
+  },
+  {
+   "label": "a day after the inn, the route's three days keep her from the keep",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "at the keep on day 20 she is not in the town",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "town",
+     "at": "ev_r"
+    }
+   }
+  },
+  {
+   "label": "on day 10 she may be at the keep",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": "ev_far"
+    }
+   }
+  },
+  {
+   "label": "on day 10 she may be at the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_far"
+    }
+   }
+  },
+  {
+   "label": "an event of no time may find her at the inn or not",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_free"
+    }
+   }
+  },
+  {
+   "label": "on day 1 she is not at the keep",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "on day 1 she is at the inn at some instant",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}
