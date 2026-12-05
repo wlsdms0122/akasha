@@ -47,9 +47,9 @@ struct QuestionAskerTests {
                           {"branch": "h1", "items": [{"label": "alive", "truth": "true"}]}]}
             """#)))
         #expect(stages == (try fixture.expected(#"""
-            {"branches": [{"branch": "h0", "stages": [{"start": "ev_birth", "from": null, "from_branch": null,
+            {"branches": [{"branch": "h0", "stages": [{"start": "ev_birth", "from": [], "from_branches": [],
                                                        "stops": ["ev_death"], "lived": []}]},
-                          {"branch": "h1", "stages": [{"start": "ev_birth", "from": null, "from_branch": null,
+                          {"branch": "h1", "stages": [{"start": "ev_birth", "from": [], "from_branches": [],
                                                        "stops": [], "lived": []}]}]}
             """#)))
     }

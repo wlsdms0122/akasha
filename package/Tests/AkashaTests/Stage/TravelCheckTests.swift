@@ -127,6 +127,21 @@ struct TravelCheckTests {
             event("ev_young", #"\#(hour(5, 12)), "participants": [\#(entry("ev_birth", at: "inn"))]"#),
             event("ev_old", #"\#(hour(5, 12)), "participants": [\#(entry("ev_return", at: "keep"))]"#)
         ],
+        // Mara splits on day 5 into two stages, one at the inn and one at the keep at the same hour.
+        [TimeFixture.calendar, mara] + [place("inn", within: nil), place("keep", within: nil)] + [
+            event("ev_birth", #"\#(TimeFixture.day(1)), "effects": [{"kind": "exists", "entity": "mara"}]"#),
+            event("ev_part", #"""
+                \#(hour(5, 11)), "effects": [{"kind": "exists", "entity": "mara", "ends": true}]
+                """#),
+            event("ev_north", #"""
+                \#(hour(5, 11)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_part"}]
+                """#),
+            event("ev_south", #"""
+                \#(hour(5, 11)), "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_part"]}]
+                """#),
+            event("ev_inn", #"\#(hour(5, 12)), "participants": [\#(entry("ev_north", at: "inn"))]"#),
+            event("ev_keep", #"\#(hour(5, 12)), "participants": [\#(entry("ev_south", at: "keep"))]"#)
+        ],
         // The two stays hold in different branches only.
         world + branches + [
             route("rt", "", days: 3),

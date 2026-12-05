@@ -149,7 +149,7 @@ struct CanonValidatorTests {
         #expect(canon.branches == ["br_a"])
         #expect(canon.record("ev_meeting")?.event?.participants?.map(\.entity) == ["mara", "mara"])
         #expect(canon.record("ev_return")?.event?.effects == [
-            .exists(entity: "mara", change: .laterStart(from: "ev_meeting", lived: try span(#"{"year": 1}"#)))
+            .exists(entity: "mara", change: .laterStart(from: ["ev_meeting"], lived: try span(#"{"year": 1}"#)))
         ])
         #expect(canon.record("cal")?.calendar?.units.map(\.name) == ["year", "month", "day", "hour"])
         #expect(canon.record("rec")?.recurrence?.branches == ["br_a"])
@@ -353,8 +353,8 @@ struct CanonValidatorTests {
         ]))
     }
     
-    @Test("a stop is continued by one from of its entity, and places within each other form a cycle")
-    func countsFromsAndFindsCycles() throws {
+    @Test("a stop may be continued by several froms of its entity, and places within each other form a cycle")
+    func acceptsSplitsAndFindsCycles() throws {
         // Given
         let sut = CanonValidator()
         let continuation = #"[{"kind": "exists", "entity": "mara", "from": "ev_stop"}]"#
@@ -371,10 +371,38 @@ struct CanonValidatorTests {
         
         // Then
         #expect(refusal == StageRefusal(reasons: [
-            reason("ev_a", "/effects/0", .count),
-            reason("ev_b", "/effects/0", .count),
             reason("here", "/within", .cycle),
             reason("there", "/within", .cycle)
+        ]))
+    }
+    
+    @Test("a from that is an empty array or names one event twice is not of its form")
+    func refusesFromsNotOfTheirForm() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a",
+             "effects": [{"kind": "exists", "entity": "mara", "from": []}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_b", "summary": "b",
+             "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_stop", "ev_stop"]}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_c", "summary": "c",
+             "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_stop", "ev_other"]}]}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("ev_a", "/effects/0/from", .form),
+            reason("ev_b", "/effects/0/from/1", .form)
         ]))
     }
     

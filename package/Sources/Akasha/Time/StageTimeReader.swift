@@ -5,11 +5,11 @@
 
 // Reads the time constraints of stages and personal time (AKASHA-8, Stages and personal time, References to an
 // entity, Personal time): each stop's stage holds its event, each participant entry's stage holds its presence, a
-// later start continues its predecessor's personal time, and `exists`, `age` and `lived` read stages and personal
-// time. A place an event names is a reference to it too (AKASHA-4, Event fields read here): the stage it means, and a
-// stage of each place that contains it, holds the event, or, for an entry's `place`, the entry's presence; and the
-// stage of a `location` effect's entity holds its event. A reference that may mean more than one stage is one
-// alternative for each, as a negated window is.
+// later start continues the greatest of its predecessors' personal times, and `exists`, `age` and `lived` read stages
+// and personal time. A place an event names is a reference to it too (AKASHA-4, Event fields read here): the stage
+// it means, and a stage of each place that contains it, holds the event, or, for an entry's `place`, the entry's
+// presence; and the stage of a `location` effect's entity holds its event. A reference that may mean more than one
+// stage is one alternative for each, as a negated window is.
 //
 // A time `at` read on its failing side, false at every instant it allows, is read over its instants where they form
 // one interval (`window(of:)`, `StageWindow`), in each stage the reference may mean there, and adds nothing where
@@ -58,9 +58,7 @@ struct StageTimeReader {
                 constraints.append(stopping(entity, at: id, start: start, end: end))
                 
             case let .laterStart(from, lived):
-                if let constraint = continuing(entity, at: id, from: from, lived: lived) {
-                    constraints.append(constraint)
-                }
+                constraints += continuing(entity, at: id, from: from, lived: lived)
             }
         }
         for (index, participant) in (event.participants ?? []).enumerated() {
@@ -378,8 +376,9 @@ struct StageTimeReader {
         return constraints
     }
     
-    // The stop is that of one stage it may belong to, which holds its event in every branch the event holds in, and
-    // the origin of the stage's reading there is the stop's there.
+    // The stop is that of one stage it may belong to, which holds its event in every branch the event holds in, the
+    // origin of the stage's reading there is the stop's there, and the reading ranks before those that continue the
+    // stop (`StageMap`).
     private func stopping(_ entity: String, at event: String, start: Int, end: Int) -> TimeConstraint {
         let branches = map.branches(of: event)
         let alternatives = map.stopStages(of: entity, at: event).map { key in
@@ -392,57 +391,88 @@ struct StageTimeReader {
                     atoms += equal(lag, frame.origin)
                 }
                 
-                return atoms
+                return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
             }
         }
         
         return TimeConstraint(alternatives: alternatives)
     }
     
-    // In each branch the later start holds in, personal time at it is that at the stop it continues, grown by as long
-    // as `lived` lasts: the stop as read in that branch where the stop's event holds there, and otherwise as read in
-    // the one branch it holds in (AKASHA-9, Stages across branches). `unknown` where it is not read.
-    private func continuing(_ entity: String, at event: String, from stop: String, lived: Span?) -> TimeConstraint? {
-        guard map.tracksPersonalTime(of: entity) else { return .unknown }
+    // In each branch the later start holds in, personal time at it is the greatest of those at the stops it
+    // continues, grown by as long as `lived` lasts: each stop as read in that branch where the stop's event holds
+    // there, and otherwise as read in the one branch it holds in (AKASHA-9, Stages across branches). `unknown` where
+    // it is not read.
+    //
+    // With d the personal time at the start less that at a stop, and `lived` lasting from l to m, the least d lies
+    // from l to m: every d is at least l, and some d is at most m. That is one link for a single stop, and for several
+    // a link at least l for each and one alternative for each stop, so the constraint holds exactly where the greatest
+    // stop's personal time grown by a length `lived` lasts is the start's.
+    private func continuing(
+        _ entity: String,
+        at event: String,
+        from stops: [String],
+        lived: Span?
+    ) -> [TimeConstraint] {
+        guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
         
-        let range: DistanceRange?
+        let range: DistanceRange
         do {
             range = try lived.map { span throws(TimeOverflow) in try reader.lasting(span) }
+                ?? DistanceRange(least: Bound(0), most: Bound(0))
         } catch {
-            return TimeConstraint([.never])
+            return [TimeConstraint([.never])]
         }
         
-        let stopBranches = map.branches(of: stop)
         var atoms: [TimeAtom] = []
+        var greatest: [TimeConstraint] = []
         for branch in map.branches(of: event) {
-            let read: String?
-            if stopBranches.contains(branch) {
-                read = branch
-            } else if stopBranches.count == 1 {
-                read = stopBranches[0]
-            } else {
-                atoms.append(.unknown)
-                continue
-            }
             guard
                 let frame = map.frame(of: StageKey(entity: entity, start: event), in: branch),
-                let start = frame.start,
-                let lag = map.lag(ofStopOf: entity, at: stop, in: read)
+                let start = frame.start
             else {
                 atoms.append(.unknown)
                 continue
             }
             
-            atoms.append(.link(DifferenceLink(
-                from: frame.origin,
-                to: start,
-                baseFrom: lag,
-                baseTo: table.node(.event(stop, .end)),
-                range: range ?? DistanceRange(least: Bound(0), most: Bound(0))
-            )))
+            var links: [DifferenceLink] = []
+            for stop in stops {
+                guard
+                    let read = map.readBranch(ofStop: stop, from: branch).first,
+                    let lag = map.lag(ofStopOf: entity, at: stop, in: read)
+                else {
+                    break
+                }
+                
+                links.append(DifferenceLink(
+                    from: frame.origin,
+                    to: start,
+                    baseFrom: lag,
+                    baseTo: table.node(.event(stop, .end)),
+                    range: range
+                ))
+            }
+            guard links.count == stops.count else {
+                atoms.append(.unknown)
+                continue
+            }
+            guard links.count > 1 else {
+                atoms += links.map { .link($0) }
+                continue
+            }
+            
+            for link in links {
+                atoms.append(.link(DifferenceLink(
+                    from: link.from,
+                    to: link.to,
+                    baseFrom: link.baseFrom,
+                    baseTo: link.baseTo,
+                    range: DistanceRange(least: range.least, most: nil)
+                )))
+            }
+            greatest.append(TimeConstraint(alternatives: links.map { [.link($0)] }))
         }
         
-        return atoms.isEmpty ? nil : TimeConstraint(atoms)
+        return (atoms.isEmpty ? [] : [TimeConstraint(atoms)]) + greatest
     }
     
     // A reference without `stage` means one of the stages that hold the point, as the history picks, and the entity

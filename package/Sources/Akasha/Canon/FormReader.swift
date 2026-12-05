@@ -152,6 +152,11 @@ final class FormReader {
     
     // At least one branch id, each once (AKASHA-5, Fields).
     func branches(_ field: Field?) -> [String]? {
+        distinctIds(field, of: .branch)
+    }
+    
+    // An array of at least one id, each once, which the reference stage holds to `requirement`.
+    func distinctIds(_ field: Field?, of requirement: ReferenceRequirement) -> [String]? {
         guard let field, let elements = array(field) else { return nil }
         guard !elements.isEmpty else {
             report(.form, at: field.pointer)
@@ -159,19 +164,19 @@ final class FormReader {
         }
         
         let start = problemCount
-        var branches: [String] = []
+        var ids: [String] = []
         for element in elements {
-            guard let branch = id(element, of: .branch) else { continue }
-            guard !branches.contains(branch) else {
+            guard let id = id(element, of: requirement) else { continue }
+            guard !ids.contains(id) else {
                 report(.form, at: element.pointer)
                 continue
             }
             
-            branches.append(branch)
+            ids.append(id)
         }
         guard problemCount == start else { return nil }
         
-        return branches
+        return ids
     }
     
     // A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
