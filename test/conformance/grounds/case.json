@@ -1,0 +1,14 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth.json",
+   "status": 0,
+   "answer": "truth-answer.json"
+  }
+ ]
+}

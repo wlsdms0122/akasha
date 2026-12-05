@@ -1,0 +1,498 @@
+//
+//  GroundReader.swift
+//  Akasha
+//
+
+/// Reads the things of an `open` item's grounds over the histories of one side (AKASHA-6, Grounds): the range of each
+/// point of an event, of a mark and of a participant entry, the length between each two points of the anchors and
+/// events the proposition names, and each thing a history fixes that has a node the side's histories hold. A thing
+/// with no node is free in every history of both sides, so its values do not differ and it is not read.
+struct GroundReader {
+    // MARK: - Property
+    /// The names of the marks, by the ids of their events.
+    private let marks: [String: String]
+    /// The points of the anchors and events the proposition names, its inner propositions' included, each once.
+    private let named: [TimePoint]
+    private let world: WorldHistory
+    private let branch: String?
+    private let written: WrittenPropositions
+    /// The stages a reference without `stage` at an anchor's point may mean, where it may mean more than one.
+    private let meanings: [(entity: String, point: TimePoint, stages: [StageKey])]
+    /// The stages each stop without `stage` may belong to, where it may belong to more than one.
+    private let stops: [(entity: String, event: String, stages: [StageKey])]
+    /// The stages whose personal time an `age` or `lived` reads at an anchor's point.
+    private let personal: [(key: StageKey, point: TimePoint)]
+    
+    // MARK: - Initializer
+    /// The reader of `proposition` in `branch` of `world`, whose records and item write the propositions known or
+    /// believed as `written` gives.
+    init(
+        proposition: Proposition,
+        marks: [String: String],
+        world: WorldHistory,
+        branch: String?,
+        written: WrittenPropositions
+    ) {
+        var named: [TimePoint] = []
+        for point in Self.points(of: proposition) where !named.contains(point) {
+            named.append(point)
+        }
+        let map = world.history.map.reading(in: branch)
+        var propositions = [proposition]
+        for record in world.canon.records {
+            if let statement = record.statement, statement.holds(in: branch) {
+                propositions.append(statement.holds)
+            }
+        }
+        var meanings: [(entity: String, point: TimePoint, stages: [StageKey])] = []
+        var personal: [(key: StageKey, point: TimePoint)] = []
+        for reference in propositions.flatMap(Self.references) {
+            let stages = map.stages(meant: reference.entity, stage: reference.stage, at: nil)
+            if reference.stage == nil, stages.count > 1,
+               !meanings.contains(where: { $0.entity == reference.entity && $0.point == reference.point }) {
+                meanings.append((entity: reference.entity, point: reference.point, stages: stages))
+            }
+            if reference.isPersonal {
+                for key in stages where !personal.contains(where: { $0.key == key && $0.point == reference.point }) {
+                    personal.append((key: key, point: reference.point))
+                }
+            }
+        }
+        var stops: [(entity: String, event: String, stages: [StageKey])] = []
+        for record in world.canon.records {
+            guard let event = record.event, event.holds(in: branch) else { continue }
+            
+            for case let .exists(entity, .stop(nil)) in event.effects ?? [] {
+                let stages = map.stopStages(of: entity, at: record.id)
+                if stages.count > 1 {
+                    stops.append((entity: entity, event: record.id, stages: stages))
+                }
+            }
+        }
+        
+        self.marks = marks
+        self.named = named
+        self.world = world
+        self.branch = branch
+        self.written = written
+        self.meanings = meanings
+        self.stops = stops
+        self.personal = personal
+    }
+    
+    // MARK: - Public
+    /// Each thing and its values over the histories of `side`, in no order.
+    func readings(over side: HistorySide) throws -> [GroundReading] {
+        let history = world.history.reading(in: branch).holding(side.solutions)
+        
+        let readings = try pointReadings(over: history)
+            + lengthReadings(over: history)
+            + side.choices.flatMap { try readings(of: $0, over: side, history: history) }
+            + stageReadings(over: side, history: history)
+        
+        return merged(readings)
+    }
+    
+    // MARK: - Private
+    private func pointReadings(over history: History) -> [GroundReading] {
+        history.points.compactMap { point in
+            thing(of: point).map { GroundReading(thing: $0, values: history.timeRange(of: point).json) }
+        }
+    }
+    
+    /// The length from the first of each two named points to the second, the two in ascending order as JSON text.
+    private func lengthReadings(over history: History) -> [GroundReading] {
+        let anchors = named
+            .compactMap { point in thing(of: point).map { (point: point, anchor: $0) } }
+            .map { (point: $0.point, anchor: $0.anchor, key: JSONWriter(form: .compact).write($0.anchor)) }
+            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+        var readings: [GroundReading] = []
+        for (index, first) in anchors.enumerated() {
+            for second in anchors[(index + 1)...] {
+                let length = history.distance(from: first.point, to: second.point)
+                    ?? DistanceRange(least: nil, most: nil)
+                readings.append(GroundReading(
+                    thing: .object(JSONObject(distinct: [
+                        JSONMember(name: "length", value: .array([first.anchor, second.anchor]))
+                    ])),
+                    values: .object(JSONObject(distinct: length.members))
+                ))
+            }
+        }
+        
+        return readings
+    }
+    
+    /// The point as a thing: an event's as an anchor, a mark's as `{"mark": <name>}`, an entry's as `entry`; `nil` for
+    /// a point no anchor or entry names.
+    private func thing(of point: TimePoint) -> JSONValue? {
+        switch point {
+        case let .event(id, boundary):
+            if let name = marks[id] {
+                return boundary == .start ? object([JSONMember(name: "mark", value: .string(name))]) : nil
+            }
+            
+            return object([
+                JSONMember(name: "event", value: .string(id)),
+                JSONMember(name: "point", value: .string(boundary.rawValue))
+            ])
+            
+        case let .entry(id, index, boundary):
+            return object([JSONMember(name: "entry", value: object([
+                JSONMember(name: "event", value: .string(id)),
+                JSONMember(name: "index", value: JSONValue(index)),
+                JSONMember(name: "point", value: .string(boundary == .start ? "from" : "to"))
+            ]))])
+            
+        case .calendar, .recurrence:
+            return nil
+        }
+    }
+    
+    /// The readings of a choice: its values over the side's histories, and for an instant of coming to know or
+    /// believe, or of being at an event, its range over those in which there is one.
+    private func readings(of choice: Choice, over side: HistorySide, history: History) throws -> [GroundReading] {
+        switch choice {
+        case let .text(text, truth):
+            return [GroundReading(thing: object([member("text", text)]), values: try truths(of: truth, over: side))]
+            
+        case let .attribute(entity, key, values, node):
+            let fluent = object([
+                JSONMember(name: "attribute", value: object([member("entity", entity), member("key", key)]))
+            ])
+            // At most 0 the node names none of the values the records give.
+            var found: [JSONValue] = try side.admits(ChoiceTable.truth(of: node, isNegated: true)) ? [.null] : []
+            found += try values.indices
+                .filter { try side.admits(ChoiceTable.value(node, at: $0, of: values.count)) }
+                .map { values[$0] }
+            
+            return [GroundReading(thing: object([JSONMember(name: "initial", value: fluent)]), values: sorted(found))]
+            
+        case let .relation(entity, relation, counterpart, truth):
+            let fluent = object([JSONMember(name: "relation", value: object([
+                member("a", entity),
+                member("relation", relation),
+                member("b", counterpart)
+            ]))])
+            
+            return [GroundReading(
+                thing: object([JSONMember(name: "initial", value: fluent)]),
+                values: try truths(of: truth, over: side)
+            )]
+            
+        case let .position(key, point, node):
+            guard let at = thing(of: point) else { return [] }
+            
+            let thing = object([JSONMember(name: "position", value: object(
+                stage(key) + [JSONMember(name: "at", value: at)]
+            ))])
+            
+            return [GroundReading(thing: thing, values: try positions(of: node, over: side))]
+            
+        case let .knowing(entity, knowledge, instant, truth):
+            let known: JSONValue?
+            switch knowledge {
+            case let .event(event):
+                known = .string(event)
+                
+            case let .proposition(proposition):
+                known = written.json(of: proposition)
+            }
+            guard let known else { return [] }
+            
+            let subject = [member("entity", entity), JSONMember(name: "knows", value: known)]
+            
+            return try coming(subject, instant: instant, truth: truth, over: side, history: history)
+            
+        case let .believing(entity, proposition, instant, truth):
+            guard let believed = written.json(of: proposition) else { return [] }
+            
+            let subject = [member("entity", entity), JSONMember(name: "believes", value: believed)]
+            
+            return try coming(subject, instant: instant, truth: truth, over: side, history: history)
+            
+        case let .participation(key, event, role, truth):
+            let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0)] } ?? [])
+            var readings = [GroundReading(
+                thing: object([JSONMember(name: "did", value: object(members))]),
+                values: try truths(of: truth, over: side)
+            )]
+            // A side whose reading made no instant of being there, as its stage takes part in none of its histories,
+            // still reads `present`, as `null`.
+            let isPresent = side.choices.contains { choice in
+                guard case let .presence(other, at, _, _) = choice else { return false }
+                
+                return other == key && at == event
+            }
+            if role == nil, !isPresent, try !side.admits(ChoiceTable.truth(of: truth, isNegated: false)) {
+                readings.append(GroundReading(thing: present(key, at: event), values: .null))
+            }
+            
+            return readings
+            
+        case let .presence(key, event, instant, _):
+            let took = side.choices.compactMap { choice -> Int? in
+                guard case let .participation(other, at, nil, truth) = choice, other == key, at == event else {
+                    return nil
+                }
+                
+                return truth
+            }
+            let holding = took.first.map { ChoiceTable.truth(of: $0, isNegated: false) } ?? .always
+            let values = try range(of: instant, where: holding, over: side, history: history)
+            
+            return [GroundReading(thing: present(key, at: event), values: values)]
+        }
+    }
+    
+    /// `comes`, whether the entity came to know or believe through no recorded way, and `came`, the range of the
+    /// instant it came so over the histories in which it did.
+    private func coming(
+        _ subject: [JSONMember],
+        instant: Int,
+        truth: Int,
+        over side: HistorySide,
+        history: History
+    ) throws -> [GroundReading] {
+        let holding = ChoiceTable.truth(of: truth, isNegated: false)
+        
+        return [
+            GroundReading(
+                thing: object([JSONMember(name: "comes", value: object(subject))]),
+                values: try truths(of: truth, over: side)
+            ),
+            GroundReading(
+                thing: object([JSONMember(name: "came", value: object(subject))]),
+                values: try range(of: instant, where: holding, over: side, history: history)
+            )
+        ]
+    }
+    
+    /// The stage a reference without `stage` at an anchor's point means and the stage a stop without `stage` belongs
+    /// to, each by the event of its start, and the personal time of the stages `age` and `lived` read.
+    private func stageReadings(over side: HistorySide, history: History) throws -> [GroundReading] {
+        var readings: [GroundReading] = []
+        for meaning in meanings {
+            guard let node = history.node(of: meaning.point), let at = thing(of: meaning.point) else { continue }
+            
+            let meant = try meaning.stages.filter {
+                try side.admits(TimeConstraint(history.map.holding($0, from: node, to: node)))
+            }
+            readings.append(GroundReading(
+                thing: object([JSONMember(name: "means", value: object([
+                    member("entity", meaning.entity),
+                    JSONMember(name: "at", value: at)
+                ]))]),
+                values: sorted(meant.map(\.json))
+            ))
+        }
+        for stop in stops {
+            let belonging = try stop.stages.filter { key in
+                let atoms = world.supervaluation.stopping(stop.entity, at: stop.event, as: key, in: branch)
+                
+                return try side.admits(TimeConstraint(atoms))
+            }
+            readings.append(GroundReading(
+                thing: object([JSONMember(name: "stop", value: object([
+                    member("entity", stop.entity),
+                    member("event", stop.event)
+                ]))]),
+                values: sorted(belonging.map(\.json))
+            ))
+        }
+        for (key, point) in personal {
+            guard let at = thing(of: point), let length = history.personalTime(of: key, at: point) else { continue }
+            
+            let thing = object(stage(key) + [JSONMember(name: "at", value: at)])
+            readings.append(GroundReading(
+                thing: object([JSONMember(name: "personal", value: thing)]),
+                values: .object(JSONObject(distinct: length.members))
+            ))
+        }
+        
+        return readings
+    }
+    
+    /// The readings with each thing read more than once, as a choice a reading of the proposition makes anew each
+    /// time, read once: lists of values joined, other values the first.
+    private func merged(_ readings: [GroundReading]) -> [GroundReading] {
+        var merged: [GroundReading] = []
+        var indices: [String: Int] = [:]
+        for reading in readings {
+            guard let index = indices[reading.key] else {
+                indices[reading.key] = merged.count
+                merged.append(reading)
+                continue
+            }
+            
+            if case let .array(first) = merged[index].values, case let .array(other) = reading.values {
+                merged[index] = GroundReading(thing: reading.thing, values: sorted(first + other))
+            }
+        }
+        
+        return merged
+    }
+    
+    /// `[false]`, `[true]` or both: the truth values the node names in some history of the side.
+    private func truths(of node: Int, over side: HistorySide) throws -> JSONValue {
+        .array(try [true, false]
+            .filter { try side.admits(ChoiceTable.truth(of: node, isNegated: !$0)) }
+            .sorted { !$0 && $1 }
+            .map { .bool($0) })
+    }
+    
+    /// The places the node names in some history of the side, and `null` where it names somewhere no record names.
+    private func positions(of node: Int, over side: HistorySide) throws -> JSONValue {
+        let places = world.supervaluation.places
+        guard !places.isEmpty else { return .array([.null]) }
+        
+        var found: [JSONValue] = try places.indices
+            .filter { try side.admits(ChoiceTable.position(node, in: ($0 + 1)...($0 + 1), isNegated: false)) }
+            .map { .string(places[$0]) }
+        if try side.admits(ChoiceTable.position(node, in: 1...places.count, isNegated: true)) {
+            found.append(.null)
+        }
+        
+        return sorted(found)
+    }
+    
+    /// The range of the node over the histories of the side in which `constraint` holds; `null` where in none.
+    private func range(
+        of node: Int,
+        where constraint: TimeConstraint,
+        over side: HistorySide,
+        history: History
+    ) throws -> JSONValue {
+        let solutions = try side.admitting(constraint)
+        guard !solutions.isEmpty else { return .null }
+        
+        return history.holding(solutions).timeRange(ofNode: node).json
+    }
+    
+    /// The values each once, in ascending order as JSON text in the compact form.
+    private func sorted(_ values: [JSONValue]) -> JSONValue {
+        let writer = JSONWriter(form: .compact)
+        var keyed: [String: JSONValue] = [:]
+        for value in values {
+            keyed[writer.write(value)] = value
+        }
+        
+        return .array(keyed.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }.map(\.value))
+    }
+    
+    /// The members naming a stage: its entity, and the event of its start, `null` for a first stage with none.
+    private func stage(_ key: StageKey) -> [JSONMember] {
+        [member("entity", key.entity), JSONMember(name: "stage", value: key.json)]
+    }
+    
+    private func present(_ key: StageKey, at event: String) -> JSONValue {
+        object([JSONMember(name: "present", value: object(stage(key) + [member("event", event)]))])
+    }
+    
+    private func member(_ name: String, _ text: String) -> JSONMember {
+        JSONMember(name: name, value: .string(text))
+    }
+    
+    private func object(_ members: [JSONMember]) -> JSONValue {
+        .object(JSONObject(distinct: members))
+    }
+    
+    private static func points(of proposition: Proposition) -> [TimePoint] {
+        switch proposition {
+        case let .did(_, _, event, _):
+            return points(ofEvent: event)
+            
+        case let .says(_, _, that, event):
+            return points(ofEvent: event) + points(of: that)
+            
+        case let .knows(_, _, knowledge, at, _):
+            switch knowledge {
+            case let .event(event):
+                return points(ofEvent: event) + points(of: at)
+                
+            case let .proposition(that):
+                return points(of: that) + points(of: at)
+            }
+            
+        case let .believes(_, _, that, at, _):
+            return points(of: that) + points(of: at)
+            
+        case let .located(_, _, _, at), let .exists(_, _, at), let .age(_, _, _, at, _), let .fluent(_, _, at):
+            return points(of: at)
+            
+        case let .lived(_, _, from, to, _), let .elapsed(from, to, _):
+            return [point(of: from), point(of: to)]
+            
+        case let .precedes(earlier, later):
+            return points(ofEvent: earlier) + points(ofEvent: later)
+            
+        case let .when(anchor, time):
+            return [point(of: anchor)] + points(of: time)
+            
+        case let .not(inner), let .holdsIn(_, inner):
+            return points(of: inner)
+            
+        case .text:
+            return []
+        }
+    }
+    
+    /// The references to an entity the proposition reads at an anchor's point, each with whether it reads personal
+    /// time there.
+    private static func references(
+        of proposition: Proposition
+    ) -> [(entity: String, stage: String?, point: TimePoint, isPersonal: Bool)] {
+        switch proposition {
+        case let .exists(entity, stage, .anchor(anchor)),
+             let .located(entity, stage, _, .anchor(anchor)),
+             let .knows(.some(entity), stage, _, .anchor(anchor), _),
+             let .believes(.some(entity), stage, _, .anchor(anchor), _):
+            return [(entity: entity, stage: stage, point: point(of: anchor), isPersonal: false)]
+            
+        case let .fluent(fluent, stage, .anchor(anchor)):
+            return [(entity: fluent.entity, stage: stage, point: point(of: anchor), isPersonal: false)]
+            
+        case let .age(entity, stage, _, .anchor(anchor), _):
+            return [(entity: entity, stage: stage, point: point(of: anchor), isPersonal: true)]
+            
+        case let .lived(entity, stage, from, to, _):
+            return [from, to].map { (entity: entity, stage: stage, point: point(of: $0), isPersonal: true) }
+            
+        case let .not(inner), let .holdsIn(_, inner):
+            return references(of: inner)
+            
+        default:
+            return []
+        }
+    }
+    
+    private static func points(of moment: Moment) -> [TimePoint] {
+        switch moment {
+        case let .anchor(anchor):
+            return [point(of: anchor)]
+            
+        case let .time(time):
+            return points(of: time)
+        }
+    }
+    
+    private static func points(of time: Time) -> [TimePoint] {
+        time.forms.compactMap { form in
+            switch form {
+            case let .offset(_, anchor, _, _, _), let .within(_, anchor, _):
+                return point(of: anchor)
+                
+            case .at, .part:
+                return nil
+            }
+        }
+    }
+    
+    private static func points(ofEvent event: String) -> [TimePoint] {
+        [.event(event, .start), .event(event, .end)]
+    }
+    
+    private static func point(of anchor: Anchor) -> TimePoint {
+        .event(anchor.event, anchor.point == .start ? .start : .end)
+    }
+}

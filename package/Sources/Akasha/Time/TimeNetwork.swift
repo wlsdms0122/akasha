@@ -152,10 +152,7 @@ struct TimeNetwork {
     /// none of them reads is left out, as it is free in every placement. Where this network leaves a placement, a
     /// branch that leaves none fails on the added constraints, so the search branches on their choices first.
     func adding(_ constraints: [TimeConstraint]) -> TimeNetwork {
-        var numbers: [Int: Int] = [:]
-        for node in constraints.flatMap(\.nodes) where node >= nodeCount && numbers[node] == nil {
-            numbers[node] = nodeCount + numbers.count
-        }
+        let numbers = numbers(of: constraints)
         let added = numbers.isEmpty ? constraints : constraints.map { $0.renumbered(numbers) }
         let fixed = added.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
         
@@ -167,6 +164,17 @@ struct TimeNetwork {
             choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices,
             visitLimit: visitLimit
         )
+    }
+    
+    /// The number `adding(_:)` gives each node from `nodeCount` on that the constraints read: the next after this
+    /// network's nodes, in the order they are first read.
+    func numbers(of constraints: [TimeConstraint]) -> [Int: Int] {
+        var numbers: [Int: Int] = [:]
+        for node in constraints.flatMap(\.nodes) where node >= nodeCount && numbers[node] == nil {
+            numbers[node] = nodeCount + numbers.count
+        }
+        
+        return numbers
     }
     
     // MARK: - Private

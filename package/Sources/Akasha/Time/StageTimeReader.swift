@@ -55,7 +55,7 @@ struct StageTimeReader {
                 break
                 
             case .stop:
-                constraints.append(stopping(entity, at: id, start: start, end: end))
+                constraints.append(stopping(entity, at: id))
                 
             case let .laterStart(from, lived):
                 constraints += continuing(entity, at: id, from: from, lived: lived)
@@ -111,6 +111,26 @@ struct StageTimeReader {
         let others = stages.filter { $0 != stage }.map { map.holding($0, from: from, to: to) }
         
         return holding.negation().or(TimeConstraint(alternatives: others))
+    }
+    
+    /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
+    /// event holds in, the stop of its reading there is the event's end, the origin there is the stop's, and the
+    /// reading ranks before those that continue the stop (`StageMap`).
+    func stopping(_ entity: String, at event: String, as key: StageKey) -> [TimeAtom] {
+        let start = table.node(.event(event, .start))
+        let end = table.node(.event(event, .end))
+        
+        return map.branches(of: event).flatMap { branch in
+            var atoms = map.holding(key, in: branch, from: start, to: end)
+            guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
+            
+            atoms += equal(stop, end)
+            if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
+                atoms += equal(lag, frame.origin)
+            }
+            
+            return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
+        }
     }
     
     /// The personal times a reference to `entity` may read at `node` (AKASHA-8, Personal time): in the stage `stage`
@@ -376,26 +396,11 @@ struct StageTimeReader {
         return constraints
     }
     
-    /// The stop is that of one stage it may belong to, which holds its event in every branch the event holds in, the
-    /// origin of the stage's reading there is the stop's there, and the reading ranks before those that continue the
-    /// stop (`StageMap`).
-    private func stopping(_ entity: String, at event: String, start: Int, end: Int) -> TimeConstraint {
-        let branches = map.branches(of: event)
-        let alternatives = map.stopStages(of: entity, at: event).map { key in
-            branches.flatMap { branch in
-                var atoms = map.holding(key, in: branch, from: start, to: end)
-                guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
-                
-                atoms += equal(stop, end)
-                if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
-                    atoms += equal(lag, frame.origin)
-                }
-                
-                return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
-            }
-        }
+    /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.
+    private func stopping(_ entity: String, at event: String) -> TimeConstraint {
+        let stages = map.stopStages(of: entity, at: event)
         
-        return TimeConstraint(alternatives: alternatives)
+        return TimeConstraint(alternatives: stages.map { stopping(entity, at: event, as: $0) })
     }
     
     /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it

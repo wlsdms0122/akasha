@@ -1,0 +1,191 @@
+{
+ "rationale": "a world whose truths are true, false and open, each read with its grounds (AKASHA-6, Grounds)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_capital",
+    "kind": "place",
+    "name": "capital"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_port",
+    "kind": "place",
+    "name": "port"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oren",
+    "kind": "person",
+    "name": "oren"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "king",
+    "kind": "person",
+    "name": "king"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "name": "mira"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "pl_capital",
+    "b": "pl_port",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_vision",
+    "summary": "ev_vision",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "place": "pl_capital",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "ev_fall",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    },
+    "place": "pl_capital"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_king_dies",
+    "summary": "ev_king_dies"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_festival",
+    "summary": "ev_festival",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15
+     }
+    },
+    "place": "pl_capital",
+    "others": true,
+    "participants": [
+     {
+      "entity": "king"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "ev_market",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14
+     }
+    },
+    "place": "pl_port",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_coronation",
+    "summary": "ev_coronation",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "place": "pl_capital"
+   }
+  }
+ ]
+}

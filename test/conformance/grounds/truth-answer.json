@@ -1,0 +1,508 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 20,
+        "hour": 23,
+        "month": 1,
+        "year": 1
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "strict": true,
+        "value": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "strict": true,
+        "value": 24
+       }
+      }
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 20,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "day": 20,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": false,
+        "value": 0
+       },
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": false,
+        "value": 0
+       },
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": false,
+        "value": 0
+       },
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": false,
+        "value": 0
+       },
+       "most": null
+      }
+     }
+    ]
+   },
+   "label": "king-after-fall",
+   "truth": "open"
+  },
+  {
+   "grounds": {
+    "records": [
+     "ev_coronation",
+     "ev_fall"
+    ]
+   },
+   "label": "oren-knows-fall-at-coronation",
+   "truth": "false"
+  },
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": null
+      }
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 20,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 20,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_king_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "day": 20,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "end"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": true,
+        "value": -24
+       },
+       "most": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_fall",
+         "point": "start"
+        },
+        {
+         "event": "ev_king_dies",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "strict": false,
+        "value": 0
+       },
+       "most": null
+      }
+     }
+    ]
+   },
+   "label": "oren-knows-fall-at-end",
+   "truth": "open"
+  },
+  {
+   "grounds": {
+    "records": [
+     "ev_festival",
+     "ev_market"
+    ]
+   },
+   "label": "mira-at-festival",
+   "truth": "false"
+  },
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "did": {
+        "entity": "oren",
+        "event": "ev_festival",
+        "stage": null
+       }
+      },
+      "values": [
+       false
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "oren",
+        "event": "ev_festival",
+        "stage": null
+       }
+      },
+      "values": null
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "did": {
+        "entity": "oren",
+        "event": "ev_festival",
+        "stage": null
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "oren",
+        "event": "ev_festival",
+        "stage": null
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 15,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 15,
+        "hour": 23,
+        "month": 1,
+        "year": 1
+       }
+      }
+     }
+    ]
+   },
+   "label": "oren-at-festival",
+   "truth": "open"
+  }
+ ]
+}
