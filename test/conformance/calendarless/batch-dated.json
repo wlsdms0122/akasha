@@ -1,0 +1,65 @@
+{
+ "rationale": "a date, a lasts, a part form and an age, each of which needs a calendar",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_founding",
+    "summary": "The city is founded",
+    "time": {
+     "at": {
+      "year": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quarrel",
+    "summary": "Mara quarrels and stays angry for two days",
+    "time": {
+     "after": "ev_impact"
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "day": 2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_vigil",
+    "summary": "A vigil at night",
+    "time": {
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mara_nine",
+    "holds": {
+     "age": {
+      "entity": "mara",
+      "value": 9,
+      "at": "ev_impact"
+     }
+    }
+   }
+  }
+ ]
+}
