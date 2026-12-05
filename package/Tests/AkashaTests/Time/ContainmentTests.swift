@@ -64,6 +64,26 @@ struct ContainmentTests {
         ]
     }
     
+    /// The ship sails between the harbors six times, ten days each from day 10, every twenty days; Mira dines in the
+    /// cabin on day 112, two days out of harbor B, and toasts there on day 125, back in harbor A.
+    static let voyages = world + (0..<6).map { index in
+        let harbor = index % 2 == 0 ? "pl_harbor_b" : "pl_harbor_a"
+        
+        return move("ev_voyage_\(index)", "pl_ship", to: harbor, at: 10 + 20 * index, days: 10)
+    } + [
+        visit("ev_dinner", "mira", at: "pl_cabin", day: 112),
+        visit("ev_toast", "mira", at: "pl_cabin", day: 125)
+    ]
+    /// Riverton is ceded to kingdom B within hour 0 of day 300, which may take no time.
+    static let cession = world + [TimeFixture.event("ev_cede", #"\#(hour(300)), "effects": [\#(ceding)]"#)]
+    /// The ship is towed to harbor B from day 10 to day 20 and drifts into kingdom B from day 12 to day 14: the drift
+    /// started after the tow, so the tow does not end its stay, and from day 20 both stays hold.
+    static let tow = world + [
+        move("ev_tow", "pl_ship", to: "pl_harbor_b", at: 10, days: 10),
+        move("ev_drift", "pl_ship", to: "pl_kingdom_b", at: 12, days: 2),
+        visit("ev_toast", "mira", at: "pl_cabin", day: 22)
+    ]
+    
     /// Worlds, a `located` asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
         // The ship lies in harbor B from the end of the voyage.
@@ -89,7 +109,18 @@ struct ContainmentTests {
         (world + [docking], located("mira", "pl_dock", at: "ev_dock"), .true),
         (world + [docking], located("mira", "pl_harbor_a", at: "ev_dock"), .true),
         (world, located("pl_ship", "pl_ship", at: nil), .true),
-        (ship, located("pl_ship", "pl_ship", at: nil), .true)
+        (ship, located("pl_ship", "pl_ship", at: nil), .true),
+        // Many moves: one truth node for each lasting stay keeps the reading linear and decided.
+        (voyages, located("mira", "pl_kingdom_a", at: "ev_toast"), .true),
+        (voyages, located("mira", "pl_kingdom_b", at: "ev_toast"), .false),
+        (voyages, located("mira", "pl_harbor_a", at: "ev_dinner"), .false),
+        // At the cession's start Riverton lies in kingdom A; at its end in kingdom B, and in kingdom A too where the
+        // cession takes no time, as both stays hold that instant.
+        (cession, located("pl_riverton", "pl_kingdom_a", at: "ev_cede"), .true),
+        (cession, located("pl_riverton", "pl_kingdom_b", at: ending("ev_cede")), .true),
+        (cession, located("pl_riverton", "pl_kingdom_a", at: ending("ev_cede")), .open),
+        // Overlapping stays: the tow's stay in harbor B holds while the drift's in kingdom B does.
+        (tow, located("mira", "pl_harbor_b", at: "ev_toast"), .true)
     ]
     /// Worlds refused at the time stage, and the records refused.
     private static let refusals: [([String], [String])] = [
@@ -188,6 +219,11 @@ struct ContainmentTests {
     }
     
     // MARK: - Private
+    /// The `location` effect that cedes Riverton to kingdom B.
+    private static var ceding: String {
+        #"{"kind": "location", "entity": "pl_riverton", "place": "pl_kingdom_b", "way": "ceded by treaty"}"#
+    }
+    
     /// An event in hour 0 of day 5 at the dock, with the ship taking part and Mira in its cabin.
     private static var docking: String {
         let participants = #"[{"entity": "pl_ship"}, {"entity": "mira", "place": "pl_cabin"}]"#
@@ -197,9 +233,14 @@ struct ContainmentTests {
     
     /// `located` at an event, or at day 5 without one.
     private static func located(_ entity: String, _ place: String, at event: String?) -> String {
-        let moment = event.map { #""\#($0)""# } ?? #"{"at": \#(date(5))}"#
+        let moment = event.map { $0.hasPrefix("{") ? $0 : #""\#($0)""# } ?? #"{"at": \#(date(5))}"#
         
         return #"{"located": {"entity": "\#(entity)", "place": "\#(place)", "at": \#(moment)}}"#
+    }
+    
+    /// The end of the event, as an anchor.
+    private static func ending(_ event: String) -> String {
+        #"{"event": "\#(event)", "point": "end"}"#
     }
     
     private static func branched(_ branch: String, _ proposition: String) -> String {
