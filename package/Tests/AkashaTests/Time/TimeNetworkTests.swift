@@ -117,6 +117,49 @@ struct TimeNetworkTests {
         #expect(sut.hasHistory)
     }
     
+    @Test("a network holding an unknown condition is unconfirmed, though it may hold a history")
+    func unknownIsUnconfirmed() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [
+            TimeConstraint([.difference(from: 1, to: 2, most: Bound(-1))]),
+            .unknown
+        ])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .unconfirmed)
+        #expect(sut.hasHistory)
+    }
+    
+    @Test("a network no placement meets is left with none, though it holds an unknown condition")
+    func unknownKeepsEmpty() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.broken, .unknown])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .empty)
+        #expect(!sut.hasHistory)
+    }
+    
+    @Test("a choice between an unknown condition and an exact one is found under the exact one")
+    func exactAlternativeFirst() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [
+            TimeConstraint(alternatives: [[.unknown], [.difference(from: 1, to: 2, most: Bound(-1))]])
+        ])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }
