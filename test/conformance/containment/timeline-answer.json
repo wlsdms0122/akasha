@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "id": "ev_council",
+   "range": {
+    "earliest": {
+     "day": 15,
+     "hour": 0,
+     "month": 4,
+     "year": 1
+    },
+    "latest": {
+     "day": 15,
+     "hour": 0,
+     "month": 4,
+     "year": 1
+    }
+   },
+   "truth": "undecided"
+  },
+  {
+   "id": "ev_dinner",
+   "range": {
+    "earliest": {
+     "day": 12,
+     "hour": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 12,
+     "hour": 0,
+     "month": 1,
+     "year": 1
+    }
+   },
+   "truth": "undecided"
+  },
+  {
+   "id": "ev_fair",
+   "range": {
+    "earliest": {
+     "day": 20,
+     "hour": 0,
+     "month": 7,
+     "year": 1
+    },
+    "latest": {
+     "day": 20,
+     "hour": 0,
+     "month": 7,
+     "year": 1
+    }
+   },
+   "truth": "true"
+  },
+  {
+   "id": "ev_market",
+   "range": {
+    "earliest": {
+     "day": 20,
+     "hour": 0,
+     "month": 7,
+     "year": 1
+    },
+    "latest": {
+     "day": 10,
+     "hour": 2,
+     "month": 2,
+     "year": 2
+    }
+   },
+   "truth": "open"
+  }
+ ]
+}
