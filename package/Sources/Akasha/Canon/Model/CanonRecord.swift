@@ -44,6 +44,12 @@ struct CanonRecord: Equatable {
         return recurrence
     }
     
+    var route: Route? {
+        guard case let .route(route) = form else { return nil }
+        
+        return route
+    }
+    
     // MARK: - Initializer
     init(
         id: String,
@@ -60,8 +66,9 @@ struct CanonRecord: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch): an event, a statement or a recurrence in the
-    // branches it names, every other record in every branch. `nil` is the one branch of a world without branches.
+    // Whether it holds in `branch` (AKASHA-9, What holds in a branch): an event, a statement, a recurrence or a
+    // route in the branches it names, every other record in every branch. `nil` is the one branch of a world without
+    // branches.
     func holds(in branch: String?) -> Bool {
         guard let branch else { return true }
         
@@ -73,6 +80,9 @@ struct CanonRecord: Equatable {
         }
         if let recurrence {
             return recurrence.holds(in: branch)
+        }
+        if let route {
+            return route.holds(in: branch)
         }
         
         return true

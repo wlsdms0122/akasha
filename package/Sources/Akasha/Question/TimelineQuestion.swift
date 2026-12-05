@@ -101,7 +101,7 @@ struct TimelineQuestion: Question {
         case let .location(entity, _, place, _, _):
             return [entity, place]
             
-        case let .learns(entity, _, _, from, _):
+        case let .learns(entity, _, _, from, _, _):
             return [entity] + (from.map { [$0.entity] } ?? [])
             
         case let .says(entity, _, to, _):

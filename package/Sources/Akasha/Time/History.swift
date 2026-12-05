@@ -42,7 +42,7 @@ struct History {
     }
     
     // MARK: - Public
-    // The same histories, with the stages read in `branch`.
+    // The same histories, with the stages and routes read in `branch`.
     func reading(in branch: String?) -> History {
         History(
             solutions: solutions,
@@ -50,7 +50,7 @@ struct History {
             reference: reference,
             map: map.reading(in: branch),
             stays: stays,
-            travel: travel,
+            travel: travel.reading(in: branch),
             ageLength: ageLength
         )
     }

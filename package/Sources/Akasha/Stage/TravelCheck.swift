@@ -15,9 +15,9 @@
 //   compared;
 // - the time between the two is read as its most, the greatest of 0 and the distance from the end of either to the
 //   start of the other;
-// - the travel time is the weakest over the routes with `period` the trip may or may not take and the means it may
-//   have: the later stay's where the order is fixed and no other stay may lie between, none or either stay's
-//   otherwise.
+// - the travel time is that of the routes holding in the branch, the weakest over those with `period` the trip may
+//   or may not take and the means it may have: the later stay's where the order is fixed and no other stay may lie
+//   between, none or either stay's otherwise.
 struct TravelCheck {
     // MARK: - Property
     // Routes with `period` serving one pair past which its travel time is not read.
@@ -73,7 +73,7 @@ struct TravelCheck {
         moves: [Stay],
         branch: String?
     ) -> CheckReason? {
-        let travel = history.travel
+        let travel = history.travel.reading(in: branch)
         let (first, second) = pair
         guard
             !travel.isNested(first.place, second.place),

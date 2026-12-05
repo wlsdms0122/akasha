@@ -5,11 +5,12 @@
 
 // Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
 // (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
-// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give puts on
-// coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of knowing; AKASHA-2,
-// Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition speaks of time,
-// stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in propositions;
-// AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its own.
+// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give, but one with
+// `way` or `from`, puts on coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of
+// knowing; AKASHA-2, Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition
+// speaks of time, stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in
+// propositions; AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its
+// own.
 struct RecordTimeReader {
     // MARK: - Property
     // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
@@ -51,11 +52,24 @@ struct RecordTimeReader {
             let branchMap = map.reading(in: branch)
             let branchChoices = choices.reading(in: branch)
             let stageReader = StageTimeReader(map: branchMap, table: table, reader: reader, containment: containment)
+            let whereaboutsReader = WhereaboutsReader(
+                stays: stays,
+                map: branchMap,
+                stageReader: stageReader,
+                containment: containment,
+                travel: travel.reading(in: branch),
+                choices: branchChoices,
+                reader: reader,
+                table: table
+            )
             stageReaders[branch] = stageReader
             eventReaders[branch] = EventPropositionReader(
                 canon: canon,
                 branch: branch,
                 stageReader: stageReader,
+                map: branchMap,
+                choices: branchChoices,
+                whereabouts: whereaboutsReader,
                 table: table
             )
             fluentReaders[branch] = FluentTimeReader(
@@ -65,16 +79,7 @@ struct RecordTimeReader {
                 choices: branchChoices,
                 table: table
             )
-            whereaboutsReaders[branch] = WhereaboutsReader(
-                stays: stays,
-                map: branchMap,
-                stageReader: stageReader,
-                containment: containment,
-                travel: travel,
-                choices: branchChoices,
-                reader: reader,
-                table: table
-            )
+            whereaboutsReaders[branch] = whereaboutsReader
             knowledgeReaders[branch] = KnowledgeReader(
                 canon: canon,
                 stageReader: stageReader,
