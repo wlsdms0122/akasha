@@ -43,6 +43,11 @@ struct Whereabout {
         to.map { StayEnding(node: $0, atoms: isCut.map { Self.truth(of: $0, isNegated: false) } ?? []) }
     }
     
+    /// Its instants in one history.
+    var interval: StayInterval {
+        StayInterval(from: from, ending: ending)
+    }
+    
     // MARK: - Initializer
     init(_ stay: Stay) {
         self.entity = stay.entity

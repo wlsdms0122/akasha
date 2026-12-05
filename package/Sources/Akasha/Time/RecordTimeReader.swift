@@ -57,7 +57,13 @@ struct RecordTimeReader {
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
             let branchChoices = choices.reading(in: branch)
-            let stageReader = StageTimeReader(map: branchMap, table: table, reader: reader, containment: containment)
+            let stageReader = StageTimeReader(
+                map: branchMap,
+                table: table,
+                reader: reader,
+                containment: containment,
+                stays: stays
+            )
             let whereaboutsReader = WhereaboutsReader(
                 stays: stays,
                 map: branchMap,
@@ -289,10 +295,12 @@ struct RecordTimeReader {
                 constraints += self.constraints(of: proposition, isNegated: false, in: branch)
             }
         }
-        // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there.
+        // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
+        // place the event names exists where the places that contain it there do.
         for branch in branches where event.holds(in: branch) {
             constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
+            constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
         }
         
         return RecordTime(
