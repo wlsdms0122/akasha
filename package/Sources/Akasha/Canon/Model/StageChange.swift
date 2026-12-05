@@ -11,8 +11,9 @@ enum StageChange: Equatable {
     case firstStart
     // A stop at the end of its event, of the stage the start in `stage` begins where given.
     case stop(stage: String?)
-    // The start of a later stage, continuing the personal time from the stop of the entity the event `from` holds.
-    case laterStart(from: String, lived: Span?)
+    // The start of a later stage, continuing the greatest personal time at the stops of the entity the events of
+    // `from` hold, in the order recorded.
+    case laterStart(from: [String], lived: Span?)
     
     var isStart: Bool {
         guard case .stop = self else { return true }
@@ -21,12 +22,13 @@ enum StageChange: Equatable {
     }
     
     // MARK: - Initializer
-    // `ends` with `from` or `lived`, `stage` without `ends`, or `lived` without `from` is no form of the three.
+    // `ends` with `from` or `lived`, `stage` without `ends`, or `lived` without `from` is no form of the three. `from`
+    // is one event id or an array of at least one, each once.
     init?(_ object: inout FieldObject, entity: String?, branches: [String]?, reader: FormReader) {
         let ends = reader.flag(object.field("ends"), holding: true)
         let stage = reader.stage(object.field("stage"), of: entity)
         let continued = entity.map { ReferenceRequirement.stop(of: $0, branches: branches) } ?? .event
-        let from = reader.id(object.field("from"), of: continued)
+        let from = Self.stops(object.field("from"), of: continued, reader: reader)
         let lived = Span(object.field("lived"), reader: reader)
         let holdsEnds = object.holds("ends")
         let holdsFrom = object.holds("from")
@@ -46,4 +48,10 @@ enum StageChange: Equatable {
     
     // MARK: - Public
     // MARK: - Private
+    private static func stops(_ field: Field?, of requirement: ReferenceRequirement, reader: FormReader) -> [String]? {
+        guard let field else { return nil }
+        guard case .array = field.value else { return reader.id(field, of: requirement).map { [$0] } }
+        
+        return reader.distinctIds(field, of: requirement)
+    }
 }
