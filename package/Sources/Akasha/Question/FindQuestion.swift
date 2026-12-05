@@ -8,6 +8,8 @@
 struct FindQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"text": <string>}"#
+    static let answer = "the ids of the records whose id, name, alias, summary or question contains the text"
     
     private let world: WorldHistory
     private let text: [Unicode.Scalar]

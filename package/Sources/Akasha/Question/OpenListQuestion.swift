@@ -8,6 +8,8 @@
 struct OpenListQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{}"#
+    static let answer = "the open questions"
     
     private let world: WorldHistory
     

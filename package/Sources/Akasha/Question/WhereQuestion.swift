@@ -14,6 +14,8 @@
 struct WhereQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}"#
+    static let answer = "the places where the entity is, true or open, with the stays that place it there"
     
     private let reading: EntityReading
     

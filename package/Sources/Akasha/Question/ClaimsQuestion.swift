@@ -14,6 +14,8 @@
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"entity"?: <id>}"#
+    static let answer = "every claim, or each claim about the entity, with its truth"
     
     private let world: WorldHistory
     private let entity: String?
