@@ -1,24 +1,6 @@
 {
  "events": [
   {
-   "id": "ev_council",
-   "range": {
-    "earliest": {
-     "day": 15,
-     "hour": 0,
-     "month": 1,
-     "year": 2
-    },
-    "latest": {
-     "day": 15,
-     "hour": 0,
-     "month": 1,
-     "year": 2
-    }
-   },
-   "truth": "open"
-  },
-  {
    "id": "ev_dinner",
    "range": {
     "earliest": {
@@ -32,6 +14,24 @@
      "hour": 0,
      "month": 1,
      "year": 1
+    }
+   },
+   "truth": "open"
+  },
+  {
+   "id": "ev_council",
+   "range": {
+    "earliest": {
+     "day": 15,
+     "hour": 0,
+     "month": 1,
+     "year": 2
+    },
+    "latest": {
+     "day": 15,
+     "hour": 0,
+     "month": 1,
+     "year": 2
     }
    },
    "truth": "open"
