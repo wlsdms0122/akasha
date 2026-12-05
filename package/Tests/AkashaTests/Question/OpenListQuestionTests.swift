@@ -130,6 +130,35 @@ struct OpenListQuestionTests {
         #expect(answer == expected)
     }
     
+    @Test("a route of one branch gives a known-way time in that branch alone")
+    func listsWayInBranch() throws {
+        // Given
+        let world = try fixture.world([TimeFixture.calendar, Self.mara] + [
+            #"{"type": "entity", "id": "inn", "kind": "place"}"#,
+            #"{"type": "entity", "id": "ford", "kind": "place"}"#,
+            #"{"type": "entity", "id": "keep", "kind": "place"}"#,
+            #"{"type": "branch", "id": "br_a"}"#,
+            #"{"type": "branch", "id": "br_b"}"#,
+            #"{"type": "route", "id": "rt_a", "a": "inn", "b": "ford", "travel": {"day": 2}}"#,
+            #"{"type": "route", "id": "rt_b", "a": "keep", "b": "ford", "travel": {"day": 2}, "branches": ["br_b"]}"#,
+            TimeFixture.event("ev_a", TimeFixture.day(1) + #", "place": "inn", "participants": [{"entity": "mara"}]"#),
+            TimeFixture.event("ev_b", TimeFixture.day(2) + #", "place": "keep", "participants": [{"entity": "mara"}]"#)
+        ])
+        let sut = fixture
+        
+        // When
+        let answer = sut.asked("open", "{}", in: world)
+        
+        // Then
+        let expected = try fixture.expected(#"""
+            {"branches": [{"branch": "br_a", "questions": []},
+                          {"branch": "br_b", "questions": [{"kind": "way", "entity": "mara", "places": ["inn", "keep"],
+                            "trips": [{"stays": ["ev_a", "ev_b"], "gap": {"value": 48, "strict": true}}],
+                            "known": 96}]}]}
+            """#)
+        #expect(answer == expected)
+    }
+    
     @Test("in a world with branches, the questions are listed in each branch")
     func listsBranches() throws {
         // Given
