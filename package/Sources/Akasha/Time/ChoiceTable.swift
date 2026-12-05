@@ -89,16 +89,16 @@ struct ChoiceTable {
         truth(of: texts[branch]?[Array(text.utf8)] ?? table.makeNode(), isNegated: isNegated)
     }
     
-    // Where the fluent holds before its first change, or where it does not; `nil` where that is no set of
-    // alternatives here, as for a value the records never give.
-    func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint? {
+    // Where the fluent holds before its first change, or where it does not.
+    func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint {
         switch fluent {
         case let .attribute(entity, key, value):
             let node = attributes[branch]?[entity]?[key] ?? table.makeNode()
             let given = values[entity]?[key] ?? []
             guard let index = given.firstIndex(of: value) else {
-                // Another value lies where none the records give does, among other choices.
-                return isNegated ? nil : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
+                // Another value lies where none the records give does, among other choices, and may be this one or not,
+                // so the negation holds in every placement.
+                return isNegated ? .always : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
             }
             
             var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
@@ -135,7 +135,7 @@ struct ChoiceTable {
             .difference(from: 0, to: node, most: Bound(run.upperBound))
         ])
         
-        return isNegated ? holding.negation() ?? .always : holding
+        return isNegated ? holding.negation() : holding
     }
     
     // The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.

@@ -66,6 +66,9 @@ struct SettledNetwork {
                 
             case .never:
                 return nil
+                
+            case .unknown:
+                break
             }
         }
         // A settled network that no atom changed is settled still.
@@ -163,7 +166,7 @@ struct SettledNetwork {
                 combine(result, narrow(&matrix, by: link))
             }
             
-        case .difference, .never:
+        case .difference, .never, .unknown:
             return .unchanged
         }
     }

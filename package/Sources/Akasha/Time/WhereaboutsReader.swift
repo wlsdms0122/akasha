@@ -59,7 +59,7 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Public
-    // The constraint `located` makes, or its negation; none where it is not read.
+    // The constraint `located` makes, or its negation; `.unknown` where it is not read.
     func constraints(
         of entity: String,
         stage: String?,
@@ -68,7 +68,9 @@ struct WhereaboutsReader {
         isNegated: Bool
     ) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            guard let window = stageReader.window(of: moment), let run = containment.run(of: place) else { return [] }
+            guard let window = stageReader.window(of: moment), let run = containment.run(of: place) else {
+                return [.unknown]
+            }
             
             return failing(entity, stage: stage, place: place, run: run, over: window)
         }
@@ -76,7 +78,7 @@ struct WhereaboutsReader {
             let point = stageReader.point(of: moment, isNegated: isNegated),
             let run = containment.run(of: place)
         else {
-            return []
+            return [.unknown]
         }
         
         var anchor: TimePoint?
@@ -87,23 +89,13 @@ struct WhereaboutsReader {
         let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
         var result = TimeConstraint.never
         if isNegated {
-            guard let none = TimeConstraint(alternatives: guards).negation() else { return [] }
-            
-            result = none
+            result = TimeConstraint(alternatives: guards).negation()
         }
         for (key, held) in zip(stages, guards) {
             let body = isNegated
                 ? failing(key, place: place, run: run, at: point.node, anchor: anchor)
                 : holding(key, place: place, run: run, at: point.node, anchor: anchor)
-            guard
-                let body,
-                let picked = TimeConstraint(point.atoms + held).and(body),
-                let joined = result.or(picked)
-            else {
-                return []
-            }
-            
-            result = joined
+            result = result.or(TimeConstraint(point.atoms + held).and(body))
         }
         
         return [result]
@@ -125,21 +117,15 @@ struct WhereaboutsReader {
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: entity, stage: stage, in: window) {
             for stay in stays(of: reading.key) where containment.contains(place, stay.place) {
-                let missed = meaning(stay, reading.key, isNegated: true).flatMap { other in
-                    reading.window.misses(from: stay.from, to: stay.to)?.or(other)
-                }
-                if let failed = missed?.or(reading.others) {
-                    constraints.append(failed)
-                }
+                let missed = reading.window.misses(from: stay.from, to: stay.to)
+                    .or(meaning(stay, reading.key, isNegated: true))
+                constraints.append(missed.or(reading.others))
             }
             for anchor in choices.anchors(of: reading.key) {
                 let node = table.node(anchor)
-                let missed = failing(reading.key, place: place, run: run, at: node, anchor: anchor).flatMap { body in
-                    reading.window.misses(from: node, to: node)?.or(body)
-                }
-                if let failed = missed?.or(reading.others) {
-                    constraints.append(failed)
-                }
+                let missed = reading.window.misses(from: node, to: node)
+                    .or(failing(reading.key, place: place, run: run, at: node, anchor: anchor))
+                constraints.append(missed.or(reading.others))
             }
         }
         
@@ -154,36 +140,20 @@ struct WhereaboutsReader {
         run: ClosedRange<Int>,
         at node: Int,
         anchor: TimePoint?
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         var present = TimeConstraint.never
         var unrefuted = TimeConstraint.always
         for stay in stays(of: key) {
             if containment.contains(place, stay.place) {
-                guard
-                    let meant = meaning(stay, key, isNegated: false),
-                    let inside = meant.and(TimeConstraint(inside(stay, node))),
-                    let joined = present.or(inside)
-                else {
-                    return nil
-                }
-                
-                present = joined
+                present = present.or(meaning(stay, key, isNegated: false).and(TimeConstraint(inside(stay, node))))
             } else {
-                guard
-                    let other = meaning(stay, key, isNegated: true),
-                    let clear = nearness(of: stay, key, to: place, at: node, isNegated: true),
-                    let either = other.or(clear),
-                    let narrowed = unrefuted.and(either)
-                else {
-                    return nil
-                }
-                
-                unrefuted = narrowed
+                let clear = nearness(of: stay, key, to: place, at: node, isNegated: true)
+                unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(clear))
             }
         }
         let position = choices.position(of: key, at: anchor, in: run, isNegated: false)
         
-        return unrefuted.and(position).flatMap { present.or($0) }
+        return present.or(unrefuted.and(position))
     }
     
     // Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
@@ -194,43 +164,28 @@ struct WhereaboutsReader {
         run: ClosedRange<Int>,
         at node: Int,
         anchor: TimePoint?
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         var absent = TimeConstraint.always
         var refuted = TimeConstraint.never
         for stay in stays(of: key) {
             if containment.contains(place, stay.place) {
-                guard
-                    let other = meaning(stay, key, isNegated: true),
-                    let either = other.or(TimeConstraint(alternatives: outside(stay, node))),
-                    let narrowed = absent.and(either)
-                else {
-                    return nil
-                }
-                
-                absent = narrowed
+                let other = meaning(stay, key, isNegated: true)
+                absent = absent.and(other.or(TimeConstraint(alternatives: outside(stay, node))))
             } else {
-                guard
-                    let meant = meaning(stay, key, isNegated: false),
-                    let near = nearness(of: stay, key, to: place, at: node, isNegated: false),
-                    let both = meant.and(near),
-                    let joined = refuted.or(both)
-                else {
-                    return nil
-                }
-                
-                refuted = joined
+                let near = nearness(of: stay, key, to: place, at: node, isNegated: false)
+                refuted = refuted.or(meaning(stay, key, isNegated: false).and(near))
             }
         }
         let position = choices.position(of: key, at: anchor, in: run, isNegated: true)
         
-        return refuted.or(position).flatMap { absent.and($0) }
+        return absent.and(refuted.or(position))
     }
     
     private func stays(of key: StageKey) -> [Stay] {
         stays.stays(of: key, in: map)
     }
     
-    private func meaning(_ stay: Stay, _ key: StageKey, isNegated: Bool) -> TimeConstraint? {
+    private func meaning(_ stay: Stay, _ key: StageKey, isNegated: Bool) -> TimeConstraint {
         stageReader.meaning(
             key,
             by: stay.entity,
@@ -245,20 +200,21 @@ struct WhereaboutsReader {
     
     // Where `node` lies nearer to the stay than the travel time between its place and `place`, with the strongest
     // travel time the trip may have; negated, where it does not, with the weakest. One alternative inside the stay,
-    // and on each side of it one for each way the routes' periods may stand.
+    // and on each side of it one for each way the routes' periods may stand. `unknown` where the routes are too many
+    // or their numbers leave `Int`'s range.
     private func nearness(
         of stay: Stay,
         _ key: StageKey,
         to place: String,
         at node: Int,
         isNegated: Bool
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         guard !travel.isNested(stay.place, place) else { return isNegated ? .always : .never }
         
         let serving = travel.serving(stay.place, place)
         let fixed = serving.filter { travel.routes[$0].period == nil }
         let periodic = serving.filter { travel.routes[$0].period != nil }
-        guard periodic.count <= 6 else { return nil }
+        guard periodic.count <= 6 else { return .unknown }
         
         let byMeans: [String?] = stay.means.map { stays(of: key).count == 1 ? [$0] : [nil, $0] } ?? [nil]
         var alternatives: [[TimeAtom]] = []
@@ -274,7 +230,9 @@ struct WhereaboutsReader {
                 (leave: node, arrive: stay.from, means: byMeans)
             ]
             for side in sides {
-                guard let ways = try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) else { return nil }
+                guard let ways = try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) else {
+                    return .unknown
+                }
                 
                 for way in ways {
                     let routes = TripRoutes(atoms: way.atoms, taken: fixed + way.taken, undecided: way.undecided)
@@ -284,15 +242,15 @@ struct WhereaboutsReader {
                         to: side.arrive,
                         most: isNegated ? bounds.weakest : bounds.strongest
                     )
-                    let distance = isNegated ? within.negation() ?? [] : [within]
+                    let distance = isNegated ? within.negation() : [within]
                     let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
                     alternatives.append([after] + way.atoms + distance)
                 }
             }
         } catch {
-            return nil
+            return .unknown
         }
-        guard alternatives.count <= 64 else { return nil }
+        guard alternatives.count <= 64 else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives)
     }

@@ -17,9 +17,18 @@ enum TimeAtom {
     case link(DifferenceLink)
     // A number past `Int`'s range: no placement meets it.
     case never
+    // A condition the atoms cannot state: the search takes it as met, so it only loosens the network, and no
+    // placement is known to meet it.
+    case unknown
     
     var isNever: Bool {
         guard case .never = self else { return false }
+        
+        return true
+    }
+    
+    var isUnknown: Bool {
+        guard case .unknown = self else { return false }
         
         return true
     }
@@ -39,27 +48,28 @@ enum TimeAtom {
         case let .link(link):
             return [link.from, link.to, link.baseFrom, link.baseTo]
             
-        case .never:
+        case .never, .unknown:
             return []
         }
     }
     
     // MARK: - Initializer
     // MARK: - Public
-    // The atoms of which one holds where this one does not; `nil` where that is not a set of atoms, as for a
-    // granule's start.
-    func negation() -> [TimeAtom]? {
+    // The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a
+    // granule's start or a bound whose negation leaves `Int`'s range. `.never` is not negated: a negated constraint
+    // skips the alternatives that hold it.
+    func negation() -> [TimeAtom] {
         switch self {
         case let .difference(from, to, most):
-            guard let value = try? most.value.negated() else { return nil }
+            guard let value = try? most.value.negated() else { return [.unknown] }
             
             return [.difference(from: to, to: from, most: Bound(value, isStrict: !most.isStrict))]
             
         case let .link(link):
             return link.negation().map { .link($0) }
             
-        case .alignment, .step, .never:
-            return nil
+        case .alignment, .step, .never, .unknown:
+            return [.unknown]
         }
     }
     
@@ -85,6 +95,9 @@ enum TimeAtom {
             
         case .never:
             return .never
+            
+        case .unknown:
+            return .unknown
         }
     }
     

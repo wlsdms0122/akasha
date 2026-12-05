@@ -135,7 +135,7 @@ struct Placement {
             
             return isWithin(difference, least: link.range.least) && isWithin(difference, most: link.range.most)
             
-        case .never:
+        case .never, .unknown:
             return false
         }
     }
