@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// Reads `located` (AKASHA-4, Whereabouts in one history) in the stage the reference means: `false` where none holds
+/// Reads `located` (AKASHA-11, Whereabouts in one history) in the stage the reference means: `false` where none holds
 /// the instant, `true` where a stay at a place `place` contains holds it, `false` where a stay elsewhere lies nearer
 /// than the travel time, and otherwise the stage's position (`ChoiceTable`). Each polarity is written on its own; the
 /// holding side reads the weakest travel time a trip may have, the failing side the strongest. A mover's stays, and a
@@ -141,7 +141,7 @@ struct WhereaboutsReader {
         return result
     }
     
-    /// The constraints that no history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history),
+    /// The constraints that no history puts a place inside a place it contains (AKASHA-11, Whereabouts in one history),
     /// for each stay of a place the event gives in the branch read: where the stay is of a stage of the place, at its
     /// first instant the place does not contain the stay's place. A cycle at an instant has a latest-starting stay
     /// among its links, and the others hold at its start, so the starts are enough.
@@ -421,7 +421,7 @@ struct WhereaboutsReader {
         return reader.definitions.truth(of: put)
     }
     
-    /// Where the stay rules `located` out at the reader's instant (AKASHA-4, Whereabouts in one history): it is of the
+    /// Where the stay rules `located` out at the reader's instant (AKASHA-11, Whereabouts in one history): it is of the
     /// stage, `place` does not contain its place there, the instant is nearer to it than the travel time, and no
     /// explained move lies between; negated, where one of those fails. Read through a truth node.
     private func refuting(
@@ -543,7 +543,7 @@ struct WhereaboutsReader {
         )
     }
     
-    /// Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
+    /// Where an explained move of the stage lies between the stay and `node` (AKASHA-11, Whereabouts in one history):
     /// the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
     /// than its start. Negated, where none does.
     private func crossing(_ stay: Whereabout, _ key: StageKey, at node: Int, isNegated: Bool) -> TimeConstraint {

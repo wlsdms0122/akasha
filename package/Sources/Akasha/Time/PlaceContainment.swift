@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// The places of the world and what contains what (AKASHA-4, Event fields read here): a place contains itself, the
+/// The places of the world and what contains what (AKASHA-11, Event fields read here): a place contains itself, the
 /// places `within` it, and so on down. The places are numbered from 1 in depth-first order from each place `within`
 /// no place, children in ascending code point order of their ids, so the places a place contains are one run of
 /// numbers. A **mover** is a place with a stay of its own in some branch: a participant entry or a `location` effect
-/// for it (AKASHA-4, Whereabouts in one history). A world with none keeps this one tree for all time.
+/// for it (AKASHA-11, Whereabouts in one history). A world with none keeps this one tree for all time.
 struct PlaceContainment {
     // MARK: - Property
     /// The places with a stay of their own.

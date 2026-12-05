@@ -11,7 +11,7 @@ struct Entity: Equatable {
     let kind: String
     let name: String?
     let aliases: [String]?
-    /// The place that holds it, a place only (AKASHA-4).
+    /// The place that holds it until an event moves it, a place only (AKASHA-11, Event fields read here).
     let within: String?
     let attributes: JSONObject?
     let relations: [EntityRelation]?

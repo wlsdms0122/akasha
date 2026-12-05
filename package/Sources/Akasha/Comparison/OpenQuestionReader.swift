@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// Gathers the open questions of a world in a branch (AKASHA-6, Open questions), over the records that hold there and
-/// the histories of that branch, in the order of the kinds and then by key: each `open` record; each event whose start
-/// is unbounded on either side; the `source` and `way` questions (AKASHA-4, Open questions); and each claim whose truth
-/// is `"open"` (AKASHA-2, Claims), or `"undecided"`, listed as an open one is (AKASHA-6, Answers), named
-/// `<event>/<index of the effect>`. Both the `open` question and an impact's `open` read them here.
+/// Gathers the open questions of a world in a branch (AKASHA-6, Open questions; AKASHA-4, Open questions; AKASHA-11,
+/// Open questions; AKASHA-2, Claims), over the records that hold there and the histories of that branch, in the order
+/// of the kinds and then by key. An `"undecided"` claim is listed as an open one is (AKASHA-6, Answers). Both the
+/// `open` question and an impact's `open` read them here.
 struct OpenQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
