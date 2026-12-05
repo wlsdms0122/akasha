@@ -1,0 +1,121 @@
+{
+ "rationale": "Production change after night 2 (lead writer): 백호 taught 연 to pick locks years ago (the lessons, and 백호's lock attribute now 능숙 from the start), and has known 연 is the thief since the first robbery (he recognizes his own technique on the salt house lock that morning). The statement that 백호 did not know the thief is deleted: the change replaces it. 주형 never learned of the lessons (statement).",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baekho",
+    "kind": "person",
+    "name": "백호",
+    "aliases": [
+     "주형의 집사"
+    ],
+    "attributes": {
+     "자물쇠": "능숙"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-lockpick-lessons",
+    "summary": "백호가 소화를 잃은 열여섯 살 연을 몰래 돌보며 자물쇠 따는 법을 가르친다",
+    "time": {
+     "at": {
+      "year": 306,
+      "month": 4
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "end": {
+     "at": {
+      "year": 306,
+      "month": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "baekho",
+      "role": "스승"
+     },
+     {
+      "entity": "yeon",
+      "role": "제자"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "yeon",
+      "key": "자물쇠",
+      "value": "능숙"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-baekho-sees-lock",
+    "summary": "털린 소금 조합관 금고 자물쇠를 본 백호가 자기가 가르친 솜씨를 알아본다. 그날부터 백호는 연이 도둑인 줄 안다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 11
+     }
+    },
+    "place": "pl-salt-house",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "baekho"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "baekho",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "id": "st-nk-thief-baekho"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-lessons-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-n2-gal",
+       "event": "ev-lockpick-lessons"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

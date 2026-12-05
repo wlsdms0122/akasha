@@ -1,0 +1,881 @@
+{
+ "rationale": "Everything before the prologue, untagged (both endings share it): births, 연 born the unacknowledged son of 주형 (주형 and 백호 learn it by 소화's letter), 소화's death, the forged papers (only 갈 and 연 learn the name 이율), the three robberies (not public: the town knows they happened, not who), 콩새's mistaken sighting as a belief, her report to the watch as a claim, 마도 knows each robbery happened (`that did(event)`), 다래 told everything by 연.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-juhyeong",
+    "summary": "주형 출생",
+    "time": {
+     "at": {
+      "year": 261,
+      "month": 2,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "juhyeong"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-baekho",
+    "summary": "백호 출생",
+    "time": {
+     "at": {
+      "year": 256,
+      "month": 7,
+      "day": 19
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "baekho"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-sohwa",
+    "summary": "소화 출생",
+    "time": {
+     "at": {
+      "year": 268,
+      "month": 4,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "sohwa"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-gal",
+    "summary": "갈 출생",
+    "time": {
+     "at": {
+      "year": 242,
+      "month": 11,
+      "day": 30
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "gal"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-mado",
+    "summary": "마도 출생",
+    "time": {
+     "at": {
+      "year": 267,
+      "month": 5,
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mado"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-darae",
+    "summary": "다래 출생",
+    "time": {
+     "at": {
+      "year": 286,
+      "month": 1,
+      "day": 21
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "darae"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-yeon",
+    "summary": "연 출생. 어머니 소화, 아버지는 조합장 주형이지만 알려지지 않는다",
+    "time": {
+     "at": {
+      "year": 290,
+      "month": 3,
+      "day": 5
+     }
+    },
+    "place": "haemun",
+    "participants": [
+     {
+      "entity": "sohwa",
+      "role": "어머니"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "yeon"
+     },
+     {
+      "kind": "relation",
+      "a": "yeon",
+      "relation": "아들",
+      "b": "juhyeong"
+     },
+     {
+      "kind": "relation",
+      "a": "yeon",
+      "relation": "아들",
+      "b": "sohwa"
+     },
+     {
+      "kind": "learns",
+      "entity": "sohwa",
+      "that": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-letter-son",
+    "summary": "백호가 소화의 편지를 주형에게 전한다: 아들이 태어났다",
+    "time": {
+     "at": {
+      "year": 290,
+      "month": 3,
+      "day": 20
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "participants": [
+     {
+      "entity": "juhyeong",
+      "role": "받는 이"
+     },
+     {
+      "entity": "baekho",
+      "role": "전하는 이"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "juhyeong",
+      "that": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "from": "sohwa"
+     },
+     {
+      "kind": "learns",
+      "entity": "baekho",
+      "that": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "from": "sohwa"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-seori",
+    "summary": "서리 출생",
+    "time": {
+     "at": {
+      "year": 293,
+      "month": 6,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "seori"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born-kongsae",
+    "summary": "콩새 출생",
+    "time": {
+     "at": {
+      "year": 302,
+      "month": 1,
+      "day": 11
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kongsae"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-sohwa-dies",
+    "summary": "소화가 병으로 세상을 떠난다. 연과 다래가 곁을 지킨다. 주형은 오지 않는다",
+    "time": {
+     "at": {
+      "year": 305,
+      "month": 12,
+      "day": 2
+     }
+    },
+    "place": "haemun",
+    "participants": [
+     {
+      "entity": "sohwa"
+     },
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "darae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "sohwa",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-yeon-clerk",
+    "summary": "연이 상인 조합 서기가 된다",
+    "time": {
+     "at": {
+      "year": 309,
+      "month": 3,
+      "day": 1
+     }
+    },
+    "place": "pl-guildhall",
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "juhyeong",
+      "role": "조합장"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "yeon",
+      "key": "직업",
+      "value": "조합 서기"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-forge-papers",
+    "summary": "갈 노인이 연의 두 번째 신분패를 만든다. 이름 칸은 갈의 암호로 '이율'",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 1,
+      "hour": 22
+     }
+    },
+    "place": "pl-gal-shop",
+    "duration": {
+     "hour": 2
+    },
+    "participants": [
+     {
+      "entity": "gal",
+      "role": "위조꾼"
+     },
+     {
+      "entity": "yeon",
+      "role": "주문한 이"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "papers"
+     },
+     {
+      "kind": "attribute",
+      "entity": "yeon",
+      "key": "가명",
+      "value": "이율"
+     },
+     {
+      "kind": "attribute",
+      "entity": "papers",
+      "key": "이름",
+      "value": "이율"
+     },
+     {
+      "kind": "learns",
+      "entity": "gal",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "yeon",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-papers-hidden",
+    "summary": "연이 신분패를 물안개 여관 자기 방 마루 밑에 숨긴다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 2,
+      "hour": 1
+     }
+    },
+    "place": "pl-inn",
+    "participants": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "papers",
+      "place": "pl-inn"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-1",
+    "summary": "검은 나비의 첫 도둑질: 소금 조합관 금고의 빚 문서와 은화. 지붕에서 뛰어내릴 때 가면 끈이 풀린다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 1
+     }
+    },
+    "place": "pl-salt-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "도둑"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-kongsae-sees",
+    "summary": "콩새가 소금 조합관 뒷골목에서 가면이 벗겨진 도둑의 얼굴을 달빛에 본다. 백호로 착각한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 1
+     }
+    },
+    "place": "pl-salt-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "kongsae",
+      "role": "목격자"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kongsae",
+      "that": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-baekho-guard",
+    "summary": "백호가 주형 저택 대문에서 밤새 불침번을 선다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 13,
+      "hour": 22
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "duration": {
+     "hour": 7
+    },
+    "participants": [
+     {
+      "entity": "baekho",
+      "role": "불침번"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob1-reported",
+    "summary": "소금 조합관이 털린 것을 경비대에 신고한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 14,
+      "hour": 8
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-kongsae-reports",
+    "summary": "콩새가 경비대에 와서 도둑은 백호였다고 말한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 15,
+      "hour": 10
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     },
+     {
+      "entity": "mado"
+     }
+    ],
+    "involves": [
+     {
+      "entity": "baekho"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-mado-checks-alibi",
+    "summary": "마도가 주형 저택에 가서 백호의 그날 밤 행적을 묻는다. 주형이 불침번을 증언한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 16,
+      "hour": 14
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     },
+     {
+      "entity": "juhyeong"
+     },
+     {
+      "entity": "baekho"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "of": "ev-baekho-guard",
+      "from": "juhyeong"
+     },
+     {
+      "kind": "learns",
+      "entity": "juhyeong",
+      "of": "ev-kongsae-reports",
+      "from": "mado"
+     },
+     {
+      "kind": "learns",
+      "entity": "baekho",
+      "of": "ev-kongsae-reports",
+      "from": "mado"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-2",
+    "summary": "검은 나비의 두 번째 도둑질: 비단 조합관",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 25,
+      "hour": 2
+     }
+    },
+    "place": "pl-silk-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "도둑"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob2-reported",
+    "summary": "비단 조합관 도둑질 신고",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 8,
+      "day": 25,
+      "hour": 8
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "event": "ev-rob-2"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-3",
+    "summary": "검은 나비의 세 번째 도둑질: 쌀 조합관",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 6,
+      "hour": 1
+     }
+    },
+    "place": "pl-rice-house",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "도둑"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob3-reported",
+    "summary": "쌀 조합관 도둑질 신고",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 6,
+      "hour": 8
+     }
+    },
+    "place": "pl-watch",
+    "duration": {
+     "hour": 1
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "event": "ev-rob-3"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-yeon-confides",
+    "summary": "연이 다래에게 세 번의 도둑질을 털어놓는다. 다래는 그를 숨겨 주기로 한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 7,
+      "hour": 23
+     }
+    },
+    "place": "pl-inn",
+    "duration": {
+     "hour": 2
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     },
+     {
+      "entity": "darae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-1",
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-2",
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-rob-3",
+      "from": "yeon"
+     }
+    ]
+   }
+  }
+ ]
+}

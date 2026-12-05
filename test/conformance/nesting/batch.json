@@ -1,0 +1,175 @@
+{
+ "rationale": "a hall with a vault and an archive; yeon in the vault during the meeting at the hall; juhyeong at the meeting",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "AD",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-hall",
+    "kind": "place",
+    "name": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-vault",
+    "kind": "place",
+    "name": "pl-vault",
+    "within": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-archive",
+    "kind": "place",
+    "name": "pl-archive",
+    "within": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "yeon",
+    "kind": "person",
+    "name": "yeon"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "juhyeong",
+    "kind": "person",
+    "name": "juhyeong"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-meeting",
+    "summary": "ev-meeting",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 18
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong"
+     },
+     {
+      "entity": "yeon"
+     }
+    ],
+    "place": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob",
+    "summary": "ev-rob",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "place": "pl-vault"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-x",
+    "holds": {
+     "precedes": {
+      "a": "ev-rob",
+      "b": "ev-later"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-later",
+    "summary": "ev-later",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 11,
+      "hour": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong"
+     }
+    ]
+   }
+  }
+ ]
+}
