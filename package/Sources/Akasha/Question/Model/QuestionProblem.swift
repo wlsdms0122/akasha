@@ -16,8 +16,6 @@ enum QuestionProblem: String {
     // Marks no history can place.
     case time
     case unbounded
-    // A `fit` whose stretches this implementation cannot find exactly, which AKASHA-6 gives no answer for yet.
-    case undecided
     
     // MARK: - Initializer
     // MARK: - Public
