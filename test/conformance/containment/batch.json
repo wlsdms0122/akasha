@@ -1,0 +1,399 @@
+{
+ "rationale": "a ship, a walking tree and a ceded city, with people inside them (AKASHA-4, Event fields read here)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_world",
+    "kind": "place",
+    "name": "world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_kingdom_a",
+    "kind": "place",
+    "name": "kingdom a",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor_a",
+    "kind": "place",
+    "name": "harbor a",
+    "within": "pl_kingdom_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_ship",
+    "kind": "place",
+    "name": "ship",
+    "within": "pl_harbor_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_cabin",
+    "kind": "place",
+    "name": "cabin",
+    "within": "pl_ship"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_forest",
+    "kind": "place",
+    "name": "forest",
+    "within": "pl_kingdom_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_tree",
+    "kind": "place",
+    "name": "tree",
+    "within": "pl_forest"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_hollow",
+    "kind": "place",
+    "name": "hollow",
+    "within": "pl_tree"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_riverton",
+    "kind": "place",
+    "name": "riverton",
+    "within": "pl_kingdom_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_kingdom_b",
+    "kind": "place",
+    "name": "kingdom b",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor_b",
+    "kind": "place",
+    "name": "harbor b",
+    "within": "pl_kingdom_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_plains",
+    "kind": "place",
+    "name": "plains",
+    "within": "pl_kingdom_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_sea",
+    "kind": "place",
+    "name": "sea",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "name": "mira"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "elder",
+    "kind": "person",
+    "name": "elder"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oren",
+    "kind": "person",
+    "name": "oren"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_strait",
+    "a": "pl_harbor_a",
+    "b": "pl_harbor_b",
+    "travel": {
+     "day": 4
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_trail",
+    "a": "pl_forest",
+    "b": "pl_plains",
+    "travel": {
+     "day": 20
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "ev_voyage",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "ev_dinner",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_toast",
+    "summary": "ev_toast",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 22,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_walk",
+    "summary": "ev_walk",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 4,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 30
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_tree",
+      "place": "pl_plains"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_council",
+    "summary": "ev_council",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 4,
+      "day": 15,
+      "hour": 0
+     }
+    },
+    "place": "pl_hollow",
+    "participants": [
+     {
+      "entity": "elder"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "ev_treaty",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 10,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "ev_fair",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 7,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_census",
+    "summary": "ev_census",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 2,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  }
+ ]
+}

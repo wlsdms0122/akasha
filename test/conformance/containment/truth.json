@@ -1,0 +1,111 @@
+{
+ "items": [
+  {
+   "label": "mira-kingdom-b-at-toast",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_b",
+     "at": "ev_toast"
+    }
+   }
+  },
+  {
+   "label": "mira-kingdom-a-at-dinner",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "mira-harbor-b-at-dinner",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "ship-harbor-a-at-day-5",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ship-at-itself",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_ship",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "elder-plains-at-council",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_plains",
+     "at": "ev_council"
+    }
+   }
+  },
+  {
+   "label": "elder-kingdom-a-at-council",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_kingdom_a",
+     "at": "ev_council"
+    }
+   }
+  },
+  {
+   "label": "oren-kingdom-a-at-fair",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_a",
+     "at": "ev_fair"
+    }
+   }
+  },
+  {
+   "label": "oren-kingdom-a-at-census",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_a",
+     "at": "ev_census"
+    }
+   }
+  },
+  {
+   "label": "oren-kingdom-b-at-census",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_b",
+     "at": "ev_census"
+    }
+   }
+  }
+ ]
+}

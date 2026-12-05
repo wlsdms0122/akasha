@@ -44,6 +44,7 @@ struct StageTimeReader {
         for effect in event.effects ?? [] {
             if case let .location(entity, stage, place, _, _) = effect {
                 constraints += placing(place, at: id, from: start, to: end)
+                constraints += cycling(entity, at: place)
                 if let constraint = held(entity, stage: stage, at: id, from: start, to: end) {
                     constraints.append(constraint)
                 }
@@ -69,6 +70,9 @@ struct StageTimeReader {
             }
             if let place = participant.place {
                 constraints += placing(place, at: id, from: from, to: to)
+            }
+            if let place = participant.place ?? event.place {
+                constraints += cycling(participant.entity, at: place)
             }
         }
         
@@ -202,7 +206,7 @@ struct StageTimeReader {
         return readings
     }
     
-    /// A time `at` is read at a node of its own placed in the time, which holds where some instant of it does. Its
+    /// A time `at` or a span is read at a node of its own placed in it, which holds where some instant of it does. Its
     /// negation, at every instant, is read over `window(of:)` instead, and not here.
     func point(of moment: Moment, isNegated: Bool) -> StagePoint? {
         switch moment {
@@ -216,14 +220,31 @@ struct StageTimeReader {
             let atoms = reader.windows(of: time, for: node).flatMap { $0.membership(of: node) }
             
             return StagePoint(node: node, atoms: atoms)
+            
+        case let .span(from, to):
+            guard !isNegated else { return nil }
+            
+            let node = table.makeNode()
+            
+            return StagePoint(node: node, atoms: [
+                .difference(from: node, to: table.node(from), most: Bound(0)),
+                .difference(from: table.node(to), to: node, most: Bound(0))
+            ])
         }
     }
     
     /// The instants a time `at` allows, where they form one interval: each edge of each form bounds them, at a node
     /// of its own where it lies at an offset from its node. `nil` for an anchor, and where a form's instants are not
     /// one interval: it has conditions or exclusions, its outside is not known, or it leans on the granule holding the
-    /// point, as a partial date or a part list in any granule does.
+    /// point, as a partial date or a part list in any granule does. A span's are those between its points.
     func window(of moment: Moment) -> StageWindow? {
+        if case let .span(from, to) = moment {
+            return StageWindow(
+                definitions: [],
+                lowers: [(node: table.node(from), isInclusive: true)],
+                uppers: [(node: table.node(to), isInclusive: true)]
+            )
+        }
         guard case let .time(time) = moment else { return nil }
         
         let probe = table.makeNode()
@@ -311,10 +332,11 @@ struct StageTimeReader {
         case let .exists(entity, stage, at):
             guard let window = window(of: at) else { return nil }
             
-            for container in containment.containers(of: entity) {
+            for container in containers(of: entity) {
                 let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
                 guard frames.contains(where: { $0.start == nil && $0.stop == nil }) else { return [.unknown] }
             }
+            guard isTimeless(beyond: entity) else { return [.unknown] }
             let missed = map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
                 map.frames[key].map { window.within($0).emptiness() }
             }
@@ -392,7 +414,7 @@ struct StageTimeReader {
     /// in, so does a stage there of each place that contains it.
     private func placing(_ place: String, at event: String, from: Int, to: Int) -> [TimeConstraint] {
         var constraints = [held(place, stage: nil, at: event, from: from, to: to)].compactMap { $0 }
-        for container in containment.containers(of: place) {
+        for container in containers(of: place) {
             for branch in map.branches(of: event) {
                 let alternatives = map.reading(in: branch).stages(meant: container, stage: nil, at: nil).map {
                     map.holding($0, in: branch, from: from, to: to)
@@ -404,6 +426,42 @@ struct StageTimeReader {
         }
         
         return constraints
+    }
+    
+    /// The places that contain `place` in every history: those up its `within` chain to the first mover, that one
+    /// included; none for a mover. Past a mover, what contains it differs between instants and histories.
+    private func containers(of place: String) -> [String] {
+        guard !containment.movers.contains(place) else { return [] }
+        
+        var containers: [String] = []
+        for container in containment.containers(of: place) {
+            containers.append(container)
+            guard !containment.movers.contains(container) else { break }
+        }
+        
+        return containers
+    }
+    
+    /// Whether every place that may contain `place` at some instant past those `containers(of:)` gives holds every
+    /// instant: where a mover lies up the chain, any other place may, as a mover may lie anywhere between stays.
+    private func isTimeless(beyond place: String) -> Bool {
+        let chain = [place] + containers(of: place)
+        guard chain.contains(where: containment.movers.contains) else { return true }
+        
+        return containment.places.filter { !chain.contains($0) }.allSatisfy { other in
+            map.stages(meant: other, stage: nil, at: nil).allSatisfy { key in
+                map.frames[key].map { $0.start == nil && $0.stop == nil } ?? true
+            }
+        }
+    }
+    
+    /// No history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history): a stay of `entity` at
+    /// `place` where `entity` is a place that contains `place` in every history and is not it leaves none. Where a
+    /// mover lies between, `WhereaboutsReader.cycles(at:)` reads it.
+    private func cycling(_ entity: String, at place: String) -> [TimeConstraint] {
+        guard entity != place, case .reached = containment.climb(from: place, to: entity) else { return [] }
+        
+        return [.never]
     }
     
     /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.
@@ -504,11 +562,15 @@ struct StageTimeReader {
             let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
             // A place exists only where a stage of each place that contains it holds the instant as well.
             var result = picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
-            for container in containment.containers(of: entity) {
+            for container in containers(of: entity) {
                 let holding = TimeConstraint(alternatives: map.stages(meant: container, stage: nil, at: nil).map {
                     map.holding($0, from: point.node, to: point.node)
                 })
                 result = isNegated ? result.or(holding.negation()) : result.and(holding)
+            }
+            // Past a mover, the places that contain it are those where the mover is then.
+            if !isTimeless(beyond: entity) {
+                result = isNegated ? result.or(.unknown) : result.and(.unknown)
             }
             
             return result

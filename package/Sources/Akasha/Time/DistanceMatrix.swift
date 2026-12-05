@@ -56,6 +56,13 @@ struct DistanceMatrix {
         bounds[from * count + to]
     }
     
+    /// Whether it bounds the distance between every two of `nodes` as `other` does.
+    func isBounding(_ nodes: [Int], as other: DistanceMatrix) -> Bool {
+        nodes.allSatisfy { from in
+            nodes.allSatisfy { to in most(from: from, to: to) == other.most(from: from, to: to) }
+        }
+    }
+    
     /// The distance `to` lies after `from`, as a range.
     func distance(from: Int, to: Int) -> DistanceRange {
         let least = bounds[to * count + from].flatMap { bound in

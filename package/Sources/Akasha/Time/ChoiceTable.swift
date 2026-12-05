@@ -101,7 +101,9 @@ struct ChoiceTable {
     }
     
     // MARK: - Initializer
-    init(canon: Canon, map: StageMap, table: PointTable) {
+    /// `movers` are the places a `location` effect moves (`PlaceContainment.free`): their positions are read at every
+    /// anchor a `located` statement is read at, as what contains a place there may go with them.
+    init(canon: Canon, map: StageMap, table: PointTable, movers: Set<String> = []) {
         var texts: [String?: [[UInt8]: Int]] = [:]
         var attributes: [String?: [String: [String: Int]]] = [:]
         var values: [String: [String: [JSONValue]]] = [:]
@@ -116,6 +118,7 @@ struct ChoiceTable {
                 canon: canon,
                 map: map.reading(in: branch),
                 table: table,
+                movers: movers,
                 participations: &participations
             )
             texts[branch] = read.texts
@@ -316,6 +319,7 @@ struct ChoiceTable {
         canon: Canon,
         map: StageMap,
         table: PointTable,
+        movers: Set<String>,
         participations: inout [String: [StageKey: [String?: Int]]]
     ) -> (
         texts: [[UInt8]: Int],
@@ -405,6 +409,11 @@ struct ChoiceTable {
                 let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
                 for key in map.stages(meant: entity, stage: stage, at: nil) where positions[key]?[point] == nil {
                     positions[key, default: [:]][point] = table.makeNode()
+                }
+                for mover in movers.sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
+                    for key in map.stages(meant: mover, stage: nil, at: nil) where positions[key]?[point] == nil {
+                        positions[key, default: [:]][point] = table.makeNode()
+                    }
                 }
                 
             case let .knows(entity, _, knowledge, _, except):

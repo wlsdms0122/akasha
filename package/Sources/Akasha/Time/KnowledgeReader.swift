@@ -223,6 +223,15 @@ struct KnowledgeReader {
                 
             case let .time(time):
                 noteTime(time)
+                
+            case let .span(from, to):
+                for point in [from, to] {
+                    if case let .event(event, _) = point {
+                        noteEvent(event)
+                    } else if case let .entry(event, _, _) = point {
+                        noteEvent(event)
+                    }
+                }
             }
         }
         func visit(_ proposition: Proposition) {

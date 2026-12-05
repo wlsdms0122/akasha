@@ -15,6 +15,12 @@
 /// the branch where a choice is left with none; it then branches on a choice with the fewest alternatives left. Every
 /// tightening holds in every placement, so no dropped alternative or branch given up holds a placement.
 ///
+/// A search for solutions branches on a definition (`TimeConstraint.defined`) only where the bounds make its
+/// node true, and settles the others with their nodes false where no other choice is left. Every other constraint reads
+/// such a node true or not at all, so a placement with it true is one with it false on every other node: the networks
+/// under a definition's other alternatives lie within the one with its node false. Solutions that bound every node
+/// but the defined ones alike are listed once.
+///
 /// The differences alone are decided exactly. The rest is sound, as every tightening holds in every placement, but not
 /// complete: rounding bounds may leave bounds no placement on the starts reaches, where granules differ in length or
 /// a constraint ties two calendars or a filter's granules, and a link's bounds are those of its distances taken one
@@ -39,8 +45,10 @@ struct TimeNetwork {
     private let added: (nodes: Int, atoms: [TimeAtom])
     /// The atoms of each constraint of one alternative.
     private let fixed: [TimeAtom]
-    /// The alternatives of each constraint of more than one.
-    private let choices: [[[TimeAtom]]]
+    /// Each constraint of more than one alternative.
+    private let choices: [SearchChoice]
+    /// The truth nodes the constraints define.
+    private let defined: [Int]
     
     /// Whether a placement is found, none is left, the search is cut before either, or the network it settles leaves
     /// no placement found.
@@ -72,7 +80,8 @@ struct TimeNetwork {
             base: SettledNetwork(count: nodeCount).settled(fixed),
             added: (nodes: 0, atoms: []),
             fixed: fixed,
-            choices: constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives),
+            choices: constraints.filter { $0.alternatives.count != 1 }.map(SearchChoice.init),
+            defined: constraints.compactMap(\.defined),
             visitLimit: visitLimit
         )
     }
@@ -82,7 +91,8 @@ struct TimeNetwork {
         base: SettledNetwork?,
         added: (nodes: Int, atoms: [TimeAtom]),
         fixed: [TimeAtom],
-        choices: [[[TimeAtom]]],
+        choices: [SearchChoice],
+        defined: [Int],
         visitLimit: Int
     ) {
         self.nodeCount = nodeCount
@@ -90,6 +100,7 @@ struct TimeNetwork {
         self.added = added
         self.fixed = fixed
         self.choices = choices
+        self.defined = defined
         self.visitLimit = visitLimit
     }
     
@@ -112,8 +123,8 @@ struct TimeNetwork {
     }
     
     /// Every solution, each the network under one choice of alternatives that leaves a placement, whose placements
-    /// together are exactly the network's where it holds differences alone; `nil` where the search finds more than
-    /// `limit` of them or is cut, as it then leaves choices unvisited.
+    /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
+    /// `nil` where the search finds more than `limit` of them or is cut, as it then leaves choices unvisited.
     func exhaustiveSolutions(limit: Int = TimeNetwork.solutionLimit) -> [DistanceMatrix]? {
         let (found, isComplete) = searched(limit: limit, isWitness: false)
         
@@ -161,7 +172,8 @@ struct TimeNetwork {
             base: root,
             added: (nodes: numbers.count, atoms: fixed),
             fixed: fixed + self.fixed,
-            choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices,
+            choices: added.filter { $0.alternatives.count != 1 }.map(SearchChoice.init) + choices,
+            defined: added.compactMap(\.defined) + defined,
             visitLimit: visitLimit
         )
     }
@@ -188,9 +200,11 @@ struct TimeNetwork {
         network.record()
         var found: [SettledNetwork] = []
         var visits = 0
+        let defined = Set(defined)
         let isComplete = search(
             &network,
             choices: choices,
+            compared: defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
             limit: limit,
             isWitness: isWitness,
             found: &found,
@@ -235,15 +249,18 @@ struct TimeNetwork {
     }
     
     private func isMet(by placement: Placement) -> Bool {
-        placement.meets(fixed) && choices.allSatisfy { alternatives in alternatives.contains(where: placement.meets) }
+        placement.meets(fixed) && choices.allSatisfy { $0.alternatives.contains(where: placement.meets) }
     }
     
     /// Whether every choice below was visited: `false` where a placement past `limit` is found, the visits run out, or,
     /// with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
-    /// next; the network is left changed where the search returns, for its caller to undo.
+    /// next; the network is left changed where the search returns, for its caller to undo. Without `isWitness`, the
+    /// definitions whose nodes may be false are settled with them false where nothing else is left, and branched on
+    /// where that leaves no placement.
     private func search(
         _ network: inout SettledNetwork,
-        choices: [[[TimeAtom]]],
+        choices: [SearchChoice],
+        compared: [Int]?,
         limit: Int,
         isWitness: Bool,
         found: inout [SettledNetwork],
@@ -254,7 +271,27 @@ struct TimeNetwork {
         visits += 1
         var open = choices
         guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
-        guard let index = open.indices.min(by: { open[$0].count < open[$1].count }) else {
+        let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
+        guard let index = branching.min(by: { open[$0].alternatives.count < open[$1].alternatives.count }) else {
+            if !open.isEmpty {
+                let mark = network.mark
+                guard network.settle(open.flatMap { $0.alternatives[0] }) else {
+                    network.undo(to: mark)
+                    
+                    return search(
+                        &network,
+                        choices: open.map { $0.branched() },
+                        compared: compared,
+                        limit: limit,
+                        isWitness: isWitness,
+                        found: &found,
+                        visits: &visits
+                    )
+                }
+            }
+            if let compared, found.contains(where: { $0.matrix.isBounding(compared, as: network.matrix) }) {
+                return true
+            }
             guard found.count < limit else { return false }
             
             found.append(network.unrecorded)
@@ -265,16 +302,21 @@ struct TimeNetwork {
         var rest = open
         rest.remove(at: index)
         // An alternative that holds `.unknown` places no proof, so the exact ones are tried first.
-        let exact = open[index].filter { !$0.contains(where: \.isUnknown) }
-        let loose = open[index].filter { $0.contains(where: \.isUnknown) }
+        let exact = open[index].alternatives.filter { !$0.contains(where: \.isUnknown) }
+        let loose = open[index].alternatives.filter { $0.contains(where: \.isUnknown) }
         for alternative in exact + loose {
             let mark = network.mark
             if network.settle(alternative) {
-                guard
-                    search(&network, choices: rest, limit: limit, isWitness: isWitness, found: &found, visits: &visits)
-                else {
-                    return false
-                }
+                let isVisited = search(
+                    &network,
+                    choices: rest,
+                    compared: compared,
+                    limit: limit,
+                    isWitness: isWitness,
+                    found: &found,
+                    visits: &visits
+                )
+                guard isVisited else { return false }
             }
             network.undo(to: mark)
         }
@@ -287,21 +329,22 @@ struct TimeNetwork {
     /// a choice is left with no alternative or settling leaves no placement, with the network then part settled.
     private func propagate(
         _ network: inout SettledNetwork,
-        choices: inout [[[TimeAtom]]],
+        choices: inout [SearchChoice],
         isWitness: Bool
     ) -> Bool {
         while true {
-            var open: [[[TimeAtom]]] = []
+            var open: [SearchChoice] = []
             var forced: [TimeAtom] = []
-            for alternatives in choices {
-                if isWitness, alternatives.contains(where: { isMet($0, in: network.matrix) }) {
+            for choice in choices {
+                if isWitness, choice.alternatives.contains(where: { isMet($0, in: network.matrix) }) {
                     continue
                 }
                 
                 // A choice whose every alternative is allowed is kept as it is, as most are.
-                let left = alternatives.allSatisfy { isAllowed($0, in: network.matrix) }
-                    ? alternatives
-                    : alternatives.filter { isAllowed($0, in: network.matrix) }
+                let kept = choice.alternatives.allSatisfy { isAllowed($0, in: network.matrix) }
+                    ? choice
+                    : choice.filter { isAllowed($0, in: network.matrix) }
+                let left = kept.alternatives
                 switch left.count {
                 case 0:
                     return false
@@ -310,7 +353,7 @@ struct TimeNetwork {
                     forced += left[0]
                     
                 default:
-                    open.append(left)
+                    open.append(kept)
                 }
             }
             choices = open
