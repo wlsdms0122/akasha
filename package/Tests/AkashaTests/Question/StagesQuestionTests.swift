@@ -164,8 +164,8 @@ struct StagesQuestionTests {
         
         // Then
         let expected = try fixture.expected(#"""
-            {"items": [{"label": "north", "truth": "true"}, {"label": "south", "truth": "undecided"},
-                       {"label": "merge", "truth": "true"}, {"label": "either", "truth": "undecided"},
+            {"items": [{"label": "north", "truth": "true"}, {"label": "south", "truth": "open"},
+                       {"label": "merge", "truth": "true"}, {"label": "either", "truth": "open"},
                        {"label": "inn", "truth": "true"}, {"label": "keep", "truth": "true"}]}
             """#)
         #expect(answer == expected)
