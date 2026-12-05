@@ -384,6 +384,10 @@ struct SupervaluationTests {
         (.found, .cut, .undecided),
         (.cut, .found, .undecided),
         (.cut, .cut, .undecided),
+        (.unconfirmed, .empty, .true),
+        (.empty, .unconfirmed, .false),
+        (.found, .unconfirmed, .undecided),
+        (.unconfirmed, .found, .undecided),
         (.empty, .empty, .undecided)
     ]
     
