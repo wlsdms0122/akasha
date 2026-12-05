@@ -3,14 +3,11 @@
 //  Akasha
 //
 
-/// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
-/// (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
-/// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give, but one with
-/// `way` or `from`, puts on coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of
-/// knowing; AKASHA-2, Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition
-/// speaks of time, stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in
-/// propositions; AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its
-/// own.
+/// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the stages and places it
+/// refers to (AKASHA-8, Events in time, Stages and personal time; AKASHA-11, Event fields read here), its `learns`
+/// effects and `uses` entries (AKASHA-4, Ways of knowing; AKASHA-2, Facts), a calendar's starts (AKASHA-3), and a
+/// statement's proposition (AKASHA-8, Time in propositions; AKASHA-2, Propositions, Claims; AKASHA-4; AKASHA-11). A
+/// `believes` effect, a claim, adds no constraint of its own.
 struct RecordTimeReader {
     // MARK: - Property
     /// The effects whose values a time refusal quotes (AKASHA-1, Refusals).

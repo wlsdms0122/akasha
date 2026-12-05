@@ -3,16 +3,10 @@
 //  Akasha
 //
 
-/// The truth of a proposition across the histories the records allow (AKASHA-2, Truth): `true` where it is true in
-/// every one, `false` where it is false in every one, `open` where it is true in one and false in another, and
-/// `undecided` where the bounded search tells none of these. It searches the records' constraints twice, once with the
-/// proposition's and once with its negation's: `true` where the second is left with no history, `false` where the
-/// first is, and `open` where both find one.
-///
-/// Each set of constraints a proposition or its negation makes holds in every history where it holds or fails, so a
-/// search left with no history proves that no history has the proposition, or its negation: `true` and `false` are
-/// never wrong. A search cut at its limit proves nothing, and is retried over parts of the records around the
-/// proposition, which can only prove that none is left.
+/// The truth of a proposition across the histories the records allow (AKASHA-2, Truth), from a search of the records'
+/// constraints with the proposition's and one with its negation's. A search left with no history proves that no history
+/// has that side, so `true` and `false` are never wrong; a search cut at its limit proves nothing, and `RelaxedSearch`
+/// retries it over parts of the records, which can only prove that none is left.
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader

@@ -3,15 +3,10 @@
 //  Akasha
 //
 
-/// The time stage (AKASHA-1, Validation): the records allow at least one history (AKASHA-8). Where they allow none,
-/// the refusal names a minimal conflicting set, the one a deletion filter leaves over the records that make a time
-/// constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
-/// set allows each point the record's constraints place. In a world with branches one placement meets the constraints
-/// of every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
-///
-/// Where the search over every record is cut at its limit, the stage refuses only where it proves no history: it
-/// searches the records in growing prefixes of that order, and refuses with the set the filter leaves within the first
-/// prefix left with none, as fewer records allow more histories, never fewer. Where none is, it accepts.
+/// The time stage (AKASHA-1, Validation; AKASHA-9, Checking): one placement meets the constraints of every branch at
+/// once. Where the search over every record is cut at its limit, the stage refuses only where it proves no history:
+/// with the set the deletion filter leaves within the first of the doubling prefixes of the records that is left with
+/// none, as fewer records allow more histories, never fewer. Where none is, it accepts.
 struct TimeStage {
     // MARK: - Property
     private let table: PointTable
@@ -209,12 +204,10 @@ struct TimeStage {
         return nil
     }
     
-    /// The set a deletion filter leaves of `records`, which allow no history: it drops each record in turn where the
-    /// rest still allow none. The filter keeps a record exactly where the records it kept before it and those after it
-    /// allow a history; so the next record it keeps is the last from which the kept records and the records from it on
-    /// allow none, as the more records, the fewer histories. That record is found by halving the records left, and the
-    /// filter ends where the kept records alone allow none. A search cut at its limit counts as a history, so the set
-    /// always allows none.
+    /// The set a deletion filter leaves of `records`, which allow no history (AKASHA-1, Validation). The filter keeps a
+    /// record exactly where the records it kept before it and those after it allow a history, so the next one it keeps
+    /// is found by halving the records left, as the more records, the fewer histories. A search cut at its limit counts
+    /// as a history, so the set always allows none.
     private func minimalConflict(of records: [RecordTime]) -> [RecordTime] {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.

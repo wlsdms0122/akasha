@@ -3,16 +3,11 @@
 //  Akasha
 //
 
-/// The tightest bound between every two nodes that a set of bounds gives over every path, so that every placement
-/// within them is one of the set's (a simple temporal network, minimal). A path whose bound falls below `Int`'s range
-/// is held at its least value, strict, which no placement of two points within world time crosses.
-///
-/// While every bound lies within `exactLimit` of zero, a path of three bounds adds up within `Int`'s range, so each
-/// bound is exactly the tightest over every path, and a new bound tightens only the cells it shortens a path to: those
-/// whose row reaches its start more tightly than its end, and whose column is reached from its end more tightly than
-/// from its start; any other path through it is no tighter than one the bounds already hold.
-///
-/// Changes can be recorded and undone, so a search can settle branches onto one matrix instead of a copy for each.
+/// The tightest bound between every two nodes that a set of bounds gives over every path (a minimal simple temporal
+/// network). A path whose bound falls below `Int`'s range is held at its least value, strict, which no placement of two
+/// points within world time crosses. While every bound lies within `exactLimit` of zero, three bounds add up within
+/// `Int`'s range, so a new bound closes only the rows and columns it shortens. Changes can be recorded and undone, so a
+/// search can settle branches onto one matrix instead of a copy for each.
 struct DistanceMatrix {
     // MARK: - Property
     private static let exactLimit = 1 << 60

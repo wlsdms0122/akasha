@@ -5,26 +5,9 @@
 
 /// The stages of the world's entities and the nodes of their readings (AKASHA-8, Stages and personal time; AKASHA-9,
 /// Stages across branches), read once from every record's `exists` effects, so the constraints each record makes name
-/// the same nodes. A stage is begun by a start of the entity: a first stage by a first start or, where no branch holds
-/// one, by none, and each later stage by a start `from` one or more stops. A stage is in each branch its start's event
-/// holds in, and a first stage whose start is not recorded is in every branch. A world without branches is one
-/// branch, `nil`.
-///
-/// A reading is a stage read in one branch. Its start is its event's start, one point in every branch, and its stop
-/// and origin are nodes of its own. A map reads in `branch`; `reading(in:)` gives the map reading in another.
-///
-/// A later reading's predecessors are the readings its start continues: the stage of each stop its `from` names, read
-/// in the branch of the later reading where the stop's event holds there, and otherwise in the one branch it holds
-/// in. A reading's line (AKASHA-9, Personal time across branches) is its predecessors through any number of starts,
-/// itself, and the readings of its own branch that have it among theirs.
-///
-/// Where no start of an entity is `from` more than one stop and no stop of it is continued by two starts that hold in
-/// one branch, the readings of a branch form courses that neither split nor merge: those that reach one root there
-/// through predecessors in that branch, a first stage or a reading whose predecessor is in another branch, are taken
-/// as one course, each on the line of every other. Otherwise the stages may split or merge, and `StageGraph` reads
-/// each line. Where a stage may continue itself through starts, whichever stages the stops belong to, each reading
-/// has a rank node, and a stop's stage ranks before the readings that continue it, so that no reading is among its
-/// own predecessors in any history.
+/// the same nodes. A reading is a stage read in one branch, its stop and origin nodes of its own. Where no stage may
+/// split or merge, the readings that reach one root are one course, each on the line of every other; else `StageGraph`
+/// reads each line. Rank nodes keep a reading out of its own predecessors.
 struct StageMap {
     // MARK: - Property
     private(set) var branch: String?

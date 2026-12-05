@@ -3,25 +3,11 @@
 //  Akasha
 //
 
-/// The `travel` check (AKASHA-4, Checks), run in each branch over the records that hold there and the stages read there
-/// (AKASHA-9, Checking). A pair of stays of one stage fails when their places are not nested, no explained move of the
-/// stage lies between them, and the time between them is less than the travel time of the trip between them, or, with
-/// no travel time, is 0. A pair is reported where it fails in every history. The bounds `History` gives hold in every
-/// history but may be looser than the histories, so each condition is read the way that refuses no world with a
-/// history in which the pair is fine:
-///
-/// - the stays are those `located` reads (`StayTable.whereabouts(of:in:)`), a place's lasting stays among them, and
-///   containment is read from `within`, and a pair of which a place may move with a mover is not compared, as
-///   nesting and the routes serving the trip may differ between histories;
-/// - a stay is of a stage where it may mean no other: every other stage its reference may mean cannot hold it, at the
-///   end of its event for a lasting stay; the one a `within` gives is of its stage;
-/// - an explained move of the stage lies between the two where it may in some history, and the pair is then not
-///   compared;
-/// - the time between the two is read as its most, the greatest of 0 and the distance from the end of either to the
-///   start of the other, where the one has an end and the other a start;
-/// - the travel time is that of the routes holding in the branch, the weakest over those with `period` the trip may
-///   or may not take and the means it may have: the later stay's where the order is fixed and no other stay may lie
-///   between, none or either stay's otherwise.
+/// The `travel` check (AKASHA-11, Checks), run in each branch (AKASHA-9, Checking). A pair is reported where it fails
+/// in every history. The bounds `History` gives may be looser than the histories, so each condition is read the way
+/// that refuses no world with a history in which the pair is fine: a pair is compared only where what contains each
+/// place is the same in every history and each stay may mean its stage alone, and its travel time is the weakest over
+/// the routes and means the trip may have.
 struct TravelCheck {
     // MARK: - Property
     /// Routes with `period` serving one pair past which its travel time is not read.
@@ -195,7 +181,7 @@ struct TravelCheck {
         return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
     }
     
-    /// The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
+    /// The means the trip between the two may have (AKASHA-11, Routes): where one stay ends by the other's start in
     /// every history, the later's `means` where no other stay may lie between and none where the later has none;
     /// otherwise none or the `means` of either.
     private func means(_ pair: (first: Whereabout, second: Whereabout), others: [Whereabout]) -> [String?] {

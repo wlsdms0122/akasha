@@ -139,7 +139,7 @@ struct TimelineQuestion: Question {
         required.first.map { world.supervaluation.truth(of: $0, in: branch) } ?? .true
     }
     
-    /// Its place references (AKASHA-4, Event fields read here), each with the instants it holds: its `place` over the
+    /// Its place references (AKASHA-11, Event fields read here), each with the instants it holds: its `place` over the
     /// event, the `place` of each entry of its `participants` over the entry's presence, and the `place` of each
     /// `location` effect at the event's end.
     private func references(of event: Event, id: String) -> [(place: String, span: Moment)] {
