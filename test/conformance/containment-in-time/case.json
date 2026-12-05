@@ -27,6 +27,24 @@
   {"batch": "batch-lift.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_lift"]},
   {"batch": "batch-flood.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_flood", "ev_sail"]},
   {"batch": "batch-sunken-dinner.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_dinner", "ev_sinks", "ev_voyage"]},
-  {"batch": "batch-sunken-dinner-later.json", "dryRun": true, "status": 0}
+  {"batch": "batch-sunken-dinner-later.json", "dryRun": true, "status": 0},
+  {"ask": "timeline", "input": "timeline-kingdom-a-city.json", "with": "with-city.json", "status": 0,
+   "answer": "timeline-kingdom-a-city-answer.json"},
+  {"ask": "timeline", "input": "timeline-kingdom-a-market.json", "with": "with-market.json", "status": 0,
+   "answer": "timeline-kingdom-a-market-answer.json"},
+  {"ask": "timeline", "input": "timeline-kingdom-b-market.json", "with": "with-market.json", "status": 0,
+   "answer": "timeline-kingdom-b-market-answer.json"},
+  {"ask": "timeline", "input": "timeline-day-250-market.json", "with": "with-market.json", "status": 0,
+   "answer": "timeline-day-250-market-answer.json"},
+  {"ask": "timeline", "input": "timeline-kingdom-b-day-250-market.json", "with": "with-market.json", "status": 0,
+   "answer": "timeline-kingdom-b-day-250-market-answer.json"},
+  {"ask": "timeline", "input": "timeline-kingdom-a-moving.json", "with": "with-moving.json", "status": 0,
+   "answer": "timeline-kingdom-a-moving-answer.json"},
+  {"ask": "where", "input": "where-ship-in-transit.json", "with": "with-ship.json", "status": 0,
+   "answer": "where-ship-in-transit-answer.json"},
+  {"ask": "truth", "input": "truth-grounds-ship.json", "with": "with-ship.json", "status": 0,
+   "answer": "truth-grounds-ship-answer.json"},
+  {"ask": "open", "input": "open-ceded.json", "with": "with-ceded.json", "status": 0,
+   "answer": "open-ceded-answer.json"}
  ]
 }

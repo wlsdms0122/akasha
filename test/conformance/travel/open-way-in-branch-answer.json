@@ -1,0 +1,34 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "questions": []
+  },
+  {
+   "branch": "br_b",
+   "questions": [
+    {
+     "entity": "mara",
+     "kind": "way",
+     "known": 96,
+     "places": [
+      "inn",
+      "keep"
+     ],
+     "trips": [
+      {
+       "gap": {
+        "strict": true,
+        "value": 48
+       },
+       "stays": [
+        "ev_a",
+        "ev_b"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

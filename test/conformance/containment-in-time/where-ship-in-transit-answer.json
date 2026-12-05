@@ -1,0 +1,95 @@
+{
+ "places": [
+  {
+   "place": "pl_cabin",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "true"
+  },
+  {
+   "place": "pl_dock",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_forest",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_harbor_a",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_hollow",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_kingdom_a",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_kingdom_b",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_plains",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_riverton",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_sea",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_ship",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "true"
+  },
+  {
+   "place": "pl_tree",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  },
+  {
+   "place": "pl_world",
+   "stays": [
+    "ev_dinner"
+   ],
+   "truth": "open"
+  }
+ ]
+}

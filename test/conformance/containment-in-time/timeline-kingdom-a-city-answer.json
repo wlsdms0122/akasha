@@ -1,0 +1,22 @@
+{
+ "events": [
+  {
+   "id": "ev_fair",
+   "range": {
+    "earliest": {
+     "day": 20,
+     "hour": 0,
+     "month": 1,
+     "year": 3
+    },
+    "latest": {
+     "day": 20,
+     "hour": 0,
+     "month": 1,
+     "year": 3
+    }
+   },
+   "truth": "true"
+  }
+ ]
+}
