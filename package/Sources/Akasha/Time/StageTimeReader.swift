@@ -206,7 +206,7 @@ struct StageTimeReader {
         return readings
     }
     
-    /// A time `at` is read at a node of its own placed in the time, which holds where some instant of it does. Its
+    /// A time `at` or a span is read at a node of its own placed in it, which holds where some instant of it does. Its
     /// negation, at every instant, is read over `window(of:)` instead, and not here.
     func point(of moment: Moment, isNegated: Bool) -> StagePoint? {
         switch moment {
@@ -220,14 +220,31 @@ struct StageTimeReader {
             let atoms = reader.windows(of: time, for: node).flatMap { $0.membership(of: node) }
             
             return StagePoint(node: node, atoms: atoms)
+            
+        case let .span(from, to):
+            guard !isNegated else { return nil }
+            
+            let node = table.makeNode()
+            
+            return StagePoint(node: node, atoms: [
+                .difference(from: node, to: table.node(from), most: Bound(0)),
+                .difference(from: table.node(to), to: node, most: Bound(0))
+            ])
         }
     }
     
     /// The instants a time `at` allows, where they form one interval: each edge of each form bounds them, at a node
     /// of its own where it lies at an offset from its node. `nil` for an anchor, and where a form's instants are not
     /// one interval: it has conditions or exclusions, its outside is not known, or it leans on the granule holding the
-    /// point, as a partial date or a part list in any granule does.
+    /// point, as a partial date or a part list in any granule does. A span's are those between its points.
     func window(of moment: Moment) -> StageWindow? {
+        if case let .span(from, to) = moment {
+            return StageWindow(
+                definitions: [],
+                lowers: [(node: table.node(from), isInclusive: true)],
+                uppers: [(node: table.node(to), isInclusive: true)]
+            )
+        }
         guard case let .time(time) = moment else { return nil }
         
         let probe = table.makeNode()

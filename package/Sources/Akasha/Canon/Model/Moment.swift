@@ -9,6 +9,15 @@ enum Moment: Equatable {
     // MARK: - Property
     case anchor(Anchor)
     case time(Time)
+    /// The instants from one point to the other, both included, which a question reads and no record writes.
+    case span(TimePoint, TimePoint)
+    
+    /// Whether it is a time or a span, whose negation holds at every instant of it.
+    var isWindow: Bool {
+        guard case .anchor = self else { return true }
+        
+        return false
+    }
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {

@@ -101,6 +101,22 @@ struct Supervaluation {
         )
     }
     
+    /// The truth across the histories of `branch` of the proposition that one of `alternatives` and each of
+    /// `required` hold, read as one: a history has it where one alternative and every required one hold together in
+    /// it, and lacks it where every alternative fails or one required one does.
+    func truth(ofAny alternatives: [Proposition], with required: [Proposition], in branch: String?) -> Truth {
+        let held = required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
+        let holds = alternatives.map { alternative in
+            search.outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
+        }
+        let failing = alternatives.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) }
+        let fails = [search.outcome(adding: failing)] + required.map { proposition in
+            search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+        }
+        
+        return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
+    }
+    
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
     func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
         reader.stopping(entity, at: event, as: key, in: branch)
