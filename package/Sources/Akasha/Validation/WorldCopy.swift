@@ -78,14 +78,13 @@ struct WorldCopy {
     
     /// A reason at the shape stage about the record with `id`, `field` within it: at its last `put` where the batch
     /// put it, or at its file `records/<id>.json` where that batch is an import's, and at its row of the world
-    /// otherwise. About no record where `id` is `nil`.
+    /// otherwise.
     func reason(
-        about id: String?,
-        field: String?,
+        about id: String,
+        field: String,
         problem: ShapeProblem,
         branch: ReasonBranch = .unwritten
     ) -> ShapeReason {
-        guard let id else { return ShapeReason(file: nil, field: field, problem: problem, branch: branch) }
         guard let operation = puts[Array(id.utf8)] else {
             return ShapeReason(id: id, file: "records/\(id)", field: field, problem: problem, branch: branch)
         }
