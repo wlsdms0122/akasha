@@ -7,8 +7,7 @@
 /// the instant, `true` where a stay at a place `place` contains holds it, `false` where a stay elsewhere lies nearer
 /// than the travel time, and otherwise the stage's position (`ChoiceTable`). Each polarity is written on its own; the
 /// holding side reads the weakest travel time a trip may have, the failing side the strongest. A mover's stays, and a
-/// stay at a place that may move, are read through truth nodes (`TruthDefinitions`) whose definitions the reading
-/// carries, so that a conjunction over stays is one alternative.
+/// stay at a place that may move, are read through truth nodes (`TruthDefinitions`).
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable

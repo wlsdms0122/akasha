@@ -21,8 +21,6 @@ struct Supervaluation {
     private let records: [RecordTime]
     private let nodeCount: Int
     private let visitLimit: Int
-    /// The most solutions a side lists; `nil` for the network's own limit.
-    private let solutionLimit: Int?
     
     /// The ids of the records that make a constraint, in ascending code point order.
     var ids: [String] {
@@ -35,19 +33,12 @@ struct Supervaluation {
     }
     
     // MARK: - Initializer
-    init(
-        table: PointTable,
-        reader: RecordTimeReader,
-        records: [RecordTime],
-        visitLimit: Int,
-        solutionLimit: Int? = nil
-    ) {
+    init(table: PointTable, reader: RecordTimeReader, records: [RecordTime], visitLimit: Int) {
         self.reader = reader
         self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints), visitLimit: visitLimit)
         self.records = records
         self.nodeCount = table.count
         self.visitLimit = visitLimit
-        self.solutionLimit = solutionLimit
     }
     
     // MARK: - Public
@@ -101,8 +92,7 @@ struct Supervaluation {
         }
         let numbers = network.numbers(of: constraints)
         let side = network.adding(constraints)
-        let solutions = solutionLimit.map { side.exhaustiveSolutions(limit: $0) } ?? side.exhaustiveSolutions()
-        guard let solutions else { return nil }
+        guard let solutions = side.exhaustiveSolutions() else { return nil }
         
         return HistorySide(
             network: side,
