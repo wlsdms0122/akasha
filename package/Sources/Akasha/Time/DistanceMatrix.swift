@@ -67,6 +67,18 @@ struct DistanceMatrix {
         return .tightened
     }
     
+    // The same bounds with `added` nodes more, each bounded from no other.
+    func grown(by added: Int) -> DistanceMatrix {
+        guard added > 0 else { return self }
+        
+        var matrix = DistanceMatrix(count: count + added)
+        for row in 0..<count {
+            matrix.bounds[row].replaceSubrange(0..<count, with: bounds[row])
+        }
+        
+        return matrix
+    }
+    
     // MARK: - Private
     // The bound over two steps: `nil` past `Int`'s range above, as no bound, and held at its least below it.
     private func sum(_ first: Bound, _ second: Bound) -> Bound? {

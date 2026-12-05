@@ -19,6 +19,11 @@ struct TimeConstraint {
         TimeConstraint(alternatives: [])
     }
     
+    // The nodes its atoms read.
+    var nodes: [Int] {
+        alternatives.flatMap { $0.flatMap(\.nodes) }
+    }
+    
     // MARK: - Initializer
     init(_ atoms: [TimeAtom]) {
         self.alternatives = [atoms]
@@ -64,6 +69,11 @@ struct TimeConstraint {
         guard alternatives.count + other.alternatives.count <= limit else { return nil }
         
         return TimeConstraint(alternatives: alternatives + other.alternatives)
+    }
+    
+    // The same constraint with each node `numbers` holds read as its number there.
+    func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
+        TimeConstraint(alternatives: alternatives.map { $0.map { $0.renumbered(numbers) } })
     }
     
     // MARK: - Private

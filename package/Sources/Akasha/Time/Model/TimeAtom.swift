@@ -24,6 +24,26 @@ enum TimeAtom {
         return true
     }
     
+    // The nodes the condition reads.
+    var nodes: [Int] {
+        switch self {
+        case let .difference(from, to, _):
+            return [from, to]
+            
+        case let .alignment(node, origin, _):
+            return [node, origin]
+            
+        case let .step(from, to, origin, _):
+            return [from, to, origin]
+            
+        case let .link(link):
+            return [link.from, link.to, link.baseFrom, link.baseTo]
+            
+        case .never:
+            return []
+        }
+    }
+    
     // MARK: - Initializer
     // MARK: - Public
     // The atoms of which one holds where this one does not; `nil` where that is not a set of atoms, as for a
@@ -45,21 +65,26 @@ enum TimeAtom {
     
     // Whether the condition reads `node`.
     func mentions(_ node: Int) -> Bool {
+        nodes.contains(node)
+    }
+    
+    // The same condition with each node `numbers` holds read as its number there.
+    func renumbered(_ numbers: [Int: Int]) -> TimeAtom {
         switch self {
-        case let .difference(from, to, _):
-            return from == node || to == node
+        case let .difference(from, to, most):
+            return .difference(from: numbers[from] ?? from, to: numbers[to] ?? to, most: most)
             
-        case let .alignment(aligned, origin, _):
-            return aligned == node || origin == node
+        case let .alignment(node, origin, granularity):
+            return .alignment(node: numbers[node] ?? node, origin: numbers[origin] ?? origin, granularity)
             
-        case let .step(from, to, origin, _):
-            return from == node || to == node || origin == node
+        case let .step(from, to, origin, step):
+            return .step(from: numbers[from] ?? from, to: numbers[to] ?? to, origin: numbers[origin] ?? origin, step)
             
         case let .link(link):
-            return [link.from, link.to, link.baseFrom, link.baseTo].contains(node)
+            return .link(link.renumbered(numbers))
             
         case .never:
-            return false
+            return .never
         }
     }
     
