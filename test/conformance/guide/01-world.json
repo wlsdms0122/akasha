@@ -1,0 +1,21 @@
+{
+  "rationale": "The calendar, two towns joined by a road, and three people",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "calendar", "id": "cal",
+      "units": [{"name": "year"}, {"name": "month", "per": 12}, {"name": "day", "per": 30}]
+    }},
+    {"op": "put", "record": {"type": "entity", "id": "millford", "kind": "place", "name": "Millford"}},
+    {"op": "put", "record": {"type": "entity", "id": "saltharbour", "kind": "place", "name": "Saltharbour"}},
+    {"op": "put", "record": {
+      "type": "entity", "id": "mill", "kind": "place", "name": "the mill", "within": "millford",
+      "attributes": {"state": "working"}
+    }},
+    {"op": "put", "record": {
+      "type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}
+    }},
+    {"op": "put", "record": {"type": "entity", "id": "ada", "kind": "person", "name": "Ada"}},
+    {"op": "put", "record": {"type": "entity", "id": "bram", "kind": "person", "name": "Bram", "aliases": ["the miller"]}},
+    {"op": "put", "record": {"type": "entity", "id": "cole", "kind": "person", "name": "Cole"}}
+  ]
+}

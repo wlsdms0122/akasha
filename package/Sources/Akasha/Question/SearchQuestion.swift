@@ -14,6 +14,8 @@
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"text": <string>, "limit"?: <positive integer>}"#
+    static let answer = "records ranked by how well their text matches the text, best first"
     
     private let world: WorldHistory
     private let text: String

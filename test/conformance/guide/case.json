@@ -1,0 +1,16 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-events.json", "status": 1, "stage": "checks"},
+  {"batch": "02-events-fixed.json", "status": 0},
+  {"batch": "03-telling.json", "status": 0},
+  {"ask": "timeline", "input": "timeline.json", "status": 0, "answer": "timeline-answer.json"},
+  {"ask": "who", "input": "who.json", "status": 0, "answer": "who-answer.json"},
+  {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "age", "input": "age.json", "status": 0, "answer": "age-answer.json"},
+  {"batch": "04-try-early.json", "dryRun": true, "status": 1, "stage": "time",
+   "ids": ["ev_bram_tells", "ev_fire", "ev_wedding", "st_cole_unaware"]},
+  {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"}
+ ]
+}

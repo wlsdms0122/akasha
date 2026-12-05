@@ -1,0 +1,9 @@
+{
+  "claims": [
+    {
+      "claim": "ev_bram_tells/0",
+      "entity": "bram",
+      "truth": "false"
+    }
+  ]
+}

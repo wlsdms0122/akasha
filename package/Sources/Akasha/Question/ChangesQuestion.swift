@@ -14,6 +14,8 @@
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"fluent": <fluent pattern>}"#
+    static let answer = "every effect that starts or stops a fluent the pattern matches, with its range"
     
     private let world: WorldHistory
     private let pattern: FluentPattern

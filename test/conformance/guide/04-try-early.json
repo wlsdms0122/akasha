@@ -1,0 +1,14 @@
+{
+  "rationale": "Try: Bram tells Cole the day after the fire",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_bram_tells", "summary": "Bram tells Cole that Ada started the fire",
+      "time": {"after": "ev_fire", "offset": {"day": 1}}, "place": "saltharbour",
+      "participants": [{"entity": "bram"}, {"entity": "cole"}],
+      "effects": [
+        {"kind": "says", "entity": "bram", "to": ["cole"], "claim": {"did": {"entity": "ada", "event": "ev_fire"}}},
+        {"kind": "learns", "entity": "cole", "of": "ev_fire", "from": "bram"}
+      ]
+    }}
+  ]
+}

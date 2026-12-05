@@ -8,6 +8,8 @@
 struct RecordQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"id": <id>}"#
+    static let answer = "the record, and for an event the ranges of its start and of its end"
     
     private let world: WorldHistory
     private let id: String
