@@ -64,7 +64,11 @@ Across the histories the records allow, the truth of a proposition is `true`, `f
 - `false` when it is false in every one.
 - `open` otherwise.
 
-In JSON a truth is written as the string `"true"`, `"false"` or `"open"`. In a world with branches a truth is of a branch: a proposition's truth in a branch is taken across the histories of that branch.
+Deciding a truth can take work that grows exponentially with the time constraints the records leave with more than one way to hold, so an implementation bounds the work it spends on one. Where it stops before it decides, the truth it gives is `undecided`. It gives `true` only where it has found that no history the records allow has the proposition false, `false` only where it has found that none has it true, and `open` only where it has found one of each.
+
+In JSON a truth is written as the string `"true"`, `"false"`, `"open"` or `"undecided"`. In a world with branches a truth is of a branch: a proposition's truth in a branch is taken across the histories of that branch.
+
+**Note.** Fewer records allow more histories, never fewer. So where the records near a proposition allow no history in which it is false, the whole world allows none either, and it is `true`; an implementation that stops on the whole world can decide the truth over a part of it, and over larger parts where a smaller one does not decide it. Only a search over the whole world finds that a history has it false, so `open` is not found this way.
 
 **Note.** The histories the records allow differ in when things happened, within the windows the time constraints leave, and in what else the records leave open (above). They do not differ in who took part in an event: an event's participants are recorded whole, so `did` without `stage` is never `open` for an event that exists. Nor do they differ in what was said at it: its effects are recorded whole too, so neither is `says` without `stage`. Which stage took part may differ, where an entry without `stage` could mean more than one, and a `did` with `stage` may then be `open`.
 
