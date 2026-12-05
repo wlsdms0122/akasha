@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "batch": "01-calendar-world.json",
+   "status": 0
+  },
+  {
+   "batch": "02-past.json",
+   "status": 0
+  },
+  {
+   "batch": "03-prologue.json",
+   "status": 0
+  },
+  {
+   "batch": "04-night1.json",
+   "status": 0
+  },
+  {
+   "batch": "05-night2.json",
+   "status": 0
+  },
+  {
+   "batch": "05q-claims.json",
+   "status": 0
+  },
+  {
+   "batch": "06-retcon.json",
+   "dryRun": true,
+   "status": 0
+  },
+  {
+   "batch": "06-retcon.json",
+   "status": 0
+  },
+  {
+   "batch": "07-night3.json",
+   "status": 0
+  },
+  {
+   "batch": "08-endings.json",
+   "status": 0
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "rationale": "an entry whose from is after its to",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x",
+    "summary": "ev-x",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 18
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "manbok",
+      "from": {
+       "at": {
+        "year": 2024,
+        "month": 9,
+        "day": 10,
+        "hour": 22
+       }
+      },
+      "to": {
+       "at": {
+        "year": 2024,
+        "month": 9,
+        "day": 10,
+        "hour": 20
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

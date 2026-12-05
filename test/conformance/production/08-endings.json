@@ -1,0 +1,1141 @@
+{
+ "rationale": "The two endings, each tagged with its branch. A (expose): the public unmasking (public is a way of knowing the unmasking event, not that 연 did the robberies, so 마도 and 콩새 learn the thief there, 주형 and 갈 by the morning news), the chase, the bridge burns (it stops existing), the arrest and confession, the epilogue (콩새 gives up her belief at the unmasking; 백호 confesses he knew, a proposition about his knowing that 마도 learns). B (release): 서리 lets him go; at dawn 연 sails as 이율, telling 다래 of the release and the name; the epilogue where nobody else knows: statements in branch release. 마도's line that the bridge still stands is said as: the burning did not happen (in release a `did` of an expose-only event is false): `located` of the bridge in the harbor stays open, since a place's `within` is not a stay.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-unmask",
+    "summary": "결말 A: 서리가 등불 축제의 군중 앞에서 연의 가면을 벗긴다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "place": "pl-bridge",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "yeon",
+      "role": "검은 나비"
+     },
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     },
+     {
+      "entity": "kongsae",
+      "role": "구경꾼"
+     }
+    ],
+    "public": true,
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "kongsae",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "ends": true
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-chase",
+    "summary": "결말 A: 연이 다리 위로 달아나고 서리와 마도가 쫓는다. 떨어진 등불에 다리 난간이 불붙는다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "place": "pl-harbor",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "도망자"
+     },
+     {
+      "entity": "seori",
+      "role": "추격자"
+     },
+     {
+      "entity": "mado",
+      "role": "추격자"
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-bridge-burns",
+    "summary": "결말 A: 항구 다리가 불타 무너진다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "place": "pl-bridge",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl-bridge",
+      "ends": true
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-arrest",
+    "summary": "결말 A: 북쪽 부두 끝에서 마도가 연을 붙잡는다. 연이 네 번의 도둑질을 자백한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 23
+     }
+    },
+    "place": "pl-pier",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "yeon",
+      "role": "검은 나비"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-2"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-3"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-4"
+       }
+      },
+      "to": [
+       "mado"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-2"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-3"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-4"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-x-bridge-burns"
+        }
+       }
+      },
+      "to": [
+       "mado",
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-4"
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-news",
+    "summary": "결말 A: 아침, 검은 나비가 조합 서기 연이었다는 소식이 해문에 퍼진다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 7
+     }
+    },
+    "place": "haemun",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 8
+     }
+    },
+    "involves": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "juhyeong",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "gal",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-x-epilogue",
+    "summary": "결말 A 에필로그: 경비대 초소. 콩새가 사과하러 오고, 백호가 자기도 알고 있었다고 털어놓는다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 9
+     }
+    },
+    "place": "pl-watch",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "kongsae",
+      "role": "목격자"
+     },
+     {
+      "entity": "baekho",
+      "role": "집사"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "located": {
+         "entity": "pl-bridge",
+         "place": "pl-harbor",
+         "at": "ev-x-epilogue"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori",
+       "baekho"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "baekho",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "baekho"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "baekho",
+      "claim": {
+       "knows": {
+        "entity": "baekho",
+        "that": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        },
+        "at": "ev-n1-baekho"
+       }
+      },
+      "to": [
+       "seori",
+       "mado"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "baekho",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-lockpick-lessons"
+       }
+      },
+      "to": [
+       "seori",
+       "mado"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "of": "ev-lockpick-lessons",
+      "from": "baekho"
+     },
+     {
+      "kind": "learns",
+      "entity": "mado",
+      "that": {
+       "knows": {
+        "entity": "baekho",
+        "that": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        },
+        "at": "ev-n1-baekho"
+       }
+      },
+      "from": "baekho"
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "knows": {
+        "entity": "baekho",
+        "that": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        },
+        "at": "ev-n1-baekho"
+       }
+      },
+      "to": [
+       "baekho"
+      ]
+     }
+    ],
+    "branches": [
+     "expose"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-r-release",
+    "summary": "결말 B: 서리가 연을 놓아준다. 다리 위에는 두 사람뿐이다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "place": "pl-bridge",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "yeon",
+      "role": "검은 나비"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ],
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-r-sail",
+    "summary": "결말 B: 새벽, 연이 이율이라는 이름으로 북쪽 섬 배에 오른다. 다래가 배웅한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 5
+     }
+    },
+    "place": "pl-pier",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon",
+      "role": "이율"
+     },
+     {
+      "entity": "darae",
+      "role": "배웅"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "of": "ev-r-release",
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "darae",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "seori",
+        "event": "ev-r-release"
+       }
+      },
+      "to": [
+       "darae"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     },
+     {
+      "kind": "location",
+      "entity": "yeon",
+      "place": "pl-sea",
+      "way": "새벽 배로 북쪽 섬을 향해 떠난다"
+     }
+    ],
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-r-epilogue",
+    "summary": "결말 B 에필로그: 경비대 초소. 검은 나비는 잡히지 않았다. 연은 사라졌다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 9
+     }
+    },
+    "place": "pl-watch",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado",
+      "role": "경비대장"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "kongsae",
+      "role": "목격자"
+     },
+     {
+      "entity": "baekho",
+      "role": "집사"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "mado",
+         "at": "ev-r-epilogue",
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "did": {
+         "event": "ev-x-bridge-burns"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "baekho",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ],
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-release-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-r-epilogue",
+       "event": "ev-r-release"
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-release-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-r-epilogue",
+       "event": "ev-r-release"
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-release-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-r-epilogue",
+       "event": "ev-r-release"
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-release-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-r-epilogue",
+       "event": "ev-r-release"
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-release-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-r-epilogue",
+       "event": "ev-r-release"
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-thief-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-r-epilogue",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-thief-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-r-epilogue",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-thief-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-r-epilogue",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-thief-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-r-epilogue",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-iyul-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-r-epilogue",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-iyul-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-r-epilogue",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-iyul-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-r-epilogue",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-r-nk-iyul-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-r-epilogue",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    },
+    "branches": [
+     "release"
+    ]
+   }
+  }
+ ]
+}

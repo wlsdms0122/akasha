@@ -1,0 +1,865 @@
+{
+ "rationale": "Night 2 (312-9-11): 주형 tells 연 he is his son (연 learns the proposition; 주형 says 백호 knew it all along, which the past holds). 서리 finds the forged papers at the inn (she learns that 갈 made them, not for whom; 다래 says she never saw them, true by statement) and takes them. 갈 tells her the name 이율 and that 연 ordered the papers; she now believes 연 is the thief but does not know it. Statements: who does not know the son, the alias and the thief by the end of the night (the thief statements move forward again).",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n2-son",
+    "summary": "밤 2: 주형이 연을 저택으로 불러 그가 자기 아들이라고 말한다. 백호가 문 앞을 지킨다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 19
+     }
+    },
+    "place": "pl-juhyeong-house",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 20
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong",
+      "role": "아버지"
+     },
+     {
+      "entity": "yeon",
+      "role": "아들"
+     },
+     {
+      "entity": "baekho",
+      "role": "집사"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "yeon",
+      "that": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "from": "juhyeong"
+     },
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "elapsed": {
+        "from": "ev-born-yeon",
+        "to": "ev-n2-son",
+        "value": {
+         "year": 22
+        }
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "juhyeong",
+      "claim": {
+       "knows": {
+        "entity": "baekho",
+        "that": {
+         "fluent": {
+          "relation": {
+           "a": "yeon",
+           "relation": "아들",
+           "b": "juhyeong"
+          }
+         },
+         "at": {
+          "event": "ev-born-yeon",
+          "point": "end"
+         }
+        },
+        "at": "ev-n2-son"
+       }
+      },
+      "to": [
+       "yeon"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "juhyeong",
+         "event": "ev-sohwa-dies"
+        }
+       }
+      },
+      "to": [
+       "juhyeong"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n2-papers",
+    "summary": "밤 2: 서리가 물안개 여관 연의 방 마루 밑에서 위조 신분패를 찾는다. 이름 칸은 암호, 갈 노인의 낙관이 있다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 21
+     }
+    },
+    "place": "pl-inn",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "darae",
+      "role": "여관 주인"
+     }
+    ],
+    "involves": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "gal",
+        "event": "ev-forge-papers"
+       }
+      }
+     },
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "darae",
+         "at": "ev-n2-papers",
+         "event": "ev-forge-papers"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "darae",
+      "claim": {
+       "not": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n2-gal",
+    "summary": "밤 2: 서리가 갈 노인의 공방에서 신분패를 내민다. 갈이 이율이라는 이름과 주문한 사람이 연이라는 것을 말한다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 11,
+      "hour": 23
+     }
+    },
+    "place": "pl-gal-shop",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "gal",
+      "role": "위조꾼"
+     },
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "did": {
+        "entity": "gal",
+        "event": "ev-forge-papers"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "when": {
+        "point": "ev-forge-papers",
+        "time": {
+         "at": {
+          "year": 312,
+          "month": 8,
+          "day": 1
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-forge-papers"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "gal",
+         "at": "ev-n2-gal",
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "fluent": {
+        "attribute": {
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
+        }
+       },
+       "at": {
+        "event": "ev-forge-papers",
+        "point": "end"
+       }
+      },
+      "from": "gal"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "of": "ev-forge-papers",
+      "from": "gal"
+     },
+     {
+      "kind": "believes",
+      "entity": "seori",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     },
+     {
+      "kind": "location",
+      "entity": "papers",
+      "place": "pl-gal-shop",
+      "way": "서리가 여관에서 품에 넣어 가져와 갈에게 내민다"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-yeon",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "yeon",
+       "at": "ev-n2-son",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-forge-darae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "darae",
+       "at": "ev-n2-papers",
+       "event": "ev-forge-papers"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-n2-gal",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-baekho",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "baekho",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-iyul-darae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "darae",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "attribute": {
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
+         }
+        },
+        "at": {
+         "event": "ev-forge-papers",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-son-darae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "darae",
+       "at": "ev-n2-gal",
+       "that": {
+        "fluent": {
+         "relation": {
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
+         }
+        },
+        "at": {
+         "event": "ev-born-yeon",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

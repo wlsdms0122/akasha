@@ -1,0 +1,19 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "batch-leak.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time"
+  },
+  {
+   "batch": "batch-leak-after.json",
+   "dryRun": true,
+   "status": 0
+  }
+ ]
+}

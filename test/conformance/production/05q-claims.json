@@ -1,0 +1,104 @@
+{
+ "rationale": "quantified lines as claims: mado 'only darae knows who the thief is', seori 'someone at the guild knows', gal 'only three know 이율'",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-q-lines",
+    "summary": "ev-q-lines",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "mado"
+     },
+     {
+      "entity": "seori"
+     },
+     {
+      "entity": "gal"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mado",
+      "claim": {
+       "not": {
+        "knows": {
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         },
+         "at": "ev-n2-gal",
+         "except": [
+          "darae",
+          "yeon"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "kind": "says",
+      "entity": "seori",
+      "claim": {
+       "knows": {
+        "that": {
+         "did": {
+          "entity": "yeon",
+          "event": "ev-rob-1"
+         }
+        },
+        "at": "ev-n1-guildhall",
+        "except": [
+         "darae",
+         "yeon"
+        ]
+       }
+      }
+     },
+     {
+      "kind": "says",
+      "entity": "gal",
+      "claim": {
+       "not": {
+        "knows": {
+         "that": {
+          "fluent": {
+           "attribute": {
+            "entity": "yeon",
+            "key": "가명",
+            "value": "이율"
+           }
+          },
+          "at": {
+           "event": "ev-forge-papers",
+           "point": "end"
+          }
+         },
+         "at": "ev-n2-gal",
+         "except": [
+          "gal",
+          "yeon",
+          "seori"
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "place": "pl-watch"
+   }
+  }
+ ]
+}

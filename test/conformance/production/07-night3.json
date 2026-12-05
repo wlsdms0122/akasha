@@ -1,0 +1,354 @@
+{
+ "rationale": "Night 3 up to the choice (312-9-12), shared by both endings: the lantern festival (public), 서리 corners 연 on the harbor bridge and he confesses everything (she learns each robbery was his and that he is 주형's son; his line that 다래 knows nothing is a lie). The not-knowing statements move to the start of the confrontation.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-lantern-festival",
+    "summary": "해문 등불 축제. 항구에 등불이 걸리고 온 도시가 나온다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 18
+     }
+    },
+    "place": "pl-harbor",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "public": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-n3-corner",
+    "summary": "밤 3: 등불 축제의 밤, 서리가 항구 다리 위에서 연을 막아선다. 연이 모든 것을 털어놓는다",
+    "time": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 21
+     }
+    },
+    "place": "pl-bridge",
+    "end": {
+     "at": {
+      "year": 312,
+      "month": 9,
+      "day": 12,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "seori",
+      "role": "경비대원"
+     },
+     {
+      "entity": "yeon",
+      "role": "검은 나비"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "knows": {
+        "entity": "seori",
+        "that": {
+         "fluent": {
+          "attribute": {
+           "entity": "yeon",
+           "key": "가명",
+           "value": "이율"
+          }
+         },
+         "at": {
+          "event": "ev-forge-papers",
+          "point": "end"
+         }
+        },
+        "at": "ev-n3-corner"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-2"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-3"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-4"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "says",
+      "entity": "yeon",
+      "claim": {
+       "not": {
+        "knows": {
+         "entity": "darae",
+         "at": "ev-n3-corner",
+         "that": {
+          "did": {
+           "entity": "yeon",
+           "event": "ev-rob-1"
+          }
+         }
+        }
+       }
+      },
+      "to": [
+       "seori"
+      ]
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-2"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-3"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-4"
+       }
+      },
+      "from": "yeon"
+     },
+     {
+      "kind": "learns",
+      "entity": "seori",
+      "that": {
+       "fluent": {
+        "relation": {
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
+        }
+       },
+       "at": {
+        "event": "ev-born-yeon",
+        "point": "end"
+       }
+      },
+      "from": "yeon"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-seori",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "seori",
+       "at": "ev-n3-corner",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-mado",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mado",
+       "at": "ev-n3-corner",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-juhyeong",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "juhyeong",
+       "at": "ev-n3-corner",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-kongsae",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kongsae",
+       "at": "ev-n3-corner",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st-nk-thief-gal",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "gal",
+       "at": "ev-n3-corner",
+       "that": {
+        "did": {
+         "entity": "yeon",
+         "event": "ev-rob-1"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

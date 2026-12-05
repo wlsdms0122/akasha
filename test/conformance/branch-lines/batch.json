@@ -1,0 +1,291 @@
+{
+ "rationale": "x learns in na that ev-e came before ev-f, vanishes there and comes back in ga; y learns that ev-e happened and forgets it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "AD",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "ga",
+    "summary": "course ga"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "na",
+    "summary": "course na"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "x",
+    "kind": "person",
+    "name": "x"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "y",
+    "kind": "person",
+    "name": "y"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-born",
+    "summary": "ev-born",
+    "time": {
+     "at": {
+      "year": 1990,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "x"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-e",
+    "summary": "ev-e",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-f",
+    "summary": "ev-f",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 2,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-learn",
+    "summary": "ev-learn",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "x"
+     },
+     {
+      "entity": "y"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "x",
+      "that": {
+       "precedes": {
+        "a": "ev-e",
+        "b": "ev-f"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "y",
+      "that": {
+       "did": {
+        "event": "ev-e"
+       }
+      }
+     }
+    ],
+    "branches": [
+     "na"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-out",
+    "summary": "ev-out",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "x"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "x",
+      "ends": true
+     }
+    ],
+    "branches": [
+     "na"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-in",
+    "summary": "ev-in",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "x",
+      "stage": "ev-in"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "x",
+      "from": "ev-out"
+     }
+    ],
+    "branches": [
+     "ga"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-forget",
+    "summary": "ev-forget",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "y"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "y",
+      "that": {
+       "did": {
+        "event": "ev-e"
+       }
+      },
+      "ends": true
+     }
+    ],
+    "branches": [
+     "na"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-later",
+    "summary": "ev-later",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 1,
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "x",
+      "stage": "ev-in"
+     }
+    ],
+    "branches": [
+     "ga"
+    ]
+   }
+  }
+ ]
+}

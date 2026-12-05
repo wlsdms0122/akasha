@@ -1,0 +1,488 @@
+{
+ "rationale": "kimssi sits down in the middle of the game; seori walks into the meeting under way; yeon leaves the meeting room for the vault and comes back; a baby born during the siege is part of it from birth; a sleeper lives one day over the part of the long night he is in",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "AD",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-house",
+    "kind": "place",
+    "name": "pl-house"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-hall",
+    "kind": "place",
+    "name": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-room",
+    "kind": "place",
+    "name": "pl-room",
+    "within": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-vault",
+    "kind": "place",
+    "name": "pl-vault",
+    "within": "pl-hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl-town",
+    "kind": "place",
+    "name": "pl-town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "manbok",
+    "kind": "person",
+    "name": "manbok"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kimssi",
+    "kind": "person",
+    "name": "kimssi"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "juhyeong",
+    "kind": "person",
+    "name": "juhyeong"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baekho",
+    "kind": "person",
+    "name": "baekho"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "seori",
+    "kind": "person",
+    "name": "seori"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "yeon",
+    "kind": "person",
+    "name": "yeon"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baby",
+    "kind": "person",
+    "name": "baby"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mother",
+    "kind": "person",
+    "name": "mother"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sleeper",
+    "kind": "person",
+    "name": "sleeper"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-game",
+    "summary": "ev-game",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 3,
+      "day": 1,
+      "hour": 19
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 3,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "manbok"
+     },
+     {
+      "entity": "kimssi",
+      "from": {
+       "at": {
+        "year": 2024,
+        "month": 3,
+        "day": 1,
+        "hour": 21
+       }
+      }
+     }
+    ],
+    "place": "pl-house"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-deal",
+    "summary": "ev-deal",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 3,
+      "day": 1,
+      "hour": 20
+     }
+    },
+    "participants": [
+     {
+      "entity": "manbok"
+     }
+    ],
+    "place": "pl-house"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-hand",
+    "summary": "ev-hand",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 3,
+      "day": 1,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "manbok"
+     },
+     {
+      "entity": "kimssi"
+     }
+    ],
+    "place": "pl-house"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-meeting",
+    "summary": "ev-meeting",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 18
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong"
+     },
+     {
+      "entity": "baekho"
+     },
+     {
+      "entity": "seori",
+      "from": {
+       "at": {
+        "year": 2024,
+        "month": 9,
+        "day": 10,
+        "hour": 20
+       }
+      }
+     },
+     {
+      "entity": "yeon",
+      "to": {
+       "at": {
+        "year": 2024,
+        "month": 9,
+        "day": 10,
+        "hour": 19
+       }
+      }
+     },
+     {
+      "entity": "yeon",
+      "from": {
+       "at": {
+        "year": 2024,
+        "month": 9,
+        "day": 10,
+        "hour": 21
+       }
+      }
+     }
+    ],
+    "place": "pl-room"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-rob-4",
+    "summary": "ev-rob-4",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 20
+     }
+    },
+    "participants": [
+     {
+      "entity": "yeon"
+     }
+    ],
+    "place": "pl-vault"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-late",
+    "summary": "ev-late",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 10,
+      "hour": 22
+     }
+    },
+    "participants": [
+     {
+      "entity": "juhyeong"
+     }
+    ],
+    "place": "pl-room"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-siege",
+    "summary": "ev-siege",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "mother"
+     },
+     {
+      "entity": "baby",
+      "from": "ev-birth"
+     }
+    ],
+    "place": "pl-town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-birth",
+    "summary": "ev-birth",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 6,
+      "day": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "mother"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "baby"
+     }
+    ],
+    "place": "pl-town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-night",
+    "summary": "ev-night",
+    "time": {
+     "at": {
+      "year": 2022,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2022,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "participants": [
+     {
+      "entity": "sleeper",
+      "from": "ev-fall",
+      "to": "ev-wake",
+      "lived": {
+       "day": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-fall",
+    "summary": "ev-fall",
+    "time": {
+     "at": {
+      "year": 2022,
+      "month": 1,
+      "day": 1,
+      "hour": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-wake",
+    "summary": "ev-wake",
+    "time": {
+     "at": {
+      "year": 2022,
+      "month": 1,
+      "day": 1,
+      "hour": 6
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "rationale": "the baby in the whole siege: its stage cannot hold the presence",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-siege2",
+    "summary": "ev-siege2",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "mother"
+     },
+     {
+      "entity": "baby"
+     }
+    ],
+    "place": "pl-town"
+   }
+  }
+ ]
+}
