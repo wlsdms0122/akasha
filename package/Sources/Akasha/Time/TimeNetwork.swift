@@ -31,8 +31,12 @@ struct TimeNetwork {
     
     let nodeCount: Int
     private let visitLimit: Int
-    // The network settled under the constraints of one alternative; `nil` where they leave no placement.
-    private let root: SettledNetwork?
+    // The network settled under the constraints of one alternative but those `added` holds; `nil` where they leave no
+    // placement.
+    private let base: SettledNetwork?
+    // The nodes past `base`'s and the atoms of one alternative that added constraints bring, settled onto a grown copy
+    // of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
+    private let added: (nodes: Int, atoms: [TimeAtom])
     // The atoms of each constraint of one alternative.
     private let fixed: [TimeAtom]
     // The alternatives of each constraint of more than one.
@@ -53,12 +57,20 @@ struct TimeNetwork {
         return !isComplete || !found.isEmpty
     }
     
+    // The network settled under the constraints of one alternative; `nil` where they leave no placement.
+    private var root: SettledNetwork? {
+        guard var root = base?.grown(by: added.nodes) else { return nil }
+        
+        return root.settle(added.atoms) ? root : nil
+    }
+    
     // MARK: - Initializer
     init(nodeCount: Int, constraints: [TimeConstraint], visitLimit: Int = TimeNetwork.visitLimit) {
         let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
         self.init(
             nodeCount: nodeCount,
-            root: SettledNetwork(count: nodeCount).settled(fixed),
+            base: SettledNetwork(count: nodeCount).settled(fixed),
+            added: (nodes: 0, atoms: []),
             fixed: fixed,
             choices: constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives),
             visitLimit: visitLimit
@@ -67,13 +79,15 @@ struct TimeNetwork {
     
     private init(
         nodeCount: Int,
-        root: SettledNetwork?,
+        base: SettledNetwork?,
+        added: (nodes: Int, atoms: [TimeAtom]),
         fixed: [TimeAtom],
         choices: [[[TimeAtom]]],
         visitLimit: Int
     ) {
         self.nodeCount = nodeCount
-        self.root = root
+        self.base = base
+        self.added = added
         self.fixed = fixed
         self.choices = choices
         self.visitLimit = visitLimit
@@ -147,7 +161,8 @@ struct TimeNetwork {
         
         return TimeNetwork(
             nodeCount: nodeCount + numbers.count,
-            root: root?.grown(by: numbers.count).settled(fixed),
+            base: root,
+            added: (nodes: numbers.count, atoms: fixed),
             fixed: fixed + self.fixed,
             choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices,
             visitLimit: visitLimit
@@ -160,12 +175,13 @@ struct TimeNetwork {
     // of its alternatives is one under that alternative too, as tightening by it changes nothing. The networks found
     // then only witness that a placement may be left.
     private func searched(limit: Int, isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
-        guard let root else { return (found: [], isComplete: true) }
+        guard var network = root else { return (found: [], isComplete: true) }
         
+        network.record()
         var found: [SettledNetwork] = []
         var visits = 0
         let isComplete = search(
-            root,
+            &network,
             choices: choices,
             limit: limit,
             isWitness: isWitness,
@@ -212,9 +228,10 @@ struct TimeNetwork {
     }
     
     // Whether every choice below was visited: `false` where a placement past `limit` is found, the visits run out, or,
-    // with `isWitness`, a placement is found.
+    // with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
+    // next; the network is left changed where the search returns, for its caller to undo.
     private func search(
-        _ network: SettledNetwork,
+        _ network: inout SettledNetwork,
         choices: [[[TimeAtom]]],
         limit: Int,
         isWitness: Bool,
@@ -224,13 +241,12 @@ struct TimeNetwork {
         guard visits < visitLimit else { return false }
         
         visits += 1
-        var network = network
         var open = choices
         guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
         guard let index = open.indices.min(by: { open[$0].count < open[$1].count }) else {
             guard found.count < limit else { return false }
             
-            found.append(network)
+            found.append(network.unrecorded)
             
             return !isWitness
         }
@@ -241,12 +257,15 @@ struct TimeNetwork {
         let exact = open[index].filter { !$0.contains(where: \.isUnknown) }
         let loose = open[index].filter { $0.contains(where: \.isUnknown) }
         for alternative in exact + loose {
-            guard let child = network.settled(alternative) else { continue }
-            guard
-                search(child, choices: rest, limit: limit, isWitness: isWitness, found: &found, visits: &visits)
-            else {
-                return false
+            let mark = network.mark
+            if network.settle(alternative) {
+                guard
+                    search(&network, choices: rest, limit: limit, isWitness: isWitness, found: &found, visits: &visits)
+                else {
+                    return false
+                }
             }
+            network.undo(to: mark)
         }
         
         return true
@@ -254,7 +273,7 @@ struct TimeNetwork {
     
     // Drops the alternatives the bounds rule out, and settles each choice left with one alternative onto the network,
     // until none is; with `isWitness`, also drops each choice one of whose alternatives the bounds meet. `false` where
-    // a choice is left with no alternative or settling leaves no placement.
+    // a choice is left with no alternative or settling leaves no placement, with the network then part settled.
     private func propagate(
         _ network: inout SettledNetwork,
         choices: inout [[[TimeAtom]]],
@@ -268,7 +287,10 @@ struct TimeNetwork {
                     continue
                 }
                 
-                let left = alternatives.filter { isAllowed($0, in: network.matrix) }
+                // A choice whose every alternative is allowed is kept as it is, as most are.
+                let left = alternatives.allSatisfy { isAllowed($0, in: network.matrix) }
+                    ? alternatives
+                    : alternatives.filter { isAllowed($0, in: network.matrix) }
                 switch left.count {
                 case 0:
                     return false
@@ -282,9 +304,7 @@ struct TimeNetwork {
             }
             choices = open
             guard !forced.isEmpty else { return true }
-            guard let settled = network.settled(forced) else { return false }
-            
-            network = settled
+            guard network.settle(forced) else { return false }
         }
     }
     
