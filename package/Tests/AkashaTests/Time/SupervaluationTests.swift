@@ -478,6 +478,24 @@ struct SupervaluationTests {
         #expect(truths == [.undecided, .open])
     }
     
+    @Test("a part holding what decides a truth decides it under a tight limit, and one without leaves it undecided")
+    func decidesOverPart() throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(Self.days), visitLimit: 1).supervaluation()
+        let proposition = try fixture.proposition(
+            #"{"when": {"point": "ev_a", "time": {"at": {"year": 1, "month": 1, "day": 1}}}}"#
+        )
+        
+        // When
+        let truths = [
+            sut.truth(of: proposition, in: "br", over: ["ev_a"]),
+            sut.truth(of: proposition, in: "br", over: ["ev_b"])
+        ]
+        
+        // Then
+        #expect(truths == [.true, .undecided])
+    }
+    
     @Test("a truth is decided only where a side is left with none or both find a placement",
           arguments: Self.outcomes)
     func combinesOutcomes(holds: SearchOutcome, fails: SearchOutcome, truth: Truth) {
