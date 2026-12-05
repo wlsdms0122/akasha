@@ -46,7 +46,7 @@ struct KnowingWayReader {
             ))
         }
         for (index, effect) in (event.effects ?? []).enumerated() {
-            guard case let .learns(entity, stage, learning, from, ends) = effect else { continue }
+            guard case let .learns(entity, stage, learning, from, _, ends) = effect else { continue }
             
             let written = element(index, of: "effects", in: record)?["that"]
             ways.append(KnowingWay(
