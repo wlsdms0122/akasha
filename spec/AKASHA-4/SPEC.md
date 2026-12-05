@@ -26,7 +26,7 @@ The forms of these fields are [AKASHA-5](../AKASHA-5/SPEC.md)'s. What each means
 | `involves` | those the event concerns who are not present |
 | `public` | everyone comes to know the event |
 | `uses` | each entity named, in the stage its entry means, acts on knowing the event its `of` names, or the proposition its `that` gives |
-| `learns` effect | the entity comes to know each event `of` names, or the proposition `that` gives, told by `from` where given; with `ends`, it stops knowing each of them; `way`, where given, says how it came to know |
+| `learns` effect | the entity comes to know each event `of` names, or the proposition `that` gives, told by `from` where given; with `ends`, it stops knowing each of them; `way`, where given, says how it came to know; `lasts`, where given, how long it knows them when no other change stops it ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)) |
 
 ### Ways of knowing
 
@@ -40,7 +40,7 @@ A **way** an entity *x* knows an event *e* is a record that puts *x*'s knowing a
 | `uses` | an event *u* whose `uses` has *x* of *e* | the start of *u* |
 | `public` | *e* is `public`, for each stage of *x* that holds the end of *e*, in each branch *e* holds in | the end of *e* |
 
-`participant`, `learns` and `public` are **sources**: they say how *x* came to know. `tells` and `uses` only say that *x* knew by then, and are not changes of knowing (below). Learning takes the learning event: what a character is told, they know from the end of the telling, so "she first learned it when he told her" is that she did not know it at the telling's start. A **stop** of *x* knowing *e* is the end of an event with a `learns` effect of *x* with `ends`, of *e* or that a `did` of *e* (below). What made *x* stop knowing, a potion, an accident or the years, is the event's own; Akasha reads only the effect.
+`participant`, `learns` and `public` are **sources**: they say how *x* came to know. `tells` and `uses` only say that *x* knew by then, and are not changes of knowing (below). Learning takes the learning event: what a character is told, they know from the end of the telling, so "she first learned it when he told her" is that she did not know it at the telling's start. A **stop** of *x* knowing *e* is the end of an event with a `learns` effect of *x* with `ends`, of *e* or that a `did` of *e* (below), or the lapse of a `learns` effect of *x* with `lasts` that is a `learns` way of *x* knowing *e*, where it happens ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)). What made *x* stop knowing, a potion, an accident or the years, is the event's own; Akasha reads only the effect.
 
 Each way and each stop counts at its point in a stage of *x* ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)): a `participant` way in the stage its entry means, a `learns` way or a stop in the stage its effect's reference means, a `uses` way in the stage its `uses` entry means, a `tells` way in the stage its `from` means as a reference to *x* ([AKASHA-5](../AKASHA-5/SPEC.md#effects)), and a `public` way in each stage that holds the end of *e*. A point where *x* is out of world time counts at the personal time [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) gives there.
 
@@ -56,7 +56,7 @@ An entity *x* may also know a **proposition** *p* ([AKASHA-2](../AKASHA-2/SPEC.m
 | `tells` | an event *l* with a `learns` effect of someone that *p* whose `from` names *x* | the start of *l* |
 | `uses` | an event *u* whose `uses` has *x* that *p* | the start of *u* |
 
-`participant` and `public` are ways of knowing events only. A `learns` way of *p* is a source; `tells` and `uses` ways only say that *x* knew *p* by then. A **stop** of *x* knowing *p* is the end of an event with a `learns` effect of *x* that *p* with `ends`, and counts in the stage its effect's reference means.
+`participant` and `public` are ways of knowing events only. A `learns` way of *p* is a source; `tells` and `uses` ways only say that *x* knew *p* by then. A **stop** of *x* knowing *p* is the end of an event with a `learns` effect of *x* that *p* with `ends`, or the lapse of a `learns` effect of *x* that *p* with `lasts`, where it happens ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)), and counts in the stage its effect's reference means.
 
 A `did` whose `event` is *e*, in any of its forms, is a `did` **of** *e*. Knowing an event is knowing each `did` of it that is true (Knowledge in one history), so a stop of *x* knowing a `did` of *e* is also a stop of *x* knowing *e*, at the same point. Akasha derives no other proposition from one that is known: knowing *p* is not knowing what *p* entails. Nor is knowing an event knowing what was said in it: a `says` of *e* ([AKASHA-2](../AKASHA-2/SPEC.md#propositions)) is not a `did` of it, as what its effects changed is not, so one who took part and tells what was said there with no source of knowing that `says` raises the source question (Open questions). A `did` with a role is not the `did` without it, and `located` in a room is not `located` in the house around it, so knowing asked in another form than the one recorded is what the records leave of that form, usually `open`.
 
@@ -68,7 +68,7 @@ In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the ways and stops o
 
 ### Knowledge in one history
 
-Knowing is a fluent of *x* and *e*, held by the rule [AKASHA-5](../AKASHA-5/SPEC.md#fluents) gives fluents, in *x*'s personal order: *at or before* and *after* below compare personal times, of each way and stop in the stage it counts in, and of an instant *t* in the stage the reference to *x* means there. So a later stage knows what an earlier stage came to know, whatever their order in world time. Its **changes** are recorded: the point of each source of *x* knowing *e* is a start, and each stop of *x* knowing *e* is a stop. No change is assumed: without a recorded stop, knowing goes on, and coming to know it again is another source.
+Knowing is a fluent of *x* and *e*, held by the rule [AKASHA-5](../AKASHA-5/SPEC.md#fluents) gives fluents, in *x*'s personal order: *at or before* and *after* below compare personal times, of each way and stop in the stage it counts in, and of an instant *t* in the stage the reference to *x* means there. So a later stage knows what an earlier stage came to know, whatever their order in world time. Its **changes** are recorded: the point of each source of *x* knowing *e* is a start, and each stop of *x* knowing *e* is a stop. No change is assumed: without a recorded stop or a lapse, knowing goes on, and coming to know it again is another source.
 
 Before the first change, a history gives the value ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): one instant, in a stage of *x* that holds it, at which *x* came to know *e* through no recorded way, or none, and it gives one where a `tells` or `uses` way of *x* knowing *e* lies before the first change. In a branch *e* does not hold in, it gives none. The instant is not before the start of *e* in world time, and not after the point of any such way.
 

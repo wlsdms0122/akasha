@@ -4,13 +4,15 @@ Status: draft
 
 ## Summary
 
-A world's records are mostly entities, the people, places, things and groups in it, and events, what happened to them. This spec gives both types whole, the effects an event has, and what holds over a stretch of time: what an entity's attribute is, and how two entities are related, such as which group one belongs to. Each of these is a **fluent**, as in the event calculus: an effect of an event starts or ends it, and whether it holds at a given time is computed from the history, true, false or open like any other proposition. The spec also gives the two record types that hold the author's words without Akasha reading them, a rule of the world and an open question, and the record that names a branch, one course of the world's history ([AKASHA-9](../AKASHA-9/SPEC.md)).
+A world's records are mostly entities, the people, places, things and groups in it, and events, what happened to them. This spec gives both types whole, the effects an event has, and what holds over a stretch of time: what an entity's attribute is, and how two entities are related, such as which group one belongs to. Each of these is a **fluent**, as in the event calculus: an effect of an event starts or ends it, and whether it holds at a given time is computed from the history, true, false or open like any other proposition. An effect that starts a fluent may say how long it lasts when no other change stops it. The spec also gives the two record types that hold the author's words without Akasha reading them, a rule of the world and an open question, and the record that names a branch, one course of the world's history ([AKASHA-9](../AKASHA-9/SPEC.md)).
 
 ## Motivation
 
 [AKASHA-1](../AKASHA-1/SPEC.md) leaves what each record type holds to the spec that introduces it, and the entity and the event have had no such spec: their fields were read piecemeal, time by [AKASHA-8](../AKASHA-8/SPEC.md), knowledge by [AKASHA-4](../AKASHA-4/SPEC.md) and place by [AKASHA-11](../AKASHA-11/SPEC.md). Two implementations would disagree on what an entity may hold, when an effect takes hold, and what a record with an unknown field means.
 
 Things that hold for a while are everywhere in a world's history: a steward who is dismissed, a guard captain who was once a thief, a duchess from the day she succeeded, a person counted as a Hassari. In round 6 a recorder could say when one of these began but not when it ended, so "Meren was the baron's steward" stayed true for good, and "Iska used to be a thief in Corvaine" went into a summary where nothing could check it. What holds until an end needs the end recorded and its truth computed at each time, the same way an age is.
+
+Some states end by themselves. A man who is insulted is angry for a week unless something calms him sooner, and a rumour is believed for a couple of days. Without a length, what an effect starts holds until a recorded change stops it, so the angry man stays angry for good unless the author invents an event, at a time they guess, that calms him. An exact end does not say it either: the anger that would last a week may end on the third day, when he is given an apology. What the records need is the author's length for that one effect, which a change the records hold can still cut short.
 
 ## Rules
 
@@ -71,12 +73,12 @@ An effect is an object with a `kind`:
 | kind | fields | spec |
 |---|---|---|
 | `exists` | `entity`, `ends` (optional `true`), `stage` (optional event id), `from` (optional event id), `lived` (optional span), in the three forms [AKASHA-8](../AKASHA-8/SPEC.md) gives | [AKASHA-8](../AKASHA-8/SPEC.md) |
-| `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none) | this spec |
-| `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`) | this spec |
+| `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none), `lasts` (an optional span, [AKASHA-3](../AKASHA-3/SPEC.md#spans)) | this spec |
+| `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | this spec |
 | `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-11](../AKASHA-11/SPEC.md) |
-| `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
+| `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) and `lasts` (an optional span) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
 | `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
-| `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`) | [AKASHA-2](../AKASHA-2/SPEC.md) |
+| `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | [AKASHA-2](../AKASHA-2/SPEC.md) |
 
 An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage of it ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and an effect may name the stage with `stage` (an event id) beside it, an `exists` effect only in the form that allows it. A group an entity belongs to is a `relation` named `"member"` whose `b` is the group.
 
@@ -127,6 +129,7 @@ A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKAS
 
 - An `attribute` effect of an entity and key starts, at the end of its event, the fluent with that value, and stops every fluent of that entity and key with a value not equal to it ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)).
 - A `relation` effect starts the fluent it names at the end of its event, or with `ends`, stops it there.
+- The lapse of an `attribute` or `relation` effect with `lasts` stops the fluent the effect starts, where the lapse happens (Lapses).
 - An entity's `attributes` start their fluents, and stop every fluent of that entity and key with a value not equal to theirs, before every point of world time. Its `relations` start their fluents before every point of world time. These come before every point in its personal order too.
 
 In one history, a fluent at an instant *t* is read at the personal time there of the stage the reference to its entity means, and *at or before t* and *after* below compare personal times. It is:
@@ -139,9 +142,17 @@ A start and a stop of one fluent at the same personal time leave it stopped.
 
 In one history the proposition `{"fluent": <fluent>, "stage"?: <event id>, "at": <anchor or time>}` has, at an instant, the fluent's value there, `stage` naming the stage of the fluent's entity, or of its `a`, that the proposition is about: at an anchor's point, and over the instants a time allows as [AKASHA-8](../AKASHA-8/SPEC.md) gives. Its truth across histories, as a claim or a statement, is [AKASHA-2](../AKASHA-2/SPEC.md).
 
+### Lapses
+
+An `attribute` effect, and a `relation`, `believes` or `learns` effect without `ends`, may hold `lasts`, a span ([AKASHA-3](../AKASHA-3/SPEC.md#spans)): how long what the effect starts holds when no other change stops it. A `lasts` beside `ends` refuses at the shape stage (Effects). A `location` or `exists` effect holds no `lasts`.
+
+An effect with `lasts` has a **lapse**, a stop of what the effect starts: the fluent of an `attribute` or `relation` effect (Fluents), believing the claim of a `believes` effect ([AKASHA-2](../AKASHA-2/SPEC.md#claims)), and knowing each event or the proposition a `learns` effect is of ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)). In one history the lapse lies at a personal time: that of the effect's start, in the stage the start counts in, grown by a length the span lasts ([AKASHA-3](../AKASHA-3/SPEC.md#spans)), the history fixing which ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). It counts in that stage, and is read in the same personal order as the start ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)). Its **point** is the first instant at which that stage has that personal time. Where the stage holds no such instant, as when it stops first, the lapse has no point, and is read in personal order alone.
+
+For each fluent it stops, knowing and believing among them, a lapse **happens** when no change of that fluent other than a lapse lies after the effect's start and at or before the lapse, and it is then a stop of that fluent there. Otherwise it changes nothing for that fluent. So a stop before the lapse ends what the effect started at that stop, and another start before the lapse keeps the fluent past it, for as long as that start gives. A lapse of an `attribute` effect stops the fluent with the effect's value and starts none, so after it the key has no value unless a change gives one.
+
 ## Interactions
 
-A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propositions. A statement that holds one narrows the histories to those in which it is `true` ([AKASHA-2](../AKASHA-2/SPEC.md)), so a statement that a steward still served at the audience keeps his dismissal after it. Whereabouts, the fluent of where an entity is, keep their own rules in [AKASHA-11](../AKASHA-11/SPEC.md), because travel time bounds them. Knowing an event and holding a belief are started and stopped by effects as the fluents here are, and their rules are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-2](../AKASHA-2/SPEC.md). Stages, the stage a reference means, and the personal time fluents are read in are [AKASHA-8](../AKASHA-8/SPEC.md). What a branch holds, and how fluents are read in each, is [AKASHA-9](../AKASHA-9/SPEC.md).
+A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propositions. A statement that holds one narrows the histories to those in which it is `true` ([AKASHA-2](../AKASHA-2/SPEC.md)), so a statement that a steward still served at the audience keeps his dismissal after it. Whereabouts, the fluent of where an entity is, keep their own rules in [AKASHA-11](../AKASHA-11/SPEC.md), because travel time bounds them. Knowing an event and holding a belief are started and stopped by effects as the fluents here are, a `learns` or `believes` effect with `lasts` has a lapse as an `attribute` or `relation` effect does (Lapses), and their rules are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-2](../AKASHA-2/SPEC.md). Stages, the stage a reference means, and the personal time fluents are read in are [AKASHA-8](../AKASHA-8/SPEC.md). What a branch holds, and how fluents are read in each, is [AKASHA-9](../AKASHA-9/SPEC.md).
 
 ## Alternatives considered
 
@@ -159,6 +170,14 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 
 **A law: a rule over a class of events that Akasha checks.** Rounds 7 to 9 wrote 15 rules. Eight of them said what the forms of these specs now say: two calendars, an era, three recurrences, a gate open for a period, age counted in a people's calendar. Four were norms (a coming-of-age, a succession, a reputation, which calendar a people uses), one was a fact about a place (a planet's day of thirty standard hours), and one was a legend the story breaks: no one living comes back from the road through the dead, until the heroine does, and that is the secret of the first part. One held without exception and could have been checked: a jump drive that cannot jump again for ten days. A law needs a class of events it covers, which either reads the author's words (Akasha does not) or is a tag the recorder chooses for each event (a judgement the recorder makes without the author). And a world may break its own laws, as worlds break physics, by the author's word. Akasha keeps what the records say coherent; it does not model the world the text describes. The one law found is said instance by instance with statements, which the author asks for where it matters.
 
+**`lasts` as an exact length.** The lapse would always happen, and a stop before it would contradict it and refuse. A week's anger may end on the third day for a reason the story gives, and the length is the author's word for when the state ends if nothing ends it sooner, not a law of the world. A change the records hold comes before the lapse, as it comes before any later stop.
+
+**`duration` as the field's name.** An event's `duration` is exact: the event's end lies as long after its start as the span lasts ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)). The length here is a default that a change overrides. Two meanings take two words, and a span already **lasts** a length ([AKASHA-3](../AKASHA-3/SPEC.md#spans)).
+
+**A length with a least and a most**, such as `{"least": {"hour": 1}, "most": {"hour": 3}}`. A span already has a range from its unit: `{"hour": 2}` lasts 2 hours to under 3, and `{"minute": 120}` 120 minutes to under 121, so the author says a length as precisely as they mean it by the unit they write it in. Bounds of its own would be a second form for what the span already gives, and are left until a length is met that no unit says.
+
+**How long a kind of state lasts, held once for the world**, such as anger fading after a week. It is a rule over a class of effects, set aside as laws are (A law: a rule over a class of events that Akasha checks, above). `lasts` is said effect by effect.
+
 **Closed world for fluents: a fluent with no start before *t* is false.** A missing record is not evidence ([AKASHA-4](../AKASHA-4/SPEC.md)). Before its first recorded start, a fluent may have held under a record not yet written.
 
 ## Notes
@@ -170,5 +189,11 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 **Note.** Occurrence *k* is placed once from the first occurrence with the span multiplied by *k*, not again from occurrence *k* − 1, so a monthly recurrence from January 31 falls on the last day of each shorter month without carrying that day on: March 31, not March 28. java.time's `Period.multipliedBy` followed by one addition gives the same.
 
 **Note.** A character's inner life is said with the forms there are. A thought that can be put as a proposition is a `believes` claim ([AKASHA-2](../AKASHA-2/SPEC.md)). A feeling or a state of mind that later scenes depend on, such as guilt or a grudge, is an `attribute` fluent, started and stopped by events. Akasha does not judge whether a feeling is plausible or what it caused. The words of a monologue stay in the work.
+
+**Note.** Kain, insulted on day 1 at 09:00 by an event that sets his `mood` to `"angry"` with `"lasts": {"day": 7}`, is angry on day 2. `{"day": 7}` lasts at least seven days and less than eight, so the lapse lies from day 8 at 09:00 to before day 9 at 09:01. An apology on day 3 that sets `mood` to `"calm"` stops the anger there, and the lapse does not happen; `changes` shows the insult's start with its `lasts` and a lapse whose truth is `"false"` ([AKASHA-6](../AKASHA-6/SPEC.md#changes)). Without the apology, a second insult on day 5 at 09:00 with the same `lasts` is a start before the first lapse, so he is angry until the second lapse, from day 12 at 09:00 to before day 13 at 09:01. Without either, he is not angry from day 9 at 09:01 on, and `mood` has no value there. Whether an apology is enough to calm him is the author's to say.
+
+**Note.** A lapse does not bring back the period on the fluent set aside above: the start is still an event's effect and every other change is still an effect, and `lasts` adds only a stop that a change can come before.
+
+**Note.** A lapse is one more point for each effect with `lasts`. Where no lived stretch lies between the start and the lapse in one stage, it is a difference bound from the start, at least the span's least length after it and less than its most; otherwise it is linked through personal time as a later stage's personal origin is (the Notes of [AKASHA-8](../AKASHA-8/SPEC.md)). Whether it happens rests on the order of the fluent's other changes, so a statement that reads a fluent with a lapse and another change that may lie on either side of it is a fluent with more than one change, one of the disjunctions whose cost the Notes of [AKASHA-8](../AKASHA-8/SPEC.md) give. A world without `lasts` has no lapses.
 
 **Note.** How many occurrences of a recurrence lie between two points has no proposition yet. In round 10 a child's "the thirtieth festival" could not be checked, and the author counted it.
