@@ -1,0 +1,12 @@
+{"items": [
+  {"label": "Hana is 73 on her birthday", "proposition": {"age": {"entity": "hana", "value": 73, "at": "ev_birthday"}}},
+  {"label": "Hana is 72 on the eve", "proposition": {"age": {"entity": "hana", "value": 72, "at": "ev_eve"}}},
+  {"label": "Hana is 73 on the eve", "proposition": {"age": {"entity": "hana", "value": 73, "at": "ev_eve"}}},
+  {"label": "Hana is 73 when the letter comes", "proposition": {"age": {"entity": "hana", "value": 73, "at": "ev_letter"}}},
+  {"label": "Hana is 73 all through her birthday", "proposition": {"age": {"entity": "hana", "value": 73, "at": {"at": {"year": 1073, "month": 5, "day": 10}}}}},
+  {"label": "Jun is 1 at birth by cal_new", "proposition": {"age": {"entity": "jun", "value": 1, "at": "ev_jun_born", "calendar": "cal_new"}}},
+  {"label": "Jun is 1 at the end of the year by cal_new", "proposition": {"age": {"entity": "jun", "value": 1, "at": "ev_summer", "calendar": "cal_new"}}},
+  {"label": "Jun is 2 at the end of the year by cal_new", "proposition": {"age": {"entity": "jun", "value": 2, "at": "ev_summer", "calendar": "cal_new"}}},
+  {"label": "Jun is 2 from the new year by cal_new", "proposition": {"age": {"entity": "jun", "value": 2, "at": "ev_new_year", "calendar": "cal_new"}}},
+  {"label": "Jun is 0 at the new year by cal", "proposition": {"age": {"entity": "jun", "value": 0, "at": "ev_new_year"}}}
+]}
