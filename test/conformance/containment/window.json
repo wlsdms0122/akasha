@@ -1,0 +1,38 @@
+{
+ "items": [
+  {
+   "label": "mira-kingdom-b-over-toast-hour",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 22,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "elder-kingdom-a-over-council-hour",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_kingdom_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 4,
+       "day": 15,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}
