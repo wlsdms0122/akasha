@@ -7,11 +7,12 @@ makes with `akasha init`. A step applies a batch file, or asks a question its in
 to the case's folder read on standard input:
 
     {"batch": <path>, "dryRun"?: true, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>]}
-    {"ask": <question>, "input": <path>, "status": 0 | 1, "answer"?: <path>}
+    {"ask": <question>, "input": <path>, "with"?: <path>, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>],
+     "answer"?: <path>}
 
-`status` is the exit status the step expects. For a refusal, `stage` is the stage it expects to refuse at, and `ids`
-the `id` of each of its reasons, in their order. `answer` is a file holding the answer the question expects, compared
-as JSON values. Exits 0 when every step of every case gives what it expects.
+`with` is a batch file the question is asked with (`ask --with`). `status` is the exit status the step expects. For a
+refusal, `stage` is the stage it expects to refuse at, and `ids` the `id` of each of its reasons, in their order.
+`answer` is a file holding the answer the question expects, compared as JSON values. Exits 0 when every step of every case gives what it expects.
 """
 
 import json
@@ -31,24 +32,35 @@ def run_step(executable, world, folder, step):
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
+    problems += refusal_problems(result, step)
+    return problems + summary(result.stdout, problems)
+
+
+def refusal_problems(result, step):
+    """The problems of a refusal with the `stage` and `ids` the step expects; none where the command did not refuse."""
     if result.returncode != 1:
-        return problems + summary(result.stdout, problems)
+        return []
+    problems = []
     refused = json.loads(result.stdout)["refused"]
     if "stage" in step and refused["stage"] != step["stage"]:
         problems.append(f"stage {refused['stage']}, expected {step['stage']}")
     ids = [reason.get("id") for reason in refused["reasons"]]
     if "ids" in step and ids != step["ids"]:
         problems.append(f"ids {ids}, expected {step['ids']}")
-    return problems + summary(result.stdout, problems)
+    return problems
 
 
 def run_question(executable, world, folder, step):
     """The problems of one question step, empty when it gives what it expects."""
+    arguments = [executable, "ask", world, step["ask"]]
+    if "with" in step:
+        arguments += ["--with", os.path.join(folder, step["with"])]
     with open(os.path.join(folder, step["input"]), "rb") as question:
-        result = subprocess.run([executable, "ask", world, step["ask"]], stdin=question, capture_output=True)
+        result = subprocess.run(arguments, stdin=question, capture_output=True)
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
+    problems += refusal_problems(result, step)
     if "answer" in step and not problems:
         with open(os.path.join(folder, step["answer"]), encoding="utf-8") as answer:
             if json.loads(result.stdout) != json.load(answer):
@@ -67,7 +79,7 @@ def summary(output, problems):
 def name(step):
     """How a step is named in the runner's output."""
     if "ask" in step:
-        return f"ask {step['ask']} {step['input']}"
+        return f"ask {step['ask']} {step['input']}" + (f" with {step['with']}" if "with" in step else "")
     return step["batch"] + (" (dry run)" if step.get("dryRun") else "")
 
 
