@@ -20,7 +20,7 @@ Instants, granules, dates, partial dates, windows, part lists and spans, and the
 
 ### Points
 
-Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names. An **anchor** names an event's point: an event id names its start, `{"event": <id>, "point": "start" | "end"}`, both fields given, names either, and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
+Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names, and an effect with `lasts` has a point of its own where its lapse lies in world time ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)), which no anchor names either. An **anchor** names an event's point: an event id names its start, `{"event": <id>, "point": "start" | "end"}`, both fields given, names either, and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
 
 A **history** gives every point an instant, meeting every constraint the records make, and fixes what else the records leave open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Whether one exists is the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
 

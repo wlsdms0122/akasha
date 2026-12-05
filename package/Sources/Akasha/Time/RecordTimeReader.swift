@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-/// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the stages and places it
-/// refers to (AKASHA-8, Events in time, Stages and personal time; AKASHA-11, Event fields read here), its `learns`
-/// effects and `uses` entries (AKASHA-4, Ways of knowing; AKASHA-2, Facts), a calendar's starts (AKASHA-3), and a
-/// statement's proposition (AKASHA-8, Time in propositions; AKASHA-2, Propositions, Claims; AKASHA-4; AKASHA-11). A
-/// `believes` effect, a claim, adds no constraint of its own.
+/// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points, the stages and places it refers
+/// to (AKASHA-8; AKASHA-11, Event fields read here), each lapse (AKASHA-5, Lapses), its `learns` effects and `uses`
+/// entries (AKASHA-4, Ways of knowing; AKASHA-2, Facts), a calendar's starts (AKASHA-3), and a statement's proposition
+/// (AKASHA-8, Time in propositions; AKASHA-2; AKASHA-4; AKASHA-11). A `believes` effect adds only its lapse.
 struct RecordTimeReader {
     // MARK: - Property
-    /// The effects whose values a time refusal quotes (AKASHA-1, Refusals).
+    /// The kinds of effect a time refusal quotes (AKASHA-1, Refusals); one of another kind is quoted where it holds
+    /// `lasts`.
     private static let quotedEffects = ["exists", "location", "learns"]
     
     /// Every branch of the world in ascending code point order, or `nil` alone in a world without branches.
@@ -20,6 +20,7 @@ struct RecordTimeReader {
     private let reader: TimeFormReader
     private let choices: ChoiceTable
     private let containment: PlaceContainment
+    private let map: StageMap
     /// The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks (AKASHA-6, Fit).
     private let released: TimePoint?
     /// By branch, the readers that read in it.
@@ -104,6 +105,7 @@ struct RecordTimeReader {
         self.reader = reader
         self.choices = choices
         self.containment = containment
+        self.map = map
         self.released = released
         self.stageReaders = stageReaders
         self.eventReaders = eventReaders
@@ -217,6 +219,53 @@ struct RecordTimeReader {
         }
     }
     
+    /// Where the lapse of `effect`, at `index` of the event, happens for what it stops (AKASHA-5, Lapses), read in
+    /// `branch`, and where it does not: the fluent of an `attribute` or `relation` effect, believing a `believes`
+    /// effect's claim, and knowing `knowing` for a `learns` effect. `.unknown` where it is not read.
+    func lapse(
+        of effect: Effect,
+        at event: String,
+        index: Int,
+        knowing: Knowledge?,
+        in branch: String?
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
+        switch effect {
+        case let .attribute(entity, stage, key, value, _):
+            let fluent = Fluent.attribute(entity: entity, key: key, value: value)
+            
+            return fluentReaders[branch]?.lapse(of: fluent, stage: stage, event: event, effect: index) ?? unknown
+            
+        case let .relation(entity, stage, relation, counterpart, _, _):
+            let fluent = Fluent.relation(entity: entity, relation: relation, counterpart: counterpart)
+            
+            return fluentReaders[branch]?.lapse(of: fluent, stage: stage, event: event, effect: index) ?? unknown
+            
+        case let .believes(entity, stage, claim, _, _):
+            return knowledgeReaders[branch]?.lapse(
+                of: event,
+                effect: index,
+                by: entity,
+                stage: stage,
+                believing: claim
+            ) ?? unknown
+            
+        case let .learns(entity, stage, _, _, _, _, _):
+            guard let knowing else { return unknown }
+            
+            return knowledgeReaders[branch]?.lapse(
+                of: event,
+                effect: index,
+                by: entity,
+                stage: stage,
+                knowing: knowing
+            ) ?? unknown
+            
+        default:
+            return unknown
+        }
+    }
+    
     /// The constraints `constraints(of:isNegated:in:)` gives, and the choices made while reading them for what no
     /// record reads.
     func noting(
@@ -280,6 +329,18 @@ struct RecordTimeReader {
                 constraints.append(TimeConstraint(zip(order, order.dropFirst()).map { earlier, later in
                     .difference(from: later, to: earlier, most: Bound(0))
                 }))
+            }
+        }
+        // AKASHA-5, Lapses: without a lived stretch the lapse lies the span after the start in world time. Of an
+        // entity with one it is left free, and every reading of it is unknown.
+        for (index, effect) in (event.effects ?? []).enumerated() {
+            guard let lasts = effect.lasts else { continue }
+            
+            let point = TimePoint.lapse(record.id, effect: index)
+            let node = table.node(point)
+            points.append(point)
+            if map.tracksPersonalTime(of: effect.entity) {
+                constraints.append(lasting(lasts, from: end, to: node))
             }
         }
         // The stage reader of any branch reads an event's stage constraints in every branch the event holds in.
@@ -451,8 +512,8 @@ struct RecordTimeReader {
     }
     
     /// From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the
-    /// `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect, and
-    /// each era's `start` (AKASHA-1, Refusals).
+    /// `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect and
+    /// each effect with `lasts`, and each era's `start` (AKASHA-1, Refusals).
     private func says(_ record: CanonRecord, fields: [String]) -> JSONObject {
         var members: [JSONMember] = []
         for field in fields {
@@ -467,10 +528,10 @@ struct RecordTimeReader {
                 let pointer = JSONPointer().appending(field).appending(index)
                 switch field {
                 case "effects":
-                    guard
+                        guard
                         case let .object(effect) = entry,
                         case let .string(kind) = effect["kind"],
-                        RecordTimeReader.quotedEffects.contains(kind)
+                        RecordTimeReader.quotedEffects.contains(kind) || effect["lasts"] != nil
                     else {
                         continue
                     }

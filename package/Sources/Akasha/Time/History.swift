@@ -154,6 +154,32 @@ struct History {
         return most.value > 0 || most.value == 0 && !most.isStrict
     }
     
+    /// Where the lapse of the effect at `index` of the event lies (AKASHA-5, Lapses), over the histories in which it
+    /// has a point: in which a stage the effect's reference to `entity` may mean holds both the event's end and it.
+    /// `nil` where it has one in none.
+    func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
+        guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
+        
+        var held: [DistanceMatrix] = []
+        for key in map.stages(meant: entity, stage: stage, at: event) {
+            let atoms = map.holding(key, from: end, to: node)
+            for solution in solutions {
+                var bounded = solution
+                let isHeld = atoms.allSatisfy { atom in
+                    guard case let .difference(from, to, most) = atom else { return false }
+                    
+                    return bounded.tighten(from: from, to: to, most) != .emptied
+                }
+                if isHeld {
+                    held.append(bounded)
+                }
+            }
+        }
+        guard !held.isEmpty else { return nil }
+        
+        return holding(held).timeRange(ofNode: node)
+    }
+    
     /// Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
     /// some history, as `mayFollow` tells it; a stage not in the branch holds none.
     func mayHold(_ key: StageKey, from: Int, to: Int) -> Bool {

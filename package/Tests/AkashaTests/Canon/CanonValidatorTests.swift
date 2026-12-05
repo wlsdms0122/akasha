@@ -320,7 +320,15 @@ struct CanonValidatorTests {
         #expect(canon.record("rt_a")?.route?.branches == ["br_a"])
         #expect(canon.record("ev_a")?.event?.hasOthers == true)
         #expect(canon.record("ev_a")?.event?.effects == [
-            .learns(entity: "mara", stage: nil, learning: .event("ev_a"), from: nil, way: "a vision", ends: false)
+            .learns(
+                entity: "mara",
+                stage: nil,
+                learning: .event("ev_a"),
+                from: nil,
+                way: "a vision",
+                ends: false,
+                lasts: nil
+            )
         ])
         #expect(refusal == StageRefusal(reasons: [
             ReferenceReason(id: "rt_b", field: "/branches/0", target: "br_c", problem: .absent)

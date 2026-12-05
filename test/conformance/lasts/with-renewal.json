@@ -1,0 +1,61 @@
+{
+ "rationale": "kain insulted on day 1 and again on day 5, each for a week, and never apologised to",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_insult",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 9,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "day": 7
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_insult_again",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 9,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "day": 7
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

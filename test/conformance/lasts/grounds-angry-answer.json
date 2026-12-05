@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "lapse": {
+        "event": "ev_slap",
+        "index": 0
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 10,
+        "hour": 14,
+        "minute": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 10,
+        "hour": 14,
+        "minute": 30,
+        "month": 1,
+        "year": 1
+       }
+      }
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "lapse": {
+        "event": "ev_slap",
+        "index": 0
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 10,
+        "hour": 14,
+        "minute": 30,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 10,
+        "hour": 15,
+        "minute": 0,
+        "month": 1,
+        "year": 1
+       }
+      }
+     }
+    ]
+   },
+   "label": "angry on day 10 at 14:30, decided by where the slap lapses",
+   "truth": "open"
+  }
+ ]
+}

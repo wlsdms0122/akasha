@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Reads a `fluent` proposition (AKASHA-5, Fluents; AKASHA-9, Personal time across branches) as one alternative for
-/// each choice of stages for the point and each change, as each constraint reads that choice on its own. Failing at
-/// every instant of a time `at` is read over a `StageWindow`. It is not read past 64 choices or `TimeConstraint`'s
-/// limit of alternatives, where the entity has a lived stretch, whose personal time is not tracked, or where the line,
-/// or whether a change counts on it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// Reads a `fluent` proposition (AKASHA-5, Fluents, Lapses; AKASHA-9, Personal time across branches) as one alternative
+/// for each choice of stages for the point and each change; failing at every instant of a time `at` is read over a
+/// `StageWindow`. It is not read past 64 choices or `TimeConstraint`'s limit of alternatives, where the entity has a
+/// lived stretch, or where the line, or whether a change counts on it, is not known
+/// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
     private let events: [(id: String, event: Event)]
@@ -67,7 +67,9 @@ struct FluentTimeReader {
             for choice in choicesOfStage {
                 let value = value(
                     at: reading,
-                    changes: zip(changes, choice).map { (isStart: $0.isStart, reading: $1) },
+                    changes: zip(changes, choice).map { change, reading in
+                        (isStart: change.isStart, reading: reading, lapse: change.lapse(at: reading))
+                    },
                     initial: initial,
                     isNegated: isNegated
                 )
@@ -85,6 +87,34 @@ struct FluentTimeReader {
         }
         
         return [TimeConstraint(point.atoms).and(result)]
+    }
+    
+    /// Where the lapse of the effect at `index` of the event, which starts the fluent, happens for it (AKASHA-5,
+    /// Lapses), and where it does not, in each stage `stage` and the effect's reference may mean; `.unknown` where it
+    /// is not read.
+    func lapse(
+        of fluent: Fluent,
+        stage: String?,
+        event: String,
+        effect index: Int
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        guard map.tracksPersonalTime(of: fluent.entity) else { return (happens: [.unknown], fails: [.unknown]) }
+        
+        let node = table.node(.lapse(event, effect: index))
+        let end = table.node(.event(event, .end))
+        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        for (reading, line) in Lapse.starts(of: fluent.entity, stage: stage, at: event, node: end, in: map) {
+            guard let line, let changes = changes(of: fluent, on: line) else {
+                return (happens: [.unknown], fails: [.unknown])
+            }
+            
+            let lapse = Lapse(start: reading, point: PersonalPoint(node: node, origin: reading.origin))
+            read.append(lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
+                (readings: change.readings, given: TimeConstraint.always, absent: TimeConstraint.never)
+            }))
+        }
+        
+        return Lapse.joined(read)
     }
     
     // MARK: - Private
@@ -111,13 +141,26 @@ struct FluentTimeReader {
             var stretches = [
                 reading.window.misses(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
             ]
-            for start in changes where start.isStart {
-                stretches.append(reading.window.misses(
-                    from: start.readings,
-                    absent: .never,
-                    ends: stops,
-                    isEndedEarlier: false
-                ))
+            let hasLapse = changes.contains { $0.lapse != nil }
+            for (index, start) in changes.enumerated() where start.isStart {
+                guard hasLapse else {
+                    stretches.append(reading.window.misses(
+                        from: start.readings,
+                        absent: .never,
+                        ends: stops,
+                        isEndedEarlier: false
+                    ))
+                    continue
+                }
+                
+                for startReading in start.readings {
+                    stretches.append(reading.window.misses(
+                        from: [startReading],
+                        absent: .never,
+                        ends: stops + lapses(cutting: index, at: startReading, among: changes),
+                        isEndedEarlier: false
+                    ))
+                }
             }
             for stretch in stretches {
                 constraints.append(stretch.or(reading.others))
@@ -127,25 +170,80 @@ struct FluentTimeReader {
         return constraints
     }
     
-    /// Where the fluent holds at `point` under one choice of stages, or, negated, where it fails.
+    /// The lapses that end the stretch from the start at `index` of `changes`, read as `reading`: its own, and that
+    /// of each start not before it, which a lapse of an earlier start never does (AKASHA-5, Lapses). Each start
+    /// pre-empts the lapses of those before it, so this holds where the lapse happens.
+    private func lapses(
+        cutting index: Int,
+        at reading: PersonalPoint?,
+        among changes: [FluentChange]
+    ) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
+        var lapses: [(reading: PersonalPoint?, given: TimeConstraint)] = []
+        for (other, change) in changes.enumerated() where change.lapse != nil {
+            for otherReading in other == index ? [reading] : change.readings {
+                guard let lapse = change.lapse(at: otherReading) else { continue }
+                
+                let given = other == index ? TimeConstraint.always : compare(reading, otherReading, isStrict: false)
+                lapses.append((reading: lapse, given: given))
+            }
+        }
+        
+        return lapses
+    }
+    
+    /// Where the fluent holds at `point` under one choice of stages, or, negated, where it fails. Over the latest start
+    /// at or before the point, a lapse is a stop where it happens (AKASHA-5, Lapses): the lapse of that start, or of a
+    /// start at the same instant, where it lies at or before the point, since a later start pre-empts the lapses of
+    /// those before it and a stop before a lapse ends the stretch first.
     private func value(
         at point: PersonalPoint,
-        changes: [(isStart: Bool, reading: PersonalPoint?)],
+        changes: [(isStart: Bool, reading: PersonalPoint?, lapse: PersonalPoint?)],
         initial: TimeConstraint,
         isNegated: Bool
     ) -> TimeConstraint {
-        let starts = changes.filter(\.isStart).map(\.reading)
+        let starts = changes.filter(\.isStart)
         let stops = changes.filter { !$0.isStart }.map(\.reading)
-        // Holding, a start and no stop from it to the point; failing, a stop and no start after it to the point.
-        let (lasts, breaks) = isNegated ? (stops, starts) : (starts, stops)
         var result = TimeConstraint.never
-        for last in lasts {
-            var unbroken = compare(last, point, isStrict: false)
-            for other in breaks {
-                let before = compare(other, last, isStrict: !isNegated)
-                unbroken = unbroken.and(before.or(compare(point, other, isStrict: true)))
+        if isNegated {
+            // Failing, a stop, or the lapse of a start, and no start after it to the point.
+            for stop in stops {
+                var unbroken = compare(stop, point, isStrict: false)
+                for start in starts {
+                    let before = compare(start.reading, stop, isStrict: false)
+                    unbroken = unbroken.and(before.or(compare(point, start.reading, isStrict: true)))
+                }
+                result = result.or(unbroken)
             }
-            result = result.or(unbroken)
+            for (index, lapsed) in starts.enumerated() {
+                guard let lapse = lapsed.lapse else { continue }
+                
+                var unbroken = compare(lapse, point, isStrict: false)
+                for (other, start) in starts.enumerated() where other != index {
+                    let before = compare(start.reading, lapsed.reading, isStrict: false)
+                    unbroken = unbroken.and(before.or(compare(point, start.reading, isStrict: true)))
+                }
+                result = result.or(unbroken)
+            }
+        } else {
+            // Holding, a start and no stop from it to the point, and no lapse of it or of a start not before it.
+            for (index, start) in starts.enumerated() {
+                var unbroken = compare(start.reading, point, isStrict: false)
+                for stop in stops {
+                    let before = compare(stop, start.reading, isStrict: true)
+                    unbroken = unbroken.and(before.or(compare(point, stop, isStrict: true)))
+                }
+                for (other, lapsed) in starts.enumerated() {
+                    guard let lapse = lapsed.lapse else { continue }
+                    
+                    let after = compare(point, lapse, isStrict: true)
+                    if other == index {
+                        unbroken = unbroken.and(after)
+                    } else {
+                        unbroken = unbroken.and(compare(lapsed.reading, start.reading, isStrict: true).or(after))
+                    }
+                }
+                result = result.or(unbroken)
+            }
         }
         var unchanged = initial
         for change in changes {
@@ -168,17 +266,17 @@ struct FluentTimeReader {
     private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
         for (id, event) in events {
-            for effect in event.effects ?? [] {
+            for (index, effect) in (event.effects ?? []).enumerated() {
                 let isStart: Bool
                 let stage: String?
                 switch (effect, fluent) {
-                case let (.attribute(entity, named, key, value), .attribute(subject, subjectKey, subjectValue)):
+                case let (.attribute(entity, named, key, value, _), .attribute(subject, subjectKey, subjectValue)):
                     guard entity == subject, key == subjectKey else { continue }
                     
                     isStart = value == subjectValue
                     stage = named
                     
-                case let (.relation(entity, named, relation, counterpart, ends), .relation(subject, kind, other)):
+                case let (.relation(entity, named, relation, counterpart, ends, _), .relation(subject, kind, other)):
                     guard entity == subject, relation == kind, counterpart == other else { continue }
                     
                     isStart = !ends
@@ -200,7 +298,8 @@ struct FluentTimeReader {
                 }
                 
                 if !readings.isEmpty {
-                    changes.append(FluentChange(isStart: isStart, readings: readings))
+                    let lapse = isStart && effect.lasts != nil ? table.node(.lapse(id, effect: index)) : nil
+                    changes.append(FluentChange(isStart: isStart, readings: readings, lapse: lapse))
                 }
             }
         }
