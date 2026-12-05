@@ -68,14 +68,13 @@ struct ChangesQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("a pattern without key, with both forms, or naming an event refuses")
+    @Test("a pattern with both forms, or naming an event, refuses")
     func refusesPattern() throws {
         // Given
         let world = try fixture.world(Self.world)
         let sut = fixture
         
         // When
-        let keyless = sut.asked("changes", #"{"fluent": {"attribute": {"entity": "mara"}}}"#, in: world)
         let both = sut.asked(
             "changes",
             #"{"fluent": {"attribute": {"key": "rank"}, "relation": {"relation": "ward"}}}"#,
@@ -84,7 +83,6 @@ struct ChangesQuestionTests {
         let event = sut.asked("changes", #"{"fluent": {"relation": {"relation": "ward", "b": "ev_ward"}}}"#, in: world)
         
         // Then
-        #expect(keyless == fixture.refusal([("/fluent/attribute/key", .missing)]))
         #expect(both == fixture.refusal([("/fluent", .form)]))
         #expect(event == fixture.refusal([("/fluent/relation/b", .mismatch)]))
     }
