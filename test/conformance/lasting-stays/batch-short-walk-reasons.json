@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "pl_tree",
+  "gap": {
+   "strict": true,
+   "value": 264
+  },
+  "needed": 480,
+  "route": "rt_trail",
+  "stays": [
+   "ev_walk",
+   "pl_tree"
+  ]
+ }
+]

@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "whether the trip to the ride has the carriage's five days or the route's three is not read, so day 25 is undecided",
+   "truth": "undecided"
+  },
+  {
+   "label": "on day 10 she may be at the inn",
+   "truth": "open"
+  }
+ ]
+}

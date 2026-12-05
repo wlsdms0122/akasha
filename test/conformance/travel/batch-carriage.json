@@ -1,0 +1,74 @@
+{
+ "rationale": "by carriage the trip takes five days, the greater of the route's one and the carriage's five",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_carriage",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 5
+    },
+    "means": "carriage"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep",
+      "means": "carriage"
+     }
+    ]
+   }
+  }
+ ]
+}

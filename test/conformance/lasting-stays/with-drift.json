@@ -1,0 +1,28 @@
+{
+ "rationale": "the isle is moved into the sea on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_drift",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_isle",
+      "place": "pl_sea"
+     }
+    ]
+   }
+  }
+ ]
+}

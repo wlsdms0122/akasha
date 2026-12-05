@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the spell explains how she left the inn, so the keep is open the day after",
+   "truth": "open"
+  },
+  {
+   "label": "and not at the keep is open too",
+   "truth": "open"
+  },
+  {
+   "label": "the keep it put her in bounds her, so she is not at the inn",
+   "truth": "false"
+  }
+ ]
+}

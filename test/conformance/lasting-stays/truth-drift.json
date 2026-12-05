@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "before it is moved, the isle lies in no other place",
+   "proposition": {
+    "located": {
+     "entity": "pl_isle",
+     "place": "pl_world",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "a place lies in itself",
+   "proposition": {
+    "located": {
+     "entity": "pl_isle",
+     "place": "pl_isle",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "moved into the sea, the isle lies in the world",
+   "proposition": {
+    "located": {
+     "entity": "pl_isle",
+     "place": "pl_world",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 15
+      }
+     }
+    }
+   }
+  }
+ ]
+}

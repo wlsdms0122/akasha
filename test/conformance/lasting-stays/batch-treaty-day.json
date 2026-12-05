@@ -1,0 +1,31 @@
+{
+ "rationale": "riverton ceded over a day, with no route between the kingdoms",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b"
+     }
+    ]
+   }
+  }
+ ]
+}

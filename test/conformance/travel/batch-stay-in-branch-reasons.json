@@ -1,0 +1,17 @@
+[
+ {
+  "branch": "br_b",
+  "check": "travel",
+  "entity": "mara",
+  "gap": {
+   "strict": true,
+   "value": 48
+  },
+  "needed": 72,
+  "route": "rt",
+  "stays": [
+   "ev_a",
+   "ev_b"
+  ]
+ }
+]

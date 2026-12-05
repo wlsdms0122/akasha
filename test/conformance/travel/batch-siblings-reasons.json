@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "mara",
+  "gap": {
+   "strict": false,
+   "value": 0
+  },
+  "needed": 0,
+  "route": null,
+  "stays": [
+   "ev_a",
+   "ev_b"
+  ]
+ }
+]

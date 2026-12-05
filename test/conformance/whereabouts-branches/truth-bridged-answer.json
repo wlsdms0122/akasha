@@ -1,0 +1,22 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "only in br_b does a route keep her from the keep a day after the inn",
+     "truth": "open"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "only in br_b does a route keep her from the keep a day after the inn",
+     "truth": "false"
+    }
+   ]
+  }
+ ]
+}

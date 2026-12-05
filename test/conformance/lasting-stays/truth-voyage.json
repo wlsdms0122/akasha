@@ -1,0 +1,84 @@
+{
+ "items": [
+  {
+   "label": "the ship lies in harbor A, its within, until the voyage starts",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "and in kingdom A, which contains harbor A",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_kingdom_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in harbor A it lies in no place inside it",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_cabin",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "two days out of harbor A, the strait's four days keep it from harbor B",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "after the voyage it lies in harbor B",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 25
+      }
+     }
+    }
+   }
+  }
+ ]
+}
