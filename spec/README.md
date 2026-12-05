@@ -71,7 +71,7 @@ A draft makes the changes it needs in accepted specs beside it, before it is rev
 
 Akasha as it stands is every accepted spec that no accepted spec supersedes, the live set. Which specs those are is worked out from the heads and never written down. The specification is kept the way spec-series keeps one, and its tools check and write what this page decides without judgement.
 
-Read [AKASHA-1](AKASHA-1/SPEC.md) first for how a world changes, then [AKASHA-3](AKASHA-3/SPEC.md) for its calendar, [AKASHA-8](AKASHA-8/SPEC.md) for where events lie in world time, then [AKASHA-2](AKASHA-2/SPEC.md) for what is true in it, [AKASHA-4](AKASHA-4/SPEC.md) for who knows what and who is where, [AKASHA-5](AKASHA-5/SPEC.md) for the entities and events themselves and the facts that hold for a while, [AKASHA-6](AKASHA-6/SPEC.md) for the questions a world answers, [AKASHA-9](AKASHA-9/SPEC.md) for a world whose history runs more than one course, and [AKASHA-7](AKASHA-7/SPEC.md) for where a world is kept and how it is reached.
+Read [AKASHA-1](AKASHA-1/SPEC.md) first for how a world changes, then [AKASHA-3](AKASHA-3/SPEC.md) for its calendar, [AKASHA-8](AKASHA-8/SPEC.md) for where events lie in world time, then [AKASHA-2](AKASHA-2/SPEC.md) for what is true in it, [AKASHA-4](AKASHA-4/SPEC.md) for who knows what and who is where, [AKASHA-5](AKASHA-5/SPEC.md) for the entities and events themselves and the facts that hold for a while, [AKASHA-6](AKASHA-6/SPEC.md) for the questions a world answers, [AKASHA-9](AKASHA-9/SPEC.md) for a world whose history runs more than one course, [AKASHA-7](AKASHA-7/SPEC.md) for where a world is kept, and [AKASHA-10](AKASHA-10/SPEC.md) for the command line that reaches it.
 
 ## Conformance
 
