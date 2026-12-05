@@ -70,6 +70,25 @@ struct ContainmentQuestionTests {
         #expect(try truths(in: answers.both, list: "events", key: "id") == [:])
     }
     
+    @Test("timeline of a kingdom reads a dinner aboard a sailing ship and a council in a walking tree as open")
+    func picksInsideMovingPlaces() throws {
+        // Given
+        let records = ContainmentTests.ship + [
+            ContainmentTests.move("ev_walk", "pl_tree", to: "pl_plains", at: 100, days: 30),
+            ContainmentTests.visit("ev_council", "elder", at: "pl_hollow", day: 105)
+        ]
+        let world = try fixture.world(records)
+        let sut = TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_a"}"#, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let read = try truths(in: answer, list: "events", key: "id")
+        #expect(read["ev_dinner"] == "open")
+        #expect(read["ev_council"] == "open")
+    }
+    
     @Test("where lists the places a ship between its stays may lie in as open, and not the one it cannot reach")
     func answersShipInTransit() throws {
         // Given
