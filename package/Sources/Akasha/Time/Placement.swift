@@ -16,12 +16,19 @@ struct Placement {
     private let scale: Int
     private let values: [Int]
     
+    // Whether every node lies on a whole instant.
+    var isWhole: Bool {
+        values.allSatisfy { $0 % scale == 0 }
+    }
+    
     // MARK: - Initializer
     // The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
     // leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than the least the
     // nodes bounded below let it, less one, so that holding it there bounds no node bounded below more tightly. Where
-    // the network rounds bounds, the held bounds are settled onto it, as rounding may move the nodes they hold.
-    init?(within network: SettledNetwork) {
+    // the network rounds bounds, the held bounds are settled onto it, as rounding may move the nodes they hold. With
+    // `isWhole`, each bound is read in whole granules, a strict one a granule short, so every node lies on a whole
+    // instant; a cycle of strict bounds that real placements meet may then be missed.
+    init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
         var held: [Int: Bound] = [:]
         for node in 1..<max(count, 1) where network.matrix.most(from: node, to: 0) == nil {
@@ -43,7 +50,7 @@ struct Placement {
             held = [:]
         }
         
-        let scale = count + 1
+        let scale = isWhole ? 1 : count + 1
         var distances: [Int] = []
         // Paths of more bounds may count more strict ones, so the shortest path to node 0 is found over every path. A
         // path from a node bounded below that is longer than its direct bound is a whole granule longer, more steps
@@ -97,6 +104,11 @@ struct Placement {
     }
     
     // MARK: - Public
+    // How many instants the node lies after node 0; `nil` where it lies between two.
+    func instant(of node: Int) -> Int? {
+        instant(from: 0, to: node)
+    }
+    
     // Whether every atom holds.
     func meets(_ atoms: [TimeAtom]) -> Bool {
         atoms.allSatisfy(meets)
