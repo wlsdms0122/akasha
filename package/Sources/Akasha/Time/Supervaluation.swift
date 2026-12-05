@@ -12,17 +12,17 @@
 // search that stops at its limit counts as having a history. So a search with no history proves that no history
 // has the proposition, or its negation: `true` and `false` are never wrong, and `open` is the answer where the
 // constraints cannot tell, as where a negation adds nothing.
+//
+// The records' network is settled once, and each search adds a proposition's constraints onto it.
 struct Supervaluation {
     // MARK: - Property
-    private let table: PointTable
     private let reader: RecordTimeReader
-    private let constraints: [TimeConstraint]
+    private let network: TimeNetwork
     
     // MARK: - Initializer
     init(table: PointTable, reader: RecordTimeReader, constraints: [TimeConstraint]) {
-        self.table = table
         self.reader = reader
-        self.constraints = constraints
+        self.network = TimeNetwork(nodeCount: table.count, constraints: constraints)
     }
     
     // MARK: - Public
@@ -58,8 +58,7 @@ struct Supervaluation {
     }
     
     // MARK: - Private
-    // The proposition's constraints may add nodes, so the network counts them after they are read.
     private func hasHistory(with added: [TimeConstraint]) -> Bool {
-        TimeNetwork(nodeCount: table.count, constraints: constraints + added).hasHistory
+        network.adding(added).hasHistory
     }
 }
