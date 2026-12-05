@@ -7,7 +7,8 @@
 // holds, each of which tightens the bounds again, with every lattice of starts, until nothing changes. Each rounds a
 // node's bounds from its calendar's start to the starts it may lie on, carries bounds from one granule's start to the
 // other's both ways, keeps two nodes on one lattice a whole number of its steps apart, or bounds each of a link's
-// distances by the other's. More atoms can be settled onto it, and nodes no atom reads yet added to it.
+// distances by the other's. More atoms can be settled onto it, in place or onto a copy, and nodes no atom reads yet
+// added to it; changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
     // Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
@@ -25,6 +26,19 @@ struct SettledNetwork {
         rounded.isEmpty
     }
     
+    // The point `undo(to:)` returns to.
+    var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [[Int]: [Int]]) {
+        (matrix: matrix.mark, rounded: rounded, lattices: lattices)
+    }
+    
+    // The same network, with no changes recorded.
+    var unrecorded: SettledNetwork {
+        var network = self
+        network.matrix = matrix.unrecorded
+        
+        return network
+    }
+    
     // MARK: - Initializer
     // The network of `count` nodes under no atom.
     init(count: Int) {
@@ -38,13 +52,20 @@ struct SettledNetwork {
     // alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
     func settled(_ atoms: [TimeAtom]) -> SettledNetwork? {
         var network = self
+        
+        return network.settle(atoms) ? network : nil
+    }
+    
+    // Settles the atoms onto the network as `settled(_:)` does; `false` where no placement is left, with the network
+    // then part settled.
+    mutating func settle(_ atoms: [TimeAtom]) -> Bool {
         var isChanged = false
         for atom in atoms {
             switch atom {
             case let .difference(from, to, most):
-                switch network.matrix.tighten(from: from, to: to, most) {
+                switch matrix.tighten(from: from, to: to, most) {
                 case .emptied:
-                    return nil
+                    return false
                     
                 case .tightened:
                     isChanged = true
@@ -54,32 +75,32 @@ struct SettledNetwork {
                 }
                 
             case let .alignment(node, origin, granularity):
-                network.rounded.append(atom)
+                rounded.append(atom)
                 if let lattice = granularity.lattice {
-                    network.lattices[[origin, lattice.step, lattice.phase], default: []].append(node)
+                    lattices[[origin, lattice.step, lattice.phase], default: []].append(node)
                 }
                 isChanged = true
                 
             case .step, .link:
-                network.rounded.append(atom)
+                rounded.append(atom)
                 isChanged = true
                 
             case .never:
-                return nil
+                return false
                 
             case .unknown:
                 break
             }
         }
         // A settled network that no atom changed is settled still.
-        guard isChanged else { return network }
+        guard isChanged else { return true }
         
         for _ in 0..<SettledNetwork.roundLimit {
             var isTightened = false
-            for atom in network.rounded {
-                switch tighten(&network.matrix, by: atom) {
+            for atom in rounded {
+                switch SettledNetwork.tighten(&matrix, by: atom) {
                 case .emptied:
-                    return nil
+                    return false
                     
                 case .tightened:
                     isTightened = true
@@ -88,10 +109,10 @@ struct SettledNetwork {
                     break
                 }
             }
-            for (key, nodes) in network.lattices {
-                switch tighten(&network.matrix, nodes: nodes, onStepsOf: key[1]) {
+            for (key, nodes) in lattices {
+                switch SettledNetwork.tighten(&matrix, nodes: nodes, onStepsOf: key[1]) {
                 case .emptied:
-                    return nil
+                    return false
                     
                 case .tightened:
                     isTightened = true
@@ -103,7 +124,7 @@ struct SettledNetwork {
             guard isTightened else { break }
         }
         
-        return network
+        return true
     }
     
     // The network with each node a link reads held, one after another, at the earliest whole instant left to it, or
@@ -144,6 +165,20 @@ struct SettledNetwork {
         return network
     }
     
+    // Records each change from here on, so that `undo(to:)` can take it back.
+    mutating func record() {
+        matrix.record()
+    }
+    
+    // Takes back every change made since `mark`.
+    mutating func undo(
+        to mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [[Int]: [Int]])
+    ) {
+        matrix.undo(to: mark.matrix)
+        rounded = mark.rounded
+        lattices = mark.lattices
+    }
+    
     // The network with `count` nodes more, which no atom reads.
     func grown(by count: Int) -> SettledNetwork {
         var network = self
@@ -153,7 +188,7 @@ struct SettledNetwork {
     }
     
     // MARK: - Private
-    private func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
+    private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
         switch atom {
         case let .alignment(node, origin, granularity):
             return align(&matrix, node: node, origin: origin, to: granularity)
@@ -172,7 +207,7 @@ struct SettledNetwork {
     }
     
     // Rounds the node's bounds from `origin` to the starts it may lie on.
-    private func align(
+    private static func align(
         _ matrix: inout DistanceMatrix,
         node: Int,
         origin: Int,
@@ -200,7 +235,7 @@ struct SettledNetwork {
     
     // Carries bounds through the step: `to` lies between the images of `from`'s bounds, and `from` between the
     // first and the last start whose image lies within `to`'s.
-    private func carry(
+    private static func carry(
         _ matrix: inout DistanceMatrix,
         from: Int,
         to: Int,
@@ -262,14 +297,14 @@ struct SettledNetwork {
     }
     
     // Bounds the link's first distance by the base distance's bounds moved by its range.
-    private func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
+    private static func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
         link.narrowings(in: matrix).reduce(.unchanged) { result, narrowing in
             combine(result, matrix.tighten(from: narrowing.from, to: narrowing.to, narrowing.most))
         }
     }
     
     // Two nodes on one lattice lie a multiple of its step apart.
-    private func tighten(_ matrix: inout DistanceMatrix, nodes: [Int], onStepsOf step: Int) -> Tightening {
+    private static func tighten(_ matrix: inout DistanceMatrix, nodes: [Int], onStepsOf step: Int) -> Tightening {
         let lattice = Lattice(step: step, phase: 0)
         var result = Tightening.unchanged
         for first in nodes {
@@ -289,17 +324,17 @@ struct SettledNetwork {
     }
     
     // The least `node` lies after `origin`.
-    private func earliest(of node: Int, from origin: Int, in matrix: DistanceMatrix) -> Bound? {
+    private static func earliest(of node: Int, from origin: Int, in matrix: DistanceMatrix) -> Bound? {
         matrix.distance(from: origin, to: node).least
     }
     
-    private func raise(_ matrix: inout DistanceMatrix, node: Int, origin: Int, to least: Int) -> Tightening {
+    private static func raise(_ matrix: inout DistanceMatrix, node: Int, origin: Int, to least: Int) -> Tightening {
         guard least != Int.min else { return .unchanged }
         
         return matrix.tighten(from: node, to: origin, Bound(-least))
     }
     
-    private func combine(_ first: Tightening, _ second: Tightening) -> Tightening {
+    private static func combine(_ first: Tightening, _ second: Tightening) -> Tightening {
         if first == .emptied || second == .emptied {
             return .emptied
         }

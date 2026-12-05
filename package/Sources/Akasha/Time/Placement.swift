@@ -30,10 +30,11 @@ struct Placement {
     // instant; a cycle of strict bounds that real placements meet may then be missed.
     init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
+        let starts = (0..<count).map { network.matrix.most(from: $0, to: 0) }
         var held: [Int: Bound] = [:]
-        for node in 1..<max(count, 1) where network.matrix.most(from: node, to: 0) == nil {
+        for node in 1..<max(count, 1) where starts[node] == nil {
             guard
-                let earliest = Placement.earliest(of: node, in: network.matrix),
+                let earliest = Placement.earliest(of: node, in: network.matrix, starts: starts),
                 let most = try? earliest.negated()
             else {
                 return nil
@@ -56,9 +57,11 @@ struct Placement {
         // path from a node bounded below that is longer than its direct bound is a whole granule longer, more steps
         // than it has strict bounds, so only bounds on paths as short as the direct one are followed from it.
         var edges: [[(next: Int, weight: Int)]] = []
+        let backs = (0..<count).map { matrix.most(from: $0, to: 0) }
         for node in 0..<count {
+            let heldBound = held[node]
             guard
-                let direct = held[node] ?? matrix.most(from: node, to: 0),
+                let direct = heldBound ?? backs[node],
                 let weight = Placement.weight(of: direct, scale: scale)
             else {
                 return nil
@@ -68,9 +71,9 @@ struct Placement {
             for next in 1..<max(count, 1) where next != node {
                 guard let bound = matrix.most(from: node, to: next) else { continue }
                 
-                if held[node] == nil {
+                if heldBound == nil {
                     guard
-                        let back = matrix.most(from: next, to: 0),
+                        let back = backs[next],
                         bound.value.addingReportingOverflow(back.value) == (direct.value, false)
                     else {
                         continue
@@ -154,13 +157,12 @@ struct Placement {
     
     // MARK: - Private
     // The instant a node bounded below by no other is held no earlier than: one less than the least each node bounded
-    // below, node 0 among them, lets it lie, or 0 where none bounds it above.
-    private static func earliest(of node: Int, in matrix: DistanceMatrix) -> Int? {
+    // below, node 0 among them, lets it lie, or 0 where none bounds it above. `starts` holds the most node 0 lies after
+    // each node.
+    private static func earliest(of node: Int, in matrix: DistanceMatrix, starts: [Bound?]) -> Int? {
         var least: Int?
         for other in 0..<matrix.count where other != node {
-            guard let most = matrix.most(from: other, to: node), let back = matrix.most(from: other, to: 0) else {
-                continue
-            }
+            guard let back = starts[other], let most = matrix.most(from: other, to: node) else { continue }
             guard let value = try? most.value.subtracting(back.value).subtracting(1) else { return nil }
             
             least = least.map { min($0, value) } ?? value
