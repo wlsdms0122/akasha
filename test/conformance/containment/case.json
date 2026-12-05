@@ -65,6 +65,40 @@
    "input": "truth.json",
    "status": 0,
    "answer": "truth-answer.json"
+  },
+  {
+   "batch": "batch-court.json",
+   "status": 0
+  },
+  {
+   "ask": "timeline",
+   "input": "timeline.json",
+   "status": 0,
+   "answer": "timeline-answer.json"
+  },
+  {
+   "ask": "timeline",
+   "input": "timeline-during.json",
+   "status": 0,
+   "answer": "timeline-during-answer.json"
+  },
+  {
+   "ask": "where",
+   "input": "where.json",
+   "status": 0,
+   "answer": "where-answer.json"
+  },
+  {
+   "ask": "truth",
+   "input": "grounds.json",
+   "status": 0,
+   "answer": "grounds-answer.json"
+  },
+  {
+   "ask": "open",
+   "input": "open.json",
+   "status": 0,
+   "answer": "open-answer.json"
   }
  ]
 }

@@ -1,0 +1,59 @@
+{
+ "rationale": "a court in kingdom b after the cession, a road to it, and a market whose time lets the cession fall before or after it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "pl_riverton",
+    "b": "pl_kingdom_b",
+    "travel": {
+     "day": 400
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_court",
+    "summary": "ev_court",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 3,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "place": "pl_kingdom_b",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "ev_market",
+    "time": [
+     {
+      "after": "ev_fair"
+     },
+     {
+      "before": "ev_census"
+     }
+    ],
+    "duration": {
+     "hour": 1
+    },
+    "place": "pl_riverton"
+   }
+  }
+ ]
+}
