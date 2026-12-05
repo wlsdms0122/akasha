@@ -1,0 +1,48 @@
+{
+  "events": [
+    {
+      "id": "ev_bram_tells",
+      "range": {
+        "earliest": {
+          "day": 10,
+          "month": 6,
+          "year": 320
+        },
+        "latest": null
+      },
+      "truth": "true"
+    },
+    {
+      "id": "ev_fire",
+      "range": {
+        "earliest": {
+          "day": 10,
+          "month": 6,
+          "year": 320
+        },
+        "latest": {
+          "day": 10,
+          "month": 6,
+          "year": 320
+        }
+      },
+      "truth": "true"
+    },
+    {
+      "id": "ev_wedding",
+      "range": {
+        "earliest": {
+          "day": 14,
+          "month": 6,
+          "year": 320
+        },
+        "latest": {
+          "day": 14,
+          "month": 6,
+          "year": 320
+        }
+      },
+      "truth": "true"
+    }
+  ]
+}

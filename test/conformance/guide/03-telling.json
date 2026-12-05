@@ -1,0 +1,18 @@
+{
+  "rationale": "Bram tells Cole about the fire, and blames Ada; Cole hears nothing of it before the wedding",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_bram_tells", "summary": "Bram tells Cole that Ada started the fire",
+      "time": {"after": "ev_fire"}, "place": "saltharbour",
+      "participants": [{"entity": "bram"}, {"entity": "cole"}],
+      "effects": [
+        {"kind": "says", "entity": "bram", "to": ["cole"], "claim": {"did": {"entity": "ada", "event": "ev_fire"}}},
+        {"kind": "learns", "entity": "cole", "of": "ev_fire", "from": "bram"}
+      ]
+    }},
+    {"op": "put", "record": {
+      "type": "statement", "id": "st_cole_unaware",
+      "holds": {"not": {"knows": {"entity": "cole", "event": "ev_fire", "at": "ev_wedding"}}}
+    }}
+  ]
+}
