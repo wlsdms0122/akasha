@@ -268,7 +268,7 @@ struct StageWindowTests {
         #expect(read == truth)
     }
     
-    @Test("a later proposition over a window is read too", .disabled("bug: runs past the alarm"), arguments: pending)
+    @Test("a later proposition over a window is read too", arguments: pending)
     func readsPendingTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
         let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
