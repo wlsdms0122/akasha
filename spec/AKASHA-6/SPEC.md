@@ -131,7 +131,7 @@ For `"open"`, `{"true": [<reading>], "false": [<reading>]}`: what the histories 
 | `{"present": {"entity": <id>, "stage": <id> \| null, "event": <id>}}`, the same | the range of an instant at which the stage was there, over the histories in which it took part, `null` where in none |
 | `{"text": <string>}` | `[<boolean>]`: the value of each `text` proposition with that string and no `truth` |
 
-Lists of values are in ascending order as JSON text in the compact form. Readings are ordered by `of` the same way. In a world with branches the item's grounds are read in its branch.
+Lists of values are in ascending order as JSON text in the compact form. Readings are ordered by `of` the same way. Where an implementation leaves either side's histories unvisited, as its search is bounded, the item holds no grounds, as an `"undecided"` one does: a side read in part would list a thing as the same on both sides that differs. In a world with branches the item's grounds are read in its branch.
 
 So "Oren knows of the city's fall when the king dies", `open` where no record gives him a way of knowing it, has `{"of": {"comes": {"entity": "oren", "knows": "ev_fall"}}, "values": [true]}` and the range of `came` from the fall's start to before the king's death under `true`, and `[false, true]` and a `came` from the king's death on under `false`: the records hold no way, and he knows it in exactly the histories in which he came to know it through none in that window. What record would make it so, a `learns`, a statement, or none, is the author's.
 
