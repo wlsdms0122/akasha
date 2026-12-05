@@ -18,6 +18,17 @@ enum OpenQuestionKind: String, CaseIterable {
     }
     
     // MARK: - Initializer
+    /// A kind the table gives, else `"form"` at the field.
+    init?(_ field: Field?, reader: FormReader) {
+        guard let field else { return nil }
+        guard case let .string(text) = field.value, let kind = OpenQuestionKind(rawValue: text) else {
+            reader.report(.form, at: field.pointer)
+            return nil
+        }
+        
+        self = kind
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

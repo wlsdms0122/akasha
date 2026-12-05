@@ -96,6 +96,19 @@ struct History {
         return least.value >= 0
     }
     
+    /// Whether the event `first` starts no later than the event `second` in every history and earlier in some: no
+    /// distance from the one start to the other is below 0, and some is above 0.
+    func startsBefore(_ first: String, _ second: String) -> Bool {
+        guard
+            let distance = distance(from: .event(first, .start), to: .event(second, .start)),
+            let least = distance.least
+        else {
+            return false
+        }
+        
+        return least.value >= 0 && (distance.most.map { $0.value > 0 } ?? true)
+    }
+    
     /// Where the point lies, as its distance after instant 0 of the reference calendar.
     func range(of point: TimePoint) -> DistanceRange? {
         guard let node = nodes[point] else { return nil }
