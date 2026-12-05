@@ -6,9 +6,11 @@
 // The travel time of a trip between two places (AKASHA-4, Routes): the least `travel` of the general routes that
 // serve it, and for a trip with a means the greater of that and the least `travel` of the routes with that means
 // that serve it, where either exists; 0 where one place contains the other. A time is a least bound on how long the
-// trip lasts, strict where no trip lasts exactly that long.
+// trip lasts, strict where no trip lasts exactly that long. A trip is served only by the routes that hold in the
+// branch read in (AKASHA-9, What holds in a branch), the world's first unless `reading(in:)` gives another.
 struct TravelTime {
     // MARK: - Property
+    private(set) var branch: String?
     // The world's routes, in ascending code point order of their ids.
     let routes: [Route]
     // The routes' ids, in the order of `routes`.
@@ -26,6 +28,7 @@ struct TravelTime {
         }
         let routes = records.map(\.route)
         
+        self.branch = canon.branches.first
         self.routes = routes
         self.ids = records.map(\.id)
         self.leasts = routes.map { route in
@@ -37,16 +40,25 @@ struct TravelTime {
     }
     
     // MARK: - Public
+    // The same routes, read in `branch`.
+    func reading(in branch: String?) -> TravelTime {
+        var travel = self
+        travel.branch = branch
+        
+        return travel
+    }
+    
     // Whether one place contains the other, so the travel time is 0.
     func isNested(_ place: String, _ other: String) -> Bool {
         containment.contains(place, other) || containment.contains(other, place)
     }
     
-    // The indices of the routes that serve a trip between the two places, either way: one of the route's places
-    // contains the one and the other contains the other.
+    // The indices of the routes that serve a trip between the two places, either way, in the branch read in: one of
+    // the route's places contains the one and the other contains the other.
     func serving(_ place: String, _ other: String) -> [Int] {
         routes.indices.filter { index in
             let ends = routes[index].places
+            guard routes[index].holds(in: branch) else { return false }
             
             return containment.contains(ends[0], place) && containment.contains(ends[1], other)
                 || containment.contains(ends[1], place) && containment.contains(ends[0], other)

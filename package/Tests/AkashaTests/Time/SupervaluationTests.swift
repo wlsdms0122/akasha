@@ -155,6 +155,22 @@ struct SupervaluationTests {
         TimeFixture.event("ev_far", TimeFixture.day(10)),
         TimeFixture.event("ev_free", "")
     ]
+    // Mara is at the inn at hour 12 of day 1, and a route of three days between the inn and the keep holds in `br_b`
+    // alone. An event lies on day 2.
+    private static let bridged = [
+        TimeFixture.calendar,
+        mara,
+        #"{"type": "entity", "id": "inn", "kind": "place"}"#,
+        #"{"type": "entity", "id": "keep", "kind": "place"}"#,
+        #"{"type": "branch", "id": "br_a"}"#,
+        #"{"type": "branch", "id": "br_b"}"#,
+        #"{"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}, "branches": ["br_b"]}"#,
+        TimeFixture.event("ev_p", #"""
+            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 12}}, "place": "inn",
+            "participants": [{"entity": "mara"}]
+            """#),
+        TimeFixture.event("ev_q", TimeFixture.day(2))
+    ]
     // Beside `whereabouts`, a carriage takes five days between the inn and the keep, and Mara comes to the keep by
     // carriage on day 28. An event lies on day 25.
     private static let riding = whereabouts + [
@@ -408,6 +424,9 @@ struct SupervaluationTests {
         (lines, #"{"text": "rain"}"#, "br_b", .false),
         (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_a", .true),
         (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_b", .open),
+        // Only in `br_b` does a route keep her from the keep a day after the inn.
+        (bridged, located("keep", at: #""ev_q""#), "br_a", .open),
+        (bridged, located("keep", at: #""ev_q""#), "br_b", .false),
         (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]

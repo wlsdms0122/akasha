@@ -9,8 +9,9 @@
 //
 // Stays and stages are read as the `travel` check reads them: a stay is of a stage where its reference may mean no
 // other stage that may hold it, and the time between two stays is read as its most over the histories. The known-way
-// time is the least total `travel` over chains of the routes the trip may take, joined at the same place, from a
-// place containing the one place but not the other to a place containing the other but not the one. A pair is left
+// time is the least total `travel` over chains of the routes the trip may take, those holding in the branch, joined
+// at the same place, from a place containing the one place but not the other to a place containing the other but not
+// the one. A pair is left
 // out where the time is not decided here: where the means the trip may have, or whether it may take a route with
 // `period`, give different known-way times. Where the pairs of one entity and two places give different times, the
 // least is written.
@@ -105,7 +106,13 @@ struct WayQuestionReader {
         var times: [Bound?] = []
         for means in means(pair, others: others, in: history) {
             for isPeriodicTaken in [false, true] {
-                times.append(knownWay(between: first.place, and: second.place, means: means, periodic: isPeriodicTaken))
+                times.append(knownWay(
+                    between: first.place,
+                    and: second.place,
+                    means: means,
+                    periodic: isPeriodicTaken,
+                    travel: history.travel
+                ))
             }
         }
         guard let known = times.first ?? nil, times.allSatisfy({ $0 == known }) else { return nil }
@@ -116,13 +123,20 @@ struct WayQuestionReader {
         return (gap, known)
     }
     
-    // The least total `travel` over chains of the routes for `means` from a place containing `place` but not `other`
-    // to a place containing `other` but not `place`, taking the routes with `period` where `periodic` holds.
-    private func knownWay(between place: String, and other: String, means: String?, periodic: Bool) -> Bound? {
-        let travel = world.history.travel
+    // The least total `travel` over chains of the routes for `means` that hold in the branch `travel` reads in, from
+    // a place containing `place` but not `other` to a place containing `other` but not `place`, taking the routes
+    // with `period` where `periodic` holds.
+    private func knownWay(
+        between place: String,
+        and other: String,
+        means: String?,
+        periodic: Bool,
+        travel: TravelTime
+    ) -> Bound? {
         let edges = travel.routes.indices.compactMap { index -> (ends: [String], least: Bound)? in
             let route = travel.routes[index]
             guard
+                route.holds(in: travel.branch),
                 route.means == means,
                 periodic || route.period == nil,
                 let least = travel.least(ofRoute: index)

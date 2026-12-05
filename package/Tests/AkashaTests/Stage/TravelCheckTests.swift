@@ -77,6 +77,15 @@ struct TravelCheckTests {
                 event("ev_b", #"\#(TimeFixture.day(2)), "place": "keep", \#(present), "branches": ["br_b"]"#)
             ],
             [reason(["ev_a", "ev_b"], gap: 48, isStrict: true, needed: 72, route: "rt", branch: "br_b")]
+        ),
+        // The route holds in `br_b` alone, so the trip has a travel time there only.
+        (
+            world + branches + [
+                route("rt", #""branches": ["br_b"]"#, days: 3),
+                event("ev_a", #"\#(TimeFixture.day(1)), "place": "inn", \#(present)"#),
+                event("ev_b", #"\#(TimeFixture.day(2)), "place": "keep", \#(present)"#)
+            ],
+            [reason(["ev_a", "ev_b"], gap: 48, isStrict: true, needed: 72, route: "rt", branch: "br_b")]
         )
     ]
     

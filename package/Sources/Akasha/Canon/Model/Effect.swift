@@ -15,7 +15,8 @@ indirect enum Effect: Equatable {
     case relation(entity: String, stage: String?, relation: String, counterpart: String, ends: Bool)
     // `way` and `means`, at most one of them.
     case location(entity: String, stage: String?, place: String, way: String?, means: String?)
-    case learns(entity: String, stage: String?, learning: Learning, from: EntityReference?, ends: Bool)
+    // `from` and `ends`, at most one of them; `way` only without `ends`.
+    case learns(entity: String, stage: String?, learning: Learning, from: EntityReference?, way: String?, ends: Bool)
     case says(entity: String, stage: String?, to: [EntityReference]?, claim: Proposition)
     case believes(entity: String, stage: String?, claim: Proposition, ends: Bool)
     
@@ -76,13 +77,14 @@ indirect enum Effect: Equatable {
         case "learns":
             let learning = Learning(&object, reader: reader)
             let from = object.field("from").flatMap { EntityReference($0, reader: reader) }
+            let way = reader.string(object.field("way"))
             let ends = reader.flag(object.field("ends"), holding: true)
-            if object.holds("from"), object.holds("ends") {
+            if object.holds("ends"), object.holds("from") || object.holds("way") {
                 reader.report(.form, at: object.pointer)
             }
             guard let entity, let learning else { return nil }
             
-            self = .learns(entity: entity, stage: stage, learning: learning, from: from, ends: ends)
+            self = .learns(entity: entity, stage: stage, learning: learning, from: from, way: way, ends: ends)
             
         case "says":
             let to = reader.array(object.field("to"))?.compactMap { EntityReference($0, reader: reader) }
