@@ -8,7 +8,7 @@ A world's records are mostly entities, the people, places, things and groups in 
 
 ## Motivation
 
-[AKASHA-1](../AKASHA-1/SPEC.md) leaves what each record type holds to the spec that introduces it, and the entity and the event have had no such spec: their fields were read piecemeal, time by [AKASHA-8](../AKASHA-8/SPEC.md), knowledge and place by [AKASHA-4](../AKASHA-4/SPEC.md). Two implementations would disagree on what an entity may hold, when an effect takes hold, and what a record with an unknown field means.
+[AKASHA-1](../AKASHA-1/SPEC.md) leaves what each record type holds to the spec that introduces it, and the entity and the event have had no such spec: their fields were read piecemeal, time by [AKASHA-8](../AKASHA-8/SPEC.md), knowledge by [AKASHA-4](../AKASHA-4/SPEC.md) and place by [AKASHA-11](../AKASHA-11/SPEC.md). Two implementations would disagree on what an entity may hold, when an effect takes hold, and what a record with an unknown field means.
 
 Things that hold for a while are everywhere in a world's history: a steward who is dismissed, a guard captain who was once a thief, a duchess from the day she succeeded, a person counted as a Hassari. In round 6 a recorder could say when one of these began but not when it ended, so "Meren was the baron's steward" stayed true for good, and "Iska used to be a thief in Corvaine" went into a summary where nothing could check it. What holds until an end needs the end recorded and its truth computed at each time, the same way an age is.
 
@@ -23,7 +23,7 @@ Things that hold for a while are everywhere in a world's history: a steward who 
 | `kind` | a string: what sort of entity it is, for people. Akasha reads one kind, `"place"` |
 | `name` | optional string |
 | `aliases` | optional array of strings |
-| `within` | a place only: optional place id, the place that holds it until an event moves it ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `within` | a place only: optional place id, the place that holds it until an event moves it ([AKASHA-11](../AKASHA-11/SPEC.md)) |
 | `attributes` | optional object from a key (string) to a value (any JSON value): values the entity has before any event changes them |
 | `relations` | optional array of `{"relation": <string>, "b": <id>}`: the entity is `relation` of `b`, the fluent `{"relation": {"a": <the entity>, "relation", "b"}}`, before any event changes it |
 
@@ -36,7 +36,7 @@ Things that hold for a while are everywhere in a world's history: a steward who 
 | `type` | `"event"` |
 | `id` | the record's id |
 | `summary` | a string: what happened, in the author's words |
-| `place` | optional place id ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `place` | optional place id ([AKASHA-11](../AKASHA-11/SPEC.md)) |
 | `participants` | optional array of participant entries (below) |
 | `involves` | optional array of `{"entity": <id>, "stage"?: <event id>}` ([AKASHA-4](../AKASHA-4/SPEC.md)) |
 | `time` | optional time ([AKASHA-8](../AKASHA-8/SPEC.md)) |
@@ -56,7 +56,7 @@ A **participant entry** is an object:
 | `entity` | an id: the entity that takes part |
 | `stage` | optional event id: the stage of the entity that takes part ([AKASHA-8](../AKASHA-8/SPEC.md)) |
 | `role` | optional string ([AKASHA-4](../AKASHA-4/SPEC.md)) |
-| `place` | optional place id ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `place` | optional place id ([AKASHA-11](../AKASHA-11/SPEC.md)) |
 | `from` | optional anchor or time: where the entity's presence in the event begins, the event's start without it ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) |
 | `to` | optional anchor or time: where its presence ends, the event's end without it ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)) |
 | `lived` | optional span: how much of its own time the entity lives over its presence, instead of the presence's length ([AKASHA-8](../AKASHA-8/SPEC.md)) |
@@ -73,7 +73,7 @@ An effect is an object with a `kind`:
 | `exists` | `entity`, `ends` (optional `true`), `stage` (optional event id), `from` (optional event id), `lived` (optional span), in the three forms [AKASHA-8](../AKASHA-8/SPEC.md) gives | [AKASHA-8](../AKASHA-8/SPEC.md) |
 | `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none) | this spec |
 | `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`) | this spec |
-| `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-4](../AKASHA-4/SPEC.md) |
+| `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-11](../AKASHA-11/SPEC.md) |
 | `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
 | `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
 | `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`) | [AKASHA-2](../AKASHA-2/SPEC.md) |
@@ -141,7 +141,7 @@ In one history the proposition `{"fluent": <fluent>, "stage"?: <event id>, "at":
 
 ## Interactions
 
-A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propositions. A statement that holds one narrows the histories to those in which it is `true` ([AKASHA-2](../AKASHA-2/SPEC.md)), so a statement that a steward still served at the audience keeps his dismissal after it. Whereabouts, the fluent of where an entity is, keep their own rules in [AKASHA-4](../AKASHA-4/SPEC.md), because travel time bounds them. Knowing an event and holding a belief are started and stopped by effects as the fluents here are, and their rules are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-2](../AKASHA-2/SPEC.md). Stages, the stage a reference means, and the personal time fluents are read in are [AKASHA-8](../AKASHA-8/SPEC.md). What a branch holds, and how fluents are read in each, is [AKASHA-9](../AKASHA-9/SPEC.md).
+A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propositions. A statement that holds one narrows the histories to those in which it is `true` ([AKASHA-2](../AKASHA-2/SPEC.md)), so a statement that a steward still served at the audience keeps his dismissal after it. Whereabouts, the fluent of where an entity is, keep their own rules in [AKASHA-11](../AKASHA-11/SPEC.md), because travel time bounds them. Knowing an event and holding a belief are started and stopped by effects as the fluents here are, and their rules are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-2](../AKASHA-2/SPEC.md). Stages, the stage a reference means, and the personal time fluents are read in are [AKASHA-8](../AKASHA-8/SPEC.md). What a branch holds, and how fluents are read in each, is [AKASHA-9](../AKASHA-9/SPEC.md).
 
 ## Alternatives considered
 
