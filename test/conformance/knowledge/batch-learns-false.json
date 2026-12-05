@@ -1,0 +1,42 @@
+{
+ "rationale": "kael learns that x, and a statement says x is false",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "text": "x"
+     }
+    }
+   }
+  }
+ ]
+}

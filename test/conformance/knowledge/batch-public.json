@@ -1,0 +1,52 @@
+{
+ "rationale": "the crowning is public, so kael knows of it a year later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_crown",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "public": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "knows": {
+      "entity": "kael",
+      "event": "ev_crown",
+      "at": "ev_late"
+     }
+    }
+   }
+  }
+ ]
+}

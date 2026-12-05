@@ -1,0 +1,78 @@
+{
+ "rationale": "told at the telling, kael knows from its end and not at its start",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poison",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tell",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison",
+      "from": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "knows": {
+      "entity": "kael",
+      "event": "ev_poison",
+      "at": {
+       "event": "ev_tell",
+       "point": "end"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kael",
+       "event": "ev_poison",
+       "at": "ev_tell"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

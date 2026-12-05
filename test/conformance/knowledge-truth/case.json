@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-people.json", "status": 0},
+  {"ask": "truth", "input": "truth-knowing.json", "with": "with-knowing.json", "status": 0,
+   "answer": "truth-knowing-answer.json"},
+  {"ask": "truth", "input": "truth-boasting.json", "with": "with-boasting.json", "status": 0,
+   "answer": "truth-boasting-answer.json"},
+  {"ask": "truth", "input": "truth-believing.json", "with": "with-believing.json", "status": 0,
+   "answer": "truth-believing-answer.json"},
+  {"ask": "truth", "input": "truth-traveller.json", "with": "with-traveller.json", "status": 0,
+   "answer": "truth-traveller-answer.json"}
+ ]
+}
