@@ -1,0 +1,42 @@
+{
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "oren",
+   "stops": [],
+   "ways": [
+    {
+     "event": "ev_gossip",
+     "lapse": {
+      "range": {
+       "earliest": {
+        "day": 5,
+        "hour": 12,
+        "minute": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 6,
+        "hour": 12,
+        "minute": 0,
+        "month": 1,
+        "year": 1
+       }
+      },
+      "truth": "open"
+     },
+     "lasts": {
+      "day": 3
+     },
+     "way": "learns"
+    },
+    {
+     "event": "ev_reminder",
+     "way": "learns"
+    }
+   ]
+  }
+ ],
+ "participants": []
+}

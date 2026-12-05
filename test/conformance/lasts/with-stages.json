@@ -1,0 +1,154 @@
+{
+ "rationale": "lia glad for three days from a gift on day 2, but her stage stops on day 4; glad again for three days from praise on day 7, in a stage that stops on day 10 at an hour not recorded",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 6,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lia"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_gift",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "glad",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_died",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lia",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_reborn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lia",
+      "from": "ev_died"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_praise",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 7,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "glad",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lia",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

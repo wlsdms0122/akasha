@@ -1,0 +1,72 @@
+{
+ "rationale": "oren hears of the theft on day 2 for three days, and is reminded of it on day 5 at an hour not recorded",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_theft",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 22,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_gossip",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "oren",
+      "of": "ev_theft",
+      "way": "gossip",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_reminder",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "oren",
+      "of": "ev_theft"
+     }
+    ]
+   }
+  }
+ ]
+}

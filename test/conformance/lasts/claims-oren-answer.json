@@ -1,0 +1,32 @@
+{
+ "claims": [
+  {
+   "claim": "ev_rumor/0",
+   "entity": "oren",
+   "lapse": {
+    "range": {
+     "earliest": {
+      "day": 14,
+      "hour": 8,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 15,
+      "hour": 8,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "truth": "true"
+   },
+   "lasts": {
+    "day": 2
+   },
+   "stops": [],
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "angry on day 9 at 12:00, past the first lapse: the second insult came first",
+   "truth": "true"
+  },
+  {
+   "label": "angry on day 12 at 08:00, before the second lapse",
+   "truth": "true"
+  },
+  {
+   "label": "angry on day 12 at 20:00, where the second lapse may lie",
+   "truth": "open"
+  },
+  {
+   "label": "angry on day 13 at 10:00, past the second lapse",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "with": "with-world.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "grounds-angry.json", "with": "with-world.json", "status": 0, "answer": "grounds-angry-answer.json"},
+  {"batch": "batch-angry-past-lapse.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_insult", "ev_slap", "st_angry"]},
+  {"batch": "batch-angry-insult-alone.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_insult", "st_angry"]},
+  {"batch": "batch-angry-without-lasts.json", "dryRun": true, "status": 0},
+  {"batch": "batch-lasts-with-ends.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["ev_parting"]},
+  {"ask": "changes", "input": "changes-mood.json", "with": "with-world.json", "status": 0, "answer": "changes-mood-answer.json"},
+  {"ask": "truth", "input": "truth-renewal.json", "with": "with-renewal.json", "status": 0, "answer": "truth-renewal-answer.json"},
+  {"ask": "changes", "input": "changes-mood.json", "with": "with-renewal.json", "status": 0, "answer": "changes-renewal-answer.json"},
+  {"ask": "claims", "input": "claims-oren.json", "with": "with-world.json", "status": 0, "answer": "claims-oren-answer.json"},
+  {"ask": "who", "input": "who-theft.json", "with": "with-gossip.json", "status": 0, "answer": "who-theft-answer.json"},
+  {"ask": "changes", "input": "changes-lia.json", "with": "with-stages.json", "status": 0, "answer": "changes-lia-answer.json"}
+ ]
+}
