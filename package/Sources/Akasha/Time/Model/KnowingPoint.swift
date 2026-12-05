@@ -14,20 +14,29 @@ struct KnowingPoint {
     let readings: [PersonalPoint]
     let given: TimeConstraint
     let absent: TimeConstraint
+    /// The node of the lapse of a start whose effect holds `lasts` (AKASHA-5, Lapses).
+    let lapse: Int?
     
     // MARK: - Initializer
     init(
         kind: KnowingKind,
         readings: [PersonalPoint],
         given: TimeConstraint = .always,
-        absent: TimeConstraint = .never
+        absent: TimeConstraint = .never,
+        lapse: Int? = nil
     ) {
         self.kind = kind
         self.readings = readings
         self.given = given
         self.absent = absent
+        self.lapse = lapse
     }
     
     // MARK: - Public
+    /// The lapse where the start is read as `reading`: in the same stage, so from the same personal origin.
+    func lapse(at reading: PersonalPoint) -> PersonalPoint? {
+        lapse.map { PersonalPoint(node: $0, origin: reading.origin) }
+    }
+    
     // MARK: - Private
 }

@@ -88,22 +88,22 @@ struct TimelineQuestion: Question {
         case let .exists(entity, _):
             return [entity]
             
-        case let .attribute(entity, _, _, _):
+        case let .attribute(entity, _, _, _, _):
             return [entity]
             
-        case let .relation(entity, _, _, counterpart, _):
+        case let .relation(entity, _, _, counterpart, _, _):
             return [entity, counterpart]
             
         case let .location(entity, _, place, _, _):
             return [entity, place]
             
-        case let .learns(entity, _, _, from, _, _):
+        case let .learns(entity, _, _, from, _, _, _):
             return [entity] + (from.map { [$0.entity] } ?? [])
             
         case let .says(entity, _, to, _):
             return [entity] + (to ?? []).map(\.entity)
             
-        case let .believes(entity, _, _, _):
+        case let .believes(entity, _, _, _, _):
             return [entity]
         }
     }

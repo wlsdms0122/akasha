@@ -10,13 +10,23 @@ struct FluentChange {
     // MARK: - Property
     let isStart: Bool
     let readings: [PersonalPoint?]
+    /// The node of the lapse of a start whose effect holds `lasts` (AKASHA-5, Lapses).
+    let lapse: Int?
     
     // MARK: - Initializer
-    init(isStart: Bool, readings: [PersonalPoint?]) {
+    init(isStart: Bool, readings: [PersonalPoint?], lapse: Int? = nil) {
         self.isStart = isStart
         self.readings = readings
+        self.lapse = lapse
     }
     
     // MARK: - Public
+    /// The lapse where the start is read as `reading`: in the same stage, so from the same personal origin.
+    func lapse(at reading: PersonalPoint?) -> PersonalPoint? {
+        guard let lapse, let reading else { return nil }
+        
+        return PersonalPoint(node: lapse, origin: reading.origin)
+    }
+    
     // MARK: - Private
 }

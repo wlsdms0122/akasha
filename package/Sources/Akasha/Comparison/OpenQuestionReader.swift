@@ -61,7 +61,7 @@ struct OpenQuestionReader {
                 case let .says(_, _, _, claim):
                     proposition = claim
                     
-                case let .believes(_, _, claim, ends) where !ends:
+                case let .believes(_, _, claim, ends, _) where !ends:
                     proposition = claim
                     
                 default:
