@@ -44,6 +44,7 @@ struct StageTimeReader {
         for effect in event.effects ?? [] {
             if case let .location(entity, stage, place, _, _) = effect {
                 constraints += placing(place, at: id, from: start, to: end)
+                constraints += cycling(entity, at: place)
                 if let constraint = held(entity, stage: stage, at: id, from: start, to: end) {
                     constraints.append(constraint)
                 }
@@ -69,6 +70,9 @@ struct StageTimeReader {
             }
             if let place = participant.place {
                 constraints += placing(place, at: id, from: from, to: to)
+            }
+            if let place = participant.place ?? event.place {
+                constraints += cycling(participant.entity, at: place)
             }
         }
         
@@ -394,6 +398,12 @@ struct StageTimeReader {
         }
         
         return constraints
+    }
+    
+    /// No history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history): a stay of `entity` at
+    /// `place` where `entity` is a place that contains `place` and is not it leaves none.
+    private func cycling(_ entity: String, at place: String) -> [TimeConstraint] {
+        entity != place && containment.contains(entity, place) ? [.never] : []
     }
     
     /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.

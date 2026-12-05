@@ -329,10 +329,10 @@ struct FitReader {
         return cuts.sorted()
     }
     
-    /// The nodes the `travel` check reads: each stay's ends, each explained move's start and each stage's start and
-    /// stop in every branch.
+    /// The nodes the `travel` check reads: each stay's ends, the ends of a place's lasting stays and the truth nodes of
+    /// whether they end, each explained move's start and each stage's start and stop in every branch.
     private func checkedNodes(of history: History) -> Set<Int> {
-        var nodes = Set<Int>()
+        var nodes = Set(history.stays.lastingNodes)
         for stay in history.stays.all {
             nodes.formUnion([stay.from, stay.to])
             if stay.isExplained, let start = history.node(of: .event(stay.event, .start)) {
