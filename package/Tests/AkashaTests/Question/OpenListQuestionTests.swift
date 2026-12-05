@@ -11,7 +11,7 @@ struct OpenListQuestionTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
-    // The heir is left undecided, an event lies some time after the feast, and Orin tells a tale nobody can judge.
+    /// The heir is left undecided, an event lies some time after the feast, and Orin tells a tale nobody can judge.
     private static let undecidedWorld = QuestionFixture.world + [
         orin,
         #"{"type": "open", "id": "op_heir", "question": "Who is the heir?", "about": ["mara"]}"#,
@@ -20,8 +20,8 @@ struct OpenListQuestionTests {
             , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
             """#)
     ]
-    // Mara takes part in the feast in year 11. Orin tells Mara of it in year 12 and acts on Mara having been there in
-    // years 12 and 14; Mara tells Orin of it in year 13.
+    /// Mara takes part in the feast in year 11. Orin tells Mara of it in year 12 and acts on Mara having been there in
+    /// years 12 and 14; Mara tells Orin of it in year 13.
     private static let sourceWorld = [TimeFixture.calendar, mara, orin] + [
         TimeFixture.event("ev_feast", TimeFixture.year(11) + #", "participants": [{"entity": "mara"}]"#),
         TimeFixture.event("ev_tell", TimeFixture.year(12) + #"""

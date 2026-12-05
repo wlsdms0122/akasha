@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-// Stages read in each branch, solved by the time stage that reads them.
+/// Stages read in each branch, solved by the time stage that reads them.
 @Suite("Stage Map Tests")
 struct StageMapTests {
     // MARK: - Property
@@ -18,13 +18,13 @@ struct StageMapTests {
     private static let present = #""participants": [{"entity": "mara"}]"#
     private static let kael = #"{"type": "entity", "id": "kael", "kind": "person"}"#
     private static let inn = #"{"type": "entity", "id": "inn", "kind": "place"}"#
-    // Kael, who stays in `br_b`, knows Mara's departure from `br_a` in year 40.
+    /// Kael, who stays in `br_b`, knows Mara's departure from `br_a` in year 40.
     private static let kaelKnowsDeparture = #"{"knows": {"entity": "kael", "event": "ev_depart", "at": "ev_x"}}"#
-    // Mara, as read in her arriving stage in year 7, does not know the funeral she went to in `br_a` in year 20.
+    /// Mara, as read in her arriving stage in year 7, does not know the funeral she went to in `br_a` in year 20.
     private static let arrivalForgetsFuneral = #"""
         {"not": {"knows": {"entity": "mara", "stage": "ev_arrive", "event": "ev_funeral", "at": "ev_q"}}}
         """#
-    // Mara is born in year 1, and her first stage stops at a fire in year 10 in `br_a`.
+    /// Mara is born in year 1, and her first stage stops at a fire in year 10 in `br_a`.
     private static let mother = [
         TimeFixture.calendar,
         mara,
@@ -33,7 +33,7 @@ struct StageMapTests {
         event("ev_birth", hour(1), effects: born),
         event("ev_fire", hour(10), branches: #"["br_a"]"#, effects: ends)
     ]
-    // Mara is born in year 1 and leaves `br_a` in year 31, arriving in `br_b` in year 5, as old as she left.
+    /// Mara is born in year 1 and leaves `br_a` in year 31, arriving in `br_b` in year 5, as old as she left.
     private static let traveller = [
         TimeFixture.calendar,
         mara,
@@ -48,7 +48,7 @@ struct StageMapTests {
         event("ev_birth", hour(1), effects: born),
         event("ev_depart", hour(31), branches: #"["br_a"]"#, effects: ends)
     ]
-    // Mara is born only in `br_a`, leaves it in year 20 and arrives in `br_b` in year 30.
+    /// Mara is born only in `br_a`, leaves it in year 20 and arrives in `br_b` in year 30.
     private static let newcomer = [
         TimeFixture.calendar,
         mara,
@@ -64,7 +64,7 @@ struct StageMapTests {
         event("ev_depart", hour(20), branches: #"["br_a"]"#, effects: ends)
     ]
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         // Her first stage runs on in `br_b`, where she takes part in an event after the fire.
         mother + [event("ev_after", hour(20), branches: #"["br_b"]"#, fields: present)],
@@ -91,7 +91,7 @@ struct StageMapTests {
         ]
     ]
     
-    // Worlds that have no history, with their minimal conflicting sets.
+    /// Worlds that have no history, with their minimal conflicting sets.
     private static let conflicts: [([String], [String])] = [
         // A reference without `stage` means one stage in both branches, and each branch holds the event in another.
         (crossed(meeting: 20), ["ev_die", "ev_meet", "ev_vanish"]),
@@ -222,8 +222,8 @@ struct StageMapTests {
     
     // MARK: - Public
     // MARK: - Private
-    // Mara is born in year 1 and begins a later stage in year 5 from her death in `br_b` in year 15; in `br_a` that
-    // later stage vanishes in year 15. She meets someone in both branches.
+    /// Mara is born in year 1 and begins a later stage in year 5 from her death in `br_b` in year 15; in `br_a` that
+    /// later stage vanishes in year 15. She meets someone in both branches.
     private static func crossed(meeting year: Int) -> [String] {
         [
             TimeFixture.calendar,
@@ -285,7 +285,7 @@ struct StageMapTests {
         #"{"exists": {"entity": "mara", "at": "\#(event)"}}"#
     }
     
-    // Hour 0 of day 1 of a year.
+    /// Hour 0 of day 1 of a year.
     private static func hour(_ year: Int) -> String {
         #"{"at": {"year": \#(year), "month": 1, "day": 1, "hour": 0}}"#
     }

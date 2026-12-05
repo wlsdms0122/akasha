@@ -9,7 +9,7 @@ import Testing
 @Suite("Canon Validator Tests")
 struct CanonValidatorTests {
     // MARK: - Property
-    // A reference calendar of two months of 30 and 29 days, a week, parts of its year, months and days, and an era.
+    /// A reference calendar of two months of 30 and 29 days, a week, parts of its year, months and days, and an era.
     private static let calendar = #"""
         {"type": "calendar", "id": "cal",
          "units": [{"name": "year"}, {"name": "month", "per": 2}, {"name": "day", "per": [30, 29]},
@@ -22,7 +22,7 @@ struct CanonValidatorTests {
                    {"name": "weekend", "of": "week", "from": 6, "to": 7}],
          "eras": [{"name": "new", "start": {"at": {"year": 10}}}]}
         """#
-    // Another calendar whose watch lasts a day of `cal`, so its day lasts four.
+    /// Another calendar whose watch lasts a day of `cal`, so its day lasts four.
     private static let moonCalendar = #"""
         {"type": "calendar", "id": "cal_moon",
          "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],

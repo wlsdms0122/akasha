@@ -12,7 +12,7 @@ struct ReasonOrderTests {
     private let sut = ReasonOrder()
     private let parser = JSONParser()
     
-    // Each case is two values, the first before the second.
+    /// Each case is two values, the first before the second.
     private static let ordered: [(String, String)] = [
         ("null", "0"),
         ("null", #""""#),

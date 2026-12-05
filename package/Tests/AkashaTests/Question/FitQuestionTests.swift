@@ -9,7 +9,7 @@ import Testing
 @Suite("Fit Question Tests")
 struct FitQuestionTests {
     // MARK: - Property
-    // The meeting starts in day 5 and lasts two hours, and ends no later than the parting starts in day 10.
+    /// The meeting starts in day 5 and lasts two hours, and ends no later than the parting starts in day 10.
     private static let meeting = [
         TimeFixture.calendar,
         TimeFixture.event("ev_meet", #"\#(TimeFixture.day(5)), "duration": {"hour": 2}"#),
@@ -17,7 +17,7 @@ struct FitQuestionTests {
         TimeFixture.statement("st_order", #"{"precedes": {"a": "ev_meet", "b": "ev_part"}}"#)
     ]
     
-    // The fair's end is kept in day 3 of month 2 of year 1, and a statement puts its start in month 2 of any year.
+    /// The fair's end is kept in day 3 of month 2 of year 1, and a statement puts its start in month 2 of any year.
     private static let fair = [
         TimeFixture.calendar,
         TimeFixture.event("ev_fair", #""time": {"at": {"year": 1, "month": 2, "day": 3}}"#),
@@ -155,8 +155,8 @@ struct FitQuestionTests {
         #expect(answer == expected)
     }
     
-    // The witness holds `ev_x` in day 1, which keeps the end in day 4; any instant may hold the start, but the later
-    // side is not told from infinitely many stretches.
+    /// The witness holds `ev_x` in day 1, which keeps the end in day 4; any instant may hold the start, but the later
+    /// side is not told from infinitely many stretches.
     @Test("an offset from an event with no time is answered with undecided sides, not refused as unbounded")
     func answersOffsetWithoutRefusal() throws {
         // Given
@@ -195,7 +195,7 @@ struct FitQuestionTests {
     
     // MARK: - Public
     // MARK: - Private
-    // Hour 0 of a day of a month of year 1, as an end's date is written.
+    /// Hour 0 of a day of a month of year 1, as an end's date is written.
     private func date(month: Int = 1, day: Int) -> String {
         #"{"year": 1, "month": \#(month), "day": \#(day), "hour": 0}"#
     }

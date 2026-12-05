@@ -5,7 +5,7 @@
 
 import Foundation
 
-// A folder of its own for each test, removed with it.
+/// A folder of its own for each test, removed with it.
 final class TemporaryFolder {
     // MARK: - Property
     let url: URL

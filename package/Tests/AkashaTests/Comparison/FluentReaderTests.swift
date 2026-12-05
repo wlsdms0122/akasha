@@ -11,7 +11,7 @@ struct FluentReaderTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person", "attributes": {"mood": "calm"}}"#
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
-    // Mara's mood turns `"sad"`.
+    /// Mara's mood turns `"sad"`.
     private static let saddening = #"""
         "effects": [{"kind": "attribute", "entity": "mara", "key": "mood", "value": "sad"}]
         """#
@@ -237,7 +237,7 @@ struct FluentReaderTests {
         try CanonValidator().time(try fixture.canon(texts))
     }
     
-    // Mara's mood fluent with `value`.
+    /// Mara's mood fluent with `value`.
     private func mood(_ value: String) -> String {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
     }

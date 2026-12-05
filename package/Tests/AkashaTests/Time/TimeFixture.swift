@@ -5,11 +5,11 @@
 
 @testable import Akasha
 
-// Worlds for the time stage's tests, read through the shape and reference stages as a batch's copy would be.
+/// Worlds for the time stage's tests, read through the shape and reference stages as a batch's copy would be.
 struct TimeFixture {
     // MARK: - Property
-    // A reference calendar of three months of 31, 28 and 31 days, so a year is 2160 hours and instant 0 is hour 0 of
-    // its first day. Day 1 of year 1 is the first day of a week.
+    /// A reference calendar of three months of 31, 28 and 31 days, so a year is 2160 hours and instant 0 is hour 0 of
+    /// its first day. Day 1 of year 1 is the first day of a week.
     static let calendar = #"""
         {"type": "calendar", "id": "cal",
          "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
@@ -20,14 +20,14 @@ struct TimeFixture {
                    {"name": "morning", "of": "day", "from": 6, "to": 11},
                    {"name": "weekend", "of": "week", "from": 6, "to": 7}]}
         """#
-    // The same calendar with an era whose first year is year 3.
+    /// The same calendar with an era whose first year is year 3.
     static let eraCalendar = #"""
         {"type": "calendar", "id": "cal",
          "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
                    {"name": "hour", "per": 24, "first": 0}],
          "eras": [{"name": "new", "start": {"at": {"year": 3, "month": 2}}}]}
         """#
-    // Another calendar whose watch lasts a day of `cal`, so its day lasts four, from the start of day 3 of `cal`.
+    /// Another calendar whose watch lasts a day of `cal`, so its day lasts four, from the start of day 3 of `cal`.
     static let moonCalendar = #"""
         {"type": "calendar", "id": "cal_moon",
          "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
@@ -74,7 +74,7 @@ struct TimeFixture {
         return proposition
     }
     
-    // A date of `cal` to its hour, as Akasha writes it.
+    /// A date of `cal` to its hour, as Akasha writes it.
     func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) -> JSONObject {
         let numbers = [("year", year), ("month", month), ("day", day), ("hour", hour)]
         
@@ -89,7 +89,7 @@ struct TimeFixture {
         #"{"type": "statement", "id": "\#(id)", "holds": \#(proposition)}"#
     }
     
-    // The `time` field placing an event in a day of month 1 of year 1, or in day 1 of a year.
+    /// The `time` field placing an event in a day of month 1 of year 1, or in day 1 of a year.
     static func day(_ day: Int) -> String {
         #""time": {"at": {"year": 1, "month": 1, "day": \#(day)}}"#
     }

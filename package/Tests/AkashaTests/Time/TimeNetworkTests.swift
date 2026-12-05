@@ -6,28 +6,28 @@
 import Testing
 @testable import Akasha
 
-// How a search for a placement ends: found, none left, cut at its visit limit, or settled with no placement found.
+/// How a search for a placement ends: found, none left, cut at its visit limit, or settled with no placement found.
 @Suite("Time Network Tests")
 struct TimeNetworkTests {
     // MARK: - Property
-    // Node 2 lies before node 1 or after it, both of which a placement meets.
+    /// Node 2 lies before node 1 or after it, both of which a placement meets.
     private static let free = TimeConstraint(alternatives: [
         [.difference(from: 1, to: 2, most: Bound(-1))],
         [.difference(from: 2, to: 1, most: Bound(-1))]
     ])
-    // Three alternatives over nodes 3 and 4, each of which no placement meets, though each atom alone may hold.
+    /// Three alternatives over nodes 3 and 4, each of which no placement meets, though each atom alone may hold.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
         [.difference(from: 3, to: 4, most: Bound(most)), .difference(from: 4, to: 3, most: Bound(most))]
     })
-    // Nodes 1 to 3 lie one after another within the first granule, which only real instants meet.
+    /// Nodes 1 to 3 lie one after another within the first granule, which only real instants meet.
     private static let crowded = [
         TimeConstraint([.difference(from: 1, to: 0, most: Bound(0))]),
         TimeConstraint([.difference(from: 2, to: 1, most: Bound(0, isStrict: true))]),
         TimeConstraint([.difference(from: 3, to: 2, most: Bound(0, isStrict: true))]),
         TimeConstraint([.difference(from: 0, to: 3, most: Bound(1, isStrict: true))])
     ]
-    // Node 2 lies after node 1 by as much as node 4 after node 3, and by one more: settled one at a time, neither
-    // bounds a distance left free, so the network settles though no placement meets both.
+    /// Node 2 lies after node 1 by as much as node 4 after node 3, and by one more: settled one at a time, neither
+    /// bounds a distance left free, so the network settles though no placement meets both.
     private static let clashing = [0, 1].map { extra in
         TimeConstraint([.link(DifferenceLink(
             from: 1,
