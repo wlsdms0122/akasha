@@ -22,6 +22,11 @@ struct Supervaluation {
     private let nodeCount: Int
     private let visitLimit: Int
     
+    /// The ids of the records that make a constraint, in ascending code point order.
+    var ids: [String] {
+        records.map(\.id)
+    }
+    
     // MARK: - Initializer
     init(table: PointTable, reader: RecordTimeReader, records: [RecordTime], visitLimit: Int) {
         self.reader = reader
@@ -63,6 +68,17 @@ struct Supervaluation {
     /// limit that no part of the records decides counts as having one.
     func hasHistory(adding added: [TimeConstraint]) -> Bool {
         search.outcome(adding: added) != .empty
+    }
+    
+    /// Every solution of every record's constraints with those the proposition, or its negation, makes in `branch`
+    /// (AKASHA-6, Grounds); `nil` where the search leaves choices unvisited, as a side read without them may lack the
+    /// proposition's constraint.
+    func solutions(of proposition: Proposition, isNegated: Bool, in branch: String?) -> [DistanceMatrix]? {
+        let constraints = records.flatMap(\.constraints)
+        let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints, visitLimit: visitLimit)
+        
+        return network.adding(reader.constraints(of: proposition, isNegated: isNegated, in: branch))
+            .exhaustiveSolutions()
     }
     
     // MARK: - Private

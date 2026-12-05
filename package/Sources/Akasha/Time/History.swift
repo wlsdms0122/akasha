@@ -22,6 +22,11 @@ struct History {
     /// L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
     private let ageLength: Int?
     
+    /// Every point of the records, in no order.
+    var points: [TimePoint] {
+        Array(nodes.keys)
+    }
+    
     // MARK: - Initializer
     init(
         solutions: [DistanceMatrix],
@@ -51,6 +56,20 @@ struct History {
             map: map.reading(in: branch),
             stays: stays,
             travel: travel.reading(in: branch),
+            ageLength: ageLength
+        )
+    }
+    
+    /// The histories `solutions` hold, of the same records and read the same way: a subset of these, where each is
+    /// solved with constraints added to the records'.
+    func holding(_ solutions: [DistanceMatrix]) -> History {
+        History(
+            solutions: solutions,
+            nodes: nodes,
+            reference: reference,
+            map: map,
+            stays: stays,
+            travel: travel,
             ageLength: ageLength
         )
     }
