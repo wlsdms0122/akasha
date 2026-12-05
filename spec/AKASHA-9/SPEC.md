@@ -26,9 +26,9 @@ A world **has branches** when it holds a branch record, and each branch record i
 
 ### What holds in a branch
 
-An event, a recurrence and a statement may hold `branches`, a non-empty array of branch ids, each once ([AKASHA-5](../AKASHA-5/SPEC.md), [AKASHA-2](../AKASHA-2/SPEC.md#statements)), and then **holds** in the branches it names. Without `branches` it holds in every branch, and so does every record of another type: calendars, entities, places, routes, rules, open questions. What differs between branches differs through events.
+An event, a recurrence, a statement and a route may hold `branches`, a non-empty array of branch ids, each once ([AKASHA-5](../AKASHA-5/SPEC.md), [AKASHA-2](../AKASHA-2/SPEC.md#statements), [AKASHA-4](../AKASHA-4/SPEC.md#routes)), and then **holds** in the branches it names. Without `branches` it holds in every branch, and so does every record of another type: calendars, entities, places, rules, open questions. What differs between branches differs through events, and how soon one gets between places through the routes that hold there: a bridge built in one course is a route of that course.
 
-An event that holds in more than one branch is one event in each: it has one place in world time and the same participants, `involves`, `uses` and effects. An event that happens otherwise in another branch is another event. A reference without `stage` in an event that holds in several branches ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and a stop without `stage` there, mean one stage, the one begun by the same start, in every branch the event holds in: each history picks once for all of them. So a choice one branch leaves open and another decides is decided for both, and two branches that each decide it for a different stage leave no history.
+An event that holds in more than one branch is one event in each: it has one place in world time and the same participants, `involves`, `uses` and effects, and for an event with `others`, each history has the same entities take part beyond its list in each ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). An event that happens otherwise in another branch is another event. A reference without `stage` in an event that holds in several branches ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and a stop without `stage` there, mean one stage, the one begun by the same start, in every branch the event holds in: each history picks once for all of them. So a choice one branch leaves open and another decides is decided for both, and two branches that each decide it for a different stage leave no history.
 
 A `stage` that names a start whose event does not hold in a branch means no stage in that branch. An event with `occurrence_of` holds only in branches its recurrence holds in; any other refuses at the reference stage of [AKASHA-1](../AKASHA-1/SPEC.md).
 
@@ -92,6 +92,8 @@ The `branch` record and the `branches` field are of the forms of [AKASHA-5](../A
 **A tree with branch points**, each branch holding its parent's events before its point. Membership would follow the order of events in world time, which the records may leave open; an event after the point that both branches share, such as the fire both of the traveller's nights hold, would have to be copied; and Akasha computes nothing from the tree. Membership is written on the record instead.
 
 **Without `branches`, the first branch only.** The shared past, most of a world, would need every branch named on every record.
+
+**A route's period read in its branch**, so that a route open only after an event allows no instant in a branch where the event does not hold. An anchor is an instant of the one clock everywhere else, in propositions and in order, and one field would read it differently. A route of one course says so with `branches`, as an event does.
 
 **An order of versions, a branch replacing another**, as in hypertime. Nothing would be computed from it, and the order a story needs, what the one who crossed lived first, is her personal time.
 

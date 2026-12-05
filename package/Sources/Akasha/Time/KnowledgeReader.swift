@@ -70,9 +70,10 @@ struct KnowledgeReader {
     
     // MARK: - Public
     // Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
-    // the event it names, or of each event the proposition names (AKASHA-4, Ways of knowing). An event selector picks
-    // only events that start no later than that end. Each `tells` or `uses` way of the event is held to the coming to
-    // know it rests on (`resting`).
+    // the event it names, or of each event the proposition names (AKASHA-4, Ways of knowing), but one with `way`, an
+    // explained learning, and one with `from`, which is held through the teller instead. An event selector picks only
+    // events that start no later than that end. Each `tells` or `uses` way of the event is held to the coming to know
+    // it rests on (`resting`).
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
@@ -80,16 +81,18 @@ struct KnowledgeReader {
         var ways: [(entity: String, stage: String?, knowledge: Knowledge)] = []
         for effect in event.effects ?? [] {
             switch effect {
-            case let .learns(_, _, .event(learned), from, false):
-                known.append(learned)
+            case let .learns(_, _, .event(learned), from, way, false):
                 if let from {
                     ways.append((entity: from.entity, stage: from.stage, knowledge: .event(learned)))
+                } else if way == nil {
+                    known.append(learned)
                 }
                 
-            case let .learns(_, _, .proposition(proposition), from, false):
-                known += named(by: proposition)
+            case let .learns(_, _, .proposition(proposition), from, way, false):
                 if let from {
                     ways.append((entity: from.entity, stage: from.stage, knowledge: .proposition(proposition)))
+                } else if way == nil {
+                    known += named(by: proposition)
                 }
                 
             default:
@@ -116,7 +119,7 @@ struct KnowledgeReader {
     func asserted(by event: Event) -> [Proposition] {
         var asserted: [Proposition] = []
         for effect in event.effects ?? [] {
-            if case let .learns(_, _, .proposition(proposition), _, false) = effect {
+            if case let .learns(_, _, .proposition(proposition), _, _, false) = effect {
                 asserted.append(proposition)
             }
         }
@@ -742,7 +745,7 @@ struct KnowledgeReader {
             let end = table.node(.event(id, .end))
             for effect in event.effects ?? [] {
                 guard
-                    case let .learns(learner, stage, learning, from, ends) = effect,
+                    case let .learns(learner, stage, learning, from, _, ends) = effect,
                     let picked = picking(learning, of: knowledge, at: id, ends: ends)
                 else {
                     continue

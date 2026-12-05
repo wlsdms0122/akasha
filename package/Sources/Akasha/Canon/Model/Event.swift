@@ -14,6 +14,8 @@ struct Event: Equatable {
     let duration: Span?
     let end: Time?
     let isPublic: Bool
+    // Those present were more than `participants` lists, and who else is left to the histories (AKASHA-2, Truth).
+    let hasOthers: Bool
     let uses: [Use]?
     let effects: [Effect]?
     // The recurrence this event is an occurrence of.
@@ -38,6 +40,7 @@ struct Event: Equatable {
             reader.report(.form, at: object.pointer)
         }
         let isPublic = reader.flag(object.field("public"), holding: true)
+        let hasOthers = reader.flag(object.field("others"), holding: true)
         let uses = reader.array(object.field("uses"))?.compactMap { Use($0, reader: reader) }
         let branches = reader.branches(object.field("branches"))
         let effects = reader.array(object.field("effects"))?.compactMap {
@@ -54,6 +57,7 @@ struct Event: Equatable {
         self.duration = duration
         self.end = end
         self.isPublic = isPublic
+        self.hasOthers = hasOthers
         self.uses = uses
         self.effects = effects
         self.occurrenceOf = occurrenceOf

@@ -268,6 +268,65 @@ struct CanonValidatorTests {
         ]))
     }
     
+    @Test("a route holds branches as an event does, a learns takes way only without ends, and others only true")
+    func refusesRouteBranchesWayAndOthers() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            #"{"type": "route", "id": "rt_a", "a": "p", "b": "q", "travel": {"day": 1}, "branches": []}"#,
+            #"{"type": "route", "id": "rt_b", "a": "p", "b": "q", "travel": {"day": 1}, "branches": ["br", "br"]}"#,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a",
+             "effects": [{"kind": "learns", "entity": "x", "of": "ev", "way": "a vision", "ends": true}]}
+            """#,
+            #"{"type": "event", "id": "ev_b", "summary": "b", "others": false}"#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("ev_a", "/effects/0", .form),
+            reason("ev_b", "/others", .form),
+            reason("rt_a", "/branches", .form),
+            reason("rt_b", "/branches/1", .form)
+        ]))
+    }
+    
+    @Test("a route's branches, a learns' way and an event's others are read, and a route names only branches")
+    func readsRouteBranchesWayAndOthers() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            #"{"type": "branch", "id": "br_a"}"#,
+            #"{"type": "entity", "id": "inn", "kind": "place"}"#,
+            #"{"type": "entity", "id": "keep", "kind": "place"}"#,
+            #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+            #"{"type": "route", "id": "rt_a", "a": "inn", "b": "keep", "travel": {"day": 1}, "branches": ["br_a"]}"#,
+            #"{"type": "route", "id": "rt_b", "a": "inn", "b": "keep", "travel": {"day": 1}, "branches": ["br_c"]}"#,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a", "others": true,
+             "effects": [{"kind": "learns", "entity": "mara", "of": "ev_a", "way": "a vision"}]}
+            """#
+        )
+        let canon = try sut.shape(copy)
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ReferenceReason>.self) { try sut.reference(canon) }
+        
+        // Then
+        #expect(canon.record("rt_a")?.route?.branches == ["br_a"])
+        #expect(canon.record("ev_a")?.event?.hasOthers == true)
+        #expect(canon.record("ev_a")?.event?.effects == [
+            .learns(entity: "mara", stage: nil, learning: .event("ev_a"), from: nil, way: "a vision", ends: false)
+        ])
+        #expect(refusal == StageRefusal(reasons: [
+            ReferenceReason(id: "rt_b", field: "/branches/0", target: "br_c", problem: .absent)
+        ]))
+    }
+    
     @Test("an entity has one start of a first stage, counted in each branch over the events that hold there")
     func countsFirstStartsInEachBranch() throws {
         // Given

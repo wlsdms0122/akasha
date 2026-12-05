@@ -7,13 +7,16 @@
 // proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
 // first change, each stage's position at the point of each anchor a `located` statement is read at, and, for each
 // entity and what it knows or believes, the instant before its first change of knowing or believing at which it came
-// to know or believe through no recorded way, or none (AKASHA-4, Knowledge in one history; AKASHA-2, Claims). Each is
-// one node, whose distance after node 0 names the choice, so every constraint that reads a choice reads the same one
-// and its negation is that of its difference bounds:
+// to know or believe through no recorded way, or none (AKASHA-4, Knowledge in one history; AKASHA-2, Claims), and, for
+// each event with `others` and each stage of an entity none of its participant entries has, whether the stage took
+// part in it, and in each role, with an instant of the event at which it was there where it did and its position then
+// (AKASHA-2, Truth). Each is one node, whose distance after node 0 names the choice, so every constraint that reads a
+// choice reads the same one and its negation is that of its difference bounds:
 //
 // - a truth value is `true` where the node lies after node 0, and `false` where it does not, as whether there is an
-//   instant of coming to know or believe is;
-// - the instant of coming to know or believe is a node of its own, read only where there is one;
+//   instant of coming to know or believe is, and whether a stage took part, or took part in a role;
+// - the instant of coming to know or believe, and the instant at which a stage was there, is a node of its own, read
+//   only where there is one;
 // - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
 //   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
 // - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
@@ -23,8 +26,8 @@
 // every record, and a table reads in `branch` as `StageMap` does; a world without branches is the one branch `nil`.
 // Dropping a record drops what it reads of a choice, not the choice. A `knows` or `believes` without `entity` reads
 // the choice of every entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of. A
-// string, key, relation, position, knowing or believing that no record reads gets nodes of its own each time it is
-// read.
+// string, key, relation, position, knowing, believing or taking part that no record reads gets nodes of its own each
+// time it is read.
 struct ChoiceTable {
     // MARK: - Property
     private(set) var branch: String?
@@ -44,6 +47,11 @@ struct ChoiceTable {
     // By branch and entity, then what is believed in the order the records name it: the instant's node and the
     // truth's.
     private let beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]]
+    // By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
+    // branch the event holds in, whose participants are the same in each (AKASHA-9, What holds in a branch).
+    private let participations: [String: [StageKey: [String?: Int]]]
+    // By branch, stage and event, an instant at which the stage took part and its position then.
+    private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
     
     // MARK: - Initializer
     init(canon: Canon, map: StageMap, table: PointTable) {
@@ -54,8 +62,15 @@ struct ChoiceTable {
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
         var knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]] = [:]
         var beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]] = [:]
+        var participations: [String: [StageKey: [String?: Int]]] = [:]
+        var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
         for branch in map.branches {
-            let read = Self.read(canon: canon, map: map.reading(in: branch), table: table)
+            let read = Self.read(
+                canon: canon,
+                map: map.reading(in: branch),
+                table: table,
+                participations: &participations
+            )
             texts[branch] = read.texts
             attributes[branch] = read.attributes
             values = read.values
@@ -63,6 +78,7 @@ struct ChoiceTable {
             positions[branch] = read.positions
             knowings[branch] = read.knowings
             beliefs[branch] = read.beliefs
+            presences[branch] = read.presences
         }
         
         self.branch = map.branches[0]
@@ -74,6 +90,8 @@ struct ChoiceTable {
         self.positions = positions
         self.knowings = knowings
         self.beliefs = beliefs
+        self.participations = participations
+        self.presences = presences
     }
     
     // MARK: - Public
@@ -121,15 +139,13 @@ struct ChoiceTable {
         (positions[branch]?[stage] ?? [:]).sorted { $0.value < $1.value }.map(\.key)
     }
     
-    // Where the position of the stage at `point`, an anchor's point or `nil` for a node of its own, is one of the
-    // places numbered `run`, or where it is not.
-    func position(
-        of stage: StageKey,
-        at point: TimePoint?,
-        in run: ClosedRange<Int>,
-        isNegated: Bool
-    ) -> TimeConstraint {
-        let node = point.flatMap { positions[branch]?[stage]?[$0] } ?? table.makeNode()
+    // The node of the stage's position at `point`, an anchor's point or `nil` for a node of its own.
+    func position(of stage: StageKey, at point: TimePoint?) -> Int {
+        point.flatMap { positions[branch]?[stage]?[$0] } ?? table.makeNode()
+    }
+    
+    // Where the position the node names is one of the places numbered `run`, or where it is not.
+    func position(_ node: Int, in run: ClosedRange<Int>, isNegated: Bool) -> TimeConstraint {
         let holding = TimeConstraint([
             .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
             .difference(from: 0, to: node, most: Bound(run.upperBound))
@@ -157,6 +173,26 @@ struct ChoiceTable {
         return (node: believed.node, truth: believed.truth)
     }
     
+    // The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
+    // participant entries has.
+    func participation(of stage: StageKey, at event: String, role: String?) -> Int {
+        participations[event]?[stage]?[role] ?? table.makeNode()
+    }
+    
+    // The nodes of an instant of the event at which the stage, where it took part, was there, and of its position
+    // then.
+    func presence(of stage: StageKey, at event: String) -> (instant: Int, position: Int) {
+        presences[branch]?[stage]?[event] ?? (instant: table.makeNode(), position: table.makeNode())
+    }
+    
+    // The nodes of each instant at which the stage took part in an event, where it did, and of its position then, in
+    // ascending code point order of the events' ids.
+    func presences(of stage: StageKey) -> [(instant: Int, position: Int)] {
+        (presences[branch]?[stage] ?? [:])
+            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+            .map(\.value)
+    }
+    
     // Where the truth value the node names is `true`, or where it is `false` when negated.
     func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
         isNegated
@@ -165,15 +201,22 @@ struct ChoiceTable {
     }
     
     // MARK: - Private
-    // The nodes of one branch, made from every record over the stages `map` reads in that branch.
-    private static func read(canon: Canon, map: StageMap, table: PointTable) -> (
+    // The nodes of one branch, made from every record over the stages `map` reads in that branch, and the choices of
+    // taking part, which every branch shares.
+    private static func read(
+        canon: Canon,
+        map: StageMap,
+        table: PointTable,
+        participations: inout [String: [StageKey: [String?: Int]]]
+    ) -> (
         texts: [[UInt8]: Int],
         attributes: [String: [String: Int]],
         values: [String: [String: [JSONValue]]],
         relations: [String: [String: [String: Int]]],
         positions: [StageKey: [TimePoint: Int]],
         knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]],
-        beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]]
+        beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]],
+        presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
         var texts: [[UInt8]: Int] = [:]
         var attributes: [String: [String: Int]] = [:]
@@ -182,6 +225,7 @@ struct ChoiceTable {
         var positions: [StageKey: [TimePoint: Int]] = [:]
         var knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]] = [:]
         var beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]] = [:]
+        var presences: [StageKey: [String: (instant: Int, position: Int)]] = [:]
         let entities = canon.records.filter { $0.entity != nil }.map(\.id)
         func noteAttribute(entity: String, key: String, value: JSONValue) {
             if attributes[entity]?[key] == nil {
@@ -208,6 +252,30 @@ struct ChoiceTable {
                 beliefs[entity, default: []].append(instant)
             }
         }
+        // Each stage of the entity read in the branch, and the one `stage` names, taking part, and in `role` where one
+        // is given, where the event has `others` and no participant entry of the entity.
+        func noteParticipation(entity: String, stage: String?, event id: String, role: String?) {
+            guard
+                let event = canon.record(id)?.event,
+                event.hasOthers,
+                !(event.participants ?? []).contains(where: { $0.entity == entity })
+            else {
+                return
+            }
+            
+            var stages = map.stages(meant: entity, stage: nil, at: nil)
+            if let stage, !stages.contains(StageKey(entity: entity, start: stage)) {
+                stages.append(StageKey(entity: entity, start: stage))
+            }
+            for key in stages {
+                for named in [nil, role] where participations[id]?[key]?[named] == nil {
+                    participations[id, default: [:]][key, default: [:]][named] = table.makeNode()
+                }
+                if presences[key]?[id] == nil {
+                    presences[key, default: [:]][id] = (instant: table.makeNode(), position: table.makeNode())
+                }
+            }
+        }
         func noteProposition(_ proposition: Proposition) {
             switch proposition {
             case let .text(text, nil):
@@ -220,6 +288,9 @@ struct ChoiceTable {
                 
             case let .fluent(.relation(entity, relation, counterpart), _, _):
                 noteRelation(entity: entity, relation: relation, counterpart: counterpart)
+                
+            case let .did(.some(entity), stage, event, role):
+                noteParticipation(entity: entity, stage: stage, event: event, role: role)
                 
             case let .located(entity, stage, _, .anchor(anchor)):
                 let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
@@ -270,12 +341,12 @@ struct ChoiceTable {
                 case let .relation(entity, _, relation, counterpart, _):
                     noteRelation(entity: entity, relation: relation, counterpart: counterpart)
                     
-                case let .learns(_, _, .event(event), from, _):
+                case let .learns(_, _, .event(event), from, _, _):
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .event(event))
                     }
                     
-                case let .learns(_, _, .proposition(proposition), from, _):
+                case let .learns(_, _, .proposition(proposition), from, _, _):
                     noteProposition(proposition)
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .proposition(proposition))
@@ -294,7 +365,8 @@ struct ChoiceTable {
             relations: relations,
             positions: positions,
             knowings: knowings,
-            beliefs: beliefs
+            beliefs: beliefs,
+            presences: presences
         )
     }
 }

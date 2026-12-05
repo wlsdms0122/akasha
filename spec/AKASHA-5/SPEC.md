@@ -43,6 +43,7 @@ Things that hold for a while are everywhere in a world's history: a steward who 
 | `duration` | optional span ([AKASHA-3](../AKASHA-3/SPEC.md)) |
 | `end` | optional time ([AKASHA-8](../AKASHA-8/SPEC.md)) |
 | `public` | optional, the value `true` and no other ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `others` | optional, the value `true` and no other: those present were more than `participants` lists, and who else is left open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)) |
 | `uses` | optional array of `{"entity": <id>, "stage"?: <event id>, "of": <event id>}` or `{"entity": <id>, "stage"?: <event id>, "that": <proposition>}`, each entry holding exactly one of `of` and `that`, a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)) ([AKASHA-4](../AKASHA-4/SPEC.md)) |
 | `effects` | optional array of effects (below) |
 | `occurrence_of` | optional id of a recurrence: this event is one of its occurrences (below) |
@@ -73,7 +74,7 @@ An effect is an object with a `kind`:
 | `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none) | this spec |
 | `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`) | this spec |
 | `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-4](../AKASHA-4/SPEC.md) |
-| `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), and at most one of `from` (an entity reference) and `ends` (`true`), each optional | [AKASHA-4](../AKASHA-4/SPEC.md) |
+| `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
 | `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
 | `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`) | [AKASHA-2](../AKASHA-2/SPEC.md) |
 

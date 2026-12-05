@@ -92,21 +92,41 @@ struct WhereaboutsReader {
             result = TimeConstraint(alternatives: guards).negation()
         }
         for (key, held) in zip(stages, guards) {
+            let position = choices.position(of: key, at: anchor)
             let body = isNegated
-                ? failing(key, place: place, run: run, at: point.node, anchor: anchor)
-                : holding(key, place: place, run: run, at: point.node, anchor: anchor)
+                ? failing(key, place: place, run: run, at: point.node, position: position)
+                : holding(key, place: place, run: run, at: point.node, position: position)
             result = result.or(TimeConstraint(point.atoms + held).and(body))
         }
         
         return [result]
     }
     
+    // Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
+    // place, any instant of it, as a stage may take part in an event with `others` (AKASHA-2, Truth): the instant and
+    // the position then are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a
+    // window reads too. `.unknown` where the place is not read.
+    func present(_ key: StageKey, at event: String, place: String?) -> TimeConstraint {
+        let from = table.node(.event(event, .start))
+        let to = table.node(.event(event, .end))
+        let presence = choices.presence(of: key, at: event)
+        let node = presence.instant
+        let held = TimeConstraint([
+            .difference(from: node, to: from, most: Bound(0)),
+            .difference(from: to, to: node, most: Bound(0))
+        ] + map.holding(key, from: node, to: node))
+        guard let place else { return held }
+        guard let run = containment.run(of: place) else { return .unknown }
+        
+        return held.and(holding(key, place: place, run: run, at: node, position: presence.position))
+    }
+    
     // MARK: - Private
     // Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
     // propositions), in each stage the reference may mean there, or where another stage holds the instants: each
     // stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
-    // `located` reads the stage's position, or it fails there. At any other instant the position is free, so it
-    // may lie elsewhere.
+    // `located` reads the stage's position, and each instant at which the stage took part in an event where it did,
+    // or it fails there. At any other instant the position is free, so it may lie elsewhere.
     private func failing(
         _ entity: String,
         stage: String?,
@@ -123,8 +143,15 @@ struct WhereaboutsReader {
             }
             for anchor in choices.anchors(of: reading.key) {
                 let node = table.node(anchor)
+                let position = choices.position(of: reading.key, at: anchor)
                 let missed = reading.window.misses(from: node, to: node)
-                    .or(failing(reading.key, place: place, run: run, at: node, anchor: anchor))
+                    .or(failing(reading.key, place: place, run: run, at: node, position: position))
+                constraints.append(missed.or(reading.others))
+            }
+            for presence in choices.presences(of: reading.key) {
+                let node = presence.instant
+                let missed = reading.window.misses(from: node, to: node)
+                    .or(failing(reading.key, place: place, run: run, at: node, position: presence.position))
                 constraints.append(missed.or(reading.others))
             }
         }
@@ -133,13 +160,14 @@ struct WhereaboutsReader {
     }
     
     // Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
-    // is too near, with no explained move between, and the position is there.
+    // is too near, with no explained move between, and the position is there; and the stage is there at each instant
+    // at which it took part in an event that `node` is (`agreeing`).
     private func holding(
         _ key: StageKey,
         place: String,
         run: ClosedRange<Int>,
         at node: Int,
-        anchor: TimePoint?
+        position: Int
     ) -> TimeConstraint {
         var present = TimeConstraint.never
         var unrefuted = TimeConstraint.always
@@ -152,19 +180,20 @@ struct WhereaboutsReader {
                 unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(clear))
             }
         }
-        let position = choices.position(of: key, at: anchor, in: run, isNegated: false)
         
-        return present.or(unrefuted.and(position))
+        return present.or(unrefuted.and(choices.position(position, in: run, isNegated: false)))
+            .and(agreeing(key, run: run, at: node, isNegated: false))
     }
     
     // Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
-    // is too near, with no explained move between, or the position is not there.
+    // is too near, with no explained move between, or the position is not there; and the stage is not there at each
+    // instant at which it took part in an event that `node` is (`agreeing`).
     private func failing(
         _ key: StageKey,
         place: String,
         run: ClosedRange<Int>,
         at node: Int,
-        anchor: TimePoint?
+        position: Int
     ) -> TimeConstraint {
         var absent = TimeConstraint.always
         var refuted = TimeConstraint.never
@@ -178,9 +207,25 @@ struct WhereaboutsReader {
                 refuted = refuted.or(meaning(stay, key, isNegated: false).and(near))
             }
         }
-        let position = choices.position(of: key, at: anchor, in: run, isNegated: true)
         
-        return absent.and(refuted.or(position))
+        return absent.and(refuted.or(choices.position(position, in: run, isNegated: true)))
+            .and(agreeing(key, run: run, at: node, isNegated: true))
+    }
+    
+    // Where each instant at which the stage took part in an event and was there (`ChoiceTable`) is another than
+    // `node`, or the position then is one of the places numbered `run`; negated, is not. A history fixes one position
+    // at an instant, so a reading at `node` reads the one such an instant fixes.
+    private func agreeing(_ key: StageKey, run: ClosedRange<Int>, at node: Int, isNegated: Bool) -> TimeConstraint {
+        var result = TimeConstraint.always
+        for presence in choices.presences(of: key) {
+            let other = TimeConstraint(alternatives: [
+                [.difference(from: node, to: presence.instant, most: Bound(0, isStrict: true))],
+                [.difference(from: presence.instant, to: node, most: Bound(0, isStrict: true))]
+            ])
+            result = result.and(other.or(choices.position(presence.position, in: run, isNegated: isNegated)))
+        }
+        
+        return result
     }
     
     // Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
