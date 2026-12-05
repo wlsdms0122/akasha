@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-// A point a time refusal names (AKASHA-1, Refusals).
+/// A point a time refusal names (AKASHA-1, Refusals).
 enum TimePoint: Hashable, Sendable {
     // MARK: - Property
     case event(String, Boundary)
-    // The point an entry of the event's `participants` places, by its index: `from` its start, `to` its end.
+    /// The point an entry of the event's `participants` places, by its index: `from` its start, `to` its end.
     case entry(String, index: Int, Boundary)
-    // A calendar's start, or one of its eras' by name.
+    /// A calendar's start, or one of its eras' by name.
     case calendar(String, era: String?)
-    // A recurrence's first point.
+    /// A recurrence's first point.
     case recurrence(String)
     
     var json: JSONValue {
@@ -34,9 +34,9 @@ enum TimePoint: Hashable, Sendable {
         }
     }
     
-    // Its place among points: by its record's id, then an event's own points before its entries' and entries by
-    // index, then a start before an end and a calendar's start before its eras', eras by name. Ids are unique across
-    // all types, so points of two kinds never meet past the id.
+    /// Its place among points: by its record's id, then an event's own points before its entries' and entries by
+    /// index, then a start before an end and a calendar's start before its eras', eras by name. Ids are unique across
+    /// all types, so points of two kinds never meet past the id.
     var key: JSONValue {
         switch self {
         case let .event(id, boundary):

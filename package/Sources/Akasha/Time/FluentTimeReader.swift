@@ -3,24 +3,24 @@
 //  Akasha
 //
 
-// Reads a `fluent` proposition (AKASHA-5, Fluents) in the event calculus: its starts and stops are at the ends of
-// their events, each read in a stage its effect's reference may mean, and the fluent at a point is read in the
-// entity's personal order over the line of the point's reading (AKASHA-9, Personal time across branches): a change
-// counts in the reading of its stage in a branch its event holds in, where that reading is on the line. In one choice
-// of stage for the point and each change, with p the point's personal time and q each change's:
-//
-// - it holds where some start lies at or before p and no stop lies from that start to p;
-// - it fails where some stop lies at or before p and no start lies after that stop and at or before p;
-// - with no change at or before p, it has the value the history gives it before its first change (`ChoiceTable`).
-//
-// A stage `stage` names that does not hold the point has no personal time there, and the fluent read through it is
-// `false` there (AKASHA-8, Personal time). Failing at every instant of a time `at` is read over a window whose
-// instants are one interval, as each stretch from a start to the next stop missing it (`StageWindow`).
-//
-// The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
-// reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
-// entity has a lived stretch, whose personal time is not tracked, or where the line, or whether a change counts on
-// it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// Reads a `fluent` proposition (AKASHA-5, Fluents) in the event calculus: its starts and stops are at the ends of
+/// their events, each read in a stage its effect's reference may mean, and the fluent at a point is read in the
+/// entity's personal order over the line of the point's reading (AKASHA-9, Personal time across branches): a change
+/// counts in the reading of its stage in a branch its event holds in, where that reading is on the line. In one choice
+/// of stage for the point and each change, with p the point's personal time and q each change's:
+///
+/// - it holds where some start lies at or before p and no stop lies from that start to p;
+/// - it fails where some stop lies at or before p and no start lies after that stop and at or before p;
+/// - with no change at or before p, it has the value the history gives it before its first change (`ChoiceTable`).
+///
+/// A stage `stage` names that does not hold the point has no personal time there, and the fluent read through it is
+/// `false` there (AKASHA-8, Personal time). Failing at every instant of a time `at` is read over a window whose
+/// instants are one interval, as each stretch from a start to the next stop missing it (`StageWindow`).
+///
+/// The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
+/// reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
+/// entity has a lived stretch, whose personal time is not tracked, or where the line, or whether a change counts on
+/// it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
     private let events: [(id: String, event: Event)]
@@ -52,7 +52,7 @@ struct FluentTimeReader {
     }
     
     // MARK: - Public
-    // The constraint the proposition makes, or its negation; `.unknown` where it is not read.
+    /// The constraint the proposition makes, or its negation; `.unknown` where it is not read.
     func constraints(of fluent: Fluent, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
         if isNegated, case .time = moment {
             return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? [.unknown]
@@ -101,11 +101,11 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    // Where the fluent fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    // propositions), in each stage the reference may mean there: before its first change it does not hold, or a
-    // change is given at or before the window, and each start lies after the window, or a stop at or after it is
-    // given at or before the window; or another stage holds the instants. A start or stop with more than one reading
-    // may have any of them, each a choice the constraint reads on its own.
+    /// Where the fluent fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
+    /// propositions), in each stage the reference may mean there: before its first change it does not hold, or a
+    /// change is given at or before the window, and each start lies after the window, or a stop at or after it is
+    /// given at or before the window; or another stage holds the instants. A start or stop with more than one reading
+    /// may have any of them, each a choice the constraint reads on its own.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         guard map.tracksPersonalTime(of: fluent.entity) else { return [.unknown] }
         
@@ -140,7 +140,7 @@ struct FluentTimeReader {
         return constraints
     }
     
-    // Where the fluent holds at `point` under one choice of stages, or, negated, where it fails.
+    /// Where the fluent holds at `point` under one choice of stages, or, negated, where it fails.
     private func value(
         at point: PersonalPoint,
         changes: [(isStart: Bool, reading: PersonalPoint?)],
@@ -168,7 +168,7 @@ struct FluentTimeReader {
         return result.or(unchanged)
     }
     
-    // Where `first`'s personal time is at most `second`'s, or less where `isStrict`; `nil` is before every point.
+    /// Where `first`'s personal time is at most `second`'s, or less where `isStrict`; `nil` is before every point.
     private func compare(_ first: PersonalPoint?, _ second: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
         guard let first else { return second == nil && isStrict ? .never : .always }
         guard let second else { return .never }
@@ -176,8 +176,8 @@ struct FluentTimeReader {
         return TimeConstraint([first.atMost(second, isStrict: isStrict)])
     }
     
-    // Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
-    // `attributes` or `relations`; `nil` where whether one counts on the line is not known.
+    /// Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
+    /// `attributes` or `relations`; `nil` where whether one counts on the line is not known.
     private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
         for (id, event) in events {

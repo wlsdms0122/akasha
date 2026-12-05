@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A question refused (AKASHA-6, Answers), with one reason for each value at fault, in order, each once.
+/// A question refused (AKASHA-6, Answers), with one reason for each value at fault, in order, each once.
 struct QuestionRefusal: Error, Equatable {
     // MARK: - Property
     let reasons: [QuestionReason]

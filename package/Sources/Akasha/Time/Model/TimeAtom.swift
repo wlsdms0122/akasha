@@ -3,22 +3,22 @@
 //  Akasha
 //
 
-// One condition a placement of the points meets. Points and the instants a record's forms lean on are nodes, by
-// index; node 0 is instant 0 of the reference calendar.
+/// One condition a placement of the points meets. Points and the instants a record's forms lean on are nodes, by
+/// index; node 0 is instant 0 of the reference calendar.
 enum TimeAtom {
     // MARK: - Property
-    // `to` lies after `from` by at most `most`.
+    /// `to` lies after `from` by at most `most`.
     case difference(from: Int, to: Int, most: Bound)
-    // `node` lies on a start of `granularity`, counted from `origin`, its calendar's start.
+    /// `node` lies on a start of `granularity`, counted from `origin`, its calendar's start.
     case alignment(node: Int, origin: Int, Granularity)
-    // `to` lies where `step` maps `from`, both counted from `origin`.
+    /// `to` lies where `step` maps `from`, both counted from `origin`.
     case step(from: Int, to: Int, origin: Int, GranuleStep)
-    // Two distances tied by `DifferenceLink`.
+    /// Two distances tied by `DifferenceLink`.
     case link(DifferenceLink)
-    // A number past `Int`'s range: no placement meets it.
+    /// A number past `Int`'s range: no placement meets it.
     case never
-    // A condition the atoms cannot state: the search takes it as met, so it only loosens the network, and no
-    // placement is known to meet it.
+    /// A condition the atoms cannot state: the search takes it as met, so it only loosens the network, and no
+    /// placement is known to meet it.
     case unknown
     
     var isNever: Bool {
@@ -33,7 +33,7 @@ enum TimeAtom {
         return true
     }
     
-    // The nodes the condition reads.
+    /// The nodes the condition reads.
     var nodes: [Int] {
         switch self {
         case let .difference(from, to, _):
@@ -55,9 +55,9 @@ enum TimeAtom {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a
-    // granule's start or a bound whose negation leaves `Int`'s range. `.never` is not negated: a negated constraint
-    // skips the alternatives that hold it.
+    /// The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a
+    /// granule's start or a bound whose negation leaves `Int`'s range. `.never` is not negated: a negated constraint
+    /// skips the alternatives that hold it.
     func negation() -> [TimeAtom] {
         switch self {
         case let .difference(from, to, most):
@@ -73,12 +73,12 @@ enum TimeAtom {
         }
     }
     
-    // Whether the condition reads `node`.
+    /// Whether the condition reads `node`.
     func mentions(_ node: Int) -> Bool {
         nodes.contains(node)
     }
     
-    // The same condition with each node `numbers` holds read as its number there.
+    /// The same condition with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeAtom {
         switch self {
         case let .difference(from, to, most):

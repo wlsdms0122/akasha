@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-// The entity ids only the new version of an array of objects with an entity holds, and those only the old one holds.
+/// The entity ids only the new version of an array of objects with an entity holds, and those only the old one holds.
 struct EntityChange: Sendable {
     // MARK: - Property
-    // Each in ascending code point order, each id once.
+    /// Each in ascending code point order, each id once.
     let gains: [String]
     let loses: [String]
     
@@ -18,7 +18,7 @@ struct EntityChange: Sendable {
     }
     
     // MARK: - Initializer
-    // `nil` unless both are arrays of objects each of which has an `entity` that is a string.
+    /// `nil` unless both are arrays of objects each of which has an `entity` that is a string.
     init?(old: JSONValue, new: JSONValue) {
         guard let old = EntityChange.entities(of: old), let new = EntityChange.entities(of: new) else { return nil }
         

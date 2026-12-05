@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-// What an entry of an impact's `truth` is of (AKASHA-2, Claims; Statements).
+/// What an entry of an impact's `truth` is of (AKASHA-2, Claims; Statements).
 enum TruthSubject: Equatable, Sendable {
     // MARK: - Property
-    // By its name, `<event id>/<n>`.
+    /// By its name, `<event id>/<n>`.
     case claim(String)
-    // By its id.
+    /// By its id.
     case statement(String)
     
-    // The claim's name or the statement's id, which `truth` is ordered by.
+    /// The claim's name or the statement's id, which `truth` is ordered by.
     var name: String {
         switch self {
         case let .claim(name), let .statement(name):

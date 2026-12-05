@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// `who` (AKASHA-6, Questions): of an event, its `participants` and `involves` as recorded, and its knowers; of a
-// proposition, its knowers alone (`KnowerReader`). In a branch the event does not hold in, it has no `participants` and
-// no `involves` (AKASHA-6, Branches).
+/// `who` (AKASHA-6, Questions): of an event, its `participants` and `involves` as recorded, and its knowers; of a
+/// proposition, its knowers alone (`KnowerReader`). In a branch the event does not hold in, it has no `participants`
+/// and no `involves` (AKASHA-6, Branches).
 struct WhoQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -14,7 +14,7 @@ struct WhoQuestion: Question {
     private let knowledge: Knowledge
     
     // MARK: - Initializer
-    // Exactly one of `event` and `that`, else `"form"` at the input.
+    /// Exactly one of `event` and `that`, else `"form"` at the input.
     init?(_ input: QuestionInput) {
         let field = input.field("event")
         let that = input.field("that")

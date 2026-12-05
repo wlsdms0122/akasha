@@ -3,18 +3,18 @@
 //  Akasha
 //
 
-// A participant entry of an event (AKASHA-5, Events): one presence of a stage of its entity in the event.
+/// A participant entry of an event (AKASHA-5, Events): one presence of a stage of its entity in the event.
 struct Participant: Equatable {
     // MARK: - Property
     let entity: String
     let stage: String?
     let role: String?
     let place: String?
-    // Where the presence begins and ends, the event's start and end without them (AKASHA-8, Events in time).
+    /// Where the presence begins and ends, the event's start and end without them (AKASHA-8, Events in time).
     let from: Moment?
     let to: Moment?
     let lived: Span?
-    // Whether taking part is a way of knowing the event, `false` only as `"knows": false` (AKASHA-4).
+    /// Whether taking part is a way of knowing the event, `false` only as `"knows": false` (AKASHA-4).
     let knows: Bool
     
     // MARK: - Initializer

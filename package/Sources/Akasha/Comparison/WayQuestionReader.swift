@@ -3,18 +3,18 @@
 //  Akasha
 //
 
-// Reads the `way` open questions of a branch (AKASHA-4, Routes, Open questions; AKASHA-6, Open questions): each
-// entity and two places, neither containing the other, with the pairs of stays of one stage there whose time between
-// is less, in every history, than the known-way time of the trip between them, and that time.
-//
-// Stays and stages are read as the `travel` check reads them: a stay is of a stage where its reference may mean no
-// other stage that may hold it, and the time between two stays is read as its most over the histories. The known-way
-// time is the least total `travel` over chains of the routes the trip may take, those holding in the branch, joined
-// at the same place, from a place containing the one place but not the other to a place containing the other but not
-// the one. A pair is left
-// out where the time is not decided here: where the means the trip may have, or whether it may take a route with
-// `period`, give different known-way times. Where the pairs of one entity and two places give different times, the
-// least is written.
+/// Reads the `way` open questions of a branch (AKASHA-4, Routes, Open questions; AKASHA-6, Open questions): each
+/// entity and two places, neither containing the other, with the pairs of stays of one stage there whose time between
+/// is less, in every history, than the known-way time of the trip between them, and that time.
+///
+/// Stays and stages are read as the `travel` check reads them: a stay is of a stage where its reference may mean no
+/// other stage that may hold it, and the time between two stays is read as its most over the histories. The known-way
+/// time is the least total `travel` over chains of the routes the trip may take, those holding in the branch, joined
+/// at the same place, from a place containing the one place but not the other to a place containing the other but not
+/// the one. A pair is left
+/// out where the time is not decided here: where the means the trip may have, or whether it may take a route with
+/// `period`, give different known-way times. Where the pairs of one entity and two places give different times, the
+/// least is written.
 struct WayQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -94,7 +94,7 @@ struct WayQuestionReader {
         ]))
     }
     
-    // The most time between the pair and its known-way time, where the time is less than it in every history.
+    /// The most time between the pair and its known-way time, where the time is less than it in every history.
     private func question(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
@@ -123,9 +123,9 @@ struct WayQuestionReader {
         return (gap, known)
     }
     
-    // The least total `travel` over chains of the routes for `means` that hold in the branch `travel` reads in, from
-    // a place containing `place` but not `other` to a place containing `other` but not `place`, taking the routes
-    // with `period` where `periodic` holds.
+    /// The least total `travel` over chains of the routes for `means` that hold in the branch `travel` reads in, from
+    /// a place containing `place` but not `other` to a place containing `other` but not `place`, taking the routes
+    /// with `period` where `periodic` holds.
     private func knownWay(
         between place: String,
         and other: String,
@@ -169,15 +169,15 @@ struct WayQuestionReader {
         return ends.compactMap { reached[$0] }.min { isBelow($0, $1) }
     }
     
-    // The stages the stay's reference may mean in the branch read that may hold it.
+    /// The stages the stay's reference may mean in the branch read that may hold it.
     private func stages(of stay: Stay, in history: History) -> [StageKey] {
         history.map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).filter { key in
             history.mayHold(key, from: stay.from, to: stay.to)
         }
     }
     
-    // The most time between the two stays over the histories: the greatest of 0 and the distance from the end of
-    // either to the start of the other; `nil` where it is unbounded.
+    /// The most time between the two stays over the histories: the greatest of 0 and the distance from the end of
+    /// either to the start of the other; `nil` where it is unbounded.
     private func gap(_ pair: (first: Stay, second: Stay), in history: History) -> Bound? {
         guard
             let after = history.distance(fromNode: pair.first.to, toNode: pair.second.from)?.most,
@@ -189,9 +189,9 @@ struct WayQuestionReader {
         return [after, before].reduce(Bound(0)) { most, bound in most.isTighter(than: bound) ? bound : most }
     }
     
-    // The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
-    // every history, the later's `means` where no other stay may lie between and none where the later has none;
-    // otherwise none or the `means` of either.
+    /// The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
+    /// every history, the later's `means` where no other stay may lie between and none where the later has none;
+    /// otherwise none or the `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {
         func mayPrecede(_ from: Int, _ to: Int) -> Bool {
             history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
@@ -227,7 +227,7 @@ struct WayQuestionReader {
         ids.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
-    // Whether a trip may last less under `least` than under `other`.
+    /// Whether a trip may last less under `least` than under `other`.
     private func isBelow(_ least: Bound, _ other: Bound) -> Bool {
         least.value < other.value || least.value == other.value && !least.isStrict && other.isStrict
     }

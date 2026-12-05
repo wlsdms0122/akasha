@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// The places' `within`, which forms no cycle between places (AKASHA-4, Event fields read here).
+/// The places' `within`, which forms no cycle between places (AKASHA-4, Event fields read here).
 struct PlaceNesting {
     // MARK: - Property
     // MARK: - Initializer
     init() {}
     
     // MARK: - Public
-    // One reason for each place in a cycle, at its `within`.
+    /// One reason for each place in a cycle, at its `within`.
     func reasons(in canon: Canon, copy: WorldCopy) -> [ShapeReason] {
         canon.records.compactMap { record in
             guard isInCycle(record.id, in: canon) else { return nil }

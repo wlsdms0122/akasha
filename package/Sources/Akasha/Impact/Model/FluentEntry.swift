@@ -3,19 +3,19 @@
 //  Akasha
 //
 
-// An entry of an impact's `fluent`: a proposition read at the start of an event that exists before and after a
-// batch, a fluent, knowing or believing of one of its participants, whose truth there differs (AKASHA-1,
-// Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on a side that does not read it.
+/// An entry of an impact's `fluent`: a proposition read at the start of an event that exists before and after a
+/// batch, a fluent, knowing or believing of one of its participants, whose truth there differs (AKASHA-1,
+/// Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on a side that does not read it.
 struct FluentEntry: Equatable, Sendable {
     // MARK: - Property
     let event: String
-    // The proposition read.
+    /// The proposition read.
     let holds: JSONValue
-    // `holds` in the compact form, which orders the part after `event`.
+    /// `holds` in the compact form, which orders the part after `event`.
     let key: String
     let old: String?
     let new: String?
-    // The branch it is read in, in a world with branches.
+    /// The branch it is read in, in a world with branches.
     let branch: String?
     
     var json: JSONValue {
@@ -41,7 +41,7 @@ struct FluentEntry: Equatable, Sendable {
     }
     
     // MARK: - Public
-    // By `event`, then `key`, then `branch`, each in ascending code point order.
+    /// By `event`, then `key`, then `branch`, each in ascending code point order.
     func precedes(_ other: FluentEntry) -> Bool {
         let keys = [event, key, branch ?? ""]
         let otherKeys = [other.event, other.key, other.branch ?? ""]

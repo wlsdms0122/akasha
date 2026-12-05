@@ -5,8 +5,8 @@
 
 struct JSONObject: Equatable, Sendable {
     // MARK: - Property
-    // In ascending code point order of their names, which is the order of their UTF-8 bytes; the text forms write
-    // them so, and two objects of equal members hold them alike.
+    /// In ascending code point order of their names, which is the order of their UTF-8 bytes; the text forms write
+    /// them so, and two objects of equal members hold them alike.
     let members: [JSONMember]
     
     // MARK: - Initializer
@@ -18,7 +18,7 @@ struct JSONObject: Equatable, Sendable {
         self.members = members
     }
     
-    // Members whose names the code gives, no two alike.
+    /// Members whose names the code gives, no two alike.
     init(distinct members: [JSONMember]) {
         guard let object = JSONObject(members: members) else { preconditionFailure("two members of one name") }
         

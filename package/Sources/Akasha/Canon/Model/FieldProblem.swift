@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A value of a record not of its form, before the copy locates it.
+/// A value of a record not of its form, before the copy locates it.
 struct FieldProblem: Equatable {
     // MARK: - Property
     let pointer: JSONPointer

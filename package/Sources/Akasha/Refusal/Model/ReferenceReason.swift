@@ -5,7 +5,7 @@
 
 struct ReferenceReason: StageReason {
     // MARK: - Property
-    // The referring record, a JSON Pointer to the reference within it, and the id referred to.
+    /// The referring record, a JSON Pointer to the reference within it, and the id referred to.
     let id: String
     let field: String
     let target: String

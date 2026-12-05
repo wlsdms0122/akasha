@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// The kind of an open question (AKASHA-6, Open questions), in the order of its table.
+/// The kind of an open question (AKASHA-6, Open questions), in the order of its table.
 enum OpenQuestionKind: String, CaseIterable {
     // MARK: - Property
     case undecided
@@ -12,7 +12,7 @@ enum OpenQuestionKind: String, CaseIterable {
     case way
     case claim
     
-    // Its place in the order of the table.
+    /// Its place in the order of the table.
     var rank: Int {
         Self.allCases.firstIndex(of: self) ?? 0
     }

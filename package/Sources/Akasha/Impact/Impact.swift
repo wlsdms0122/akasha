@@ -3,27 +3,27 @@
 //  Akasha
 //
 
-// What differs between the world before a batch and the world after (AKASHA-1, Acceptance). Each part is its own
-// property, so a part read from histories joins without touching the others. Where the world before does not pass
-// the stages, every part but `records` is empty.
+/// What differs between the world before a batch and the world after (AKASHA-1, Acceptance). Each part is its own
+/// property, so a part read from histories joins without touching the others. Where the world before does not pass
+/// the stages, every part but `records` is empty.
 struct Impact: Equatable, Sendable {
     // MARK: - Property
-    // In ascending code point order of their ids.
+    /// In ascending code point order of their ids.
     let records: [RecordChange]
-    // In ascending code point order of their ids.
+    /// In ascending code point order of their ids.
     let moved: [MovedEvent]
-    // By `a`, then `b`.
+    /// By `a`, then `b`.
     let order: [OrderChange]
-    // By `event`, `entity`, `stage` and `branch`, each entry once.
+    /// By `event`, `entity`, `stage` and `branch`, each entry once.
     let age: [AgeChange]
-    // By `event`, `holds` in the compact form, and `branch`.
+    /// By `event`, `holds` in the compact form, and `branch`.
     let fluent: [FluentEntry]
-    // By the claim's name or the statement's id, then `branch`.
+    /// By the claim's name or the statement's id, then `branch`.
     let truth: [TruthChange]
-    // In the order of AKASHA-6's open questions, then by `branch`.
+    /// In the order of AKASHA-6's open questions, then by `branch`.
     let open: [OpenChange]
     
-    // The parts in the order of AKASHA-1's table.
+    /// The parts in the order of AKASHA-1's table.
     var json: JSONValue {
         .object(JSONObject(distinct: [
             JSONMember(name: "records", value: .array(records.map(\.json))),

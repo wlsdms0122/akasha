@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// An entry of an impact's `order`: a pair of events, written `a` and `b`, `a` the one with the lesser id, with their
-// order before the batch, `nil` where either is added, and after it (AKASHA-1, Acceptance).
+/// An entry of an impact's `order`: a pair of events, written `a` and `b`, `a` the one with the lesser id, with their
+/// order before the batch, `nil` where either is added, and after it (AKASHA-1, Acceptance).
 struct OrderChange: Equatable, Sendable {
     // MARK: - Property
     let first: String

@@ -3,34 +3,34 @@
 //  Akasha
 //
 
-// The tightest bound between every two nodes that a set of bounds gives over every path, so that every placement
-// within them is one of the set's (a simple temporal network, minimal). A path whose bound falls below `Int`'s range
-// is held at its least value, strict, which no placement of two points within world time crosses.
-//
-// While every bound lies within `exactLimit` of zero, a path of three bounds adds up within `Int`'s range, so each
-// bound is exactly the tightest over every path, and a new bound tightens only the cells it shortens a path to: those
-// whose row reaches its start more tightly than its end, and whose column is reached from its end more tightly than
-// from its start; any other path through it is no tighter than one the bounds already hold.
-//
-// Changes can be recorded and undone, so a search can settle branches onto one matrix instead of a copy for each.
+/// The tightest bound between every two nodes that a set of bounds gives over every path, so that every placement
+/// within them is one of the set's (a simple temporal network, minimal). A path whose bound falls below `Int`'s range
+/// is held at its least value, strict, which no placement of two points within world time crosses.
+///
+/// While every bound lies within `exactLimit` of zero, a path of three bounds adds up within `Int`'s range, so each
+/// bound is exactly the tightest over every path, and a new bound tightens only the cells it shortens a path to: those
+/// whose row reaches its start more tightly than its end, and whose column is reached from its end more tightly than
+/// from its start; any other path through it is no tighter than one the bounds already hold.
+///
+/// Changes can be recorded and undone, so a search can settle branches onto one matrix instead of a copy for each.
 struct DistanceMatrix {
     // MARK: - Property
     private static let exactLimit = 1 << 60
     
     private(set) var count: Int
-    // `bounds[from * count + to]` is the most `to` lies after `from`, `nil` where unbounded.
+    /// `bounds[from * count + to]` is the most `to` lies after `from`, `nil` where unbounded.
     private var bounds: [Bound?]
-    // Whether every bound set lies within `exactLimit` of zero.
+    /// Whether every bound set lies within `exactLimit` of zero.
     private var isExact: Bool
-    // Each cell changed while recording, with its bound before; `nil` where changes are not recorded.
+    /// Each cell changed while recording, with its bound before; `nil` where changes are not recorded.
     private var changes: [(index: Int, bound: Bound?)]?
     
-    // The point `undo(to:)` returns to.
+    /// The point `undo(to:)` returns to.
     var mark: (changed: Int, isExact: Bool) {
         (changed: changes?.count ?? 0, isExact: isExact)
     }
     
-    // The same bounds, with no changes recorded.
+    /// The same bounds, with no changes recorded.
     var unrecorded: DistanceMatrix {
         var matrix = self
         matrix.changes = nil
@@ -56,7 +56,7 @@ struct DistanceMatrix {
         bounds[from * count + to]
     }
     
-    // The distance `to` lies after `from`, as a range.
+    /// The distance `to` lies after `from`, as a range.
     func distance(from: Int, to: Int) -> DistanceRange {
         let least = bounds[to * count + from].flatMap { bound in
             bound.value == Int.min ? nil : Bound(-bound.value, isStrict: bound.isStrict)
@@ -65,15 +65,15 @@ struct DistanceMatrix {
         return DistanceRange(least: least, most: bounds[from * count + to])
     }
     
-    // Whether bounding `to` to lie at most `bound` after `from` leaves a placement: whether the cycle of the bound and
-    // the most `from` lies after `to` is satisfiable, as `tighten(from:to:_:)` finds.
+    /// Whether bounding `to` to lie at most `bound` after `from` leaves a placement: whether the cycle of the bound and
+    /// the most `from` lies after `to` is satisfiable, as `tighten(from:to:_:)` finds.
     func allows(from: Int, to: Int, _ bound: Bound) -> Bool {
         guard let back = bounds[to * count + from], let cycle = DistanceMatrix.sum(bound, back) else { return true }
         
         return cycle.isSatisfiable
     }
     
-    // Whether every placement within the bounds already lies within `bound`, so that tightening by it changes nothing.
+    /// Whether every placement within the bounds already lies within `bound`, so that tightening by it changes nothing.
     func entails(from: Int, to: Int, _ bound: Bound) -> Bool {
         guard let most = bounds[from * count + to] else { return false }
         
@@ -112,7 +112,7 @@ struct DistanceMatrix {
         isExact = mark.isExact
     }
     
-    // The same bounds with `added` nodes more, each bounded from no other.
+    /// The same bounds with `added` nodes more, each bounded from no other.
     func grown(by added: Int) -> DistanceMatrix {
         guard added > 0 else { return self }
         
@@ -135,7 +135,7 @@ struct DistanceMatrix {
     }
     
     // MARK: - Private
-    // The bound over two steps: `nil` past `Int`'s range above, as no bound, and held at its least below it.
+    /// The bound over two steps: `nil` past `Int`'s range above, as no bound, and held at its least below it.
     private static func sum(_ first: Bound, _ second: Bound) -> Bound? {
         let result = first.value.addingReportingOverflow(second.value)
         guard result.overflow else { return Bound(result.partialValue, isStrict: first.isStrict || second.isStrict) }

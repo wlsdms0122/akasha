@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-// Adds marks to the histories of a world while a question is answered, never to the world (AKASHA-6, Marks). A mark
-// is the start of an event of its own that holds its time and its `occurrence_of`, and in the branches its recurrence
-// holds in, so the time stage places it as it places any event: where it may lie at more than one place, the
-// histories hold every placement.
+/// Adds marks to the histories of a world while a question is answered, never to the world (AKASHA-6, Marks). A mark
+/// is the start of an event of its own that holds its time and its `occurrence_of`, and in the branches its recurrence
+/// holds in, so the time stage places it as it places any event: where it may lie at more than one place, the
+/// histories hold every placement.
 struct MarkPlacer {
     // MARK: - Property
     private let world: WorldHistory
@@ -17,7 +17,7 @@ struct MarkPlacer {
     }
     
     // MARK: - Public
-    // An id of the id grammar for the event of each name, in their order, naming no record of the world.
+    /// An id of the id grammar for the event of each name, in their order, naming no record of the world.
     func ids(for names: [String]) -> [String: String] {
         var ids: [String: String] = [:]
         var taken: Set<String> = []
@@ -33,8 +33,8 @@ struct MarkPlacer {
         return ids
     }
     
-    // `value` with each object `{"mark": <name>}` in it written as the anchor of the start of that mark's event,
-    // `ids` by name; one naming no mark is reported not of its form in `input`.
+    /// `value` with each object `{"mark": <name>}` in it written as the anchor of the start of that mark's event,
+    /// `ids` by name; one naming no mark is reported not of its form in `input`.
     func rewritten(
         _ value: JSONValue,
         at pointer: JSONPointer,
@@ -71,7 +71,7 @@ struct MarkPlacer {
         }
     }
     
-    // The world with the event of each mark; `nil` where its records then leave no history.
+    /// The world with the event of each mark; `nil` where its records then leave no history.
     func history(with marks: [Mark]) -> WorldHistory? {
         var records = world.canon.records
         for mark in marks {

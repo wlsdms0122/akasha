@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-// An entry of an impact's `open` (AKASHA-1, Acceptance): an open question, as AKASHA-6 writes it, that appears or
-// goes away, with `"opened"` or `"closed"`.
+/// An entry of an impact's `open` (AKASHA-1, Acceptance): an open question, as AKASHA-6 writes it, that appears or
+/// goes away, with `"opened"` or `"closed"`.
 struct OpenChange: Equatable, Sendable {
     // MARK: - Property
     let question: JSONValue
     let change: String
-    // The branch it is read in, in a world with branches.
+    /// The branch it is read in, in a world with branches.
     let branch: String?
     
     var json: JSONValue {

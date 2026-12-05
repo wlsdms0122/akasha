@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// What an entry of an impact's `fluent` reads of a participant (AKASHA-1, Acceptance): a fluent, knowing an event or
-// a proposition, or believing a proposition. A proposition is held with its value as a record writes it, which
-// `holds` repeats.
+/// What an entry of an impact's `fluent` reads of a participant (AKASHA-1, Acceptance): a fluent, knowing an event or
+/// a proposition, or believing a proposition. A proposition is held with its value as a record writes it, which
+/// `holds` repeats.
 enum FluentTopic: Equatable {
     // MARK: - Property
     case fluent(Fluent)
@@ -15,7 +15,7 @@ enum FluentTopic: Equatable {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The proposition read of `entity` at the start of `event`.
+    /// The proposition read of `entity` at the start of `event`.
     func proposition(of entity: String, at event: String) -> Proposition {
         let moment = Moment.anchor(Anchor(event: event, point: .start))
         switch self {
@@ -33,7 +33,7 @@ enum FluentTopic: Equatable {
         }
     }
     
-    // `proposition(of:at:)` as the entry's `holds` writes it.
+    /// `proposition(of:at:)` as the entry's `holds` writes it.
     func json(of entity: String, at event: String) -> JSONValue {
         let at = JSONMember(name: "at", value: .string(event))
         let subject = JSONMember(name: "entity", value: .string(entity))
@@ -60,7 +60,7 @@ enum FluentTopic: Equatable {
     }
     
     // MARK: - Private
-    // The fluent's value as AKASHA-5 writes it.
+    /// The fluent's value as AKASHA-5 writes it.
     private static func json(of fluent: Fluent) -> JSONValue {
         let members: [JSONMember]
         let name: String

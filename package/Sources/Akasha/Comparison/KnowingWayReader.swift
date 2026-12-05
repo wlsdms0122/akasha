@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-// Gathers the ways and stops of knowing an event's record gives (AKASHA-4, Ways of knowing), in the order the record
-// gives them: a `participant` way of each entry of its `participants` without `"knows": false`, a `uses` way of each
-// entry of its `uses`, and, for each `learns` effect, a `learns` way of its entity, or a stop with `ends`, and a
-// `tells` way of the entity its `from` names. A `public` way rests on the stages that hold the event's end, which the
-// record alone does not give.
+/// Gathers the ways and stops of knowing an event's record gives (AKASHA-4, Ways of knowing), in the order the record
+/// gives them: a `participant` way of each entry of its `participants` without `"knows": false`, a `uses` way of each
+/// entry of its `uses`, and, for each `learns` effect, a `learns` way of its entity, or a stop with `ends`, and a
+/// `tells` way of the entity its `from` names. A `public` way rests on the stages that hold the event's end, which the
+/// record alone does not give.
 struct KnowingWayReader {
     // MARK: - Property
     // MARK: - Initializer
@@ -74,7 +74,7 @@ struct KnowingWayReader {
     }
     
     // MARK: - Private
-    // The element at `index` of the record's array `name`, an object.
+    /// The element at `index` of the record's array `name`, an object.
     private func element(_ index: Int, of name: String, in record: CanonRecord) -> JSONObject? {
         guard
             case let .array(elements) = record.object[name],

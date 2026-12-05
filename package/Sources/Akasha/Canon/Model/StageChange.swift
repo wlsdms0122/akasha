@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-// What an `exists` effect does to its entity's being in world time, one of its three forms (AKASHA-8, Stages and
-// personal time).
+/// What an `exists` effect does to its entity's being in world time, one of its three forms (AKASHA-8, Stages and
+/// personal time).
 enum StageChange: Equatable {
     // MARK: - Property
-    // The start of the entity's first stage, at the start of its event.
+    /// The start of the entity's first stage, at the start of its event.
     case firstStart
-    // A stop at the end of its event, of the stage the start in `stage` begins where given.
+    /// A stop at the end of its event, of the stage the start in `stage` begins where given.
     case stop(stage: String?)
-    // The start of a later stage, continuing the greatest personal time at the stops of the entity the events of
-    // `from` hold, in the order recorded.
+    /// The start of a later stage, continuing the greatest personal time at the stops of the entity the events of
+    /// `from` hold, in the order recorded.
     case laterStart(from: [String], lived: Span?)
     
     var isStart: Bool {
@@ -22,8 +22,8 @@ enum StageChange: Equatable {
     }
     
     // MARK: - Initializer
-    // `ends` with `from` or `lived`, `stage` without `ends`, or `lived` without `from` is no form of the three. `from`
-    // is one event id or an array of at least one, each once.
+    /// `ends` with `from` or `lived`, `stage` without `ends`, or `lived` without `from` is no form of the three. `from`
+    /// is one event id or an array of at least one, each once.
     init?(_ object: inout FieldObject, entity: String?, branches: [String]?, reader: FormReader) {
         let ends = reader.flag(object.field("ends"), holding: true)
         let stage = reader.stage(object.field("stage"), of: entity)

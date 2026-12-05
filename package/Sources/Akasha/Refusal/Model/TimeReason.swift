@@ -5,15 +5,15 @@
 
 struct TimeReason: StageReason {
     // MARK: - Property
-    // A record of the minimal conflicting set.
+    /// A record of the minimal conflicting set.
     let id: String
-    // In a world with branches, the branches the record holds in, in ascending code point order; `nil` elsewhere,
-    // where it is not written.
+    /// In a world with branches, the branches the record holds in, in ascending code point order; `nil` elsewhere,
+    /// where it is not written.
     let branches: [String]?
-    // From a JSON Pointer within the record to the value there, as the record writes it, for each value of the
-    // record that makes a time constraint.
+    /// From a JSON Pointer within the record to the value there, as the record writes it, for each value of the
+    /// record that makes a time constraint.
     let says: JSONObject
-    // One for each point those constraints place, in the order of AKASHA-1, Refusals.
+    /// One for each point those constraints place, in the order of AKASHA-1, Refusals.
     let points: [PointRange]
     
     var members: [JSONMember] {

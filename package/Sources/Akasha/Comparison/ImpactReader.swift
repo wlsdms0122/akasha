@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-// Reads the impact of an accepted batch (AKASHA-1, Acceptance) from the world before and the world after. `records`,
-// `moved` and `order` are of the records and the one world clock, and are read once; `age`, `fluent`, `truth` and
-// `open` are read in each branch of either world, or in the one branch, `nil`, where neither has branches. Where the
-// world before does not pass the stages, there is nothing to compare with, and the impact is its `records` alone.
+/// Reads the impact of an accepted batch (AKASHA-1, Acceptance) from the world before and the world after. `records`,
+/// `moved` and `order` are of the records and the one world clock, and are read once; `age`, `fluent`, `truth` and
+/// `open` are read in each branch of either world, or in the one branch, `nil`, where neither has branches. Where the
+/// world before does not pass the stages, there is nothing to compare with, and the impact is its `records` alone.
 struct ImpactReader {
     // MARK: - Property
     private let before: WorldHistory?
     private let after: WorldHistory
-    // The ids of the records the batch put.
+    /// The ids of the records the batch put.
     private let puts: Set<String>
     
     // MARK: - Initializer
@@ -22,7 +22,7 @@ struct ImpactReader {
     }
     
     // MARK: - Public
-    // `changes` the batch's records part as AKASHA-1 compares the records, in ascending code point order of their ids.
+    /// `changes` the batch's records part as AKASHA-1 compares the records, in ascending code point order of their ids.
     func impact(of changes: [RecordChange]) -> Impact {
         let records = changes.map { change in
             guard case let .added(id, _) = change, after.canon.record(id)?.event != nil else { return change }
@@ -53,7 +53,7 @@ struct ImpactReader {
     }
     
     // MARK: - Private
-    // An event's range: its start's `earliest` and its end's `latest` (AKASHA-8, Ranges, lengths and ages).
+    /// An event's range: its start's `earliest` and its end's `latest` (AKASHA-8, Ranges, lengths and ages).
     private func range(of event: String) -> TimeRange {
         let start = after.history.timeRange(of: .event(event, .start))
         let end = after.history.timeRange(of: .event(event, .end))
@@ -61,7 +61,7 @@ struct ImpactReader {
         return TimeRange(earliest: start.earliest, latest: end.latest)
     }
     
-    // By `event`, `entity`, `stage`, `nil` first, and `branch`, each in ascending code point order.
+    /// By `event`, `entity`, `stage`, `nil` first, and `branch`, each in ascending code point order.
     private func isOrdered(_ change: AgeChange, before other: AgeChange) -> Bool {
         let keys = [change.event, change.entity, change.stage, change.branch]
         let otherKeys = [other.event, other.entity, other.stage, other.branch]

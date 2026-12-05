@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A record of type `entity` (AKASHA-5, Entities).
+/// A record of type `entity` (AKASHA-5, Entities).
 struct Entity: Equatable {
     // MARK: - Property
     static let placeKind = "place"
@@ -11,7 +11,7 @@ struct Entity: Equatable {
     let kind: String
     let name: String?
     let aliases: [String]?
-    // The place that holds it, a place only (AKASHA-4).
+    /// The place that holds it, a place only (AKASHA-4).
     let within: String?
     let attributes: JSONObject?
     let relations: [EntityRelation]?

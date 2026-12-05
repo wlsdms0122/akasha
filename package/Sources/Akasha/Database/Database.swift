@@ -7,8 +7,8 @@ import SQLite3
 
 final class Database {
     // MARK: - Property
-    // Waiting is SQLite's busy timeout; the longest it takes stands for waiting as long as the other connection
-    // holds its lock.
+    /// Waiting is SQLite's busy timeout; the longest it takes stands for waiting as long as the other connection
+    /// holds its lock.
     var waitsWhenBusy = true {
         didSet {
             sqlite3_busy_timeout(handle, waitsWhenBusy ? Int32.max : 0)
@@ -16,7 +16,7 @@ final class Database {
     }
     
     private let handle: OpaquePointer
-    // SQLite copies a value bound with this destructor before the call returns.
+    /// SQLite copies a value bound with this destructor before the call returns.
     private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     
     // MARK: - Initializer
