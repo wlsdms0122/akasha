@@ -4,9 +4,8 @@
 //
 
 // Counts what AKASHA-8, Stages and personal time, bounds across records at the shape stage: an entity has at most
-// one start of a first stage, and each event is named by at most one `from` of an entity. In a world with branches
-// each is counted in each branch over the events that hold there, and its reasons name the branch (AKASHA-9,
-// Checking).
+// one start of a first stage. A stop may be continued by any number of starts. In a world with branches the starts
+// are counted in each branch over the events that hold there, and the reasons name the branch (AKASHA-9, Checking).
 struct StageCounter {
     // MARK: - Property
     // MARK: - Initializer
@@ -26,25 +25,14 @@ struct StageCounter {
     
     // MARK: - Private
     private func reasons(of records: [CanonRecord], branch: ReasonBranch, copy: WorldCopy) -> [ShapeReason] {
-        // Keyed by what is counted: `["start", entity]` or `["from", entity, event]`.
-        var counted: [[String]: [ShapeReason]] = [:]
+        // By entity, a reason for each start of a first stage of it.
+        var counted: [String: [ShapeReason]] = [:]
         for record in records {
             for (index, effect) in (record.event?.effects ?? []).enumerated() {
-                guard case let .exists(entity, change) = effect else { continue }
+                guard case let .exists(entity, .firstStart) = effect else { continue }
                 
-                let key: [String]
-                switch change {
-                case .firstStart:
-                    key = ["start", entity]
-                    
-                case let .laterStart(from, _):
-                    key = ["from", entity, from]
-                    
-                case .stop:
-                    continue
-                }
                 let reason = copy.reason(about: record.id, field: "/effects/\(index)", problem: .count, branch: branch)
-                counted[key, default: []].append(reason)
+                counted[entity, default: []].append(reason)
             }
         }
         

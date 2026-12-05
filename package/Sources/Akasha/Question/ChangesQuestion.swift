@@ -154,10 +154,13 @@ struct ChangesQuestion: Question {
     // Whether every first stage the stage's start reaches through the stops it is `from` has a recorded start.
     private func hasRecordedStart(_ key: StageKey, in map: StageMap, visited: Set<StageKey>) -> Bool {
         guard key.start != nil, !visited.contains(key) else { return false }
-        guard let stop = map.stop(continuedBy: key) else { return true }
         
-        let earlier = map.stopStages(of: key.entity, at: stop)
-        
-        return !earlier.isEmpty && earlier.allSatisfy { hasRecordedStart($0, in: map, visited: visited.union([key])) }
+        return map.stops(continuedBy: key).allSatisfy { stop in
+            let earlier = map.stopStages(of: key.entity, at: stop)
+            
+            return !earlier.isEmpty && earlier.allSatisfy {
+                hasRecordedStart($0, in: map, visited: visited.union([key]))
+            }
+        }
     }
 }
