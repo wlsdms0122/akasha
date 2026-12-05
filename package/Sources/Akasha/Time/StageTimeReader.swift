@@ -315,10 +315,11 @@ struct StageTimeReader {
         case let .exists(entity, stage, at):
             guard let window = window(of: at) else { return nil }
             
-            for container in containment.containers(of: entity) {
+            for container in containers(of: entity) {
                 let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
                 guard frames.contains(where: { $0.start == nil && $0.stop == nil }) else { return [.unknown] }
             }
+            guard isTimeless(beyond: entity) else { return [.unknown] }
             let missed = map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
                 map.frames[key].map { window.within($0).emptiness() }
             }
@@ -386,7 +387,7 @@ struct StageTimeReader {
     /// in, so does a stage there of each place that contains it.
     private func placing(_ place: String, at event: String, from: Int, to: Int) -> [TimeConstraint] {
         var constraints = [held(place, stage: nil, at: event, from: from, to: to)].compactMap { $0 }
-        for container in containment.containers(of: place) {
+        for container in containers(of: place) {
             for branch in map.branches(of: event) {
                 let alternatives = map.reading(in: branch).stages(meant: container, stage: nil, at: nil).map {
                     map.holding($0, in: branch, from: from, to: to)
@@ -400,10 +401,40 @@ struct StageTimeReader {
         return constraints
     }
     
+    /// The places that contain `place` in every history: those up its `within` chain to the first mover, that one
+    /// included; none for a mover. Past a mover, what contains it differs between instants and histories.
+    private func containers(of place: String) -> [String] {
+        guard !containment.movers.contains(place) else { return [] }
+        
+        var containers: [String] = []
+        for container in containment.containers(of: place) {
+            containers.append(container)
+            guard !containment.movers.contains(container) else { break }
+        }
+        
+        return containers
+    }
+    
+    /// Whether every place that may contain `place` at some instant past those `containers(of:)` gives holds every
+    /// instant: where a mover lies up the chain, any other place may, as a mover may lie anywhere between stays.
+    private func isTimeless(beyond place: String) -> Bool {
+        let chain = [place] + containers(of: place)
+        guard chain.contains(where: containment.movers.contains) else { return true }
+        
+        return containment.places.filter { !chain.contains($0) }.allSatisfy { other in
+            map.stages(meant: other, stage: nil, at: nil).allSatisfy { key in
+                map.frames[key].map { $0.start == nil && $0.stop == nil } ?? true
+            }
+        }
+    }
+    
     /// No history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history): a stay of `entity` at
-    /// `place` where `entity` is a place that contains `place` and is not it leaves none.
+    /// `place` where `entity` is a place that contains `place` in every history and is not it leaves none. Where a
+    /// mover lies between, `WhereaboutsReader.cycles(at:)` reads it.
     private func cycling(_ entity: String, at place: String) -> [TimeConstraint] {
-        entity != place && containment.contains(entity, place) ? [.never] : []
+        guard entity != place, case .reached = containment.climb(from: place, to: entity) else { return [] }
+        
+        return [.never]
     }
     
     /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.
@@ -504,11 +535,15 @@ struct StageTimeReader {
             let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
             // A place exists only where a stage of each place that contains it holds the instant as well.
             var result = picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
-            for container in containment.containers(of: entity) {
+            for container in containers(of: entity) {
                 let holding = TimeConstraint(alternatives: map.stages(meant: container, stage: nil, at: nil).map {
                     map.holding($0, from: point.node, to: point.node)
                 })
                 result = isNegated ? result.or(holding.negation()) : result.and(holding)
+            }
+            // Past a mover, the places that contain it are those where the mover is then.
+            if !isTimeless(beyond: entity) {
+                result = isNegated ? result.or(.unknown) : result.and(.unknown)
             }
             
             return result

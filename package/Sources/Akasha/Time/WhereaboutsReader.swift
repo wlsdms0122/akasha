@@ -40,6 +40,12 @@ struct WhereaboutsReader {
     private let reader: TimeFormReader
     private let table: PointTable
     
+    /// The most alternatives a constraint keeps before it is `unknown`: more in a world with movers, where one
+    /// reading of containment nests in another.
+    var limit: Int {
+        containment.movers.isEmpty ? 64 : 65_536
+    }
+    
     // MARK: - Initializer
     init(
         stays: StayTable,
@@ -71,15 +77,19 @@ struct WhereaboutsReader {
         isNegated: Bool
     ) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            guard let window = stageReader.window(of: moment), let run = containment.run(of: place) else {
+            guard let window = stageReader.window(of: moment), containment.run(of: place) != nil else {
                 return [.unknown]
             }
+            guard entity != place else {
+                // A place is at itself wherever it exists.
+                return stageReader.constraints(of: .exists(entity: entity, stage: stage, at: moment), isNegated: true)
+            }
             
-            return failing(entity, stage: stage, place: place, run: run, over: window)
+            return failing(entity, stage: stage, place: place, over: window)
         }
         guard
             let point = stageReader.point(of: moment, isNegated: isNegated),
-            let run = containment.run(of: place)
+            containment.run(of: place) != nil
         else {
             return [.unknown]
         }
@@ -94,12 +104,16 @@ struct WhereaboutsReader {
         if isNegated {
             result = TimeConstraint(alternatives: guards).negation()
         }
+        let reader = reader(at: point.node, anchor: anchor)
         for (key, held) in zip(stages, guards) {
-            let position = choices.position(of: key, at: anchor)
-            let body = isNegated
-                ? failing(key, place: place, run: run, at: point.node, position: position)
-                : holding(key, place: place, run: run, at: point.node, position: position)
-            result = result.or(TimeConstraint(point.atoms + held).and(body))
+            let position = reader.position(of: key) ?? choices.position(of: key, at: anchor)
+            var body = isNegated
+                ? failing(key, place: place, at: position, within: reader)
+                : holding(key, place: place, at: position, within: reader)
+            if entity == place {
+                body = isNegated ? .never : .always
+            }
+            result = result.or(TimeConstraint(point.atoms + held).and(body, limit: limit), limit: limit)
         }
         
         return [result]
@@ -118,10 +132,61 @@ struct WhereaboutsReader {
             .difference(from: node, to: from, most: Bound(0)),
             .difference(from: to, to: node, most: Bound(0))
         ] + map.holding(key, from: node, to: node))
-        guard let place else { return held }
-        guard let run = containment.run(of: place) else { return .unknown }
+        guard let place, key.entity != place else { return held }
+        guard containment.run(of: place) != nil else { return .unknown }
         
-        return held.and(holding(key, place: place, run: run, at: node, position: presence.position))
+        let reader = reader(at: node, anchor: nil, isRead: false)
+        
+        return held.and(holding(key, place: place, at: presence.position, within: reader), limit: limit)
+    }
+    
+    /// Where `located` of a mover at `place` holds at the reader's instant, or fails: in a stage the mover's reference
+    /// may mean there, its stays and its position are read as anyone's, the places of its stays through `reader`.
+    func placing(
+        _ mover: String,
+        in place: String,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = reader.node
+        let stages = map.stages(meant: mover, stage: nil, at: nil)
+        let guards = stages.map { map.holding($0, from: node, to: node) }
+        var result = TimeConstraint.never
+        if isNegated {
+            result = TimeConstraint(alternatives: guards).negation()
+        }
+        for (key, held) in zip(stages, guards) {
+            let position = reader.position(of: key)
+            let body = isNegated
+                ? failing(key, place: place, at: position, within: reader)
+                : holding(key, place: place, at: position, within: reader)
+            result = result.or(TimeConstraint(held).and(body, limit: limit), limit: limit)
+        }
+        
+        return result
+    }
+    
+    /// The constraints that no history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history),
+    /// for each stay of a place the event gives in the branch read: where the stay is of a stage of the place, at its
+    /// first instant the place does not contain the stay's place. A cycle at an instant has a latest-starting stay
+    /// among its links, and the others hold at its start, so the starts are enough.
+    func cycles(at event: String) -> [TimeConstraint] {
+        var constraints: [TimeConstraint] = []
+        for entity in stays.entities where containment.movers.contains(entity) {
+            for key in map.stages(meant: entity, stage: nil, at: nil) {
+                for stay in stays(of: key) where stay.event == event && stay.place != entity {
+                    guard let from = stay.from, case .mover = containment.climb(from: stay.place, to: entity) else {
+                        continue
+                    }
+                    
+                    let reader = reader(at: from, anchor: nil, isRead: false)
+                    let apart = reader.failing(entity, stay.place)
+                    constraints.append(meaning(stay, key, isNegated: true).or(apart, limit: limit))
+                }
+            }
+        }
+        
+        return constraints
     }
     
     /// The constraints that end the lasting stays of the places the event moves, in the branch read (`StayTable`): each
@@ -150,112 +215,218 @@ struct WhereaboutsReader {
     /// propositions), in each stage the reference may mean there, or where another stage holds the instants: each
     /// stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
     /// `located` reads the stage's position, and each instant at which the stage took part in an event where it did,
-    /// or it fails there. At any other instant the position is free, so it may lie elsewhere.
+    /// or it fails there. At any other instant the position is free, so it may lie elsewhere. A stay at a place that
+    /// may move is read as one `place` may contain.
     private func failing(
         _ entity: String,
         stage: String?,
         place: String,
-        run: ClosedRange<Int>,
         over window: StageWindow
     ) -> [TimeConstraint] {
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: entity, stage: stage, in: window) {
-            for stay in stays(of: reading.key) where containment.contains(place, stay.place) {
-                let missed = misses(reading.window, stay).or(meaning(stay, reading.key, isNegated: true))
-                constraints.append(missed.or(reading.others))
+            for stay in stays(of: reading.key) where isMet(place, stay, reading.key) {
+                let missed = misses(reading.window, stay).or(meaning(stay, reading.key, isNegated: true), limit: limit)
+                constraints.append(missed.or(reading.others, limit: limit))
             }
             for anchor in choices.anchors(of: reading.key) {
                 let node = table.node(anchor)
                 let position = choices.position(of: reading.key, at: anchor)
+                let reader = reader(at: node, anchor: anchor)
                 let missed = reading.window.misses(from: node, to: node)
-                    .or(failing(reading.key, place: place, run: run, at: node, position: position))
-                constraints.append(missed.or(reading.others))
+                    .or(failing(reading.key, place: place, at: position, within: reader), limit: limit)
+                constraints.append(missed.or(reading.others, limit: limit))
             }
             for presence in choices.presences(of: reading.key) {
                 let node = presence.instant
+                let reader = reader(at: node, anchor: nil, isRead: false)
                 let missed = reading.window.misses(from: node, to: node)
-                    .or(failing(reading.key, place: place, run: run, at: node, position: presence.position))
-                constraints.append(missed.or(reading.others))
+                    .or(failing(reading.key, place: place, at: presence.position, within: reader), limit: limit)
+                constraints.append(missed.or(reading.others, limit: limit))
             }
         }
         
         return constraints
     }
     
-    /// Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
-    /// is too near, with no explained move between, and the position is there; and the stage is there at each instant
-    /// at which it took part in an event that `node` is (`agreeing`).
+    /// Where `located` holds in the stage at the reader's instant: a stay at a place `place` contains holds it, or no
+    /// stay elsewhere is too near, with no explained move between, and the position is there; and the stage is there
+    /// at each instant at which it took part in an event that the instant is (`agreeing`).
     private func holding(
         _ key: StageKey,
         place: String,
-        run: ClosedRange<Int>,
-        at node: Int,
-        position: Int
+        at position: Int?,
+        within reader: ContainmentReader
     ) -> TimeConstraint {
+        let node = reader.node
         var present = TimeConstraint.never
         var unrefuted = TimeConstraint.always
+        var moving = PlaceGroups(limit: limit)
         for stay in stays(of: key) {
-            if containment.contains(place, stay.place) {
-                present = present.or(meaning(stay, key, isNegated: false).and(stay.inside(node)))
-            } else {
-                let clear = nearness(of: stay, key, to: place, at: node, isNegated: true)
+            switch fixed(place, stay, key, within: reader) {
+            case true?:
+                present = present.or(meaning(stay, key, isNegated: false).and(stay.inside(node)), limit: limit)
+                
+            case false?:
+                let clear = nearness(of: stay, key, to: place, within: reader, isNegated: true)
                     .or(crossing(stay, key, at: node, isNegated: false))
-                unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(clear))
+                unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(clear), limit: limit)
+                
+            case nil:
+                let inside = meaning(stay, key, isNegated: false).and(stay.inside(node), limit: limit)
+                present = present.or(inside.and(reader.holding(place, stay.place), limit: limit), limit: limit)
+                let clear = nearness(of: stay, key, to: place, within: reader, isNegated: true)
+                    .or(crossing(stay, key, at: node, isNegated: false), limit: limit)
+                moving = moving.adding(meaning(stay, key, isNegated: true).or(clear, limit: limit), at: stay.place)
             }
+        }
+        // A stay at a place that may move is unrefuted where `place` contains that place at `node`.
+        for other in moving.places {
+            let clear = reader.holding(place, other).or(moving.condition(at: other), limit: limit)
+            unrefuted = unrefuted.and(clear, limit: limit)
         }
         // While a lasting stay holds, the place lies there and its position is not read.
         for stay in stays(of: key) where stay.isLasting {
-            unrefuted = unrefuted.and(meaning(stay, key, isNegated: true).or(stay.outside(node)))
+            let outside = meaning(stay, key, isNegated: true).or(stay.outside(node), limit: limit)
+            unrefuted = unrefuted.and(outside, limit: limit)
         }
+        let positioned = positioned(key, at: position, in: place, within: reader, isNegated: false)
         
-        return present.or(unrefuted.and(choices.position(position, in: run, isNegated: false)))
-            .and(agreeing(key, run: run, at: node, isNegated: false))
+        return present.or(unrefuted.and(positioned, limit: limit), limit: limit)
+            .and(agreeing(key, place: place, within: reader, isNegated: false), limit: limit)
     }
     
-    /// Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
-    /// is too near, with no explained move between, or the position is not there; and the stage is not there at each
-    /// instant at which it took part in an event that `node` is (`agreeing`).
+    /// Where `located` fails in the stage at the reader's instant: no stay at a place `place` contains holds it, and a
+    /// stay elsewhere is too near, with no explained move between, or the position is not there; and the stage is not
+    /// there at each instant at which it took part in an event that the instant is (`agreeing`).
     private func failing(
         _ key: StageKey,
         place: String,
-        run: ClosedRange<Int>,
-        at node: Int,
-        position: Int
+        at position: Int?,
+        within reader: ContainmentReader
     ) -> TimeConstraint {
+        let node = reader.node
         var absent = TimeConstraint.always
         var refuted = TimeConstraint.never
+        var moving = PlaceGroups(limit: limit)
         for stay in stays(of: key) {
-            if containment.contains(place, stay.place) {
+            switch fixed(place, stay, key, within: reader) {
+            case true?:
                 let other = meaning(stay, key, isNegated: true)
-                absent = absent.and(other.or(stay.outside(node)))
-            } else {
-                let near = nearness(of: stay, key, to: place, at: node, isNegated: false)
-                    .and(crossing(stay, key, at: node, isNegated: true))
-                refuted = refuted.or(meaning(stay, key, isNegated: false).and(near))
+                absent = absent.and(other.or(stay.outside(node)), limit: limit)
+                
+            case false?:
+                let near = nearness(of: stay, key, to: place, within: reader, isNegated: false)
+                    .and(crossing(stay, key, at: node, isNegated: true), limit: limit)
+                refuted = refuted.or(meaning(stay, key, isNegated: false).and(near, limit: limit), limit: limit)
                 if stay.isLasting {
-                    refuted = refuted.or(meaning(stay, key, isNegated: false).and(stay.inside(node)))
+                    let inside = meaning(stay, key, isNegated: false).and(stay.inside(node))
+                    refuted = refuted.or(inside, limit: limit)
+                }
+                
+            case nil:
+                let apart = reader.failing(place, stay.place)
+                moving = moving.adding(meaning(stay, key, isNegated: true).or(stay.outside(node)), at: stay.place)
+                let near = nearness(of: stay, key, to: place, within: reader, isNegated: false)
+                    .and(crossing(stay, key, at: node, isNegated: true), limit: limit)
+                let meant = meaning(stay, key, isNegated: false).and(apart, limit: limit)
+                refuted = refuted.or(meant.and(near, limit: limit), limit: limit)
+                if stay.isLasting {
+                    refuted = refuted.or(meant.and(stay.inside(node), limit: limit), limit: limit)
                 }
             }
         }
+        // A stay at a place that may move is absent where `place` does not contain that place at `node`.
+        for other in moving.places {
+            let away = reader.failing(place, other).or(moving.condition(at: other), limit: limit)
+            absent = absent.and(away, limit: limit)
+        }
+        let positioned = positioned(key, at: position, in: place, within: reader, isNegated: true)
         
-        return absent.and(refuted.or(choices.position(position, in: run, isNegated: true)))
-            .and(agreeing(key, run: run, at: node, isNegated: true))
+        return absent.and(refuted.or(positioned, limit: limit), limit: limit)
+            .and(agreeing(key, place: place, within: reader, isNegated: true), limit: limit)
     }
     
-    /// Where each instant at which the stage took part in an event and was there (`ChoiceTable`) is another than
-    /// `node`, or the position then is one of the places numbered `run`; negated, is not. A history fixes one position
-    /// at an instant, so a reading at `node` reads the one such an instant fixes.
-    private func agreeing(_ key: StageKey, run: ClosedRange<Int>, at node: Int, isNegated: Bool) -> TimeConstraint {
+    /// Whether `place` may contain the stay's place in some history: a place's lasting stay at itself is in no other.
+    private func isMet(_ place: String, _ stay: Whereabout, _ key: StageKey) -> Bool {
+        guard stay.place != key.entity else { return place == stay.place }
+        
+        return containment.climb(from: stay.place, to: place).isMet
+    }
+    
+    /// Whether `place` contains the stay's place in every history, or in none; `nil` where that may differ. A place's
+    /// lasting stay at itself is in no place but itself.
+    private func fixed(
+        _ place: String,
+        _ stay: Whereabout,
+        _ key: StageKey,
+        within reader: ContainmentReader
+    ) -> Bool? {
+        guard stay.place != key.entity else { return place == stay.place }
+        
+        return reader.fixed(place, stay.place)
+    }
+    
+    /// Where the stage's position `position` is a place `place` contains at the reader's instant, or is not. A mover's
+    /// position is never inside itself; a free mover's that is not read there is not known, and a mover that is never
+    /// moved has none, as a lasting stay always holds it.
+    private func positioned(
+        _ key: StageKey,
+        at position: Int?,
+        in place: String,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        guard let position else { return containment.free.contains(key.entity) ? .unknown : .never }
+        
+        let excluded = containment.movers.contains(key.entity) ? key.entity : nil
+        
+        return reader.position(position, in: place, excluding: excluded, isNegated: isNegated)
+    }
+    
+    /// Where each instant at which the stage took part in an event and was there (`ChoiceTable`) is another than the
+    /// reader's instant, or the position then is a place `place` contains; negated, is not. A history fixes one
+    /// position at an instant, so a reading at the instant reads the one such an instant fixes.
+    private func agreeing(
+        _ key: StageKey,
+        place: String,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = reader.node
         var result = TimeConstraint.always
         for presence in choices.presences(of: key) {
             let other = TimeConstraint(alternatives: [
                 [.difference(from: node, to: presence.instant, most: Bound(0, isStrict: true))],
                 [.difference(from: presence.instant, to: node, most: Bound(0, isStrict: true))]
             ])
-            result = result.and(other.or(choices.position(presence.position, in: run, isNegated: isNegated)))
+            let positioned = positioned(key, at: presence.position, in: place, within: reader, isNegated: isNegated)
+            result = result.and(other.or(positioned, limit: limit), limit: limit)
         }
         
         return result
+    }
+    
+    /// A reader of containment at `node`, with each free mover's position at the anchor's point, or at a node of its
+    /// own without one; where `isRead` is false, with none.
+    private func reader(at node: Int, anchor: TimePoint?, isRead: Bool = true) -> ContainmentReader {
+        var positions: [StageKey: Int]?
+        if isRead {
+            var nodes: [StageKey: Int] = [:]
+            for mover in containment.free.sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
+                for key in map.stages(meant: mover, stage: nil, at: nil) {
+                    nodes[key] = choices.position(of: key, at: anchor)
+                }
+            }
+            positions = nodes
+        }
+        
+        return ContainmentReader(
+            node: node,
+            whereabouts: self,
+            containment: containment,
+            positions: positions
+        )
     }
     
     /// Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
@@ -371,10 +542,15 @@ struct WhereaboutsReader {
         of stay: Whereabout,
         _ key: StageKey,
         to place: String,
-        at node: Int,
+        within reader: ContainmentReader,
         isNegated: Bool
     ) -> TimeConstraint {
+        guard containment.isStatic(stay.place), containment.isStatic(place) else {
+            return nearness(moving: stay, to: place, within: reader, isNegated: isNegated)
+        }
         guard !travel.isNested(stay.place, place) else { return isNegated ? .always : .never }
+        
+        let node = reader.node
         
         let serving = travel.serving(stay.place, place)
         let fixed = serving.filter { travel.routes[$0].period == nil }
@@ -425,6 +601,51 @@ struct WhereaboutsReader {
         guard alternatives.count <= 64 else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives)
+    }
+    
+    /// `nearness` where the stay's place or `place` may move, so which routes serve the trip and whether one place
+    /// contains the other differ between histories. Inside the stay, `node` is near where the stay's place does not
+    /// contain `place` there, and not near where it does; the caller reads the other way. On each
+    /// side, it is not near beyond the greatest reach any route of the branch gives, and nearer than that it is not
+    /// known; with no route, only the stay's own instants are near.
+    private func nearness(
+        moving stay: Whereabout,
+        to place: String,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = reader.node
+        let inside = stay.inside(node)
+        var result = isNegated
+            ? inside.and(reader.holding(stay.place, place), limit: limit)
+            : inside.and(reader.failing(stay.place, place), limit: limit)
+        var greatest = Bound(0)
+        for index in travel.routes.indices where travel.routes[index].holds(in: travel.branch) {
+            guard let least = travel.least(ofRoute: index) else { return .unknown }
+            
+            let reach = travel.reach(of: least)
+            greatest = greatest.isTighter(than: reach) ? reach : greatest
+        }
+        let isReaching = greatest != Bound(0)
+        var sides: [TripSide] = []
+        if let ending = stay.ending {
+            sides.append(TripSide(leave: ending.node, arrive: node, means: [nil], atoms: ending.atoms))
+        }
+        if let from = stay.from {
+            sides.append(TripSide(leave: node, arrive: from, means: [nil], atoms: []))
+        }
+        for side in sides {
+            let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
+            if isNegated {
+                let beyond = distance(from: side.leave, to: side.arrive, within: greatest, isNegated: true)
+                result = result.or(TimeConstraint(side.atoms + [after] + beyond), limit: limit)
+            }
+            if isReaching {
+                result = result.or(TimeConstraint(side.atoms + [after, .unknown]), limit: limit)
+            }
+        }
+        
+        return result
     }
     
     /// `arrive` lies within `reach` of `leave`; negated, beyond it.

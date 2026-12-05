@@ -11,7 +11,8 @@
 /// history in which the pair is fine:
 ///
 /// - the stays are those `located` reads (`StayTable.whereabouts(of:in:)`), a place's lasting stays among them, and
-///   containment is read from `within`;
+///   containment is read from `within`, and a pair of which a place may move with a mover is not compared, as
+///   nesting and the routes serving the trip may differ between histories;
 /// - a stay is of a stage where it may mean no other: every other stage its reference may mean cannot hold it, at the
 ///   end of its event for a lasting stay; the one a `within` gives is of its stage;
 /// - an explained move of the stage lies between the two where it may in some history, and the pair is then not
@@ -79,6 +80,7 @@ struct TravelCheck {
         let travel = history.travel.reading(in: branch)
         let (first, second) = pair
         guard
+            travel.isSettled(first.place, second.place),
             !travel.isNested(first.place, second.place),
             !moves.contains(where: { mayLie(between: pair, $0) }),
             let gap = gap(pair)

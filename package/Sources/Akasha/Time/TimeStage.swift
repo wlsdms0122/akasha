@@ -80,7 +80,7 @@ struct TimeStage {
             table: table,
             reader: formReader,
             map: stages,
-            choices: ChoiceTable(canon: canon, map: stages, table: table),
+            choices: ChoiceTable(canon: canon, map: stages, table: table, movers: containment.free),
             stays: stays,
             travel: travel,
             containment: containment,
