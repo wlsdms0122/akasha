@@ -23,16 +23,16 @@
 // placement is left where one may be.
 struct TimeNetwork {
     // MARK: - Property
-    // Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
-    private static let roundLimit = 2_000
-    private static let searchLimit = 4_096
     // Placements past which the search stops looking for more.
     private static let solutionLimit = 64
-    // Branches the search visits before it stops.
+    // Branches a search visits before it stops.
     private static let visitLimit = 200_000
     
     let nodeCount: Int
-    let constraints: [TimeConstraint]
+    // The network settled under the constraints of one alternative; `nil` where they leave no placement.
+    private let root: SettledNetwork?
+    // The alternatives of each constraint of more than one.
+    private let choices: [[[TimeAtom]]]
     
     // Whether a placement is left. A search cut at `visitLimit` counts as leaving one.
     var hasHistory: Bool {
@@ -41,8 +41,18 @@ struct TimeNetwork {
     
     // MARK: - Initializer
     init(nodeCount: Int, constraints: [TimeConstraint]) {
+        let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
+        self.init(
+            nodeCount: nodeCount,
+            root: SettledNetwork(count: nodeCount).settled(fixed),
+            choices: constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives)
+        )
+    }
+    
+    private init(nodeCount: Int, root: SettledNetwork?, choices: [[[TimeAtom]]]) {
         self.nodeCount = nodeCount
-        self.constraints = constraints
+        self.root = root
+        self.choices = choices
     }
     
     // MARK: - Public
@@ -53,14 +63,31 @@ struct TimeNetwork {
         placements(limit: limit, isWitness: false)
     }
     
+    // The network with the constraints added, settled onto this one. Nodes from `nodeCount` on are read by the added
+    // constraints alone, so each is numbered after this network's nodes in the order they are first read, and a node
+    // none of them reads is left out, as it is free in every placement. Where this network leaves a placement, a branch
+    // that leaves none fails on the added constraints, so the search branches on their choices first.
+    func adding(_ constraints: [TimeConstraint]) -> TimeNetwork {
+        var numbers: [Int: Int] = [:]
+        for node in constraints.flatMap(\.nodes) where node >= nodeCount && numbers[node] == nil {
+            numbers[node] = nodeCount + numbers.count
+        }
+        let added = numbers.isEmpty ? constraints : constraints.map { $0.renumbered(numbers) }
+        let fixed = added.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
+        
+        return TimeNetwork(
+            nodeCount: nodeCount + numbers.count,
+            root: root?.grown(by: numbers.count).settled(fixed),
+            choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices
+        )
+    }
+    
     // MARK: - Private
     // With `isWitness`, the search stops at the first placement, and a choice one of whose alternatives the bounds
     // already meet is not branched on: a placement under any of its alternatives is one under that alternative too, as
     // tightening by it changes nothing. The networks found then only witness that a placement is left.
     private func placements(limit: Int, isWitness: Bool) -> [DistanceMatrix] {
-        let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
-        let choices = constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives)
-        guard let root = settle(fixed, onto: SettledNetwork(count: nodeCount)) else { return [] }
+        guard let root else { return [] }
         
         var found: [DistanceMatrix] = []
         var visits = 0
@@ -103,7 +130,7 @@ struct TimeNetwork {
         var rest = open
         rest.remove(at: index)
         for alternative in open[index] {
-            guard let child = settle(alternative, onto: network) else { continue }
+            guard let child = network.settled(alternative) else { continue }
             guard
                 search(child, choices: rest, limit: limit, isWitness: isWitness, found: &found, visits: &visits)
             else {
@@ -144,7 +171,7 @@ struct TimeNetwork {
             }
             choices = open
             guard !forced.isEmpty else { return true }
-            guard let settled = settle(forced, onto: network) else { return false }
+            guard let settled = network.settled(forced) else { return false }
             
             network = settled
         }
@@ -161,7 +188,7 @@ struct TimeNetwork {
                 
             case let .link(link):
                 return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
-                    narrowings(by: link, in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
+                    link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
                 }
                 
             case .alignment, .step:
@@ -180,250 +207,5 @@ struct TimeNetwork {
             
             return matrix.entails(from: from, to: to, most)
         }
-    }
-    
-    // Settles the atoms onto the network: tightens it by their differences, then repeats the rounds of tightening by
-    // every alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
-    private func settle(_ atoms: [TimeAtom], onto network: SettledNetwork) -> SettledNetwork? {
-        var network = network
-        var isChanged = false
-        for atom in atoms {
-            switch atom {
-            case let .difference(from, to, most):
-                switch network.matrix.tighten(from: from, to: to, most) {
-                case .emptied:
-                    return nil
-                    
-                case .tightened:
-                    isChanged = true
-                    
-                case .unchanged:
-                    break
-                }
-                
-            case let .alignment(node, origin, granularity):
-                network.rounded.append(atom)
-                if let lattice = granularity.lattice {
-                    network.lattices[[origin, lattice.step, lattice.phase], default: []].append(node)
-                }
-                isChanged = true
-                
-            case .step, .link:
-                network.rounded.append(atom)
-                isChanged = true
-                
-            case .never:
-                return nil
-            }
-        }
-        // A settled network that no atom changed is settled still.
-        guard isChanged else { return network }
-        
-        for _ in 0..<TimeNetwork.roundLimit {
-            var isTightened = false
-            for atom in network.rounded {
-                switch tighten(&network.matrix, by: atom) {
-                case .emptied:
-                    return nil
-                    
-                case .tightened:
-                    isTightened = true
-                    
-                case .unchanged:
-                    break
-                }
-            }
-            for (key, nodes) in network.lattices {
-                switch tighten(&network.matrix, nodes: nodes, onStepsOf: key[1]) {
-                case .emptied:
-                    return nil
-                    
-                case .tightened:
-                    isTightened = true
-                    
-                case .unchanged:
-                    break
-                }
-            }
-            guard isTightened else { break }
-        }
-        
-        return network
-    }
-    
-    private func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
-        switch atom {
-        case let .alignment(node, origin, granularity):
-            return align(&matrix, node: node, origin: origin, to: granularity)
-            
-        case let .step(from, to, origin, step):
-            return carry(&matrix, from: from, to: to, origin: origin, through: step)
-            
-        case let .link(link):
-            return [link, link.crossed, link.reversed, link.crossed.reversed].reduce(.unchanged) { result, link in
-                combine(result, narrow(&matrix, by: link))
-            }
-            
-        case .difference, .never:
-            return .unchanged
-        }
-    }
-    
-    // Rounds the node's bounds from `origin` to the starts it may lie on.
-    private func align(
-        _ matrix: inout DistanceMatrix,
-        node: Int,
-        origin: Int,
-        to granularity: Granularity
-    ) -> Tightening {
-        var result = Tightening.unchanged
-        // A bound past `Int`'s range is left as it is.
-        do {
-            if let least = earliest(of: node, from: origin, in: matrix) {
-                guard let start = try granularity.ceil(least.value, isStrict: least.isStrict) else { return .emptied }
-                
-                result = combine(result, raise(&matrix, node: node, origin: origin, to: start))
-            }
-            if let most = matrix.most(from: origin, to: node) {
-                guard let start = try granularity.floor(most.value, isStrict: most.isStrict) else { return .emptied }
-                
-                result = combine(result, matrix.tighten(from: origin, to: node, Bound(start)))
-            }
-        } catch {
-            return result
-        }
-        
-        return result
-    }
-    
-    // Carries bounds through the step: `to` lies between the images of `from`'s bounds, and `from` between the
-    // first and the last start whose image lies within `to`'s.
-    private func carry(
-        _ matrix: inout DistanceMatrix,
-        from: Int,
-        to: Int,
-        origin: Int,
-        through step: GranuleStep
-    ) -> Tightening {
-        let source = step.source
-        var result = Tightening.unchanged
-        if
-            let least = earliest(of: from, from: origin, in: matrix),
-            let start = try? source.ceil(least.value, isStrict: least.isStrict),
-            let first = try? step.apply(start)
-        {
-            result = combine(result, raise(&matrix, node: to, origin: origin, to: first))
-            if let bound = earliest(of: to, from: origin, in: matrix) {
-                var candidate: Int? = start
-                for _ in 0..<TimeNetwork.searchLimit {
-                    guard
-                        let current = candidate,
-                        let image = try? step.apply(current),
-                        image < bound.value || bound.isStrict && image == bound.value
-                    else {
-                        break
-                    }
-                    
-                    candidate = try? source.next(current)
-                }
-                if let candidate {
-                    result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate))
-                }
-            }
-        }
-        if
-            let most = matrix.most(from: origin, to: from),
-            let start = try? source.floor(most.value, isStrict: most.isStrict),
-            let last = try? step.apply(start)
-        {
-            result = combine(result, matrix.tighten(from: origin, to: to, Bound(last)))
-            if let bound = matrix.most(from: origin, to: to) {
-                var candidate: Int? = start
-                for _ in 0..<TimeNetwork.searchLimit {
-                    guard
-                        let current = candidate,
-                        let image = try? step.apply(current),
-                        image > bound.value || bound.isStrict && image == bound.value
-                    else {
-                        break
-                    }
-                    
-                    candidate = try? source.previous(current)
-                }
-                if let candidate {
-                    result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
-                }
-            }
-        }
-        
-        return result
-    }
-    
-    // Bounds the link's first distance by the base distance's bounds moved by its range.
-    private func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
-        narrowings(by: link, in: matrix).reduce(.unchanged) { result, narrowing in
-            combine(result, matrix.tighten(from: narrowing.from, to: narrowing.to, narrowing.most))
-        }
-    }
-    
-    // The bounds `narrow(_:by:)` tightens by, read from the base distance's bounds before either.
-    private func narrowings(
-        by link: DifferenceLink,
-        in matrix: DistanceMatrix
-    ) -> [(from: Int, to: Int, most: Bound)] {
-        let base = matrix.distance(from: link.baseFrom, to: link.baseTo)
-        var result: [(from: Int, to: Int, most: Bound)] = []
-        if let most = base.most, let extra = link.range.most, let bound = try? most.adding(extra) {
-            result.append((from: link.from, to: link.to, most: bound))
-        }
-        if
-            let least = base.least,
-            let extra = link.range.least,
-            let bound = try? least.adding(extra),
-            let value = try? bound.value.negated()
-        {
-            result.append((from: link.to, to: link.from, most: Bound(value, isStrict: bound.isStrict)))
-        }
-        
-        return result
-    }
-    
-    // Two nodes on one lattice lie a multiple of its step apart.
-    private func tighten(_ matrix: inout DistanceMatrix, nodes: [Int], onStepsOf step: Int) -> Tightening {
-        let lattice = Lattice(step: step, phase: 0)
-        var result = Tightening.unchanged
-        for first in nodes {
-            for second in nodes where first != second {
-                guard
-                    let most = matrix.most(from: first, to: second),
-                    let rounded = try? lattice.rounded(most)
-                else {
-                    continue
-                }
-                
-                result = combine(result, matrix.tighten(from: first, to: second, rounded))
-            }
-        }
-        
-        return result
-    }
-    
-    // The least `node` lies after `origin`.
-    private func earliest(of node: Int, from origin: Int, in matrix: DistanceMatrix) -> Bound? {
-        matrix.distance(from: origin, to: node).least
-    }
-    
-    private func raise(_ matrix: inout DistanceMatrix, node: Int, origin: Int, to least: Int) -> Tightening {
-        guard least != Int.min else { return .unchanged }
-        
-        return matrix.tighten(from: node, to: origin, Bound(-least))
-    }
-    
-    private func combine(_ first: Tightening, _ second: Tightening) -> Tightening {
-        if first == .emptied || second == .emptied {
-            return .emptied
-        }
-        
-        return first == .tightened || second == .tightened ? .tightened : .unchanged
     }
 }

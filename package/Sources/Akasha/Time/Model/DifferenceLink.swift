@@ -75,5 +75,36 @@ struct DifferenceLink {
         return links
     }
     
+    // The same link with each node `numbers` holds read as its number there.
+    func renumbered(_ numbers: [Int: Int]) -> DifferenceLink {
+        DifferenceLink(
+            from: numbers[from] ?? from,
+            to: numbers[to] ?? to,
+            baseFrom: numbers[baseFrom] ?? baseFrom,
+            baseTo: numbers[baseTo] ?? baseTo,
+            range: range
+        )
+    }
+    
+    // The bounds the link puts on its first distance, read from the base distance's bounds: each the most one node
+    // lies after the other.
+    func narrowings(in matrix: DistanceMatrix) -> [(from: Int, to: Int, most: Bound)] {
+        let base = matrix.distance(from: baseFrom, to: baseTo)
+        var result: [(from: Int, to: Int, most: Bound)] = []
+        if let most = base.most, let extra = range.most, let bound = try? most.adding(extra) {
+            result.append((from: from, to: to, most: bound))
+        }
+        if
+            let least = base.least,
+            let extra = range.least,
+            let bound = try? least.adding(extra),
+            let value = try? bound.value.negated()
+        {
+            result.append((from: to, to: from, most: Bound(value, isStrict: bound.isStrict)))
+        }
+        
+        return result
+    }
+    
     // MARK: - Private
 }
