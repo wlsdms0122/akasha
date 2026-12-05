@@ -6,7 +6,7 @@
 // The instants one time form allows a point: from `lower` up to `upper`, where `conditions` hold too. `definitions`
 // place the nodes the edges lean on, such as the granule holding an anchor, and hold in every placement, so they hold
 // on both sides. A point lies outside past an edge or where one of `exclusions` holds; a form whose outside is not
-// one of these is not `isComplementable`.
+// one of these is not `isComplementable`, and its outside is a condition the atoms cannot state.
 struct PointWindow {
     // MARK: - Property
     let definitions: [TimeAtom]
@@ -55,9 +55,9 @@ struct PointWindow {
         return atoms
     }
     
-    // The ways `point` lies outside, `nil` where they are not known.
-    func complement(of point: Int) -> [[TimeAtom]]? {
-        guard isComplementable else { return nil }
+    // The ways `point` lies outside; `.unknown` where they are not known.
+    func complement(of point: Int) -> [[TimeAtom]] {
+        guard isComplementable else { return [definitions + [.unknown]] }
         
         var ways = exclusions
         do {

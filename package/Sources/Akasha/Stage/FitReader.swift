@@ -244,7 +244,7 @@ struct FitReader {
         case .difference, .never:
             return true
             
-        case .alignment, .step, .link:
+        case .alignment, .step, .link, .unknown:
             return false
         }
     }

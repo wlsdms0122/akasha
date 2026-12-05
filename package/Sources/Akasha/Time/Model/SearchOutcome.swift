@@ -12,6 +12,8 @@ enum SearchOutcome: Equatable {
     case empty
     // The search stopped at its visit limit before finding one: it proves nothing.
     case cut
+    // The search settled networks, but no placement built within them meets every constraint: it proves nothing.
+    case unconfirmed
     
     // MARK: - Initializer
     // MARK: - Public

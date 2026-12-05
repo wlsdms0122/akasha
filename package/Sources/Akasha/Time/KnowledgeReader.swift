@@ -131,7 +131,7 @@ struct KnowledgeReader {
     
     // Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
     // entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
-    // when negated, and `nil` for an event. None where it is not read.
+    // when negated, and `nil` for an event. `.unknown` where it is not read.
     func constraints(
         of entity: String?,
         stage: String?,
@@ -142,7 +142,7 @@ struct KnowledgeReader {
         isNegated: Bool
     ) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            guard let window = stageReader.window(of: moment) else { return [] }
+            guard let window = stageReader.window(of: moment) else { return [.unknown] }
             
             return failing(of: entity, stage: stage, over: window, except: except, truth: truth) {
                 missing(knowledge, by: $0, over: $1, line: $2)
@@ -155,7 +155,7 @@ struct KnowledgeReader {
     }
     
     // Where the entity believes the proposition at `moment` (AKASHA-2, Claims), or, negated, where it does not;
-    // without an entity, where some entity but those of `except` does, or none does. None where it is not read.
+    // without an entity, where some entity but those of `except` does, or none does. `.unknown` where it is not read.
     func constraints(
         of entity: String?,
         stage: String?,
@@ -165,7 +165,7 @@ struct KnowledgeReader {
         isNegated: Bool
     ) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            guard let window = stageReader.window(of: moment) else { return [] }
+            guard let window = stageReader.window(of: moment) else { return [.unknown] }
             
             return failing(of: entity, stage: stage, over: window, except: except, truth: nil) {
                 stretches(
@@ -286,7 +286,7 @@ struct KnowledgeReader {
     // MARK: - Private
     // The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
     // for `entity`, or for some entity but those of `except` where it is `nil`. `truth` is conjoined, or, negated,
-    // disjoined.
+    // disjoined. A fluent not read is `.unknown`.
     private func read(
         of entity: String?,
         stage: String?,
@@ -296,23 +296,23 @@ struct KnowledgeReader {
         isNegated: Bool,
         fluent: (String, PersonalPoint, [String?: Set<StageKey>]) -> TimeConstraint?
     ) -> [TimeConstraint] {
-        guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [] }
+        guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [.unknown] }
         guard let entity else {
             return some(at: point, except: except, truth: truth, isNegated: isNegated, fluent: fluent)
         }
-        guard map.tracksPersonalTime(of: entity) else { return [] }
+        guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
         
         let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return [] }
+        guard !lines.isEmpty else { return [.unknown] }
         
         var value = TimeConstraint.never
         for (reading, line) in lines {
-            guard let line, let read = fluent(entity, reading, line), let joined = value.or(read) else { return [] }
+            guard let line, let read = fluent(entity, reading, line) else { return [.unknown] }
             
-            value = joined
+            value = value.or(read)
         }
-        let read = truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
-        guard var result = read, !result.alternatives.contains(where: \.isEmpty) else { return [] }
+        var result = truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
+        guard !result.alternatives.contains(where: \.isEmpty) else { return [] }
         
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -320,18 +320,16 @@ struct KnowledgeReader {
                 from: point.node,
                 to: point.node
             ))
-            guard let held = isNegated ? holding.negation()?.or(result) : holding.and(result) else { return [] }
-            
-            result = held
+            result = isNegated ? holding.negation().or(result) : holding.and(result)
         }
         
-        return TimeConstraint(point.atoms).and(result).map { [$0] } ?? []
+        return [TimeConstraint(point.atoms).and(result)]
     }
     
     // Some entity but those of `except` holds the fluent read in a stage of it that holds the point (AKASHA-2,
     // Propositions): one alternative for each stage of each entity. Negated, none does: one constraint for each
-    // stage, that it does not hold the point, the fluent fails in it or `truth` holds. A stage not read leaves its
-    // constraint out, which only widens the set.
+    // stage, that it does not hold the point, the fluent fails in it or `truth` holds. A stage not read is
+    // `.unknown` there.
     private func some(
         at point: StagePoint,
         except: [String],
@@ -352,26 +350,21 @@ struct KnowledgeReader {
                         : nil
                 }
                 if isNegated {
-                    let outside = read.flatMap { read in holding.negation()?.or(read) }
-                    let failed = outside.flatMap { outside in truth.map { $0.or(outside) } ?? outside }
-                    if let failed, !failed.alternatives.contains(where: \.isEmpty) {
+                    let outside = holding.negation().or(read ?? .unknown)
+                    let failed = truth.map { $0.or(outside) } ?? outside
+                    if !failed.alternatives.contains(where: \.isEmpty) {
                         failing.append(failed)
                     }
                 } else {
-                    guard let read, let inside = holding.and(read), let joined = held.or(inside) else { return [] }
-                    
-                    held = joined
+                    held = held.or(holding.and(read ?? .unknown))
                 }
             }
         }
         guard !isNegated else { return failing }
-        guard
-            let value = truth.map({ $0.and(held) }) ?? held,
-            let placed = TimeConstraint(point.atoms).and(value),
-            !placed.alternatives.contains(where: \.isEmpty)
-        else {
-            return []
-        }
+        
+        let value = truth.map { $0.and(held) } ?? held
+        let placed = TimeConstraint(point.atoms).and(value)
+        guard !placed.alternatives.contains(where: \.isEmpty) else { return [] }
         
         return [placed]
     }
@@ -380,8 +373,8 @@ struct KnowledgeReader {
     // Time in propositions), for `entity` or, where it is `nil`, for every entity but those of `except`: in each
     // stage the reference may mean there, read on the stage's line, or where another stage holds the instants; and
     // without an entity, in every stage of every such entity, as some entity holds it at an instant where it does in
-    // a stage that holds the instant. `truth` is where the known proposition fails, disjoined to each constraint. A
-    // stage not read leaves its constraints out, which only widens the set.
+    // a stage that holds the instant. `truth` is where the known proposition fails, disjoined to each constraint. An
+    // entity or stage not read is `.unknown` there.
     private func failing(
         of entity: String?,
         stage: String?,
@@ -390,9 +383,13 @@ struct KnowledgeReader {
         truth: TimeConstraint?,
         missing: (String, StageWindow, [String?: Set<StageKey>]) -> [TimeConstraint]?
     ) -> [TimeConstraint] {
+        var constraints = [TimeConstraint(window.definitions)]
         var readings: [(entity: String, key: StageKey, window: StageWindow, others: TimeConstraint)] = []
         for other in entity.map({ [$0] }) ?? entities where !except.contains(other) {
-            guard map.tracksPersonalTime(of: other) else { continue }
+            guard map.tracksPersonalTime(of: other) else {
+                constraints.append(.unknown)
+                continue
+            }
             
             if entity != nil {
                 readings += stageReader.readings(of: other, stage: stage, in: window).map { reading in
@@ -406,18 +403,12 @@ struct KnowledgeReader {
                 }
             }
         }
-        var constraints = [TimeConstraint(window.definitions)]
         for reading in readings {
-            guard
-                let line = map.line(of: reading.key),
-                let missed = missing(reading.entity, reading.window, line)
-            else {
-                continue
-            }
-            
-            for constraint in missed {
-                let failed = constraint.or(reading.others).flatMap { failed in truth.map { $0.or(failed) } ?? failed }
-                if let failed, !failed.alternatives.contains(where: \.isEmpty) {
+            let missed = map.line(of: reading.key).flatMap { missing(reading.entity, reading.window, $0) }
+            for constraint in missed ?? [.unknown] {
+                let outside = constraint.or(reading.others)
+                let failed = truth.map { $0.or(outside) } ?? outside
+                if !failed.alternatives.contains(where: \.isEmpty) {
                     constraints.append(failed)
                 }
             }
@@ -454,8 +445,9 @@ struct KnowledgeReader {
             guard case let .did(_, _, event, _) = proposition else { return own }
             
             let known = reading(.event(event), named: [event])
+            guard own != nil || known != nil else { return nil }
             
-            return own.map { $0 + (known ?? []) } ?? known
+            return (own ?? [.unknown]) + (known ?? [.unknown])
         }
     }
     
@@ -481,7 +473,7 @@ struct KnowledgeReader {
             }
         }
         let stops = ends([.stop])
-        var result = points.filter { $0.kind == .start }.compactMap { start in
+        var result = points.filter { $0.kind == .start }.map { start in
             window.misses(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
         }
         guard hasInstant else { return result }
@@ -492,19 +484,14 @@ struct KnowledgeReader {
             .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
         })
         let absent = choices.truth(of: coming.truth, isNegated: true)
-            .or(held.negation() ?? .always)?
-            .or(bounds.negation() ?? .always)
-        let missed = absent.flatMap { absent in
-            window.misses(
-                from: instants.map(\.reading),
-                absent: absent,
-                ends: ends([.start, .stop]),
-                isEndedEarlier: true
-            )
-        }
-        if let missed {
-            result.append(missed)
-        }
+            .or(held.negation())
+            .or(bounds.negation())
+        result.append(window.misses(
+            from: instants.map(\.reading),
+            absent: absent,
+            ends: ends([.start, .stop]),
+            isEndedEarlier: true
+        ))
         
         return result
     }
@@ -542,26 +529,12 @@ struct KnowledgeReader {
             
             for change in points where change.kind != .way {
                 for reading in change.readings {
-                    guard
-                        let earlier = change.given.and(compare(reading, way, isStrict: false)),
-                        let joined = result.or(earlier)
-                    else {
-                        return nil
-                    }
-                    
-                    result = joined
+                    result = result.or(change.given.and(compare(reading, way, isStrict: false)))
                 }
             }
             for instant in instants(of: entity, at: coming.node, on: line) {
                 let reached = compare(instant.reading, way, isStrict: false)
-                guard
-                    let initial = exists.and(instant.holding)?.and(bounds)?.and(reached),
-                    let joined = result.or(initial)
-                else {
-                    return nil
-                }
-                
-                result = joined
+                result = result.or(exists.and(instant.holding).and(bounds).and(reached))
             }
         }
         
@@ -598,11 +571,12 @@ struct KnowledgeReader {
             guard case let .did(_, _, event, _) = proposition else { return own }
             
             let known = reading(.event(event), named: [event])
-            if isNegated {
-                return own.flatMap { own in known.map { own.and($0) ?? own } ?? own } ?? known
-            }
+            guard own != nil || known != nil else { return nil }
             
-            return own.flatMap { own in known.flatMap { own.or($0) } }
+            let first = own ?? .unknown
+            let second = known ?? .unknown
+            
+            return isNegated ? first.and(second) : first.or(second)
         }
     }
     
@@ -641,25 +615,16 @@ struct KnowledgeReader {
         for combination in combinations {
             let instant = instants[combination[points.count]]
             let chosen = zip(points, combination).map { (point: $0, reading: $0.readings[$1]) }
-            let initial: TimeConstraint?
+            let initial: TimeConstraint
             if isNegated {
-                initial = instant.holding.and(compare(point, instant.reading, isStrict: true)).flatMap { exists.or($0) }
+                initial = exists.or(instant.holding.and(compare(point, instant.reading, isStrict: true)))
             } else {
                 let reached = compare(instant.reading, point, isStrict: false)
-                initial = exists.and(instant.holding)?.and(bounds)?.and(reached)
+                initial = exists.and(instant.holding).and(bounds).and(reached)
             }
-            guard
-                let unchanged = unchanged(at: point, points: chosen, isNegated: isNegated),
-                let changed = changed(at: point, points: chosen, isNegated: isNegated),
-                let initial,
-                let first = unchanged.and(initial),
-                let value = changed.or(first),
-                let joined = result.or(value)
-            else {
-                return nil
-            }
-            
-            result = joined
+            let unchanged = unchanged(at: point, points: chosen, isNegated: isNegated)
+            let changed = changed(at: point, points: chosen, isNegated: isNegated)
+            result = result.or(changed.or(unchanged.and(initial)))
         }
         
         return result
@@ -672,27 +637,18 @@ struct KnowledgeReader {
         at point: PersonalPoint,
         points: [(point: KnowingPoint, reading: PersonalPoint)],
         isNegated: Bool
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         let (lastKind, breakKind) = isNegated ? (KnowingKind.stop, KnowingKind.start) : (KnowingKind.start, .stop)
         var result = TimeConstraint.never
         for last in points where last.point.kind == lastKind {
-            guard var unbroken = last.point.given.and(compare(last.reading, point, isStrict: false)) else { return nil }
-            
+            var unbroken = last.point.given.and(compare(last.reading, point, isStrict: false))
             for other in points where other.point.kind == breakKind {
-                guard
-                    let outside = other.point.absent
-                        .or(compare(other.reading, last.reading, isStrict: !isNegated))?
-                        .or(compare(point, other.reading, isStrict: true)),
-                    let narrowed = unbroken.and(outside)
-                else {
-                    return nil
-                }
-                
-                unbroken = narrowed
+                let outside = other.point.absent
+                    .or(compare(other.reading, last.reading, isStrict: !isNegated))
+                    .or(compare(point, other.reading, isStrict: true))
+                unbroken = unbroken.and(outside)
             }
-            guard let joined = result.or(unbroken) else { return nil }
-            
-            result = joined
+            result = result.or(unbroken)
         }
         
         return result
@@ -703,17 +659,10 @@ struct KnowledgeReader {
         at point: PersonalPoint,
         points: [(point: KnowingPoint, reading: PersonalPoint)],
         isNegated: Bool
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         var result = TimeConstraint.always
         for other in points where isNegated || other.point.kind != .way {
-            guard
-                let later = other.point.absent.or(compare(point, other.reading, isStrict: true)),
-                let narrowed = result.and(later)
-            else {
-                return nil
-            }
-            
-            result = narrowed
+            result = result.and(other.point.absent.or(compare(point, other.reading, isStrict: true)))
         }
         
         return result
@@ -772,7 +721,7 @@ struct KnowledgeReader {
                             kind: .start,
                             readings: [PersonalPoint(node: end, origin: frame.origin)],
                             given: holding,
-                            absent: holding.negation() ?? .always
+                            absent: holding.negation()
                         ))
                     }
                 }
@@ -923,12 +872,7 @@ struct KnowledgeReader {
         case let .during(time):
             let windows = reader.windows(of: time, for: start)
             let given = TimeConstraint(windows.flatMap { $0.membership(of: start) } + [early])
-            var outside = [late]
-            for window in windows {
-                guard let complement = window.complement(of: start) else { return (given, .always) }
-                
-                outside += complement
-            }
+            let outside = [late] + windows.flatMap { $0.complement(of: start) }
             
             return (given, TimeConstraint(alternatives: outside))
         }

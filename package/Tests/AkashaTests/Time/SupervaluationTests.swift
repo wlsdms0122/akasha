@@ -266,6 +266,8 @@ struct SupervaluationTests {
         (moods, mood("angry", at: #""ev_free""#), .open),
         (moods, mood("angry", at: #"{"at": {"year": 1, "month": 1, "day": 2}}"#), .false),
         (days, mood("angry", at: #""ev_c""#), .open),
+        // Failing at every instant of a partial date is not read, so no history is known where it holds.
+        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided),
         (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_late"}"#, .true),
         (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_birth", "at": "ev_early"}"#, .open),
         // The later stage does not hold year 3, so a fluent read through it is false there.
@@ -384,6 +386,10 @@ struct SupervaluationTests {
         (.found, .cut, .undecided),
         (.cut, .found, .undecided),
         (.cut, .cut, .undecided),
+        (.unconfirmed, .empty, .true),
+        (.empty, .unconfirmed, .false),
+        (.found, .unconfirmed, .undecided),
+        (.unconfirmed, .found, .undecided),
         (.empty, .empty, .undecided)
     ]
     

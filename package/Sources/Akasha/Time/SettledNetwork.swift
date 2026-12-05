@@ -20,6 +20,11 @@ struct SettledNetwork {
     // The nodes aligned to each lattice of starts, by `[origin, step, phase]`.
     private var lattices: [[Int]: [Int]]
     
+    // Whether it holds differences alone, so that tightening a bound rounds no other.
+    var holdsDifferencesAlone: Bool {
+        rounded.isEmpty
+    }
+    
     // MARK: - Initializer
     // The network of `count` nodes under no atom.
     init(count: Int) {
@@ -61,6 +66,9 @@ struct SettledNetwork {
                 
             case .never:
                 return nil
+                
+            case .unknown:
+                break
             }
         }
         // A settled network that no atom changed is settled still.
@@ -98,6 +106,44 @@ struct SettledNetwork {
         return network
     }
     
+    // The network with each node a link reads held, one after another, at the earliest whole instant left to it, or
+    // the latest where none is earliest; `nil` where holding one leaves no placement. Settling carries each onto the
+    // distances it is linked to, so a placement built within the bounds then meets the links where one built before
+    // need not.
+    func pinningLinkedNodes() -> SettledNetwork? {
+        var network = self
+        var held: Set<Int> = [0]
+        for atom in rounded {
+            guard case let .link(link) = atom else { continue }
+            
+            for node in [link.from, link.to, link.baseFrom, link.baseTo] where held.insert(node).inserted {
+                let range = network.matrix.distance(from: 0, to: node)
+                let instant: Int?
+                if let least = range.least {
+                    instant = least.isStrict ? try? least.value.adding(1) : least.value
+                } else if let most = range.most {
+                    instant = most.isStrict ? try? most.value.subtracting(1) : most.value
+                } else {
+                    instant = 0
+                }
+                guard
+                    let instant,
+                    let back = try? instant.negated(),
+                    let pinned = network.settled([
+                        .difference(from: 0, to: node, most: Bound(instant)),
+                        .difference(from: node, to: 0, most: Bound(back))
+                    ])
+                else {
+                    return nil
+                }
+                
+                network = pinned
+            }
+        }
+        
+        return network
+    }
+    
     // The network with `count` nodes more, which no atom reads.
     func grown(by count: Int) -> SettledNetwork {
         var network = self
@@ -120,7 +166,7 @@ struct SettledNetwork {
                 combine(result, narrow(&matrix, by: link))
             }
             
-        case .difference, .never:
+        case .difference, .never, .unknown:
             return .unchanged
         }
     }
