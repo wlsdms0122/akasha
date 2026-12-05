@@ -1,0 +1,61 @@
+{
+ "rationale": "kael acts on knowing that osric poisoned a year before the poisoning",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "osric",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_use",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "uses": [
+     {
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "osric",
+        "event": "ev_poison"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poison",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "osric"
+     }
+    ]
+   }
+  }
+ ]
+}

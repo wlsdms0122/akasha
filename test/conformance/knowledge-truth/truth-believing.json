@@ -1,0 +1,4 @@
+{"items": [
+  {"label": "kael knows that x in year 3, while he believes it",
+   "proposition": {"knows": {"entity": "kael", "that": {"text": "x"}, "at": "ev_mid"}}}
+]}
