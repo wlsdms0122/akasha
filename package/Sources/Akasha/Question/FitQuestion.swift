@@ -5,9 +5,8 @@
 
 // `fit` (AKASHA-6, Fit): the stretches of world time where the event's point can lie with the constraints its own
 // `time`, `duration` and `end` put on it left out and every check met (`FitReader`), within the granules `from` and
-// `to` name. Where this implementation cannot find the stretches exactly, it refuses with `undecided` at the input
-// rather than give stretches that may hold an instant where the point cannot lie or miss one where it can; that
-// includes every world where infinitely many stretches would go on without end, so `unbounded` is not given.
+// `to` name, and beside them the stretches it has not decided. A side that may hold infinitely many stretches is not
+// told from one that holds finitely many, so it is held undecided and `unbounded` is not given.
 struct FitQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
@@ -51,20 +50,13 @@ struct FitQuestion: Question {
             window = DistanceRange(least: window.least, most: Bound(instants.end, isStrict: true))
         }
         
-        switch reader.stretches(within: window) {
-        case let .stretches(stretches):
-            let entries = stretches.map { stretch in
-                JSONValue.object(JSONObject(distinct: [
-                    JSONMember(name: "from", value: end(stretch.least, in: grid)),
-                    JSONMember(name: "to", value: end(stretch.most, in: grid))
-                ]))
-            }
-            
-            return branches.map { _ in [JSONMember(name: "stretches", value: .array(entries))] }
-            
-        case .undecided:
-            throw QuestionRefusal(reasons: [QuestionReason(field: "", problem: .undecided)])
-        }
+        let answer = reader.answer(within: window)
+        let members = [
+            JSONMember(name: "stretches", value: .array(answer.stretches.map { written($0, in: grid) })),
+            JSONMember(name: "undecided", value: .array(answer.undecided.map { written($0, in: grid) }))
+        ]
+        
+        return branches.map { _ in members }
     }
     
     // MARK: - Private
@@ -99,6 +91,13 @@ struct FitQuestion: Question {
         let end = try start.adding(grid.length(positions.count - 1, at: last))
         
         return (start: try grid.instant(start), end: try grid.instant(end))
+    }
+    
+    private func written(_ stretch: DistanceRange, in grid: CalendarGrid?) -> JSONValue {
+        .object(JSONObject(distinct: [
+            JSONMember(name: "from", value: end(stretch.least, in: grid)),
+            JSONMember(name: "to", value: end(stretch.most, in: grid))
+        ]))
     }
     
     // An end of a stretch as AKASHA-6 writes it: the date of the granule of the reference calendar's last unit that
