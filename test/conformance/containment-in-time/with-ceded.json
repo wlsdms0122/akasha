@@ -1,0 +1,110 @@
+{
+ "rationale": "riverton is ceded to kingdom B on day 300; a road of 400 days joins riverton and kingdom B, and oren is at a court in kingdom B on day 450, fifty days after his census at riverton",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_census",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "place": "pl_riverton",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "pl_riverton",
+    "b": "pl_kingdom_b",
+    "travel": {
+     "day": 400
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_court",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 3,
+      "day": 31,
+      "hour": 0
+     }
+    },
+    "place": "pl_kingdom_b",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  }
+ ]
+}

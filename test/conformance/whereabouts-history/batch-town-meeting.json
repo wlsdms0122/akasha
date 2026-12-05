@@ -1,0 +1,22 @@
+{
+ "rationale": "a meeting in the town in year 1, nobody taking part",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meet",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "place": "town"
+   }
+  }
+ ]
+}
