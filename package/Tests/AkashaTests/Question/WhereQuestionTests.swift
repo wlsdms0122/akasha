@@ -30,12 +30,34 @@ struct WhereQuestionTests {
         #expect(answer == expected)
     }
     
+    @Test("a stay at some instant of a time makes its place true over that time")
+    func answersTime() throws {
+        // Given
+        let world = try fixture.world()
+        let sut = WhereQuestion(try fixture.input(#"{"entity": "mara", "at": {"at": {"year": 11}}}"#, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let expected = try fixture.expected(#"""
+            {"places": [{"place": "city", "truth": "true", "stays": ["ev_feast"]},
+                        {"place": "inn", "truth": "true", "stays": ["ev_feast"]}]}
+            """#)
+        #expect(answer == expected)
+    }
+    
     @Test("a stay that may or may not hold a time makes its place open, and none holding it gives no place")
     func answersOpen() throws {
         // Given
-        let world = try fixture.world()
+        let visit = TimeFixture.event("ev_visit", #"""
+            "time": {"at": {"year": 12}}, "place": "inn", "participants": [{"entity": "mara"}]
+            """#)
+        let world = try fixture.world(QuestionFixture.world + [visit])
         let sut = (
-            during: WhereQuestion(try fixture.input(#"{"entity": "mara", "at": {"at": {"year": 11}}}"#, in: world)),
+            during: WhereQuestion(
+                try fixture.input(#"{"entity": "mara", "at": {"at": {"year": 12, "month": 2}}}"#, in: world)
+            ),
             before: WhereQuestion(try fixture.input(#"{"entity": "mara", "at": "ev_birth"}"#, in: world))
         )
         
@@ -45,8 +67,8 @@ struct WhereQuestionTests {
         
         // Then
         let expected = try fixture.expected(#"""
-            {"places": [{"place": "city", "truth": "open", "stays": ["ev_feast"]},
-                        {"place": "inn", "truth": "open", "stays": ["ev_feast"]}]}
+            {"places": [{"place": "city", "truth": "open", "stays": ["ev_visit"]},
+                        {"place": "inn", "truth": "open", "stays": ["ev_visit"]}]}
             """#)
         #expect(during == expected)
         #expect(before == (try fixture.expected(#"{"places": []}"#)))
