@@ -15,7 +15,7 @@ struct ShapeReasonTests {
     func writesBranchInBranchedWorld() {
         // Given
         let sut = ShapeReason(file: nil, field: "", problem: .form)
-        let counted = ShapeReason(file: nil, field: nil, problem: .count, branch: .named("br_a"))
+        let counted = ShapeReason(id: "ev_a", file: nil, field: "/effects/0", problem: .count, branch: .named("br_a"))
         
         // When
         let written = sut.inBranchedWorld()

@@ -79,6 +79,23 @@ struct ImpactReaderTests {
             """#)))
     }
     
+    @Test("a world without a reference calendar is compared as if on the calendar of the other")
+    func readsMovedWithoutCalendar() throws {
+        // Given
+        let before = [TimeFixture.calendar, TimeFixture.event("ev_a", TimeFixture.day(1))]
+        let after = [TimeFixture.event("ev_a", "")]
+        let sut = try reader(before, after, puts: ["ev_a"])
+        
+        // When
+        let impact = sut.impact(of: try changes(before, after))
+        
+        // Then
+        let widened = #"{"old": \#(days(1, 1)), "new": {"earliest": null, "latest": null}, "change": "widened"}"#
+        #expect(try part("moved", of: impact) == expected(#"""
+            [{"id": "ev_a", "put": true, "start": \#(widened), "end": \#(widened)}]
+            """#))
+    }
+    
     @Test("order lists a moved pair whose order differs and an added event's pairs whose order is not open")
     func readsOrder() throws {
         // Given
