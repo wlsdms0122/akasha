@@ -6,12 +6,12 @@
 import Testing
 @testable import Akasha
 
-// Negating and combining constraints, where the atoms cannot state the result exactly.
+/// Negating and combining constraints, where the atoms cannot state the result exactly.
 @Suite("Time Constraint Tests")
 struct TimeConstraintTests {
     // MARK: - Property
     private let fixture = TimeFixture()
-    // Node 1 lies at most one before node 2, or node 2 at most one before node 1: two alternatives.
+    /// Node 1 lies at most one before node 2, or node 2 at most one before node 1: two alternatives.
     private static let either = TimeConstraint(alternatives: [
         [.difference(from: 1, to: 2, most: Bound(-1))],
         [.difference(from: 2, to: 1, most: Bound(-1))]

@@ -198,7 +198,7 @@ struct StagesQuestionTests {
         #"{"kind": "exists", "entity": "mara", "ends": true, "stage": "\#(stage)"}"#
     }
     
-    // Mara's stage begun by `stage` knowing the secret at `event`.
+    /// Mara's stage begun by `stage` knowing the secret at `event`.
     private static func knowing(_ stage: String, at event: String) -> String {
         #"{"entity": "mara", "stage": "\#(stage)", "event": "ev_secret", "at": "\#(event)"}"#
     }
@@ -207,7 +207,7 @@ struct StagesQuestionTests {
         #"{"entity": "mara", "stage": "\#(stage)", "place": "\#(place)"}"#
     }
     
-    // The `time` field placing an event at hour 0 of day 2 of a year.
+    /// The `time` field placing an event at hour 0 of day 2 of a year.
     private static func dayTwo(_ year: Int) -> String {
         #""time": {"at": {"year": \#(year), "month": 1, "day": 2, "hour": 0}}"#
     }

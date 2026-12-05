@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// An entity's ages at a point as AKASHA-8 writes them (Ranges, lengths and ages): the least and the most over the
-// histories in which it has one, `nil` where unbounded on that side.
+/// An entity's ages at a point as AKASHA-8 writes them (Ranges, lengths and ages): the least and the most over the
+/// histories in which it has one, `nil` where unbounded on that side.
 struct AgeRange: Equatable {
     // MARK: - Property
     let least: Int?
@@ -16,8 +16,8 @@ struct AgeRange: Equatable {
         self.most = most
     }
     
-    // Ages from personal time counted in granules of `length`: an age is whole granules lived, and below 0 there is
-    // none. `nil` where personal time is below 0 in every history.
+    /// Ages from personal time counted in granules of `length`: an age is whole granules lived, and below 0 there is
+    /// none. `nil` where personal time is below 0 in every history.
     init?(personalTime: DistanceRange, length: Int) {
         if let most = personalTime.most, most.value < 0 || most.value == 0 && most.isStrict {
             return nil
@@ -33,7 +33,7 @@ struct AgeRange: Equatable {
     }
     
     // MARK: - Public
-    // As AKASHA-8 writes ages; `nil` is no ages, `null`.
+    /// As AKASHA-8 writes ages; `nil` is no ages, `null`.
     static func json(of ages: AgeRange?) -> JSONValue {
         guard let ages else { return .null }
         
@@ -43,7 +43,7 @@ struct AgeRange: Equatable {
         ]))
     }
     
-    // The ages holding both, over histories of either.
+    /// The ages holding both, over histories of either.
     func joined(with other: AgeRange) -> AgeRange {
         let least = least.flatMap { own in other.least.map { min(own, $0) } }
         let most = most.flatMap { own in other.most.map { max(own, $0) } }

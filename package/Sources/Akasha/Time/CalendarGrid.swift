@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-// A calendar's granules on world time (AKASHA-3, Instants and granules). A granule of a chain unit is named by its
-// position: the index of its granule of the first unit, which is numbered by every integer from 0 at the first
-// unit's `first`, and below it each granule's number inside its parent less that unit's `first`. Instants are counted
-// from the calendar's start in granules of the reference calendar's last unit, `tick` of them to one of its own last
-// unit. Every number is exact: one past `Int`'s range throws.
+/// A calendar's granules on world time (AKASHA-3, Instants and granules). A granule of a chain unit is named by its
+/// position: the index of its granule of the first unit, which is numbered by every integer from 0 at the first
+/// unit's `first`, and below it each granule's number inside its parent less that unit's `first`. Instants are counted
+/// from the calendar's start in granules of the reference calendar's last unit, `tick` of them to one of its own last
+/// unit. Every number is exact: one past `Int`'s range throws.
 struct CalendarGrid {
     // MARK: - Property
     let calendar: WorldCalendar
     let tick: Int
-    // Each unit's granule lengths in the calendar's own last unit, by number inside the parent or one where alike.
+    /// Each unit's granule lengths in the calendar's own last unit, by number inside the parent or one where alike.
     let lengths: [[Int]]
     
     var levelCount: Int {
@@ -29,22 +29,22 @@ struct CalendarGrid {
     }
     
     // MARK: - Public
-    // Whether every granule of the unit at `level` has one length and one order of granules inside it.
+    /// Whether every granule of the unit at `level` has one length and one order of granules inside it.
     func isAlike(_ level: Int) -> Bool {
         lengths[level].count == 1
     }
     
-    // The length of the granule at `position` inside its parent, in the calendar's own last unit.
+    /// The length of the granule at `position` inside its parent, in the calendar's own last unit.
     func length(_ level: Int, at position: Int) -> Int {
         isAlike(level) ? lengths[level][0] : lengths[level][position]
     }
     
-    // How many granules of the unit after `level` the granule at `position` holds.
+    /// How many granules of the unit after `level` the granule at `position` holds.
     func childCount(_ level: Int, at position: Int) -> Int {
         calendar.units[level + 1].per?.count(at: position) ?? 0
     }
     
-    // Its own last unit counted in reference granules, and back, rounded down.
+    /// Its own last unit counted in reference granules, and back, rounded down.
     func instant(_ own: Int) throws(TimeOverflow) -> Int {
         try own.multiplied(by: tick)
     }
@@ -53,7 +53,7 @@ struct CalendarGrid {
         instant.flooredDivision(by: tick)
     }
     
-    // The position at `level` of the granule holding `own`.
+    /// The position at `level` of the granule holding `own`.
     func positions(holding own: Int, level: Int) throws(TimeOverflow) -> [Int] {
         let top = lengths[0][0]
         let first = own.flooredDivision(by: top)
@@ -77,7 +77,7 @@ struct CalendarGrid {
         return positions
     }
     
-    // The start of the granule at `positions`, in its own last unit.
+    /// The start of the granule at `positions`, in its own last unit.
     func start(of positions: [Int]) throws(TimeOverflow) -> Int {
         var own = try positions[0].multiplied(by: lengths[0][0])
         for level in positions.indices.dropFirst() {
@@ -87,7 +87,7 @@ struct CalendarGrid {
         return own
     }
     
-    // The granules of `level` counted from the one at position 0 of the first unit's granule 0.
+    /// The granules of `level` counted from the one at position 0 of the first unit's granule 0.
     func index(of positions: [Int]) throws(TimeOverflow) -> Int {
         let level = positions.count - 1
         var index = try positions[0].multiplied(by: try descendants(of: 0, at: 0, to: level))
@@ -121,7 +121,7 @@ struct CalendarGrid {
         return positions
     }
     
-    // How many granules of `target` the granule of `level` at `position` holds.
+    /// How many granules of `target` the granule of `level` at `position` holds.
     func descendants(of level: Int, at position: Int, to target: Int) throws(TimeOverflow) -> Int {
         guard level < target else { return 1 }
         
@@ -138,7 +138,7 @@ struct CalendarGrid {
         return sum
     }
     
-    // The length of the granules before `position` inside one parent.
+    /// The length of the granules before `position` inside one parent.
     func offset(before position: Int, level: Int) throws(TimeOverflow) -> Int {
         guard !isAlike(level) else { return try position.multiplied(by: lengths[level][0]) }
         
@@ -150,8 +150,8 @@ struct CalendarGrid {
         return sum
     }
     
-    // The positions a date names by level, `nil` for a unit it leaves out: each number less its unit's `first`, and
-    // in a date with an era the first unit's from the era's first granule, as 0 (AKASHA-3, Instants and granules).
+    /// The positions a date names by level, `nil` for a unit it leaves out: each number less its unit's `first`, and
+    /// in a date with an era the first unit's from the era's first granule, as 0 (AKASHA-3, Instants and granules).
     func positions(of date: CalendarDate) throws(TimeOverflow) -> [Int?] {
         var positions: [Int?] = []
         for (level, unit) in calendar.units.enumerated() {
@@ -167,7 +167,7 @@ struct CalendarGrid {
         return positions
     }
     
-    // The date of the granule of the last unit holding `own`, as Akasha writes dates: every unit, no era.
+    /// The date of the granule of the last unit holding `own`, as Akasha writes dates: every unit, no era.
     func date(holding own: Int) throws(TimeOverflow) -> JSONObject {
         let positions = try positions(holding: own, level: levelCount - 1)
         var members: [JSONMember] = []

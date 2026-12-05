@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-// The order of AKASHA-1, Refusals: reasons by their fields in the order of their table, a string in ascending code
-// point order, a number by value, an array element by element, `null` before any value.
+/// The order of AKASHA-1, Refusals: reasons by their fields in the order of their table, a string in ascending code
+/// point order, a number by value, an array element by element, `null` before any value.
 struct ReasonOrder {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
-    // `reasons` in order, each once.
+    /// `reasons` in order, each once.
     func arrange<Reason: StageReason>(_ reasons: [Reason]) -> [Reason] {
         var arranged: [Reason] = []
         let sorted = reasons.sorted { precedes(.array($0.members.map(\.value)), .array($1.members.map(\.value))) }
@@ -25,8 +25,8 @@ struct ReasonOrder {
     }
     
     // MARK: - Private
-    // The order leaves values of two kinds, a truth or an object, to no rule; this one keeps them apart by kind,
-    // `false` before `true`, and an object by its members in order, each by its name and then its value.
+    /// The order leaves values of two kinds, a truth or an object, to no rule; this one keeps them apart by kind,
+    /// `false` before `true`, and an object by its members in order, each by its name and then its value.
     private func order(_ left: JSONValue, _ right: JSONValue) -> Int {
         switch (left, right) {
         case let (.bool(left), .bool(right)):

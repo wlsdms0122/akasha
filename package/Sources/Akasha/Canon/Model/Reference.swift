@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// An id a record refers to, where, and what the record it names must be (AKASHA-1, Validation, the reference stage).
+/// An id a record refers to, where, and what the record it names must be (AKASHA-1, Validation, the reference stage).
 struct Reference: Equatable {
     // MARK: - Property
     let pointer: JSONPointer
@@ -18,7 +18,7 @@ struct Reference: Equatable {
     }
     
     // MARK: - Public
-    // The reason at the reference stage of the record `id` holding it, `nil` where the record it names meets it.
+    /// The reason at the reference stage of the record `id` holding it, `nil` where the record it names meets it.
     func reason(of id: String, in canon: Canon) -> ReferenceReason? {
         guard let record = canon.record(target) else {
             return ReferenceReason(id: id, field: pointer.text, target: target, problem: .absent)

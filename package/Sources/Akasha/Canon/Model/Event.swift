@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A record of type `event` (AKASHA-5, Events).
+/// A record of type `event` (AKASHA-5, Events).
 struct Event: Equatable {
     // MARK: - Property
     let summary: String
@@ -14,13 +14,13 @@ struct Event: Equatable {
     let duration: Span?
     let end: Time?
     let isPublic: Bool
-    // Those present were more than `participants` lists, and who else is left to the histories (AKASHA-2, Truth).
+    /// Those present were more than `participants` lists, and who else is left to the histories (AKASHA-2, Truth).
     let hasOthers: Bool
     let uses: [Use]?
     let effects: [Effect]?
-    // The recurrence this event is an occurrence of.
+    /// The recurrence this event is an occurrence of.
     let occurrenceOf: String?
-    // The branches it holds in, every branch where `nil` (AKASHA-9).
+    /// The branches it holds in, every branch where `nil` (AKASHA-9).
     let branches: [String]?
     
     // MARK: - Initializer
@@ -65,15 +65,15 @@ struct Event: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
-    // branches.
+    /// Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
+    /// branches.
     func holds(in branch: String?) -> Bool {
         guard let branch else { return true }
         
         return branches?.contains(branch) ?? true
     }
     
-    // The changes its `exists` effects make to `entity`, in the order of its effects.
+    /// The changes its `exists` effects make to `entity`, in the order of its effects.
     func stageChanges(of entity: String) -> [StageChange] {
         (effects ?? []).compactMap { effect in
             guard case let .exists(changed, change) = effect, changed == entity else { return nil }

@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A point a record of a minimal conflicting set places, and the range the rest of the set allows it.
+/// A point a record of a minimal conflicting set places, and the range the rest of the set allows it.
 struct PointRange: Sendable {
     // MARK: - Property
     let point: TimePoint

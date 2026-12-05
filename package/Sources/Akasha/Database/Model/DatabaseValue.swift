@@ -5,7 +5,7 @@
 
 enum DatabaseValue: Equatable {
     // MARK: - Property
-    // A value by its SQLite storage class. Text is kept as its bytes, which SQLite does not hold to UTF-8.
+    /// A value by its SQLite storage class. Text is kept as its bytes, which SQLite does not hold to UTF-8.
     case null
     case integer(Int64)
     case real(Double)

@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// An entity read at an anchor's point or at a time, in the stage `stage` names or else in one a reference to it
-// without `stage` may mean there (AKASHA-8, References to an entity), as `age` and `where` take it. A time is read
-// over every instant it allows, as a mark placed by it (AKASHA-6, Marks).
+/// An entity read at an anchor's point or at a time, in the stage `stage` names or else in one a reference to it
+/// without `stage` may mean there (AKASHA-8, References to an entity), as `age` and `where` take it. A time is read
+/// over every instant it allows, as a mark placed by it (AKASHA-6, Marks).
 struct EntityReading {
     // MARK: - Property
     let entity: String
@@ -13,7 +13,7 @@ struct EntityReading {
     let moment: Moment
     
     private let world: WorldHistory
-    // The time as written, where `at` is one.
+    /// The time as written, where `at` is one.
     private let time: JSONValue?
     
     // MARK: - Initializer
@@ -36,8 +36,8 @@ struct EntityReading {
     }
     
     // MARK: - Public
-    // The world whose histories place the point read at, and the point; `nil` where a time allows no instant in any
-    // history.
+    /// The world whose histories place the point read at, and the point; `nil` where a time allows no instant in any
+    /// history.
     func placed() -> (world: WorldHistory, point: TimePoint)? {
         if case let .anchor(anchor) = moment {
             return (world: world, point: .event(anchor.event, anchor.point == .start ? .start : .end))
@@ -51,8 +51,8 @@ struct EntityReading {
         return (world: marked, point: .event(id, .start))
     }
     
-    // The stages, read in the branch of `history`, that the reading may mean at `point` and that may hold it in some
-    // history: the one `stage` names where it is in the branch, or else any of the entity's there.
+    /// The stages, read in the branch of `history`, that the reading may mean at `point` and that may hold it in some
+    /// history: the one `stage` names where it is in the branch, or else any of the entity's there.
     func stages(in history: History, at point: TimePoint) -> [StageKey] {
         guard let node = history.node(of: point) else { return [] }
         

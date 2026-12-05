@@ -5,20 +5,20 @@
 
 import Foundation
 
-// A command of the command line `akasha` (AKASHA-7, Commands), run from its arguments and standard input.
+/// A command of the command line `akasha` (AKASHA-7, Commands), run from its arguments and standard input.
 public struct Command {
     // MARK: - Property
     private let arguments: [String]
     private let empty = JSONValue.object(JSONObject(distinct: []))
     
     // MARK: - Initializer
-    // `arguments` are the command line's after the program's name.
+    /// `arguments` are the command line's after the program's name.
     public init(arguments: [String]) {
         self.arguments = arguments
     }
     
     // MARK: - Public
-    // Runs the command; `input` reads standard input, which only `apply` and `ask` read.
+    /// Runs the command; `input` reads standard input, which only `apply` and `ask` read.
     public func run(input: () throws -> [UInt8]) -> CommandResult {
         guard let form = CommandForm(arguments) else { return .failure }
         

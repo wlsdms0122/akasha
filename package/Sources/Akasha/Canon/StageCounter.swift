@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-// Counts what AKASHA-8, Stages and personal time, bounds across records at the shape stage: an entity has at most
-// one start of a first stage. A stop may be continued by any number of starts. In a world with branches the starts
-// are counted in each branch over the events that hold there, and the reasons name the branch (AKASHA-9, Checking).
+/// Counts what AKASHA-8, Stages and personal time, bounds across records at the shape stage: an entity has at most
+/// one start of a first stage. A stop may be continued by any number of starts. In a world with branches the starts
+/// are counted in each branch over the events that hold there, and the reasons name the branch (AKASHA-9, Checking).
 struct StageCounter {
     // MARK: - Property
     // MARK: - Initializer
     init() {}
     
     // MARK: - Public
-    // One reason for each `exists` effect counted where its count is more than one.
+    /// One reason for each `exists` effect counted where its count is more than one.
     func reasons(in canon: Canon, copy: WorldCopy) -> [ShapeReason] {
         guard !canon.branches.isEmpty else { return reasons(of: canon.records, branch: .unwritten, copy: copy) }
         

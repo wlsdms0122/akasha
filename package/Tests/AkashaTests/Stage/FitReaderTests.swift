@@ -6,17 +6,17 @@
 import Testing
 @testable import Akasha
 
-// Where a released point can lie, decided by witnesses where the world holds more than differences.
+/// Where a released point can lie, decided by witnesses where the world holds more than differences.
 @Suite("Fit Reader Tests")
 struct FitReaderTests {
     // MARK: - Property
-    // The fair's end is kept in day 3 of month 2 of year 1, and a statement puts its start in month 2 of any year.
+    /// The fair's end is kept in day 3 of month 2 of year 1, and a statement puts its start in month 2 of any year.
     private static let fair = [
         TimeFixture.calendar,
         TimeFixture.event("ev_fair", #""time": {"at": {"year": 1, "month": 2, "day": 3}}"#),
         TimeFixture.statement("st_month", #"{"when": {"point": "ev_fair", "time": {"at": {"month": 2}}}}"#)
     ]
-    // Hour 0 of day 1 of month 2 of year 1, and of day 4.
+    /// Hour 0 of day 1 of month 2 of year 1, and of day 4.
     private static let monthStart = 31 * 24
     private static let dayFour = monthStart + 3 * 24
     

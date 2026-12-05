@@ -5,8 +5,8 @@
 
 @testable import Akasha
 
-// A validator whose stages are closures, each passing unless given one, that keeps the names of the stages it ran.
-// The world before a batch passes the stages, and the impact is the records part alone.
+/// A validator whose stages are closures, each passing unless given one, that keeps the names of the stages it ran.
+/// The world before a batch passes the stages, and the impact is the records part alone.
 final class RecordValidatorMock: RecordValidator {
     // MARK: - Property
     private(set) var stages: [String] = []

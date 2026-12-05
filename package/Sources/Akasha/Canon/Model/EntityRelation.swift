@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// An entry of an entity's `relations`: the entity is `relation` of `counterpart`, the entry's `b`, before any event
-// changes it (AKASHA-5, Entities).
+/// An entry of an entity's `relations`: the entity is `relation` of `counterpart`, the entry's `b`, before any event
+/// changes it (AKASHA-5, Entities).
 struct EntityRelation: Equatable {
     // MARK: - Property
     let relation: String

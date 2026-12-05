@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// The nodes of a granule's start and end and the atoms that place them.
+/// The nodes of a granule's start and end and the atoms that place them.
 struct HeldGranule {
     // MARK: - Property
     let start: Int

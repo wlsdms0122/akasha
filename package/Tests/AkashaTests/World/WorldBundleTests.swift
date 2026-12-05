@@ -13,7 +13,7 @@ struct WorldBundleTests {
     private let folder: TemporaryFolder
     private let sut: WorldBundle
     
-    // Each case breaks one form of a world: the statements that break it and the reasons it refuses with.
+    /// Each case breaks one form of a world: the statements that break it and the reasons it refuses with.
     private static let tableFaults: [([String], [ShapeReason])] = [
         (["DROP TABLE log"], [reason("log", "", .missing)]),
         (

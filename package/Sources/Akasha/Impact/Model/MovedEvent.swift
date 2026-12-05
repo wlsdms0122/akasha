@@ -3,12 +3,12 @@
 //  Akasha
 //
 
-// An entry of an impact's `moved`: an event that exists before and after a batch, either of whose points has a
-// different range (AKASHA-1, Acceptance).
+/// An entry of an impact's `moved`: an event that exists before and after a batch, either of whose points has a
+/// different range (AKASHA-1, Acceptance).
 struct MovedEvent: Equatable, Sendable {
     // MARK: - Property
     let id: String
-    // Whether the batch put the event, rather than moving it only through what it put.
+    /// Whether the batch put the event, rather than moving it only through what it put.
     let isPut: Bool
     let start: PointMove
     let end: PointMove

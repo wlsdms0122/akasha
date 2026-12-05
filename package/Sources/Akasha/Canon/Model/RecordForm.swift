@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A record read into the form its `type` names (AKASHA-1, Validation).
+/// A record read into the form its `type` names (AKASHA-1, Validation).
 enum RecordForm: Equatable {
     // MARK: - Property
     case entity(Entity)
@@ -17,7 +17,7 @@ enum RecordForm: Equatable {
     case recurrence(Recurrence)
     
     // MARK: - Initializer
-    // A record whose `type` is not a string has its reason from the batch applier already.
+    /// A record whose `type` is not a string has its reason from the batch applier already.
     init?(_ record: Record, reader: FormReader) {
         guard let type = record.type else { return nil }
         

@@ -3,23 +3,23 @@
 //  Akasha
 //
 
-// A record of type `calendar`: a chain of units from the biggest, the cycles beside it, the parts of its units and
-// cycles, and its eras (AKASHA-3, The calendar record). Named apart from Foundation's `Calendar`.
+/// A record of type `calendar`: a chain of units from the biggest, the cycles beside it, the parts of its units and
+/// cycles, and its eras (AKASHA-3, The calendar record). Named apart from Foundation's `Calendar`.
 struct WorldCalendar: Equatable {
     // MARK: - Property
-    // At least one.
+    /// At least one.
     let units: [CalendarUnit]
     let cycles: [CalendarCycle]
     let parts: [CalendarPart]
     let eras: [CalendarEra]
     let age: CalendarAge?
-    // Another calendar's alone; the calendar without it is the world's reference calendar (AKASHA-3, Other
-    // calendars).
+    /// Another calendar's alone; the calendar without it is the world's reference calendar (AKASHA-3, Other
+    /// calendars).
     let base: CalendarBase?
     let start: CalendarStart?
     
     // MARK: - Initializer
-    // The rules across its own fields are held once every field reads.
+    /// The rules across its own fields are held once every field reads.
     init?(_ object: inout FieldObject, reader: FormReader) {
         let problemStart = reader.problemCount
         _ = reader.string(object.field("epoch"))
@@ -57,7 +57,7 @@ struct WorldCalendar: Equatable {
     }
     
     // MARK: - Public
-    // The index in the chain of the unit `name`.
+    /// The index in the chain of the unit `name`.
     func unitIndex(named name: String) -> Int? {
         units.firstIndex { isName($0.name, name) }
     }
@@ -74,8 +74,8 @@ struct WorldCalendar: Equatable {
         eras.first { isName($0.name, name) }
     }
     
-    // The numbers of the unit at `index` inside its parent numbered `parentNumber`, inside any parent where that is
-    // `nil`; `nil` for the first unit, whose granules are numbered by every integer (AKASHA-3, Instants and granules).
+    /// The numbers of the unit at `index` inside its parent numbered `parentNumber`, inside any parent where that is
+    /// `nil`; `nil` for the first unit, whose granules are numbered by every integer (AKASHA-3, Instants and granules).
     func numbers(of index: Int, inParentNumbered parentNumber: Int?) -> ClosedRange<Int>? {
         let unit = units[index]
         guard let per = unit.per else { return nil }
@@ -85,7 +85,7 @@ struct WorldCalendar: Equatable {
         return unit.first...(unit.first + per.count(at: position) - 1)
     }
     
-    // The unit after a chain unit, or a cycle's unit; a chain's last unit has none (AKASHA-3, The calendar record).
+    /// The unit after a chain unit, or a cycle's unit; a chain's last unit has none (AKASHA-3, The calendar record).
     func subUnit(of name: String) -> String? {
         if let cycle = cycle(named: name) {
             return cycle.unit
@@ -95,9 +95,9 @@ struct WorldCalendar: Equatable {
         return units[index + 1].name
     }
     
-    // The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
-    // cycle's are `per` times its unit's, which bound it where its unit's granules differ in length. `nil` where a
-    // length leaves `Int`'s range, which no placement reaches (AKASHA-8).
+    /// The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
+    /// cycle's are `per` times its unit's, which bound it where its unit's granules differ in length. `nil` where a
+    /// length leaves `Int`'s range, which no placement reaches (AKASHA-8).
     func lengths(of name: String) -> ClosedRange<Int>? {
         if let cycle = cycle(named: name) {
             guard let lengths = lengths(of: cycle.unit) else { return nil }
@@ -113,10 +113,10 @@ struct WorldCalendar: Equatable {
         return (lengths.min() ?? 1)...(lengths.max() ?? 1)
     }
     
-    // Each unit's granule lengths in granules of the last unit, by its number inside its parent from its `first`, or
-    // one where all are alike. A unit counted by parent is held by a unit counted by one count, so its own granules
-    // are alike, and a granule's length and inner order follow from its own number alone. `nil` where a length leaves
-    // `Int`'s range.
+    /// Each unit's granule lengths in granules of the last unit, by its number inside its parent from its `first`, or
+    /// one where all are alike. A unit counted by parent is held by a unit counted by one count, so its own granules
+    /// are alike, and a granule's length and inner order follow from its own number alone. `nil` where a length leaves
+    /// `Int`'s range.
     func granuleLengths() -> [[Int]]? {
         var lengths = Array(repeating: [1], count: units.count)
         for index in units.indices.dropLast().reversed() {
@@ -157,12 +157,12 @@ struct WorldCalendar: Equatable {
     }
     
     // MARK: - Private
-    // Names compare by code points, as ids and keys do.
+    /// Names compare by code points, as ids and keys do.
     private func isName(_ name: String, _ other: String) -> Bool {
         name.utf8.elementsEqual(other.utf8)
     }
     
-    // `per` is an array only after a unit that is not the first and has an integer `per`, with that many entries.
+    /// `per` is an array only after a unit that is not the first and has an integer `per`, with that many entries.
     private func holdChain(at pointer: JSONPointer, reader: FormReader) {
         for index in units.indices.dropFirst() {
             guard case let .byParent(counts) = units[index].per else { continue }
@@ -173,8 +173,8 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    // Every unit, cycle, part and era has its own name, and no unit or cycle is named `era` or `calendar`, the keys a
-    // date holds besides units; a name taken before is refused at the later one.
+    /// Every unit, cycle, part and era has its own name, and no unit or cycle is named `era` or `calendar`, the keys a
+    /// date holds besides units; a name taken before is refused at the later one.
     private func holdNames(at pointer: JSONPointer, reader: FormReader) {
         var taken: Set<[UInt8]> = []
         for (index, unit) in units.enumerated() {
@@ -195,7 +195,7 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    // `isKeyAllowed` where the name may be one of a date's keys besides units, `era` and `calendar`.
+    /// `isKeyAllowed` where the name may be one of a date's keys besides units, `era` and `calendar`.
     private func holdName(
         _ name: String,
         isKeyAllowed: Bool,
@@ -210,8 +210,8 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    // A cycle counts a chain unit, and its `start` is a date of its own calendar, so without `calendar`, whose unit
-    // is that unit.
+    /// A cycle counts a chain unit, and its `start` is a date of its own calendar, so without `calendar`, whose unit
+    /// is that unit.
     private func holdCycles(at pointer: JSONPointer, reader: FormReader) {
         for (index, cycle) in cycles.enumerated() {
             let cyclePointer = pointer.appending("cycles").appending(index)
@@ -232,8 +232,8 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    // A part is of a unit with a sub-unit or of a cycle, and its `from` and `to` lie in the numbers of the sub-unit
-    // that the granule of `of` holding the fewest sub-granules holds.
+    /// A part is of a unit with a sub-unit or of a cycle, and its `from` and `to` lie in the numbers of the sub-unit
+    /// that the granule of `of` holding the fewest sub-granules holds.
     private func holdParts(at pointer: JSONPointer, reader: FormReader) {
         for (index, part) in parts.enumerated() {
             let partPointer = pointer.appending("parts").appending(index)
@@ -251,7 +251,7 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    // Inside one granule of a cycle the sub-unit runs from 1, and inside one of a chain unit from its `first`.
+    /// Inside one granule of a cycle the sub-unit runs from 1, and inside one of a chain unit from its `first`.
     private func subUnitNumbers(of name: String) -> ClosedRange<Int>? {
         if let cycle = cycle(named: name) {
             return 1...cycle.per

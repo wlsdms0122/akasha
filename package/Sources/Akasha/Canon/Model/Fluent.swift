@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// A fluent (AKASHA-5, Fluents), by which one of `attribute` and `relation` it holds.
+/// A fluent (AKASHA-5, Fluents), by which one of `attribute` and `relation` it holds.
 enum Fluent: Equatable {
     // MARK: - Property
     case attribute(entity: String, key: String, value: JSONValue)
-    // `entity` is `relation` of `counterpart`, the fluent's `a` and `b`.
+    /// `entity` is `relation` of `counterpart`, the fluent's `a` and `b`.
     case relation(entity: String, relation: String, counterpart: String)
     
-    // The entity whose stage a `stage` beside the fluent names: an attribute's `entity`, a relation's `a`.
+    /// The entity whose stage a `stage` beside the fluent names: an attribute's `entity`, a relation's `a`.
     var entity: String {
         switch self {
         case let .attribute(entity, _, _):

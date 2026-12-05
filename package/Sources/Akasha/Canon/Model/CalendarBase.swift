@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// Another calendar's `base`: one granule of its last unit lasts `count` granules of `unit` of `calendar` (AKASHA-3,
-// Other calendars).
+/// Another calendar's `base`: one granule of its last unit lasts `count` granules of `unit` of `calendar` (AKASHA-3,
+/// Other calendars).
 struct CalendarBase: Equatable {
     // MARK: - Property
     let calendar: String

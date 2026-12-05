@@ -3,17 +3,17 @@
 //  Akasha
 //
 
-// A unit of a calendar's chain (AKASHA-3, The calendar record).
+/// A unit of a calendar's chain (AKASHA-3, The calendar record).
 struct CalendarUnit: Equatable {
     // MARK: - Property
     let name: String
-    // `nil` on the first unit, which nothing holds.
+    /// `nil` on the first unit, which nothing holds.
     let per: UnitCount?
-    // The number of the first of this unit inside its parent.
+    /// The number of the first of this unit inside its parent.
     let first: Int
     
     // MARK: - Initializer
-    // `per` is absent on the first unit, so there it is `extra`, and required on every other.
+    /// `per` is absent on the first unit, so there it is `extra`, and required on every other.
     init?(_ field: Field, isFirst: Bool, reader: FormReader) {
         guard var object = reader.object(field) else { return nil }
         

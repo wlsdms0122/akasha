@@ -9,8 +9,8 @@ import Testing
 @Suite("Claims Question Tests")
 struct ClaimsQuestionTests {
     // MARK: - Property
-    // Orin says at the start of year 12 that the feast happened and that Mara died before she was born; Mara comes to
-    // believe the feast happened at the start of year 13 and gives it up at the start of year 14.
+    /// Orin says at the start of year 12 that the feast happened and that Mara died before she was born; Mara comes to
+    /// believe the feast happened at the start of year 13 and gives it up at the start of year 14.
     private static let world = QuestionFixture.world + [
         #"{"type": "entity", "id": "orin", "kind": "person"}"#,
         TimeFixture.event("ev_say", TimeFixture.year(12) + #"""

@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// Reads the world's tables within the transaction its caller holds, and refuses a bundle that is not a world
-// (AKASHA-7) with every fault it finds.
+/// Reads the world's tables within the transaction its caller holds, and refuses a bundle that is not a world
+/// (AKASHA-7) with every fault it finds.
 struct WorldReader {
     // MARK: - Property
     private let database: Database
@@ -36,7 +36,7 @@ struct WorldReader {
     }
     
     // MARK: - Private
-    // A world later than the implementation is read no further, since its other tables may be of a later form.
+    /// A world later than the implementation is read no further, since its other tables may be of a later form.
     private func refuseLaterVersion(_ rows: [[String: DatabaseValue]]?) throws(StageRefusal<ShapeReason>) {
         guard let rows, rows.count == 1, let value = rows[0]["version"], let later = version(value),
             later > .implementation
@@ -47,8 +47,8 @@ struct WorldReader {
         throw StageRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)])
     }
     
-    // The rows of a table of the world, each by the names of the columns it holds of `columns`; `nil` where the
-    // table is missing. A name is SQLite's, the same however the case of its ASCII letters is written.
+    /// The rows of a table of the world, each by the names of the columns it holds of `columns`; `nil` where the
+    /// table is missing. A name is SQLite's, the same however the case of its ASCII letters is written.
     private func rows(
         of table: String,
         columns: [String],
@@ -144,8 +144,8 @@ struct WorldReader {
         return entries.sorted { $0.batch < $1.batch }
     }
     
-    // A column's value read by `read`, with a reason where it is not of its column's form; `nil` also where the
-    // table lacks the column, whose reason is the table's.
+    /// A column's value read by `read`, with a reason where it is not of its column's form; `nil` also where the
+    /// table lacks the column, whose reason is the table's.
     private func field<Value>(
         _ column: String,
         of row: [String: DatabaseValue],
@@ -162,7 +162,7 @@ struct WorldReader {
         return read
     }
     
-    // Text is read as UTF-8, which every text of the world is.
+    /// Text is read as UTF-8, which every text of the world is.
     private func text(_ value: DatabaseValue) -> String? {
         guard case let .text(bytes) = value else { return nil }
         
@@ -191,7 +191,7 @@ struct WorldReader {
         return elements
     }
     
-    // An array of ids, each a string, in ascending code point order.
+    /// An array of ids, each a string, in ascending code point order.
     private func ids(_ value: DatabaseValue) -> [String]? {
         guard let elements = array(value) else { return nil }
         
@@ -206,7 +206,7 @@ struct WorldReader {
         return ids
     }
     
-    // A record is an object whose `id` is the row's, where the row's is of its form.
+    /// A record is an object whose `id` is the row's, where the row's is of its form.
     private func record(_ value: DatabaseValue, id: String?) -> Record? {
         guard case let .object(object) = json(value), let record = Record(object) else { return nil }
         guard let id else { return record }

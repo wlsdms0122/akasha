@@ -3,24 +3,24 @@
 //  Akasha
 //
 
-// The `travel` check (AKASHA-4, Checks), run in each branch over the records that hold there and the stages read there
-// (AKASHA-9, Checking). A pair of stays of one stage fails when their places are not nested, no explained move of the
-// stage lies between them, and the time between them is less than the travel time of the trip between them, or, with
-// no travel time, is 0. A pair is reported where it fails in every history. The bounds `History` gives hold in every
-// history but may be looser than the histories, so each condition is read the way that refuses no world with a
-// history in which the pair is fine:
-//
-// - a stay is of a stage where it may mean no other: every other stage its reference may mean cannot hold it;
-// - an explained move of the stage lies between the two where it may in some history, and the pair is then not
-//   compared;
-// - the time between the two is read as its most, the greatest of 0 and the distance from the end of either to the
-//   start of the other;
-// - the travel time is that of the routes holding in the branch, the weakest over those with `period` the trip may
-//   or may not take and the means it may have: the later stay's where the order is fixed and no other stay may lie
-//   between, none or either stay's otherwise.
+/// The `travel` check (AKASHA-4, Checks), run in each branch over the records that hold there and the stages read there
+/// (AKASHA-9, Checking). A pair of stays of one stage fails when their places are not nested, no explained move of the
+/// stage lies between them, and the time between them is less than the travel time of the trip between them, or, with
+/// no travel time, is 0. A pair is reported where it fails in every history. The bounds `History` gives hold in every
+/// history but may be looser than the histories, so each condition is read the way that refuses no world with a
+/// history in which the pair is fine:
+///
+/// - a stay is of a stage where it may mean no other: every other stage its reference may mean cannot hold it;
+/// - an explained move of the stage lies between the two where it may in some history, and the pair is then not
+///   compared;
+/// - the time between the two is read as its most, the greatest of 0 and the distance from the end of either to the
+///   start of the other;
+/// - the travel time is that of the routes holding in the branch, the weakest over those with `period` the trip may
+///   or may not take and the means it may have: the later stay's where the order is fixed and no other stay may lie
+///   between, none or either stay's otherwise.
 struct TravelCheck {
     // MARK: - Property
-    // Routes with `period` serving one pair past which its travel time is not read.
+    /// Routes with `period` serving one pair past which its travel time is not read.
     private static let periodicLimit = 6
     
     private let history: History
@@ -66,7 +66,7 @@ struct TravelCheck {
         return reasons
     }
     
-    // The reason the pair fails with in every history; `nil` where it may not.
+    /// The reason the pair fails with in every history; `nil` where it may not.
     private func reason(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
@@ -132,8 +132,8 @@ struct TravelCheck {
         ])
     }
     
-    // The stages the stay's reference may mean in the map's branch: those it may mean that may hold it in some
-    // history.
+    /// The stages the stay's reference may mean in the map's branch: those it may mean that may hold it in some
+    /// history.
     private func stages(of stay: Stay, in map: StageMap) -> [StageKey] {
         map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).filter { key in
             guard let frame = map.frame(of: key, in: map.branch) else { return false }
@@ -145,7 +145,7 @@ struct TravelCheck {
         }
     }
     
-    // The most time between the two stays over the histories, as a length's `most`; `nil` where it is unbounded.
+    /// The most time between the two stays over the histories, as a length's `most`; `nil` where it is unbounded.
     private func gap(_ pair: (first: Stay, second: Stay)) -> Bound? {
         guard
             let after = history.distance(fromNode: pair.first.to, toNode: pair.second.from)?.most,
@@ -157,9 +157,9 @@ struct TravelCheck {
         return [after, before].reduce(Bound(0)) { most, bound in most.isTighter(than: bound) ? bound : most }
     }
     
-    // Whether the explained move may lie between the two in some history: one stay may be before it and the other
-    // after it. A stay is before it as a participant of its event or where it may end by the event's start, and
-    // after it as the stay it gives or where it may start from the event's end.
+    /// Whether the explained move may lie between the two in some history: one stay may be before it and the other
+    /// after it. A stay is before it as a participant of its event or where it may end by the event's start, and
+    /// after it as the stay it gives or where it may start from the event's end.
     private func mayLie(between pair: (first: Stay, second: Stay), _ move: Stay) -> Bool {
         guard let start = history.node(of: .event(move.event, .start)) else { return true }
         
@@ -173,9 +173,9 @@ struct TravelCheck {
         return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
     }
     
-    // The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
-    // every history, the later's `means` where no other stay may lie between and none where the later has none;
-    // otherwise none or the `means` of either.
+    /// The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
+    /// every history, the later's `means` where no other stay may lie between and none where the later has none;
+    /// otherwise none or the `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay]) -> [String?] {
         var order: (earlier: Stay, later: Stay)?
         if mustPrecede(pair.first.to, pair.second.from) {
@@ -200,12 +200,12 @@ struct TravelCheck {
         return isAlone ? [means] : [nil, means]
     }
     
-    // Whether `to` may lie no earlier than `from` in some history.
+    /// Whether `to` may lie no earlier than `from` in some history.
     private func mayPrecede(_ from: Int, _ to: Int) -> Bool {
         history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
     }
     
-    // Whether `to` lies no earlier than `from` in every history.
+    /// Whether `to` lies no earlier than `from` in every history.
     private func mustPrecede(_ from: Int, _ to: Int) -> Bool {
         history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
     }

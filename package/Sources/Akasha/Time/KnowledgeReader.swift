@@ -3,34 +3,34 @@
 //  Akasha
 //
 
-// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims): a `knows` or
-// `believes`, and the bounds and assertions of an event's `learns` effects and `uses` entries. Knowing an event or a
-// proposition is a fluent of the entity, read in its personal order as `FluentTimeReader` reads fluents: each source
-// is a start, each stop a stop, and before the first change the history gives the instant at which the entity came
-// to know through no recorded way, or none (`ChoiceTable`). Believing a proposition is the same fluent over the
-// entity's `believes` effects of an equal claim, with no way, no bound on the instant and no truth of its own.
-//
-// Both are read over the line of the point's reading (AKASHA-9, Knowing across branches): a way, stop or `believes`
-// effect counts in the reading of its stage in a branch its event holds in, where that reading is on the line, so a
-// `public` event is a way only in the branches it holds in. The instant lies in a reading of the line, and an event
-// that does not hold in the branch read in has no instant there. In one choice of stage for the point, for each way
-// and stop, and for the instant, with p the point's personal time:
-//
-// - it holds where some start given at or before p has no stop given from it to p, or where no change is given at or
-//   before p and the instant lies at or before p, not before the start of any event the known names;
-// - it fails where some stop given at or before p has no start given after it and at or before p, or where no change
-//   and no `tells` or `uses` way is given at or before p and there is no instant or it lies after p.
-//
-// A `tells` or `uses` way with no change before it puts the instant at or before itself, so no such way lies at or
-// before p where knowing fails before the first change. Knowing a proposition holds where the proposition is true and
-// the entity knows an event it is a `did` of, or the proposition's own fluent holds. Without an entity, some entity
-// but those of `except` holds it, read in a stage of it that holds the point. Failing at every instant of a time `at`
-// is read over a window whose instants are one interval, as each stretch from a start, or from the instant, to the
-// next stop missing it (`StageWindow`).
-//
-// It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the entity has a lived
-// stretch, whose personal time is not tracked, or where the line, or whether a way or a stop counts on it, is not
-// known (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims): a `knows` or
+/// `believes`, and the bounds and assertions of an event's `learns` effects and `uses` entries. Knowing an event or a
+/// proposition is a fluent of the entity, read in its personal order as `FluentTimeReader` reads fluents: each source
+/// is a start, each stop a stop, and before the first change the history gives the instant at which the entity came
+/// to know through no recorded way, or none (`ChoiceTable`). Believing a proposition is the same fluent over the
+/// entity's `believes` effects of an equal claim, with no way, no bound on the instant and no truth of its own.
+///
+/// Both are read over the line of the point's reading (AKASHA-9, Knowing across branches): a way, stop or `believes`
+/// effect counts in the reading of its stage in a branch its event holds in, where that reading is on the line, so a
+/// `public` event is a way only in the branches it holds in. The instant lies in a reading of the line, and an event
+/// that does not hold in the branch read in has no instant there. In one choice of stage for the point, for each way
+/// and stop, and for the instant, with p the point's personal time:
+///
+/// - it holds where some start given at or before p has no stop given from it to p, or where no change is given at or
+///   before p and the instant lies at or before p, not before the start of any event the known names;
+/// - it fails where some stop given at or before p has no start given after it and at or before p, or where no change
+///   and no `tells` or `uses` way is given at or before p and there is no instant or it lies after p.
+///
+/// A `tells` or `uses` way with no change before it puts the instant at or before itself, so no such way lies at or
+/// before p where knowing fails before the first change. Knowing a proposition holds where the proposition is true and
+/// the entity knows an event it is a `did` of, or the proposition's own fluent holds. Without an entity, some entity
+/// but those of `except` holds it, read in a stage of it that holds the point. Failing at every instant of a time `at`
+/// is read over a window whose instants are one interval, as each stretch from a start, or from the instant, to the
+/// next stop missing it (`StageWindow`).
+///
+/// It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the entity has a lived
+/// stretch, whose personal time is not tracked, or where the line, or whether a way or a stop counts on it, is not
+/// known (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -69,11 +69,11 @@ struct KnowledgeReader {
     }
     
     // MARK: - Public
-    // Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
-    // the event it names, or of each event the proposition names (AKASHA-4, Ways of knowing), but one with `way`, an
-    // explained learning, and one with `from`, which is held through the teller instead. An event selector picks only
-    // events that start no later than that end. Each `tells` or `uses` way of the event is held to the coming to know
-    // it rests on (`resting`).
+    /// Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
+    /// the event it names, or of each event the proposition names (AKASHA-4, Ways of knowing), but one with `way`, an
+    /// explained learning, and one with `from`, which is held through the teller instead. An event selector picks only
+    /// events that start no later than that end. Each `tells` or `uses` way of the event is held to the coming to know
+    /// it rests on (`resting`).
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
@@ -114,8 +114,8 @@ struct KnowledgeReader {
         }
     }
     
-    // The propositions the event asserts as a statement does (AKASHA-2, Facts): that of each `learns` effect without
-    // `ends`, and of each `uses` entry.
+    /// The propositions the event asserts as a statement does (AKASHA-2, Facts): that of each `learns` effect without
+    /// `ends`, and of each `uses` entry.
     func asserted(by event: Event) -> [Proposition] {
         var asserted: [Proposition] = []
         for effect in event.effects ?? [] {
@@ -132,9 +132,9 @@ struct KnowledgeReader {
         return asserted
     }
     
-    // Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
-    // entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
-    // when negated, and `nil` for an event. `.unknown` where it is not read.
+    /// Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
+    /// entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
+    /// when negated, and `nil` for an event. `.unknown` where it is not read.
     func constraints(
         of entity: String?,
         stage: String?,
@@ -157,8 +157,8 @@ struct KnowledgeReader {
         }
     }
     
-    // Where the entity believes the proposition at `moment` (AKASHA-2, Claims), or, negated, where it does not;
-    // without an entity, where some entity but those of `except` does, or none does. `.unknown` where it is not read.
+    /// Where the entity believes the proposition at `moment` (AKASHA-2, Claims), or, negated, where it does not;
+    /// without an entity, where some entity but those of `except` does, or none does. `.unknown` where it is not read.
     func constraints(
         of entity: String?,
         stage: String?,
@@ -195,9 +195,9 @@ struct KnowledgeReader {
         }
     }
     
-    // The events a proposition names (AKASHA-4, Ways of knowing): those whose ids it holds, itself or in a proposition
-    // inside it, as the `event` of a `did`, `knows` or `says`, a `stage`, the `a` or `b` of a `precedes`, or an
-    // anchor, alone or inside a time.
+    /// The events a proposition names (AKASHA-4, Ways of knowing): those whose ids it holds, itself or in a proposition
+    /// inside it, as the `event` of a `did`, `knows` or `says`, a `stage`, the `a` or `b` of a `precedes`, or an
+    /// anchor, alone or inside a time.
     func named(by proposition: Proposition) -> [String] {
         var named: [String] = []
         func noteEvent(_ event: String?) {
@@ -287,9 +287,9 @@ struct KnowledgeReader {
     }
     
     // MARK: - Private
-    // The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
-    // for `entity`, or for some entity but those of `except` where it is `nil`. `truth` is conjoined, or, negated,
-    // disjoined. A fluent not read is `.unknown`.
+    /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
+    /// for `entity`, or for some entity but those of `except` where it is `nil`. `truth` is conjoined, or, negated,
+    /// disjoined. A fluent not read is `.unknown`.
     private func read(
         of entity: String?,
         stage: String?,
@@ -329,10 +329,10 @@ struct KnowledgeReader {
         return [TimeConstraint(point.atoms).and(result)]
     }
     
-    // Some entity but those of `except` holds the fluent read in a stage of it that holds the point (AKASHA-2,
-    // Propositions): one alternative for each stage of each entity. Negated, none does: one constraint for each
-    // stage, that it does not hold the point, the fluent fails in it or `truth` holds. A stage not read is
-    // `.unknown` there.
+    /// Some entity but those of `except` holds the fluent read in a stage of it that holds the point (AKASHA-2,
+    /// Propositions): one alternative for each stage of each entity. Negated, none does: one constraint for each
+    /// stage, that it does not hold the point, the fluent fails in it or `truth` holds. A stage not read is
+    /// `.unknown` there.
     private func some(
         at point: StagePoint,
         except: [String],
@@ -372,12 +372,12 @@ struct KnowledgeReader {
         return [placed]
     }
     
-    // Where the fluent `missing` gives fails at every instant of a window whose instants are one interval (AKASHA-8,
-    // Time in propositions), for `entity` or, where it is `nil`, for every entity but those of `except`: in each
-    // stage the reference may mean there, read on the stage's line, or where another stage holds the instants; and
-    // without an entity, in every stage of every such entity, as some entity holds it at an instant where it does in
-    // a stage that holds the instant. `truth` is where the known proposition fails, disjoined to each constraint. An
-    // entity or stage not read is `.unknown` there.
+    /// Where the fluent `missing` gives fails at every instant of a window whose instants are one interval (AKASHA-8,
+    /// Time in propositions), for `entity` or, where it is `nil`, for every entity but those of `except`: in each
+    /// stage the reference may mean there, read on the stage's line, or where another stage holds the instants; and
+    /// without an entity, in every stage of every such entity, as some entity holds it at an instant where it does in
+    /// a stage that holds the instant. `truth` is where the known proposition fails, disjoined to each constraint. An
+    /// entity or stage not read is `.unknown` there.
     private func failing(
         of entity: String?,
         stage: String?,
@@ -420,8 +420,8 @@ struct KnowledgeReader {
         return constraints
     }
     
-    // Where the entity does not know at any instant of the window, read in one stage on `line`; `nil` where it is not
-    // read. Knowing that a `did` of an event holds where the entity knows the event, too, so neither may hold.
+    /// Where the entity does not know at any instant of the window, read in one stage on `line`; `nil` where it is not
+    /// read. Knowing that a `did` of an event holds where the entity knows the event, too, so neither may hold.
     private func missing(
         _ knowledge: Knowledge,
         by entity: String,
@@ -454,11 +454,11 @@ struct KnowledgeReader {
         }
     }
     
-    // Where knowing or believing misses the window, read in one stage on `line`: each start given lies after it, or
-    // a stop at or after the start is given at or before it; and there is no instant of coming to know or believe
-    // before the first change, it lies in no reading of the line or before the start of an event of `named`, or it
-    // lies after the window, or a change is given at or before it or the window. A point with more than one reading
-    // may have any of them, each a choice the constraint reads on its own. `nil` where the points are not read.
+    /// Where knowing or believing misses the window, read in one stage on `line`: each start given lies after it, or
+    /// a stop at or after the start is given at or before it; and there is no instant of coming to know or believe
+    /// before the first change, it lies in no reading of the line or before the start of an event of `named`, or it
+    /// lies after the window, or a change is given at or before it or the window. A point with more than one reading
+    /// may have any of them, each a choice the constraint reads on its own. `nil` where the points are not read.
     private func stretches(
         points: [KnowingPoint]?,
         instant coming: (node: Int, truth: Int),
@@ -499,11 +499,11 @@ struct KnowledgeReader {
         return result
     }
     
-    // Where a `tells` or `uses` way at one of `lines` rests on a coming to know (AKASHA-4, Ways of knowing): a start
-    // or stop of the entity knowing it is given on the way's line at or before the way, or, before the first change,
-    // the instant lies in a reading of the line that holds it, at or before the way and not before the start of any
-    // event the known names. Knowing a `did` rests on coming to know it or its event, as knowing an event is knowing
-    // each `did` of it that is true, and the way asserts this one.
+    /// Where a `tells` or `uses` way at one of `lines` rests on a coming to know (AKASHA-4, Ways of knowing): a start
+    /// or stop of the entity knowing it is given on the way's line at or before the way, or, before the first change,
+    /// the instant lies in a reading of the line that holds it, at or before the way and not before the start of any
+    /// event the known names. Knowing a `did` rests on coming to know it or its event, as knowing an event is knowing
+    /// each `did` of it that is true, and the way asserts this one.
     private func resting(
         of knowledge: Knowledge,
         by entity: String,
@@ -521,8 +521,8 @@ struct KnowledgeReader {
         }
     }
     
-    // Where the way rests on coming to know `knowledge`, which is not before the start of any event in `named`;
-    // `unknown` where it is not read.
+    /// Where the way rests on coming to know `knowledge`, which is not before the start of any event in `named`;
+    /// `unknown` where it is not read.
     private func resting(
         of knowledge: Knowledge,
         named: [String],
@@ -554,8 +554,8 @@ struct KnowledgeReader {
         return result
     }
     
-    // Where the entity knows at `point`, read on `line`, or where it does not when negated; `nil` where it is not
-    // read. Knowing that a `did` of an event holds where the entity knows the event, too.
+    /// Where the entity knows at `point`, read on `line`, or where it does not when negated; `nil` where it is not
+    /// read. Knowing that a `did` of an event holds where the entity knows the event, too.
     private func knowing(
         _ knowledge: Knowledge,
         by entity: String,
@@ -593,10 +593,10 @@ struct KnowledgeReader {
         }
     }
     
-    // Where the entity's knowing or believing holds at `point`, read on `line`, or where it fails when negated; `nil`
-    // where it is not read. `points` are its changes and ways, `nil` where they are not read, `coming` the nodes of
-    // its coming to know or believe before the first change, which there is not where `hasInstant` is false, and
-    // `named` the events whose starts that instant is not before.
+    /// Where the entity's knowing or believing holds at `point`, read on `line`, or where it fails when negated; `nil`
+    /// where it is not read. `points` are its changes and ways, `nil` where they are not read, `coming` the nodes of
+    /// its coming to know or believe before the first change, which there is not where `hasInstant` is false, and
+    /// `named` the events whose starts that instant is not before.
     private func fluent(
         points: [KnowingPoint]?,
         instant coming: (node: Int, truth: Int),
@@ -643,9 +643,9 @@ struct KnowledgeReader {
         return result
     }
     
-    // Holding, a start given at or before `point` and no stop given from it to `point`; failing, a stop given at or
-    // before `point` and no start given after it and at or before `point`. A start and a stop at one personal time
-    // leave it stopped.
+    /// Holding, a start given at or before `point` and no stop given from it to `point`; failing, a stop given at or
+    /// before `point` and no start given after it and at or before `point`. A start and a stop at one personal time
+    /// leave it stopped.
     private func changed(
         at point: PersonalPoint,
         points: [(point: KnowingPoint, reading: PersonalPoint)],
@@ -667,7 +667,7 @@ struct KnowledgeReader {
         return result
     }
     
-    // No change given at or before `point`, and, when failing, no `tells` or `uses` way either.
+    /// No change given at or before `point`, and, when failing, no `tells` or `uses` way either.
     private func unchanged(
         at point: PersonalPoint,
         points: [(point: KnowingPoint, reading: PersonalPoint)],
@@ -685,8 +685,8 @@ struct KnowledgeReader {
         TimeConstraint([first.atMost(second, isStrict: isStrict)])
     }
     
-    // Each way and stop of the entity knowing it that counts on the line; `nil` where the known event is not one, or
-    // where whether one counts on the line is not known.
+    /// Each way and stop of the entity knowing it that counts on the line; `nil` where the known event is not one, or
+    /// where whether one counts on the line is not known.
     private func points(
         of knowledge: Knowledge,
         by entity: String,
@@ -774,9 +774,9 @@ struct KnowledgeReader {
         return points
     }
     
-    // Each start and stop of the entity believing the proposition (AKASHA-2, Claims) that counts on the line: the end
-    // of each event with a `believes` effect of the entity whose claim is equal to it, a stop where the effect has
-    // `ends`, in the stages the effect's reference may mean; `nil` where whether one counts on the line is not known.
+    /// Each start and stop of the entity believing the proposition (AKASHA-2, Claims) that counts on the line: the end
+    /// of each event with a `believes` effect of the entity whose claim is equal to it, a stop where the effect has
+    /// `ends`, in the stages the effect's reference may mean; `nil` where whether one counts on the line is not known.
     private func points(
         believing proposition: Proposition,
         by entity: String,
@@ -807,7 +807,7 @@ struct KnowledgeReader {
         return points
     }
     
-    // The instant at `node` read in each reading of the line, and where that reading holds it.
+    /// The instant at `node` read in each reading of the line, and where that reading holds it.
     private func instants(
         of entity: String,
         at node: Int,
@@ -827,16 +827,16 @@ struct KnowledgeReader {
         }
     }
     
-    // Whether a history of the branch read in may give an instant of coming to know it through no recorded way: not
-    // for an event that does not hold there (AKASHA-9, Knowing across branches).
+    /// Whether a history of the branch read in may give an instant of coming to know it through no recorded way: not
+    /// for an event that does not hold there (AKASHA-9, Knowing across branches).
     private func hasInstant(_ knowledge: Knowledge) -> Bool {
         guard case let .event(event) = knowledge else { return true }
         
         return map.branches(of: event).contains(map.branch)
     }
     
-    // Where a `learns` effect at `id` is of what is known, and where it is not; `nil` where it never is. A `learns`
-    // with `ends` that a `did` of the known event is a stop of knowing the event too.
+    /// Where a `learns` effect at `id` is of what is known, and where it is not; `nil` where it never is. A `learns`
+    /// with `ends` that a `did` of the known event is a stop of knowing the event too.
     private func picking(
         _ learning: Learning,
         of knowledge: Knowledge,
@@ -861,9 +861,9 @@ struct KnowledgeReader {
         }
     }
     
-    // Where the selector of a `learns` effect at `id` picks the event, and where it does not (AKASHA-4, Ways of
-    // knowing): among the events that start no later than the effect's event ends, `during` picks each whose start
-    // the time allows, and `involves` each the entity is a participant of or involved in.
+    /// Where the selector of a `learns` effect at `id` picks the event, and where it does not (AKASHA-4, Ways of
+    /// knowing): among the events that start no later than the effect's event ends, `during` picks each whose start
+    /// the time allows, and `involves` each the entity is a participant of or involved in.
     private func selection(
         _ selector: EventSelector,
         picks known: String,

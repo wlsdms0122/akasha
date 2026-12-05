@@ -3,12 +3,12 @@
 //  Akasha
 //
 
-// An entry of an impact's `records`: an id held on one side only, or whose records before and after are not equal.
+/// An entry of an impact's `records`: an id held on one side only, or whose records before and after are not equal.
 enum RecordChange: Equatable, Sendable {
     // MARK: - Property
-    // For an added event, with its range as AKASHA-8 writes it.
+    /// For an added event, with its range as AKASHA-8 writes it.
     case added(String, range: JSONValue? = nil)
-    // With the fields that differ, in ascending code point order of their names.
+    /// With the fields that differ, in ascending code point order of their names.
     case replaced(String, fields: [FieldChange])
     case deleted(String)
     
@@ -37,7 +37,7 @@ enum RecordChange: Equatable, Sendable {
     }
     
     // MARK: - Initializer
-    // The change from `old` to `new` of the record with `id`, `nil` where there is none.
+    /// The change from `old` to `new` of the record with `id`, `nil` where there is none.
     init?(id: String, old: Record?, new: Record?) {
         switch (old, new) {
         case (.none, .none):

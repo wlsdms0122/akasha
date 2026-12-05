@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// An event's point a record names (AKASHA-8, Points). A `mark` names one in a `truth` question only, so a record
-// holding it is not of the form.
+/// An event's point a record names (AKASHA-8, Points). A `mark` names one in a `truth` question only, so a record
+/// holding it is not of the form.
 struct Anchor: Equatable {
     // MARK: - Property
     let event: String

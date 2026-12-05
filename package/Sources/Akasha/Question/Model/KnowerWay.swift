@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// A way a knower of `who` knows (AKASHA-6, Questions): its name, the event that gives it, the event it is a way of
-// knowing where the question asks of a proposition that is a `did` of it, and, in a world with branches, the branch
-// whose records give it.
+/// A way a knower of `who` knows (AKASHA-6, Questions): its name, the event that gives it, the event it is a way of
+/// knowing where the question asks of a proposition that is a `did` of it, and, in a world with branches, the branch
+/// whose records give it.
 struct KnowerWay: Equatable {
     // MARK: - Property
     let name: KnowingWayName
@@ -37,7 +37,7 @@ struct KnowerWay: Equatable {
     }
     
     // MARK: - Public
-    // Ordered as the tables of ways, then by event, a way without `of` before one with it, and then by branch.
+    /// Ordered as the tables of ways, then by event, a way without `of` before one with it, and then by branch.
     func precedes(_ other: KnowerWay) -> Bool {
         if name != other.name {
             return name.rank < other.name.rank

@@ -12,7 +12,7 @@ struct ImpactReaderTests {
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
     private static let born = #""effects": [{"kind": "exists", "entity": "mara"}]"#
-    // Mara says, at day 10, that `ev_b` ends before `ev_a` starts.
+    /// Mara says, at day 10, that `ev_b` ends before `ev_a` starts.
     private static let saying = TimeFixture.event("ev_q", #"""
         \#(TimeFixture.day(10)), "effects": [{"kind": "says", "entity": "mara",
         "claim": {"precedes": {"a": "ev_b", "b": "ev_a"}}}]
@@ -240,7 +240,7 @@ struct ImpactReaderTests {
         try CanonValidator().time(try fixture.canon(texts))
     }
     
-    // The records part of the batch that makes `after` of `before`.
+    /// The records part of the batch that makes `after` of `before`.
     private func changes(_ before: [String], _ after: [String]) throws -> [RecordChange] {
         let old = try before.map { try record($0) }
         let new = try after.map { try record($0) }
@@ -269,7 +269,7 @@ struct ImpactReaderTests {
         return writer.write(part)
     }
     
-    // The range from the first hour of day `first` to the last hour of day `last` of month 1 of year 1.
+    /// The range from the first hour of day `first` to the last hour of day `last` of month 1 of year 1.
     private func days(_ first: Int, _ last: Int) -> String {
         #"""
         {"earliest": {"year": 1, "month": 1, "day": \#(first), "hour": 0},

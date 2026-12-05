@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-// An operation of a batch that has the form to be applied, with its index in `ops`.
+/// An operation of a batch that has the form to be applied, with its index in `ops`.
 enum Operation {
     // MARK: - Property
     case put(Record, index: Int)
     case delete(String, index: Int)
     
-    // As a batch of its form writes it, which the log keeps.
+    /// As a batch of its form writes it, which the log keeps.
     var json: JSONValue {
         switch self {
         case let .put(record, _):

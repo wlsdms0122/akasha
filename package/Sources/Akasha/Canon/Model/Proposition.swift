@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// A proposition (AKASHA-2, Propositions), by which one of its keys it holds. AKASHA-1's table of discriminators
-// leaves out `says`, `believes` and `exists`, which AKASHA-2 gives as forms, so they are keys here as well.
+/// A proposition (AKASHA-2, Propositions), by which one of its keys it holds. AKASHA-1's table of discriminators
+/// leaves out `says`, `believes` and `exists`, which AKASHA-2 gives as forms, so they are keys here as well.
 indirect enum Proposition: Equatable {
     // MARK: - Property
     private static let keys = [
@@ -14,7 +14,7 @@ indirect enum Proposition: Equatable {
     
     case did(entity: String?, stage: String?, event: String, role: String?)
     case says(entity: String, stage: String?, that: Proposition, event: String)
-    // Without `entity`, some entity but those of `except`.
+    /// Without `entity`, some entity but those of `except`.
     case knows(entity: String?, stage: String?, knowledge: Knowledge, at: Moment, except: [String]?)
     case believes(entity: String?, stage: String?, that: Proposition, at: Moment, except: [String]?)
     case located(entity: String, stage: String?, place: String, at: Moment)
@@ -22,12 +22,12 @@ indirect enum Proposition: Equatable {
     case age(entity: String, stage: String?, value: Int, at: Moment, calendar: String?)
     case lived(entity: String, stage: String?, from: Anchor, to: Anchor, value: Span)
     case elapsed(from: Anchor, to: Anchor, value: Span)
-    // The event `a` ends no later than the event `b` starts.
+    /// The event `a` ends no later than the event `b` starts.
     case precedes(earlier: String, later: String)
     case when(point: Anchor, time: Time)
     case fluent(Fluent, stage: String?, at: Moment)
     case not(Proposition)
-    // `{"in": <branch id>, "holds": <proposition>}`.
+    /// `{"in": <branch id>, "holds": <proposition>}`.
     case holdsIn(branch: String, proposition: Proposition)
     case text(String, truth: Bool?)
     
@@ -65,8 +65,8 @@ indirect enum Proposition: Equatable {
         self = proposition
     }
     
-    // The proposition of the form `key` names, from the object under `key`. A value built here may still be
-    // refused: the caller holds it to the problems the reader gathered.
+    /// The proposition of the form `key` names, from the object under `key`. A value built here may still be
+    /// refused: the caller holds it to the problems the reader gathered.
     private init?(form key: String, of object: FieldObject?, reader: FormReader) {
         guard var object else { return nil }
         defer { object.close(in: reader) }
@@ -157,7 +157,7 @@ indirect enum Proposition: Equatable {
         self = .says(entity: entity, stage: stage, that: that, event: event)
     }
     
-    // A `knows` or a `believes`, which differ in what is known or believed alone.
+    /// A `knows` or a `believes`, which differ in what is known or believed alone.
     private init?(knowing key: String, of object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.field("entity"), of: .entity)
         let stage = reader.stage(object.field("stage"), of: entity)

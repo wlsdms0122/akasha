@@ -3,12 +3,12 @@
 //  Akasha
 //
 
-// `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
-// `true` where it is picked in every history and `open` where `during` picks it in some histories and not in others,
-// or `undecided`, listed as an `open` one is (AKASHA-6, Answers).
-// `entity` picks the events it is a participant of, is involved in, or is named in an effect of, as the effect's
-// `entity` or `a`, `b`, `place`, `from` or an entry of `to`; `place` picks those with a place reference to a place it
-// contains; `during` those whose start the time allows.
+/// `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
+/// `true` where it is picked in every history and `open` where `during` picks it in some histories and not in others,
+/// or `undecided`, listed as an `open` one is (AKASHA-6, Answers).
+/// `entity` picks the events it is a participant of, is involved in, or is named in an effect of, as the effect's
+/// `entity` or `a`, `b`, `place`, `from` or an entry of `to`; `place` picks those with a place reference to a place it
+/// contains; `during` those whose start the time allows.
 struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -19,7 +19,7 @@ struct TimelineQuestion: Question {
     private let during: Time?
     
     // MARK: - Initializer
-    // At least one of `entity`, `place` and `during`, else `"form"` at the input.
+    /// At least one of `entity`, `place` and `during`, else `"form"` at the input.
     init?(_ input: QuestionInput) {
         let entityField = input.field("entity")
         let placeField = input.field("place")
@@ -85,8 +85,8 @@ struct TimelineQuestion: Question {
         return (event.effects ?? []).contains { named(by: $0).contains(entity) }
     }
     
-    // The entities an effect names as the value of one of its own fields or an element of one, not inside its claim or
-    // its `that`.
+    /// The entities an effect names as the value of one of its own fields or an element of one, not inside its claim or
+    /// its `that`.
     private func named(by effect: Effect) -> [String] {
         switch effect {
         case let .exists(entity, _):
@@ -112,8 +112,8 @@ struct TimelineQuestion: Question {
         }
     }
     
-    // Its place references (AKASHA-4, Event fields read here): its `place`, the `place` of each entry of its
-    // `participants`, and the `place` of each `location` effect.
+    /// Its place references (AKASHA-4, Event fields read here): its `place`, the `place` of each entry of its
+    /// `participants`, and the `place` of each `location` effect.
     private func places(of event: Event) -> [String] {
         var places = event.place.map { [$0] } ?? []
         places += (event.participants ?? []).compactMap(\.place)
@@ -126,7 +126,7 @@ struct TimelineQuestion: Question {
         return places
     }
     
-    // The event's range: `earliest` its start's, `latest` its end's (AKASHA-8, Ranges, lengths and ages).
+    /// The event's range: `earliest` its start's, `latest` its end's (AKASHA-8, Ranges, lengths and ages).
     private func entry(of event: String, truth: Truth) -> JSONValue {
         let start = world.history.timeRange(of: .event(event, .start))
         let end = world.history.timeRange(of: .event(event, .end))

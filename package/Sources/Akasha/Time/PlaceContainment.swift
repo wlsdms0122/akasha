@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-// The places of the world and what contains what (AKASHA-4, Event fields read here): a place contains itself, the
-// places `within` it, and so on down. The places are numbered from 1 in depth-first order from each place `within`
-// no place, children in ascending code point order of their ids, so the places a place contains are one run of
-// numbers.
+/// The places of the world and what contains what (AKASHA-4, Event fields read here): a place contains itself, the
+/// places `within` it, and so on down. The places are numbered from 1 in depth-first order from each place `within`
+/// no place, children in ascending code point order of their ids, so the places a place contains are one run of
+/// numbers.
 struct PlaceContainment {
     // MARK: - Property
-    // By place, the places that contain it other than itself, the nearest first.
+    /// By place, the places that contain it other than itself, the nearest first.
     private let containers: [String: [String]]
-    // By place, its number and the last number of a place it contains.
+    /// By place, its number and the last number of a place it contains.
     private let runs: [String: ClosedRange<Int>]
     
     // MARK: - Initializer
@@ -65,12 +65,12 @@ struct PlaceContainment {
         place == other || (containers[other] ?? []).contains(place)
     }
     
-    // The places that contain `place` other than itself.
+    /// The places that contain `place` other than itself.
     func containers(of place: String) -> [String] {
         containers[place] ?? []
     }
     
-    // The numbers of the places `place` contains; `nil` for a place no record gives or one in a cycle.
+    /// The numbers of the places `place` contains; `nil` for a place no record gives or one in a cycle.
     func run(of place: String) -> ClosedRange<Int>? {
         runs[place]
     }

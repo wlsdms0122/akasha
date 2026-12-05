@@ -3,18 +3,18 @@
 //  Akasha
 //
 
-// Gathers, from the records of one world that hold in one branch, what an impact's `fluent` reads of each entity
-// (AKASHA-1, Acceptance): every fluent naming it that a record starts or stops by name or holds in a proposition
-// (AKASHA-5, Fluents), each event and proposition it has a way or a stop of knowing or that a `knows` proposition of it
-// holds (AKASHA-4, Ways of knowing), and each proposition a `believes` effect of it holds as its claim or a `believes`
-// proposition of it holds (AKASHA-2, Claims).
-//
-// A topic is left out where it names a record that the world, or the other world compared with it, does not hold as
-// its reference requires: an event only one of the two worlds holds, and an entity or a stage either cannot read.
+/// Gathers, from the records of one world that hold in one branch, what an impact's `fluent` reads of each entity
+/// (AKASHA-1, Acceptance): every fluent naming it that a record starts or stops by name or holds in a proposition
+/// (AKASHA-5, Fluents), each event and proposition it has a way or a stop of knowing or that a `knows` proposition of
+/// it holds (AKASHA-4, Ways of knowing), and each proposition a `believes` effect of it holds as its claim or a
+/// `believes` proposition of it holds (AKASHA-2, Claims).
+///
+/// A topic is left out where it names a record that the world, or the other world compared with it, does not hold as
+/// its reference requires: an event only one of the two worlds holds, and an entity or a stage either cannot read.
 struct FluentTopicReader {
     // MARK: - Property
     private let world: WorldHistory
-    // The world compared with it.
+    /// The world compared with it.
     private let other: Canon
     private let wayReader = KnowingWayReader()
     
@@ -25,7 +25,7 @@ struct FluentTopicReader {
     }
     
     // MARK: - Public
-    // By entity, each topic once, in the order the records give them; a `public` event is a topic of every entity.
+    /// By entity, each topic once, in the order the records give them; a `public` event is a topic of every entity.
     func topics(in branch: String?) -> [String: [FluentTopic]] {
         var gathered: [String: [FluentTopic]] = [:]
         var publicEvents: [String] = []
@@ -65,7 +65,7 @@ struct FluentTopicReader {
         gathered[entity, default: []].append(topic)
     }
     
-    // A fluent is a topic of each entity it names: an attribute's `entity`, a relation's `a` and `b`.
+    /// A fluent is a topic of each entity it names: an attribute's `entity`, a relation's `a` and `b`.
     private func add(_ fluent: Fluent, into gathered: inout [String: [FluentTopic]]) {
         add(.fluent(fluent), of: fluent.entity, into: &gathered)
         if case let .relation(_, _, counterpart) = fluent {
@@ -73,7 +73,7 @@ struct FluentTopicReader {
         }
     }
     
-    // The value at `path` of nested objects.
+    /// The value at `path` of nested objects.
     private func member(_ path: [String], of object: JSONObject) -> JSONValue? {
         var value: JSONValue? = .object(object)
         for name in path {
@@ -85,7 +85,7 @@ struct FluentTopicReader {
         return value
     }
     
-    // An entity's `attributes` and `relations`, which start their fluents before every point of world time.
+    /// An entity's `attributes` and `relations`, which start their fluents before every point of world time.
     private func gather(_ entity: Entity, id: String, into gathered: inout [String: [FluentTopic]]) {
         for attribute in entity.attributes?.members ?? [] {
             add(.attribute(entity: id, key: attribute.name, value: attribute.value), into: &gathered)
@@ -96,7 +96,7 @@ struct FluentTopicReader {
         }
     }
     
-    // An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
+    /// An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
     private func gather(_ effect: Effect, written: JSONObject?, into gathered: inout [String: [FluentTopic]]) {
         switch effect {
         case let .attribute(entity, _, key, value):
@@ -119,8 +119,8 @@ struct FluentTopicReader {
         }
     }
     
-    // Knowing what a way or a stop of knowing is of, and what its proposition holds: each event a selector may pick,
-    // and for a stop that a `did` of an event, that event too.
+    /// Knowing what a way or a stop of knowing is of, and what its proposition holds: each event a selector may pick,
+    /// and for a stop that a `did` of an event, that event too.
     private func gather(_ way: KnowingWay, branch: String?, into gathered: inout [String: [FluentTopic]]) {
         switch way.learning {
         case let .event(event):
@@ -139,7 +139,7 @@ struct FluentTopicReader {
         }
     }
     
-    // Knowing an event or a proposition, from a `uses` entry or a `learns` effect, and what the proposition holds.
+    /// Knowing an event or a proposition, from a `uses` entry or a `learns` effect, and what the proposition holds.
     private func gather(
         _ knowledge: Knowledge,
         written: JSONValue?,
@@ -158,8 +158,8 @@ struct FluentTopicReader {
         }
     }
     
-    // The fluents a proposition holds, and the knowing and believing its `knows` and `believes` with an `entity` hold,
-    // itself or in a proposition inside it.
+    /// The fluents a proposition holds, and the knowing and believing its `knows` and `believes` with an `entity` hold,
+    /// itself or in a proposition inside it.
     private func gather(
         _ proposition: Proposition,
         written: JSONValue?,
@@ -200,8 +200,8 @@ struct FluentTopicReader {
         }
     }
     
-    // The events of the branch a selector may pick in some history: every one `involves` names a participant of or
-    // involves, and every one for `during`, whose times the histories place.
+    /// The events of the branch a selector may pick in some history: every one `involves` names a participant of or
+    /// involves, and every one for `during`, whose times the histories place.
     private func events(picked selector: EventSelector, in branch: String?) -> [String] {
         world.canon.records.compactMap { record in
             guard let event = record.event, event.holds(in: branch) else { return nil }
@@ -214,7 +214,7 @@ struct FluentTopicReader {
         }
     }
     
-    // The element at `index` of the record's array `name`, an object.
+    /// The element at `index` of the record's array `name`, an object.
     private func element(_ index: Int, of name: String, in record: CanonRecord) -> JSONObject? {
         guard
             case let .array(elements) = record.object[name],
@@ -227,7 +227,7 @@ struct FluentTopicReader {
         return object
     }
     
-    // Whether both worlds hold every record the topic names as its reference requires.
+    /// Whether both worlds hold every record the topic names as its reference requires.
     private func isHeld(_ topic: FluentTopic) -> Bool {
         let references: [Reference]
         switch topic {

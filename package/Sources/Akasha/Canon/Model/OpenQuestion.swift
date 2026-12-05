@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A record of type `open`: a question the author has left undecided, about the records `about` names (AKASHA-5).
+/// A record of type `open`: a question the author has left undecided, about the records `about` names (AKASHA-5).
 struct OpenQuestion: Equatable {
     // MARK: - Property
     let question: String

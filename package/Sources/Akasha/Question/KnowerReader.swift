@@ -3,17 +3,17 @@
 //  Akasha
 //
 
-// Reads who knows an event or a proposition in a branch (AKASHA-6, Questions: `who`): each entity with a way or a
-// stop of knowing it in every history (AKASHA-4, Ways of knowing), with each way's name and the event that gives it,
-// and the events that give each stop. Of a proposition that is a `did` of an event and is not `false`, the ways and
-// stops of knowing that event count too, each way with `of`; an `undecided` one is not `false` as given, and is
-// listed as an `open` one is (AKASHA-6, Answers).
-//
-// A way or a stop counts for an entity in the branch where the record that gives it holds there, and otherwise where
-// it is given in a branch whose readings of each stage it may mean lie on the line of a stage of the entity in the
-// branch (AKASHA-9, Knowing across branches); where that line is not known, it does not count. A `learns` of an event
-// selector is of the event where the selector picks it in every history, and a `public` way is given where the event
-// holds and the entity exists at its end in every history.
+/// Reads who knows an event or a proposition in a branch (AKASHA-6, Questions: `who`): each entity with a way or a
+/// stop of knowing it in every history (AKASHA-4, Ways of knowing), with each way's name and the event that gives it,
+/// and the events that give each stop. Of a proposition that is a `did` of an event and is not `false`, the ways and
+/// stops of knowing that event count too, each way with `of`; an `undecided` one is not `false` as given, and is
+/// listed as an `open` one is (AKASHA-6, Answers).
+///
+/// A way or a stop counts for an entity in the branch where the record that gives it holds there, and otherwise where
+/// it is given in a branch whose readings of each stage it may mean lie on the line of a stage of the entity in the
+/// branch (AKASHA-9, Knowing across branches); where that line is not known, it does not count. A `learns` of an event
+/// selector is of the event where the selector picks it in every history, and a `public` way is given where the event
+/// holds and the entity exists at its end in every history.
 struct KnowerReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -25,7 +25,7 @@ struct KnowerReader {
     }
     
     // MARK: - Public
-    // Each knower `{"entity", "ways", "stops"}`, ordered by entity, its ways as `KnowerWay` orders them.
+    /// Each knower `{"entity", "ways", "stops"}`, ordered by entity, its ways as `KnowerWay` orders them.
     func knowers(of knowledge: Knowledge, in branch: String?) -> [JSONValue] {
         let history = world.history.reading(in: branch)
         var known: [(knowledge: Knowledge, of: String?)] = [(knowledge: knowledge, of: nil)]
@@ -83,9 +83,9 @@ struct KnowerReader {
     }
     
     // MARK: - Private
-    // The branches whose records give the way and in which it counts for its entity read in the branch of `history`:
-    // that branch where its event holds there, and otherwise each branch its event holds in whose readings of the
-    // stages it may mean lie on the entity's lines.
+    /// The branches whose records give the way and in which it counts for its entity read in the branch of `history`:
+    /// that branch where its event holds there, and otherwise each branch its event holds in whose readings of the
+    /// stages it may mean lie on the entity's lines.
     private func branches(giving way: KnowingWay, in history: History) -> [String?] {
         let held = history.map.branches(of: way.event)
         if held.contains(history.map.branch) {
@@ -99,7 +99,7 @@ struct KnowerReader {
         }
     }
     
-    // Whether each of `stages`, read in `other`, lies on the line of a stage of the entity in the branch of `history`.
+    /// Whether each of `stages`, read in `other`, lies on the line of a stage of the entity in the branch of `history`.
     private func isOnLine(_ stages: [StageKey], of entity: String, in other: String?, history: History) -> Bool {
         var onLine: Set<StageKey> = []
         for key in history.map.stages(meant: entity, stage: nil, at: nil) {
@@ -111,8 +111,8 @@ struct KnowerReader {
         return !stages.isEmpty && stages.allSatisfy { onLine.contains($0) }
     }
     
-    // Whether the way is a stop of knowing `knowledge` given in `branch`, `false` where it is a way, and `nil` where it
-    // is neither in every history. A stop that a `did` of an event is a stop of knowing the event.
+    /// Whether the way is a stop of knowing `knowledge` given in `branch`, `false` where it is a way, and `nil` where
+    /// it is neither in every history. A stop that a `did` of an event is a stop of knowing the event.
     private func isStop(_ way: KnowingWay, of knowledge: Knowledge, in branch: String?) -> Bool? {
         switch (way.learning, knowledge) {
         case let (.event(learned), .event(known)):
@@ -132,9 +132,9 @@ struct KnowerReader {
         }
     }
     
-    // Whether the selector of a `learns` effect of the event `learning` picks `known` in every history of `branch`:
-    // the event holds there and starts no later than `learning` ends, and the entity `involves` names is a participant
-    // of it or involved in it, or the time of `during` allows its start (AKASHA-4, Ways of knowing).
+    /// Whether the selector of a `learns` effect of the event `learning` picks `known` in every history of `branch`:
+    /// the event holds there and starts no later than `learning` ends, and the entity `involves` names is a participant
+    /// of it or involved in it, or the time of `during` allows its start (AKASHA-4, Ways of knowing).
     private func picks(_ selector: EventSelector, _ known: String, at learning: String, in branch: String?) -> Bool {
         guard let event = world.canon.record(known)?.event, event.holds(in: branch) else { return false }
         
@@ -153,8 +153,8 @@ struct KnowerReader {
         }
     }
     
-    // The `public` way of each entity knowing a `public` event: in each branch the event holds in where the entity is
-    // read in the branch of `history`, where it exists at the event's end in every history there.
+    /// The `public` way of each entity knowing a `public` event: in each branch the event holds in where the entity is
+    /// read in the branch of `history`, where it exists at the event's end in every history there.
     private func publicWays(of event: String, of target: String?, in history: History) -> [(String, KnowerWay)] {
         guard world.canon.record(event)?.event?.isPublic == true else { return [] }
         
