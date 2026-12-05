@@ -1,24 +1,6 @@
 {
  "events": [
   {
-   "id": "ev_census",
-   "range": {
-    "earliest": {
-     "day": 9,
-     "hour": 0,
-     "month": 2,
-     "year": 5
-    },
-    "latest": {
-     "day": 9,
-     "hour": 0,
-     "month": 2,
-     "year": 5
-    }
-   },
-   "truth": "true"
-  },
-  {
    "id": "ev_market",
    "range": {
     "earliest": {
@@ -50,6 +32,24 @@
      "hour": 0,
      "month": 2,
      "year": 4
+    }
+   },
+   "truth": "true"
+  },
+  {
+   "id": "ev_census",
+   "range": {
+    "earliest": {
+     "day": 9,
+     "hour": 0,
+     "month": 2,
+     "year": 5
+    },
+    "latest": {
+     "day": 9,
+     "hour": 0,
+     "month": 2,
+     "year": 5
     }
    },
    "truth": "true"
