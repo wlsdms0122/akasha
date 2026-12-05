@@ -1,0 +1,158 @@
+{
+ "rationale": "kain still angry on day 9 at 12:00 with no apology, past the insult's lapse",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_insult",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 9,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "day": 7
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_slap",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 12,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "hour": 2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_drink",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 13,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rumor",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 8,
+      "minute": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "oren",
+      "claim": {
+       "text": "lia betrayed kain"
+      },
+      "lasts": {
+       "day": 2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_letter",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 13
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "trusts",
+      "b": "kain",
+      "lasts": {
+       "hour": 30
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_angry",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "kain",
+       "key": "mood",
+       "value": "angry"
+      }
+     },
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 9,
+       "hour": 12,
+       "minute": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

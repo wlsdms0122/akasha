@@ -1,0 +1,115 @@
+{
+ "changes": [
+  {
+   "ages": {
+    "least": 0,
+    "most": 0
+   },
+   "change": "start",
+   "event": "ev_gift",
+   "fluent": {
+    "attribute": {
+     "entity": "lia",
+     "key": "mood",
+     "value": "glad"
+    }
+   },
+   "lapse": {
+    "range": null,
+    "truth": "open"
+   },
+   "lasts": {
+    "day": 3
+   },
+   "lived": {
+    "least": {
+     "strict": true,
+     "value": 1799
+    },
+    "most": {
+     "strict": true,
+     "value": 1801
+    }
+   },
+   "range": {
+    "earliest": {
+     "day": 2,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 2,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  {
+   "ages": {
+    "least": 0,
+    "most": 0
+   },
+   "change": "start",
+   "event": "ev_praise",
+   "fluent": {
+    "attribute": {
+     "entity": "lia",
+     "key": "mood",
+     "value": "glad"
+    }
+   },
+   "lapse": {
+    "range": {
+     "earliest": {
+      "day": 10,
+      "hour": 12,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 10,
+      "hour": 23,
+      "minute": 59,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "truth": "true"
+   },
+   "lasts": {
+    "day": 3
+   },
+   "lived": {
+    "least": {
+     "strict": true,
+     "value": 6118
+    },
+    "most": {
+     "strict": true,
+     "value": 6122
+    }
+   },
+   "range": {
+    "earliest": {
+     "day": 7,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 7,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    }
+   }
+  }
+ ]
+}
