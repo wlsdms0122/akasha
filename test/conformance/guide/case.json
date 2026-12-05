@@ -9,7 +9,7 @@
   {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"},
   {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
   {"ask": "age", "input": "age.json", "status": 0, "answer": "age-answer.json"},
-  {"batch": "04-try-early.json", "dryRun": true, "status": 1, "stage": "time",
+  {"ask": "claims", "input": "claims.json", "with": "04-try-early.json", "status": 1, "stage": "time",
    "ids": ["ev_bram_tells", "ev_fire", "ev_wedding", "st_cole_unaware"]},
   {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"}
  ]
