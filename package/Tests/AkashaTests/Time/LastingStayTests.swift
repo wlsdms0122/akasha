@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The lasting stays of places (AKASHA-4, Whereabouts in one history): where a place lies, the moves that take it
+/// The lasting stays of places (AKASHA-11, Whereabouts in one history): where a place lies, the moves that take it
 /// elsewhere, and the checks they meet.
 @Suite("Lasting Stay Tests")
 struct LastingStayTests {
