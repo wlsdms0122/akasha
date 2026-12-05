@@ -35,7 +35,7 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 | `record` | `{"id": <id>}` | `{"record": <record>, "start"?: <range>, "end"?: <range>}`: the record, and for an event the ranges of its start and of its end |
 | `find` | `{"text": <string>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text |
 | `search` | `{"text": <string>, "limit"?: <positive integer>}` | `{"reference": true, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, best first, at most `limit` of them (below) |
-| `timeline` | `{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}`, at least one of the three | `{"events": [{"id": <id>, "range": <range>, "truth": "true" \| "open"}]}`: every event that each given field picks, each with the event's range ([Timeline](#timeline)) |
+| `timeline` | `{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}`, at least one of the three | `{"events": [{"id": <id>, "range": <range>, "truth": "true" \| "open"}]}`: every event that each given field picks, each with the event's range, in the order of their starts ([Timeline](#timeline)) |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length: from the point `from` names to the point `to` names |
 | `order` | `{"a": <event id>, "b": <event id>}` | `{"order": "before" \| "after" \| "open"}`: the order of `a` and `b` ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `age` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"ages": <ages> \| null}`: the entity's ages at `at`, in the stage `stage` names or else in the stage a reference without it means there ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), `null` where it has none there |
@@ -45,7 +45,7 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 | `truth` | `{"marks"?: {<name>: <mark>}, "part"?: [<id>], "grounds"?: <boolean>, "items": [{"label": <string>, "proposition": <proposition>}]}` | `{"items": [{"label": <string>, "truth": <truth> \| "not-in-canon", "grounds"?: <grounds>}]}`: each item's truth (below), in the order asked, over the records `part` names where it is given, and, with `"grounds": true`, what decides it ([Grounds](#grounds)) |
 | `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" \| "stop", "range": <range>, "ages": <ages> \| null, "lived": <length> \| null, "lasts"?: <span>, "lapse"?: <lapse>}]}`: every effect that starts or stops a fluent the pattern matches (below) |
 | `claims` | `{"entity"?: <id>}` | `{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "lasts"?: <span>, "lapse"?: <lapse>}]}`: every claim ([AKASHA-2](../AKASHA-2/SPEC.md)), or, given an entity, every claim whose `says` or `believes` effect has it as `entity`, each with that effect's `entity` and its truth, and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, and, where its effect holds `lasts`, that span and the effect's lapse for believing the claim |
-| `open` | `{}` | `{"questions": [<open question>]}`: the open questions (below) |
+| `open` | `{"kind"?: <kind>}` | `{"questions": [<open question>]}`: the open questions, or with `kind` those of that kind alone (below) |
 | `fit` | `{"event": <event id>, "point": "start" \| "end", "from"?: <date>, "to"?: <date>}` | `{"stretches": [<stretch>], "undecided": [<stretch>]}`: the stretches of world time where that point can lie with every other record kept and every check met, within `from` and `to`, and those not decided (below) |
 
 ### Branches
@@ -66,6 +66,8 @@ In a branch, `timeline`, `changes` and `claims` read the events that hold there.
 
 So "what happened with her", "what happened at the old house" and "what happened in 1996" are one question, and "who passed the back corridor that night" is `place` and `during` together.
 
+The events are listed in a **topological order** of the order of their starts, over the one world clock: an event comes before another when its start is no later than the other's start in every history and earlier in some, and an event that comes before another is listed before it. Where more than one event may come next, the one with the least id, in ascending code point order, comes first, so the order is the same in every implementation. So an event is listed after an event `order` answers it is `"after"`, and after the event its `time` names in `{"after": <id>}`, unless their two starts are the same in every history.
+
 ### Search
 
 A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, by similarity of meaning, or by both, as the implementation chooses. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. Without `limit` an implementation returns as many as it chooses.
@@ -74,7 +76,7 @@ A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `quest
 
 ### Changes
 
-A **fluent pattern** is a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) with any of its fields left out but `key` of an `attribute` and `relation` of a `relation`. It matches every fluent of its form that has the values it gives.
+A **fluent pattern** is a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) with any of its fields left out. It matches every fluent of its form that has the values it gives, so `{"attribute": {"entity": "teo"}}` matches every attribute of `teo`, and `{"relation": {"a": "teo"}}` every relation of which `teo` is `a`.
 
 `changes` answers one entry for each effect of an event that starts a fluent the pattern matches, and for each `relation` effect with `ends` that stops one: the event's id, the fluent the effect names, `"start"` or `"stop"`, the range of the event's end, where the change takes place, the ages there of the fluent's entity, its `a` for a relation, in the stage the effect's reference means, or `null` where it has none ([AKASHA-8](../AKASHA-8/SPEC.md)), and the time that entity has lived there: its personal time in that stage at the change, written as a length ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)), or `null` where its first stage has no recorded start or the reference means no stage there. An `attribute` effect stops every other value of its key; those stops are not entries, and a pattern without `value` lists every value its key is given, in turn. An entity's own `attributes` and `relations` hold before every point and are not changes. An entry of a start whose effect holds `lasts` holds that span, and the effect's lapse for the fluent it starts (Answers); a lapse is not an entry of its own. Entries are ordered by event and then by fluent, as JSON text in the compact form of [AKASHA-7](../AKASHA-7/SPEC.md#text-forms).
 
@@ -147,6 +149,8 @@ The open questions are, in this order of kinds and within a kind by its key, com
 | `source` | `{"kind": "source", "entity": <id>, "event": <id>, "by": [<id>]}` or `{"kind": "source", "entity": <id>, "that": <proposition>, "by": [<id>]}`: an entity, an event or a proposition, and the events of the tellings and actings that need a source ([AKASHA-4](../AKASHA-4/SPEC.md#open-questions)), in ascending code point order | `entity`, then `event` or `that`, a `that` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)) |
 | `way` | `{"kind": "way", "entity": <id>, "places": [<id>, <id>], "trips": [{"stays": [<id>, <id>], "gap": <bound>}], "known": <integer>}`: an entity and two places in ascending code point order; for each pair of its stays between them that raises the question, the events that give the two stays, in ascending code point order, and the most time between them, a bound ([AKASHA-8](../AKASHA-8/SPEC.md)); and the known-way time in granules of the reference calendar's last unit ([AKASHA-11](../AKASHA-11/SPEC.md#routes)). `trips` is ordered by `stays` | `entity`, `places` |
 | `claim` | `{"kind": "claim", "claim": <name>}`: a claim whose truth is `"open"` | `claim` |
+
+With `kind`, one of the kinds of the table, the answer holds the open questions of that kind alone, in the same order. A `kind` that is none of them is not of its form, and refuses with problem `"form"` at `/kind`.
 
 ### Fit
 
