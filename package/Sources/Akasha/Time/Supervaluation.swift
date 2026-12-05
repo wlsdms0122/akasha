@@ -17,12 +17,18 @@ struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
     private let search: RelaxedSearch
+    // Each record that makes a constraint.
+    private let records: [RecordTime]
+    private let nodeCount: Int
+    private let visitLimit: Int
     
     // MARK: - Initializer
-    // `records` holds the constraints of each record that makes one.
-    init(table: PointTable, reader: RecordTimeReader, records: [[TimeConstraint]], visitLimit: Int) {
+    init(table: PointTable, reader: RecordTimeReader, records: [RecordTime], visitLimit: Int) {
         self.reader = reader
-        self.search = RelaxedSearch(nodeCount: table.count, records: records, visitLimit: visitLimit)
+        self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints), visitLimit: visitLimit)
+        self.records = records
+        self.nodeCount = table.count
+        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
@@ -39,10 +45,18 @@ struct Supervaluation {
     // The truth across the histories of `branch` (AKASHA-9, Histories): the proposition is read there, over the
     // readings there. `nil` is the one branch of a world without branches.
     func truth(of proposition: Proposition, in branch: String?) -> Truth {
-        Truth(
-            holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
-            fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
-        )
+        truth(of: proposition, in: branch, searching: search)
+    }
+    
+    // The truth across the histories of `branch` taken over the constraints of the records in `part` alone (AKASHA-6,
+    // Items). A part allows every history of the world and more, so a history found over it is not one of the world,
+    // and the truth is never `open`.
+    func truth(of proposition: Proposition, in branch: String?, over part: Set<String>) -> Truth {
+        let constraints = records.filter { part.contains($0.id) }.map(\.constraints)
+        let search = RelaxedSearch(nodeCount: nodeCount, records: constraints, visitLimit: visitLimit)
+        let truth = truth(of: proposition, in: branch, searching: search)
+        
+        return truth == .open ? .undecided : truth
     }
     
     // Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search cut at its
@@ -52,4 +66,10 @@ struct Supervaluation {
     }
     
     // MARK: - Private
+    private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {
+        Truth(
+            holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
+            fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+        )
+    }
 }

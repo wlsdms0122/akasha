@@ -127,7 +127,7 @@ struct TimeStage {
     
     // The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
     func supervaluation() -> Supervaluation {
-        Supervaluation(table: table, reader: reader, records: records.map(\.constraints), visitLimit: visitLimit)
+        Supervaluation(table: table, reader: reader, records: records, visitLimit: visitLimit)
     }
     
     // The network of every record's constraints.
