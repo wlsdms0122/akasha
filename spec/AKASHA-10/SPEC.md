@@ -24,9 +24,9 @@ A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs be
 | `akasha export <world> <folder>` | none | `{}`, after writing the export of the world into the folder, which it makes; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `akasha import <folder> <world>` | none | `{}`, after making the world from the export in the folder; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `akasha help`, `akasha --help` | none | text: each command with its arguments, input and output in a line, the names of the questions, and the exit statuses |
-| `akasha help <command>` | none | text: the command's arguments, input and output, and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
+| `akasha help <command>`, `akasha <command> ... --help` | none | text: the command's arguments, input and output, and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
 
-`help` writes text, for a reader and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
+A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for a reader and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
 
 - its command-line arguments are not of the forms above;
 - the `<world>` of `init` or `import`, or the `<folder>` of `export`, already exists;
