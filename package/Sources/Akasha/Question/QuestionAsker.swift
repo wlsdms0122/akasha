@@ -7,29 +7,30 @@
 /// it, in a world with branches in the branch the input names or else in each branch (AKASHA-6, Branches).
 struct QuestionAsker {
     // MARK: - Property
-    /// The questions this implementation answers, by name.
-    private static var questions: [String: any Question.Type] {
+    /// The questions this implementation answers, by name, in the order of their rows (AKASHA-6, Questions).
+    static var questions: [(name: String, type: any Question.Type)] {
         [
-            "record": RecordQuestion.self,
-            "find": FindQuestion.self,
-            "between": BetweenQuestion.self,
-            "order": OrderQuestion.self,
-            "age": AgeQuestion.self,
-            "stages": StagesQuestion.self,
-            "where": WhereQuestion.self,
-            "truth": TruthQuestion.self,
-            "who": WhoQuestion.self,
-            "claims": ClaimsQuestion.self,
-            "changes": ChangesQuestion.self,
-            "timeline": TimelineQuestion.self,
-            "search": SearchQuestion.self,
-            "open": OpenListQuestion.self,
-            "fit": FitQuestion.self
+            ("record", RecordQuestion.self),
+            ("find", FindQuestion.self),
+            ("search", SearchQuestion.self),
+            ("timeline", TimelineQuestion.self),
+            ("between", BetweenQuestion.self),
+            ("order", OrderQuestion.self),
+            ("age", AgeQuestion.self),
+            ("stages", StagesQuestion.self),
+            ("who", WhoQuestion.self),
+            ("where", WhereQuestion.self),
+            ("truth", TruthQuestion.self),
+            ("changes", ChangesQuestion.self),
+            ("claims", ClaimsQuestion.self),
+            ("open", OpenListQuestion.self),
+            ("fit", FitQuestion.self)
         ]
     }
     
+    /// The names of `questions`.
     static var names: Set<String> {
-        Set(questions.keys)
+        Set(questions.map(\.name))
     }
     
     private let world: WorldHistory
@@ -44,7 +45,9 @@ struct QuestionAsker {
     // MARK: - Public
     /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
     func answer(_ name: String, input text: [UInt8]) throws(QuestionRefusal) -> JSONValue {
-        guard let type = Self.questions[name] else { throw QuestionRefusal(reasons: [whole]) }
+        guard let type = Self.questions.first(where: { $0.name == name })?.type else {
+            throw QuestionRefusal(reasons: [whole])
+        }
         guard case let .object(object)? = try? JSONParser().parse(text) else {
             throw QuestionRefusal(reasons: [whole])
         }

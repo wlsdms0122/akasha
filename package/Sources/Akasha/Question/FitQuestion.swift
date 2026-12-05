@@ -10,6 +10,8 @@
 struct FitQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"event": <event id>, "point": "start" | "end", "from"?: <date>, "to"?: <date>}"#
+    static let answer = "the stretches of world time where that point can lie with every other record kept"
     
     private let world: WorldHistory
     private let point: TimePoint

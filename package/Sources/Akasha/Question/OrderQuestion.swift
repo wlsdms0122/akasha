@@ -8,6 +8,8 @@
 struct OrderQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"a": <event id>, "b": <event id>}"#
+    static let answer = "whether a is before or after b, or open"
     
     private let world: WorldHistory
     private let first: String

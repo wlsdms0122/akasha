@@ -8,6 +8,8 @@
 struct BetweenQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let input = #"{"from": <anchor>, "to": <anchor>}"#
+    static let answer = "the length from the point from names to the point to names"
     
     private let world: WorldHistory
     private let from: Anchor

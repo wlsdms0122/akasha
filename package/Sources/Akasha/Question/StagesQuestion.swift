@@ -14,6 +14,8 @@
 struct StagesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"entity": <id>}"#
+    static let answer = "each stage of the entity, with its start, its stops and its lived stretches"
     
     private let world: WorldHistory
     private let entity: String

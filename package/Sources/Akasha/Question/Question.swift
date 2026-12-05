@@ -8,6 +8,10 @@ protocol Question {
     /// Whether it reads only the records and the one world clock, and so answers once in a world with branches
     /// (AKASHA-6, Branches).
     static var isAnsweredOnce: Bool { get }
+    /// The form of its input, as its row gives it, for help.
+    static var input: String { get }
+    /// What its answer holds, in a few words, for help.
+    static var answer: String { get }
     
     /// Reads the fields its row gives from `input`, reporting each value at fault there; `nil` where one is.
     init?(_ input: QuestionInput)

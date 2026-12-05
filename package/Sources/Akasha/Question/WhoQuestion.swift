@@ -9,6 +9,8 @@
 struct WhoQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"event": <event id>} or {"that": <proposition>}"#
+    static let answer = "the participants of the event, and who knows it or the proposition and by which way"
     
     private let world: WorldHistory
     private let knowledge: Knowledge

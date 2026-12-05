@@ -11,6 +11,9 @@
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let input = #"{"marks"?: {<name>: <mark>}, "part"?: [<id>], "grounds"?: <boolean>, "#
+        + #""items": [{"label": <string>, "proposition": <proposition>}]}"#
+    static let answer = "the truth of each item: true, false, open, undecided or not-in-canon"
     
     private let world: WorldHistory
     private let marks: [Mark]
