@@ -78,6 +78,19 @@ struct TimeNetwork {
         return (solutions: matrices, outcome: outcome)
     }
     
+    // Every solution, each the network under one choice of alternatives that leaves a placement, whose placements
+    // together are exactly the network's where it holds differences alone; `nil` where the search finds more than
+    // `limit` of them or is cut, as it then leaves choices unvisited.
+    func exhaustiveSolutions(limit: Int = TimeNetwork.solutionLimit) -> [DistanceMatrix]? {
+        guard let root else { return [] }
+        
+        var found: [DistanceMatrix] = []
+        var visits = 0
+        let isComplete = search(root, choices: choices, limit: limit, isWitness: false, found: &found, visits: &visits)
+        
+        return isComplete ? found : nil
+    }
+    
     // The network with the constraints added, settled onto this one. Nodes from `nodeCount` on are read by the added
     // constraints alone, so each is numbered after this network's nodes in the order they are first read, and a node
     // none of them reads is left out, as it is free in every placement. Where this network leaves a placement, a branch

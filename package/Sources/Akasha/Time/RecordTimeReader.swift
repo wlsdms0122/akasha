@@ -21,6 +21,8 @@ struct RecordTimeReader {
     private let table: PointTable
     private let reader: TimeFormReader
     private let choices: ChoiceTable
+    // The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks (AKASHA-6, Fit).
+    private let released: TimePoint?
     // By branch, the readers that read in it.
     private let stageReaders: [String?: StageTimeReader]
     private let eventReaders: [String?: EventPropositionReader]
@@ -37,7 +39,8 @@ struct RecordTimeReader {
         choices: ChoiceTable,
         stays: StayTable,
         travel: TravelTime,
-        containment: PlaceContainment
+        containment: PlaceContainment,
+        released: TimePoint? = nil
     ) {
         var stageReaders: [String?: StageTimeReader] = [:]
         var eventReaders: [String?: EventPropositionReader] = [:]
@@ -86,6 +89,7 @@ struct RecordTimeReader {
         self.table = table
         self.reader = reader
         self.choices = choices
+        self.released = released
         self.stageReaders = stageReaders
         self.eventReaders = eventReaders
         self.fluentReaders = fluentReaders
@@ -204,16 +208,21 @@ struct RecordTimeReader {
         let end = table.node(.event(record.id, .end))
         var points: [TimePoint] = [.event(record.id, .start), .event(record.id, .end)]
         var constraints = [TimeConstraint([.difference(from: end, to: start, most: Bound(0))])]
+        // A released point keeps what these fields put on the other point alone.
+        let isStartReleased = released == .event(record.id, .start)
+        let isEndReleased = released == .event(record.id, .end)
         if let time = event.time {
-            constraints.append(membership(time, for: start))
-            if event.duration == nil, event.end == nil {
+            if !isStartReleased {
+                constraints.append(membership(time, for: start))
+            }
+            if event.duration == nil, event.end == nil, !isEndReleased {
                 constraints.append(membership(time, for: end))
             }
         }
-        if let duration = event.duration {
+        if let duration = event.duration, !isStartReleased, !isEndReleased {
             constraints.append(lasting(duration, from: start, to: end))
         }
-        if let time = event.end {
+        if let time = event.end, !isEndReleased {
             constraints.append(membership(time, for: end))
         }
         for (index, participant) in (event.participants ?? []).enumerated() {
