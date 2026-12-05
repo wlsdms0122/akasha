@@ -1,0 +1,94 @@
+{
+ "rationale": "a world placed by order alone, with no calendar: mara is born, the impact follows, and oren is born in the rebuilding after it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oren",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "Mara is born",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_impact",
+    "summary": "The impact",
+    "time": {
+     "after": {
+      "event": "ev_birth",
+      "point": "end"
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rebuild",
+    "summary": "The rebuilding, in which Oren is born",
+    "time": {
+     "after": {
+      "event": "ev_impact",
+      "point": "end"
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "oren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_oren_after_impact",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "oren",
+       "at": "ev_impact"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

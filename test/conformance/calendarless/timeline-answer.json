@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "id": "ev_birth",
+   "range": {
+    "earliest": null,
+    "latest": null
+   },
+   "truth": "true"
+  },
+  {
+   "id": "ev_impact",
+   "range": {
+    "earliest": null,
+    "latest": null
+   },
+   "truth": "true"
+  },
+  {
+   "id": "ev_rebuild",
+   "range": {
+    "earliest": null,
+    "latest": null
+   },
+   "truth": "true"
+  }
+ ]
+}

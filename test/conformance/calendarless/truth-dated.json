@@ -1,0 +1,37 @@
+{
+ "items": [
+  {
+   "label": "Mara is 9 at the impact",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 9,
+     "at": "ev_impact"
+    }
+   }
+  },
+  {
+   "label": "A year passes from the impact to the rebuilding",
+   "proposition": {
+    "elapsed": {
+     "from": "ev_impact",
+     "to": "ev_rebuild",
+     "value": {
+      "year": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "The impact comes at night",
+   "proposition": {
+    "when": {
+     "point": "ev_impact",
+     "time": {
+      "part": "night"
+     }
+    }
+   }
+  }
+ ]
+}

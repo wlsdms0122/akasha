@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "The impact comes before the rebuilding",
+   "truth": "true"
+  },
+  {
+   "label": "Mara lives at the rebuilding",
+   "truth": "true"
+  },
+  {
+   "label": "Oren lives at the impact",
+   "truth": "false"
+  }
+ ]
+}

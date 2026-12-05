@@ -1,0 +1,31 @@
+{
+ "items": [
+  {
+   "label": "The impact comes before the rebuilding",
+   "proposition": {
+    "precedes": {
+     "a": "ev_impact",
+     "b": "ev_rebuild"
+    }
+   }
+  },
+  {
+   "label": "Mara lives at the rebuilding",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_rebuild"
+    }
+   }
+  },
+  {
+   "label": "Oren lives at the impact",
+   "proposition": {
+    "exists": {
+     "entity": "oren",
+     "at": "ev_impact"
+    }
+   }
+  }
+ ]
+}
