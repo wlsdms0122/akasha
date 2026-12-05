@@ -29,11 +29,12 @@ struct ChangesQuestion: Question {
     func answers(in branches: [String?]) -> [[JSONMember]] {
         branches.map { branch in
             let history = world.history.reading(in: branch)
+            let lapses = LapseReader(world: world, branch: branch)
             var entries: [(event: String, fluent: String, value: JSONValue)] = []
             for record in world.canon.records {
                 guard let event = record.event, event.holds(in: branch) else { continue }
                 
-                for effect in event.effects ?? [] {
+                for (index, effect) in (event.effects ?? []).enumerated() {
                     guard let change = change(of: effect), pattern.matches(change.fluent) else { continue }
                     
                     let fluent = json(of: change.fluent)
@@ -46,7 +47,8 @@ struct ChangesQuestion: Question {
                         isStart: change.isStart,
                         stage: change.stage,
                         of: change.fluent.entity,
-                        in: history
+                        in: history,
+                        lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : []
                     )
                     entries.append((event: record.id, fluent: text, value: value))
                 }
@@ -67,10 +69,10 @@ struct ChangesQuestion: Question {
     /// The fluent an `attribute` or `relation` effect names, whether it starts it, and the stage its reference names.
     private func change(of effect: Effect) -> (fluent: Fluent, isStart: Bool, stage: String?)? {
         switch effect {
-        case let .attribute(entity, stage, key, value):
+        case let .attribute(entity, stage, key, value, _):
             return (fluent: .attribute(entity: entity, key: key, value: value), isStart: true, stage: stage)
             
-        case let .relation(entity, stage, relation, counterpart, ends):
+        case let .relation(entity, stage, relation, counterpart, ends, _):
             let fluent = Fluent.relation(entity: entity, relation: relation, counterpart: counterpart)
             
             return (fluent: fluent, isStart: !ends, stage: stage)
@@ -110,7 +112,8 @@ struct ChangesQuestion: Question {
         isStart: Bool,
         stage: String?,
         of entity: String,
-        in history: History
+        in history: History,
+        lapse: [JSONMember]
     ) -> JSONValue {
         let point = TimePoint.event(event, .end)
         let stages = history.node(of: point).map { node in
@@ -128,7 +131,7 @@ struct ChangesQuestion: Question {
             JSONMember(name: "range", value: history.timeRange(of: point).json),
             JSONMember(name: "ages", value: AgeRange.json(of: joined)),
             JSONMember(name: "lived", value: lived(of: entity, in: stages, at: point, history: history))
-        ]))
+        ] + lapse))
     }
     
     /// The time lived at the point in any of the stages, as a length; `null` where there is none or a stage reaches

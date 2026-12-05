@@ -41,7 +41,8 @@ struct KnowerReader {
                                 name: way.name,
                                 event: way.event,
                                 of: target.of,
-                                branch: world.canon.branches.isEmpty ? nil : counted
+                                branch: world.canon.branches.isEmpty ? nil : counted,
+                                lapse: lapse(of: way, knowing: target.knowledge, in: counted)
                             )
                             ways[way.entity, default: []].append(found)
                         }
@@ -75,6 +76,25 @@ struct KnowerReader {
     }
     
     // MARK: - Private
+    /// `lasts` and the lapse for knowing `knowledge` of a `learns` way whose effect holds `lasts`, read in the branch
+    /// whose records give it; none for another way.
+    private func lapse(of way: KnowingWay, knowing knowledge: Knowledge, in branch: String?) -> [JSONMember] {
+        guard
+            let index = way.effect,
+            let effects = world.canon.record(way.event)?.event?.effects,
+            effects.indices.contains(index)
+        else {
+            return []
+        }
+        
+        return LapseReader(world: world, branch: branch).members(
+            of: effects[index],
+            at: way.event,
+            index: index,
+            knowing: knowledge
+        )
+    }
+    
     /// The branches whose records give the way and in which it counts for its entity read in the branch of `history`:
     /// that branch where its event holds there, and otherwise each branch its event holds in whose readings of the
     /// stages it may mean lie on the entity's lines.

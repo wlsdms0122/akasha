@@ -1,0 +1,48 @@
+{
+ "items": [
+  {
+   "label": "angry on day 2: the week has not run out",
+   "truth": "true"
+  },
+  {
+   "label": "angry on day 4: the apology stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "calm on day 4: the apology started it",
+   "truth": "true"
+  },
+  {
+   "label": "angry on day 10 at 13:00, an hour after the slap",
+   "truth": "true"
+  },
+  {
+   "label": "angry on day 10 at 14:30, where the slap's lapse may lie",
+   "truth": "open"
+  },
+  {
+   "label": "angry on day 10 at 15:30, past the slap's lapse",
+   "truth": "false"
+  },
+  {
+   "label": "calm on day 10 at 15:30: the lapse starts no value",
+   "truth": "false"
+  },
+  {
+   "label": "oren believes the rumour on day 13",
+   "truth": "true"
+  },
+  {
+   "label": "oren believes the rumour on day 14 at 20:00",
+   "truth": "open"
+  },
+  {
+   "label": "oren believes the rumour on day 15 at 12:00",
+   "truth": "false"
+  },
+  {
+   "label": "lia trusts kain on day 14 at 12:00",
+   "truth": "open"
+  }
+ ]
+}

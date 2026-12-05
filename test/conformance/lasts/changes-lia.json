@@ -1,0 +1,8 @@
+{
+ "fluent": {
+  "attribute": {
+   "entity": "lia",
+   "key": "mood"
+  }
+ }
+}

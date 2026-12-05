@@ -1,0 +1,144 @@
+{
+ "changes": [
+  {
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "change": "start",
+   "event": "ev_apology",
+   "fluent": {
+    "attribute": {
+     "entity": "kain",
+     "key": "mood",
+     "value": "calm"
+    }
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 3,
+     "hour": 18,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 3,
+     "hour": 18,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  {
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "change": "start",
+   "event": "ev_insult",
+   "fluent": {
+    "attribute": {
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
+    }
+   },
+   "lapse": {
+    "range": {
+     "earliest": {
+      "day": 8,
+      "hour": 9,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 9,
+      "hour": 9,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "truth": "false"
+   },
+   "lasts": {
+    "day": 7
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 1,
+     "hour": 9,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 1,
+     "hour": 9,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  {
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "change": "start",
+   "event": "ev_slap",
+   "fluent": {
+    "attribute": {
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
+    }
+   },
+   "lapse": {
+    "range": {
+     "earliest": {
+      "day": 10,
+      "hour": 14,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 10,
+      "hour": 15,
+      "minute": 0,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "truth": "true"
+   },
+   "lasts": {
+    "hour": 2
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 10,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    },
+    "latest": {
+     "day": 10,
+     "hour": 12,
+     "minute": 0,
+     "month": 1,
+     "year": 1
+    }
+   }
+  }
+ ]
+}

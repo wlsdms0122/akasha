@@ -74,7 +74,7 @@ struct TruthReader {
                 case let .says(_, _, _, said):
                     claim = said
                     
-                case let .believes(_, _, believed, ends) where !ends:
+                case let .believes(_, _, believed, ends, _) where !ends:
                     claim = believed
                     
                 default:

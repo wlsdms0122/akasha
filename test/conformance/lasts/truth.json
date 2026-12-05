@@ -1,0 +1,232 @@
+{
+ "items": [
+  {
+   "label": "angry on day 2: the week has not run out",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 12,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "angry on day 4: the apology stopped it",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4,
+      "hour": 12,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "calm on day 4: the apology started it",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4,
+      "hour": 12,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "angry on day 10 at 13:00, an hour after the slap",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 13,
+      "minute": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "angry on day 10 at 14:30, where the slap's lapse may lie",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 14,
+      "minute": 30
+     }
+    }
+   }
+  },
+  {
+   "label": "angry on day 10 at 15:30, past the slap's lapse",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 15,
+      "minute": 30
+     }
+    }
+   }
+  },
+  {
+   "label": "calm on day 10 at 15:30: the lapse starts no value",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 15,
+      "minute": 30
+     }
+    }
+   }
+  },
+  {
+   "label": "oren believes the rumour on day 13",
+   "proposition": {
+    "believes": {
+     "entity": "oren",
+     "that": {
+      "text": "lia betrayed kain"
+     },
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 13,
+       "hour": 12,
+       "minute": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "oren believes the rumour on day 14 at 20:00",
+   "proposition": {
+    "believes": {
+     "entity": "oren",
+     "that": {
+      "text": "lia betrayed kain"
+     },
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 14,
+       "hour": 20,
+       "minute": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "oren believes the rumour on day 15 at 12:00",
+   "proposition": {
+    "believes": {
+     "entity": "oren",
+     "that": {
+      "text": "lia betrayed kain"
+     },
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 15,
+       "hour": 12,
+       "minute": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "lia trusts kain on day 14 at 12:00",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "trusts",
+      "b": "kain"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14,
+      "hour": 12,
+      "minute": 0
+     }
+    }
+   }
+  }
+ ]
+}

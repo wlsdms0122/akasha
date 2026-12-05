@@ -58,14 +58,14 @@ struct KnowledgeReader {
         var ways: [(entity: String, stage: String?, knowledge: Knowledge)] = []
         for effect in event.effects ?? [] {
             switch effect {
-            case let .learns(_, _, .event(learned), from, way, false):
+            case let .learns(_, _, .event(learned), from, way, false, _):
                 if let from {
                     ways.append((entity: from.entity, stage: from.stage, knowledge: .event(learned)))
                 } else if way == nil {
                     known.append(learned)
                 }
                 
-            case let .learns(_, _, .proposition(proposition), from, way, false):
+            case let .learns(_, _, .proposition(proposition), from, way, false, _):
                 if let from {
                     ways.append((entity: from.entity, stage: from.stage, knowledge: .proposition(proposition)))
                 } else if way == nil {
@@ -96,7 +96,7 @@ struct KnowledgeReader {
     func asserted(by event: Event) -> [Proposition] {
         var asserted: [Proposition] = []
         for effect in event.effects ?? [] {
-            if case let .learns(_, _, .proposition(proposition), _, _, false) = effect {
+            if case let .learns(_, _, .proposition(proposition), _, _, false, _) = effect {
                 asserted.append(proposition)
             }
         }
@@ -272,7 +272,68 @@ struct KnowledgeReader {
         return named
     }
     
+    /// Where the lapse of the `learns` effect at `index` of the event happens for knowing `knowledge` (AKASHA-5,
+    /// Lapses), and where it does not; `.unknown` where it is not read. A way is not a change of knowing.
+    func lapse(
+        of event: String,
+        effect index: Int,
+        by entity: String,
+        stage: String?,
+        knowing knowledge: Knowledge
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        lapse(of: event, effect: index, by: entity, stage: stage) { line in
+            points(of: knowledge, by: entity, on: line)
+        }
+    }
+    
+    /// Where the lapse of the `believes` effect at `index` of the event happens for believing `proposition`, and where
+    /// it does not; `.unknown` where it is not read.
+    func lapse(
+        of event: String,
+        effect index: Int,
+        by entity: String,
+        stage: String?,
+        believing proposition: Proposition
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        lapse(of: event, effect: index, by: entity, stage: stage) { line in
+            points(believing: proposition, by: entity, on: line)
+        }
+    }
+    
     // MARK: - Private
+    /// The lapse of the start at `index` of the event among the changes `points` gives on a line, in each stage the
+    /// reference may mean there; the start counts where its `given` holds. `.unknown` where it is not read.
+    private func lapse(
+        of event: String,
+        effect index: Int,
+        by entity: String,
+        stage: String?,
+        points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
+        guard map.tracksPersonalTime(of: entity) else { return unknown }
+        
+        let node = table.node(.lapse(event, effect: index))
+        let end = table.node(.event(event, .end))
+        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        for (reading, line) in Lapse.starts(of: entity, stage: stage, at: event, node: end, in: map) {
+            guard let line, let found = points(line) else { return unknown }
+            guard let own = found.first(where: { $0.lapse == node }) else {
+                read.append((happens: [.never], fails: .always))
+                continue
+            }
+            
+            let others = found.filter { $0.kind != .way && $0.lapse != node }.map { point in
+                (readings: point.readings.map { Optional($0) }, given: point.given, absent: point.absent)
+            }
+            let happening = Lapse(start: reading, point: PersonalPoint(node: node, origin: reading.origin))
+                .happening(among: others)
+            read.append((happens: happening.happens + [own.given], fails: happening.fails.or(own.absent)))
+        }
+        
+        return Lapse.joined(read)
+    }
+    
     /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
     /// for `entity`, or for some entity but those of `except` where it is `nil`. `truth` is conjoined, or, negated,
     /// disjoined. A fluent not read is `.unknown`.
@@ -460,8 +521,24 @@ struct KnowledgeReader {
             }
         }
         let stops = ends([.stop])
-        var result = points.filter { $0.kind == .start }.map { start in
-            window.misses(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
+        var result: [TimeConstraint] = []
+        let hasLapse = points.contains { $0.lapse != nil }
+        for (index, start) in points.enumerated() where start.kind == .start {
+            guard hasLapse else {
+                result.append(
+                    window.misses(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
+                )
+                continue
+            }
+            
+            for reading in start.readings {
+                result.append(window.misses(
+                    from: [reading],
+                    absent: start.absent,
+                    ends: stops + lapses(cutting: index, at: reading, among: points),
+                    isEndedEarlier: false
+                ))
+            }
         }
         guard hasInstant else { return result }
         
@@ -627,9 +704,33 @@ struct KnowledgeReader {
         return result
     }
     
+    /// The lapses that end the stretch from the start at `index` of `points`, read as `reading`: its own, and that of
+    /// each start given not before it, which a lapse of an earlier start never does (AKASHA-5, Lapses).
+    private func lapses(
+        cutting index: Int,
+        at reading: PersonalPoint,
+        among points: [KnowingPoint]
+    ) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
+        var lapses: [(reading: PersonalPoint?, given: TimeConstraint)] = []
+        for (other, point) in points.enumerated() where point.lapse != nil {
+            for otherReading in other == index ? [reading] : point.readings {
+                guard let lapse = point.lapse(at: otherReading) else { continue }
+                
+                let given = other == index
+                    ? TimeConstraint.always
+                    : point.given.and(compare(reading, otherReading, isStrict: false))
+                lapses.append((reading: lapse, given: given))
+            }
+        }
+        
+        return lapses
+    }
+    
     /// Holding, a start given at or before `point` and no stop given from it to `point`; failing, a stop given at or
     /// before `point` and no start given after it and at or before `point`. A start and a stop at one personal time
-    /// leave it stopped.
+    /// leave it stopped. Over the latest start given at or before the point, a lapse is a stop where it happens
+    /// (AKASHA-5, Lapses): the lapse of that start, or of a start at the same instant, where it lies at or before the
+    /// point, since a later start pre-empts the lapses of those before it and a stop before a lapse ends it first.
     private func changed(
         at point: PersonalPoint,
         points: [(point: KnowingPoint, reading: PersonalPoint)],
@@ -637,12 +738,39 @@ struct KnowledgeReader {
     ) -> TimeConstraint {
         let (lastKind, breakKind) = isNegated ? (KnowingKind.stop, KnowingKind.start) : (KnowingKind.start, .stop)
         var result = TimeConstraint.never
-        for last in points where last.point.kind == lastKind {
+        for (index, last) in points.enumerated() where last.point.kind == lastKind {
             var unbroken = last.point.given.and(compare(last.reading, point, isStrict: false))
             for other in points where other.point.kind == breakKind {
                 let outside = other.point.absent
                     .or(compare(other.reading, last.reading, isStrict: !isNegated))
                     .or(compare(point, other.reading, isStrict: true))
+                unbroken = unbroken.and(outside)
+            }
+            if !isNegated {
+                for (other, lapsed) in points.enumerated() {
+                    guard let lapse = lapsed.point.lapse(at: lapsed.reading) else { continue }
+                    
+                    let after = compare(point, lapse, isStrict: true)
+                    if other == index {
+                        unbroken = unbroken.and(after)
+                    } else {
+                        let before = lapsed.point.absent.or(compare(lapsed.reading, last.reading, isStrict: true))
+                        unbroken = unbroken.and(before.or(after))
+                    }
+                }
+            }
+            result = result.or(unbroken)
+        }
+        guard isNegated else { return result }
+        
+        for (index, lapsed) in points.enumerated() {
+            guard let lapse = lapsed.point.lapse(at: lapsed.reading) else { continue }
+            
+            var unbroken = lapsed.point.given.and(compare(lapse, point, isStrict: false))
+            for (other, start) in points.enumerated() where start.point.kind == .start && other != index {
+                let outside = start.point.absent
+                    .or(compare(start.reading, lapsed.reading, isStrict: false))
+                    .or(compare(point, start.reading, isStrict: true))
                 unbroken = unbroken.and(outside)
             }
             result = result.or(unbroken)
@@ -683,7 +811,8 @@ struct KnowledgeReader {
             at node: Int,
             event: String,
             given: TimeConstraint = .always,
-            absent: TimeConstraint = .never
+            absent: TimeConstraint = .never,
+            lapse: Int? = nil
         ) -> Bool {
             guard
                 let readings = stageReader.readings(of: entity, stage: stage, at: node, event: event, on: line)
@@ -692,7 +821,7 @@ struct KnowledgeReader {
             }
             
             if !readings.isEmpty {
-                points.append(KnowingPoint(kind: kind, readings: readings, given: given, absent: absent))
+                points.append(KnowingPoint(kind: kind, readings: readings, given: given, absent: absent, lapse: lapse))
             }
             
             return true
@@ -727,17 +856,26 @@ struct KnowledgeReader {
         for (id, event) in events {
             let start = table.node(.event(id, .start))
             let end = table.node(.event(id, .end))
-            for effect in event.effects ?? [] {
+            for (index, effect) in (event.effects ?? []).enumerated() {
                 guard
-                    case let .learns(learner, stage, learning, from, _, ends) = effect,
+                    case let .learns(learner, stage, learning, from, _, ends, lasts) = effect,
                     let picked = picking(learning, of: knowledge, at: id, ends: ends)
                 else {
                     continue
                 }
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
+                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
                     guard
-                        note(kind, stage: stage, at: end, event: id, given: picked.given, absent: picked.absent)
+                        note(
+                            kind,
+                            stage: stage,
+                            at: end,
+                            event: id,
+                            given: picked.given,
+                            absent: picked.absent,
+                            lapse: lapse
+                        )
                     else {
                         return nil
                     }
@@ -760,7 +898,8 @@ struct KnowledgeReader {
     
     /// Each start and stop of the entity believing the proposition (AKASHA-2, Claims) that counts on the line: the end
     /// of each event with a `believes` effect of the entity whose claim is equal to it, a stop where the effect has
-    /// `ends`, in the stages the effect's reference may mean; `nil` where whether one counts on the line is not known.
+    /// `ends` and a start with its lapse where it has `lasts`, in the stages the effect's reference may mean; `nil`
+    /// where whether one counts on the line is not known.
     private func points(
         believing proposition: Proposition,
         by entity: String,
@@ -768,9 +907,9 @@ struct KnowledgeReader {
     ) -> [KnowingPoint]? {
         var points: [KnowingPoint] = []
         for (id, event) in events {
-            for effect in event.effects ?? [] {
+            for (index, effect) in (event.effects ?? []).enumerated() {
                 guard
-                    case let .believes(believer, stage, claim, ends) = effect,
+                    case let .believes(believer, stage, claim, ends, lasts) = effect,
                     believer == entity,
                     claim == proposition
                 else {
@@ -783,7 +922,8 @@ struct KnowledgeReader {
                 }
                 
                 if !readings.isEmpty {
-                    points.append(KnowingPoint(kind: ends ? .stop : .start, readings: readings))
+                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
+                    points.append(KnowingPoint(kind: ends ? .stop : .start, readings: readings, lapse: lapse))
                 }
             }
         }

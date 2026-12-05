@@ -1,0 +1,26 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "angry on day 10 at 14:30, decided by where the slap lapses",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 14,
+      "minute": 30
+     }
+    }
+   }
+  }
+ ]
+}

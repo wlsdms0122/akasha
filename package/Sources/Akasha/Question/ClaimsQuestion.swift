@@ -34,7 +34,7 @@ struct ClaimsQuestion: Question {
                 
                 for (index, effect) in (event.effects ?? []).enumerated() {
                     let name = "\(record.id)/\(index)"
-                    guard let claim = claim(name, of: effect, at: record.id, in: branch) else { continue }
+                    guard let claim = claim(name, of: effect, at: (record.id, index), in: branch) else { continue }
                     
                     claims.append((name: name, value: claim))
                 }
@@ -47,7 +47,12 @@ struct ClaimsQuestion: Question {
     
     // MARK: - Private
     /// The entry of the effect's claim, `nil` where it holds none or is not of the entity asked of.
-    private func claim(_ name: String, of effect: Effect, at event: String, in branch: String?) -> JSONValue? {
+    private func claim(
+        _ name: String,
+        of effect: Effect,
+        at place: (event: String, index: Int),
+        in branch: String?
+    ) -> JSONValue? {
         let speaker: String
         let proposition: Proposition
         var isBelief = false
@@ -56,7 +61,7 @@ struct ClaimsQuestion: Question {
             speaker = said
             proposition = claim
             
-        case let .believes(believer, _, claim, ends):
+        case let .believes(believer, _, claim, ends, _):
             guard !ends else { return nil }
             
             speaker = believer
@@ -75,8 +80,12 @@ struct ClaimsQuestion: Question {
             JSONMember(name: "truth", value: .string(truth.rawValue))
         ]
         if isBelief {
-            let stops = self.stops(of: proposition, by: speaker, from: event, in: branch).map { JSONValue.string($0) }
+            let stops = self.stops(of: proposition, by: speaker, from: place.event, in: branch).map {
+                JSONValue.string($0)
+            }
             members.append(JSONMember(name: "stops", value: .array(stops)))
+            let lapses = LapseReader(world: world, branch: branch)
+            members += lapses.members(of: effect, at: place.event, index: place.index)
         }
         
         return .object(JSONObject(distinct: members))
@@ -90,7 +99,7 @@ struct ClaimsQuestion: Question {
             guard let stopping = record.event, stopping.holds(in: branch) else { return nil }
             
             let stops = (stopping.effects ?? []).contains { effect in
-                guard case let .believes(believer, _, proposition, ends) = effect else { return false }
+                guard case let .believes(believer, _, proposition, ends, _) = effect else { return false }
                 
                 return ends && believer == entity && proposition == claim
             }

@@ -94,10 +94,26 @@ struct GroundReader {
     }
     
     // MARK: - Private
+    /// The range of each point; a lapse's over the histories in which it has a point, `null` where in none.
     private func pointReadings(over history: History) -> [GroundReading] {
         history.points.compactMap { point in
-            thing(of: point).map { GroundReading(thing: $0, values: history.timeRange(of: point).json) }
+            thing(of: point).map { GroundReading(thing: $0, values: range(of: point, in: history)) }
         }
+    }
+    
+    private func range(of point: TimePoint, in history: History) -> JSONValue {
+        guard
+            case let .lapse(id, index) = point,
+            let effects = world.canon.record(id)?.event?.effects,
+            effects.indices.contains(index)
+        else {
+            return history.timeRange(of: point).json
+        }
+        
+        let effect = effects[index]
+        let range = history.timeRange(ofLapse: id, effect: index, of: effect.entity, stage: effect.stage)
+        
+        return range?.json ?? .null
     }
     
     /// The length from the first of each two named points to the second, the two in ascending order as JSON text.
@@ -123,8 +139,8 @@ struct GroundReader {
         return readings
     }
     
-    /// The point as a thing: an event's as an anchor, a mark's as `{"mark": <name>}`, an entry's as `entry`; `nil` for
-    /// a point no anchor or entry names.
+    /// The point as a thing: an event's as an anchor, a mark's as `{"mark": <name>}`, an entry's as `entry`, a lapse's
+    /// as `lapse`; `nil` for a point no anchor, entry or lapse names.
     private func thing(of point: TimePoint) -> JSONValue? {
         switch point {
         case let .event(id, boundary):
@@ -142,6 +158,12 @@ struct GroundReader {
                 JSONMember(name: "event", value: .string(id)),
                 JSONMember(name: "index", value: JSONValue(index)),
                 JSONMember(name: "point", value: .string(boundary == .start ? "from" : "to"))
+            ]))])
+            
+        case let .lapse(id, index):
+            return object([JSONMember(name: "lapse", value: object([
+                JSONMember(name: "event", value: .string(id)),
+                JSONMember(name: "index", value: JSONValue(index))
             ]))])
             
         case .calendar, .recurrence:

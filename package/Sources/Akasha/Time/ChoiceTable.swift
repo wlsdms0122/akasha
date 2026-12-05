@@ -10,6 +10,7 @@
 /// What no record reads gets fresh nodes, which `noting(_:)` gives.
 struct ChoiceTable {
     // MARK: - Property
+    // The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
     private(set) var branch: String?
     private let table: PointTable
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
@@ -22,10 +23,12 @@ struct ChoiceTable {
     private let relations: [String?: [String: [String: [String: Int]]]]
     /// By branch, stage and the anchor's point.
     private let positions: [String?: [StageKey: [TimePoint: Int]]]
-    /// By branch and entity, then what is known in the order the records name it: the instant's node and the truth's.
+    /// By branch and entity, then what is known in the order the records name it: the node of the instant before its
+    /// first change of knowing at which it came to know through no recorded way, read only where there is one, and the
+    /// truth node of whether there is.
     private let knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]]
     /// By branch and entity, then what is believed in the order the records name it: the instant's node and the
-    /// truth's.
+    /// truth's, as for `knowings` (AKASHA-2, Claims).
     private let beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each (AKASHA-9, What holds in a branch).
@@ -133,7 +136,8 @@ struct ChoiceTable {
         return choices
     }
     
-    /// What `read` gives, and the choices made while it reads for what no record reads, in the order made.
+    /// What `read` gives, and the choices made while it reads for what no record reads, in the order made: such a
+    /// choice gets nodes of its own each time it is read.
     func noting<Result>(_ read: () -> Result) -> (result: Result, made: [Choice]) {
         log.noting(read)
     }
@@ -180,7 +184,8 @@ struct ChoiceTable {
         }
     }
     
-    /// Where an attribute's node names the value at `index` of the `count` values the records give its key.
+    /// Where an attribute's node names the value at `index` of the `count` values the records give its key: it lies
+    /// after `index` and at most `index + 1`, the last value unbounded above. It names none of them at most 0.
     static func value(_ node: Int, at index: Int, of count: Int) -> TimeConstraint {
         var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
         if index + 1 < count {
@@ -210,6 +215,8 @@ struct ChoiceTable {
         Self.position(node, in: run, isNegated: isNegated)
     }
     
+    /// A position is the place numbered i (`PlaceContainment`) where its node lies after i - 1 and at most i, and
+    /// somewhere no record names where it lies at most 0 or after the last number.
     static func position(_ node: Int, in run: ClosedRange<Int>, isNegated: Bool) -> TimeConstraint {
         let holding = TimeConstraint([
             .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
@@ -277,8 +284,8 @@ struct ChoiceTable {
         Self.truth(of: node, isNegated: isNegated)
     }
     
-    /// Where the truth value the node names is `true`, or where it is `false` when negated; where an attribute's node
-    /// names none of the values the records give, as `false`.
+    /// Where the truth value the node names is `true`, the node lying after node 0, or where it is `false` when
+    /// negated; where an attribute's node names none of the values the records give, as `false`.
     static func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
         isNegated
             ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
@@ -294,7 +301,8 @@ struct ChoiceTable {
     }
     
     /// The nodes of one branch, made from every record over the stages `map` reads in that branch, and the choices of
-    /// taking part, which every branch shares.
+    /// taking part, which every branch shares. A `knows` or `believes` without `entity` reads the choice of every
+    /// entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of.
     private static func read(
         canon: Canon,
         map: StageMap,
@@ -433,18 +441,18 @@ struct ChoiceTable {
             }
             for effect in record.event?.effects ?? [] {
                 switch effect {
-                case let .attribute(entity, _, key, value):
+                case let .attribute(entity, _, key, value, _):
                     noteAttribute(entity: entity, key: key, value: value)
                     
-                case let .relation(entity, _, relation, counterpart, _):
+                case let .relation(entity, _, relation, counterpart, _, _):
                     noteRelation(entity: entity, relation: relation, counterpart: counterpart)
                     
-                case let .learns(_, _, .event(event), from, _, _):
+                case let .learns(_, _, .event(event), from, _, _, _):
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .event(event))
                     }
                     
-                case let .learns(_, _, .proposition(proposition), from, _, _):
+                case let .learns(_, _, .proposition(proposition), from, _, _, _):
                     noteProposition(proposition)
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .proposition(proposition))
