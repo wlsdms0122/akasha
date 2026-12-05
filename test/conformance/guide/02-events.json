@@ -1,0 +1,22 @@
+{
+  "rationale": "Ada's birth, the mill fire and the wedding, with Bram at both",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_ada_born", "summary": "Ada is born in Millford",
+      "time": {"at": {"year": 300, "month": 4, "day": 2}}, "place": "millford",
+      "effects": [{"kind": "exists", "entity": "ada"}]
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_fire", "summary": "The mill burns down; Bram fights the fire",
+      "time": {"at": {"year": 320, "month": 6, "day": 10}}, "place": "mill",
+      "participants": [{"entity": "bram"}],
+      "effects": [{"kind": "attribute", "entity": "mill", "key": "state", "value": "burnt"}]
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_wedding", "summary": "Ada marries Cole in Saltharbour",
+      "time": {"at": {"year": 320, "month": 6, "day": 12}}, "place": "saltharbour",
+      "participants": [{"entity": "ada", "role": "bride"}, {"entity": "cole", "role": "groom"}, {"entity": "bram"}],
+      "effects": [{"kind": "relation", "a": "ada", "relation": "spouse", "b": "cole"}]
+    }}
+  ]
+}

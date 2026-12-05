@@ -1,0 +1,34 @@
+{
+  "involves": [],
+  "knowers": [
+    {
+      "entity": "bram",
+      "stops": [],
+      "ways": [
+        {
+          "event": "ev_fire",
+          "way": "participant"
+        },
+        {
+          "event": "ev_bram_tells",
+          "way": "tells"
+        }
+      ]
+    },
+    {
+      "entity": "cole",
+      "stops": [],
+      "ways": [
+        {
+          "event": "ev_bram_tells",
+          "way": "learns"
+        }
+      ]
+    }
+  ],
+  "participants": [
+    {
+      "entity": "bram"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{"items": [
+  {"label": "Cole knows of the fire at the wedding",
+   "proposition": {"knows": {"entity": "cole", "event": "ev_fire", "at": "ev_wedding"}}},
+  {"label": "Cole knows of it once Bram has told him",
+   "proposition": {"knows": {"entity": "cole", "event": "ev_fire", "at": {"event": "ev_bram_tells", "point": "end"}}}},
+  {"label": "the mill is burnt at the wedding",
+   "proposition": {"fluent": {"attribute": {"entity": "mill", "key": "state", "value": "burnt"}}, "at": "ev_wedding"}},
+  {"label": "Bram tells Cole before the wedding",
+   "proposition": {"precedes": {"a": "ev_bram_tells", "b": "ev_wedding"}}}
+]}

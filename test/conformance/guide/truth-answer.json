@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "label": "Cole knows of the fire at the wedding",
+      "truth": "false"
+    },
+    {
+      "label": "Cole knows of it once Bram has told him",
+      "truth": "true"
+    },
+    {
+      "label": "the mill is burnt at the wedding",
+      "truth": "true"
+    },
+    {
+      "label": "Bram tells Cole before the wedding",
+      "truth": "false"
+    }
+  ]
+}
