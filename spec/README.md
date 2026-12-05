@@ -25,7 +25,7 @@ Akasha is the archive of one fictional world. Its **author**, whoever decides wh
 Akasha does not simulate a world. It holds the concepts a world told in text stands on, the world's spacetime and what the beings in it are and hold, and computes from them what the records imply.
 
 - **Time** is the ground. The world has one clock, counted on its own calendars, with their eras, parts and recurrences, and every record lies somewhere on it. Where the history runs more than one course, time branches, and each branch is one course on that clock.
-- **Space** is the world's places, each within the places that contain it.
+- **Space** is the world's places, each within the places that contain it. A place is where it was put until a record moves it, and what is in it goes with it.
 - **Events** are what happens: each lies over a stretch of time at a place, with those who take part in it present there.
 - **Change** is what starts and stops holding in time. A fluent holds from a start until a stop, and nothing changes without a record of it.
 - **Existence.** An entity is in the world over its stages. Outside them it is out of world time: at no place, in no event and of no age, while what it knows, believes and holds goes on in its own order.

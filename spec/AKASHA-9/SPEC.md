@@ -152,4 +152,4 @@ The return holds a start and a stop of one entity, so every reference to her in 
 
 **Note.** A `lived` proposition whose two anchors lie in readings of different branches, such as "his own time includes the first loop", has no form yet. It is said from a point both readings share.
 
-**Note.** Routes and `within` hold in every branch, so a road built in one course only, or a place that lies in another place in one course only, has no form yet. A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. No round has met it; it is decided when one does.
+**Note.** A place that lies in another place in one course only is moved there by an event of that course ([AKASHA-4](../AKASHA-4/SPEC.md#whereabouts-in-one-history)). A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. No round has met it; it is decided when one does.
