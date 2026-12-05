@@ -47,13 +47,41 @@ struct TimeFormReader {
         table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
     }
     
-    /// L of an age counted in the calendar (AKASHA-8, Time in propositions): the length of every granule of its first
-    /// unit. `nil` where those differ, or where the calendar counts ages by its `age`, which this stage does not read.
-    func ageLength(in calendar: String?) throws(TimeOverflow) -> Int? {
-        let grid = try frame(calendar).grid
-        guard grid.calendar.age == nil, grid.isAlike(0) else { return nil }
+    /// How ages are counted in the calendar (AKASHA-8, Time in propositions). `nil` where the granules of its first
+    /// unit differ, or those of its `age`'s unit do, where ages are not counted here.
+    func ageCount(in calendar: String?) throws(TimeOverflow) -> AgeCount? {
+        let frame = try frame(calendar)
+        let grid = frame.grid
+        guard grid.isAlike(0) else { return nil }
         
-        return try grid.instant(grid.length(0, at: 0))
+        let length = try grid.instant(grid.length(0, at: 0))
+        guard let age = grid.calendar.age else {
+            return AgeCount(length: length, first: 0, granularity: nil, calendarOrigin: frame.origin)
+        }
+        guard let level = grid.calendar.unitIndex(named: age.unit), grid.isAlike(level) else { return nil }
+        
+        return AgeCount(
+            length: length,
+            first: age.first,
+            granularity: Granularity(grid: grid, unit: .chain(level: level)),
+            calendarOrigin: frame.origin
+        )
+    }
+    
+    /// The age in the first granule of an age counted in the calendar: its `age`'s `first`, and 0 without `age` or
+    /// where the calendar admits no placement.
+    func firstAge(in calendar: String?) -> Int {
+        guard let frame = try? frame(calendar) else { return 0 }
+        
+        return frame.grid.calendar.age?.first ?? 0
+    }
+    
+    /// The granule of `count`'s unit that holds `origin`, a stage's personal origin, whose start ages are counted from
+    /// (`AgeCount`); `nil` where `count` has no unit and ages are counted from `origin` itself.
+    func ageBase(of origin: Int, counted count: AgeCount) throws(TimeOverflow) -> HeldGranule? {
+        guard let granularity = count.granularity else { return nil }
+        
+        return try holding(origin, in: granularity, origin: count.calendarOrigin)
     }
     
     /// How long the span lasts: at least the sum over its keys of the number times the key's shortest granule, and

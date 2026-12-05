@@ -19,8 +19,10 @@ struct History {
     
     private let solutions: [DistanceMatrix]
     private let nodes: [TimePoint: Int]
-    /// L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
-    private let ageLength: Int?
+    /// How the reference calendar counts ages; `nil` where they are not counted (see `TimeFormReader.ageCount`).
+    private let ageCount: AgeCount?
+    /// By personal origin, the node of the base ages are counted from, where the reference calendar has `age`.
+    private let ageBases: [Int: Int]
     
     /// Every point of the records, in no order.
     var points: [TimePoint] {
@@ -35,7 +37,8 @@ struct History {
         map: StageMap,
         stays: StayTable,
         travel: TravelTime,
-        ageLength: Int?
+        ageCount: AgeCount?,
+        ageBases: [Int: Int]
     ) {
         self.map = map
         self.stays = stays
@@ -43,7 +46,8 @@ struct History {
         self.solutions = solutions
         self.nodes = nodes
         self.reference = reference
-        self.ageLength = ageLength
+        self.ageCount = ageCount
+        self.ageBases = ageBases
     }
     
     // MARK: - Public
@@ -56,7 +60,8 @@ struct History {
             map: map.reading(in: branch),
             stays: stays,
             travel: travel.reading(in: branch),
-            ageLength: ageLength
+            ageCount: ageCount,
+            ageBases: ageBases
         )
     }
     
@@ -70,7 +75,8 @@ struct History {
             map: map,
             stays: stays,
             travel: travel,
-            ageLength: ageLength
+            ageCount: ageCount,
+            ageBases: ageBases
         )
     }
     
@@ -122,12 +128,22 @@ struct History {
         return distance(fromNode: origin, toNode: node)
     }
     
-    /// The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted in the reference calendar's first
-    /// unit, read as `personalTime(of:at:)` is.
+    /// The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted as the reference calendar counts
+    /// them, read as `personalTime(of:at:)` is.
     func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
-        guard let ageLength, let personalTime = personalTime(of: stage, at: point) else { return nil }
+        guard
+            let ageCount,
+            let origin = map.frames[stage]?.origin,
+            let node = nodes[point],
+            let personalTime = distance(fromNode: origin, toNode: node)
+        else {
+            return nil
+        }
         
-        return AgeRange(personalTime: personalTime, length: ageLength)
+        let base = ageCount.granularity == nil ? origin : ageBases[origin]
+        guard let base, let counted = distance(fromNode: base, toNode: node) else { return nil }
+        
+        return AgeRange(personalTime: personalTime, counted: counted, count: ageCount)
     }
     
     /// Whether the node `end` may lie no earlier than the node `start` in some history, as far as the bounds between
