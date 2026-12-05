@@ -303,7 +303,7 @@ struct KnowledgeReader {
         guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
         
         let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return [.unknown] }
+        guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var value = TimeConstraint.never
         for (reading, line) in lines {
