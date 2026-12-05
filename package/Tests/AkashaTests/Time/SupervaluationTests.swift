@@ -165,6 +165,14 @@ struct SupervaluationTests {
             """#),
         TimeFixture.event("ev_s", TimeFixture.day(25))
     ]
+    // Beside `whereabouts`, Mara is taken to the keep by a spell on day 2. An event lies on day 3.
+    private static let warping = whereabouts + [
+        TimeFixture.event("ev_warp", #"""
+            \#(TimeFixture.day(2)),
+            "effects": [{"kind": "location", "entity": "mara", "place": "keep", "way": "a spell"}]
+            """#),
+        TimeFixture.event("ev_after", TimeFixture.day(3))
+    ]
     // A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
     private static let burned = [
         TimeFixture.calendar,
@@ -301,6 +309,11 @@ struct SupervaluationTests {
         // days before it, is undecided.
         (riding, located("inn", at: #""ev_s""#), .undecided),
         (riding, located("inn", at: #""ev_far""#), .open),
+        // The spell explains how she left the inn, so the inn bounds nothing after it, while the keep it put her in
+        // does.
+        (warping, located("keep", at: #""ev_after""#), .open),
+        (warping, #"{"not": \#(located("keep", at: #""ev_after""#))}"#, .open),
+        (warping, located("inn", at: #""ev_after""#), .false),
         (whereabouts, located("keep", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .false),
         (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
