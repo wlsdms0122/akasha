@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "at the cession's start riverton lies in kingdom A",
+   "proposition": {
+    "located": {
+     "entity": "pl_riverton",
+     "place": "pl_kingdom_a",
+     "at": "ev_cede"
+    }
+   }
+  },
+  {
+   "label": "at its end in kingdom B",
+   "proposition": {
+    "located": {
+     "entity": "pl_riverton",
+     "place": "pl_kingdom_b",
+     "at": {
+      "event": "ev_cede",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "and in kingdom A too where the cession takes no time",
+   "proposition": {
+    "located": {
+     "entity": "pl_riverton",
+     "place": "pl_kingdom_a",
+     "at": {
+      "event": "ev_cede",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -3,34 +3,11 @@
 //  Akasha
 //
 
-/// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims): a `knows` or
-/// `believes`, and the bounds and assertions of an event's `learns` effects and `uses` entries. Knowing an event or a
-/// proposition is a fluent of the entity, read in its personal order as `FluentTimeReader` reads fluents: each source
-/// is a start, each stop a stop, and before the first change the history gives the instant at which the entity came
-/// to know through no recorded way, or none (`ChoiceTable`). Believing a proposition is the same fluent over the
-/// entity's `believes` effects of an equal claim, with no way, no bound on the instant and no truth of its own.
-///
-/// Both are read over the line of the point's reading (AKASHA-9, Knowing across branches): a way, stop or `believes`
-/// effect counts in the reading of its stage in a branch its event holds in, where that reading is on the line, so a
-/// `public` event is a way only in the branches it holds in. The instant lies in a reading of the line, and an event
-/// that does not hold in the branch read in has no instant there. In one choice of stage for the point, for each way
-/// and stop, and for the instant, with p the point's personal time:
-///
-/// - it holds where some start given at or before p has no stop given from it to p, or where no change is given at or
-///   before p and the instant lies at or before p, not before the start of any event the known names;
-/// - it fails where some stop given at or before p has no start given after it and at or before p, or where no change
-///   and no `tells` or `uses` way is given at or before p and there is no instant or it lies after p.
-///
-/// A `tells` or `uses` way with no change before it puts the instant at or before itself, so no such way lies at or
-/// before p where knowing fails before the first change. Knowing a proposition holds where the proposition is true and
-/// the entity knows an event it is a `did` of, or the proposition's own fluent holds. Without an entity, some entity
-/// but those of `except` holds it, read in a stage of it that holds the point. Failing at every instant of a time `at`
-/// is read over a window whose instants are one interval, as each stretch from a start, or from the instant, to the
-/// next stop missing it (`StageWindow`).
-///
-/// It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the entity has a lived
-/// stretch, whose personal time is not tracked, or where the line, or whether a way or a stop counts on it, is not
-/// known (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims) as fluents of
+/// the entity in its personal order, as `FluentTimeReader` reads fluents, over the line of the point's reading
+/// (AKASHA-9, Knowing across branches). Failing at every instant of a time is read over a window whose instants are one
+/// interval (`StageWindow`). It is not read past `TimeConstraint`'s limit of alternatives, where the entity has a lived
+/// stretch, or where the line, or whether a way or a stop counts on it, is not known.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -382,11 +359,9 @@ struct KnowledgeReader {
     }
     
     /// Where the fluent `missing` gives fails at every instant of a window whose instants are one interval (AKASHA-8,
-    /// Time in propositions), for `entity` or, where it is `nil`, for every entity but those of `except`: in each
-    /// stage the reference may mean there, read on the stage's line, or where another stage holds the instants; and
-    /// without an entity, in every stage of every such entity, as some entity holds it at an instant where it does in
-    /// a stage that holds the instant. `truth` is where the known proposition fails, disjoined to each constraint. An
-    /// entity or stage not read is `.unknown` there.
+    /// Time in propositions), for `entity` or, where it is `nil`, for every entity but those of `except`, in each stage
+    /// the reference may mean there or every stage without an entity. `truth`, where the known proposition fails, is
+    /// disjoined to each constraint. An entity or stage not read is `.unknown` there.
     private func failing(
         of entity: String?,
         stage: String?,

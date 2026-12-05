@@ -1,0 +1,38 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "ceded in br_a, riverton lies in kingdom B at the census there",
+     "truth": "true"
+    },
+    {
+     "label": "not ceded in br_b, riverton lies in kingdom A at the census there",
+     "truth": "true"
+    },
+    {
+     "label": "not ceded in br_b, riverton is not in kingdom B there",
+     "truth": "false"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "ceded in br_a, riverton lies in kingdom B at the census there",
+     "truth": "true"
+    },
+    {
+     "label": "not ceded in br_b, riverton lies in kingdom A at the census there",
+     "truth": "true"
+    },
+    {
+     "label": "not ceded in br_b, riverton is not in kingdom B there",
+     "truth": "false"
+    }
+   ]
+  }
+ ]
+}

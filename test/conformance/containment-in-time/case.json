@@ -1,0 +1,32 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-world.json", "status": 0,
+   "answer": "truth-world-answer.json"},
+  {"ask": "truth", "input": "truth-ship.json", "with": "with-ship.json", "status": 0,
+   "answer": "truth-ship-answer.json"},
+  {"ask": "truth", "input": "truth-tree-105.json", "with": "with-tree-105.json", "status": 0,
+   "answer": "truth-tree-105-answer.json"},
+  {"ask": "truth", "input": "truth-tree-115.json", "with": "with-tree-115.json", "status": 0,
+   "answer": "truth-tree-115-answer.json"},
+  {"ask": "truth", "input": "truth-city.json", "with": "with-city.json", "status": 0,
+   "answer": "truth-city-answer.json"},
+  {"ask": "truth", "input": "truth-city-branched.json", "with": "with-city-branched.json", "status": 0,
+   "answer": "truth-city-branched-answer.json"},
+  {"ask": "truth", "input": "truth-docking.json", "with": "with-docking.json", "status": 0,
+   "answer": "truth-docking-answer.json"},
+  {"ask": "truth", "input": "truth-voyages.json", "with": "with-voyages.json", "status": 0,
+   "answer": "truth-voyages-answer.json"},
+  {"ask": "truth", "input": "truth-cession.json", "with": "with-cession.json", "status": 0,
+   "answer": "truth-cession-answer.json"},
+  {"ask": "truth", "input": "truth-tow.json", "with": "with-tow.json", "status": 0,
+   "answer": "truth-tow-answer.json"},
+  {"ask": "truth", "input": "truth-sunken.json", "with": "with-sunken.json", "status": 0,
+   "answer": "truth-sunken-answer.json"},
+  {"batch": "batch-rite.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_rite", "ev_tree_falls"]},
+  {"batch": "batch-lift.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_lift"]},
+  {"batch": "batch-flood.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_flood", "ev_sail"]},
+  {"batch": "batch-sunken-dinner.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_dinner", "ev_sinks", "ev_voyage"]},
+  {"batch": "batch-sunken-dinner-later.json", "dryRun": true, "status": 0}
+ ]
+}

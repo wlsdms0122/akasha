@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "ceded in br_a, riverton lies in kingdom B at the census there",
+   "proposition": {
+    "in": "br_a",
+    "holds": {
+     "located": {
+      "entity": "oren",
+      "place": "pl_kingdom_b",
+      "at": "ev_census"
+     }
+    }
+   }
+  },
+  {
+   "label": "not ceded in br_b, riverton lies in kingdom A at the census there",
+   "proposition": {
+    "in": "br_b",
+    "holds": {
+     "located": {
+      "entity": "oren",
+      "place": "pl_kingdom_a",
+      "at": "ev_census"
+     }
+    }
+   }
+  },
+  {
+   "label": "not ceded in br_b, riverton is not in kingdom B there",
+   "proposition": {
+    "in": "br_b",
+    "holds": {
+     "located": {
+      "entity": "oren",
+      "place": "pl_kingdom_b",
+      "at": "ev_census"
+     }
+    }
+   }
+  }
+ ]
+}

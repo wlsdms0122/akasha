@@ -3,16 +3,10 @@
 //  Akasha
 //
 
-/// Reads whether a place contains another at one instant in one history (AKASHA-4, Event fields read here): a place
-/// contains itself, and another where `located` of that one at it is `true` there. The climb up `within` decides alone
-/// until it meets a mover; past one it reads a truth node (`TruthDefinitions`) standing for the mover's `located`
-/// (`WhereaboutsReader`) holding, or failing, whose stays' places climb in turn. Each polarity is written on its own:
-/// `holding` where it contains, `failing` where it does not.
-///
-/// The node of a place, a mover and a polarity is made once for the reader, so a reading that comes back to a mover
-/// reads the node being defined. A position is a place number (`ChoiceTable`), and the places a place contains at the
-/// instant are no longer one run of numbers: they are pieces (`PlacePiece`), each in it always, never, or where it
-/// contains the piece's mover.
+/// Reads whether a place contains another at one instant in one history (AKASHA-11, Event fields read here). The climb
+/// up `within` decides alone until it meets a mover; past one it reads a truth node (`TruthDefinitions`) for the
+/// mover's `located` holding, or failing, named by place, mover and polarity, so a reading that comes back to a mover
+/// reads the node being defined. A node only implies what it stands for, so each polarity has a node of its own.
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
