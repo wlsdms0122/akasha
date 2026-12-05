@@ -10,6 +10,11 @@ struct StageKey: Hashable {
     let entity: String
     let start: String?
     
+    /// The stage as a thing of grounds names it: the event of its start, `null` for a first stage with none recorded.
+    var json: JSONValue {
+        start.map { .string($0) } ?? .null
+    }
+    
     // MARK: - Initializer
     init(entity: String, start: String?) {
         self.entity = entity

@@ -22,6 +22,7 @@ struct RecordTimeReader {
     private let table: PointTable
     private let reader: TimeFormReader
     private let choices: ChoiceTable
+    private let containment: PlaceContainment
     /// The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks (AKASHA-6, Fit).
     private let released: TimePoint?
     /// By branch, the readers that read in it.
@@ -30,6 +31,11 @@ struct RecordTimeReader {
     private let fluentReaders: [String?: FluentTimeReader]
     private let whereaboutsReaders: [String?: WhereaboutsReader]
     private let knowledgeReaders: [String?: KnowledgeReader]
+    
+    /// The places of the world in the order of their numbers (`PlaceContainment`).
+    var places: [String] {
+        containment.places
+    }
     
     // MARK: - Initializer
     init(
@@ -94,6 +100,7 @@ struct RecordTimeReader {
         self.table = table
         self.reader = reader
         self.choices = choices
+        self.containment = containment
         self.released = released
         self.stageReaders = stageReaders
         self.eventReaders = eventReaders
@@ -205,6 +212,29 @@ struct RecordTimeReader {
         case let .text(text, nil):
             return [choices.reading(in: branch).text(text, isNegated: isNegated)]
         }
+    }
+    
+    /// The constraints `constraints(of:isNegated:in:)` gives, and the choices made while reading them for what no
+    /// record reads.
+    func noting(
+        _ proposition: Proposition,
+        isNegated: Bool,
+        in branch: String?
+    ) -> (constraints: [TimeConstraint], made: [Choice]) {
+        let noted = choices.noting { constraints(of: proposition, isNegated: isNegated, in: branch) }
+        
+        return (constraints: noted.result, made: noted.made)
+    }
+    
+    /// The choices the records read in `branch`.
+    func choices(in branch: String?) -> [Choice] {
+        choices.reading(in: branch).choices
+    }
+    
+    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`; `.unknown` where it is
+    /// not read.
+    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
+        stageReaders[branch]?.stopping(entity, at: event, as: key) ?? [.unknown]
     }
     
     // MARK: - Private
