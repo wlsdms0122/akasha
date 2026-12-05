@@ -27,10 +27,6 @@ struct TimeStage {
     /// L of an age in the reference calendar, which `History` counts ages in.
     private let ageLength: Int?
     private let visitLimit: Int
-    /// The most solutions a side of a truth lists, in a world with a mover: a reading through one uses truth nodes
-    /// (`TruthDefinitions`), each of which may be true or false where the reading does not use it, so the solutions
-    /// of one side number more; `nil` without a mover.
-    private let solutionLimit: Int?
     
     /// Every record's constraints.
     var constraints: [TimeConstraint] {
@@ -109,7 +105,6 @@ struct TimeStage {
         self.reader = reader
         self.ageLength = try? formReader.ageLength(in: nil)
         self.visitLimit = visitLimit
-        self.solutionLimit = containment.movers.isEmpty ? nil : 4_096
     }
     
     // MARK: - Public
@@ -132,13 +127,7 @@ struct TimeStage {
     
     /// The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
     func supervaluation() -> Supervaluation {
-        Supervaluation(
-            table: table,
-            reader: reader,
-            records: records,
-            visitLimit: visitLimit,
-            solutionLimit: solutionLimit
-        )
+        Supervaluation(table: table, reader: reader, records: records, visitLimit: visitLimit)
     }
     
     /// The network of every record's constraints.

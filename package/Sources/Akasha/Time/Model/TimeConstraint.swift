@@ -8,6 +8,9 @@
 struct TimeConstraint {
     // MARK: - Property
     let alternatives: [[TimeAtom]]
+    /// The truth node it defines, where it is a definition (`TruthDefinitions`): its first alternative is the node's
+    /// being false, and every other constraint reads the node true or not at all.
+    let defined: Int?
     
     /// Holds in every placement.
     static var always: TimeConstraint {
@@ -32,10 +35,12 @@ struct TimeConstraint {
     // MARK: - Initializer
     init(_ atoms: [TimeAtom]) {
         self.alternatives = [atoms]
+        self.defined = nil
     }
     
-    init(alternatives: [[TimeAtom]]) {
+    init(alternatives: [[TimeAtom]], defined: Int? = nil) {
         self.alternatives = alternatives
+        self.defined = defined
     }
     
     // MARK: - Public
@@ -74,7 +79,10 @@ struct TimeConstraint {
     
     /// The same constraint with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
-        TimeConstraint(alternatives: alternatives.map { $0.map { $0.renumbered(numbers) } })
+        TimeConstraint(
+            alternatives: alternatives.map { $0.map { $0.renumbered(numbers) } },
+            defined: defined.map { numbers[$0] ?? $0 }
+        )
     }
     
     // MARK: - Private

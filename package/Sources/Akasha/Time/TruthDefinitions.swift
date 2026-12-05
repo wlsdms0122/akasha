@@ -3,15 +3,11 @@
 //  Akasha
 //
 
-/// Truth nodes that stand for constraints within one reading (a definitional encoding, Plaisted-Greenbaum's
-/// polarity-aware form of Tseitin's): where a node is true, the constraint it stands for holds, as one constraint the
-/// reading carries beside its own (`constraints`). A reading uses a node only where it would use the constraint, and
-/// never negates it, so a placement meets the reading with the node where it meets it with the constraint: the node
-/// may be true wherever the constraint holds, and is false elsewhere. A conjunction of nodes is one alternative of
-/// atoms where the conjunction of what they stand for would be the product of their alternatives. The nodes are not
-/// choices of a history.
-///
-/// A class, as every copy of one `ContainmentReader` defines into one set.
+/// Truth nodes that stand for constraints within one reading (Tseitin's definitional encoding, in Plaisted-Greenbaum's
+/// one-sided form): a node is defined by one constraint, the node false or the constraint it stands for, and a reading
+/// reads it true where it would read that constraint, never false. A conjunction of nodes is one alternative of atoms,
+/// not the product of what they stand for. The nodes are not choices of a history. A class, as every copy of one
+/// `ContainmentReader` defines into one set.
 final class TruthDefinitions {
     // MARK: - Property
     private let table: PointTable
@@ -56,6 +52,8 @@ final class TruthDefinitions {
     
     // MARK: - Private
     private func define(_ node: Int, as constraint: TimeConstraint) {
-        definitions.append(ChoiceTable.truth(of: node, isNegated: true).or(constraint))
+        let alternatives = ChoiceTable.truth(of: node, isNegated: true).or(constraint).alternatives
+        // Past the alternative limit `or` gives `unknown`: one alternative, not the node's being false.
+        definitions.append(TimeConstraint(alternatives: alternatives, defined: alternatives.count > 1 ? node : nil))
     }
 }
