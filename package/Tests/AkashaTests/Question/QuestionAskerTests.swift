@@ -9,7 +9,7 @@ import Testing
 @Suite("Question Asker Tests")
 struct QuestionAskerTests {
     // MARK: - Property
-    // Mara dies at the start of year 30 in `h0` alone, and the feast at the start of year 50 holds in both branches.
+    /// Mara dies at the start of year 30 in `h0` alone, and the feast at the start of year 50 holds in both branches.
     private static let branched = [
         TimeFixture.calendar,
         #"{"type": "branch", "id": "h0"}"#,

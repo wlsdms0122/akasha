@@ -6,35 +6,35 @@
 import Testing
 @testable import Akasha
 
-// The constraints places and `located` make, solved by the time stage that reads them.
+/// The constraints places and `located` make, solved by the time stage that reads them.
 @Suite("Whereabouts Reader Tests")
 struct WhereaboutsReaderTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
-    // The inn lies in the town; the keep lies in no place.
+    /// The inn lies in the town; the keep lies in no place.
     private static let places = [
         place("town", within: nil),
         place("inn", within: "town"),
         place("keep", within: nil)
     ]
-    // A house built in year 1 and burned in year 3, and a room in it.
+    /// A house built in year 1 and burned in year 3, and a room in it.
     private static let house = [
         place("house", within: nil),
         place("room", within: "house"),
         event("ev_build", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "house"}]"#),
         event("ev_fire", #"\#(TimeFixture.year(3)), "effects": [{"kind": "exists", "entity": "house", "ends": true}]"#)
     ]
-    // A hall founded in year 5.
+    /// A hall founded in year 5.
     private static let hall = [
         place("hall", within: nil),
         event("ev_found", #"\#(TimeFixture.year(5)), "effects": [{"kind": "exists", "entity": "hall"}]"#)
     ]
-    // Mara is at the inn at hour 12 of day 1.
+    /// Mara is at the inn at hour 12 of day 1.
     private static let atInn = [TimeFixture.calendar, mara] + places + [
         event("ev_p", #"\#(hour(1, 12)), "place": "inn", "participants": [{"entity": "mara"}]"#)
     ]
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         [TimeFixture.calendar, mara] + hall + [
             event("ev_meet", #"\#(TimeFixture.year(6)), "place": "hall", "participants": [{"entity": "mara"}]"#)
@@ -70,7 +70,7 @@ struct WhereaboutsReaderTests {
         ]
     ]
     
-    // Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
+    /// Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
     private static let placements: [([String], TimePoint, [Int], [Int])] = [
         (
             atInn + [
@@ -92,7 +92,7 @@ struct WhereaboutsReaderTests {
         )
     ]
     
-    // Worlds that leave no history, and the ids of their minimal conflicting set.
+    /// Worlds that leave no history, and the ids of their minimal conflicting set.
     private static let conflicts: [([String], [String])] = [
         (
             [TimeFixture.calendar, mara] + hall + [
@@ -268,7 +268,7 @@ struct WhereaboutsReaderTests {
         return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
     }
     
-    // A route between the inn and the keep of `days` days, with `fields` such as `period` or `means`.
+    /// A route between the inn and the keep of `days` days, with `fields` such as `period` or `means`.
     private static func route(_ id: String, _ fields: String, days: Int = 3) -> String {
         let extra = fields.isEmpty ? "" : ", \(fields)"
         
@@ -285,7 +285,7 @@ struct WhereaboutsReaderTests {
         return #"{"kind": "location", "entity": "mara", "place": "\#(place)"\#(by)}"#
     }
     
-    // The `time` field placing an event in an hour of a day of month 1 of year 1.
+    /// The `time` field placing an event in an hour of a day of month 1 of year 1.
     private static func hour(_ day: Int, _ hour: Int) -> String {
         #""time": {"at": {"year": 1, "month": 1, "day": \#(day), "hour": \#(hour)}}"#
     }

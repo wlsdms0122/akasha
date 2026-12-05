@@ -9,7 +9,7 @@ import Testing
 @Suite("Calendar Grid Tests")
 struct CalendarGridTests {
     // MARK: - Property
-    // Each date of `cal` to every unit, and the hour of world time it starts at.
+    /// Each date of `cal` to every unit, and the hour of world time it starts at.
     private static let starts: [([Int], Int)] = [
         ([1, 1, 1, 0], 0),
         ([1, 2, 28, 0], 744 + 27 * 24),
@@ -19,7 +19,7 @@ struct CalendarGridTests {
         ([-1, 1, 1, 0], -2 * 2160)
     ]
     
-    // The largest integers a JSON value holds (AKASHA-1), whose years leave `Int`'s range in hours.
+    /// The largest integers a JSON value holds (AKASHA-1), whose years leave `Int`'s range in hours.
     private static let largest = [9_007_199_254_740_991, -9_007_199_254_740_991]
     
     private let fixture = TimeFixture()

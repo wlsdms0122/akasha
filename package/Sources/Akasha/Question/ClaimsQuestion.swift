@@ -3,13 +3,14 @@
 //  Akasha
 //
 
-// `claims` (AKASHA-6, Questions; AKASHA-2, Claims): each claim of the events that hold in the branch, or, given an
-// entity, each whose `says` or `believes` effect has it as `entity`, with that entity and the claim's truth there, and,
-// for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, ordered by name.
-//
-// A stop of the claim's entity with an equal proposition gives it up in some history where it may end no earlier than
-// the claim's event and no other such stop surely ends between them, as far as the bounds between their ends tell in
-// world time.
+/// `claims` (AKASHA-6, Questions; AKASHA-2, Claims): each claim of the events that hold in the branch, or, given an
+/// entity, each whose `says` or `believes` effect has it as `entity`, with that entity and the claim's truth there,
+/// and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, ordered by
+/// name.
+///
+/// A stop of the claim's entity with an equal proposition gives it up in some history where it may end no earlier than
+/// the claim's event and no other such stop surely ends between them, as far as the bounds between their ends tell in
+/// world time.
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -48,7 +49,7 @@ struct ClaimsQuestion: Question {
     }
     
     // MARK: - Private
-    // The entry of the effect's claim, `nil` where it holds none or is not of the entity asked of.
+    /// The entry of the effect's claim, `nil` where it holds none or is not of the entity asked of.
     private func claim(_ name: String, of effect: Effect, at event: String, in branch: String?) -> JSONValue? {
         let speaker: String
         let proposition: Proposition
@@ -84,8 +85,8 @@ struct ClaimsQuestion: Question {
         return .object(JSONObject(distinct: members))
     }
     
-    // The events of the branch with a `believes` effect of the entity with `ends` whose proposition is equal to the
-    // claim's that give it up in some history, in ascending code point order.
+    /// The events of the branch with a `believes` effect of the entity with `ends` whose proposition is equal to the
+    /// claim's that give it up in some history, in ascending code point order.
     private func stops(of claim: Proposition, by entity: String, from event: String, in branch: String?) -> [String] {
         let history = world.history
         let candidates = world.canon.records.compactMap { record -> String? in
@@ -112,7 +113,7 @@ struct ClaimsQuestion: Question {
         return first.map(\.id).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
-    // Whether the node lies no earlier than `start` and before `end` in every history.
+    /// Whether the node lies no earlier than `start` and before `end` in every history.
     private func isSurelyBetween(_ node: Int, from start: Int, to end: Int, in history: History) -> Bool {
         guard
             let after = history.distance(fromNode: start, toNode: node)?.least,

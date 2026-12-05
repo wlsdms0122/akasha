@@ -28,7 +28,7 @@ struct CommandTests {
         {"type": "entity", "id": "inn", "kind": "place", "within": "nowhere"}}]}
         """
     
-    // Argument lists of no command's form; each path in them is one no test makes.
+    /// Argument lists of no command's form; each path in them is one no test makes.
     private static let badArguments: [[String]] = [
         [],
         ["init"],
@@ -47,8 +47,8 @@ struct CommandTests {
         ["--dry-run", "apply", "/nonexistent-akasha/a.akasha"]
     ]
     
-    // Folders that are not an export, each as its files (a path ending in `/` a folder), and the reasons it refuses
-    // with as `file`, `field`, `problem`.
+    /// Folders that are not an export, each as its files (a path ending in `/` a folder), and the reasons it refuses
+    /// with as `file`, `field`, `problem`.
     private static let notExports: [([String: String], [[String]])] = [
         (
             ["records/": "", "log.jsonl": ""],
@@ -528,7 +528,7 @@ struct CommandTests {
         url.path(percentEncoded: false)
     }
     
-    // The indented form of `value` and a line break, as a command writes it.
+    /// The indented form of `value` and a line break, as a command writes it.
     private func text(_ value: JSONValue) -> String {
         JSONWriter(form: .indented).write(value) + "\n"
     }
@@ -537,7 +537,7 @@ struct CommandTests {
         String(decoding: try Data(contentsOf: export.appending(path: path)), as: UTF8.self)
     }
     
-    // A folder `name` of `files`, each path relative to it; a path ending in `/` is a folder.
+    /// A folder `name` of `files`, each path relative to it; a path ending in `/` is a folder.
     private func exportFolder(_ files: [String: String], name: String = "export") throws -> URL {
         let export = folder.url.appending(path: name)
         try FileManager.default.createDirectory(at: export, withIntermediateDirectories: false)

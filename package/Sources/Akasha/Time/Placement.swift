@@ -3,31 +3,31 @@
 //  Akasha
 //
 
-// One placement of every node of a network: node `n` lies `values[n] / scale` granules after node 0. It is built
-// within a settled network's bounds, which every placement meets but which alignments, steps and links may leave
-// looser than their placements, so it proves a history only where it meets every atom.
-//
-// Instants are real, and a strict bound has no last instant within it, so each bound is read in steps of one
-// `scale`th of a granule, a strict one a step short. A cycle of bounds some real placement meets has a sum above zero
-// or no strict bound, and a simple cycle has no more strict bounds than nodes, so with `scale` above the number of
-// nodes it is met still. Each node then lies as early as the bounds so read let it, which meets every bound at once.
+/// One placement of every node of a network: node `n` lies `values[n] / scale` granules after node 0. It is built
+/// within a settled network's bounds, which every placement meets but which alignments, steps and links may leave
+/// looser than their placements, so it proves a history only where it meets every atom.
+///
+/// Instants are real, and a strict bound has no last instant within it, so each bound is read in steps of one
+/// `scale`th of a granule, a strict one a step short. A cycle of bounds some real placement meets has a sum above zero
+/// or no strict bound, and a simple cycle has no more strict bounds than nodes, so with `scale` above the number of
+/// nodes it is met still. Each node then lies as early as the bounds so read let it, which meets every bound at once.
 struct Placement {
     // MARK: - Property
     private let scale: Int
     private let values: [Int]
     
-    // Whether every node lies on a whole instant.
+    /// Whether every node lies on a whole instant.
     var isWhole: Bool {
         values.allSatisfy { $0 % scale == 0 }
     }
     
     // MARK: - Initializer
-    // The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
-    // leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than the least the
-    // nodes bounded below let it, less one, so that holding it there bounds no node bounded below more tightly. Where
-    // the network rounds bounds, the held bounds are settled onto it, as rounding may move the nodes they hold. With
-    // `isWhole`, each bound is read in whole granules, a strict one a granule short, so every node lies on a whole
-    // instant; a cycle of strict bounds that real placements meet may then be missed.
+    /// The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
+    /// leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than the least the
+    /// nodes bounded below let it, less one, so that holding it there bounds no node bounded below more tightly. Where
+    /// the network rounds bounds, the held bounds are settled onto it, as rounding may move the nodes they hold. With
+    /// `isWhole`, each bound is read in whole granules, a strict one a granule short, so every node lies on a whole
+    /// instant; a cycle of strict bounds that real placements meet may then be missed.
     init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
         let starts = (0..<count).map { network.matrix.most(from: $0, to: 0) }
@@ -107,17 +107,17 @@ struct Placement {
     }
     
     // MARK: - Public
-    // How many instants the node lies after node 0; `nil` where it lies between two.
+    /// How many instants the node lies after node 0; `nil` where it lies between two.
     func instant(of node: Int) -> Int? {
         instant(from: 0, to: node)
     }
     
-    // Whether every atom holds.
+    /// Whether every atom holds.
     func meets(_ atoms: [TimeAtom]) -> Bool {
         atoms.allSatisfy(meets)
     }
     
-    // Whether some alternative holds.
+    /// Whether some alternative holds.
     func meets(_ constraint: TimeConstraint) -> Bool {
         constraint.alternatives.contains { meets($0) }
     }
@@ -156,9 +156,9 @@ struct Placement {
     }
     
     // MARK: - Private
-    // The instant a node bounded below by no other is held no earlier than: one less than the least each node bounded
-    // below, node 0 among them, lets it lie, or 0 where none bounds it above. `starts` holds the most node 0 lies after
-    // each node.
+    /// The instant a node bounded below by no other is held no earlier than: one less than the least each node bounded
+    /// below, node 0 among them, lets it lie, or 0 where none bounds it above. `starts` holds the most node 0 lies
+    /// after each node.
     private static func earliest(of node: Int, in matrix: DistanceMatrix, starts: [Bound?]) -> Int? {
         var least: Int?
         for other in 0..<matrix.count where other != node {
@@ -171,19 +171,19 @@ struct Placement {
         return least ?? 0
     }
     
-    // A bound in steps of one `scale`th of a granule, a strict one a step short.
+    /// A bound in steps of one `scale`th of a granule, a strict one a step short.
     private static func weight(of bound: Bound, scale: Int) -> Int? {
         guard let value = try? bound.value.multiplied(by: scale) else { return nil }
         
         return bound.isStrict ? try? value.subtracting(1) : value
     }
     
-    // How far `to` lies after `from`, in steps.
+    /// How far `to` lies after `from`, in steps.
     private func distance(from: Int, to: Int) -> Int? {
         try? values[to].subtracting(values[from])
     }
     
-    // How far `to` lies after `from`, in granules; `nil` where it is not a whole number of them.
+    /// How far `to` lies after `from`, in granules; `nil` where it is not a whole number of them.
     private func instant(from: Int, to: Int) -> Int? {
         guard let distance = distance(from: from, to: to), distance % scale == 0 else { return nil }
         

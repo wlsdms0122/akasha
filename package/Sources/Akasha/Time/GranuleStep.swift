@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// A map from a start of `source` to another of its starts that never moves back as its argument moves on, so a bound
-// on either carries through it to the other.
+/// A map from a start of `source` to another of its starts that never moves back as its argument moves on, so a bound
+/// on either carries through it to the other.
 enum GranuleStep {
     // MARK: - Property
-    // The start of the next granule.
+    /// The start of the next granule.
     case next(Granularity)
-    // The start of the granule a span places after or before the one starting at the argument, key by key from its
-    // coarsest, each finer number kept but past its parent's last, which it then is (AKASHA-3, Spans).
+    /// The start of the granule a span places after or before the one starting at the argument, key by key from its
+    /// coarsest, each finer number kept but past its parent's last, which it then is (AKASHA-3, Spans).
     case placement(Granularity, keys: [SpanKey], direction: TimeDirection)
     
     var source: Granularity {

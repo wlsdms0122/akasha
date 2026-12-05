@@ -23,12 +23,12 @@ struct WorldBundle {
     }
     
     // MARK: - Public
-    // Makes an empty world.
+    /// Makes an empty world.
     func create() throws {
         try create(records: [], log: [])
     }
     
-    // Makes a world of the implementation's version that holds `records` and `log`, in one transaction.
+    /// Makes a world of the implementation's version that holds `records` and `log`, in one transaction.
     func create(records: [Record], log: [LogEntry]) throws {
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { throw WorldError.exists }
         
@@ -42,7 +42,7 @@ struct WorldBundle {
         }
     }
     
-    // Reads the world within one transaction, so never part of a batch.
+    /// Reads the world within one transaction, so never part of a batch.
     func read() throws -> World {
         do {
             let database = try open()
@@ -56,7 +56,7 @@ struct WorldBundle {
         }
     }
     
-    // Takes the write lock, then reads the world under it.
+    /// Takes the write lock, then reads the world under it.
     func lock() throws -> WriteLock {
         do {
             let database = try open()
@@ -131,8 +131,8 @@ struct WorldBundle {
         try database.execute("COMMIT")
     }
     
-    // A commit is written out to the storage device before it returns: `FULL` syncs at each commit, and on macOS
-    // only `fullfsync` makes the device write out its cache.
+    /// A commit is written out to the storage device before it returns: `FULL` syncs at each commit, and on macOS
+    /// only `fullfsync` makes the device write out its cache.
     private func configure(_ database: Database) throws {
         try database.execute("PRAGMA synchronous = FULL")
         try database.execute("PRAGMA fullfsync = ON")

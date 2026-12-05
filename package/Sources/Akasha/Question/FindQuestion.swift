@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// `find` (AKASHA-6, Questions): every record whose id, `name`, an alias, `summary` or `question` contains the text,
-// with `branch` only those that hold in it.
+/// `find` (AKASHA-6, Questions): every record whose id, `name`, an alias, `summary` or `question` contains the text,
+/// with `branch` only those that hold in it.
 struct FindQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
@@ -32,7 +32,7 @@ struct FindQuestion: Question {
     }
     
     // MARK: - Private
-    // Its id and the strings of its `name`, `aliases`, `summary` and `question`, as written.
+    /// Its id and the strings of its `name`, `aliases`, `summary` and `question`, as written.
     private func texts(of record: CanonRecord) -> [String] {
         var texts = [record.id]
         for name in ["name", "summary", "question"] {
@@ -51,7 +51,7 @@ struct FindQuestion: Question {
         return texts
     }
     
-    // Whether the text's code points occur in `other` in a row.
+    /// Whether the text's code points occur in `other` in a row.
     private func contains(_ other: String) -> Bool {
         let scalars = Array(other.unicodeScalars)
         guard scalars.count >= text.count else { return false }

@@ -11,7 +11,7 @@ struct TimeStageTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     private static let branch = #"{"type": "branch", "id": "br_a", "summary": "s"}"#
-    // The moon calendar starting at some instant of the morning of day 3, and its first day.
+    /// The moon calendar starting at some instant of the morning of day 3, and its first day.
     private static let moonAtMorning = #"""
         {"type": "calendar", "id": "cal_moon",
          "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
@@ -20,7 +20,7 @@ struct TimeStageTests {
         """#
     private static let moonDay = #"{"calendar": "cal_moon", "year": 1, "day": 1}"#
     
-    // Worlds that have a history, each with the calendars it counts on.
+    /// Worlds that have a history, each with the calendars it counts on.
     private static let soundWorlds: [[String]] = [
         [TimeFixture.calendar, event("ev_a", #""time": \#(day(28, month: 2)), "duration": {"day": 1}"#)],
         [
@@ -143,7 +143,7 @@ struct TimeStageTests {
         ]
     ]
     
-    // Worlds and where they allow a point, as the dates of its earliest and latest hour.
+    /// Worlds and where they allow a point, as the dates of its earliest and latest hour.
     private static let placements: [([String], TimePoint, [Int], [Int])] = [
         (
             [
@@ -298,7 +298,7 @@ struct TimeStageTests {
         )
     ]
     
-    // Worlds that have no history, and the ids of the records of the minimal conflicting set.
+    /// Worlds that have no history, and the ids of the records of the minimal conflicting set.
     private static let conflicts: [([String], [String])] = [
         ([TimeFixture.calendar, event("ev_a", #""time": \#(day(2)), "end": \#(day(1))"#)], ["ev_a"]),
         (
@@ -455,7 +455,7 @@ struct TimeStageTests {
         )
     ]
     
-    // Times whose numbers leave `Int`'s range, which no placement meets.
+    /// Times whose numbers leave `Int`'s range, which no placement meets.
     private static let overflows = [
         #""time": {"at": {"year": 9007199254740991}}"#,
         #""time": {"at": {"year": -9007199254740991}}"#,
@@ -674,7 +674,7 @@ struct TimeStageTests {
     
     // MARK: - Public
     // MARK: - Private
-    // An event of `fields`, which may be none.
+    /// An event of `fields`, which may be none.
     private static func event(_ id: String, _ fields: String) -> String {
         #"{"type": "event", "id": "\#(id)", "summary": "s"\#(fields.isEmpty ? "" : ", ")\#(fields)}"#
     }
@@ -683,12 +683,12 @@ struct TimeStageTests {
         #"{"type": "statement", "id": "\#(id)", "holds": \#(proposition)}"#
     }
     
-    // A time form naming a day of year 1.
+    /// A time form naming a day of year 1.
     private static func day(_ day: Int, month: Int = 1) -> String {
         #"{"at": {"year": 1, "month": \#(month), "day": \#(day)}}"#
     }
     
-    // An hour of year 1, as Akasha writes it.
+    /// An hour of year 1, as Akasha writes it.
     private func date(_ month: Int, _ day: Int, _ hour: Int) -> JSONObject {
         fixture.date(1, month, day, hour)
     }

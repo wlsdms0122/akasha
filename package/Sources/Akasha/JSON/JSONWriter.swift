@@ -75,8 +75,8 @@ struct JSONWriter {
         text += lineBreak(indentation: indentation) + "}"
     }
     
-    // The value in decimal without an exponent: the digits, then as many zeros as a positive exponent, or a point
-    // placed by a negative one, with `0.` and zeros before digits that are all fraction.
+    /// The value in decimal without an exponent: the digits, then as many zeros as a positive exponent, or a point
+    /// placed by a negative one, with `0.` and zeros before digits that are all fraction.
     private func write(_ number: JSONNumber, into text: inout String) {
         guard !number.digits.isEmpty else {
             text += "0"

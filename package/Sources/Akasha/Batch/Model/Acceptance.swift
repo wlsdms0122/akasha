@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// A batch the stages accept: what the world keeps of it, and its impact.
+/// A batch the stages accept: what the world keeps of it, and its impact.
 struct Acceptance {
     // MARK: - Property
     let batch: AcceptedBatch
     let impact: Impact
     
     // MARK: - Initializer
-    // `batch` applied to `copy`, with its impact.
+    /// `batch` applied to `copy`, with its impact.
     init(batch: Batch, copy: WorldCopy, impact: Impact) {
         let changes = copy.changes
         let added: [Record] = changes.compactMap { change in

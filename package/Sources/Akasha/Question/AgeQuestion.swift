@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-// `age` (AKASHA-6, Questions): the entity's ages at an anchor's point or a time (AKASHA-8, Ranges, lengths and ages),
-// joined over the stages the reading may mean there, `null` where none may.
-//
-// Each stage's ages are taken over every history, not only those where the reading means that stage, so where the
-// stages leave the age open they may be wider than the exact ones.
+/// `age` (AKASHA-6, Questions): the entity's ages at an anchor's point or a time (AKASHA-8, Ranges, lengths and ages),
+/// joined over the stages the reading may mean there, `null` where none may.
+///
+/// Each stage's ages are taken over every history, not only those where the reading means that stage, so where the
+/// stages leave the age open they may be wider than the exact ones.
 struct AgeQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

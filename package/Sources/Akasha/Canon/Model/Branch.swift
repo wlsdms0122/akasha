@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A record of type `branch`: a course the world's history takes (AKASHA-9, The branch record).
+/// A record of type `branch`: a course the world's history takes (AKASHA-9, The branch record).
 struct Branch: Equatable {
     // MARK: - Property
     let summary: String?

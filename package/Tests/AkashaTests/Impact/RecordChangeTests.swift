@@ -11,8 +11,8 @@ struct RecordChangeTests {
     // MARK: - Property
     private let parser = JSONParser()
     
-    // Each case is the old and new value of `participants` and the entities its array gains and loses, `nil` where
-    // it is not an array of objects each with an entity in both.
+    /// Each case is the old and new value of `participants` and the entities its array gains and loses, `nil` where
+    /// it is not an array of objects each with an entity in both.
     private static let entityCases: [(String, String, [String]?, [String]?)] = [
         (#"[{"entity": "b"}, {"entity": "a"}]"#, #"[{"entity": "c"}, {"entity": "a"}, {"entity": "c"}]"#, ["c"], ["b"]),
         (#"[]"#, #"[{"entity": "a", "stage": "x"}]"#, ["a"], []),

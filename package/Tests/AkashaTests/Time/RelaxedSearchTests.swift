@@ -6,12 +6,12 @@
 import Testing
 @testable import Akasha
 
-// A search cut over every record, retried over the records around the added constraints.
+/// A search cut over every record, retried over the records around the added constraints.
 @Suite("Relaxed Search Tests")
 struct RelaxedSearchTests {
     // MARK: - Property
-    // One record ties nodes 1 and 2 to node 0; another leaves node 3 before or after node 0, which its search
-    // branches on.
+    /// One record ties nodes 1 and 2 to node 0; another leaves node 3 before or after node 0, which its search
+    /// branches on.
     private static let records = [
         [
             TimeConstraint([.difference(from: 0, to: 1, most: Bound(100))]),
@@ -24,7 +24,7 @@ struct RelaxedSearchTests {
             ])
         ]
     ]
-    // Three alternatives over nodes 1 and 2, each of which no placement meets, though each atom alone may hold.
+    /// Three alternatives over nodes 1 and 2, each of which no placement meets, though each atom alone may hold.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
         [.difference(from: 1, to: 2, most: Bound(most)), .difference(from: 2, to: 1, most: Bound(most))]
     })

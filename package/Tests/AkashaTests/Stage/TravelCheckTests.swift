@@ -6,12 +6,12 @@
 import Testing
 @testable import Akasha
 
-// The `travel` check over the histories the time stage leaves.
+/// The `travel` check over the histories the time stage leaves.
 @Suite("Travel Check Tests")
 struct TravelCheckTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
-    // The inn and the smithy lie in the town; the keep lies in no place.
+    /// The inn and the smithy lie in the town; the keep lies in no place.
     private static let world = [TimeFixture.calendar, mara] + [
         place("town", within: nil),
         place("inn", within: "town"),
@@ -20,7 +20,7 @@ struct TravelCheckTests {
     ]
     private static let branches = [#"{"type": "branch", "id": "br_a"}"#, #"{"type": "branch", "id": "br_b"}"#]
     
-    // Worlds with a pair that fails in every history, and the reasons the check gives.
+    /// Worlds with a pair that fails in every history, and the reasons the check gives.
     private static let refusals: [([String], [CheckReason])] = [
         // Siblings with no route, whose stays overlap in every history.
         (
@@ -89,7 +89,7 @@ struct TravelCheckTests {
         )
     ]
     
-    // Worlds with no pair that fails in every history.
+    /// Worlds with no pair that fails in every history.
     private static let acceptances: [[String]] = [
         // Four days may lie between the stays, more than the route's three.
         world + [
@@ -192,7 +192,7 @@ struct TravelCheckTests {
         return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
     }
     
-    // A route between the inn and the keep of `days` days, with `fields` such as `means`.
+    /// A route between the inn and the keep of `days` days, with `fields` such as `means`.
     private static func route(_ id: String, _ fields: String, days: Int) -> String {
         let extra = fields.isEmpty ? "" : ", \(fields)"
         
@@ -206,12 +206,12 @@ struct TravelCheckTests {
         return #"{"kind": "location", "entity": "mara", "place": "\#(place)"\#(by)\#(explained)}"#
     }
     
-    // A participant entry of Mara's stage begun by `stage`, at `place`.
+    /// A participant entry of Mara's stage begun by `stage`, at `place`.
     private static func entry(_ stage: String, at place: String) -> String {
         #"{"entity": "mara", "stage": "\#(stage)", "place": "\#(place)"}"#
     }
     
-    // The `time` field placing an event in an hour of a day of month 1 of year 1.
+    /// The `time` field placing an event in an hour of a day of month 1 of year 1.
     private static func hour(_ day: Int, _ hour: Int) -> String {
         #""time": {"at": {"year": 1, "month": 1, "day": \#(day), "hour": \#(hour)}}"#
     }

@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-// Reads an impact's `open` (AKASHA-1, Acceptance): in each branch, every open question of one world that no question
-// of the other world, read in the same branch, has the same kind and key as, `"opened"` where it is the world
-// after's and `"closed"` where it is the world before's. A branch only one world is read in is compared with nothing.
-// Entries are in the order of AKASHA-6, then by branch.
+/// Reads an impact's `open` (AKASHA-1, Acceptance): in each branch, every open question of one world that no question
+/// of the other world, read in the same branch, has the same kind and key as, `"opened"` where it is the world
+/// after's and `"closed"` where it is the world before's. A branch only one world is read in is compared with nothing.
+/// Entries are in the order of AKASHA-6, then by branch.
 struct OpenChangeReader {
     // MARK: - Property
     private let before: WorldHistory
@@ -19,7 +19,7 @@ struct OpenChangeReader {
     }
     
     // MARK: - Public
-    // `branch` is written in each entry where it is not `nil`.
+    /// `branch` is written in each entry where it is not `nil`.
     func changes(in branches: [String?]) -> [OpenChange] {
         // By world, before at 0, and by the own branch read, as a world without branches is read once for every
         // branch of the other.

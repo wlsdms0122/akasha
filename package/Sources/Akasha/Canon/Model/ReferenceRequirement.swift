@@ -3,24 +3,24 @@
 //  Akasha
 //
 
-// What the record an id names must be (AKASHA-5, Fields; AKASHA-1, Refusals, `"mismatch"`).
+/// What the record an id names must be (AKASHA-5, Fields; AKASHA-1, Refusals, `"mismatch"`).
 enum ReferenceRequirement: Equatable {
     // MARK: - Property
-    // Any record, as an open question's `about` names.
+    /// Any record, as an open question's `about` names.
     case record
     case entity
-    // An entity of kind `place`.
+    /// An entity of kind `place`.
     case place
     case event
-    // A recurrence that holds in every branch of `branches`, the `occurrence_of` of an event holding in them, every
-    // branch where `nil` (AKASHA-9; AKASHA-1, Refusals, `"mismatch"`).
+    /// A recurrence that holds in every branch of `branches`, the `occurrence_of` of an event holding in them, every
+    /// branch where `nil` (AKASHA-9; AKASHA-1, Refusals, `"mismatch"`).
     case recurrence(branches: [String]?)
     case branch
     case calendar
-    // An event that holds a start of the entity: a `stage` (AKASHA-8, References to an entity).
+    /// An event that holds a start of the entity: a `stage` (AKASHA-8, References to an entity).
     case start(of: String)
-    // An event that holds exactly one stop of the entity, the `from` of an `exists` effect of an event holding in
-    // `branches`, every branch where `nil` (AKASHA-8, Stages and personal time; AKASHA-9, Stages across branches).
+    /// An event that holds exactly one stop of the entity, the `from` of an `exists` effect of an event holding in
+    /// `branches`, every branch where `nil` (AKASHA-8, Stages and personal time; AKASHA-9, Stages across branches).
     case stop(of: String, branches: [String]?)
     
     // MARK: - Initializer

@@ -3,35 +3,35 @@
 //  Akasha
 //
 
-// A network settled under a set of atoms: the bounds its differences leave, and the alignments, steps and links it
-// holds, each of which tightens the bounds again, with every lattice of starts, until nothing changes. Each rounds a
-// node's bounds from its calendar's start to the starts it may lie on, carries bounds from one granule's start to the
-// other's both ways, keeps two nodes on one lattice a whole number of its steps apart, or bounds each of a link's
-// distances by the other's. More atoms can be settled onto it, in place or onto a copy, and nodes no atom reads yet
-// added to it; changes made in place can be recorded and undone.
+/// A network settled under a set of atoms: the bounds its differences leave, and the alignments, steps and links it
+/// holds, each of which tightens the bounds again, with every lattice of starts, until nothing changes. Each rounds a
+/// node's bounds from its calendar's start to the starts it may lie on, carries bounds from one granule's start to the
+/// other's both ways, keeps two nodes on one lattice a whole number of its steps apart, or bounds each of a link's
+/// distances by the other's. More atoms can be settled onto it, in place or onto a copy, and nodes no atom reads yet
+/// added to it; changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
-    // Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
+    /// Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
     private static let roundLimit = 2_000
     private static let searchLimit = 4_096
     
     private(set) var matrix: DistanceMatrix
-    // The alignments, steps and links settled so far.
+    /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
-    // The nodes aligned to each lattice of starts, by `[origin, step, phase]`.
+    /// The nodes aligned to each lattice of starts, by `[origin, step, phase]`.
     private var lattices: [[Int]: [Int]]
     
-    // Whether it holds differences alone, so that tightening a bound rounds no other.
+    /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
         rounded.isEmpty
     }
     
-    // The point `undo(to:)` returns to.
+    /// The point `undo(to:)` returns to.
     var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [[Int]: [Int]]) {
         (matrix: matrix.mark, rounded: rounded, lattices: lattices)
     }
     
-    // The same network, with no changes recorded.
+    /// The same network, with no changes recorded.
     var unrecorded: SettledNetwork {
         var network = self
         network.matrix = matrix.unrecorded
@@ -40,7 +40,7 @@ struct SettledNetwork {
     }
     
     // MARK: - Initializer
-    // The network of `count` nodes under no atom.
+    /// The network of `count` nodes under no atom.
     init(count: Int) {
         self.matrix = DistanceMatrix(count: count)
         self.rounded = []
@@ -48,8 +48,8 @@ struct SettledNetwork {
     }
     
     // MARK: - Public
-    // The network with the atoms settled onto it: tightened by their differences, then by rounds of tightening by every
-    // alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
+    /// The network with the atoms settled onto it: tightened by their differences, then by rounds of tightening by
+    /// every alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
     func settled(_ atoms: [TimeAtom]) -> SettledNetwork? {
         var network = self
         
@@ -127,10 +127,10 @@ struct SettledNetwork {
         return true
     }
     
-    // The network with each node a link reads held, one after another, at the earliest whole instant left to it, or
-    // the latest where none is earliest; `nil` where holding one leaves no placement. Settling carries each onto the
-    // distances it is linked to, so a placement built within the bounds then meets the links where one built before
-    // need not.
+    /// The network with each node a link reads held, one after another, at the earliest whole instant left to it, or
+    /// the latest where none is earliest; `nil` where holding one leaves no placement. Settling carries each onto the
+    /// distances it is linked to, so a placement built within the bounds then meets the links where one built before
+    /// need not.
     func pinningLinkedNodes() -> SettledNetwork? {
         var network = self
         var held: Set<Int> = [0]
@@ -179,7 +179,7 @@ struct SettledNetwork {
         lattices = mark.lattices
     }
     
-    // The network with `count` nodes more, which no atom reads.
+    /// The network with `count` nodes more, which no atom reads.
     func grown(by count: Int) -> SettledNetwork {
         var network = self
         network.matrix = matrix.grown(by: count)
@@ -206,7 +206,7 @@ struct SettledNetwork {
         }
     }
     
-    // Rounds the node's bounds from `origin` to the starts it may lie on.
+    /// Rounds the node's bounds from `origin` to the starts it may lie on.
     private static func align(
         _ matrix: inout DistanceMatrix,
         node: Int,
@@ -233,8 +233,8 @@ struct SettledNetwork {
         return result
     }
     
-    // Carries bounds through the step: `to` lies between the images of `from`'s bounds, and `from` between the
-    // first and the last start whose image lies within `to`'s.
+    /// Carries bounds through the step: `to` lies between the images of `from`'s bounds, and `from` between the
+    /// first and the last start whose image lies within `to`'s.
     private static func carry(
         _ matrix: inout DistanceMatrix,
         from: Int,
@@ -296,14 +296,14 @@ struct SettledNetwork {
         return result
     }
     
-    // Bounds the link's first distance by the base distance's bounds moved by its range.
+    /// Bounds the link's first distance by the base distance's bounds moved by its range.
     private static func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
         link.narrowings(in: matrix).reduce(.unchanged) { result, narrowing in
             combine(result, matrix.tighten(from: narrowing.from, to: narrowing.to, narrowing.most))
         }
     }
     
-    // Two nodes on one lattice lie a multiple of its step apart.
+    /// Two nodes on one lattice lie a multiple of its step apart.
     private static func tighten(_ matrix: inout DistanceMatrix, nodes: [Int], onStepsOf step: Int) -> Tightening {
         let lattice = Lattice(step: step, phase: 0)
         var result = Tightening.unchanged
@@ -323,7 +323,7 @@ struct SettledNetwork {
         return result
     }
     
-    // The least `node` lies after `origin`.
+    /// The least `node` lies after `origin`.
     private static func earliest(of node: Int, from origin: Int, in matrix: DistanceMatrix) -> Bound? {
         matrix.distance(from: origin, to: node).least
     }

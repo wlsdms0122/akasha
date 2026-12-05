@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// What is at a path of an export: a file or a folder.
+/// What is at a path of an export: a file or a folder.
 enum FileKind {
     // MARK: - Property
     case file

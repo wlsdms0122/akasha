@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// Held from `WorldBundle.lock()` until the batch is written or released, once; its connection closing rolls back
-// what it has not committed.
+/// Held from `WorldBundle.lock()` until the batch is written or released, once; its connection closing rolls back
+/// what it has not committed.
 struct WriteLock: ~Copyable {
     // MARK: - Property
     let world: World

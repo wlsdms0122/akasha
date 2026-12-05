@@ -5,10 +5,10 @@
 
 struct RecordID: Hashable {
     // MARK: - Property
-    // An export names a record's file after its id; these are the device names Windows does not allow as a file
-    // name, with or without an extension.
+    /// An export names a record's file after its id; these are the device names Windows does not allow as a file
+    /// name, with or without an extension.
     private static let deviceNames = Set(["con", "prn", "aux", "nul"] + (1...9).flatMap { ["com\($0)", "lpt\($0)"] })
-    // A file name of 255 bytes, less room for `.json`.
+    /// A file name of 255 bytes, less room for `.json`.
     private static let longestID = 200
     
     let text: String

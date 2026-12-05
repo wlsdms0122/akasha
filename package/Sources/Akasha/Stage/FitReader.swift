@@ -3,37 +3,37 @@
 //  Akasha
 //
 
-// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out and every
-// other constraint kept, such that the world passes the time and checks stages (AKASHA-6, Fit).
-//
-// Where every constraint is a difference, each solution of the network is a minimal simple temporal network, which
-// leaves the point exactly one stretch, so their union is exactly where the time stage lets it lie. Pinning the point
-// at an instant t makes the most a node `b` lies after a node `a` in a solution the least of what it was, the most `a`
-// lies before instant 0 plus t plus the most `b` lies after the point, and the most the point lies after `a` less t
-// plus the most `b` lies after instant 0. The `travel` check compares such distances between the nodes of stays,
-// stages and explained moves with 0 and with the least travel of routes, so its outcome changes only at an instant
-// where one of those two terms meets one of those thresholds, or where a solution starts or stops leaving the point a
-// place. At each such instant, and over each stretch between two of them, the outcome is one, so the check is run
-// once on each, with the point held there.
-//
-// Beyond differences the solver's bounds are sound but may be looser than the placements, so the point's range over
-// the solutions is only an outer bound of where it can lie, and it starts undecided. An interval of it is decided by
-// witnesses: the point is held within it and a placement meeting every constraint is searched for. None left drops
-// the interval. A placement on whole instants is a witness: every node an alignment, step or link reads is held where
-// it lies, which turns each such atom into one that holds or fails, so what is left is differences, and the exact
-// method above finds the instants of the point under them, each of which has a history. An interval the search
-// leaves unproved is halved, until `searchLimit` searches are spent; what is left then is undecided. A side the outer
-// bound leaves unbounded is not halved: it may hold infinitely many stretches, which this method does not tell apart.
+/// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out and every
+/// other constraint kept, such that the world passes the time and checks stages (AKASHA-6, Fit).
+///
+/// Where every constraint is a difference, each solution of the network is a minimal simple temporal network, which
+/// leaves the point exactly one stretch, so their union is exactly where the time stage lets it lie. Pinning the point
+/// at an instant t makes the most a node `b` lies after a node `a` in a solution the least of what it was, the most `a`
+/// lies before instant 0 plus t plus the most `b` lies after the point, and the most the point lies after `a` less t
+/// plus the most `b` lies after instant 0. The `travel` check compares such distances between the nodes of stays,
+/// stages and explained moves with 0 and with the least travel of routes, so its outcome changes only at an instant
+/// where one of those two terms meets one of those thresholds, or where a solution starts or stops leaving the point a
+/// place. At each such instant, and over each stretch between two of them, the outcome is one, so the check is run
+/// once on each, with the point held there.
+///
+/// Beyond differences the solver's bounds are sound but may be looser than the placements, so the point's range over
+/// the solutions is only an outer bound of where it can lie, and it starts undecided. An interval of it is decided by
+/// witnesses: the point is held within it and a placement meeting every constraint is searched for. None left drops
+/// the interval. A placement on whole instants is a witness: every node an alignment, step or link reads is held where
+/// it lies, which turns each such atom into one that holds or fails, so what is left is differences, and the exact
+/// method above finds the instants of the point under them, each of which has a history. An interval the search
+/// leaves unproved is halved, until `searchLimit` searches are spent; what is left then is undecided. A side the outer
+/// bound leaves unbounded is not halved: it may hold infinitely many stretches, which this method does not tell apart.
 struct FitReader {
     // MARK: - Property
-    // Searches with the point held within an interval that decide the instants of a network beyond differences.
+    /// Searches with the point held within an interval that decide the instants of a network beyond differences.
     static let searchLimit = 64
     
     private let stage: TimeStage
     private let point: TimePoint
     private let searchLimit: Int
     
-    // The reference calendar, in which stretches are written.
+    /// The reference calendar, in which stretches are written.
     var reference: CalendarGrid? {
         stage.reference
     }
@@ -51,7 +51,7 @@ struct FitReader {
     }
     
     // MARK: - Public
-    // The stretches within `window`, as instants after instant 0 of the reference calendar.
+    /// The stretches within `window`, as instants after instant 0 of the reference calendar.
     func answer(within window: DistanceRange) -> FitAnswer {
         // No record places the point, so nothing but the checks holds it.
         guard let node = stage.node(of: point) else {
@@ -74,8 +74,8 @@ struct FitReader {
     }
     
     // MARK: - Private
-    // The stretches of a network of differences alone, and the pieces whose search is cut, undecided; `nil` where its
-    // search is cut or finds too many, or a cut leaves `Int`'s range.
+    /// The stretches of a network of differences alone, and the pieces whose search is cut, undecided; `nil` where its
+    /// search is cut or finds too many, or a cut leaves `Int`'s range.
     private func exact(_ node: Int, in network: TimeNetwork, within window: DistanceRange) -> FitAnswer? {
         guard let solutions = network.exhaustiveSolutions() else { return nil }
         // Every tightening holds in every placement, so a search that visits every choice and finds none proves none.
@@ -113,8 +113,8 @@ struct FitReader {
         return FitAnswer(stretches: stretches, undecided: merged(undecided))
     }
     
-    // The instants of the outer bound decided by witnesses within `searchLimit` searches. Intervals are kept as cells,
-    // each bound held.
+    /// The instants of the outer bound decided by witnesses within `searchLimit` searches. Intervals are kept as cells,
+    /// each bound held.
     private func witnessed(
         _ node: Int,
         in network: TimeNetwork,
@@ -154,8 +154,8 @@ struct FitReader {
         return FitAnswer(stretches: sure.map(written), undecided: joined(open + undecided).map(written))
     }
     
-    // The instants a witness proves the point can lie at, as cells: under the network with every node an
-    // atom beyond differences reads held where the placement puts it, or failing that every node but the point.
+    /// The instants a witness proves the point can lie at, as cells: under the network with every node an
+    /// atom beyond differences reads held where the placement puts it, or failing that every node but the point.
     private func sureStretches(
         of node: Int,
         by placement: Placement,
@@ -185,10 +185,10 @@ struct FitReader {
         return []
     }
     
-    // The network of the constraints with each of `held` held where the placement puts it, each atom beyond
-    // differences that then reads no free node met or failed by the placement, and a link whose free node is the point
-    // alone and appears once turned into bounds on it. Where another atom beyond differences reads the point, the point
-    // is held too. `nil` where the placement puts a node between two instants or a number leaves `Int`'s range.
+    /// The network of the constraints with each of `held` held where the placement puts it, each atom beyond
+    /// differences that then reads no free node met or failed by the placement, and a link whose free node is the point
+    /// alone and appears once turned into bounds on it. Where another atom beyond differences reads the point, the
+    /// point is held too. `nil` where the placement puts a node between two instants or a number leaves `Int`'s range.
     private func pinned(
         _ constraints: [TimeConstraint],
         holding nodes: Set<Int>,
@@ -221,8 +221,8 @@ struct FitReader {
         return nil
     }
     
-    // The atom as differences with `held` held where the placement puts them: none where it holds, `never` where it
-    // fails, bounds on `free` for a link that reads it once; `nil` where it reads `free` otherwise.
+    /// The atom as differences with `held` held where the placement puts them: none where it holds, `never` where it
+    /// fails, bounds on `free` for a link that reads it once; `nil` where it reads `free` otherwise.
     private func stated(
         _ atom: TimeAtom,
         holding held: Set<Int>,
@@ -240,8 +240,8 @@ struct FitReader {
         return bounds(on: node, of: link, by: placement)
     }
     
-    // The link as bounds on `node` with the other nodes it reads where the placement puts them; `nil` where `node` is
-    // read with a weight of more than one or a number leaves `Int`'s range.
+    /// The link as bounds on `node` with the other nodes it reads where the placement puts them; `nil` where `node` is
+    /// read with a weight of more than one or a number leaves `Int`'s range.
     private func bounds(on node: Int, of link: DifferenceLink, by placement: Placement) -> [TimeAtom]? {
         // How far `to` lies after `from` less how far `baseTo` lies after `baseFrom`, as weights on each node.
         let terms = [(link.to, 1), (link.from, -1), (link.baseTo, -1), (link.baseFrom, 1)]
@@ -280,7 +280,7 @@ struct FitReader {
         return atoms
     }
     
-    // The point held within an interval by two differences.
+    /// The point held within an interval by two differences.
     private func bounds(holding node: Int, within interval: DistanceRange) -> [TimeAtom] {
         var atoms: [TimeAtom] = []
         if let most = interval.most {
@@ -293,8 +293,8 @@ struct FitReader {
         return atoms
     }
     
-    // The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
-    // range.
+    /// The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
+    /// range.
     private func cuts(of node: Int, in solutions: [DistanceMatrix], window: DistanceRange) -> [Int]? {
         let history = stage.history(of: solutions)
         let nodes = checkedNodes(of: history).union([node])
@@ -329,8 +329,8 @@ struct FitReader {
         return cuts.sorted()
     }
     
-    // The nodes the `travel` check reads: each stay's ends, each explained move's start and each stage's start and
-    // stop in every branch.
+    /// The nodes the `travel` check reads: each stay's ends, each explained move's start and each stage's start and
+    /// stop in every branch.
     private func checkedNodes(of history: History) -> Set<Int> {
         var nodes = Set<Int>()
         for stay in history.stays.all {
@@ -348,7 +348,7 @@ struct FitReader {
         return nodes
     }
     
-    // The interval cut at each of `cuts` inside it: each cut alone, and each stretch between two, in time order.
+    /// The interval cut at each of `cuts` inside it: each cut alone, and each stretch between two, in time order.
     private func pieces(of interval: DistanceRange, at cuts: [Int]) -> [DistanceRange] {
         let inner = cuts.filter { cut in
             (interval.least.map { cut > $0.value } ?? true) && (interval.most.map { cut < $0.value } ?? true)
@@ -374,8 +374,8 @@ struct FitReader {
         return pieces
     }
     
-    // Whether the world passes the time and checks stages with the point held within `piece`; `nil` where the
-    // search for its solutions is cut or finds too many.
+    /// Whether the world passes the time and checks stages with the point held within `piece`; `nil` where the
+    /// search for its solutions is cut or finds too many.
     private func isFit(_ node: Int, in piece: DistanceRange, network: TimeNetwork) -> Bool? {
         guard piece.least.map({ (try? $0.value.negated()) != nil }) ?? true else { return nil }
         
@@ -386,7 +386,7 @@ struct FitReader {
         return TravelCheck(history: stage.history(of: solutions)).reasons().isEmpty
     }
     
-    // The ranges joined where they overlap or meet at an instant one of them holds, in time order.
+    /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.
     private func merged(_ ranges: [DistanceRange]) -> [DistanceRange] {
         var result: [DistanceRange] = []
         for range in ranges.sorted(by: startsBefore) {
@@ -402,7 +402,7 @@ struct FitReader {
         return result
     }
     
-    // The instants the range and the window both hold; `nil` where none.
+    /// The instants the range and the window both hold; `nil` where none.
     private func clipped(_ range: DistanceRange, to window: DistanceRange) -> DistanceRange? {
         let least = [range.least, window.least].compactMap { $0 }.max { isLooserLeast($0, than: $1) }
         let most = [range.most, window.most].compactMap { $0 }.min { $0.isTighter(than: $1) }
@@ -421,19 +421,19 @@ struct FitReader {
         return isLooserLeast(own, than: other)
     }
     
-    // Whether a least bound allows instants another does not: a lower value, or the same one held.
+    /// Whether a least bound allows instants another does not: a lower value, or the same one held.
     private func isLooserLeast(_ bound: Bound, than other: Bound) -> Bool {
         bound.value < other.value || bound.value == other.value && !bound.isStrict && other.isStrict
     }
     
-    // Whether the later range starts no later than the earlier ends, with no instant between them that neither holds.
+    /// Whether the later range starts no later than the earlier ends, with no instant between them that neither holds.
     private func isTouching(_ earlier: DistanceRange, _ later: DistanceRange) -> Bool {
         guard let most = earlier.most, let least = later.least else { return true }
         
         return least.value < most.value || least.value == most.value && !(least.isStrict && most.isStrict)
     }
     
-    // The instants strictly between the two, unbounded on a side that is `nil`.
+    /// The instants strictly between the two, unbounded on a side that is `nil`.
     private func between(_ start: Int?, _ end: Int?) -> DistanceRange {
         DistanceRange(least: start.map { Bound($0, isStrict: true) }, most: end.map { Bound($0, isStrict: true) })
     }
@@ -442,7 +442,7 @@ struct FitReader {
         DistanceRange(least: Bound(value), most: Bound(value))
     }
     
-    // A bound's value, `nil` where it is unbounded or held at the least value, as no instant lies there.
+    /// A bound's value, `nil` where it is unbounded or held at the least value, as no instant lies there.
     private func value(_ bound: Bound?) -> Int? {
         guard let bound, bound.value != Int.min else { return nil }
         
@@ -459,9 +459,9 @@ struct FitReader {
         }
     }
     
-    // The cells of a range whose ends are whole instants, with both bounds held; `nil` where it holds none. Cell `2t`
-    // is the instant `t` and cell `2t + 1` the instants strictly between `t` and `t + 1`, so a set of instants bounded
-    // by whole instants is a set of cells, and whole intervals of cells are intervals of instants.
+    /// The cells of a range whose ends are whole instants, with both bounds held; `nil` where it holds none. Cell `2t`
+    /// is the instant `t` and cell `2t + 1` the instants strictly between `t` and `t + 1`, so a set of instants bounded
+    /// by whole instants is a set of cells, and whole intervals of cells are intervals of instants.
     private func cells(of range: DistanceRange) -> DistanceRange? {
         var least: Bound?
         var most: Bound?
@@ -482,8 +482,8 @@ struct FitReader {
         return DistanceRange(least: least, most: most)
     }
     
-    // An interval of cells as the instants it holds: from an instant held, or after it where the first cell lies
-    // between two, to an instant held, or before it where the last cell lies between two.
+    /// An interval of cells as the instants it holds: from an instant held, or after it where the first cell lies
+    /// between two, to an instant held, or before it where the last cell lies between two.
     private func written(_ interval: DistanceRange) -> DistanceRange {
         let least = interval.least.map { bound in
             Bound(bound.value >> 1, isStrict: bound.value & 1 == 1)
@@ -495,12 +495,12 @@ struct FitReader {
         return DistanceRange(least: least, most: most)
     }
     
-    // Intervals of cells joined where they overlap or are next to each other, in time order.
+    /// Intervals of cells joined where they overlap or are next to each other, in time order.
     private func joined(_ intervals: [DistanceRange]) -> [DistanceRange] {
         merged(intervals.map(written)).compactMap(cells)
     }
     
-    // The cells of an interval no interval of `cuts` holds, as intervals of cells in time order.
+    /// The cells of an interval no interval of `cuts` holds, as intervals of cells in time order.
     private func subtracting(_ cuts: [DistanceRange], from interval: DistanceRange) -> [DistanceRange] {
         var rest = [interval]
         for cut in cuts {
@@ -533,8 +533,8 @@ struct FitReader {
         return rest
     }
     
-    // The two halves of an interval of cells bounded on both sides, split at a cell between its ends; `nil` where it
-    // is one cell or unbounded.
+    /// The two halves of an interval of cells bounded on both sides, split at a cell between its ends; `nil` where it
+    /// is one cell or unbounded.
     private func halves(of interval: DistanceRange) -> [DistanceRange]? {
         guard let least = interval.least?.value, let most = interval.most?.value, least < most else { return nil }
         

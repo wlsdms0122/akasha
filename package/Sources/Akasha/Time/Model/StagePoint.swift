@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// The instant a proposition of stages is read at: an anchor's point, or a node of its own that `atoms` place in a
-// time.
+/// The instant a proposition of stages is read at: an anchor's point, or a node of its own that `atoms` place in a
+/// time.
 struct StagePoint {
     // MARK: - Property
     let node: Int

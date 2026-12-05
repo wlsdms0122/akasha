@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// A value of a record and the JSON Pointer to it within the record.
+/// A value of a record and the JSON Pointer to it within the record.
 struct Field {
     // MARK: - Property
     let value: JSONValue

@@ -6,8 +6,8 @@
 import Testing
 @testable import Akasha
 
-// The constraints ways of knowing, `knows`, `believes` and what `learns` and `uses` assert make, solved by the time
-// stage.
+/// The constraints ways of knowing, `knows`, `believes` and what `learns` and `uses` assert make, solved by the time
+/// stage.
 @Suite("Knowledge Reader Tests")
 struct KnowledgeReaderTests {
     // MARK: - Property
@@ -20,8 +20,8 @@ struct KnowledgeReaderTests {
     private static let poison = event("ev_poison", TimeFixture.year(2))
     private static let crowned = #"{"did": {"entity": "kael", "event": "ev_crown"}}"#
     private static let poisoned = #"{"did": {"entity": "osric", "event": "ev_poison"}}"#
-    // Kael is born in year 1, leaves in year 31 and arrives, as old as he left, in year 5; in year 20 of his first
-    // stage he learns of the poisoning of year 2.
+    /// Kael is born in year 1, leaves in year 31 and arrives, as old as he left, in year 5; in year 20 of his first
+    /// stage he learns of the poisoning of year 2.
     private static let traveller = people + [
         poison,
         event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "kael"}]"#),
@@ -37,7 +37,7 @@ struct KnowledgeReaderTests {
         event("ev_late", TimeFixture.year(6))
     ]
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         // A vision says how Kael came to know of the poisoning a year ahead of it.
         people + [
@@ -180,7 +180,7 @@ struct KnowledgeReaderTests {
         ]
     ]
     
-    // Worlds that leave no history, and the ids of their minimal conflicting set.
+    /// Worlds that leave no history, and the ids of their minimal conflicting set.
     private static let conflicts: [([String], [String])] = [
         // Mara tells Kael of the poisoning two years ahead of it, with no way of her own to know it by then.
         (
@@ -325,14 +325,14 @@ struct KnowledgeReaderTests {
             ["ev_early", "ev_poison", "st"]
         )
     ]
-    // Kael comes to believe x in year 2, and a statement says he does not believe it in year 3.
+    /// Kael comes to believe x in year 2, and a statement says he does not believe it in year 3.
     private static let omen = people + [
         believing("ev_omen", year: 2, ends: false),
         event("ev_late", TimeFixture.year(3)),
         statement("st", #"{"not": \#(believes(at: "ev_late"))}"#)
     ]
-    // Kael learns of the poisoning of year 2 in year 3, and a statement says he knows nothing of it at the funeral of
-    // year 4.
+    /// Kael learns of the poisoning of year 2 in year 3, and a statement says he knows nothing of it at the funeral of
+    /// year 4.
     private static let funeral = people + [
         poison,
         learning("ev_learn", year: 3, #""of": "ev_poison""#),
@@ -472,24 +472,24 @@ struct KnowledgeReaderTests {
         TimeFixture.statement(id, proposition)
     }
     
-    // An event in `year` whose one effect is a `learns` of Kael with `fields`.
+    /// An event in `year` whose one effect is a `learns` of Kael with `fields`.
     private static func learning(_ id: String, year: Int, _ fields: String) -> String {
         event(id, #"\#(TimeFixture.year(year)), "effects": [\#(learns(fields))]"#)
     }
     
-    // A `learns` effect of Kael with `fields` such as `of`, `that`, `from` or `ends`.
+    /// A `learns` effect of Kael with `fields` such as `of`, `that`, `from` or `ends`.
     private static func learns(_ fields: String) -> String {
         #"{"kind": "learns", "entity": "kael", \#(fields)}"#
     }
     
-    // That Kael knows of the poisoning at `moment`, through the stage `stage` names where given.
+    /// That Kael knows of the poisoning at `moment`, through the stage `stage` names where given.
     private static func knows(stage: String? = nil, at moment: String) -> String {
         let named = stage.map { #""stage": "\#($0)", "# } ?? ""
         
         return #"{"knows": {"entity": "kael", \#(named)"event": "ev_poison", "at": \#(moment)}}"#
     }
     
-    // An event in `year` whose one effect is a `believes` of Kael that x, or, with `ends`, its stop.
+    /// An event in `year` whose one effect is a `believes` of Kael that x, or, with `ends`, its stop.
     private static func believing(_ id: String, year: Int, ends: Bool) -> String {
         let stop = ends ? #", "ends": true"# : ""
         
@@ -499,7 +499,7 @@ struct KnowledgeReaderTests {
             """#)
     }
     
-    // That Kael believes x at the event `anchor` names.
+    /// That Kael believes x at the event `anchor` names.
     private static func believes(at anchor: String) -> String {
         #"{"believes": {"entity": "kael", "that": {"text": "x"}, "at": "\#(anchor)"}}"#
     }

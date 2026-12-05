@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-// Which of an event's two points, or of the two a participant entry's `from` and `to` place.
+/// Which of an event's two points, or of the two a participant entry's `from` and `to` place.
 enum Boundary: String {
     // MARK: - Property
     case start

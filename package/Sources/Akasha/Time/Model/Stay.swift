@@ -3,22 +3,22 @@
 //  Akasha
 //
 
-// A stay (AKASHA-4, Whereabouts in one history): a stage of `entity` at `place` from the node `from` to the node
-// `to`, by one participant entry of an event over its presence, or by one `location` effect at the event's end.
+/// A stay (AKASHA-4, Whereabouts in one history): a stage of `entity` at `place` from the node `from` to the node
+/// `to`, by one participant entry of an event over its presence, or by one `location` effect at the event's end.
 struct Stay {
     // MARK: - Property
     let entity: String
-    // The stage the entry or effect names, where it names one.
+    /// The stage the entry or effect names, where it names one.
     let stage: String?
     let event: String
     let place: String
     let from: Int
     let to: Int
-    // The `means` of the `location` effect that gives it; `nil` for an entry's stay.
+    /// The `means` of the `location` effect that gives it; `nil` for an entry's stay.
     let means: String?
     let isLocation: Bool
-    // Whether the `location` effect that gives it has `way`, an explained move (AKASHA-4, Whereabouts in one
-    // history).
+    /// Whether the `location` effect that gives it has `way`, an explained move (AKASHA-4, Whereabouts in one
+    /// history).
     let isExplained: Bool
     
     // MARK: - Initializer

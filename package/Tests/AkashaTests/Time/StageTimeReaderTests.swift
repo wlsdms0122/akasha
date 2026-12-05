@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-// The constraints of stages and personal time, solved by the time stage that reads them.
+/// The constraints of stages and personal time, solved by the time stage that reads them.
 @Suite("Stage Time Reader Tests")
 struct StageTimeReaderTests {
     // MARK: - Property
@@ -14,8 +14,8 @@ struct StageTimeReaderTests {
     private static let born = #"{"kind": "exists", "entity": "mara"}"#
     private static let ends = #"{"kind": "exists", "entity": "mara", "ends": true}"#
     private static let arrives = #"{"kind": "exists", "entity": "mara", "from": "ev_depart"}"#
-    // Mara is born at hour 0 of year 1, leaves at hour 0 of year 31 and arrives, as old as she left, at hour 0 of
-    // year 5.
+    /// Mara is born at hour 0 of year 1, leaves at hour 0 of year 31 and arrives, as old as she left, at hour 0 of
+    /// year 5.
     private static let traveller = [
         TimeFixture.calendar,
         mara,
@@ -23,7 +23,7 @@ struct StageTimeReaderTests {
         event("ev_birth", #""time": \#(hour(1)), "effects": [\#(born)]"#),
         event("ev_depart", #""time": \#(hour(31)), "effects": [\#(ends)]"#)
     ]
-    // The traveller, who lives ten years on the way back.
+    /// The traveller, who lives ten years on the way back.
     private static let slowTraveller = [
         TimeFixture.calendar,
         mara,
@@ -36,8 +36,8 @@ struct StageTimeReaderTests {
         event("ev_q", #""time": \#(hour(7, 12))"#)
     ]
     
-    // Mara is born at hour 0 of year 1 and splits at hour 0 of year 10 into a stage that goes on as she was and one
-    // that lives ten years on the way; both stop at hour 0 of year 15, and one stage goes on from the two.
+    /// Mara is born at hour 0 of year 1 and splits at hour 0 of year 10 into a stage that goes on as she was and one
+    /// that lives ten years on the way; both stop at hour 0 of year 15, and one stage goes on from the two.
     private static let merger = [
         TimeFixture.calendar,
         mara,
@@ -58,8 +58,8 @@ struct StageTimeReaderTests {
             """#),
         event("ev_q", #""time": \#(hour(20, 12))"#)
     ]
-    // Stages that each continue the other: the stage begun at hour 0 of year 5 goes on from the stop at hour 0 of year
-    // 8 of the stage it began at hour 0 of year 7.
+    /// Stages that each continue the other: the stage begun at hour 0 of year 5 goes on from the stop at hour 0 of year
+    /// 8 of the stage it began at hour 0 of year 7.
     private static let cycle = [
         TimeFixture.calendar,
         mara,
@@ -69,7 +69,7 @@ struct StageTimeReaderTests {
         event("ev_s2", #""time": \#(hour(8)), "effects": [\#(stops("ev_b"))]"#)
     ]
     
-    // Worlds that have a history.
+    /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         merger,
         [
@@ -136,7 +136,7 @@ struct StageTimeReaderTests {
         returner(deathDay: 20)
     ]
     
-    // Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
+    /// Worlds and a point each places exactly, as dates of `cal`: year, month, day, hour.
     private static let placements: [([String], TimePoint, [Int], [Int])] = [
         (
             [
@@ -183,7 +183,7 @@ struct StageTimeReaderTests {
         )
     ]
     
-    // Worlds without a history, and the ids of the minimal set each is refused with.
+    /// Worlds without a history, and the ids of the minimal set each is refused with.
     private static let conflicts: [([String], [String])] = [
         (
             [
@@ -409,12 +409,12 @@ struct StageTimeReaderTests {
     
     // MARK: - Public
     // MARK: - Private
-    // A stop of the stage begun by `stage`.
+    /// A stop of the stage begun by `stage`.
     private static func stops(_ stage: String) -> String {
         #"{"kind": "exists", "entity": "mara", "ends": true, "stage": "\#(stage)"}"#
     }
     
-    // Mara leaves on day 5 and comes back on day 10; her death, of no stage named, ends one of her two stages.
+    /// Mara leaves on day 5 and comes back on day 10; her death, of no stage named, ends one of her two stages.
     private static func returner(deathDay: Int) -> [String] {
         [
             TimeFixture.calendar,
@@ -438,7 +438,7 @@ struct StageTimeReaderTests {
         #"{"at": {"year": 1, "month": 1, "day": \#(day)}}"#
     }
     
-    // An hour of day 1 of a year.
+    /// An hour of day 1 of a year.
     private static func hour(_ year: Int, _ hour: Int = 0) -> String {
         #"{"at": {"year": \#(year), "month": 1, "day": 1, "hour": \#(hour)}}"#
     }

@@ -5,8 +5,8 @@
 
 struct JSONParser {
     // MARK: - Property
-    // RFC 8259 lets a reader limit nesting. Parsing, writing and comparing a value each recurse once for a level, so a
-    // bound keeps a deep text from overflowing the stack of a test or a command.
+    /// RFC 8259 lets a reader limit nesting. Parsing, writing and comparing a value each recurse once for a level, so a
+    /// bound keeps a deep text from overflowing the stack of a test or a command.
     private let depthLimit = 128
     
     // MARK: - Initializer
@@ -106,7 +106,7 @@ struct JSONParser {
         return .array(elements)
     }
     
-    // Reads the `,` before a further member or element, or the closing bracket after the last.
+    /// Reads the `,` before a further member or element, or the closing bracket after the last.
     private func separates(closing: UInt8, in bytes: [UInt8], at offset: inout Int) throws(JSONParseError) -> Bool {
         switch byte(in: bytes, at: offset) {
         case UInt8(ascii: ","):
@@ -179,7 +179,7 @@ struct JSONParser {
         }
     }
     
-    // Reads the hex digits after `\u`, and a low surrogate's escape after a high surrogate's.
+    /// Reads the hex digits after `\u`, and a low surrogate's escape after a high surrogate's.
     private func escapedScalar(
         in bytes: [UInt8],
         at offset: inout Int,
@@ -242,7 +242,7 @@ struct JSONParser {
         }
     }
     
-    // Holds the text to the number grammar of RFC 8259; `JSONNumber` reads the value of what it spans.
+    /// Holds the text to the number grammar of RFC 8259; `JSONNumber` reads the value of what it spans.
     private func number(in bytes: [UInt8], at offset: inout Int) throws(JSONParseError) -> JSONNumber {
         let start = offset
         if byte(in: bytes, at: offset) == UInt8(ascii: "-") {
@@ -269,7 +269,7 @@ struct JSONParser {
         return number
     }
     
-    // Reads one or more digits.
+    /// Reads one or more digits.
     private func digits(in bytes: [UInt8], at offset: inout Int) throws(JSONParseError) {
         let start = offset
         while let current = byte(in: bytes, at: offset), (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(current) {

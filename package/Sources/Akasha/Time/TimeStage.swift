@@ -3,39 +3,39 @@
 //  Akasha
 //
 
-// The time stage (AKASHA-1, Validation): the records allow at least one history (AKASHA-8). Where they allow none,
-// the refusal names a minimal conflicting set, the one a deletion filter leaves over the records that make a time
-// constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
-// set allows each point the record's constraints place. In a world with branches one placement meets the constraints of
-// every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
-//
-// Where the search over every record is cut at its limit, the stage refuses only where it proves no history: it
-// searches the records in growing prefixes of that order, and refuses with the set the filter leaves within the first
-// prefix left with none, as fewer records allow more histories, never fewer. Where none is, it accepts.
+/// The time stage (AKASHA-1, Validation): the records allow at least one history (AKASHA-8). Where they allow none,
+/// the refusal names a minimal conflicting set, the one a deletion filter leaves over the records that make a time
+/// constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
+/// set allows each point the record's constraints place. In a world with branches one placement meets the constraints
+/// of every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
+///
+/// Where the search over every record is cut at its limit, the stage refuses only where it proves no history: it
+/// searches the records in growing prefixes of that order, and refuses with the set the filter leaves within the first
+/// prefix left with none, as fewer records allow more histories, never fewer. Where none is, it accepts.
 struct TimeStage {
     // MARK: - Property
     private let table: PointTable
-    // In ascending code point order of their ids, as the canon holds them.
+    /// In ascending code point order of their ids, as the canon holds them.
     private let records: [RecordTime]
-    // By record id, written in a world with branches only.
+    /// By record id, written in a world with branches only.
     private let branches: [String: [String]]
     let reference: CalendarGrid?
     private let map: StageMap
     private let stays: StayTable
     private let travel: TravelTime
     private let reader: RecordTimeReader
-    // L of an age in the reference calendar, which `History` counts ages in.
+    /// L of an age in the reference calendar, which `History` counts ages in.
     private let ageLength: Int?
     private let visitLimit: Int
     
-    // Every record's constraints.
+    /// Every record's constraints.
     var constraints: [TimeConstraint] {
         records.flatMap(\.constraints)
     }
     
     // MARK: - Initializer
-    // With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out
-    // (AKASHA-6, Fit).
+    /// With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out
+    /// (AKASHA-6, Fit).
     init(canon: Canon, visitLimit: Int = TimeNetwork.visitLimit, released: TimePoint? = nil) {
         let table = PointTable()
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
@@ -125,17 +125,17 @@ struct TimeStage {
         }
     }
     
-    // The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
+    /// The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
     func supervaluation() -> Supervaluation {
         Supervaluation(table: table, reader: reader, records: records, visitLimit: visitLimit)
     }
     
-    // The network of every record's constraints.
+    /// The network of every record's constraints.
     func network() -> TimeNetwork {
         network(of: records)
     }
     
-    // The point's node; `nil` where no record places it.
+    /// The point's node; `nil` where no record places it.
     func node(of point: TimePoint) -> Int? {
         table.nodes[point]
     }
@@ -166,7 +166,7 @@ struct TimeStage {
         return StageRefusal(reasons: reasons)
     }
     
-    // The first of the prefixes of the records, each twice as long as the one before, that allows no history.
+    /// The first of the prefixes of the records, each twice as long as the one before, that allows no history.
     private func conflictingPrefix() -> [RecordTime]? {
         var count = 1
         while count < records.count {
@@ -180,12 +180,12 @@ struct TimeStage {
         return nil
     }
     
-    // The set a deletion filter leaves of `records`, which allow no history: it drops each record in turn where the
-    // rest still allow none. The filter keeps a record exactly where the records it kept before it and those after it
-    // allow a history; so the next record it keeps is the last from which the kept records and the records from it on
-    // allow none, as the more records, the fewer histories. That record is found by halving the records left, and the
-    // filter ends where the kept records alone allow none. A search cut at its limit counts as a history, so the set
-    // always allows none.
+    /// The set a deletion filter leaves of `records`, which allow no history: it drops each record in turn where the
+    /// rest still allow none. The filter keeps a record exactly where the records it kept before it and those after it
+    /// allow a history; so the next record it keeps is the last from which the kept records and the records from it on
+    /// allow none, as the more records, the fewer histories. That record is found by halving the records left, and the
+    /// filter ends where the kept records alone allow none. A search cut at its limit counts as a history, so the set
+    /// always allows none.
     private func minimalConflict(of records: [RecordTime]) -> [RecordTime] {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.

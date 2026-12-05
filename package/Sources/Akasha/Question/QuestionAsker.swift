@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-// Asks a question of a world (AKASHA-6): reads its input, refuses with every value at fault, and otherwise answers
-// it, in a world with branches in the branch the input names or else in each branch (AKASHA-6, Branches).
+/// Asks a question of a world (AKASHA-6): reads its input, refuses with every value at fault, and otherwise answers
+/// it, in a world with branches in the branch the input names or else in each branch (AKASHA-6, Branches).
 struct QuestionAsker {
     // MARK: - Property
-    // The questions this implementation answers, by name.
+    /// The questions this implementation answers, by name.
     private static var questions: [String: any Question.Type] {
         [
             "record": RecordQuestion.self,
@@ -33,7 +33,7 @@ struct QuestionAsker {
     }
     
     private let world: WorldHistory
-    // The input as a whole is not of its form.
+    /// The input as a whole is not of its form.
     private let whole = QuestionReason(field: "", problem: .form)
     
     // MARK: - Initializer
@@ -42,7 +42,7 @@ struct QuestionAsker {
     }
     
     // MARK: - Public
-    // The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
+    /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
     func answer(_ name: String, input text: [UInt8]) throws(QuestionRefusal) -> JSONValue {
         guard let type = Self.questions[name] else { throw QuestionRefusal(reasons: [whole]) }
         guard case let .object(object)? = try? JSONParser().parse(text) else {

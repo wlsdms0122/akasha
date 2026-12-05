@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// A way or a stop of an entity knowing an event or a proposition that one event's record gives (AKASHA-4, Ways of
-// knowing): the entity and the stage its reference names, the way's name, `learns` for a stop, the event that gives
-// it, what it is of, and that proposition as the record writes it, where it is of one.
+/// A way or a stop of an entity knowing an event or a proposition that one event's record gives (AKASHA-4, Ways of
+/// knowing): the entity and the stage its reference names, the way's name, `learns` for a stop, the event that gives
+/// it, what it is of, and that proposition as the record writes it, where it is of one.
 struct KnowingWay: Equatable {
     // MARK: - Property
     let entity: String

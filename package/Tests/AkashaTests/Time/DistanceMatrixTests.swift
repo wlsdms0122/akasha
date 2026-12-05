@@ -6,12 +6,12 @@
 import Testing
 @testable import Akasha
 
-// How a matrix closes paths through each new bound, and takes back recorded changes.
+/// How a matrix closes paths through each new bound, and takes back recorded changes.
 @Suite("Distance Matrix Tests")
 struct DistanceMatrixTests {
     // MARK: - Property
     private static let count = 7
-    // Seeds of the bounds a test tightens by.
+    /// Seeds of the bounds a test tightens by.
     private static let seeds: [UInt64] = [1, 7, 42, 99, 2026]
     
     // MARK: - Initializer
@@ -97,7 +97,7 @@ struct DistanceMatrixTests {
         (0..<matrix.count).flatMap { from in (0..<matrix.count).map { matrix.most(from: from, to: $0) } }
     }
     
-    // The bounds with one more, closed over every path through every node.
+    /// The bounds with one more, closed over every path through every node.
     private static func closed(_ bounds: [[Bound?]], adding added: (from: Int, to: Int, bound: Bound)) -> [[Bound?]] {
         var bounds = bounds
         if added.bound.isTighter(than: bounds[added.from][added.to]) {

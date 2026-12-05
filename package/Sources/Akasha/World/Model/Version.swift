@@ -5,7 +5,7 @@
 
 struct Version: Comparable {
     // MARK: - Property
-    // Each number in decimal without a leading zero, unbounded as the grammar is, so they compare by length first.
+    /// Each number in decimal without a leading zero, unbounded as the grammar is, so they compare by length first.
     let major: String
     let minor: String
     let patch: String

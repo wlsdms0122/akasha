@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// How far `to` lies after `from`, less how far `baseTo` lies after `baseFrom`, lies within `range`. Personal time
-// carried from one stage to another, or read in two stages, ties two distances this way, which no single difference
-// bound states (AKASHA-8, Personal time).
+/// How far `to` lies after `from`, less how far `baseTo` lies after `baseFrom`, lies within `range`. Personal time
+/// carried from one stage to another, or read in two stages, ties two distances this way, which no single difference
+/// bound states (AKASHA-8, Personal time).
 struct DifferenceLink {
     // MARK: - Property
     let from: Int
@@ -14,7 +14,7 @@ struct DifferenceLink {
     let baseTo: Int
     let range: DistanceRange
     
-    // The same condition read from the base: `baseTo - baseFrom - (to - from)` lies within the negated range.
+    /// The same condition read from the base: `baseTo - baseFrom - (to - from)` lies within the negated range.
     var reversed: DifferenceLink {
         // A bound whose negation leaves `Int`'s range is dropped, which only loosens the link.
         let least = range.most.flatMap { bound in
@@ -33,7 +33,7 @@ struct DifferenceLink {
         )
     }
     
-    // The same condition over the other pair of distances: `(baseFrom - from) - (baseTo - to)` is the same number.
+    /// The same condition over the other pair of distances: `(baseFrom - from) - (baseTo - to)` is the same number.
     var crossed: DifferenceLink {
         DifferenceLink(from: from, to: baseFrom, baseFrom: to, baseTo: baseTo, range: range)
     }
@@ -48,7 +48,7 @@ struct DifferenceLink {
     }
     
     // MARK: - Public
-    // The links of which one holds where this one does not: below its least, or above its most.
+    /// The links of which one holds where this one does not: below its least, or above its most.
     func negation() -> [DifferenceLink] {
         var links: [DifferenceLink] = []
         if let least = range.least {
@@ -75,7 +75,7 @@ struct DifferenceLink {
         return links
     }
     
-    // The same link with each node `numbers` holds read as its number there.
+    /// The same link with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> DifferenceLink {
         DifferenceLink(
             from: numbers[from] ?? from,
@@ -86,8 +86,8 @@ struct DifferenceLink {
         )
     }
     
-    // The bounds the link puts on its first distance, read from the base distance's bounds: each the most one node
-    // lies after the other.
+    /// The bounds the link puts on its first distance, read from the base distance's bounds: each the most one node
+    /// lies after the other.
     func narrowings(in matrix: DistanceMatrix) -> [(from: Int, to: Int, most: Bound)] {
         let base = matrix.distance(from: baseFrom, to: baseTo)
         var result: [(from: Int, to: Int, most: Bound)] = []

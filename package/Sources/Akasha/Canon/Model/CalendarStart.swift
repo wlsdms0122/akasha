@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// Another calendar's `start`, the point its first unit's granule numbered `first` begins at: a string or an object
-// with `event` is an anchor, an array or an object with `at`, `after` or `before` a time, any other object a date,
-// whose granule's start it is (AKASHA-3, Other calendars; AKASHA-1, Validation).
+/// Another calendar's `start`, the point its first unit's granule numbered `first` begins at: a string or an object
+/// with `event` is an anchor, an array or an object with `at`, `after` or `before` a time, any other object a date,
+/// whose granule's start it is (AKASHA-3, Other calendars; AKASHA-1, Validation).
 enum CalendarStart: Equatable {
     // MARK: - Property
     case anchor(Anchor)
@@ -13,7 +13,7 @@ enum CalendarStart: Equatable {
     case date(CalendarDate)
     
     // MARK: - Initializer
-    // No partial date, as `CalendarValue.date` gives.
+    /// No partial date, as `CalendarValue.date` gives.
     init?(_ field: Field?, reader: FormReader) {
         guard let field else { return nil }
         

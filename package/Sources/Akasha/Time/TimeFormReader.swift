@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// Reads times into the windows they allow a point (AKASHA-8, Time forms), counting dates, spans and part lists on
-// their calendars (AKASHA-3). Where a form leans on a granule that depends on a placement, such as the granule
-// holding an anchor or the one a span places after it, the granule's start and end are nodes of their own, held to
-// its calendar's starts.
+/// Reads times into the windows they allow a point (AKASHA-8, Time forms), counting dates, spans and part lists on
+/// their calendars (AKASHA-3). Where a form leans on a granule that depends on a placement, such as the granule
+/// holding an anchor or the one a span places after it, the granule's start and end are nodes of their own, held to
+/// its calendar's starts.
 struct TimeFormReader {
     // MARK: - Property
     private let table: PointTable
-    // The calendars whose granules lie in `Int`'s range, by id; a value of another admits no placement.
+    /// The calendars whose granules lie in `Int`'s range, by id; a value of another admits no placement.
     private let frames: [String: CalendarFrame]
     private let reference: String?
     
@@ -22,7 +22,7 @@ struct TimeFormReader {
     }
     
     // MARK: - Public
-    // One window for each form of `time`, all of which hold.
+    /// One window for each form of `time`, all of which hold.
     func windows(of time: Time, for point: Int) -> [PointWindow] {
         time.forms.map { form in
             do {
@@ -33,8 +33,8 @@ struct TimeFormReader {
         }
     }
     
-    // The granule the span places after the one holding `anchor`, as an offset places it (AKASHA-8, Time in
-    // propositions).
+    /// The granule the span places after the one holding `anchor`, as an offset places it (AKASHA-8, Time in
+    /// propositions).
     func window(placing span: Span, after anchor: Anchor, for point: Int) -> PointWindow {
         do {
             return try offsetWindow(.after, anchor: anchor, offset: span, isOrdinal: false, part: nil, for: point)
@@ -47,8 +47,8 @@ struct TimeFormReader {
         table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
     }
     
-    // L of an age counted in the calendar (AKASHA-8, Time in propositions): the length of every granule of its first
-    // unit. `nil` where those differ, or where the calendar counts ages by its `age`, which this stage does not read.
+    /// L of an age counted in the calendar (AKASHA-8, Time in propositions): the length of every granule of its first
+    /// unit. `nil` where those differ, or where the calendar counts ages by its `age`, which this stage does not read.
     func ageLength(in calendar: String?) throws(TimeOverflow) -> Int? {
         let grid = try frame(calendar).grid
         guard grid.calendar.age == nil, grid.isAlike(0) else { return nil }
@@ -56,8 +56,8 @@ struct TimeFormReader {
         return try grid.instant(grid.length(0, at: 0))
     }
     
-    // How long the span lasts: at least the sum over its keys of the number times the key's shortest granule, and
-    // less than the sum times the longest plus the longest granule of its unit (AKASHA-3, Spans).
+    /// How long the span lasts: at least the sum over its keys of the number times the key's shortest granule, and
+    /// less than the sum times the longest plus the longest granule of its unit (AKASHA-3, Spans).
     func lasting(_ span: Span) throws(TimeOverflow) -> DistanceRange {
         let frame = try frame(span.calendar)
         let measure = try measure(span, in: frame.grid, isOrdinal: false)
@@ -79,8 +79,8 @@ struct TimeFormReader {
         return DistanceRange(least: Bound(least), most: Bound(most, isStrict: true))
     }
     
-    // The node a date's granule starts after and how far after it: a calendar's or an era's start is placed at the
-    // start of its date's granule (AKASHA-3, Other calendars).
+    /// The node a date's granule starts after and how far after it: a calendar's or an era's start is placed at the
+    /// start of its date's granule (AKASHA-3, Other calendars).
     func start(of date: CalendarDate) throws(TimeOverflow) -> WindowEdge {
         let frame = try frame(date.calendar)
         let positions = try frame.grid.positions(of: date).compactMap { $0 }
@@ -116,9 +116,9 @@ struct TimeFormReader {
         }
     }
     
-    // A date names a granule from the calendar's start, a date with an era from the first granule of the era, the
-    // granule of the first unit holding the era's start, and a partial date one in each granule of the unit above
-    // its first that holds its numbers (AKASHA-3, Instants and granules).
+    /// A date names a granule from the calendar's start, a date with an era from the first granule of the era, the
+    /// granule of the first unit holding the era's start, and a partial date one in each granule of the unit above
+    /// its first that holds its numbers (AKASHA-3, Instants and granules).
     private func dateWindow(_ date: CalendarDate, part: PartList?, for point: Int) throws(TimeOverflow) -> PointWindow {
         let calendar = date.calendar ?? reference
         let frame = try frame(calendar)
@@ -194,8 +194,8 @@ struct TimeFormReader {
         )
     }
     
-    // The granule the span places after or before the one holding the anchor, or the window of the part list in it
-    // (AKASHA-8, Time forms).
+    /// The granule the span places after or before the one holding the anchor, or the window of the part list in it
+    /// (AKASHA-8, Time forms).
     private func offsetWindow(
         _ direction: TimeDirection,
         anchor: Anchor,
@@ -228,8 +228,8 @@ struct TimeFormReader {
         )
     }
     
-    // From the anchor on, up to the end of the granule the span places after the one holding it, or up to the
-    // anchor from the start of the one it places before; without a span, without end (AKASHA-8, Time forms).
+    /// From the anchor on, up to the end of the granule the span places after the one holding it, or up to the
+    /// anchor from the start of the one it places before; without a span, without end (AKASHA-8, Time forms).
     private func withinWindow(
         _ direction: TimeDirection,
         anchor: Anchor,
@@ -263,8 +263,8 @@ struct TimeFormReader {
             )
     }
     
-    // The window of the part list in any granule of its unit. One that runs into the next granule is placed from
-    // the granule it starts in, which then need not hold the point, so its outside is not known here.
+    /// The window of the part list in any granule of its unit. One that runs into the next granule is placed from
+    /// the granule it starts in, which then need not hold the point, so its outside is not known here.
     private func partFormWindow(_ list: PartList, for point: Int) throws(TimeOverflow) -> PointWindow {
         let frame = try frame(list.calendar)
         let unit = try gridUnit(of: list, in: frame.grid)
@@ -294,8 +294,8 @@ struct TimeFormReader {
         )
     }
     
-    // The first window of a part list of another calendar that starts at or after `formStart`, the start of the
-    // form's granule (AKASHA-8, Time forms).
+    /// The first window of a part list of another calendar that starts at or after `formStart`, the start of the
+    /// form's granule (AKASHA-8, Time forms).
     private func crossWindow(
         _ list: PartList,
         after formStart: Int,
@@ -328,7 +328,7 @@ struct TimeFormReader {
         )
     }
     
-    // The granule of `granularity` holding `point`.
+    /// The granule of `granularity` holding `point`.
     private func holding(_ point: Int, in granularity: Granularity, origin: Int) throws(TimeOverflow) -> HeldGranule {
         let start = table.makeNode()
         let granule = try following(start, in: granularity, origin: origin)
@@ -341,7 +341,7 @@ struct TimeFormReader {
         return HeldGranule(start: start, end: granule.end, atoms: atoms)
     }
     
-    // The granule starting at `start`, which is a start of `granularity`: a new node for its end, the next start.
+    /// The granule starting at `start`, which is a start of `granularity`: a new node for its end, the next start.
     private func following(_ start: Int, in granularity: Granularity, origin: Int) throws(TimeOverflow) -> HeldGranule {
         let end = table.makeNode()
         let lengths = try granularity.lengths()
@@ -355,10 +355,10 @@ struct TimeFormReader {
         return HeldGranule(start: start, end: end, atoms: atoms)
     }
     
-    // The granule the span places after or before the one starting at `start`. Its distance from `start` is bound
-    // as well, so that the network sees it where the granules are not placed: exactly where every unit down from a
-    // key holds its count in every granule and the key's granules have one length, and otherwise between the counts
-    // of the key's granules one fewer and one more than its number, each of the shortest and the longest.
+    /// The granule the span places after or before the one starting at `start`. Its distance from `start` is bound
+    /// as well, so that the network sees it where the granules are not placed: exactly where every unit down from a
+    /// key holds its count in every granule and the key's granules have one length, and otherwise between the counts
+    /// of the key's granules one fewer and one more than its number, each of the shortest and the longest.
     private func placed(
         after start: Int,
         _ measure: SpanMeasure,
@@ -403,10 +403,10 @@ struct TimeFormReader {
         return HeldGranule(start: target, end: granule.end, atoms: atoms)
     }
     
-    // The window of a part list in a granule of `unit`, `length` long where known: each part but the last narrows
-    // to one granule of its sub-unit, and the last runs from the start of its `from` to the end of its `to`, in the
-    // next granule where `to` is less than `from` (AKASHA-3, Instants and granules). A part of a cycle whose unit's
-    // granules differ in length has no fixed place in the cycle's granule, so it is taken as the whole granule.
+    /// The window of a part list in a granule of `unit`, `length` long where known: each part but the last narrows
+    /// to one granule of its sub-unit, and the last runs from the start of its `from` to the end of its `to`, in the
+    /// next granule where `to` is less than `from` (AKASHA-3, Instants and granules). A part of a cycle whose unit's
+    /// granules differ in length has no fixed place in the cycle's granule, so it is taken as the whole granule.
     private func partWindow(
         _ names: [String],
         in grid: CalendarGrid,
@@ -450,7 +450,7 @@ struct TimeFormReader {
         throw TimeOverflow()
     }
     
-    // The span's unit and keys, its finest number one less where `isOrdinal` (AKASHA-8, Time forms).
+    /// The span's unit and keys, its finest number one less where `isOrdinal` (AKASHA-8, Time forms).
     private func measure(_ span: Span, in grid: CalendarGrid, isOrdinal: Bool) throws(TimeOverflow) -> SpanMeasure {
         var chainKeys: [SpanKey] = []
         var cycle: (unit: GridUnit, count: Int)?
@@ -488,7 +488,7 @@ struct TimeFormReader {
         return try gridUnit(named: part.of, in: grid)
     }
     
-    // A chain unit by its level, or a cycle with the index of the granule of its unit its `start` names.
+    /// A chain unit by its level, or a cycle with the index of the granule of its unit its `start` names.
     private func gridUnit(named name: String, in grid: CalendarGrid) throws(TimeOverflow) -> GridUnit {
         if let level = grid.calendar.unitIndex(named: name) {
             return .chain(level: level)
@@ -505,7 +505,7 @@ struct TimeFormReader {
         return .cycle(level: level, per: cycle.per, startIndex: start)
     }
     
-    // The calendar `id` names, the reference calendar where `nil`.
+    /// The calendar `id` names, the reference calendar where `nil`.
     private func frame(_ id: String?) throws(TimeOverflow) -> CalendarFrame {
         guard let id = id ?? reference, let frame = frames[id] else { throw TimeOverflow() }
         

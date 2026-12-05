@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// One point of a moved event (AKASHA-1, Acceptance): its range before, written on the calendar before, its range
-// after, and how they differ, `nil` where they do not.
+/// One point of a moved event (AKASHA-1, Acceptance): its range before, written on the calendar before, its range
+/// after, and how they differ, `nil` where they do not.
 struct PointMove: Equatable, Sendable {
     // MARK: - Property
     let old: JSONValue

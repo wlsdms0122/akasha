@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// What one record gives the time stage: its time constraints, the values that make them as a time refusal quotes
-// them, and the points they place (AKASHA-1, Refusals).
+/// What one record gives the time stage: its time constraints, the values that make them as a time refusal quotes
+/// them, and the points they place (AKASHA-1, Refusals).
 struct RecordTime {
     // MARK: - Property
     let id: String

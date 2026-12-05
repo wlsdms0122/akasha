@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// `order` (AKASHA-6, Questions): `before` where `a` ends no later than `b` starts in every history, `after` where `b`
-// ends no later than `a` starts in every history, and `open` otherwise (AKASHA-1, Acceptance).
+/// `order` (AKASHA-6, Questions): `before` where `a` ends no later than `b` starts in every history, `after` where `b`
+/// ends no later than `a` starts in every history, and `open` otherwise (AKASHA-1, Acceptance).
 struct OrderQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

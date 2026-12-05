@@ -9,8 +9,8 @@ import Testing
 @Suite("Who Question Tests")
 struct WhoQuestionTests {
     // MARK: - Property
-    // Orin hears of the feast from Mara at the start of year 12, learns that it happened at the start of year 13, and
-    // forgets it at the start of year 20.
+    /// Orin hears of the feast from Mara at the start of year 12, learns that it happened at the start of year 13, and
+    /// forgets it at the start of year 20.
     private static let world = QuestionFixture.world + [
         #"{"type": "entity", "id": "orin", "kind": "person"}"#,
         TimeFixture.event("ev_tell", TimeFixture.year(12) + #"""

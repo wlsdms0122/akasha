@@ -3,28 +3,28 @@
 //  Akasha
 //
 
-// A time constraint: one of `alternatives` holds, each a set of atoms that all hold. Most have one; a negated form
-// has one for each way a point can lie outside it.
+/// A time constraint: one of `alternatives` holds, each a set of atoms that all hold. Most have one; a negated form
+/// has one for each way a point can lie outside it.
 struct TimeConstraint {
     // MARK: - Property
     let alternatives: [[TimeAtom]]
     
-    // Holds in every placement.
+    /// Holds in every placement.
     static var always: TimeConstraint {
         TimeConstraint([])
     }
     
-    // Holds in no placement.
+    /// Holds in no placement.
     static var never: TimeConstraint {
         TimeConstraint(alternatives: [])
     }
     
-    // A condition the atoms cannot state: met by every placement the search tries, known of none.
+    /// A condition the atoms cannot state: met by every placement the search tries, known of none.
     static var unknown: TimeConstraint {
         TimeConstraint([.unknown])
     }
     
-    // The nodes its atoms read.
+    /// The nodes its atoms read.
     var nodes: [Int] {
         alternatives.flatMap { $0.flatMap(\.nodes) }
     }
@@ -39,10 +39,10 @@ struct TimeConstraint {
     }
     
     // MARK: - Public
-    // The constraint that holds where this one does not: for each alternative one of its atoms fails, so one
-    // alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
-    // An atom the atoms cannot negate fails as `.unknown`; past `limit` ways the result is `unknown`, which is looser
-    // than the exact negation.
+    /// The constraint that holds where this one does not: for each alternative one of its atoms fails, so one
+    /// alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
+    /// An atom the atoms cannot negate fails as `.unknown`; past `limit` ways the result is `unknown`, which is looser
+    /// than the exact negation.
     func negation(limit: Int = 64) -> TimeConstraint {
         var result: [[TimeAtom]] = [[]]
         for alternative in alternatives {
@@ -56,7 +56,7 @@ struct TimeConstraint {
         return TimeConstraint(alternatives: result)
     }
     
-    // Where both hold: one alternative for each pair; `unknown` where they number more than `limit`.
+    /// Where both hold: one alternative for each pair; `unknown` where they number more than `limit`.
     func and(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint {
         guard alternatives.count * other.alternatives.count <= limit else { return .unknown }
         
@@ -65,14 +65,14 @@ struct TimeConstraint {
         })
     }
     
-    // Where either holds; `unknown` where the alternatives number more than `limit`.
+    /// Where either holds; `unknown` where the alternatives number more than `limit`.
     func or(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint {
         guard alternatives.count + other.alternatives.count <= limit else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives + other.alternatives)
     }
     
-    // The same constraint with each node `numbers` holds read as its number there.
+    /// The same constraint with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
         TimeConstraint(alternatives: alternatives.map { $0.map { $0.renumbered(numbers) } })
     }

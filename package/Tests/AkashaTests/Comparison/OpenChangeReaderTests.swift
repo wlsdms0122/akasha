@@ -10,7 +10,7 @@ import Testing
 struct OpenChangeReaderTests {
     // MARK: - Property
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
-    // Orin tells a tale nobody can judge in year 12.
+    /// Orin tells a tale nobody can judge in year 12.
     private static let tale = TimeFixture.event("ev_tale", TimeFixture.year(12) + #"""
         , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
         """#)

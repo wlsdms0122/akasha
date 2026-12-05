@@ -5,10 +5,10 @@
 
 import Foundation
 
-// Reads an export in any formatting (AKASHA-7, Export and import) as a world: its version, its records in ascending
-// code point order of their ids, and its log, each line's `batch` its index plus 1. A folder that is not an export
-// refuses at the shape stage with one reason for each fault, and an export later than the implementation with one
-// reason. Its records are not held to the stages here.
+/// Reads an export in any formatting (AKASHA-7, Export and import) as a world: its version, its records in ascending
+/// code point order of their ids, and its log, each line's `batch` its index plus 1. A folder that is not an export
+/// refuses at the shape stage with one reason for each fault, and an export later than the implementation with one
+/// reason. Its records are not held to the stages here.
 struct ExportReader {
     // MARK: - Property
     let url: URL
@@ -37,7 +37,7 @@ struct ExportReader {
     }
     
     // MARK: - Private
-    // `{"akasha": <version>}`.
+    /// `{"akasha": <version>}`.
     private func version(reasons: inout [ShapeReason]) throws -> Version? {
         guard let value = try json(of: "akasha.json", reasons: &reasons) else { return nil }
         guard case let .object(object) = value, object.members.count == 1, case let .string(text) = object["akasha"],
@@ -50,8 +50,8 @@ struct ExportReader {
         return version
     }
     
-    // Each file in `records/` whose name ends in `.json`: an object with a string `id` equal to its name without
-    // `.json`.
+    /// Each file in `records/` whose name ends in `.json`: an object with a string `id` equal to its name without
+    /// `.json`.
     private func records(reasons: inout [ShapeReason]) throws -> [Record]? {
         let folder = url.appending(path: "records")
         switch kind(of: folder) {
@@ -87,8 +87,8 @@ struct ExportReader {
         return records.sorted { $0.id.utf8.lexicographicallyPrecedes($1.id.utf8) }
     }
     
-    // The lines of `log.jsonl`, its text split at each line break with the empty text after the last one dropped,
-    // each `{"rationale": <string>, "ops": [<op>], "added": [<id>], "replaced": [<id>], "deleted": [<id>]}`.
+    /// The lines of `log.jsonl`, its text split at each line break with the empty text after the last one dropped,
+    /// each `{"rationale": <string>, "ops": [<op>], "added": [<id>], "replaced": [<id>], "deleted": [<id>]}`.
     private func log(reasons: inout [ShapeReason]) throws -> [LogEntry]? {
         guard let bytes = try contents(of: "log.jsonl", reasons: &reasons) else { return nil }
         
@@ -129,7 +129,7 @@ struct ExportReader {
         )
     }
     
-    // An array of strings, each once, in ascending code point order.
+    /// An array of strings, each once, in ascending code point order.
     private func ids(_ value: JSONValue?) -> [String]? {
         guard case let .array(elements) = value else { return nil }
         
@@ -144,7 +144,7 @@ struct ExportReader {
         return ids
     }
     
-    // The JSON value of the file at `path` in the export, with a reason where it is missing or not JSON.
+    /// The JSON value of the file at `path` in the export, with a reason where it is missing or not JSON.
     private func json(of path: String, reasons: inout [ShapeReason]) throws -> JSONValue? {
         guard let bytes = try contents(of: path, reasons: &reasons) else { return nil }
         guard let value = try? parser.parse(bytes) else {
@@ -155,8 +155,8 @@ struct ExportReader {
         return value
     }
     
-    // The bytes of the file at `path` in the export, with a reason where it is missing or a folder; a file that
-    // cannot be opened throws.
+    /// The bytes of the file at `path` in the export, with a reason where it is missing or a folder; a file that
+    /// cannot be opened throws.
     private func contents(of path: String, reasons: inout [ShapeReason]) throws -> [UInt8]? {
         let file = url.appending(path: path)
         switch kind(of: file) {
@@ -177,7 +177,7 @@ struct ExportReader {
         ShapeReason(file: path, field: "", problem: problem)
     }
     
-    // Whether a file or a folder is at `url`, or nothing.
+    /// Whether a file or a folder is at `url`, or nothing.
     private func kind(of url: URL) -> FileKind? {
         var isFolder: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder) else {
