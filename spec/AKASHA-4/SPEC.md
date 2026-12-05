@@ -129,6 +129,7 @@ A history gives each stage of an entity, at each instant it holds, a **position*
 In one history, `{"located": {"entity": x, "place": p, "at": a}}` at an instant *t* is
 
 - `false` when the reference to *x* means no stage at *t*: *x* does not exist there;
+- otherwise `true` when *x* is *p*: a place that exists is at itself;
 - otherwise `true` when the stage it means has a stay that holds *t* at a place *p* contains at *t*;
 - otherwise `false` when that stage has a stay at a place *q* that *p* does not contain at *t*, no explained move of that stage lies between that stay and *t*, and *t* is nearer to that stay than the travel time of the trip between that stay and *p* at *t*, or, where there is no travel time, *t* is an instant of that stay;
 - otherwise `true` when that stage's position at *t* is a place *p* contains at *t*, and `false` when it is not.
