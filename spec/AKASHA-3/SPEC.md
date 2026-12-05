@@ -4,7 +4,7 @@ Status: draft
 
 ## Summary
 
-Every world defines its own calendar as a record: a chain of units from the biggest to the smallest, cycles such as weeks that run beside the chain, named parts such as seasons and times of day, and eras that count years from an event. Other calendars may lie beside it on the same world time. World time is a count of the smallest unit, and a calendar cuts it into granules: a date names one, a part names a stretch inside every granule of a unit, and a span counts granules the way people count "a month and three days". How a record places an event's start and end with these is [AKASHA-8](../AKASHA-8/SPEC.md).
+Once a world says a date or a span, it defines its own calendar as a record: a chain of units from the biggest to the smallest, cycles such as weeks that run beside the chain, named parts such as seasons and times of day, and eras that count years from an event. Other calendars may lie beside it on the same world time. World time is a count of the smallest unit, and a calendar cuts it into granules: a date names one, a part names a stretch inside every granule of a unit, and a span counts granules the way people count "a month and three days". How a record places an event's start and end with these is [AKASHA-8](../AKASHA-8/SPEC.md).
 
 ## Motivation
 
@@ -16,7 +16,7 @@ In round 5 a recorder carried 29 time expressions from a modern-day memo. Before
 
 ### The calendar record
 
-A world holds one record of type `calendar` without `base`, its **reference calendar**, when any record holds a time, a date or a span, and may hold other calendars beside it (below). A world that holds one of these and no reference calendar, or two, refuses at the shape stage.
+A world holds at most one record of type `calendar` without `base`, its **reference calendar**, and may hold other calendars beside it (below). A record **needs** the reference calendar where it holds a date, a span, a part list or an `age` proposition ([AKASHA-2](../AKASHA-2/SPEC.md)); a time whose forms are all `after` or `before` without `offset` or `within` holds none of these. A world that holds a record that needs it and no reference calendar refuses at the shape stage, with one reason for each such record, its `field` the pointer of the first value in it that needs the calendar in ascending code point order of pointers; a world that holds two reference calendars refuses there too.
 
 | field | value |
 |---|---|
@@ -106,6 +106,8 @@ Times place points with the dates, spans and part lists given here, and a histor
 ## Alternatives considered
 
 **Weekdays and seasons as fields of a date.** A week does not divide a month or a year, so a weekday is not a digit of a date. A cycle beside the chain, with one granule whose start is given, makes the week a unit like any other and lets a part name its days. A season is a stretch of months, which a part of the year already says.
+
+**A calendar in every world that holds a time.** An author who knew only the order of events had to invent a calendar the world does not have, and the canon then held what the author never decided. An anchor-only history has no length but 0 and no date in any calendar, so it needs none.
 
 **One calendar per world, with other ways of counting as cycles.** In round 8 a recorder laid a colony's thirty-hour day and four-hundred-day year as cycles over the standard hours. The lengths came out right, but cycles are not numbered, so "the colony's year 50" had no form, and the colony's calendar could not start from the landing it counts from.
 
