@@ -104,7 +104,7 @@ struct KnowledgeReader {
             TimeConstraint([.difference(from: end, to: table.node(.event(learned, .start)), most: Bound(0))])
         }
         
-        return bounds + ways.compactMap { way in
+        return bounds + ways.map { way in
             let lines = stageReader.lines(of: way.entity, stage: way.stage, at: start, event: id)
             
             return resting(of: way.knowledge, by: way.entity, lines: lines)
@@ -499,24 +499,34 @@ struct KnowledgeReader {
     // Where a `tells` or `uses` way at one of `lines` rests on a coming to know (AKASHA-4, Ways of knowing): a start
     // or stop of the entity knowing it is given on the way's line at or before the way, or, before the first change,
     // the instant lies in a reading of the line that holds it, at or before the way and not before the start of any
-    // event the known names. `nil` where it is not read, and for a `did`, which may rest on knowing its event.
+    // event the known names. Knowing a `did` rests on coming to know it or its event, as knowing an event is knowing
+    // each `did` of it that is true, and the way asserts this one.
     private func resting(
         of knowledge: Knowledge,
         by entity: String,
         lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]
-    ) -> TimeConstraint? {
-        let named: [String]
+    ) -> TimeConstraint {
         switch knowledge {
         case let .event(event):
-            named = [event]
-            
-        case .proposition(.did):
-            return nil
+            return resting(of: knowledge, named: [event], by: entity, lines: lines)
             
         case let .proposition(proposition):
-            named = self.named(by: proposition)
+            let own = resting(of: knowledge, named: named(by: proposition), by: entity, lines: lines)
+            guard case let .did(_, _, event, _) = proposition else { return own }
+            
+            return own.or(resting(of: .event(event), named: [event], by: entity, lines: lines))
         }
-        guard !lines.isEmpty, map.tracksPersonalTime(of: entity) else { return nil }
+    }
+    
+    // Where the way rests on coming to know `knowledge`, which is not before the start of any event in `named`;
+    // `unknown` where it is not read.
+    private func resting(
+        of knowledge: Knowledge,
+        named: [String],
+        by entity: String,
+        lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]
+    ) -> TimeConstraint {
+        guard !lines.isEmpty, map.tracksPersonalTime(of: entity) else { return .unknown }
         
         let coming = choices.instant(of: knowledge, by: entity)
         let exists = hasInstant(knowledge) ? choices.truth(of: coming.truth, isNegated: false) : .never
@@ -525,7 +535,7 @@ struct KnowledgeReader {
         })
         var result = TimeConstraint.never
         for (way, line) in lines {
-            guard let line, let points = points(of: knowledge, by: entity, on: line) else { return nil }
+            guard let line, let points = points(of: knowledge, by: entity, on: line) else { return .unknown }
             
             for change in points where change.kind != .way {
                 for reading in change.readings {
