@@ -1,0 +1,4 @@
+{"items": [
+  {"label": "kael knows of the poisoning in year 3, before the telling, though he acts on it in year 5",
+   "proposition": {"knows": {"entity": "kael", "event": "ev_poison", "at": "ev_mid"}}}
+]}

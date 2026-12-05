@@ -1,0 +1,128 @@
+{
+ "rationale": "mara takes part in the feast in year 11; orin tells mara of it in year 12 and acts on mara having been there in years 12 and 14; mara tells orin of it in year 13",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tell",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": "ev_feast",
+      "from": "orin"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_act_early",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "uses": [
+     {
+      "entity": "orin",
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_recount",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 13,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "orin",
+      "of": "ev_feast",
+      "from": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_act",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 14,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "uses": [
+     {
+      "entity": "orin",
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
