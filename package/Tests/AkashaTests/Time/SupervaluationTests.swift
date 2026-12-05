@@ -199,6 +199,10 @@ struct SupervaluationTests {
         TimeFixture.event("ev_free", "")
     ]
     private static let didPoison = #"{"did": {"entity": "mara", "event": "ev_poison"}}"#
+    // The knowing world, where Kael uses in year 5 that Mara poisoned, which he knows from the telling of year 4.
+    private static let boasting = knowing + [
+        TimeFixture.event("ev_boast", #"\#(TimeFixture.year(5)), "uses": [{"entity": "kael", "that": \#(didPoison)}]"#)
+    ]
     // Kael comes to believe x in year 2 and gives it up in year 4; Mara has no belief recorded. Plain events lie in
     // years 1, 3 and 5, and one has no time.
     private static let believing = [
@@ -298,6 +302,7 @@ struct SupervaluationTests {
         (knowing, #"{"not": \#(knows("kael", event: "ev_poison", at: "ev_early"))}"#, .true),
         (knowing, knows("kael", event: "ev_poison", at: "ev_free"), .open),
         (knowing, knows("kael", that: didPoison, at: "ev_late"), .true),
+        (boasting, knows("kael", event: "ev_poison", at: "ev_mid"), .open),
         (knowing, knows("kael", that: didPoison, at: "ev_early"), .false),
         (knowing, knows("mara", that: didPoison, at: "ev_after"), .open),
         (knowing, knows("kael", that: #"{"text": "x"}"#, at: "ev_late"), .true),
