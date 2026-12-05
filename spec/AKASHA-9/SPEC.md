@@ -26,7 +26,7 @@ A world **has branches** when it holds a branch record, and each branch record i
 
 ### What holds in a branch
 
-An event, a recurrence, a statement and a route may hold `branches`, a non-empty array of branch ids, each once ([AKASHA-5](../AKASHA-5/SPEC.md), [AKASHA-2](../AKASHA-2/SPEC.md#statements), [AKASHA-4](../AKASHA-4/SPEC.md#routes)), and then **holds** in the branches it names. Without `branches` it holds in every branch, and so does every record of another type: calendars, entities, places, rules, open questions. What differs between branches differs through events, and how soon one gets between places through the routes that hold there: a bridge built in one course is a route of that course.
+An event, a recurrence, a statement and a route may hold `branches`, a non-empty array of branch ids, each once ([AKASHA-5](../AKASHA-5/SPEC.md), [AKASHA-2](../AKASHA-2/SPEC.md#statements), [AKASHA-11](../AKASHA-11/SPEC.md#routes)), and then **holds** in the branches it names. Without `branches` it holds in every branch, and so does every record of another type: calendars, entities, places, rules, open questions. What differs between branches differs through events, and how soon one gets between places through the routes that hold there: a bridge built in one course is a route of that course.
 
 An event that holds in more than one branch is one event in each: it has one place in world time and the same participants, `involves`, `uses` and effects, and for an event with `others`, each history has the same entities take part beyond its list in each ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). An event that happens otherwise in another branch is another event. A reference without `stage` in an event that holds in several branches ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and a stop without `stage` there, mean one stage, the one begun by the same start, in every branch the event holds in: each history picks once for all of them. So a choice one branch leaves open and another decides is decided for both, and two branches that each decide it for a different stage leave no history.
 
@@ -77,7 +77,7 @@ A proposition known in a branch ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)
 
 ### Existing only in some branches
 
-An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. A place exists only where the places it lies within exist ([AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here)), in each branch as in one course.
+An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. A place exists only where the places it lies within exist ([AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here)), in each branch as in one course.
 
 ### Questions
 
@@ -85,7 +85,7 @@ How a question names a branch and what it answers in a world with branches is [A
 
 ## Interactions
 
-The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, `public`, event selectors and the existence of places are [AKASHA-4](../AKASHA-4/SPEC.md). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
+The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, `public` and event selectors are [AKASHA-4](../AKASHA-4/SPEC.md), and the existence of places is [AKASHA-11](../AKASHA-11/SPEC.md). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
 
 ## Alternatives considered
 
@@ -152,4 +152,4 @@ The return holds a start and a stop of one entity, so every reference to her in 
 
 **Note.** A `lived` proposition whose two anchors lie in readings of different branches, such as "his own time includes the first loop", has no form yet. It is said from a point both readings share.
 
-**Note.** A place that lies in another place in one course only is moved there by an event of that course ([AKASHA-4](../AKASHA-4/SPEC.md#whereabouts-in-one-history)). A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. No round has met it; it is decided when one does.
+**Note.** A place that lies in another place in one course only is moved there by an event of that course ([AKASHA-11](../AKASHA-11/SPEC.md#whereabouts-in-one-history)). A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. No round has met it; it is decided when one does.
