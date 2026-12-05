@@ -64,7 +64,7 @@ Across the histories the records allow, the truth of a proposition is `true`, `f
 - `false` when it is false in every one.
 - `open` otherwise.
 
-Deciding a truth can take work that grows exponentially with the time constraints the records leave with more than one way to hold, so an implementation bounds the work it spends on one. Where it stops before it decides, the truth it gives is `undecided`. It gives `true` only where it has found that no history the records allow has the proposition false, `false` only where it has found that none has it true, and `open` only where it has found one of each.
+Deciding a truth can take work that grows exponentially with the time constraints the records leave with more than one way to hold, so an implementation bounds the work it spends on one. Where it stops before it decides, the truth it gives is `undecided`. It gives `true` only where it has found that no history the records allow has the proposition false, `false` only where it has found that none has it true, and `open` only where it has found one of each. To have found a history is to hold a placement of every point that meets every time constraint; bounds that no such placement is known to meet are not one.
 
 In JSON a truth is written as the string `"true"`, `"false"`, `"open"` or `"undecided"`. In a world with branches a truth is of a branch: a proposition's truth in a branch is taken across the histories of that branch.
 
