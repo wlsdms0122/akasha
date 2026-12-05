@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "label": "Hana is 73 on her birthday",
+      "truth": "true"
+    },
+    {
+      "label": "Hana is 72 on the eve",
+      "truth": "true"
+    },
+    {
+      "label": "Hana is 73 on the eve",
+      "truth": "false"
+    },
+    {
+      "label": "Hana is 73 when the letter comes",
+      "truth": "open"
+    },
+    {
+      "label": "Hana is 73 all through her birthday",
+      "truth": "true"
+    },
+    {
+      "label": "Jun is 1 at birth by cal_new",
+      "truth": "true"
+    },
+    {
+      "label": "Jun is 1 at the end of the year by cal_new",
+      "truth": "true"
+    },
+    {
+      "label": "Jun is 2 at the end of the year by cal_new",
+      "truth": "false"
+    },
+    {
+      "label": "Jun is 2 from the new year by cal_new",
+      "truth": "true"
+    },
+    {
+      "label": "Jun is 0 at the new year by cal",
+      "truth": "true"
+    }
+  ]
+}

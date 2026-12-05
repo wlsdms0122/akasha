@@ -50,7 +50,7 @@ Every record has a `type` and an `id`. An id is unique across all types and matc
 
 ### Calendar ([AKASHA-3](spec/AKASHA-3/SPEC.md))
 
-A world that holds any time, date or span holds exactly one calendar without `base`, the reference calendar. Fields: `units` (biggest first; each `{"name", "per"?, "first"?}`, `per` required on every unit but the first, `first` default 1), and optional `epoch`, `cycles` (`{"name", "unit", "per", "start"}`), `parts` (`{"name", "of", "from", "to"}`), `eras` (`{"name", "start"}`), `age` (`{"unit", "first"?}`). Other calendars add `base` and `start`. In this build a calendar with `age` gives no ages: `age` answers `null` and an age proposition `"undecided"`. Leave `age` out, and ages count whole granules of the first unit, years here.
+A world that holds any time, date or span holds exactly one calendar without `base`, the reference calendar. Fields: `units` (biggest first; each `{"name", "per"?, "first"?}`, `per` required on every unit but the first, `first` default 1), and optional `epoch`, `cycles` (`{"name", "unit", "per", "start"}`), `parts` (`{"name", "of", "from", "to"}`), `eras` (`{"name", "start"}`), `age` (`{"unit", "first"?}`). Other calendars add `base` and `start`. Without `age`, an age counts whole granules of the first unit, years here, from the birth instant. With `age`, it counts them from the start of the granule of `unit` that holds the birth to the start of the one that holds the instant, the first granule counting as `first` (default 0): `{"unit": "day"}` makes someone 73 on her birthday even when the hour of her birth is unknown, and `{"unit": "year", "first": 1}` makes a child 1 at birth and one more each new year.
 
 ```json
 {"type": "calendar", "id": "cal",

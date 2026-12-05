@@ -27,7 +27,7 @@ A world holds one record of type `calendar` without `base`, its **reference cale
 | `cycles` | optional array of cycles |
 | `parts` | optional array of parts |
 | `eras` | optional array of eras |
-| `age` | optional `{"unit": <name of a unit of the chain>, "first"?: <integer>}`: how ages counted on this calendar are taken ([AKASHA-8](../AKASHA-8/SPEC.md#time-in-propositions)). An age is counted from the start of the granule of `unit` that holds the entity's origin, its birth, to the start of the granule of `unit` that holds the instant counted to, and the age in the first granule is `first`, 0 when absent. A `unit` that names no unit of the chain refuses at the shape stage |
+| `age` | optional `{"unit": <name of a unit of the chain>, "first"?: <integer>}`: how ages counted on this calendar are taken ([AKASHA-8](../AKASHA-8/SPEC.md#time-in-propositions)). An age is counted from the start of the granule of `unit` that holds the personal origin of the stage counted ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)), its birth for a first stage, to the start of the granule of `unit` that holds the instant counted to, and the age in the first granule is `first`, 0 when absent. A `unit` that names no unit of the chain refuses at the shape stage |
 | `base` | other calendars only: `{"calendar": <id>, "unit": <name>, "count": <positive integer>}`: one granule of this calendar's last unit lasts `count` granules of that unit of that calendar, a unit whose granules all have one length |
 | `start` | other calendars only: an anchor, a date, or a time ([AKASHA-8](../AKASHA-8/SPEC.md)): this calendar's first unit's granule numbered `first` begins at that point, at the start of the date's granule, or at the point the time places |
 

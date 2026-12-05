@@ -1,0 +1,9 @@
+{
+  "rationale": "Hana is still 72 on her birthday, which counting from the start of her day of birth does not allow",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "statement", "id": "st_still_72",
+      "holds": {"age": {"entity": "hana", "value": 72, "at": "ev_birthday"}}
+    }}
+  ]
+}

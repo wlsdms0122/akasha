@@ -672,6 +672,33 @@ struct TimeStageTests {
         ]))
     }
     
+    @Test("a world whose calendars have no age makes no node or constraint to count ages from")
+    func countsAgesWithoutBases() throws {
+        // Given
+        let records = [
+            TimeFixture.calendar,
+            Self.mara,
+            Self.event("ev_birth", #"""
+                "time": {"at": {"year": 1, "month": 1, "day": 1}}, "effects": [{"kind": "exists", "entity": "mara"}]
+                """#),
+            Self.event("ev_q", #""time": {"at": {"year": 2, "month": 1, "day": 1, "hour": 0}}"#),
+            Self.statement("st_a", #"{"age": {"entity": "mara", "value": 1, "at": "ev_q"}}"#),
+            Self.statement("st_b", #"{"not": {"age": {"entity": "mara", "value": 5, "at": {"at": {"year": 3}}}}}"#)
+        ]
+        
+        // When
+        let sut = TimeStage(canon: try fixture.canon(records))
+        
+        // Then
+        // The counts of the records' own constraints, atoms and nodes, which the reading of ages leaves as they are.
+        let atoms = sut.constraints.flatMap { $0.alternatives.flatMap { $0 } }
+        let stage = StageKey(entity: "mara", start: "ev_birth")
+        #expect(sut.constraints.count == 10)
+        #expect(atoms.count == 28)
+        #expect(sut.network().nodeCount == 10)
+        #expect(try sut.history().ages(of: stage, at: .event("ev_q", .start)) == AgeRange(least: 1, most: 1))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// An event of `fields`, which may be none.

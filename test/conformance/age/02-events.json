@@ -1,0 +1,43 @@
+{
+  "rationale": "Hana's birth, hour unknown, and her 73rd birthday; Jun's birth two months before a new year of cal_new",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_hana_born", "summary": "Hana is born, at an hour no one wrote down",
+      "time": {"at": {"year": 1000, "month": 5, "day": 10}},
+      "effects": [{"kind": "exists", "entity": "hana"}]
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_eve", "summary": "The last hour before Hana's 73rd birthday",
+      "time": {"at": {"year": 1073, "month": 5, "day": 9, "hour": 23}}
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_birthday", "summary": "Hana says she is 73 today",
+      "time": {"at": {"year": 1073, "month": 5, "day": 10, "hour": 0}}
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_letter", "summary": "A letter reaches Hana, some time after the eve",
+      "time": {"after": "ev_eve"}
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_visit", "summary": "Jun visits Hana in the year 1073",
+      "time": {"at": {"year": 1073}}
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_jun_born", "summary": "Jun is born",
+      "time": {"at": {"year": 1040, "month": 7, "day": 1}},
+      "effects": [{"kind": "exists", "entity": "jun"}]
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_summer", "summary": "The last hour of a year of cal_new",
+      "time": {"at": {"year": 1040, "month": 8, "day": 30, "hour": 23}}
+    }},
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_new_year", "summary": "The first hour of the next year of cal_new",
+      "time": {"at": {"year": 1040, "month": 9, "day": 1, "hour": 0}}
+    }},
+    {"op": "put", "record": {
+      "type": "statement", "id": "st_jun_two",
+      "holds": {"age": {"entity": "jun", "value": 2, "at": "ev_new_year", "calendar": "cal_new"}}
+    }}
+  ]
+}
