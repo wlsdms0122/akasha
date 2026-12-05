@@ -21,6 +21,8 @@
 // - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
 //   other stay, and may have it or none otherwise; a trip from a stay to t has none.
 //
+// Failing at every instant of a time `at` is read over a window whose instants are one interval (`StageWindow`).
+//
 // The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stage's
 // stays are those of the records holding in the branch read in, and its position is the one the history fixes there
 // (AKASHA-9, What holds in a branch).
@@ -65,6 +67,11 @@ struct WhereaboutsReader {
         at moment: Moment,
         isNegated: Bool
     ) -> [TimeConstraint] {
+        if isNegated, case .time = moment {
+            guard let window = stageReader.window(of: moment), let run = containment.run(of: place) else { return [] }
+            
+            return failing(entity, stage: stage, place: place, run: run, over: window)
+        }
         guard
             let point = stageReader.point(of: moment, isNegated: isNegated),
             let run = containment.run(of: place)
@@ -103,6 +110,42 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
+    // Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
+    // propositions), in each stage the reference may mean there, or where another stage holds the instants: each
+    // stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
+    // `located` reads the stage's position, or it fails there. At any other instant the position is free, so it
+    // may lie elsewhere.
+    private func failing(
+        _ entity: String,
+        stage: String?,
+        place: String,
+        run: ClosedRange<Int>,
+        over window: StageWindow
+    ) -> [TimeConstraint] {
+        var constraints = [TimeConstraint(window.definitions)]
+        for reading in stageReader.readings(of: entity, stage: stage, in: window) {
+            for stay in stays(of: reading.key) where containment.contains(place, stay.place) {
+                let missed = meaning(stay, reading.key, isNegated: true).flatMap { other in
+                    reading.window.misses(from: stay.from, to: stay.to)?.or(other)
+                }
+                if let failed = missed?.or(reading.others) {
+                    constraints.append(failed)
+                }
+            }
+            for anchor in choices.anchors(of: reading.key) {
+                let node = table.node(anchor)
+                let missed = failing(reading.key, place: place, run: run, at: node, anchor: anchor).flatMap { body in
+                    reading.window.misses(from: node, to: node)?.or(body)
+                }
+                if let failed = missed?.or(reading.others) {
+                    constraints.append(failed)
+                }
+            }
+        }
+        
+        return constraints
+    }
+    
     // Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
     // is too near and the position is there.
     private func holding(
