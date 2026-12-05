@@ -22,6 +22,11 @@ struct History {
     /// L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
     private let ageLength: Int?
     
+    /// Every point of the records, in no order.
+    var points: [TimePoint] {
+        Array(nodes.keys)
+    }
+    
     // MARK: - Initializer
     init(
         solutions: [DistanceMatrix],
@@ -51,6 +56,20 @@ struct History {
             map: map.reading(in: branch),
             stays: stays,
             travel: travel.reading(in: branch),
+            ageLength: ageLength
+        )
+    }
+    
+    /// The histories `solutions` hold, of the same records and read the same way: a subset of these, where each is
+    /// solved with constraints added to the records'.
+    func holding(_ solutions: [DistanceMatrix]) -> History {
+        History(
+            solutions: solutions,
+            nodes: nodes,
+            reference: reference,
+            map: map,
+            stays: stays,
+            travel: travel,
             ageLength: ageLength
         )
     }
@@ -143,8 +162,8 @@ struct History {
         return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
     }
     
-    // MARK: - Private
-    private func timeRange(ofNode node: Int?) -> TimeRange {
+    /// Where the node lies, as `timeRange(of:)` writes a point's range.
+    func timeRange(ofNode node: Int?) -> TimeRange {
         let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
         let earliest = range?.least.flatMap { date(holding: $0.value) }
         let latest = range?.most.flatMap { most in
@@ -154,6 +173,7 @@ struct History {
         return TimeRange(earliest: earliest, latest: latest)
     }
     
+    // MARK: - Private
     private func date(holding instant: Int) -> JSONObject? {
         try? reference?.date(holding: instant)
     }

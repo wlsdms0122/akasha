@@ -1,0 +1,115 @@
+//
+//  TruthGrounds.swift
+//  Akasha
+//
+
+/// What decides a `truth` item (AKASHA-6, Grounds): for `true` or `false` the records a deletion filter leaves, for
+/// `open` the readings that tell the histories with the proposition true from those with it false.
+struct TruthGrounds {
+    // MARK: - Property
+    /// The world with the question's marks placed.
+    private let world: WorldHistory
+    /// The names of the marks, by the ids of their events.
+    private let marks: [String: String]
+    /// The ids of the records in the part, with the marks' own, where the question gives `part`.
+    private let part: Set<String>?
+    
+    // MARK: - Initializer
+    init(world: WorldHistory, marks: [String: String], part: Set<String>?) {
+        self.world = world
+        self.marks = marks
+        self.part = part
+    }
+    
+    // MARK: - Public
+    /// The grounds of an item of this truth in `branch`; `nil` for `undecided`, which has none, and for `open` where a
+    /// side is not read whole.
+    func grounds(of item: TruthItem, truth: Truth, in branch: String?) -> JSONValue? {
+        switch truth {
+        case .true, .false:
+            let records = self.records(deciding: item.proposition, as: truth, in: branch)
+            
+            return .object(JSONObject(distinct: [
+                JSONMember(name: "records", value: .array(records.map { .string($0) }))
+            ]))
+            
+        case .open:
+            return sides(of: item, in: branch)
+            
+        case .undecided:
+            return nil
+        }
+    }
+    
+    // MARK: - Private
+    /// The set a deletion filter leaves of the records that make a constraint, or of those in the part: it drops each
+    /// in ascending code point order where the rest still give the truth. The marks always stay and are not listed.
+    /// As in `TimeStage.minimalConflict`, the next record kept is found by halving, as more records decide more.
+    private func records(deciding proposition: Proposition, as truth: Truth, in branch: String?) -> [String] {
+        let records = world.supervaluation.ids.filter { id in marks[id] == nil && (part?.contains(id) ?? true) }
+        var kept: [String] = []
+        // The kept records and the records from `start` on give the truth.
+        var start = records.startIndex
+        while start < records.endIndex, !gives(truth, of: proposition, over: kept, in: branch) {
+            // The kept records and those from `low` on give it; those from `high` on do not.
+            var low = start
+            var high = records.endIndex
+            while high - low > 1 {
+                let middle = low + (high - low) / 2
+                if gives(truth, of: proposition, over: kept + records[middle...], in: branch) {
+                    low = middle
+                } else {
+                    high = middle
+                }
+            }
+            kept.append(records[low])
+            start = low + 1
+        }
+        
+        return kept
+    }
+    
+    /// Whether the records with the marks give the truth; a search cut at its limit gives none.
+    private func gives(_ truth: Truth, of proposition: Proposition, over ids: [String], in branch: String?) -> Bool {
+        let part = Set(ids).union(marks.keys)
+        
+        return world.supervaluation.truth(of: proposition, in: branch, over: part) == truth
+    }
+    
+    /// The readings of each side, where the proposition is true and where it is false, each listed where the other
+    /// side's values of its thing differ, ordered by thing.
+    private func sides(of item: TruthItem, in branch: String?) -> JSONValue? {
+        let proposition = item.proposition
+        guard
+            let trueSide = world.supervaluation.side(of: proposition, isNegated: false, in: branch),
+            let falseSide = world.supervaluation.side(of: proposition, isNegated: true, in: branch)
+        else { return nil }
+        
+        let reader = GroundReader(
+            proposition: proposition,
+            marks: marks,
+            world: world,
+            branch: branch,
+            written: WrittenPropositions(canon: world.canon, read: item.read, written: item.written)
+        )
+        guard
+            let holding = try? reader.readings(over: trueSide),
+            let failing = try? reader.readings(over: falseSide)
+        else { return nil }
+        
+        
+        return .object(JSONObject(distinct: [
+            JSONMember(name: "true", value: .array(differing(holding, from: failing).map(\.json))),
+            JSONMember(name: "false", value: .array(differing(failing, from: holding).map(\.json)))
+        ]))
+    }
+    
+    /// The readings of `own` whose thing `other` reads with other values or does not read, ordered by thing.
+    private func differing(_ own: [GroundReading], from other: [GroundReading]) -> [GroundReading] {
+        let values = Dictionary(other.map { ($0.key, $0.values) }) { first, _ in first }
+        
+        return own
+            .filter { values[$0.key] != $0.values }
+            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+    }
+}

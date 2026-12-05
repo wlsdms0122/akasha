@@ -6,17 +6,21 @@
 /// `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
 /// placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
 /// type or kind its field requires. With `part`, a truth is taken over the constraints of the records it names and of
-/// the marks alone. Marks no history can place refuse, with one reason at `/marks`.
+/// the marks alone. Marks no history can place refuse, with one reason at `/marks`. With `"grounds": true`, an item
+/// `true`, `false` or `open` holds what decides it (Grounds).
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     
     private let world: WorldHistory
     private let marks: [Mark]
+    /// The names of the marks, by the ids of their events.
+    private let names: [String: String]
     /// The ids of the records in the part with the marks' own, where the input gives `part`.
     private let part: Set<String>?
     /// In the order asked, each proposition with the ids it names.
-    private let items: [(label: String, proposition: Proposition, references: [Reference])]
+    private let items: [TruthItem]
+    private let isGrounded: Bool
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
@@ -39,8 +43,9 @@ struct TruthQuestion: Question {
         }
         
         let part = input.reader.ids(input.field("part"), of: .record).map { Set($0).union(ids.values) }
+        let isGrounded = input.reader.boolean(input.field("grounds")) ?? false
         
-        var items: [(label: String, proposition: Proposition, references: [Reference])] = []
+        var items: [TruthItem] = []
         let start = input.reader.problemCount
         let elements = input.reader.array(input.required("items")) ?? []
         for element in elements {
@@ -56,15 +61,23 @@ struct TruthQuestion: Question {
             let proposition = Proposition(Field(value: value, pointer: field.pointer), reader: reader)
             input.take(reader)
             if let label, let proposition {
-                items.append((label: label, proposition: proposition, references: reader.references))
+                items.append(TruthItem(
+                    label: label,
+                    proposition: proposition,
+                    read: value,
+                    written: field.value,
+                    references: reader.references
+                ))
             }
         }
         guard input.reader.problemCount == start, items.count == elements.count else { return nil }
         
         self.world = input.world
         self.marks = marks
+        self.names = Dictionary(ids.map { ($0.value, $0.key) }) { first, _ in first }
         self.part = part
         self.items = items
+        self.isGrounded = isGrounded
     }
     
     // MARK: - Public
@@ -72,17 +85,21 @@ struct TruthQuestion: Question {
         let marked = marks.isEmpty ? world : MarkPlacer(world: world).history(with: marks)
         guard let marked else { throw QuestionRefusal(reasons: [QuestionReason(field: "/marks", problem: .time)]) }
         
+        let grounds = TruthGrounds(world: marked, marks: names, part: part)
+        
         return branches.map { branch in
             let answers = items.map { item in
                 let isInCanon = item.references.allSatisfy { $0.reason(of: "", in: marked.canon) == nil }
-                let truth = isInCanon
-                    ? truth(of: item.proposition, in: branch, over: marked.supervaluation).rawValue
-                    : "not-in-canon"
-                
-                return JSONValue.object(JSONObject(distinct: [
+                let truth = isInCanon ? truth(of: item.proposition, in: branch, over: marked.supervaluation) : nil
+                var members = [
                     JSONMember(name: "label", value: .string(item.label)),
-                    JSONMember(name: "truth", value: .string(truth))
-                ]))
+                    JSONMember(name: "truth", value: .string(truth?.rawValue ?? "not-in-canon"))
+                ]
+                if isGrounded, let truth, let found = grounds.grounds(of: item, truth: truth, in: branch) {
+                    members.append(JSONMember(name: "grounds", value: found))
+                }
+                
+                return JSONValue.object(JSONObject(distinct: members))
             }
             
             return [JSONMember(name: "items", value: .array(answers))]

@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "king-after-fall",
+   "proposition": {
+    "precedes": {
+     "a": "ev_fall",
+     "b": "ev_king_dies"
+    }
+   }
+  },
+  {
+   "label": "oren-knows-fall-at-coronation",
+   "proposition": {
+    "knows": {
+     "entity": "oren",
+     "event": "ev_fall",
+     "at": "ev_coronation"
+    }
+   }
+  },
+  {
+   "label": "oren-knows-fall-at-end",
+   "proposition": {
+    "knows": {
+     "entity": "oren",
+     "event": "ev_fall",
+     "at": "ev_king_dies"
+    }
+   }
+  },
+  {
+   "label": "mira-at-festival",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_festival"
+    }
+   }
+  },
+  {
+   "label": "oren-at-festival",
+   "proposition": {
+    "did": {
+     "entity": "oren",
+     "event": "ev_festival"
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

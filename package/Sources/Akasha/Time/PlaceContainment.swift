@@ -14,6 +14,11 @@ struct PlaceContainment {
     /// By place, its number and the last number of a place it contains.
     private let runs: [String: ClosedRange<Int>]
     
+    /// The places in the order of their numbers: the one numbered i is at i - 1.
+    var places: [String] {
+        runs.sorted { $0.value.lowerBound < $1.value.lowerBound }.map(\.key)
+    }
+    
     // MARK: - Initializer
     init(canon: Canon) {
         var within: [String: String] = [:]
