@@ -206,7 +206,10 @@ struct TimeNetwork {
         
         var rest = open
         rest.remove(at: index)
-        for alternative in open[index] {
+        // An alternative that holds `.unknown` places no proof, so the exact ones are tried first.
+        let exact = open[index].filter { !$0.contains(where: \.isUnknown) }
+        let loose = open[index].filter { $0.contains(where: \.isUnknown) }
+        for alternative in exact + loose {
             guard let child = network.settled(alternative) else { continue }
             guard
                 search(child, choices: rest, limit: limit, isWitness: isWitness, found: &found, visits: &visits)
@@ -256,7 +259,7 @@ struct TimeNetwork {
     
     // Whether no atom of the alternative is ruled out by the bounds on its own: a difference that closes a cycle no
     // placement meets, a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to
-    // settling.
+    // settling, and a condition the atoms cannot state is taken as met.
     private func isAllowed(_ alternative: [TimeAtom], in matrix: DistanceMatrix) -> Bool {
         alternative.allSatisfy { atom in
             switch atom {
@@ -268,7 +271,7 @@ struct TimeNetwork {
                     link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
                 }
                 
-            case .alignment, .step:
+            case .alignment, .step, .unknown:
                 return true
                 
             case .never:
