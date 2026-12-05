@@ -30,7 +30,7 @@ Akasha does not simulate a world. It holds the concepts a world told in text sta
 - **Change** is what starts and stops holding in time. A fluent holds from a start until a stop, and nothing changes without a record of it.
 - **Existence.** An entity is in the world over its stages. Outside them it is out of world time: at no place, in no event and of no age, while what it knows, believes and holds goes on in its own order.
 - **A stage is a worldline.** At each instant it holds, it is at one place, and it has a clock of its own, its personal time. The stages of one entity form one line.
-- **Causal structure.** How soon anything can get from one place to another, by any means or by a named one, is what the routes say, and an entity comes to know only along a way: taking part, being told, finding out.
+- **Causal structure.** How soon anything can get from one place to another, by any means or by a named one, is what the routes say, and an entity comes to know only along a way: taking part, being told, finding out, and not before what it comes to know. A record whose `way` explains how is held to neither: a move is free of the routes, and a learning of the order of events.
 - **Knowing, believing and saying.** What an entity knows is true. What it believes or says may not be, and its truth is computed against the facts. What it does may rest on what it knows.
 - **Truth.** The records allow one or more histories, each a course the world may have taken, and a proposition is true where it holds in every one ([AKASHA-2](AKASHA-2/SPEC.md)).
 
@@ -38,9 +38,9 @@ The world's dynamics, what follows from what, are not held. Everything else an a
 
 A rule Akasha applies is one of three kinds:
 
-- **A definition** says what a concept is, and holds in every world: what is known is true, a stage is at one place at an instant, an entity out of world time is at no place.
-- **A default** says how a world goes where the records say nothing, and holds until a record says otherwise: personal time runs with world time unless `lived` says how much was lived, and one who takes part in an event knows it unless the entry says `"knows": false`.
-- **A law of the world** holds only where the author records it: the least time between two places is a route, and a move whose `way` explains it is not held to the routes.
+- **A definition** says what a concept is, and holds in every world: what is known is true, knowing an event is knowing who took part in it, a stage is at one place at an instant, an entity out of world time is at no place.
+- **A default** says how a world goes where the records say nothing, and holds until a record says otherwise: personal time runs with world time unless `lived` says how much was lived, one who takes part in an event knows it unless the entry says `"knows": false`, an event's participants are those it lists unless it has `others`, and one comes to know what happens no earlier than it happens unless a `learns` says by what `way`.
+- **A law of the world** holds only where the author records it: the least time between two places is a route, in the branches it holds in, and a move whose `way` explains it is not held to the routes.
 
 A concept enters the world model only where its rules close over the records, and hold whatever the world is like. A world that breaks a default or has no such law needs nothing from Akasha but its records.
 
