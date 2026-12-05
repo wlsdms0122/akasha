@@ -3,15 +3,11 @@
 //  Akasha
 //
 
-/// Whether some history of the records meets added constraints, searched first over every record's constraints and,
-/// where that search is cut, over growing parts of the records around the added constraints (AKASHA-2, Truth). Fewer
-/// constraints allow more placements, never fewer, so a part with none left proves the whole has none; a placement
-/// found over a part proves nothing, so a part is searched only for none.
-///
-/// The first part holds the records whose constraints read a node the added constraints read, and each next part adds
-/// the records that read a node of a record the part before it added. Node 0, instant 0 of the reference calendar, is
-/// read by nearly every date, so it ties no record to another. The parts stop growing where no record is added or the
-/// part would hold every record, as the search over every record was cut already.
+/// Whether some history of the records meets added constraints, searched over every record's constraints and, where
+/// that search is cut, over growing parts of the records around the added constraints (AKASHA-2, Truth). Fewer
+/// constraints allow more placements, so a part with none left proves the whole has none. Each part adds the records
+/// reading a node the records last added, or first the added constraints, read; node 0 is read by nearly every date,
+/// so it ties no record to another.
 struct RelaxedSearch {
     // MARK: - Property
     private let nodeCount: Int

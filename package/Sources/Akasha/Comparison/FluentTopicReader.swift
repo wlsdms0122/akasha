@@ -3,14 +3,9 @@
 //  Akasha
 //
 
-/// Gathers, from the records of one world that hold in one branch, what an impact's `fluent` reads of each entity
-/// (AKASHA-1, Acceptance): every fluent naming it that a record starts or stops by name or holds in a proposition
-/// (AKASHA-5, Fluents), each event and proposition it has a way or a stop of knowing or that a `knows` proposition of
-/// it holds (AKASHA-4, Ways of knowing), and each proposition a `believes` effect of it holds as its claim or a
-/// `believes` proposition of it holds (AKASHA-2, Claims).
-///
-/// A topic is left out where it names a record that the world, or the other world compared with it, does not hold as
-/// its reference requires: an event only one of the two worlds holds, and an entity or a stage either cannot read.
+/// Gathers, from the records of one world that hold in one branch, the topics an impact's `fluent` reads of each
+/// entity (AKASHA-1, Acceptance). A topic is left out unless both worlds hold every record it names as its reference
+/// requires.
 struct FluentTopicReader {
     // MARK: - Property
     private let world: WorldHistory

@@ -3,12 +3,8 @@
 //  Akasha
 //
 
-/// A network settled under a set of atoms: the bounds its differences leave, and the alignments, steps and links it
-/// holds, each of which tightens the bounds again, with every lattice of starts, until nothing changes. Each rounds a
-/// node's bounds from its calendar's start to the starts it may lie on, carries bounds from one granule's start to the
-/// other's both ways, keeps two nodes on one lattice a whole number of its steps apart, or bounds each of a link's
-/// distances by the other's. More atoms can be settled onto it, in place or onto a copy, and nodes no atom reads yet
-/// added to it; changes made in place can be recorded and undone.
+/// A network settled under a set of atoms: the bounds its differences leave, tightened again by each alignment, step,
+/// link and lattice of starts it holds until nothing changes. Changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
     /// Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.

@@ -3,14 +3,10 @@
 //  Akasha
 //
 
-/// One placement of every node of a network: node `n` lies `values[n] / scale` granules after node 0. It is built
-/// within a settled network's bounds, which every placement meets but which alignments, steps and links may leave
-/// looser than their placements, so it proves a history only where it meets every atom.
-///
-/// Instants are real, and a strict bound has no last instant within it, so each bound is read in steps of one
-/// `scale`th of a granule, a strict one a step short. A cycle of bounds some real placement meets has a sum above zero
-/// or no strict bound, and a simple cycle has no more strict bounds than nodes, so with `scale` above the number of
-/// nodes it is met still. Each node then lies as early as the bounds so read let it, which meets every bound at once.
+/// One placement of every node of a network: node `n` lies `values[n] / scale` granules after node 0, as early as the
+/// network's bounds let it. Alignments, steps and links may leave those bounds looser than their placements, so it
+/// proves a history only where it meets every atom. A strict bound is read a `1 / scale` granule short; with `scale`
+/// above the number of nodes, every cycle of bounds some real placement meets is met still.
 struct Placement {
     // MARK: - Property
     private let scale: Int
@@ -22,12 +18,11 @@ struct Placement {
     }
     
     // MARK: - Initializer
-    /// The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
-    /// leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than the least the
-    /// nodes bounded below let it, less one, so that holding it there bounds no node bounded below more tightly. Where
-    /// the network rounds bounds, the held bounds are settled onto it, as rounding may move the nodes they hold. With
-    /// `isWhole`, each bound is read in whole granules, a strict one a granule short, so every node lies on a whole
-    /// instant; a cycle of strict bounds that real placements meet may then be missed.
+/// The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
+/// leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than one before the
+/// least the nodes bounded below let it, which bounds none of them more tightly, and the hold is settled onto a network
+/// that rounds, as rounding may move it. With `isWhole`, bounds are read in whole granules, and a cycle of strict
+/// bounds that real placements meet may then be missed.
     init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
         let starts = (0..<count).map { network.matrix.most(from: $0, to: 0) }

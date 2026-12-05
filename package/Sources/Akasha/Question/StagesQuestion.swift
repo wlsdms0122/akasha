@@ -3,14 +3,9 @@
 //  Akasha
 //
 
-/// `stages` (AKASHA-6, Questions): each stage of the entity in the branch (AKASHA-8, Stages and personal time;
-/// AKASHA-9, Stages across branches), with the event of its start, the events its start's `from` names in ascending
-/// code point order, the events of the stops that may belong to it, and the events of the lived stretches that may be
-/// its, ordered by `start`, `null` first. In a world with branches, each also has the branch each stop of its `from` is
-/// read in, in the same order.
-///
-/// A stop may belong to a stage that may mean it and may hold its event, and a lived stretch to one its entry may mean
-/// and that may hold its presence, as far as the bounds between their points tell.
+/// `stages` (AKASHA-6, Questions; AKASHA-9, Stages across branches). A stop belongs in some history to a stage that may
+/// mean it and may hold its event, and a lived stretch to one its entry may mean and that may hold its presence, as far
+/// as the bounds between their points tell.
 struct StagesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
