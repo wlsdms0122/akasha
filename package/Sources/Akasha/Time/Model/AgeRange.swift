@@ -21,9 +21,7 @@ struct AgeRange: Equatable {
     /// there is none. As `counted` is at least `personalTime` in each history, it is not below 0 where an age is.
     /// `nil` where personal time is below 0 in every history.
     init?(personalTime: DistanceRange, counted: DistanceRange, count: AgeCount) {
-        if let most = personalTime.most, most.value < 0 || most.value == 0 && most.isStrict {
-            return nil
-        }
+        guard !Self.isBelowOrigin(personalTime) else { return nil }
         
         let length = count.length
         let least = counted.least.map { max(0, $0.value.flooredDivision(by: length)) } ?? 0
@@ -33,6 +31,15 @@ struct AgeRange: Equatable {
             return bound.isStrict && bound.value.isMultiple(of: length) ? whole - 1 : whole
         }
         self.init(least: try? least.adding(count.first), most: most.flatMap { try? $0.adding(count.first) })
+    }
+    
+    /// Ages at a point whose personal time is `personalTime` in a world without a reference calendar, which counts
+    /// none: unbounded on both sides (AKASHA-8, Time in propositions). `nil` where personal time is below 0 in every
+    /// history.
+    init?(uncountedAt personalTime: DistanceRange) {
+        guard !Self.isBelowOrigin(personalTime) else { return nil }
+        
+        self.init(least: nil, most: nil)
     }
     
     // MARK: - Public
@@ -55,4 +62,10 @@ struct AgeRange: Equatable {
     }
     
     // MARK: - Private
+    /// Whether personal time is below 0 in every history.
+    private static func isBelowOrigin(_ personalTime: DistanceRange) -> Bool {
+        guard let most = personalTime.most else { return false }
+        
+        return most.value < 0 || most.value == 0 && most.isStrict
+    }
 }

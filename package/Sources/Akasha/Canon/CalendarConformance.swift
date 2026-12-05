@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-/// Holds what AKASHA-3 bounds across records at the shape stage: one reference calendar in a world where any record
-/// holds a time, a date or a span; each `base` naming a unit of one length and forming no cycle between calendars;
-/// and every date, span and part list to its calendar where that calendar is in the copy and passes the stage itself
-/// (AKASHA-1, Validation). A calendar passes it itself when it reads into its form and its `base` holds; the dates
-/// its own `start` and eras hold do not decide it, so that two calendars may start from each other's dates.
+/// Holds what AKASHA-3 bounds across records at the shape stage: at most one reference calendar, and one where a
+/// record needs it; each `base` naming a unit of one length and forming no cycle between calendars; and every date,
+/// span and part list to its calendar where that calendar is in the copy and passes the stage itself (AKASHA-1,
+/// Validation). A calendar passes it itself when it reads into its form and its `base` holds; the dates its own
+/// `start` and eras hold do not decide it, so that two calendars may start from each other's dates.
 struct CalendarConformance {
     // MARK: - Property
     private let canon: Canon
-    /// The calendars without `base`, of which a world holding a time holds one.
+    /// The calendars without `base`, of which a world holds at most one.
     private let referenceCalendars: [String]
     
     /// The calendar a date, a span or a part list without `calendar` is of, where the world holds one.
@@ -28,11 +28,17 @@ struct CalendarConformance {
     // MARK: - Public
     func reasons(copy: WorldCopy) -> [ShapeReason] {
         var reasons: [ShapeReason] = []
-        // A count no record takes part in has one reason with every other field `null` (AKASHA-1, Refusals).
-        if canon.records.contains(where: { !$0.calendarValues.isEmpty }), referenceCalendars.count != 1 {
-            reasons += referenceCalendars.isEmpty
-                ? [copy.reason(about: nil, field: nil, problem: .count)]
-                : referenceCalendars.map { copy.reason(about: $0, field: "", problem: .count) }
+        if referenceCalendars.isEmpty {
+            // One reason for each record that needs the reference calendar, at the first value that needs it in
+            // ascending code point order of pointers (AKASHA-3, The calendar record).
+            for record in canon.records {
+                let pointers = record.calendarValues.flatMap(\.calendarPointers).map(\.text)
+                guard let first = pointers.min(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) else { continue }
+                
+                reasons.append(copy.reason(about: record.id, field: first, problem: .count))
+            }
+        } else if referenceCalendars.count > 1 {
+            reasons += referenceCalendars.map { copy.reason(about: $0, field: "", problem: .count) }
         }
         for record in canon.records {
             let reader = FormReader()
@@ -48,8 +54,16 @@ struct CalendarConformance {
         return reasons
     }
     
-    /// Holds values read outside the copy, as a question's input, to their calendars, reporting into `reader`.
+    /// Holds values read outside the copy, as a question's input, to their calendars, reporting into `reader`. In a
+    /// world without a reference calendar, each value that needs one is not of its form (AKASHA-6, Answers).
     func hold(_ values: [CalendarValue], reader: FormReader) {
+        guard !referenceCalendars.isEmpty else {
+            for pointer in values.flatMap(\.calendarPointers) {
+                reader.report(.form, at: pointer)
+            }
+            return
+        }
+        
         for value in values {
             hold(value, reader: reader)
         }
@@ -148,6 +162,9 @@ struct CalendarConformance {
             
         case let .form(form, pointer, isPartialDateAllowed):
             hold(form, at: pointer, isPartialDateAllowed: isPartialDateAllowed, reader: reader)
+            
+        case .age:
+            break
         }
     }
     
