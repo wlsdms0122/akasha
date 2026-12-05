@@ -16,20 +16,23 @@ struct AgeRange: Equatable {
         self.most = most
     }
     
-    /// Ages from personal time counted in granules of `length`: an age is whole granules lived, and below 0 there is
-    /// none. `nil` where personal time is below 0 in every history.
-    init?(personalTime: DistanceRange, length: Int) {
+    /// Ages at a point whose personal time is `personalTime` and whose distance after the base `count` counts from is
+    /// `counted`: an age is `count`'s first age and the whole lengths in `counted`, and below a personal time of 0
+    /// there is none. As `counted` is at least `personalTime` in each history, it is not below 0 where an age is.
+    /// `nil` where personal time is below 0 in every history.
+    init?(personalTime: DistanceRange, counted: DistanceRange, count: AgeCount) {
         if let most = personalTime.most, most.value < 0 || most.value == 0 && most.isStrict {
             return nil
         }
         
-        let least = personalTime.least.map { max(0, $0.value.flooredDivision(by: length)) } ?? 0
-        let most = personalTime.most.map { bound in
+        let length = count.length
+        let least = counted.least.map { max(0, $0.value.flooredDivision(by: length)) } ?? 0
+        let most = counted.most.map { bound in
             let whole = bound.value.flooredDivision(by: length)
             
             return bound.isStrict && bound.value.isMultiple(of: length) ? whole - 1 : whole
         }
-        self.init(least: least, most: most)
+        self.init(least: try? least.adding(count.first), most: most.flatMap { try? $0.adding(count.first) })
     }
     
     // MARK: - Public

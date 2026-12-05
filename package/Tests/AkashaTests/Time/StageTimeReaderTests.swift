@@ -69,6 +69,73 @@ struct StageTimeReaderTests {
         event("ev_s2", #""time": \#(hour(8)), "effects": [\#(stops("ev_b"))]"#)
     ]
     
+    /// Mara, born on day 5 of year 1 at an hour not known, on the eve and the day of the 73rd anniversary of that day:
+    /// hour 23 of day 4 and hour 0 of day 5 of year 74.
+    private static let birthday = [
+        mara,
+        event("ev_birth", #""time": {"at": {"year": 1, "month": 1, "day": 5}}, "effects": [\#(born)]"#),
+        event("ev_birthday", #""time": {"at": {"year": 74, "month": 1, "day": 5, "hour": 0}}"#),
+        event("ev_eve", #""time": {"at": {"year": 74, "month": 1, "day": 4, "hour": 23}}"#)
+    ]
+    /// Mara, born on day 30 of the last month of year 1, at the last hour of the year and at the first of year 2.
+    private static let newYear = [
+        mara,
+        event("ev_birth", #""time": {"at": {"year": 1, "month": 3, "day": 30}}, "effects": [\#(born)]"#),
+        event("ev_last", #""time": {"at": {"year": 1, "month": 3, "day": 31, "hour": 23}}"#),
+        event("ev_new", #""time": {"at": {"year": 2, "month": 1, "day": 1, "hour": 0}}"#)
+    ]
+    /// Mara, born on day 20 of year 2 of `cal`, on the last hour before year 2 of `cal_new` starts and at its first.
+    private static let shiftedNewYear = [
+        TimeFixture.calendar,
+        shiftedCalendar,
+        mara,
+        event("ev_birth", #""time": {"at": {"year": 2, "month": 1, "day": 20}}, "effects": [\#(born)]"#),
+        event("ev_last", #""time": {"at": {"year": 2, "month": 1, "day": 31, "hour": 23}}"#),
+        event("ev_new", #""time": {"at": {"year": 2, "month": 2, "day": 1, "hour": 0}}"#)
+    ]
+    /// Years of 90 days of `cal`, the first starting on day 1 of month 2 of year 1 of `cal`, counting ages from 1 at
+    /// birth and one more each year.
+    private static let shiftedCalendar = #"""
+        {"type": "calendar", "id": "cal_new", "units": [{"name": "year"}, {"name": "day", "per": 90}],
+         "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 2, "day": 1},
+         "age": {"unit": "year", "first": 1}}
+        """#
+    private static let dayAge = ageCalendar(#"{"unit": "day"}"#)
+    private static let yearAge = ageCalendar(#"{"unit": "year", "first": 1}"#)
+    /// Ages counted in months, whose lengths differ.
+    private static let monthAge = ageCalendar(#"{"unit": "month"}"#)
+    /// Ages as a calendar's `age` counts them, with the truth they have across the histories.
+    private static let ageReadings: [([String], String, Truth)] = [
+        ([dayAge] + birthday, age(73, at: #""ev_birthday""#), .true),
+        ([TimeFixture.calendar] + birthday, age(73, at: #""ev_birthday""#), .open),
+        ([dayAge] + birthday, age(72, at: #""ev_eve""#), .true),
+        ([dayAge] + birthday, age(73, at: #""ev_eve""#), .false),
+        ([dayAge] + birthday, age(73, at: #"{"at": {"year": 74, "month": 1, "day": 5}}"#), .true),
+        ([dayAge] + birthday, age(72, at: #"{"at": {"year": 74, "month": 1, "day": 5}}"#), .false),
+        ([yearAge] + newYear, age(1, at: #""ev_last""#), .true),
+        ([yearAge] + newYear, age(0, at: #""ev_last""#), .false),
+        ([yearAge] + newYear, age(2, at: #""ev_new""#), .true),
+        ([yearAge] + newYear, age(1, at: #""ev_new""#), .false),
+        ([yearAge] + newYear, age(2, at: #"{"at": {"year": 2}}"#), .true),
+        ([yearAge] + newYear, age(1, at: #"{"at": {"year": 2}}"#), .false),
+        ([yearAge] + newYear, age(1, at: #"{"at": {"year": 1, "month": 3, "day": 29}}"#), .false),
+        (shiftedNewYear, age(1, at: #""ev_last""#, calendar: "cal_new"), .true),
+        (shiftedNewYear, age(2, at: #""ev_new""#, calendar: "cal_new"), .true),
+        (shiftedNewYear, age(2, at: #""ev_last""#, calendar: "cal_new"), .false),
+        (shiftedNewYear, age(0, at: #""ev_new""#), .true),
+        ([monthAge] + birthday, age(73, at: #""ev_birthday""#), .undecided)
+    ]
+    
+    /// The ages of Mara's stage at an event's start, `nil` where the calendar's count of ages is not read.
+    private static let ageCounts: [([String], String, AgeRange?)] = [
+        ([dayAge] + birthday, "ev_birthday", AgeRange(least: 73, most: 73)),
+        ([dayAge] + birthday, "ev_eve", AgeRange(least: 72, most: 72)),
+        ([TimeFixture.calendar] + birthday, "ev_birthday", AgeRange(least: 72, most: 73)),
+        ([yearAge] + newYear, "ev_last", AgeRange(least: 1, most: 1)),
+        ([yearAge] + newYear, "ev_new", AgeRange(least: 2, most: 2)),
+        ([monthAge] + birthday, "ev_birthday", nil)
+    ]
+    
     /// Worlds that have a history.
     private static let soundWorlds: [[String]] = [
         merger,
@@ -392,6 +459,46 @@ struct StageTimeReaderTests {
         #expect(history.startRange(of: merge)?.earliest == fixture.date(15, 1, 1, 0))
     }
     
+    @Test("an age is true, false or open as the calendar's age counts it", arguments: ageReadings)
+    func readsCalendarAges(records: [String], proposition: String, truth: Truth) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(proposition))
+        
+        // Then
+        #expect(read == truth)
+    }
+    
+    @Test("an age statement that the calendar's count of ages contradicts leaves no history")
+    func refusesAgeAgainstCalendarCount() throws {
+        // Given
+        let statement = Self.statement("st_young", Self.age(72, at: #""ev_birthday""#))
+        let sut = TimeStage(canon: try fixture.canon([Self.dayAge] + Self.birthday + [statement]))
+        let completed = TimeStage(canon: try fixture.canon([TimeFixture.calendar] + Self.birthday + [statement]))
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { _ = try sut.history() }
+        
+        // Then
+        #expect(refusal?.reasons.map(\.id) == ["ev_birth", "ev_birthday", "st_young"])
+        #expect(throws: Never.self) { _ = try completed.history() }
+    }
+    
+    @Test("a stage's ages count from the start of the granule of the calendar's age unit that holds its origin",
+          arguments: ageCounts)
+    func countsAgesFromGranuleStart(records: [String], event: String, ages: AgeRange?) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records))
+        
+        // When
+        let history = try sut.history()
+        
+        // Then
+        #expect(history.ages(of: StageKey(entity: "mara", start: "ev_birth"), at: .event(event, .start)) == ages)
+    }
+    
     @Test("a start from its own descendant leaves no history, whether or not personal time is read", arguments: [
         cycle,
         cycle + [event("ev_sleep", #""time": \#(hour(6)), "participants": [{"entity": "mara", "lived": {"day": 1}}]"#)]
@@ -409,6 +516,22 @@ struct StageTimeReaderTests {
     
     // MARK: - Public
     // MARK: - Private
+    /// The fixture's calendar with `age`.
+    private static func ageCalendar(_ age: String) -> String {
+        #"""
+            {"type": "calendar", "id": "cal",
+             "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
+                       {"name": "hour", "per": 24, "first": 0}],
+             "age": \#(age)}
+            """#
+    }
+    
+    private static func age(_ value: Int, at moment: String, calendar: String? = nil) -> String {
+        let named = calendar.map { #", "calendar": "\#($0)""# } ?? ""
+        
+        return #"{"age": {"entity": "mara", "value": \#(value), "at": \#(moment)\#(named)}}"#
+    }
+    
     /// A stop of the stage begun by `stage`.
     private static func stops(_ stage: String) -> String {
         #"{"kind": "exists", "entity": "mara", "ends": true, "stage": "\#(stage)"}"#

@@ -323,32 +323,42 @@ struct StageTimeReader {
             
         case let .age(entity, stage, value, at, calendar):
             guard let window = window(of: at) else { return nil }
-            // No age is below 0, so that one fails everywhere.
-            guard value >= 0 else { return [] }
+            // No age is below the first granule's, so that one fails everywhere.
+            guard value >= reader.firstAge(in: calendar) else { return [] }
             guard
                 map.tracksPersonalTime(of: entity),
-                let length = try? reader.ageLength(in: calendar),
-                let least = try? value.multiplied(by: length),
-                let most = try? least.adding(length),
-                let backLeast = try? least.negated(),
-                let backMost = try? most.negated()
+                let count = try? reader.ageCount(in: calendar),
+                let distances = try? count.distances(at: value),
+                let backLeast = try? distances.lowerBound.negated(),
+                let backMost = try? distances.upperBound.negated()
             else {
                 return [.unknown]
             }
             
             var constraints = [TimeConstraint(window.definitions)]
             for reading in readings(of: entity, stage: stage, in: window) {
+                let origin = reading.window.origin
+                let held: HeldGranule?
+                do {
+                    held = try reader.ageBase(of: origin, counted: count)
+                } catch {
+                    constraints.append(.unknown)
+                    continue
+                }
+                let base = held?.start ?? origin
                 let young = table.makeNode()
                 let old = table.makeNode()
-                let origin = reading.window.origin
-                constraints.append(TimeConstraint([
-                    .difference(from: origin, to: young, most: Bound(least)),
-                    .difference(from: young, to: origin, most: Bound(backLeast)),
-                    .difference(from: origin, to: old, most: Bound(most)),
-                    .difference(from: old, to: origin, most: Bound(backMost))
+                constraints.append(TimeConstraint((held?.atoms ?? []) + [
+                    .difference(from: base, to: young, most: Bound(distances.lowerBound)),
+                    .difference(from: young, to: base, most: Bound(backLeast)),
+                    .difference(from: base, to: old, most: Bound(distances.upperBound)),
+                    .difference(from: old, to: base, most: Bound(backMost))
                 ]))
+                // The first granule counted from before the personal origin holds the age from the origin on, as
+                // personal time below 0 has none.
+                let start = base != origin && distances.lowerBound == 0 ? origin : young
                 let missed = reading.window.misses(
-                    from: [PersonalPoint(node: young, origin: origin)],
+                    from: [PersonalPoint(node: start, origin: origin)],
                     absent: .never,
                     ends: [(reading: PersonalPoint(node: old, origin: origin), given: .always)],
                     isEndedEarlier: false
@@ -507,19 +517,28 @@ struct StageTimeReader {
             guard
                 map.tracksPersonalTime(of: entity),
                 let point = point(of: at, isNegated: isNegated),
-                let length = try? reader.ageLength(in: calendar)
+                let count = try? reader.ageCount(in: calendar)
             else {
                 return .unknown
             }
             
             let stages = map.stages(meant: entity, stage: stage, at: nil)
-            
-            return picking(
+            var definitions: [TimeAtom] = []
+            var bodies: [[TimeAtom]] = []
+            for key in stages {
+                let aged = aging(key, at: point.node, value, count)
+                definitions += aged.definitions
+                bodies.append(aged.atoms)
+            }
+            let picked = picking(
                 stages.map { map.holding($0, from: point.node, to: point.node) },
-                bodies: stages.map { aging($0, at: point.node, value, length) },
+                bodies: bodies,
                 point: point,
                 isNegated: isNegated
             )
+            
+            // The bases ages are counted from hold on either side.
+            return definitions.isEmpty ? picked : TimeConstraint(definitions).and(picked)
             
         case let .lived(entity, stage, from, to, value):
             guard map.tracksPersonalTime(of: entity) else { return .unknown }
@@ -559,21 +578,33 @@ struct StageTimeReader {
         return result
     }
     
-    /// Personal time at `node` lies from `value` granules of L up to, not including, one more.
-    private func aging(_ key: StageKey, at node: Int, _ value: Int, _ length: Int) -> [TimeAtom] {
-        guard let origin = map.frames[key]?.origin else { return [.unknown] }
-        guard value >= 0 else { return [.never] }
+    /// The stage is `value` at `node` as `count` counts it: the node lies from `value` less the first age lengths
+    /// after the base up to, not including, one more, and, where the base is the start of a granule holding the
+    /// personal origin, not before the origin. `definitions` place the base, and hold whether or not the age does.
+    private func aging(
+        _ key: StageKey,
+        at node: Int,
+        _ value: Int,
+        _ count: AgeCount
+    ) -> (atoms: [TimeAtom], definitions: [TimeAtom]) {
+        guard let origin = map.frames[key]?.origin else { return (atoms: [.unknown], definitions: []) }
         
         do {
-            let least = try value.multiplied(by: length)
-            let most = try least.adding(length)
+            guard let distances = try count.distances(at: value) else { return (atoms: [.never], definitions: []) }
             
-            return [
-                .difference(from: node, to: origin, most: Bound(try least.negated())),
-                .difference(from: origin, to: node, most: Bound(most, isStrict: true))
+            let held = try reader.ageBase(of: origin, counted: count)
+            let base = held?.start ?? origin
+            var atoms: [TimeAtom] = [
+                .difference(from: node, to: base, most: Bound(try distances.lowerBound.negated())),
+                .difference(from: base, to: node, most: Bound(distances.upperBound, isStrict: true))
             ]
+            if held != nil {
+                atoms.append(.difference(from: node, to: origin, most: Bound(0)))
+            }
+            
+            return (atoms: atoms, definitions: held?.atoms ?? [])
         } catch {
-            return [.never]
+            return (atoms: [.never], definitions: [])
         }
     }
     
