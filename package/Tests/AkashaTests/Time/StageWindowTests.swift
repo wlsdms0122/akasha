@@ -194,7 +194,9 @@ struct StageWindowTests {
             #"{"not": \#(knows(at: closed))}"#,
             .open
         ),
-        (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .open)
+        // Failing at every night is not read, so no history is known where it holds; Kael is angry every night after
+        // year 4 in every history.
+        (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .undecided)
     ]
     // Readings and worlds added last, of which one runs past the test alarm; not yet narrowed. Born in year 1, Ida is
     // 3 in year 4. The statements close every other entity at every instant of their windows.
@@ -241,7 +243,7 @@ struct StageWindowTests {
         #expect(refusal?.reasons.map(\.id) == ids)
     }
     
-    @Test("a negated window whose instants are not one interval adds no constraint")
+    @Test("a negated window whose instants are not one interval rules out no history")
     func acceptsNights() throws {
         // Given
         let sut = TimeStage(canon: try fixture.canon(Self.people + [
