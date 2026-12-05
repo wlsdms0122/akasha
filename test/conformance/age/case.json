@@ -6,6 +6,9 @@
    "ids": ["ev_birthday", "ev_hana_born", "st_still_72"]},
   {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
   {"ask": "age", "input": "age-birthday.json", "status": 0, "answer": "age-birthday-answer.json"},
+  {"ask": "age", "input": "age-birthday.json", "with": "04-born-later.json", "status": 0,
+   "answer": "age-birthday-later-answer.json"},
+  {"ask": "age", "input": "age-birthday.json", "status": 0, "answer": "age-birthday-answer.json"},
   {"ask": "age", "input": "age-eve.json", "status": 0, "answer": "age-eve-answer.json"},
   {"ask": "age", "input": "age-visit.json", "status": 0, "answer": "age-visit-answer.json"}
  ]

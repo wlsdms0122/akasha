@@ -1,0 +1,10 @@
+{
+  "rationale": "Had Hana been born a day later, her birthday would come a day before she turns 73",
+  "ops": [
+    {"op": "put", "record": {
+      "type": "event", "id": "ev_hana_born", "summary": "Hana is born, at an hour no one wrote down",
+      "time": {"at": {"year": 1000, "month": 5, "day": 11}},
+      "effects": [{"kind": "exists", "entity": "hana"}]
+    }}
+  ]
+}
