@@ -14,7 +14,7 @@ struct ContainmentTests {
     /// The ship lies in harbor A, inside kingdom A, beside the dock, and holds a cabin; harbor B lies in kingdom B, and
     /// the strait between the harbors takes four days. The tree, with its hollow, lies in the forest of kingdom A,
     /// twenty days from the plains of kingdom B, and Riverton in kingdom A.
-    private static let world = [TimeFixture.calendar] + [
+    static let world = [TimeFixture.calendar] + [
         place("pl_world", within: nil),
         place("pl_kingdom_a", within: "pl_world"),
         place("pl_harbor_a", within: "pl_kingdom_a"),
@@ -36,7 +36,7 @@ struct ContainmentTests {
         #"{"type": "route", "id": "rt_trail", "a": "pl_forest", "b": "pl_plains", "travel": {"day": 20}}"#
     ]
     /// The ship sails to harbor B from day 10 to day 20; Mira dines in the cabin on day 12 and toasts there on day 22.
-    private static let ship = world + [
+    static let ship = world + [
         move("ev_voyage", "pl_ship", to: "pl_harbor_b", at: 10, days: 10),
         visit("ev_dinner", "mira", at: "pl_cabin", day: 12),
         visit("ev_toast", "mira", at: "pl_cabin", day: 22)
@@ -50,7 +50,7 @@ struct ContainmentTests {
     }
     /// Riverton is ceded to kingdom B from day 300 to day 301, between Oren's fair on day 200 and census on day 400,
     /// in every branch or in `br_a` alone.
-    private static func city(branches: String? = nil) -> [String] {
+    static func city(branches: String? = nil) -> [String] {
         let held = branches.map { #", "branches": [\#($0)]"# } ?? ""
         let treaty = move("ev_treaty", "pl_riverton", to: "pl_kingdom_b", at: 300, days: 1, way: "ceded by treaty")
         
@@ -145,8 +145,7 @@ struct ContainmentTests {
     }
     
     // MARK: - Public
-    // MARK: - Private
-    private static func place(_ id: String, within: String?) -> String {
+    static func place(_ id: String, within: String?) -> String {
         let nesting = within.map { #", "within": "\#($0)""# } ?? ""
         
         return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
@@ -154,7 +153,7 @@ struct ContainmentTests {
     
     /// An event starting in hour 0 of `day` that moves `entity` to `place` and ends in the day granule `days` after,
     /// or within that hour.
-    private static func move(
+    static func move(
         _ id: String,
         _ entity: String,
         to place: String,
@@ -170,10 +169,25 @@ struct ContainmentTests {
     }
     
     /// An event within hour 0 of `day` at `place`, with `entity` taking part.
-    private static func visit(_ id: String, _ entity: String, at place: String, day: Int) -> String {
+    static func visit(_ id: String, _ entity: String, at place: String, day: Int) -> String {
         TimeFixture.event(id, #"\#(hour(day)), "place": "\#(place)", "participants": [{"entity": "\#(entity)"}]"#)
     }
     
+    /// The `time` field placing an event in hour 0 of a day counted from day 1 of year 1.
+    static func hour(_ day: Int) -> String {
+        #""time": {"at": \#(String(date(day).dropLast())), "hour": 0}}"#
+    }
+    
+    /// Day `day` counted from day 1 of year 1, in years of months of 31, 28 and 31 days.
+    static func date(_ day: Int) -> String {
+        let index = day - 1
+        let inYear = index % 90
+        let (month, inMonth) = inYear < 31 ? (1, inYear) : inYear < 59 ? (2, inYear - 31) : (3, inYear - 59)
+        
+        return #"{"year": \#(index / 90 + 1), "month": \#(month), "day": \#(inMonth + 1)}"#
+    }
+    
+    // MARK: - Private
     /// An event in hour 0 of day 5 at the dock, with the ship taking part and Mira in its cabin.
     private static var docking: String {
         let participants = #"[{"entity": "pl_ship"}, {"entity": "mira", "place": "pl_cabin"}]"#
@@ -190,19 +204,5 @@ struct ContainmentTests {
     
     private static func branched(_ branch: String, _ proposition: String) -> String {
         #"{"in": "\#(branch)", "holds": \#(proposition)}"#
-    }
-    
-    /// The `time` field placing an event in hour 0 of a day counted from day 1 of year 1.
-    private static func hour(_ day: Int) -> String {
-        #""time": {"at": \#(String(date(day).dropLast())), "hour": 0}}"#
-    }
-    
-    /// Day `day` counted from day 1 of year 1, in years of months of 31, 28 and 31 days.
-    private static func date(_ day: Int) -> String {
-        let index = day - 1
-        let inYear = index % 90
-        let (month, inMonth) = inYear < 31 ? (1, inYear) : inYear < 59 ? (2, inYear - 31) : (3, inYear - 59)
-        
-        return #"{"year": \#(index / 90 + 1), "month": \#(month), "day": \#(inMonth + 1)}"#
     }
 }
