@@ -111,12 +111,22 @@ struct Supervaluation {
         return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
     }
     
+    /// The truth across the histories of `branch` that the lapse of `effect`, at `index` of the event, happens for
+    /// what it stops (AKASHA-6, Answers; AKASHA-5, Lapses), knowing `knowing` for a `learns` effect.
+    func truth(ofLapse effect: Effect, at event: String, index: Int, knowing: Knowledge?, in branch: String?) -> Truth {
+        let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
+        
+        return Truth(holds: search.outcome(adding: read.happens), fails: search.outcome(adding: read.fails))
+    }
+    
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
     func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
         reader.stopping(entity, at: event, as: key, in: branch)
     }
     
     // MARK: - Private
+    /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
+    /// with no history, `false` where the first is, and `open` where both find one.
     private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {
         Truth(
             holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),

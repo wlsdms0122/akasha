@@ -94,16 +94,16 @@ struct FluentTopicReader {
     /// An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
     private func gather(_ effect: Effect, written: JSONObject?, into gathered: inout [String: [FluentTopic]]) {
         switch effect {
-        case let .attribute(entity, _, key, value):
+        case let .attribute(entity, _, key, value, _):
             add(.attribute(entity: entity, key: key, value: value), into: &gathered)
             
-        case let .relation(entity, _, relation, counterpart, _):
+        case let .relation(entity, _, relation, counterpart, _, _):
             add(.relation(entity: entity, relation: relation, counterpart: counterpart), into: &gathered)
             
         case let .says(_, _, _, claim):
             gather(claim, written: written?["claim"], into: &gathered)
             
-        case let .believes(entity, _, claim, _):
+        case let .believes(entity, _, claim, _, _):
             if let value = written?["claim"] {
                 add(.believing(claim, written: value), of: entity, into: &gathered)
             }
