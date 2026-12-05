@@ -1,0 +1,70 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "r-voyage-short.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-ship-at-sea.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-treaty-instant.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-walk-short.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-rite.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev_rite",
+    "ev_tree_falls"
+   ]
+  },
+  {
+   "batch": "r-cycle.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev_lift",
+    "ev_voyage"
+   ]
+  },
+  {
+   "ask": "truth",
+   "input": "truth.json",
+   "status": 0,
+   "answer": "truth-answer.json"
+  }
+ ]
+}

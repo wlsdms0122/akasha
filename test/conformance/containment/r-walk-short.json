@@ -1,0 +1,31 @@
+{
+ "rationale": "a walk of ten days against the trail's twenty",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_walk",
+    "summary": "ev_walk",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 4,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_tree",
+      "place": "pl_plains"
+     }
+    ]
+   }
+  }
+ ]
+}

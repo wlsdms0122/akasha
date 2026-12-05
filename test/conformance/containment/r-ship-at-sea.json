@@ -1,0 +1,27 @@
+{
+ "rationale": "the ship takes part at sea while it lies in harbor A",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_battle",
+    "summary": "ev_battle",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_sea",
+    "participants": [
+     {
+      "entity": "pl_ship"
+     }
+    ]
+   }
+  }
+ ]
+}
