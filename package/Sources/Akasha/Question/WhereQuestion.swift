@@ -5,7 +5,8 @@
 
 // `where` (AKASHA-6, Questions): each place where the entity's `located` proposition at an anchor's point or a time
 // is `true`, and each where it is `open` and a stay makes it `true` in some history, with the events of the stays
-// that may (AKASHA-4, Whereabouts in one history).
+// that may (AKASHA-4, Whereabouts in one history). Each where it is `undecided` is listed as an `open` one is
+// (AKASHA-6, Answers).
 //
 // A place is a candidate where a stay of a stage the reading may mean lies at a place it contains; a `located` that is
 // `true` needs such a stay, as a position no stay gives is free. A stay may make it `true` where its stage may hold the
@@ -60,7 +61,7 @@ struct WhereQuestion: Question {
             )
             let truth = world.supervaluation.truth(of: located, in: branch)
             let events = Set(stays.filter { containment.contains(place, $0.place) }.map(\.event))
-            guard truth == .true || truth == .open && !events.isEmpty else { return nil }
+            guard truth == .true || (truth == .open || truth == .undecided) && !events.isEmpty else { return nil }
             
             let sorted = events.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
             
