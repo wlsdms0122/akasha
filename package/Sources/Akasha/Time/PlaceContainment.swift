@@ -12,6 +12,8 @@ struct PlaceContainment {
     // MARK: - Property
     /// The places with a stay of their own.
     let movers: Set<String>
+    /// The movers a `location` effect moves, whose position is free between their lasting stays.
+    let free: Set<String>
     /// By place, the place its `within` names.
     private let parents: [String: String]
     /// By place, the places that contain it other than itself, the nearest first.
@@ -41,6 +43,7 @@ struct PlaceContainment {
         }
         
         var movers = Set<String>()
+        var free = Set<String>()
         for record in canon.records {
             guard let event = record.event else { continue }
             
@@ -50,6 +53,7 @@ struct PlaceContainment {
             for effect in event.effects ?? [] {
                 if case let .location(entity, _, _, _, _) = effect, Self.isPlace(entity, in: canon) {
                     movers.insert(entity)
+                    free.insert(entity)
                 }
             }
         }
@@ -81,6 +85,7 @@ struct PlaceContainment {
         }
         
         self.movers = movers
+        self.free = free
         self.parents = within
         self.containers = containers
         self.runs = runs
@@ -104,6 +109,63 @@ struct PlaceContainment {
     /// The numbers of the places `place` contains; `nil` for a place no record gives or one in a cycle.
     func run(of place: String) -> ClosedRange<Int>? {
         runs[place]
+    }
+    
+    /// Whether no mover lies on the place's `within` chain, itself included, so what contains it is the same at every
+    /// instant of every history.
+    func isStatic(_ place: String) -> Bool {
+        guard !movers.isEmpty else { return true }
+        guard case .missed = climb(from: place, to: nil) else { return false }
+        
+        return true
+    }
+    
+    /// What the climb from `place` up its `within` chain meets first: `container`, the chain's end, or a mover other
+    /// than `container`, `place` itself first; with no `container`, the end or a mover.
+    func climb(from place: String, to container: String?) -> PlaceClimb {
+        var current: String? = place
+        var visited = Set<String>()
+        while let at = current, visited.insert(at).inserted {
+            if at == container {
+                return .reached
+            }
+            if movers.contains(at) {
+                return .mover(at)
+            }
+            current = parents[at]
+        }
+        
+        return .missed
+    }
+    
+    /// The numbered places in runs that `place` contains alike at an instant (`PlacePiece`), in the order of their
+    /// numbers; the places `excluded` contains in its tree lie out of it.
+    func pieces(of place: String, excluding excluded: String?) -> [PlacePiece] {
+        let skipped = excluded.flatMap { runs[$0] }
+        var pieces: [PlacePiece] = []
+        for (index, other) in places.enumerated() {
+            let number = index + 1
+            var piece = PlacePiece(run: number...number, mover: nil, isInside: false)
+            if !(skipped?.contains(number) ?? false) {
+                switch climb(from: other, to: place) {
+                case .reached:
+                    piece = PlacePiece(run: number...number, mover: nil, isInside: true)
+                    
+                case .missed:
+                    break
+                    
+                case let .mover(mover):
+                    piece = PlacePiece(run: number...number, mover: mover, isInside: false)
+                }
+            }
+            if let last = pieces.last, last.isAlike(piece) {
+                pieces[pieces.count - 1] = last.extended(to: number)
+            } else {
+                pieces.append(piece)
+            }
+        }
+        
+        return pieces
     }
     
     // MARK: - Private

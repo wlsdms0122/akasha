@@ -289,9 +289,10 @@ struct RecordTimeReader {
                 constraints += self.constraints(of: proposition, isNegated: false, in: branch)
             }
         }
-        // A move of a place ends its lasting stays in each branch the event holds in.
+        // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there.
         for branch in branches where event.holds(in: branch) {
             constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
+            constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
         }
         
         return RecordTime(
