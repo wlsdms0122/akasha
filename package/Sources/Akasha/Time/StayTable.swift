@@ -13,6 +13,11 @@ struct StayTable {
     // By entity, in ascending code point order of their events' ids.
     private let stays: [String: [Stay]]
     
+    // Every stay of every entity.
+    var all: [Stay] {
+        entities.flatMap { stays[$0] ?? [] }
+    }
+    
     // MARK: - Initializer
     init(canon: Canon, table: PointTable) {
         var stays: [String: [Stay]] = [:]
