@@ -1,10 +1,10 @@
-# AKASHA-7: The store and the command line
+# AKASHA-7: The store
 
 Status: draft
 
 ## Summary
 
-A world is kept as a folder, its bundle, whose SQLite database `world.db` holds its records, the log of its accepted batches and its version in tables this spec gives. Whoever writes to it, an author or an LLM session, does so through one command line, `akasha`, whose commands are the batch of [AKASHA-1](../AKASHA-1/SPEC.md), the questions of [AKASHA-6](../AKASHA-6/SPEC.md), and an export and an import that carry a world as text in one fixed format. Every command reads its input as JSON and writes its answer as JSON, so a program can act on it without parsing prose.
+A world is kept as a folder, its bundle, whose SQLite database `world.db` holds its records, the log of its accepted batches and its version in tables this spec gives. Every command of the command line ([AKASHA-10](../AKASHA-10/SPEC.md)) reads and changes it within one transaction, and an export and an import carry a world as text in one fixed format.
 
 ## Motivation
 
@@ -124,32 +124,9 @@ These are the export's files: `akasha.json`, `log.jsonl`, and every file in `rec
 
 Otherwise `import` validates the export's records as one batch applied to an empty world, whose `ops` put each record, in ascending code point order of their ids, and refuses as `apply` refuses ([AKASHA-1](../AKASHA-1/SPEC.md)), each reason at the shape stage about a record with its file's path in `file`. A batch it accepts makes the world: `akasha` holding the implementation's version, a row of `records` for each record, and a row of `log` for each line of `log.jsonl`, with `batch` the line's index plus 1. The ids and operations in `log.jsonl` are not looked up or applied. A refused import makes nothing.
 
-### Commands
-
-| command | input | output |
-|---|---|---|
-| `akasha init <world>` | none | `{}`, after making an empty world: the bundle, `world.db`, its tables, `akasha` holding the implementation's version, and `records` and `log` empty |
-| `akasha apply <world>` | a batch on standard input | the impact, or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
-| `akasha apply <world> --dry-run` | a batch on standard input | the same, leaving the world as it was |
-| `akasha ask <world> <question>` | the question's input as JSON on standard input | the answer, or the refusal ([AKASHA-6](../AKASHA-6/SPEC.md)) |
-| `akasha ask <world> <question> --with <batch file>` | the same | the answer, or the refusal, asked of the copy the batch in the file leaves ([AKASHA-6](../AKASHA-6/SPEC.md)) |
-| `akasha export <world> <folder>` | none | `{}`, after writing the export of the world into the folder, which it makes; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
-| `akasha import <folder> <world>` | none | `{}`, after making the world from the export in the folder; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
-| `akasha help`, `akasha --help` | none | text: each command with its arguments, input and output in a line, the names of the questions, and the exit statuses |
-| `akasha help <command>` | none | text: the command's arguments, input and output, and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
-
-`help` writes text, for a reader and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
-
-- its command-line arguments are not of the forms above;
-- the `<world>` of `init` or `import`, or the `<folder>` of `export`, already exists;
-- the `<world>` of another command is not a folder, or the `<folder>` of `import` is not a folder;
-- a file it must read cannot be opened, or a file or folder it must make cannot be made.
-
-A command that exits 2 leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape stage with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
-
 ## Interactions
 
-The batch, its stages, the impact report and the revision history the `log` table holds are [AKASHA-1](../AKASHA-1/SPEC.md), and so is the id grammar the export's file names rest on. The questions are [AKASHA-6](../AKASHA-6/SPEC.md). What each record holds is the spec of its type.
+The batch, its stages, the impact report and the revision history the `log` table holds are [AKASHA-1](../AKASHA-1/SPEC.md), and so is the id grammar the export's file names rest on. The questions are [AKASHA-6](../AKASHA-6/SPEC.md). The commands that read and change a world, their forms and their exit statuses are [AKASHA-10](../AKASHA-10/SPEC.md). What each record holds is the spec of its type.
 
 ## Alternatives considered
 
@@ -160,8 +137,6 @@ The batch, its stages, the impact report and the revision history the `log` tabl
 **A database server, such as PostgreSQL.** It serves many writers over a network. Akasha is a local tool an author runs on their own world, and a server is a second program to install, run and keep, while a world in one bundle is copied, sent and archived as one.
 
 **One text file for the whole world.** It can be replaced whole in one rename, and any text tool reads it. But every change rewrites all of it, so a change costs in proportion to the world rather than to the batch; writers still need a lock of their own; it can be edited in any text editor past every stage; and questions still need an index beside it.
-
-**Prose output for people.** The usual reader of a command's output is a program, an LLM session that records and checks. A person reads JSON through a viewer, and prose for people can be made from the JSON; the other way round needs a parser for prose.
 
 ## Notes
 
