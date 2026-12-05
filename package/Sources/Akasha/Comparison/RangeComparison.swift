@@ -3,13 +3,9 @@
 //  Akasha
 //
 
-/// Compares a point's range before a batch with its range after (AKASHA-1, Acceptance). On one reference calendar the
-/// ranges differ when their written forms differ. Where the reference calendars are not equal, each end is cut to the
-/// units the two share from the first and read on the calendar after, and the ranges differ when a cut end differs; an
-/// old end the calendar after does not hold, or any old end where they share no unit, shifts the point.
-///
-/// An end is compared as the positions of its granule, coarsest first, which order granules as time does: on one
-/// calendar the granule of the last unit alone, and across calendars its positions in the units they share.
+/// Compares a point's range before a batch with its range after (AKASHA-1, Acceptance). An end is compared as the
+/// positions of its granule, coarsest first, which order granules as time does: on one calendar the granule of the
+/// last unit alone, and across calendars its positions in the units they share.
 struct RangeComparison {
     // MARK: - Property
     private let old: History

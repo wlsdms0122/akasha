@@ -3,14 +3,11 @@
 //  Akasha
 //
 
-/// Reads an impact's `age` in one branch (AKASHA-1, Acceptance): every entry of the `participants` of an event the
-/// world after holds there whose ages at the start of its presence (AKASHA-8, Events in time) differ before and after.
+/// Reads an impact's `age` in one branch (AKASHA-1, Acceptance).
 ///
 /// An entry before is the one of the event before with the same entity and `stage`, matched in their order, or, where
-/// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start.
-///
-/// A reference without `stage` may mean several stages; its ages are joined over those that have ages at the point,
-/// over every history, which holds the ages of the stage each history picks.
+/// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start. A
+/// reference that may mean several stages has its ages joined over those that have ages at the point.
 struct AgeReader {
     // MARK: - Property
     private let before: WorldHistory

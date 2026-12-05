@@ -3,27 +3,11 @@
 //  Akasha
 //
 
-/// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out and every
-/// other constraint kept, such that the world passes the time and checks stages (AKASHA-6, Fit).
-///
-/// Where every constraint is a difference, each solution of the network is a minimal simple temporal network, which
-/// leaves the point exactly one stretch, so their union is exactly where the time stage lets it lie. Pinning the point
-/// at an instant t makes the most a node `b` lies after a node `a` in a solution the least of what it was, the most `a`
-/// lies before instant 0 plus t plus the most `b` lies after the point, and the most the point lies after `a` less t
-/// plus the most `b` lies after instant 0. The `travel` check compares such distances between the nodes of stays,
-/// stages and explained moves with 0 and with the least travel of routes, so its outcome changes only at an instant
-/// where one of those two terms meets one of those thresholds, or where a solution starts or stops leaving the point a
-/// place. At each such instant, and over each stretch between two of them, the outcome is one, so the check is run
-/// once on each, with the point held there.
-///
-/// Beyond differences the solver's bounds are sound but may be looser than the placements, so the point's range over
-/// the solutions is only an outer bound of where it can lie, and it starts undecided. An interval of it is decided by
-/// witnesses: the point is held within it and a placement meeting every constraint is searched for. None left drops
-/// the interval. A placement on whole instants is a witness: every node an alignment, step or link reads is held where
-/// it lies, which turns each such atom into one that holds or fails, so what is left is differences, and the exact
-/// method above finds the instants of the point under them, each of which has a history. An interval the search
-/// leaves unproved is halved, until `searchLimit` searches are spent; what is left then is undecided. A side the outer
-/// bound leaves unbounded is not halved: it may hold infinitely many stretches, which this method does not tell apart.
+/// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out
+/// (AKASHA-6, Fit). Under differences alone the checks change outcome only at finitely many instants, so they are run
+/// once at each and once over each stretch between. Beyond differences the solver's range is an outer bound, whose
+/// intervals are decided by searching for a placement within them, an unproved one halved until `searchLimit`
+/// searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
 struct FitReader {
     // MARK: - Property
     /// Searches with the point held within an interval that decide the instants of a network beyond differences.
