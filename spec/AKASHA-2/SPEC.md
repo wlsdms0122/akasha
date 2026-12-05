@@ -20,7 +20,7 @@ A proposition is one of these JSON forms:
 
 | form | holds when |
 |---|---|
-| `{"did": {"entity"?, "stage"?, "event", "role"?}}` | with `entity`, an entry of the event's `participants` has the entity, in that role if one is given, and means that stage if one is given; without it, the event happened |
+| `{"did": {"entity"?, "stage"?, "event", "role"?}}` | with `entity`, an entry of the event's `participants` has the entity, in that role if one is given, and means that stage if one is given, or, for an event with `others`, the history has the entity take part so (Truth); without it, the event happened |
 | `{"says": {"entity", "stage"?, "that", "event"}}` | the event has a `says` effect of the entity, meaning that stage if one is given, whose claim is equal ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) to `that` |
 | `{"knows": {"entity"?, "stage"?, "event" \| "that", "at", "except"?}}` | the entity knows at `at` the event `event`, or the proposition `that` ([AKASHA-4](../AKASHA-4/SPEC.md)); without `entity`, some entity does (below) |
 | `{"believes": {"entity"?, "stage"?, "that", "at", "except"?}}` | the entity believes `that` at `at` ([Claims](#claims)); without `entity`, some entity does (below) |
@@ -52,6 +52,7 @@ In one history a proposition is `true` or `false`. A history ([AKASHA-8](../AKAS
 - each fluent's value before its first change ([AKASHA-5](../AKASHA-5/SPEC.md));
 - for each reference to an entity without `stage` that more than one stage can mean, which one it means; for each stop without `stage`, the stage it belongs to ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time));
 - each entity's personal time where the records leave it free: its origin where its first stage has no recorded start, how much it lives over each lived stretch and from each stop to the start continuing it, and its course inside each lived stretch ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time));
+- for each event with `others` and each entity none of its participant entries has, whether the entity took part in it, in which of its stages and in which roles, any or none. A stage may take part only where it holds an instant of the event at which `located` of it at the event's place, where the event has one, is `true` ([AKASHA-4](../AKASHA-4/SPEC.md#whereabouts-in-one-history));
 - the value of each `text` proposition without `truth`, the same for every such proposition with the same string.
 
 In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)) a proposition is read in a branch: over the records that hold there, the stages read there, and what the history fixes there. `did` of an event that does not hold in the branch is `false` there, with or without `entity`, and so is `says` of it. An `in` reads its inner proposition in the branch it names instead, at the same instants, with what the same history fixes in that branch.
@@ -70,7 +71,7 @@ In JSON a truth is written as the string `"true"`, `"false"`, `"open"` or `"unde
 
 **Note.** Fewer records allow more histories, never fewer. So where the records near a proposition allow no history in which it is false, the whole world allows none either, and it is `true`; an implementation that stops on the whole world can decide the truth over a part of it, and over larger parts where a smaller one does not decide it. Only a search over the whole world finds that a history has it false, so `open` is not found this way.
 
-**Note.** The histories the records allow differ in when things happened, within the windows the time constraints leave, and in what else the records leave open (above). They do not differ in who took part in an event: an event's participants are recorded whole, so `did` without `stage` is never `open` for an event that exists. Nor do they differ in what was said at it: its effects are recorded whole too, so neither is `says` without `stage`. Which stage took part may differ, where an entry without `stage` could mean more than one, and a `did` with `stage` may then be `open`.
+**Note.** The histories the records allow differ in when things happened, within the windows the time constraints leave, and in what else the records leave open (above). They do not differ in who took part in an event without `others`: its participants are recorded whole, so `did` without `stage` is never `open` for such an event that exists. An event with `others` lists some of those present, and of anyone else each history says whether they took part, where they could have been there: such a `did` is `open`, or `false` for one who could not. Nor do they differ in what was said at it: its effects are recorded whole too, so neither is `says` without `stage`. Which stage took part may differ, where an entry without `stage` could mean more than one, and a `did` with `stage` may then be `open`.
 
 ### Facts
 
@@ -138,6 +139,10 @@ Batches, stages and the truth-change report are [AKASHA-1](../AKASHA-1/SPEC.md).
 **A closed-world record**, "from here on, everyone knows *p* only by recorded ways", the form the round 18 report named. It speaks of the records, not of the world, and holds no truth a claim can repeat; the statement over everyone says what the author meant as a fact the checks can hold.
 
 **Statements only for numbers.** The first formats (v0, v1) let a manuscript's narration assert ages and elapsed time and nothing else. The round 3 revision showed the author fixing a fact about knowledge, which no number expresses. One rule for every proposition keeps them the same.
+
+**Participants open by default.** Every `did` of an entity not listed would be `open`, and what the checks rest on, that one not listed was not there, would need a `not did` of every other entity of the world. Most events are recorded whole; `others` marks the ones that are not.
+
+**Someone unknown as an entity in the list.** A placeholder entity says that one more was there and not who, and it cannot later turn out to be one already recorded without rewriting every record that names it. `others` leaves who it was to the histories, and a statement or a new entry settles it.
 
 ## Notes
 
