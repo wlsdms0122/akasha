@@ -22,19 +22,19 @@ struct TruthGrounds {
     }
     
     // MARK: - Public
-    /// The grounds of a proposition of this truth in `branch`; `nil` for `undecided`, which has none, and for `open`
-    /// where a side is not read whole.
-    func grounds(of proposition: Proposition, truth: Truth, in branch: String?) -> JSONValue? {
+    /// The grounds of an item of this truth in `branch`; `nil` for `undecided`, which has none, and for `open` where a
+    /// side is not read whole.
+    func grounds(of item: TruthItem, truth: Truth, in branch: String?) -> JSONValue? {
         switch truth {
         case .true, .false:
-            let records = self.records(deciding: proposition, as: truth, in: branch)
+            let records = self.records(deciding: item.proposition, as: truth, in: branch)
             
             return .object(JSONObject(distinct: [
                 JSONMember(name: "records", value: .array(records.map { .string($0) }))
             ]))
             
         case .open:
-            return sides(of: proposition, in: branch)
+            return sides(of: item, in: branch)
             
         case .undecided:
             return nil
@@ -78,16 +78,25 @@ struct TruthGrounds {
     
     /// The readings of each side, where the proposition is true and where it is false, each listed where the other
     /// side's values of its thing differ, ordered by thing.
-    private func sides(of proposition: Proposition, in branch: String?) -> JSONValue? {
-        let reader = GroundReader(proposition: proposition, marks: marks)
-        let history = world.history.reading(in: branch)
+    private func sides(of item: TruthItem, in branch: String?) -> JSONValue? {
+        let proposition = item.proposition
         guard
-            let trueSolutions = world.supervaluation.solutions(of: proposition, isNegated: false, in: branch),
-            let falseSolutions = world.supervaluation.solutions(of: proposition, isNegated: true, in: branch)
+            let trueSide = world.supervaluation.side(of: proposition, isNegated: false, in: branch),
+            let falseSide = world.supervaluation.side(of: proposition, isNegated: true, in: branch)
         else { return nil }
         
-        let holding = reader.readings(over: history.holding(trueSolutions))
-        let failing = reader.readings(over: history.holding(falseSolutions))
+        let reader = GroundReader(
+            proposition: proposition,
+            marks: marks,
+            world: world,
+            branch: branch,
+            written: WrittenPropositions(canon: world.canon, read: item.read, written: item.written)
+        )
+        guard
+            let holding = try? reader.readings(over: trueSide),
+            let failing = try? reader.readings(over: falseSide)
+        else { return nil }
+        
         
         return .object(JSONObject(distinct: [
             JSONMember(name: "true", value: .array(differing(holding, from: failing).map(\.json))),

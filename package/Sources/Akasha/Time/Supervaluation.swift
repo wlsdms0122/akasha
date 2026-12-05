@@ -27,6 +27,11 @@ struct Supervaluation {
         records.map(\.id)
     }
     
+    /// The places of the world in the order of their numbers.
+    var places: [String] {
+        reader.places
+    }
+    
     // MARK: - Initializer
     init(table: PointTable, reader: RecordTimeReader, records: [RecordTime], visitLimit: Int) {
         self.reader = reader
@@ -70,15 +75,35 @@ struct Supervaluation {
         search.outcome(adding: added) != .empty
     }
     
-    /// Every solution of every record's constraints with those the proposition, or its negation, makes in `branch`
-    /// (AKASHA-6, Grounds); `nil` where the search leaves choices unvisited, as a side read without them may lack the
-    /// proposition's constraint.
-    func solutions(of proposition: Proposition, isNegated: Bool, in branch: String?) -> [DistanceMatrix]? {
-        let constraints = records.flatMap(\.constraints)
-        let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints, visitLimit: visitLimit)
+    /// The histories in which the proposition is true, or false where negated, in `branch` (AKASHA-6, Grounds): every
+    /// solution of every record's constraints with those the proposition or its negation makes, and the choices they
+    /// make, those read for what no record reads numbered as the solutions number them. `nil` where the search leaves
+    /// choices unvisited, as a side read without them may lack the proposition's constraint.
+    func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide? {
+        let network = TimeNetwork(
+            nodeCount: nodeCount,
+            constraints: records.flatMap(\.constraints),
+            visitLimit: visitLimit
+        )
+        let read = reader.noting(proposition, isNegated: isNegated, in: branch)
+        // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
+        let constraints = read.constraints + read.made.flatMap(\.nodes).map { node in
+            TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
+        }
+        let numbers = network.numbers(of: constraints)
+        let side = network.adding(constraints)
+        guard let solutions = side.exhaustiveSolutions() else { return nil }
         
-        return network.adding(reader.constraints(of: proposition, isNegated: isNegated, in: branch))
-            .exhaustiveSolutions()
+        return HistorySide(
+            network: side,
+            solutions: solutions,
+            choices: reader.choices(in: branch) + read.made.map { $0.renumbered { numbers[$0] ?? $0 } }
+        )
+    }
+    
+    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
+    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
+        reader.stopping(entity, at: event, as: key, in: branch)
     }
     
     // MARK: - Private

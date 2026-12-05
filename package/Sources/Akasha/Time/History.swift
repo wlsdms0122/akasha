@@ -162,8 +162,8 @@ struct History {
         return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
     }
     
-    // MARK: - Private
-    private func timeRange(ofNode node: Int?) -> TimeRange {
+    /// Where the node lies, as `timeRange(of:)` writes a point's range.
+    func timeRange(ofNode node: Int?) -> TimeRange {
         let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
         let earliest = range?.least.flatMap { date(holding: $0.value) }
         let latest = range?.most.flatMap { most in
@@ -173,6 +173,7 @@ struct History {
         return TimeRange(earliest: earliest, latest: latest)
     }
     
+    // MARK: - Private
     private func date(holding instant: Int) -> JSONObject? {
         try? reference?.date(holding: instant)
     }

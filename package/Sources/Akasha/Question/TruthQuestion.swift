@@ -19,7 +19,7 @@ struct TruthQuestion: Question {
     /// The ids of the records in the part with the marks' own, where the input gives `part`.
     private let part: Set<String>?
     /// In the order asked, each proposition with the ids it names.
-    private let items: [(label: String, proposition: Proposition, references: [Reference])]
+    private let items: [TruthItem]
     private let isGrounded: Bool
     
     // MARK: - Initializer
@@ -45,7 +45,7 @@ struct TruthQuestion: Question {
         let part = input.reader.ids(input.field("part"), of: .record).map { Set($0).union(ids.values) }
         let isGrounded = input.reader.boolean(input.field("grounds")) ?? false
         
-        var items: [(label: String, proposition: Proposition, references: [Reference])] = []
+        var items: [TruthItem] = []
         let start = input.reader.problemCount
         let elements = input.reader.array(input.required("items")) ?? []
         for element in elements {
@@ -61,7 +61,13 @@ struct TruthQuestion: Question {
             let proposition = Proposition(Field(value: value, pointer: field.pointer), reader: reader)
             input.take(reader)
             if let label, let proposition {
-                items.append((label: label, proposition: proposition, references: reader.references))
+                items.append(TruthItem(
+                    label: label,
+                    proposition: proposition,
+                    read: value,
+                    written: field.value,
+                    references: reader.references
+                ))
             }
         }
         guard input.reader.problemCount == start, items.count == elements.count else { return nil }
@@ -89,7 +95,7 @@ struct TruthQuestion: Question {
                     JSONMember(name: "label", value: .string(item.label)),
                     JSONMember(name: "truth", value: .string(truth?.rawValue ?? "not-in-canon"))
                 ]
-                if isGrounded, let truth, let found = grounds.grounds(of: item.proposition, truth: truth, in: branch) {
+                if isGrounded, let truth, let found = grounds.grounds(of: item, truth: truth, in: branch) {
                     members.append(JSONMember(name: "grounds", value: found))
                 }
                 
