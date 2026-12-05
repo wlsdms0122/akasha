@@ -44,7 +44,12 @@ struct CommandTests {
         ["ask", "/nonexistent-akasha/a.akasha", "record", "--with"],
         ["ask", "/nonexistent-akasha/a.akasha", "record", "--dry-run", "/nonexistent-akasha/b.json"],
         ["Init", "/nonexistent-akasha/a.akasha"],
-        ["--dry-run", "apply", "/nonexistent-akasha/a.akasha"]
+        ["--dry-run", "apply", "/nonexistent-akasha/a.akasha"],
+        ["help", "unknown"],
+        ["help", ""],
+        ["help", "apply", "extra"],
+        ["--help", "apply"],
+        ["Help"]
     ]
     
     /// Folders that are not an export, each as its files (a path ending in `/` a folder), and the reasons it refuses
@@ -122,7 +127,7 @@ struct CommandTests {
         let result = sut.run { [] }
         
         // Then
-        #expect(result == CommandResult(standardOutput: "", status: 2))
+        #expect(result == failed("akasha: path exists: \(path(world))"))
         #expect(try FileManager.default.contentsOfDirectory(atPath: path(world)) == ["notes.txt"])
     }
     
@@ -136,7 +141,7 @@ struct CommandTests {
         let result = sut.run { [] }
         
         // Then
-        #expect(result == CommandResult(standardOutput: "", status: 2))
+        #expect(isFileFailure(result))
         #expect(!FileManager.default.fileExists(atPath: path(folder.url.appending(path: "missing"))))
     }
     
@@ -214,7 +219,7 @@ struct CommandTests {
         #expect(result == applied)
     }
     
-    @Test("arguments of no command's form, a question not answered among them, exit 2 with nothing written",
+    @Test("arguments of no command's form, a question not answered among them, exit 2 with one line on standard error",
         arguments: badArguments)
     func refusesBadArguments(arguments: [String]) {
         // Given
@@ -227,7 +232,11 @@ struct CommandTests {
         }
         
         // Then
-        #expect(result == CommandResult(standardOutput: "", status: 2))
+        #expect(result.status == 2)
+        #expect(result.standardOutput.isEmpty)
+        #expect(result.standardError.hasPrefix("akasha: arguments not of a command's form: "))
+        #expect(result.standardError.hasSuffix("; see akasha help\n"))
+        #expect(result.standardError.filter(\.isNewline).count == 1)
     }
     
     @Test("a world or an import's folder that is missing or a file exits 2 with nothing written", arguments: [
@@ -258,7 +267,7 @@ struct CommandTests {
             let result = sut.run { Array(first.utf8) }
             
             // Then
-            #expect(result == CommandResult(standardOutput: "", status: 2))
+            #expect(result == failed("akasha: not a folder: \(path)"))
             #expect(!FileManager.default.fileExists(atPath: target))
         }
     }
@@ -333,7 +342,7 @@ struct CommandTests {
         let result = sut.run { [] }
         
         // Then
-        #expect(exists == CommandResult(standardOutput: "", status: 2))
+        #expect(exists == failed("akasha: path exists: \(path(existing))"))
         let refusal = """
             {"refused": {"stage": "shape", "reasons": \
             [{"op": null, "id": null, "file": "", "field": "", "problem": "form"}]}}
@@ -458,7 +467,7 @@ struct CommandTests {
         let result = sut.run { [] }
         
         // Then
-        #expect(result == CommandResult(standardOutput: "", status: 2))
+        #expect(result == failed("akasha: path exists: \(path(world))"))
         #expect(try FileManager.default.contentsOfDirectory(atPath: path(world)).isEmpty)
     }
     
@@ -520,10 +529,23 @@ struct CommandTests {
             [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
             """
         #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
-        #expect(failed == CommandResult(standardOutput: "", status: 2))
+        #expect(isFileFailure(failed))
     }
     
     // MARK: - Private
+    /// What a command that cannot run gives, `line` on standard error.
+    private func failed(_ line: String) -> CommandResult {
+        CommandResult(standardOutput: "", standardError: line + "\n", status: 2)
+    }
+    
+    /// Whether `result` is of a file that cannot be opened or made: exit 2, nothing on standard output, one line on
+    /// standard error.
+    private func isFileFailure(_ result: CommandResult) -> Bool {
+        result.status == 2 && result.standardOutput.isEmpty
+            && result.standardError.hasPrefix("akasha: file cannot be opened or made: ")
+            && result.standardError.filter(\.isNewline).count == 1 && result.standardError.hasSuffix("\n")
+    }
+    
     private func path(_ url: URL) -> String {
         url.path(percentEncoded: false)
     }
