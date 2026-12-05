@@ -66,7 +66,7 @@ struct FluentTimeReader {
         
         let initial = choices.initial(fluent, isNegated: isNegated)
         let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return [.unknown] }
+        guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var result = TimeConstraint.never
         for (reading, line) in lines {
