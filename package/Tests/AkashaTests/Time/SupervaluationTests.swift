@@ -374,6 +374,19 @@ struct SupervaluationTests {
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]
     
+    // The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
+    private static let outcomes: [(SearchOutcome, SearchOutcome, Truth)] = [
+        (.found, .empty, .true),
+        (.cut, .empty, .true),
+        (.empty, .found, .false),
+        (.empty, .cut, .false),
+        (.found, .found, .open),
+        (.found, .cut, .undecided),
+        (.cut, .found, .undecided),
+        (.cut, .cut, .undecided),
+        (.empty, .empty, .undecided)
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -435,6 +448,36 @@ struct SupervaluationTests {
         
         // Then
         #expect(truths == [.true, .false, .false])
+    }
+    
+    @Test("a side whose search is cut leaves the truth undecided, which visits enough decide")
+    func undecidedWhereCut() throws {
+        // Given
+        let canon = try fixture.canon(Self.days)
+        let sut = TimeStage(canon: canon, visitLimit: 1).supervaluation()
+        let decided = TimeStage(canon: canon).supervaluation()
+        let proposition = try fixture.proposition(
+            #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#
+        )
+        
+        // When
+        let truths = [sut.truth(of: proposition), decided.truth(of: proposition)]
+        
+        // Then
+        #expect(truths == [.undecided, .open])
+    }
+    
+    @Test("a truth is decided only where a side is left with none or both find a placement",
+          arguments: Self.outcomes)
+    func combinesOutcomes(holds: SearchOutcome, fails: SearchOutcome, truth: Truth) {
+        // Given
+        let sut = Truth.self
+        
+        // When
+        let read = sut.init(holds: holds, fails: fails)
+        
+        // Then
+        #expect(read == truth)
     }
     
     // MARK: - Public

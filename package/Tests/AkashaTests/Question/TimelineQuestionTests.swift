@@ -64,6 +64,23 @@ struct TimelineQuestionTests {
         #expect(answer == expected)
     }
     
+    @Test("an event whose truth a search cut at its limit leaves undecided is listed with that truth")
+    func listsUndecided() throws {
+        // Given
+        let canon = try TimeFixture().canon(Self.world)
+        let stage = TimeStage(canon: canon, visitLimit: 1)
+        let world = WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
+        let sut = TimelineQuestion(try fixture.input(#"{"during": {"at": {"year": 11, "month": 2}}}"#, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let wander = #"{"id": "ev_wander", "range": \#(Self.wanderRange), "truth": "undecided"}"#
+        let expected = try fixture.expected(#"{"events": [\#(Self.feastEntry), \#(wander)]}"#)
+        #expect(answer == expected)
+    }
+    
     @Test("an input with none of the three fields, and a person given as the place, refuse")
     func refusesInput() throws {
         // Given
