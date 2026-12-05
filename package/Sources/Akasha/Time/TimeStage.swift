@@ -73,7 +73,7 @@ struct TimeStage {
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
         let containment = PlaceContainment(canon: canon)
-        let stays = StayTable(canon: canon, table: table)
+        let stays = StayTable(canon: canon, table: table, map: stages, containment: containment)
         let travel = TravelTime(canon: canon, containment: containment, reader: formReader)
         let reader = RecordTimeReader(
             canon: canon,
