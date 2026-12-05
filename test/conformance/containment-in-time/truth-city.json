@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "oren is in kingdom A at the fair",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_a",
+     "at": "ev_fair"
+    }
+   }
+  },
+  {
+   "label": "oren is not in kingdom A at the census",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_a",
+     "at": "ev_census"
+    }
+   }
+  },
+  {
+   "label": "oren is in kingdom B at the census",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_kingdom_b",
+     "at": "ev_census"
+    }
+   }
+  }
+ ]
+}

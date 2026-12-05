@@ -1,0 +1,41 @@
+{
+ "items": [
+  {
+   "label": "five days out of the forest, the trail's twenty keep the tree from the plains",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_plains",
+     "at": "ev_council"
+    }
+   }
+  },
+  {
+   "label": "the elder may be in kingdom A at the council",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_kingdom_a",
+     "at": "ev_council"
+    }
+   }
+  },
+  {
+   "label": "the tree's stay in the forest misses the council's hour",
+   "proposition": {
+    "located": {
+     "entity": "elder",
+     "place": "pl_kingdom_a",
+     "at": {
+      "at": {
+       "year": 2,
+       "month": 1,
+       "day": 15,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

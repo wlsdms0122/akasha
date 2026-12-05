@@ -1,0 +1,28 @@
+{
+ "rationale": "harbor A is moved into the cabin of the ship that lies in it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lift",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_harbor_a",
+      "place": "pl_cabin"
+     }
+    ]
+   }
+  }
+ ]
+}

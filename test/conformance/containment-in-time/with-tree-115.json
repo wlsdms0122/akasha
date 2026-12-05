@@ -1,0 +1,53 @@
+{
+ "rationale": "the tree walks to the plains from day 100 to day 130, with the elder in its hollow on day 115",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_walk",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 30
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_tree",
+      "place": "pl_plains"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_council",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 25,
+      "hour": 0
+     }
+    },
+    "place": "pl_hollow",
+    "participants": [
+     {
+      "entity": "elder"
+     }
+    ]
+   }
+  }
+ ]
+}

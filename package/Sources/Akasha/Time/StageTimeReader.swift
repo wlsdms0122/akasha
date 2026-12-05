@@ -3,21 +3,11 @@
 //  Akasha
 //
 
-/// Reads the time constraints of stages and personal time (AKASHA-8, Stages and personal time, References to an
-/// entity, Personal time): each stop's stage holds its event, each participant entry's stage holds its presence, a
-/// later start continues the greatest of its predecessors' personal times, and `exists`, `age` and `lived` read stages
-/// and personal time. A place an event names is a reference to it too (AKASHA-4, Event fields read here): the stage
-/// it means, and a stage of each place that contains it, holds the event, or, for an entry's `place`, the entry's
-/// presence; and the stage of a `location` effect's entity holds its event. A reference that may mean more than one
-/// stage is one alternative for each, as a negated window is.
-///
-/// A time `at` read on its failing side, false at every instant it allows, is read over its instants where they form
-/// one interval (`window(of:)`, `StageWindow`), in each stage the reference may mean there, and adds nothing where
-/// they do not.
-///
-/// An event's constraints hold in every branch it holds in, over the readings there (AKASHA-9, Histories): a
-/// reference or a stop in it means one stage, the same in each of those branches. A proposition is read in the
-/// branch of the map.
+/// Reads the time constraints of stages and personal time (AKASHA-8, Stages and personal time, References to an entity,
+/// Personal time), the places an event names among the references (AKASHA-11, Event fields read here). A reference that
+/// may mean more than one stage is one alternative for each. A time `at` on its failing side is read over its instants
+/// where they form one interval (`StageWindow`), and adds nothing where not. An event's constraints hold in every
+/// branch it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
@@ -95,7 +85,7 @@ struct StageTimeReader {
     }
     
     /// The constraints that a place the event names exists where the places that contain it there do, in the branch
-    /// of the map, past the first mover on its chain (AKASHA-4, Event fields read here): its `place`, each `location`
+    /// of the map, past the first mover on its chain (AKASHA-11, Event fields read here): its `place`, each `location`
     /// effect's `place` over the event, and each participant entry's `place` over the entry's presence. None where no
     /// mover lies on the chain, as `constraints(of:id:)` reads those places.
     func containing(_ event: Event, id: String) -> [TimeConstraint] {
@@ -378,12 +368,8 @@ struct StageTimeReader {
     }
     
     /// Where `exists` or `age` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions): each stage that may be meant there misses the window, or, for `age`, the stretch of its personal
-    /// time at that age does, or another stage holds the instants the reference reads in it. `nil` for any other
-    /// proposition or `at`, which `reading` reads.
-    ///
-    /// A place exists only where a stage of each place that contains it holds the instant as well; its failing is
-    /// `.unknown` where a container may not exist somewhere.
+    /// propositions); `nil` for any other proposition or `at`, which `reading` reads. A place exists only where the
+    /// places that contain it do, so its failing is `.unknown` where one of them may not exist somewhere.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -672,8 +658,8 @@ struct StageTimeReader {
         return containment.possibleContainers(of: place).filter { !chain.contains($0) }.allSatisfy { isTimeless($0) }
     }
     
-    /// No history puts a place inside a place it contains (AKASHA-4, Whereabouts in one history): a stay of `entity` at
-    /// `place` where `entity` is a place that contains `place` in every history and is not it leaves none. Where a
+    /// No history puts a place inside a place it contains (AKASHA-11, Whereabouts in one history): a stay of `entity`
+    /// at `place` where `entity` is a place that contains `place` in every history and is not it leaves none. Where a
     /// mover lies between, `WhereaboutsReader.cycles(at:)` reads it.
     private func cycling(_ entity: String, at place: String) -> [TimeConstraint] {
         guard entity != place, case .reached = containment.climb(from: place, to: entity) else { return [] }
@@ -688,15 +674,10 @@ struct StageTimeReader {
         return TimeConstraint(alternatives: stages.map { stopping(entity, at: event, as: $0) })
     }
     
-    /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it
-    /// continues, grown by as long as `lived` lasts: each stop as read in that branch where the stop's event holds
-    /// there, and otherwise as read in the one branch it holds in (AKASHA-9, Stages across branches). `unknown` where
-    /// it is not read.
-    ///
-    /// With d the personal time at the start less that at a stop, and `lived` lasting from l to m, the least d lies
-    /// from l to m: every d is at least l, and some d is at most m. That is one link for a single stop, and for several
-    /// a link at least l for each and one alternative for each stop, so the constraint holds exactly where the greatest
-    /// stop's personal time grown by a length `lived` lasts is the start's.
+    /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
+    /// grown by as long as `lived` lasts (AKASHA-9, Stages across branches); `unknown` where it is not read. With
+    /// `lived` lasting from l to m, each stop gets a link of at least l and one alternative for each stop a link of at
+    /// most m, so the constraint holds exactly where the greatest stop's personal time, so grown, is the start's.
     private func continuing(
         _ entity: String,
         at event: String,

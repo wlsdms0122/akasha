@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "the ship is at itself in a world where it never moves",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_ship",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  }
+ ]
+}

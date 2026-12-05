@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// Reads the `way` open questions of a branch (AKASHA-4, Routes, Open questions; AKASHA-6, Open questions): each
+/// Reads the `way` open questions of a branch (AKASHA-11, Routes, Open questions; AKASHA-6, Open questions): each
 /// entity and two places with the pairs of stays of one stage there whose time between is less, in every history,
 /// than the known-way time of the trip, read as the `travel` check reads stays and stages. A pair is left out where
 /// that time is not decided, and where, past a mover, either place may contain the other when the trip leaves or
@@ -216,7 +216,7 @@ struct WayQuestionReader {
         history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
     }
     
-    /// The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
+    /// The means the trip between the two may have (AKASHA-11, Routes): where one stay ends by the other's start in
     /// every history, the later's `means` where no other stay may lie between and none where the later has none;
     /// otherwise none or the `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {

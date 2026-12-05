@@ -3,31 +3,11 @@
 //  Akasha
 //
 
-/// The finite choices a history makes that more than one record may read (AKASHA-2, Truth): the value of each `text`
-/// proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
-/// first change, each stage's position at the point of each anchor a `located` statement is read at, and, for each
-/// entity and what it knows or believes, the instant before its first change of knowing or believing at which it came
-/// to know or believe through no recorded way, or none (AKASHA-4, Knowledge in one history; AKASHA-2, Claims), and, for
-/// each event with `others` and each stage of an entity none of its participant entries has, whether the stage took
-/// part in it, and in each role, with an instant of the event at which it was there where it did and its position then
-/// (AKASHA-2, Truth). Each is one node, whose distance after node 0 names the choice, so every constraint that reads a
-/// choice reads the same one and its negation is that of its difference bounds:
-///
-/// - a truth value is `true` where the node lies after node 0, and `false` where it does not, as whether there is an
-///   instant of coming to know or believe is, and whether a stage took part, or took part in a role;
-/// - the instant of coming to know or believe, and the instant at which a stage was there, is a node of its own, read
-///   only where there is one;
-/// - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
-///   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
-/// - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
-///   somewhere no record names where it lies at most 0 or after the last number.
-///
-/// A history fixes each choice in each branch (AKASHA-2, Truth), so every node is made once for each branch, from
-/// every record, and a table reads in `branch` as `StageMap` does; a world without branches is the one branch `nil`.
-/// Dropping a record drops what it reads of a choice, not the choice. A `knows` or `believes` without `entity` reads
-/// the choice of every entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of. A
-/// string, key, relation, position, knowing, believing or taking part that no record reads gets nodes of its own each
-/// time it is read, which `noting(_:)` gives.
+/// The finite choices a history makes that more than one record may read (AKASHA-2, Truth; AKASHA-4, Knowledge in one
+/// history; AKASHA-11, Whereabouts in one history), one node each, whose distance after node 0 names the choice: a
+/// truth is `true` after node 0, and the i-th of a key's values, or the place numbered i, after i - 1 and at most i. So
+/// every constraint that reads a choice reads the same one, and dropping a record drops what it reads, not the choice.
+/// What no record reads gets fresh nodes, which `noting(_:)` gives.
 struct ChoiceTable {
     // MARK: - Property
     private(set) var branch: String?

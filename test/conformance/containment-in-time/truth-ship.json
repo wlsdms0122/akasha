@@ -1,0 +1,77 @@
+{
+ "items": [
+  {
+   "label": "the ship lies in harbor B from the end of the voyage",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_b",
+     "at": "ev_toast"
+    }
+   }
+  },
+  {
+   "label": "between its stays the ship is where its position puts it",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "two days out of harbor A, the strait's four days keep it from harbor B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "mira is in the ship at the dinner",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_ship",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "the ship is a place that is at itself",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_ship",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the toast shares an instant with the ship's stay in harbor B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 22,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

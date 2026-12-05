@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The travel time of a trip between two places (AKASHA-4, Routes): the least `travel` of the general routes that
+/// The travel time of a trip between two places (AKASHA-11, Routes): the least `travel` of the general routes that
 /// serve it, and for a trip with a means the greater of that and the least `travel` of the routes with that means
 /// that serve it, where either exists; 0 where one place contains the other. A time is a least bound on how long the
 /// trip lasts, strict where no trip lasts exactly that long. A trip is served only by the routes that hold in the
@@ -98,7 +98,7 @@ struct TravelTime {
         return isBelow(general, byMeans) ? byMeans : general
     }
     
-    /// How far apart two instants may lie and be too near for the travel time `time` (AKASHA-4, Checks): less than
+    /// How far apart two instants may lie and be too near for the travel time `time` (AKASHA-11, Checks): less than
     /// it, or up to it where no trip lasts exactly that long; with no travel time, 0, as only being in both at once is
     /// ruled out. A travel time of 0 leaves none too near.
     func reach(of time: Bound?) -> Bound {

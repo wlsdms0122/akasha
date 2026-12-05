@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "while the ship takes part at the dock, those in its cabin are at the dock",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_dock",
+     "at": "ev_dock"
+    }
+   }
+  },
+  {
+   "label": "and in harbor A",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_a",
+     "at": "ev_dock"
+    }
+   }
+  }
+ ]
+}

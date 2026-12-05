@@ -3,31 +3,11 @@
 //  Akasha
 //
 
-/// The placements a set of time constraints allows. Their differences form a simple temporal network; each alignment
-/// rounds a node's bounds from its calendar's start to the starts it may lie on, each step carries bounds from one
-/// granule's start to the other's both ways, and two nodes on one lattice of starts lie a whole number of its steps
-/// apart, and a link bounds each of its distances by the other's. Each tightens the network, and they are repeated
-/// until nothing changes. A constraint of more than one alternative is searched: each placement of the network is
-/// found under one choice of alternative for each.
-///
-/// The search settles each choice onto the network its parent settled. Before it branches, it drops the alternatives
-/// whose difference or link the bounds already rule out, settles each choice left with one alternative, and gives up
-/// the branch where a choice is left with none; it then branches on a choice with the fewest alternatives left. Every
-/// tightening holds in every placement, so no dropped alternative or branch given up holds a placement.
-///
-/// A search for solutions branches on a definition (`TimeConstraint.defined`) only where the bounds make its
-/// node true, and settles the others with their nodes false where no other choice is left. Every other constraint reads
-/// such a node true or not at all, so a placement with it true is one with it false on every other node: the networks
-/// under a definition's other alternatives lie within the one with its node false. Solutions that bound every node
-/// but the defined ones alike are listed once.
-///
-/// The differences alone are decided exactly. The rest is sound, as every tightening holds in every placement, but not
-/// complete: rounding bounds may leave bounds no placement on the starts reaches, where granules differ in length or
-/// a constraint ties two calendars or a filter's granules, and a link's bounds are those of its distances taken one
-/// at a time, so two links over one pair of free distances may leave bounds no placement meets at once. A search is
-/// also cut after `visitLimit` branches. Its outcome tells a placement found, none left and a cut apart, so a cut
-/// search never finds that no placement is left where one may be. A network the search settles proves a placement
-/// only where one built within its bounds meets every constraint.
+/// The placements a set of time constraints allows: a simple temporal network, tightened by alignments, steps, lattices
+/// and links until nothing changes, and searched over the alternatives of the rest. Each tightening holds in every
+/// placement, but only the differences are decided exactly: rounding to granules of unequal length, and links read one
+/// distance at a time, may leave bounds no placement meets. Other constraints read a definition's node true or not at
+/// all, so a search for solutions branches on it only where the bounds make it true.
 struct TimeNetwork {
     // MARK: - Property
     /// Placements past which the search stops looking for more.

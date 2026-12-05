@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A record of type `route`: the least time anyone, or anyone by `means`, takes between two places (AKASHA-4,
+/// A record of type `route`: the least time anyone, or anyone by `means`, takes between two places (AKASHA-11,
 /// Routes).
 struct Route: Equatable {
     // MARK: - Property

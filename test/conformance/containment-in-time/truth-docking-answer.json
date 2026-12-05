@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "while the ship takes part at the dock, those in its cabin are at the dock",
+   "truth": "true"
+  },
+  {
+   "label": "and in harbor A",
+   "truth": "true"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "at the cession's start riverton lies in kingdom A",
+   "truth": "true"
+  },
+  {
+   "label": "at its end in kingdom B",
+   "truth": "true"
+  },
+  {
+   "label": "and in kingdom A too where the cession takes no time",
+   "truth": "open"
+  }
+ ]
+}

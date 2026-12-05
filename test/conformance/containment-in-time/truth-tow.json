@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "the tow's stay in harbor B holds while the drift's in kingdom B does",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_toast"
+    }
+   }
+  }
+ ]
+}
