@@ -132,7 +132,7 @@ struct LastingStayTests {
         // Then
         #expect(constraints.count == 10)
         #expect(nodes == 13)
-        #expect(Self.fingerprint(of: constraints) == 6_137_704_284_494_653_174)
+        #expect(Self.fingerprint(of: constraints.map(\.alternatives)) == 3_632_101_664_088_608_028)
     }
     
     @Test("a place lies where its lasting stays put it, and between them where its moves allow", arguments: readings)
@@ -248,9 +248,9 @@ struct LastingStayTests {
         ])
     }
     
-    /// An FNV-1a hash of the constraints' descriptions, the same in every run.
-    private static func fingerprint(of constraints: [TimeConstraint]) -> UInt64 {
-        String(describing: constraints).utf8.reduce(UInt64(14_695_981_039_346_656_037)) { hash, byte in
+    /// An FNV-1a hash of the alternatives' descriptions, the same in every run.
+    private static func fingerprint(of alternatives: [[[TimeAtom]]]) -> UInt64 {
+        String(describing: alternatives).utf8.reduce(UInt64(14_695_981_039_346_656_037)) { hash, byte in
             (hash ^ UInt64(byte)) &* 1_099_511_628_211
         }
     }

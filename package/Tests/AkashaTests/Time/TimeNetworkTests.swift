@@ -15,6 +15,11 @@ struct TimeNetworkTests {
         [.difference(from: 1, to: 2, most: Bound(-1))],
         [.difference(from: 2, to: 1, most: Bound(-1))]
     ])
+    /// Node 1 lies at most 0, or node 2 does, both of which a placement under either alternative of `free` meets.
+    private static let either = TimeConstraint(alternatives: [
+        [.difference(from: 0, to: 1, most: Bound(0))],
+        [.difference(from: 0, to: 2, most: Bound(0))]
+    ])
     /// Three alternatives over nodes 3 and 4, each of which no placement meets, though each atom alone may hold.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
         [.difference(from: 3, to: 4, most: Bound(most)), .difference(from: 4, to: 3, most: Bound(most))]
@@ -160,6 +165,62 @@ struct TimeNetworkTests {
         #expect(outcome == .found)
     }
     
+    @Test("a definition whose node no other constraint reads adds no solution")
+    func unreadDefinition() throws {
+        // Given
+        let (table, definitions) = Self.definitions()
+        _ = definitions.truth(of: Self.either)
+        let sut = TimeNetwork(nodeCount: table.count, constraints: [Self.free] + definitions.constraints)
+        
+        // When
+        let solutions = try #require(sut.exhaustiveSolutions())
+        
+        // Then
+        let read = try #require(TimeNetwork(nodeCount: table.count, constraints: [Self.free]).exhaustiveSolutions())
+        #expect(solutions.count == read.count)
+    }
+    
+    @Test("a definition whose node a constraint reads true is searched as what it stands for")
+    func readDefinition() throws {
+        // Given
+        let (table, definitions) = Self.definitions()
+        let node = definitions.truth(of: Self.either)
+        let sut = TimeNetwork(nodeCount: table.count, constraints: [Self.free, node] + definitions.constraints)
+        
+        // When
+        let solutions = try #require(sut.exhaustiveSolutions())
+        
+        // Then
+        let read = try #require(
+            TimeNetwork(nodeCount: table.count, constraints: [Self.free, Self.either]).exhaustiveSolutions()
+        )
+        #expect(solutions.count == read.count)
+    }
+    
+    @Test("solutions that differ only in defined nodes are listed once")
+    func definedNodesAlike() throws {
+        // Given
+        let (table, definitions) = Self.definitions()
+        let first = definitions.truth(of: Self.either)
+        let second = definitions.truth(of: Self.either)
+        let read = TimeConstraint(alternatives: first.alternatives + second.alternatives)
+        let sut = TimeNetwork(nodeCount: table.count, constraints: [read] + definitions.constraints)
+        
+        // When
+        let solutions = try #require(sut.exhaustiveSolutions())
+        
+        // Then
+        let stood = try #require(TimeNetwork(nodeCount: table.count, constraints: [Self.either]).exhaustiveSolutions())
+        #expect(solutions.count == stood.count)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// A table of nodes 0 to 2, and definitions that number their nodes after them.
+    private static func definitions() -> (table: PointTable, definitions: TruthDefinitions) {
+        let table = PointTable()
+        _ = (table.makeNode(), table.makeNode())
+        
+        return (table: table, definitions: TruthDefinitions(table: table))
+    }
 }
