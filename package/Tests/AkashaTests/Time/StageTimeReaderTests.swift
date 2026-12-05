@@ -36,8 +36,42 @@ struct StageTimeReaderTests {
         event("ev_q", #""time": \#(hour(7, 12))"#)
     ]
     
+    // Mara is born at hour 0 of year 1 and splits at hour 0 of year 10 into a stage that goes on as she was and one
+    // that lives ten years on the way; both stop at hour 0 of year 15, and one stage goes on from the two.
+    private static let merger = [
+        TimeFixture.calendar,
+        mara,
+        event("ev_birth", #""time": \#(hour(1)), "effects": [\#(born)]"#),
+        event("ev_part", #""time": \#(hour(10)), "effects": [\#(stops("ev_birth"))]"#),
+        event("ev_north", #"""
+            "time": \#(hour(10)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_part"}]
+            """#),
+        event("ev_south", #"""
+            "time": \#(hour(10)),
+            "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_part"], "lived": {"year": 10}}]
+            """#),
+        event("ev_north_end", #""time": \#(hour(15)), "effects": [\#(stops("ev_north"))]"#),
+        event("ev_south_end", #""time": \#(hour(15)), "effects": [\#(stops("ev_south"))]"#),
+        event("ev_merge", #"""
+            "time": \#(hour(15)),
+            "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_south_end", "ev_north_end"]}]
+            """#),
+        event("ev_q", #""time": \#(hour(20, 12))"#)
+    ]
+    // Stages that each continue the other: the stage begun at hour 0 of year 5 goes on from the stop at hour 0 of year
+    // 8 of the stage it began at hour 0 of year 7.
+    private static let cycle = [
+        TimeFixture.calendar,
+        mara,
+        event("ev_a", #""time": \#(hour(5)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_s2"}]"#),
+        event("ev_s1", #""time": \#(hour(6)), "effects": [\#(stops("ev_a"))]"#),
+        event("ev_b", #""time": \#(hour(7)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_s1"}]"#),
+        event("ev_s2", #""time": \#(hour(8)), "effects": [\#(stops("ev_b"))]"#)
+    ]
+    
     // Worlds that have a history.
     private static let soundWorlds: [[String]] = [
+        merger,
         [
             TimeFixture.calendar,
             mara,
@@ -342,8 +376,44 @@ struct StageTimeReaderTests {
         #expect(history.stopRange(of: arrival) == nil)
     }
     
+    @Test("a merge's personal time at its start is the greatest of its stops'")
+    func readsMergeAlongGreatestStop() throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(Self.merger))
+        
+        // When
+        let history = try sut.history()
+        
+        // Then
+        // The side that lived ten years on the way, which a span of ten years lasts up to just below eleven, is 24
+        // or 25 at the merge; the other side is 14.
+        let merge = StageKey(entity: "mara", start: "ev_merge")
+        #expect(history.ages(of: merge, at: .event("ev_q", .start)) == AgeRange(least: 29, most: 30))
+        #expect(history.startRange(of: merge)?.earliest == fixture.date(15, 1, 1, 0))
+    }
+    
+    @Test("a start from its own descendant leaves no history, whether or not personal time is read", arguments: [
+        cycle,
+        cycle + [event("ev_sleep", #""time": \#(hour(6)), "participants": [{"entity": "mara", "lived": {"day": 1}}]"#)]
+    ])
+    func refusesStartFromDescendant(records: [String]) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records))
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        
+        // Then
+        #expect(refusal?.reasons.isEmpty == false)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    // A stop of the stage begun by `stage`.
+    private static func stops(_ stage: String) -> String {
+        #"{"kind": "exists", "entity": "mara", "ends": true, "stage": "\#(stage)"}"#
+    }
+    
     // Mara leaves on day 5 and comes back on day 10; her death, of no stage named, ends one of her two stages.
     private static func returner(deathDay: Int) -> [String] {
         [

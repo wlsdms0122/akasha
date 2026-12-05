@@ -29,7 +29,7 @@ Akasha does not simulate a world. It holds the concepts a world told in text sta
 - **Events** are what happens: each lies over a stretch of time at a place, with those who take part in it present there.
 - **Change** is what starts and stops holding in time. A fluent holds from a start until a stop, and nothing changes without a record of it.
 - **Existence.** An entity is in the world over its stages. Outside them it is out of world time: at no place, in no event and of no age, while what it knows, believes and holds goes on in its own order.
-- **A stage is a worldline.** At each instant it holds, it is at one place, and it has a clock of its own, its personal time. The stages of one entity form one line.
+- **A stage is a worldline.** At each instant it holds, it is at one place, and it has a clock of its own, its personal time. The stages of one entity form a graph: one may split into several, and several may merge into one.
 - **Causal structure.** How soon anything can get from one place to another, by any means or by a named one, is what the routes say, and an entity comes to know only along a way: taking part, being told, finding out, and not before what it comes to know. A record whose `way` explains how is held to neither: a move is free of the routes, and a learning of the order of events.
 - **Knowing, believing and saying.** What an entity knows is true. What it believes or says may not be, and its truth is computed against the facts. What it does may rest on what it knows.
 - **Truth.** The records allow one or more histories, each a course the world may have taken, and a proposition is true where it holds in every one ([AKASHA-2](AKASHA-2/SPEC.md)).

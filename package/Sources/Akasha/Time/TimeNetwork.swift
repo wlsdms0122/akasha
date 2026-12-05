@@ -208,19 +208,22 @@ struct TimeNetwork {
         return found.map(\.matrix)
     }
     
-    // Whether a placement built within the network, or within it with the nodes its links read held first, meets
-    // every constraint.
+    // Whether a placement built within the network, or within it with the nodes its links read held first, read finely
+    // or in whole granules, meets every constraint, as `witness()` tries them. A fine placement may leave a node no
+    // bound holds below between two instants, where a link to nodes on whole instants fails, and holding linked nodes
+    // one after another may leave one no whole instant.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
-        guard !isMet(within: network) else { return true }
-        guard let pinned = network.pinningLinkedNodes() else { return false }
+        for isPinned in [false, true] {
+            guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
+            
+            for isWhole in [false, true] {
+                if let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) {
+                    return true
+                }
+            }
+        }
         
-        return isMet(within: pinned)
-    }
-    
-    private func isMet(within network: SettledNetwork) -> Bool {
-        guard let placement = Placement(within: network) else { return false }
-        
-        return isMet(by: placement)
+        return false
     }
     
     private func isMet(by placement: Placement) -> Bool {

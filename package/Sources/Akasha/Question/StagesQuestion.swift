@@ -4,8 +4,10 @@
 //
 
 // `stages` (AKASHA-6, Questions): each stage of the entity in the branch (AKASHA-8, Stages and personal time; AKASHA-9,
-// Stages across branches), with the event of its start, the event its start's `from` names, the events of the stops
-// that may belong to it, and the events of the lived stretches that may be its, ordered by `start`, `null` first.
+// Stages across branches), with the event of its start, the events its start's `from` names in ascending code point
+// order, the events of the stops that may belong to it, and the events of the lived stretches that may be its,
+// ordered by `start`, `null` first. In a world with branches, each also has the branch each stop of its `from` is
+// read in, in the same order.
 //
 // A stop may belong to a stage that may mean it and may hold its event, and a lived stretch to one its entry may mean
 // and that may hold its presence, as far as the bounds between their points tell.
@@ -42,7 +44,7 @@ struct StagesQuestion: Question {
     
     // MARK: - Private
     private func members(of key: StageKey, in history: History) -> [JSONMember] {
-        let from = history.map.stop(continuedBy: key)
+        let from = history.map.stops(continuedBy: key).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         var stops: [String] = []
         var lived: [String] = []
         for record in world.canon.records {
@@ -70,26 +72,18 @@ struct StagesQuestion: Question {
         }
         var members = [
             JSONMember(name: "start", value: JSONValue(key.start)),
-            JSONMember(name: "from", value: JSONValue(from)),
+            JSONMember(name: "from", value: .array(from.map { .string($0) })),
             JSONMember(name: "stops", value: .array(stops.map { .string($0) })),
             JSONMember(name: "lived", value: .array(lived.map { .string($0) }))
         ]
         if !world.canon.branches.isEmpty {
-            let branch = from.flatMap { branch(of: $0, in: history) }
-            members.append(JSONMember(name: "from_branch", value: JSONValue(branch)))
+            // `null` where the branch is not known, which the reference stage refuses.
+            let branches = from.map { stop in
+                JSONValue(history.map.readBranch(ofStop: stop, from: history.map.branch).first ?? nil)
+            }
+            members.append(JSONMember(name: "from_branches", value: .array(branches)))
         }
         
         return members
-    }
-    
-    // The branch the stop of the event `stop` is read in for a start in the map's branch: that branch where the stop's
-    // event holds there, and otherwise the one branch it holds in (AKASHA-9, Stages across branches).
-    private func branch(of stop: String, in history: History) -> String? {
-        let held = history.map.branches(of: stop)
-        if held.contains(history.map.branch) {
-            return history.map.branch
-        }
-        
-        return held.count == 1 ? held[0] : nil
     }
 }
