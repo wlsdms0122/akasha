@@ -1,0 +1,31 @@
+{
+ "rationale": "the ship takes part at the dock on day 5 with mira in its cabin",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dock",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_dock",
+    "participants": [
+     {
+      "entity": "pl_ship"
+     },
+     {
+      "entity": "mira",
+      "place": "pl_cabin"
+     }
+    ]
+   }
+  }
+ ]
+}

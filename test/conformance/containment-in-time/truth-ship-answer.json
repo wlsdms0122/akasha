@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "the ship lies in harbor B from the end of the voyage",
+   "truth": "true"
+  },
+  {
+   "label": "between its stays the ship is where its position puts it",
+   "truth": "open"
+  },
+  {
+   "label": "two days out of harbor A, the strait's four days keep it from harbor B",
+   "truth": "false"
+  },
+  {
+   "label": "mira is in the ship at the dinner",
+   "truth": "true"
+  },
+  {
+   "label": "the ship is a place that is at itself",
+   "truth": "true"
+  },
+  {
+   "label": "the toast shares an instant with the ship's stay in harbor B",
+   "truth": "true"
+  }
+ ]
+}

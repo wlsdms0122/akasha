@@ -1,0 +1,8 @@
+{
+ "items": [
+  {
+   "label": "no route serves kingdom A and the plains, so kingdom A is open",
+   "truth": "open"
+  }
+ ]
+}
