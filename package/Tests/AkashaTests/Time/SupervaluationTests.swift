@@ -155,6 +155,16 @@ struct SupervaluationTests {
         TimeFixture.event("ev_far", TimeFixture.day(10)),
         TimeFixture.event("ev_free", "")
     ]
+    // Beside `whereabouts`, a carriage takes five days between the inn and the keep, and Mara comes to the keep by
+    // carriage on day 28. An event lies on day 25.
+    private static let riding = whereabouts + [
+        #"{"type": "route", "id": "rt_carriage", "a": "inn", "b": "keep", "travel": {"day": 5}, "means": "carriage"}"#,
+        TimeFixture.event("ev_ride", #"""
+            \#(TimeFixture.day(28)),
+            "effects": [{"kind": "location", "entity": "mara", "place": "keep", "means": "carriage"}]
+            """#),
+        TimeFixture.event("ev_s", TimeFixture.day(25))
+    ]
     // A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
     private static let burned = [
         TimeFixture.calendar,
@@ -287,6 +297,10 @@ struct SupervaluationTests {
         (whereabouts, located("keep", at: #""ev_far""#), .open),
         (whereabouts, located("inn", at: #""ev_far""#), .open),
         (whereabouts, located("inn", at: #""ev_free""#), .open),
+        // Whether the trip to the ride has the carriage's five days or the route's three is not read, so day 25, four
+        // days before it, is undecided.
+        (riding, located("inn", at: #""ev_s""#), .undecided),
+        (riding, located("inn", at: #""ev_far""#), .open),
         (whereabouts, located("keep", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .false),
         (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
@@ -367,6 +381,10 @@ struct SupervaluationTests {
         (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_b", .false),
         (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_a", .open),
         (lines, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#, "br_b", .true),
+        // The stage begun on her arrival is not in `br_a`, so nothing holds of it there.
+        (lines, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#, "br_a", .false),
+        (lines, #"{"not": {"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}}"#, "br_a", .true),
+        (lines, knows("mara", stage: "ev_arrive", event: "ev_funeral", at: "ev_q"), "br_a", .false),
         (
             lines,
             #"{"believes": {"entity": "mara", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_q"}}"#,
