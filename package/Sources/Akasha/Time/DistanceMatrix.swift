@@ -32,6 +32,21 @@ struct DistanceMatrix {
         return DistanceRange(least: least, most: bounds[from][to])
     }
     
+    // Whether bounding `to` to lie at most `bound` after `from` leaves a placement: whether the cycle of the bound and
+    // the most `from` lies after `to` is satisfiable, as `tighten(from:to:_:)` finds.
+    func allows(from: Int, to: Int, _ bound: Bound) -> Bool {
+        guard let back = bounds[to][from], let cycle = sum(bound, back) else { return true }
+        
+        return cycle.isSatisfiable
+    }
+    
+    // Whether every placement within the bounds already lies within `bound`, so that tightening by it changes nothing.
+    func entails(from: Int, to: Int, _ bound: Bound) -> Bool {
+        guard let most = bounds[from][to] else { return false }
+        
+        return !bound.isTighter(than: most)
+    }
+    
     // Bounds `to` to lie at most `bound` after `from`, and closes every path through it.
     mutating func tighten(from: Int, to: Int, _ bound: Bound) -> Tightening {
         guard bound.isTighter(than: bounds[from][to]) else { return .unchanged }
