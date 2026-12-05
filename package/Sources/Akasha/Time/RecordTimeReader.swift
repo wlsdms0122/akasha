@@ -117,8 +117,8 @@ struct RecordTimeReader {
     // The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
     // `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
     // every branch (AKASHA-9, Histories). Outside a window is one of several alternatives. Each set of constraints
-    // holds in every history where the proposition holds, or fails where negated, so a negation whose outside is not
-    // known adds no constraint.
+    // holds in every history where the proposition holds, or fails where negated; a condition the atoms cannot state
+    // is carried as `.unknown`, so a placement found does not prove such a history.
     func constraints(of proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
         switch proposition {
         case let .when(point, time):
@@ -146,13 +146,15 @@ struct RecordTimeReader {
             return constraints(of: inner, isNegated: isNegated, in: named)
             
         case .exists, .age, .lived:
-            return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? []
+            return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
             
         case .did, .says:
-            return eventReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? []
+            return eventReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
             
         case let .fluent(fluent, stage, at):
-            return fluentReaders[branch]?.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated) ?? []
+            let reader = fluentReaders[branch]
+            
+            return reader?.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
             
         case let .located(entity, stage, place, at):
             return whereaboutsReaders[branch]?.constraints(
@@ -161,16 +163,15 @@ struct RecordTimeReader {
                 place: place,
                 at: at,
                 isNegated: isNegated
-            ) ?? []
+            ) ?? [.unknown]
             
         case let .knows(entity, stage, knowledge, at, except):
-            guard let knowledgeReader = knowledgeReaders[branch] else { return [] }
+            guard let knowledgeReader = knowledgeReaders[branch] else { return [.unknown] }
             
             var truth: TimeConstraint?
             if case let .proposition(inner) = knowledge {
-                // A conjunct left out where the alternatives are too many leaves a wider set.
                 let read = constraints(of: inner, isNegated: isNegated, in: branch)
-                truth = read.reduce(TimeConstraint.always) { truth, constraint in truth.and(constraint) ?? truth }
+                truth = read.reduce(TimeConstraint.always) { truth, constraint in truth.and(constraint) }
             }
             
             return knowledgeReader.constraints(
@@ -191,7 +192,7 @@ struct RecordTimeReader {
                 at: at,
                 except: except ?? [],
                 isNegated: isNegated
-            ) ?? []
+            ) ?? [.unknown]
             
         case let .text(_, .some(truth)):
             return truth != isNegated ? [] : [.never]
@@ -310,14 +311,7 @@ struct RecordTimeReader {
     private func holding(_ node: Int, in windows: [PointWindow], isNegated: Bool) -> [TimeConstraint] {
         guard isNegated else { return [TimeConstraint(windows.flatMap { $0.membership(of: node) })] }
         
-        var alternatives: [[TimeAtom]] = []
-        for window in windows {
-            guard let outside = window.complement(of: node) else { return [] }
-            
-            alternatives += outside
-        }
-        
-        return [TimeConstraint(alternatives: alternatives)]
+        return [TimeConstraint(alternatives: windows.flatMap { $0.complement(of: node) })]
     }
     
     private func points(of proposition: Proposition) -> [TimePoint] {

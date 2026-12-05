@@ -53,8 +53,8 @@ struct StageWindow {
         })
     }
     
-    // Where the stage of `frame` holds an instant of it; `nil` past the limit of alternatives.
-    func meeting(_ frame: StageFrame) -> TimeConstraint? {
+    // Where the stage of `frame` holds an instant of it; `unknown` past the limit of alternatives.
+    func meeting(_ frame: StageFrame) -> TimeConstraint {
         bounded(by: frame).emptiness().negation()
     }
     
@@ -79,43 +79,32 @@ struct StageWindow {
     }
     
     // Where no instant lies from `start` to `end`, both included, in world time.
-    func misses(from start: Int, to end: Int) -> TimeConstraint? {
+    func misses(from start: Int, to end: Int) -> TimeConstraint {
         emptiness()
-            .or(precedes(PersonalPoint(node: start, origin: origin), isStrict: true))?
+            .or(precedes(PersonalPoint(node: start, origin: origin), isStrict: true))
             .or(follows(PersonalPoint(node: end, origin: origin), isStrict: true))
     }
     
     // Where no instant lies in the stretch from one of `starts`, the personal time at which something comes to hold,
     // up to and not including the first of `ends` given at or after it, or where `absent` holds and there is no
     // stretch. A start or end of `nil` lies before every instant. Where `isEndedEarlier`, an end given before the start
-    // leaves the stretch empty as well, as a change before the instant of coming to know does. `nil` past the limit
-    // of alternatives.
+    // leaves the stretch empty as well, as a change before the instant of coming to know does. `unknown` past the
+    // limit of alternatives.
     func misses(
         from starts: [PersonalPoint?],
         absent: TimeConstraint,
         ends: [(reading: PersonalPoint?, given: TimeConstraint)],
         isEndedEarlier: Bool
-    ) -> TimeConstraint? {
-        guard var result = emptiness().or(absent) else { return nil }
-        
+    ) -> TimeConstraint {
+        var result = emptiness().or(absent)
         for start in starts {
-            guard let before = result.or(precedes(start, isStrict: true)) else { return nil }
-            
-            result = before
+            result = result.or(precedes(start, isStrict: true))
             for end in ends {
                 let reached = follows(end.reading, isStrict: false)
                 let ending = isEndedEarlier
                     ? compare(end.reading, start).or(reached)
                     : compare(start, end.reading).and(reached)
-                guard
-                    let ending,
-                    let ended = end.given.and(ending),
-                    let joined = result.or(ended)
-                else {
-                    return nil
-                }
-                
-                result = joined
+                result = result.or(end.given.and(ending))
             }
         }
         

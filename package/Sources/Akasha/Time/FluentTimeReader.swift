@@ -52,45 +52,39 @@ struct FluentTimeReader {
     }
     
     // MARK: - Public
-    // The constraint the proposition makes, or its negation; none where it is not read.
+    // The constraint the proposition makes, or its negation; `.unknown` where it is not read.
     func constraints(of fluent: Fluent, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? []
+            return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? [.unknown]
         }
         guard
             map.tracksPersonalTime(of: fluent.entity),
-            let point = stageReader.point(of: moment, isNegated: isNegated),
-            let initial = choices.initial(fluent, isNegated: isNegated) ?? (isNegated ? .always : nil)
+            let point = stageReader.point(of: moment, isNegated: isNegated)
         else {
-            return []
+            return [.unknown]
         }
         
+        let initial = choices.initial(fluent, isNegated: isNegated)
         let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return [] }
+        guard !lines.isEmpty else { return [.unknown] }
         
         var result = TimeConstraint.never
         for (reading, line) in lines {
-            guard let line, let changes = changes(of: fluent, on: line) else { return [] }
+            guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
             
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard choicesOfStage.count <= 64 else { return [] }
+                guard choicesOfStage.count <= 64 else { return [.unknown] }
             }
             for choice in choicesOfStage {
-                guard
-                    let value = value(
-                        at: reading,
-                        changes: zip(changes, choice).map { (isStart: $0.isStart, reading: $1) },
-                        initial: initial,
-                        isNegated: isNegated
-                    ),
-                    let joined = result.or(value)
-                else {
-                    return []
-                }
-                
-                result = joined
+                let value = value(
+                    at: reading,
+                    changes: zip(changes, choice).map { (isStart: $0.isStart, reading: $1) },
+                    initial: initial,
+                    isNegated: isNegated
+                )
+                result = result.or(value)
             }
         }
         if let stage {
@@ -100,12 +94,10 @@ struct FluentTimeReader {
                 to: point.node
             ))
             let held = holding.and(result)
-            guard let read = isNegated ? held.flatMap({ holding.negation()?.or($0) }) : held else { return [] }
-            
-            result = read
+            result = isNegated ? holding.negation().or(held) : held
         }
         
-        return TimeConstraint(point.atoms).and(result).map { [$0] } ?? []
+        return [TimeConstraint(point.atoms).and(result)]
     }
     
     // MARK: - Private
@@ -115,12 +107,15 @@ struct FluentTimeReader {
     // given at or before the window; or another stage holds the instants. A start or stop with more than one reading
     // may have any of them, each a choice the constraint reads on its own.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
-        guard map.tracksPersonalTime(of: fluent.entity) else { return [] }
+        guard map.tracksPersonalTime(of: fluent.entity) else { return [.unknown] }
         
-        let initial = choices.initial(fluent, isNegated: true) ?? .always
+        let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
-            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else { continue }
+            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else {
+                constraints.append(.unknown)
+                continue
+            }
             
             func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
                 changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
@@ -138,9 +133,7 @@ struct FluentTimeReader {
                 ))
             }
             for stretch in stretches {
-                if let failed = stretch?.or(reading.others) {
-                    constraints.append(failed)
-                }
+                constraints.append(stretch.or(reading.others))
             }
         }
         
@@ -153,7 +146,7 @@ struct FluentTimeReader {
         changes: [(isStart: Bool, reading: PersonalPoint?)],
         initial: TimeConstraint,
         isNegated: Bool
-    ) -> TimeConstraint? {
+    ) -> TimeConstraint {
         let starts = changes.filter(\.isStart).map(\.reading)
         let stops = changes.filter { !$0.isStart }.map(\.reading)
         // Holding, a start and no stop from it to the point; failing, a stop and no start after it to the point.
@@ -163,24 +156,13 @@ struct FluentTimeReader {
             var unbroken = compare(last, point, isStrict: false)
             for other in breaks {
                 let before = compare(other, last, isStrict: !isNegated)
-                guard
-                    let outside = before.or(compare(point, other, isStrict: true)),
-                    let narrowed = unbroken.and(outside)
-                else {
-                    return nil
-                }
-                
-                unbroken = narrowed
+                unbroken = unbroken.and(before.or(compare(point, other, isStrict: true)))
             }
-            guard let joined = result.or(unbroken) else { return nil }
-            
-            result = joined
+            result = result.or(unbroken)
         }
         var unchanged = initial
         for change in changes {
-            guard let narrowed = unchanged.and(compare(point, change.reading, isStrict: true)) else { return nil }
-            
-            unchanged = narrowed
+            unchanged = unchanged.and(compare(point, change.reading, isStrict: true))
         }
         
         return result.or(unchanged)

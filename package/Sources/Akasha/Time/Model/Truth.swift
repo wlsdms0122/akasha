@@ -4,7 +4,7 @@
 //
 
 // The truth of a proposition across the histories the records allow (AKASHA-2, Truth): its supervaluation, or
-// `undecided` where the search bounded to decide it stops first.
+// `undecided` where the search bounded to decide it stops first or finds no placement it can confirm.
 enum Truth: String, Equatable {
     // MARK: - Property
     // True in every history.
@@ -13,7 +13,7 @@ enum Truth: String, Equatable {
     case `false`
     // True in one history and false in another.
     case open
-    // Not decided within the work spent on it.
+    // Not decided: the search stops first, or no placement within the networks it settles meets every constraint.
     case undecided
     
     // MARK: - Initializer

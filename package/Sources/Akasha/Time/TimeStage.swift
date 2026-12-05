@@ -112,7 +112,7 @@ struct TimeStage {
         let whole = network(of: records)
         let (solutions, outcome) = whole.searched()
         switch outcome {
-        case .found:
+        case .found, .unconfirmed:
             return history(of: solutions)
             
         case .empty:

@@ -30,21 +30,18 @@ struct EventPropositionReader {
     }
     
     // MARK: - Public
-    // The constraint the proposition makes, or its negation; none where it is not read.
+    // The constraint the proposition makes, or its negation; `.unknown` where it is not read.
     func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
-        let constraint: TimeConstraint?
         switch proposition {
         case let .did(entity, stage, event, role):
-            constraint = did(entity, stage: stage, event: event, role: role, isNegated: isNegated)
+            return [did(entity, stage: stage, event: event, role: role, isNegated: isNegated)]
             
         case let .says(entity, stage, that, event):
-            constraint = says(entity, stage: stage, that: that, event: event, isNegated: isNegated)
+            return [says(entity, stage: stage, that: that, event: event, isNegated: isNegated)]
             
         default:
-            constraint = nil
+            return [.unknown]
         }
-        
-        return constraint.map { [$0] } ?? []
     }
     
     // MARK: - Private
@@ -56,14 +53,14 @@ struct EventPropositionReader {
         event id: String,
         role: String?,
         isNegated: Bool
-    ) -> TimeConstraint? {
-        guard let event = events[id] else { return nil }
+    ) -> TimeConstraint {
+        guard let event = events[id] else { return .unknown }
         guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
         guard let entity else { return constant(true, isNegated: isNegated) }
         
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
-        var means: [TimeConstraint?] = []
+        var means: [TimeConstraint] = []
         for (index, participant) in (event.participants ?? []).enumerated() {
             guard participant.entity == entity, role == nil || participant.role == role else { continue }
             guard let stage else { return constant(true, isNegated: isNegated) }
@@ -90,13 +87,13 @@ struct EventPropositionReader {
         that: Proposition,
         event id: String,
         isNegated: Bool
-    ) -> TimeConstraint? {
-        guard let event = events[id] else { return nil }
+    ) -> TimeConstraint {
+        guard let event = events[id] else { return .unknown }
         guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
         
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
-        var means: [TimeConstraint?] = []
+        var means: [TimeConstraint] = []
         for effect in event.effects ?? [] {
             guard case let .says(speaker, named, _, claim) = effect, speaker == entity, claim == that else { continue }
             guard let stage else { return constant(true, isNegated: isNegated) }
@@ -116,16 +113,11 @@ struct EventPropositionReader {
         return combining(means, isNegated: isNegated)
     }
     
-    // Some of them, or, negated, all of their negations; none where one is not read or they are too many.
-    private func combining(_ means: [TimeConstraint?], isNegated: Bool) -> TimeConstraint? {
-        var result: TimeConstraint = isNegated ? .always : .never
-        for mean in means {
-            guard let mean, let joined = isNegated ? result.and(mean) : result.or(mean) else { return nil }
-            
-            result = joined
+    // Some of them, or, negated, all of their negations.
+    private func combining(_ means: [TimeConstraint], isNegated: Bool) -> TimeConstraint {
+        means.reduce(isNegated ? .always : .never) { result, mean in
+            isNegated ? result.and(mean) : result.or(mean)
         }
-        
-        return result
     }
     
     private func constant(_ holds: Bool, isNegated: Bool) -> TimeConstraint {

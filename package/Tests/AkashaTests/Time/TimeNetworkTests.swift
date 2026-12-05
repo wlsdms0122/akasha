@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-// How a search for a placement ends: found, none left, or cut at its visit limit.
+// How a search for a placement ends: found, none left, cut at its visit limit, or settled with no placement found.
 @Suite("Time Network Tests")
 struct TimeNetworkTests {
     // MARK: - Property
@@ -19,6 +19,24 @@ struct TimeNetworkTests {
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
         [.difference(from: 3, to: 4, most: Bound(most)), .difference(from: 4, to: 3, most: Bound(most))]
     })
+    // Nodes 1 to 3 lie one after another within the first granule, which only real instants meet.
+    private static let crowded = [
+        TimeConstraint([.difference(from: 1, to: 0, most: Bound(0))]),
+        TimeConstraint([.difference(from: 2, to: 1, most: Bound(0, isStrict: true))]),
+        TimeConstraint([.difference(from: 3, to: 2, most: Bound(0, isStrict: true))]),
+        TimeConstraint([.difference(from: 0, to: 3, most: Bound(1, isStrict: true))])
+    ]
+    // Node 2 lies after node 1 by as much as node 4 after node 3, and by one more: settled one at a time, neither
+    // bounds a distance left free, so the network settles though no placement meets both.
+    private static let clashing = [0, 1].map { extra in
+        TimeConstraint([.link(DifferenceLink(
+            from: 1,
+            to: 2,
+            baseFrom: 3,
+            baseTo: 4,
+            range: DistanceRange(least: Bound(extra), most: Bound(extra))
+        ))])
+    }
     
     // MARK: - Initializer
     // MARK: - Test
@@ -72,6 +90,74 @@ struct TimeNetworkTests {
         // Then
         #expect(searched.outcome == .cut)
         #expect(searched.solutions.count == 1)
+    }
+    
+    @Test("a placement within one granule is found among real instants")
+    func findsRealPlacement() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 4, constraints: Self.crowded)
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
+    @Test("a settled network no placement meets is unconfirmed, though it may hold a history")
+    func unconfirmedPlacement() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: Self.clashing)
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .unconfirmed)
+        #expect(sut.hasHistory)
+    }
+    
+    @Test("a network holding an unknown condition is unconfirmed, though it may hold a history")
+    func unknownIsUnconfirmed() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [
+            TimeConstraint([.difference(from: 1, to: 2, most: Bound(-1))]),
+            .unknown
+        ])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .unconfirmed)
+        #expect(sut.hasHistory)
+    }
+    
+    @Test("a network no placement meets is left with none, though it holds an unknown condition")
+    func unknownKeepsEmpty() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.broken, .unknown])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .empty)
+        #expect(!sut.hasHistory)
+    }
+    
+    @Test("a choice between an unknown condition and an exact one is found under the exact one")
+    func exactAlternativeFirst() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [
+            TimeConstraint(alternatives: [[.unknown], [.difference(from: 1, to: 2, most: Bound(-1))]])
+        ])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
     }
     
     // MARK: - Public
