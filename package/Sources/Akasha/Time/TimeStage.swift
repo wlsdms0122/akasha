@@ -24,8 +24,12 @@ struct TimeStage {
     private let stays: StayTable
     private let travel: TravelTime
     private let reader: RecordTimeReader
-    /// L of an age in the reference calendar, which `History` counts ages in.
-    private let ageLength: Int?
+    /// How the reference calendar counts ages, which `History` counts them as.
+    private let ageCount: AgeCount?
+    /// By personal origin, the node of the base ages are counted from in the reference calendar, where it has `age`.
+    private let ageBases: [Int: Int]
+    /// The atoms that place `ageBases`, which hold in every placement of the records.
+    private let ageDefinitions: [TimeAtom]
     private let visitLimit: Int
     
     /// Every record's constraints.
@@ -103,13 +107,19 @@ struct TimeStage {
         self.stays = stays
         self.travel = travel
         self.reader = reader
-        self.ageLength = try? formReader.ageLength(in: nil)
+        let ageCount = try? formReader.ageCount(in: nil)
+        let bases = ageCount.map { Self.ageBases(of: stages, counted: $0, reader: formReader) } ?? [:]
+        self.ageCount = ageCount
+        self.ageBases = bases.mapValues(\.start)
+        self.ageDefinitions = bases.keys.sorted().flatMap { bases[$0]?.atoms ?? [] }
         self.visitLimit = visitLimit
     }
     
     // MARK: - Public
     func history() throws(StageRefusal<TimeReason>) -> History {
-        let whole = network(of: records)
+        // The bases ages are counted from are placed in the histories alone, as they hold wherever the records do.
+        let bases = ageDefinitions.isEmpty ? [] : [TimeConstraint(ageDefinitions)]
+        let whole = TimeNetwork(nodeCount: table.count, constraints: constraints + bases, visitLimit: visitLimit)
         let (solutions, outcome) = whole.searched()
         switch outcome {
         case .found, .unconfirmed:
@@ -140,6 +150,8 @@ struct TimeStage {
         table.nodes[point]
     }
     
+    /// The histories `solutions` hold. Its ages, where the reference calendar has `age`, are read from bases that only
+    /// `history()`'s solutions place.
     func history(of solutions: [DistanceMatrix]) -> History {
         History(
             solutions: solutions,
@@ -148,11 +160,28 @@ struct TimeStage {
             map: map,
             stays: stays,
             travel: travel,
-            ageLength: ageLength
+            ageCount: ageCount,
+            ageBases: ageBases
         )
     }
     
     // MARK: - Private
+    /// By personal origin, the granule ages are counted from in each reading of each stage, where `count` has a unit
+    /// (`AgeCount`); none where it has none, or where a granule's placement leaves `Int`'s range.
+    private static func ageBases(
+        of map: StageMap,
+        counted count: AgeCount,
+        reader: TimeFormReader
+    ) -> [Int: HeldGranule] {
+        let origins = Set(map.branches.flatMap { map.reading(in: $0).frames.values.map(\.origin) })
+        var bases: [Int: HeldGranule] = [:]
+        for origin in origins.sorted() {
+            bases[origin] = try? reader.ageBase(of: origin, counted: count)
+        }
+        
+        return bases
+    }
+    
     private func refusal(of conflict: [RecordTime]) -> StageRefusal<TimeReason> {
         let reasons = conflict.indices.map { index in
             let rest = conflict.indices.filter { $0 != index }.map { conflict[$0] }
