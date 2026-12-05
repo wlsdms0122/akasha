@@ -7,10 +7,47 @@ import Testing
 @testable import Akasha
 
 /// The questions that read containment (AKASHA-6, Questions) read it at the instant of the stay, the reference or the
-/// trip, in the worlds of `ContainmentTests`.
+/// trip, in worlds of a ship, a walking tree and a ceded city.
 @Suite("Containment Question Tests")
 struct ContainmentQuestionTests {
     // MARK: - Property
+    /// The ship lies in harbor A, inside kingdom A, beside the dock, and holds a cabin; harbor B lies in kingdom B, and
+    /// the strait between the harbors takes four days. The tree, with its hollow, lies in the forest of kingdom A,
+    /// twenty days from the plains of kingdom B, and Riverton in kingdom A.
+    private static let world = [TimeFixture.calendar] + [
+        place("pl_world", within: nil),
+        place("pl_kingdom_a", within: "pl_world"),
+        place("pl_harbor_a", within: "pl_kingdom_a"),
+        place("pl_dock", within: "pl_harbor_a"),
+        place("pl_ship", within: "pl_harbor_a"),
+        place("pl_cabin", within: "pl_ship"),
+        place("pl_forest", within: "pl_kingdom_a"),
+        place("pl_tree", within: "pl_forest"),
+        place("pl_hollow", within: "pl_tree"),
+        place("pl_riverton", within: "pl_kingdom_a"),
+        place("pl_kingdom_b", within: "pl_world"),
+        place("pl_harbor_b", within: "pl_kingdom_b"),
+        place("pl_plains", within: "pl_kingdom_b"),
+        place("pl_sea", within: "pl_world"),
+        #"{"type": "entity", "id": "mira", "kind": "person"}"#,
+        #"{"type": "entity", "id": "elder", "kind": "person"}"#,
+        #"{"type": "entity", "id": "oren", "kind": "person"}"#,
+        #"{"type": "route", "id": "rt_strait", "a": "pl_harbor_a", "b": "pl_harbor_b", "travel": {"day": 4}}"#,
+        #"{"type": "route", "id": "rt_trail", "a": "pl_forest", "b": "pl_plains", "travel": {"day": 20}}"#
+    ]
+    /// The ship sails to harbor B from day 10 to day 20; Mira dines in the cabin on day 12 and toasts there on day 22.
+    private static let ship = world + [
+        move("ev_voyage", "pl_ship", to: "pl_harbor_b", at: 10, days: 10),
+        visit("ev_dinner", "mira", at: "pl_cabin", day: 12),
+        visit("ev_toast", "mira", at: "pl_cabin", day: 22)
+    ]
+    /// Riverton is ceded to kingdom B from day 300 to day 301, between Oren's fair on day 200 and census on day 400.
+    private static let city = world + [
+        move("ev_treaty", "pl_riverton", to: "pl_kingdom_b", at: 300, days: 1, way: "ceded by treaty"),
+        visit("ev_fair", "oren", at: "pl_riverton", day: 200),
+        visit("ev_census", "oren", at: "pl_riverton", day: 400)
+    ]
+    
     private let fixture = QuestionFixture()
     
     // MARK: - Initializer
@@ -18,7 +55,7 @@ struct ContainmentQuestionTests {
     @Test("timeline of a kingdom picks the event in its city before the city is ceded and not the one after")
     func picksBeforeCession() throws {
         // Given
-        let world = try fixture.world(ContainmentTests.city())
+        let world = try fixture.world(Self.city)
         let sut = TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_a"}"#, in: world))
         
         // When
@@ -31,7 +68,7 @@ struct ContainmentQuestionTests {
     @Test("timeline is open for an event whose time lets the cession fall before or after it")
     func picksStraddlingEvent() throws {
         // Given
-        let world = try fixture.world(ContainmentTests.city() + [Self.market])
+        let world = try fixture.world(Self.city + [Self.market])
         let sut = (
             kingdomA: TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_a"}"#, in: world)),
             kingdomB: TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_b"}"#, in: world))
@@ -55,8 +92,8 @@ struct ContainmentQuestionTests {
     @Test("timeline reads place and during together: an event neither picks in one history is left out")
     func picksPlaceAndDuringTogether() throws {
         // Given
-        let world = try fixture.world(ContainmentTests.city() + [Self.market])
-        let during = #"{"at": \#(ContainmentTests.date(250))}"#
+        let world = try fixture.world(Self.city + [Self.market])
+        let during = #"{"at": \#(Self.date(250))}"#
         let sut = (
             during: TimelineQuestion(try fixture.input(#"{"during": \#(during)}"#, in: world)),
             both: TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_b", "during": \#(during)}"#, in: world))
@@ -73,9 +110,9 @@ struct ContainmentQuestionTests {
     @Test("timeline of a kingdom reads a dinner aboard a sailing ship and a council in a walking tree as open")
     func picksInsideMovingPlaces() throws {
         // Given
-        let records = ContainmentTests.ship + [
-            ContainmentTests.move("ev_walk", "pl_tree", to: "pl_plains", at: 100, days: 30),
-            ContainmentTests.visit("ev_council", "elder", at: "pl_hollow", day: 105)
+        let records = Self.ship + [
+            Self.move("ev_walk", "pl_tree", to: "pl_plains", at: 100, days: 30),
+            Self.visit("ev_council", "elder", at: "pl_hollow", day: 105)
         ]
         let world = try fixture.world(records)
         let sut = TimelineQuestion(try fixture.input(#"{"place": "pl_kingdom_a"}"#, in: world))
@@ -92,7 +129,7 @@ struct ContainmentQuestionTests {
     @Test("where lists the places a ship between its stays may lie in as open, and not the one it cannot reach")
     func answersShipInTransit() throws {
         // Given
-        let world = try fixture.world(ContainmentTests.ship)
+        let world = try fixture.world(Self.ship)
         let sut = WhereQuestion(try fixture.input(#"{"entity": "mira", "at": "ev_dinner"}"#, in: world))
         
         // When
@@ -112,7 +149,7 @@ struct ContainmentQuestionTests {
     @Test("the grounds of a stay in a ship between its stays read the ship's position")
     func groundsShipPosition() throws {
         // Given
-        let world = try fixture.world(ContainmentTests.ship)
+        let world = try fixture.world(Self.ship)
         let input = #"""
             {"grounds": true, "items": [{"label": "in kingdom a", "proposition":
              {"located": {"entity": "mira", "place": "pl_kingdom_a", "at": "ev_dinner"}}}]}
@@ -132,13 +169,13 @@ struct ContainmentQuestionTests {
     func skipsWayNestedByMove() throws {
         // Given
         let court = TimeFixture.event("ev_court", #"""
-            \#(ContainmentTests.hour(450)), "place": "pl_kingdom_b", "participants": [{"entity": "oren"}]
+            \#(Self.hour(450)), "place": "pl_kingdom_b", "participants": [{"entity": "oren"}]
             """#)
         let road = #"""
             {"type": "route", "id": "rt_road", "a": "pl_riverton", "b": "pl_kingdom_b", "travel": {"day": 400}}
             """#
-        let ceded = try fixture.world(ContainmentTests.city() + [road, court])
-        let kept = try fixture.world(ContainmentTests.city().filter { !$0.contains("ev_treaty") } + [road, court])
+        let ceded = try fixture.world(Self.city + [road, court])
+        let kept = try fixture.world(Self.city.filter { !$0.contains("ev_treaty") } + [road, court])
         
         let sut = fixture
         
@@ -152,6 +189,48 @@ struct ContainmentQuestionTests {
     
     // MARK: - Public
     // MARK: - Private
+    private static func place(_ id: String, within: String?) -> String {
+        let nesting = within.map { #", "within": "\#($0)""# } ?? ""
+        
+        return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
+    }
+    
+    /// An event starting in hour 0 of `day` that moves `entity` to `place` and ends in the day granule `days` after,
+    /// or within that hour.
+    private static func move(
+        _ id: String,
+        _ entity: String,
+        to place: String,
+        at day: Int,
+        days: Int? = nil,
+        way: String? = nil
+    ) -> String {
+        let duration = days.map { #", "duration": {"day": \#($0)}"# } ?? ""
+        let explained = way.map { #", "way": "\#($0)""# } ?? ""
+        let effect = #"{"kind": "location", "entity": "\#(entity)", "place": "\#(place)"\#(explained)}"#
+        
+        return TimeFixture.event(id, #"\#(hour(day))\#(duration), "effects": [\#(effect)]"#)
+    }
+    
+    /// An event within hour 0 of `day` at `place`, with `entity` taking part.
+    private static func visit(_ id: String, _ entity: String, at place: String, day: Int) -> String {
+        TimeFixture.event(id, #"\#(hour(day)), "place": "\#(place)", "participants": [{"entity": "\#(entity)"}]"#)
+    }
+    
+    /// The `time` field placing an event in hour 0 of a day counted from day 1 of year 1.
+    private static func hour(_ day: Int) -> String {
+        #""time": {"at": \#(String(date(day).dropLast())), "hour": 0}}"#
+    }
+    
+    /// Day `day` counted from day 1 of year 1, in years of months of 31, 28 and 31 days.
+    private static func date(_ day: Int) -> String {
+        let index = day - 1
+        let inYear = index % 90
+        let (month, inMonth) = inYear < 31 ? (1, inYear) : inYear < 59 ? (2, inYear - 31) : (3, inYear - 59)
+        
+        return #"{"year": \#(index / 90 + 1), "month": \#(month), "day": \#(inMonth + 1)}"#
+    }
+    
     /// An hour at Riverton that starts some time after the fair and before the census, so before or after the cession.
     private static var market: String {
         TimeFixture.event("ev_market", #"""
