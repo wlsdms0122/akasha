@@ -43,5 +43,25 @@ enum TimeAtom {
         }
     }
     
+    // Whether the condition reads `node`.
+    func mentions(_ node: Int) -> Bool {
+        switch self {
+        case let .difference(from, to, _):
+            return from == node || to == node
+            
+        case let .alignment(aligned, origin, _):
+            return aligned == node || origin == node
+            
+        case let .step(from, to, origin, _):
+            return from == node || to == node || origin == node
+            
+        case let .link(link):
+            return [link.from, link.to, link.baseFrom, link.baseTo].contains(node)
+            
+        case .never:
+            return false
+        }
+    }
+    
     // MARK: - Private
 }

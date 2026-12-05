@@ -4,7 +4,7 @@
 //
 
 // The time stage (AKASHA-1, Validation): the records allow at least one history (AKASHA-8). Where they allow none,
-// the refusal names a minimal conflicting set, found by a deletion filter over the records that make a time
+// the refusal names a minimal conflicting set, the one a deletion filter leaves over the records that make a time
 // constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
 // set allows each point the record's constraints place. In a world with branches one placement meets the constraints of
 // every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
@@ -116,17 +116,29 @@ struct TimeStage {
     }
     
     // MARK: - Private
-    // Each record in turn is dropped where the rest still allow no history; what is left is the set.
+    // The set a deletion filter leaves, which drops each record in turn where the rest still allow no history. The
+    // filter keeps a record exactly where the records it kept before it and those after it allow a history; so the
+    // next record it keeps is the last from which the kept records and the records from it on allow none, as the
+    // more records, the fewer histories. That record is found by halving the records left, and the filter ends where
+    // the kept records alone allow none. A search cut at its limit counts as a history, so the set always allows none.
     private func minimalConflict() -> [RecordTime] {
-        var kept = records
-        for record in records {
-            guard let index = kept.firstIndex(where: { $0.id.utf8.elementsEqual(record.id.utf8) }) else { continue }
-            
-            var trial = kept
-            trial.remove(at: index)
-            if !network(of: trial).hasHistory {
-                kept = trial
+        var kept: [RecordTime] = []
+        // The kept records and the records from `start` on allow no history.
+        var start = records.startIndex
+        while start < records.endIndex, network(of: kept).hasHistory {
+            // The kept records and those from `low` on allow no history; those from `high` on allow one.
+            var low = start
+            var high = records.endIndex
+            while high - low > 1 {
+                let middle = low + (high - low) / 2
+                if network(of: kept + records[middle...]).hasHistory {
+                    high = middle
+                } else {
+                    low = middle
+                }
             }
+            kept.append(records[low])
+            start = low + 1
         }
         
         return kept

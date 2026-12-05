@@ -116,6 +116,11 @@ struct ChoiceTable {
         }
     }
     
+    // The anchors' points at which a `located` reads the stage's position, in the order of their nodes.
+    func anchors(of stage: StageKey) -> [TimePoint] {
+        (positions[branch]?[stage] ?? [:]).sorted { $0.value < $1.value }.map(\.key)
+    }
+    
     // Where the position of the stage at `point`, an anchor's point or `nil` for a node of its own, is one of the
     // places numbered `run`, or where it is not.
     func position(
