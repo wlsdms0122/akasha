@@ -3,14 +3,10 @@
 //  Akasha
 //
 
-/// `changes` (AKASHA-6, Questions, Changes): each effect of an event of the branch that starts a fluent the pattern
-/// matches, and each `relation` effect with `ends` that stops one, with the range of the event's end, and the ages and
-/// the time lived there of the fluent's entity, its `a` for a relation, in the stage the effect's reference means,
-/// ordered by event and then by the fluent's compact JSON text.
-///
-/// The ages and the time lived are joined over the stages the reference may mean that may hold the event's end, each
-/// taken over every history; `null` where none may. The time lived is `null` where a stage's line reaches a first stage
-/// whose start is not recorded, and unbounded where the entity has a lived stretch, whose personal time is not tracked.
+/// `changes` (AKASHA-6, Questions, Changes). The ages and the time lived are joined over the stages the reference may
+/// mean that may hold the event's end, `null` where none may. The time lived is `null` where any of them reaches back
+/// to a first stage whose start is not recorded, and unbounded where the entity has a lived stretch, whose personal
+/// time is not tracked.
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

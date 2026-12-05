@@ -3,15 +3,10 @@
 //  Akasha
 //
 
-/// Reads `did` and `says` (AKASHA-2, Propositions). An event's participants and effects are recorded whole, so without
-/// `stage` each is a constant of the records. With `stage` it depends on which stage each entry or effect means
-/// (AKASHA-8, References to an entity), a choice each constraint reads on its own. Each is read in `branch`, where
-/// both are `false` of an event that does not hold there (AKASHA-2, Truth).
-///
-/// Of an event with `others`, `did` of an entity none of its participant entries has is the history's choice of the
-/// stages that took part, and of the roles each took part in (`ChoiceTable`). A stage may take part only where it
-/// holds an instant of the event at which it is located at the event's place, so the choice holds only together with
-/// such an instant, and fails freely.
+/// Reads `did` and `says` in `branch` (AKASHA-2, Propositions; AKASHA-2, Truth). With `stage`, which stage each entry
+/// or effect means is a choice each constraint reads on its own. Of an event with `others`, `did` of an entity none of
+/// its entries has is the history's choice (`ChoiceTable`), which holds only together with an instant of the event at
+/// which the stage is located at the event's place, and fails freely.
 struct EventPropositionReader {
     // MARK: - Property
     private let events: [String: Event]

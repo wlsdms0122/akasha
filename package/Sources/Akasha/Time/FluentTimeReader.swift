@@ -3,24 +3,11 @@
 //  Akasha
 //
 
-/// Reads a `fluent` proposition (AKASHA-5, Fluents) in the event calculus: its starts and stops are at the ends of
-/// their events, each read in a stage its effect's reference may mean, and the fluent at a point is read in the
-/// entity's personal order over the line of the point's reading (AKASHA-9, Personal time across branches): a change
-/// counts in the reading of its stage in a branch its event holds in, where that reading is on the line. In one choice
-/// of stage for the point and each change, with p the point's personal time and q each change's:
-///
-/// - it holds where some start lies at or before p and no stop lies from that start to p;
-/// - it fails where some stop lies at or before p and no start lies after that stop and at or before p;
-/// - with no change at or before p, it has the value the history gives it before its first change (`ChoiceTable`).
-///
-/// A stage `stage` names that does not hold the point has no personal time there, and the fluent read through it is
-/// `false` there (AKASHA-8, Personal time). Failing at every instant of a time `at` is read over a window whose
-/// instants are one interval, as each stretch from a start to the next stop missing it (`StageWindow`).
-///
-/// The constraint is one alternative for each choice of stages, as a reference's stage is a choice each constraint
-/// reads on its own. It is not read where it would have more than `TimeConstraint`'s limit of alternatives, where the
-/// entity has a lived stretch, whose personal time is not tracked, or where the line, or whether a change counts on
-/// it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// Reads a `fluent` proposition (AKASHA-5, Fluents; AKASHA-9, Personal time across branches) as one alternative for
+/// each choice of stages for the point and each change, as each constraint reads that choice on its own. Failing at
+/// every instant of a time `at` is read over a `StageWindow`. It is not read past 64 choices or `TimeConstraint`'s
+/// limit of alternatives, where the entity has a lived stretch, whose personal time is not tracked, or where the line,
+/// or whether a change counts on it, is not known (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
     private let events: [(id: String, event: Event)]
