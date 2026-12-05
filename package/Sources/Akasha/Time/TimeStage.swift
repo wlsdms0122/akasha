@@ -19,7 +19,7 @@ struct TimeStage {
     private let records: [RecordTime]
     // By record id, written in a world with branches only.
     private let branches: [String: [String]]
-    private let reference: CalendarGrid?
+    let reference: CalendarGrid?
     private let map: StageMap
     private let stays: StayTable
     private let travel: TravelTime
@@ -28,8 +28,15 @@ struct TimeStage {
     private let ageLength: Int?
     private let visitLimit: Int
     
+    // Every record's constraints.
+    var constraints: [TimeConstraint] {
+        records.flatMap(\.constraints)
+    }
+    
     // MARK: - Initializer
-    init(canon: Canon, visitLimit: Int = TimeNetwork.visitLimit) {
+    // With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out
+    // (AKASHA-6, Fit).
+    init(canon: Canon, visitLimit: Int = TimeNetwork.visitLimit, released: TimePoint? = nil) {
         let table = PointTable()
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
         let referenceID = calendars.first { $0.1.base == nil }?.0
@@ -76,7 +83,8 @@ struct TimeStage {
             choices: ChoiceTable(canon: canon, map: stages, table: table),
             stays: stays,
             travel: travel,
-            containment: containment
+            containment: containment,
+            released: released
         )
         // In a world with branches, the branches each record holds in, in ascending code point order.
         var branches: [String: [String]] = [:]
@@ -120,6 +128,28 @@ struct TimeStage {
     // The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
     func supervaluation() -> Supervaluation {
         Supervaluation(table: table, reader: reader, records: records.map(\.constraints), visitLimit: visitLimit)
+    }
+    
+    // The network of every record's constraints.
+    func network() -> TimeNetwork {
+        network(of: records)
+    }
+    
+    // The point's node; `nil` where no record places it.
+    func node(of point: TimePoint) -> Int? {
+        table.nodes[point]
+    }
+    
+    func history(of solutions: [DistanceMatrix]) -> History {
+        History(
+            solutions: solutions,
+            nodes: table.nodes,
+            reference: reference,
+            map: map,
+            stays: stays,
+            travel: travel,
+            ageLength: ageLength
+        )
     }
     
     // MARK: - Private
@@ -181,17 +211,5 @@ struct TimeStage {
     
     private func network(of records: [RecordTime]) -> TimeNetwork {
         TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints), visitLimit: visitLimit)
-    }
-    
-    private func history(of solutions: [DistanceMatrix]) -> History {
-        History(
-            solutions: solutions,
-            nodes: table.nodes,
-            reference: reference,
-            map: map,
-            stays: stays,
-            travel: travel,
-            ageLength: ageLength
-        )
     }
 }
