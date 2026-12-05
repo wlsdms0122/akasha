@@ -63,6 +63,50 @@ struct TruthQuestionTests {
         #expect(answer == expected)
     }
     
+    @Test("over a part an item is true or false where the part decides it, and undecided otherwise, never open")
+    func answersOverPart() throws {
+        // Given
+        let world = try fixture.world()
+        let input = #"""
+            {"marks": {"scene": {"time": {"at": {"year": 11}}}},
+             "part": ["ev_birth", "ev_feast"],
+             "items": [{"label": "after birth", "proposition": {"precedes": {"a": "ev_birth", "b": "ev_feast"}}},
+                       {"label": "late", "proposition": {"precedes": {"a": "ev_feast", "b": "ev_birth"}}},
+                       {"label": "before death", "proposition": {"precedes": {"a": "ev_feast", "b": "ev_death"}}},
+                       {"label": "at the feast", "proposition": {"when": {"point": {"mark": "scene"},
+                        "time": {"after": "ev_feast"}}}}]}
+            """#
+        let sut = TruthQuestion(try fixture.input(input, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let expected = try fixture.expected(#"""
+            {"items": [{"label": "after birth", "truth": "true"}, {"label": "late", "truth": "false"},
+                       {"label": "before death", "truth": "undecided"},
+                       {"label": "at the feast", "truth": "undecided"}]}
+            """#)
+        #expect(answer == expected)
+    }
+    
+    @Test("a part naming an id the world does not hold, or a value that is no id, refuses")
+    func refusesPart() throws {
+        // Given
+        let world = try fixture.world()
+        let sut = fixture
+        let input = #"""
+            {"part": ["nobody", 3],
+             "items": [{"label": "a", "proposition": {"exists": {"entity": "mara", "at": "ev_feast"}}}]}
+            """#
+        
+        // When
+        let answer = sut.asked("truth", input, in: world)
+        
+        // Then
+        #expect(answer == fixture.refusal([("/part/0", .absent), ("/part/1", .form)]))
+    }
+    
     @Test("marks no history can place refuse with one reason at marks")
     func refusesUnplacedMarks() throws {
         // Given
