@@ -19,40 +19,48 @@
 // complete: rounding bounds may leave bounds no placement on the starts reaches, where granules differ in length or
 // a constraint ties two calendars or a filter's granules, and a link's bounds are those of its distances taken one
 // at a time, so two links over one pair of free distances may leave bounds no placement meets at once. A search is
-// also cut after `visitLimit` branches; a cut search counts as one stopped at its limit, so it never finds that no
-// placement is left where one may be.
+// also cut after `visitLimit` branches. Its outcome tells a placement found, none left and a cut apart, so a cut
+// search never finds that no placement is left where one may be.
 struct TimeNetwork {
     // MARK: - Property
     // Placements past which the search stops looking for more.
     private static let solutionLimit = 64
     // Branches a search visits before it stops.
-    private static let visitLimit = 200_000
+    static let visitLimit = 200_000
     
     let nodeCount: Int
+    private let visitLimit: Int
     // The network settled under the constraints of one alternative; `nil` where they leave no placement.
     private let root: SettledNetwork?
     // The alternatives of each constraint of more than one.
     private let choices: [[[TimeAtom]]]
     
-    // Whether a placement is left. A search cut at `visitLimit` counts as leaving one.
+    // Whether a placement is found, none is left, or the search is cut before either.
+    var outcome: SearchOutcome {
+        placements(limit: 1, isWitness: true).outcome
+    }
+    
+    // Whether a placement may be left: a search cut at `visitLimit` counts as leaving one.
     var hasHistory: Bool {
-        !placements(limit: 1, isWitness: true).isEmpty
+        outcome != .empty
     }
     
     // MARK: - Initializer
-    init(nodeCount: Int, constraints: [TimeConstraint]) {
+    init(nodeCount: Int, constraints: [TimeConstraint], visitLimit: Int = TimeNetwork.visitLimit) {
         let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
         self.init(
             nodeCount: nodeCount,
             root: SettledNetwork(count: nodeCount).settled(fixed),
-            choices: constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives)
+            choices: constraints.filter { $0.alternatives.count != 1 }.map(\.alternatives),
+            visitLimit: visitLimit
         )
     }
     
-    private init(nodeCount: Int, root: SettledNetwork?, choices: [[[TimeAtom]]]) {
+    private init(nodeCount: Int, root: SettledNetwork?, choices: [[[TimeAtom]]], visitLimit: Int) {
         self.nodeCount = nodeCount
         self.root = root
         self.choices = choices
+        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
@@ -60,7 +68,14 @@ struct TimeNetwork {
     // them, or is cut, leaves choices unvisited whose placements may lie outside every one found, so the network
     // without the choices, which holds in every placement, then stands for them all.
     func solutions(limit: Int = TimeNetwork.solutionLimit) -> [DistanceMatrix] {
-        placements(limit: limit, isWitness: false)
+        placements(limit: limit, isWitness: false).matrices
+    }
+    
+    // The solutions, and whether the search found a placement, found none left, or was cut before finding one.
+    func searched(limit: Int = TimeNetwork.solutionLimit) -> (solutions: [DistanceMatrix], outcome: SearchOutcome) {
+        let (matrices, outcome) = placements(limit: limit, isWitness: false)
+        
+        return (solutions: matrices, outcome: outcome)
     }
     
     // The network with the constraints added, settled onto this one. Nodes from `nodeCount` on are read by the added
@@ -78,16 +93,18 @@ struct TimeNetwork {
         return TimeNetwork(
             nodeCount: nodeCount + numbers.count,
             root: root?.grown(by: numbers.count).settled(fixed),
-            choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices
+            choices: added.filter { $0.alternatives.count != 1 }.map(\.alternatives) + choices,
+            visitLimit: visitLimit
         )
     }
     
     // MARK: - Private
     // With `isWitness`, the search stops at the first placement, and a choice one of whose alternatives the bounds
     // already meet is not branched on: a placement under any of its alternatives is one under that alternative too, as
-    // tightening by it changes nothing. The networks found then only witness that a placement is left.
-    private func placements(limit: Int, isWitness: Bool) -> [DistanceMatrix] {
-        guard let root else { return [] }
+    // tightening by it changes nothing. The networks found then only witness that a placement is left. A search that
+    // stops before visiting every choice and has found nothing was cut at `visitLimit`.
+    private func placements(limit: Int, isWitness: Bool) -> (matrices: [DistanceMatrix], outcome: SearchOutcome) {
+        guard let root else { return (matrices: [], outcome: .empty) }
         
         var found: [DistanceMatrix] = []
         var visits = 0
@@ -100,7 +117,9 @@ struct TimeNetwork {
             visits: &visits
         )
         
-        return isComplete ? found : [root.matrix]
+        guard isComplete else { return (matrices: [root.matrix], outcome: found.isEmpty ? .cut : .found) }
+        
+        return (matrices: found, outcome: found.isEmpty ? .empty : .found)
     }
     
     // Whether every choice below was visited: `false` where a placement past `limit` is found, the visits run out, or,
@@ -113,7 +132,7 @@ struct TimeNetwork {
         found: inout [DistanceMatrix],
         visits: inout Int
     ) -> Bool {
-        guard visits < TimeNetwork.visitLimit else { return false }
+        guard visits < visitLimit else { return false }
         
         visits += 1
         var network = network

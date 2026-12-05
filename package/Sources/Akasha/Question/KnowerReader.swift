@@ -6,7 +6,8 @@
 // Reads who knows an event or a proposition in a branch (AKASHA-6, Questions: `who`): each entity with a way or a
 // stop of knowing it in every history (AKASHA-4, Ways of knowing), with each way's name and the event that gives it,
 // and the events that give each stop. Of a proposition that is a `did` of an event and is not `false`, the ways and
-// stops of knowing that event count too, each way with `of`.
+// stops of knowing that event count too, each way with `of`; an `undecided` one is not `false` as given, and is
+// listed as an `open` one is (AKASHA-6, Answers).
 //
 // A way or a stop counts for an entity in the branch where the record that gives it holds there, and otherwise where
 // it is given in a branch whose readings of each stage it may mean lie on the line of a stage of the entity in the
