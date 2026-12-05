@@ -405,6 +405,12 @@ struct RecordTimeReader {
             
         case let .time(time):
             return membership(time, for: node)
+            
+        case let .span(from, to):
+            return TimeConstraint([
+                .difference(from: node, to: table.node(from), most: Bound(0)),
+                .difference(from: table.node(to), to: node, most: Bound(0))
+            ])
         }
     }
     

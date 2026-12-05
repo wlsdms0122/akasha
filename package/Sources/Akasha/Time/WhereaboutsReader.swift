@@ -3,32 +3,10 @@
 //  Akasha
 //
 
-/// Reads `located` (AKASHA-4, Whereabouts in one history). In the stage the reference means at t, it is:
-///
-/// - `false` where the reference means no stage, and where the stage `stage` names does not hold t;
-/// - `true` where a stay of the stage at a place p contains holds t;
-/// - `false` where a stay of the stage at a place q that p does not contain lies nearer to t than the travel time
-///   between q and p, or, with no travel time, holds t;
-/// - otherwise the stage's position at t (`ChoiceTable`), where no lasting stay of a place holds t: while one holds,
-///   the place lies in its place and in no place inside it.
-///
-/// The stays read are `StayTable.whereabouts(of:in:)`: a place's lasting stays among them.
-///
-/// Each polarity is written on its own as alternatives that hold wherever it does. Which stage an entry or effect
-/// means is read through `StageTimeReader.meaning`, a choice each constraint reads on its own. What a trip may take is
-/// fixed across histories, so in one history it is known only in part:
-///
-/// - a route without `period` may be taken;
-/// - a route whose `period` allows an instant inside the trip in this history may be taken, as some history has one;
-/// - a route whose `period` allows none in this history, or of which that is not known, may or may not be;
-/// - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
-///   other stay, and may have it or none otherwise; a trip from a stay to t has none.
-///
-/// Failing at every instant of a time `at` is read over a window whose instants are one interval (`StageWindow`).
-///
-/// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stage's
-/// stays are those of the records holding in the branch read in, and its position is the one the history fixes there
-/// (AKASHA-9, What holds in a branch).
+/// Reads `located` (AKASHA-4, Whereabouts in one history) in the stage the reference means: `false` where none holds
+/// the instant, `true` where a stay at a place `place` contains holds it, `false` where a stay elsewhere lies nearer
+/// than the travel time, and otherwise the stage's position (`ChoiceTable`). Each polarity is written on its own; the
+/// holding side reads the weakest travel time a trip may have, the failing side the strongest.
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable
@@ -76,7 +54,7 @@ struct WhereaboutsReader {
         at moment: Moment,
         isNegated: Bool
     ) -> [TimeConstraint] {
-        if isNegated, case .time = moment {
+        if isNegated, moment.isWindow {
             guard let window = stageReader.window(of: moment), containment.run(of: place) != nil else {
                 return [.unknown]
             }
@@ -212,11 +190,9 @@ struct WhereaboutsReader {
     
     // MARK: - Private
     /// Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions), in each stage the reference may mean there, or where another stage holds the instants: each
-    /// stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
-    /// `located` reads the stage's position, and each instant at which the stage took part in an event where it did,
-    /// or it fails there. At any other instant the position is free, so it may lie elsewhere. A stay at a place that
-    /// may move is read as one `place` may contain.
+    /// propositions), in each stage the reference may mean there or where another stage holds them: each stay at a
+    /// place `place` may contain misses the window, and the stage's position fails at each anchor and presence in it.
+    /// Past a mover on the stay's chain, a stay that meets the window fails as `unknown`.
     private func failing(
         _ entity: String,
         stage: String?,
@@ -226,7 +202,10 @@ struct WhereaboutsReader {
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: entity, stage: stage, in: window) {
             for stay in stays(of: reading.key) where isMet(place, stay, reading.key) {
-                let missed = misses(reading.window, stay).or(meaning(stay, reading.key, isNegated: true), limit: limit)
+                var missed = misses(reading.window, stay).or(meaning(stay, reading.key, isNegated: true), limit: limit)
+                if stay.place != reading.key.entity, case .mover = containment.climb(from: stay.place, to: place) {
+                    missed = missed.or(.unknown, limit: limit)
+                }
                 constraints.append(missed.or(reading.others, limit: limit))
             }
             for anchor in choices.anchors(of: reading.key) {

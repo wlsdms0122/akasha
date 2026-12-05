@@ -14,6 +14,8 @@ struct PlaceContainment {
     let movers: Set<String>
     /// The movers a `location` effect moves, whose position is free between their lasting stays.
     let free: Set<String>
+    /// By mover, the places of its participant entries.
+    private let visited: [String: Set<String>]
     /// By place, the place its `within` names.
     private let parents: [String: String]
     /// By place, the places that contain it other than itself, the nearest first.
@@ -44,11 +46,15 @@ struct PlaceContainment {
         
         var movers = Set<String>()
         var free = Set<String>()
+        var visited: [String: Set<String>] = [:]
         for record in canon.records {
             guard let event = record.event else { continue }
             
             for participant in event.participants ?? [] where Self.isPlace(participant.entity, in: canon) {
                 movers.insert(participant.entity)
+                if let place = participant.place ?? event.place {
+                    visited[participant.entity, default: []].insert(place)
+                }
             }
             for effect in event.effects ?? [] {
                 if case let .location(entity, _, _, _, _) = effect, Self.isPlace(entity, in: canon) {
@@ -86,6 +92,7 @@ struct PlaceContainment {
         
         self.movers = movers
         self.free = free
+        self.visited = visited
         self.parents = within
         self.containers = containers
         self.runs = runs
@@ -99,6 +106,31 @@ struct PlaceContainment {
     /// The places that contain `place` other than itself.
     func containers(of place: String) -> [String] {
         containers[place] ?? []
+    }
+    
+    /// The places that contain `place` other than itself at some instant of some history: those on its `within`
+    /// chain, and past each mover on it the places of the mover's stays and what may contain them in turn. Past a
+    /// mover a `location` effect moves, whose position may lie anywhere, every other place.
+    func possibleContainers(of place: String) -> [String] {
+        guard !movers.isEmpty else { return containers(of: place) }
+        
+        var found: Set<String> = []
+        var pending = [place]
+        var climbed: Set<String> = []
+        while let next = pending.popLast() {
+            guard climbed.insert(next).inserted else { continue }
+            
+            let chain = [next] + containers(of: next)
+            for mover in chain where movers.contains(mover) {
+                guard !free.contains(mover) else { return places.filter { $0 != place } }
+                
+                pending += (visited[mover] ?? []).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+            }
+            found.formUnion(chain)
+        }
+        found.remove(place)
+        
+        return found.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
     /// The place the `within` of `place` names; `nil` for one in no place.

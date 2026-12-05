@@ -4,16 +4,15 @@
 //
 
 /// `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
-/// `true` where it is picked in every history and `open` where `during` picks it in some histories and not in others,
-/// or `undecided`, listed as an `open` one is (AKASHA-6, Answers).
-/// `entity` picks the events it is a participant of, is involved in, or is named in an effect of, as the effect's
-/// `entity` or `a`, `b`, `place`, `from` or an entry of `to`; `place` picks those with a place reference to a place it
-/// contains; `during` those whose start the time allows.
+/// `true` where it is picked in every history, `open` where in some and not others, or `undecided`, listed as `open`.
+/// `place` picks a reference whose `within` chain reaches it before any mover in every history; past a mover, where
+/// the reference's `located` there holds at some instant of its span, read with `during` as one proposition.
 struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     
     private let world: WorldHistory
+    private let containment: PlaceContainment
     private let entity: String?
     private let place: String?
     private let during: Time?
@@ -40,6 +39,7 @@ struct TimelineQuestion: Question {
         }
         
         self.world = input.world
+        self.containment = PlaceContainment(canon: input.world.canon)
         self.entity = entity
         self.place = place
         self.during = during
@@ -47,26 +47,20 @@ struct TimelineQuestion: Question {
     
     // MARK: - Public
     func answers(in branches: [String?]) -> [[JSONMember]] {
-        let containment = PlaceContainment(canon: world.canon)
-        
-        return branches.map { branch in
+        branches.map { branch in
             let events = world.canon.records.compactMap { record -> JSONValue? in
                 guard let event = record.event, event.holds(in: branch) else { return nil }
                 
                 if let entity, !names(entity, event) {
                     return nil
                 }
-                if let place, !places(of: event).contains(where: { containment.contains(place, $0) }) {
-                    return nil
-                }
-                var truth = Truth.true
-                if let during {
-                    let start = Anchor(event: record.id, point: .start)
-                    truth = world.supervaluation.truth(of: .when(point: start, time: during), in: branch)
-                    guard truth != .false else { return nil }
-                }
+                let start = Anchor(event: record.id, point: .start)
+                let required = during.map { [Proposition.when(point: start, time: $0)] } ?? []
+                let picked = place.map { picking(event, id: record.id, in: $0, with: required, branch: branch) }
+                    ?? truth(of: required, in: branch)
+                guard picked != .false else { return nil }
                 
-                return entry(of: record.id, truth: truth)
+                return entry(of: record.id, truth: picked)
             }
             
             return [JSONMember(name: "events", value: .array(events))]
@@ -112,18 +106,58 @@ struct TimelineQuestion: Question {
         }
     }
     
-    /// Its place references (AKASHA-4, Event fields read here): its `place`, the `place` of each entry of its
-    /// `participants`, and the `place` of each `location` effect.
-    private func places(of event: Event) -> [String] {
-        var places = event.place.map { [$0] } ?? []
-        places += (event.participants ?? []).compactMap(\.place)
+    /// The truth of the event's being picked by `place` and by `required`, `during`'s proposition where it is given.
+    private func picking(
+        _ event: Event,
+        id: String,
+        in place: String,
+        with required: [Proposition],
+        branch: String?
+    ) -> Truth {
+        var located: [Proposition] = []
+        for reference in references(of: event, id: id) {
+            switch containment.climb(from: reference.place, to: place) {
+            case .reached:
+                return truth(of: required, in: branch)
+                
+            case .missed:
+                continue
+                
+            case .mover:
+                located.append(.located(entity: reference.place, stage: nil, place: place, at: reference.span))
+            }
+        }
+        guard !located.isEmpty else { return .false }
+        
+        return world.supervaluation.truth(ofAny: located, with: required, in: branch)
+    }
+    
+    /// The truth of `during`'s proposition, `true` without one.
+    private func truth(of required: [Proposition], in branch: String?) -> Truth {
+        required.first.map { world.supervaluation.truth(of: $0, in: branch) } ?? .true
+    }
+    
+    /// Its place references (AKASHA-4, Event fields read here), each with the instants it holds: its `place` over the
+    /// event, the `place` of each entry of its `participants` over the entry's presence, and the `place` of each
+    /// `location` effect at the event's end.
+    private func references(of event: Event, id: String) -> [(place: String, span: Moment)] {
+        let start = TimePoint.event(id, .start)
+        let end = TimePoint.event(id, .end)
+        var references = event.place.map { [(place: $0, span: Moment.span(start, end))] } ?? []
+        for (index, participant) in (event.participants ?? []).enumerated() {
+            guard let place = participant.place else { continue }
+            
+            let from = participant.from == nil ? start : .entry(id, index: index, .start)
+            let to = participant.to == nil ? end : .entry(id, index: index, .end)
+            references.append((place: place, span: .span(from, to)))
+        }
         for effect in event.effects ?? [] {
             if case let .location(_, _, place, _, _) = effect {
-                places.append(place)
+                references.append((place: place, span: .span(end, end)))
             }
         }
         
-        return places
+        return references
     }
     
     /// The event's range: `earliest` its start's, `latest` its end's (AKASHA-8, Ranges, lengths and ages).

@@ -4,17 +4,10 @@
 //
 
 /// Reads the `way` open questions of a branch (AKASHA-4, Routes, Open questions; AKASHA-6, Open questions): each
-/// entity and two places, neither containing the other, with the pairs of stays of one stage there whose time between
-/// is less, in every history, than the known-way time of the trip between them, and that time.
-///
-/// Stays and stages are read as the `travel` check reads them: a stay is of a stage where its reference may mean no
-/// other stage that may hold it, and the time between two stays is read as its most over the histories. The known-way
-/// time is the least total `travel` over chains of the routes the trip may take, those holding in the branch, joined
-/// at the same place, from a place containing the one place but not the other to a place containing the other but not
-/// the one. A pair is left
-/// out where the time is not decided here: where the means the trip may have, or whether it may take a route with
-/// `period`, give different known-way times. Where the pairs of one entity and two places give different times, the
-/// least is written.
+/// entity and two places with the pairs of stays of one stage there whose time between is less, in every history,
+/// than the known-way time of the trip, read as the `travel` check reads stays and stages. A pair is left out where
+/// that time is not decided, and where, past a mover, either place may contain the other when the trip leaves or
+/// arrives; of pairs with different times the least is written.
 struct WayQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -43,7 +36,12 @@ struct WayQuestionReader {
                     for secondIndex in fixed[(position + 1)...] {
                         let (first, second) = (stays[firstIndex], stays[secondIndex])
                         let others = stays.indices.filter { $0 != firstIndex && $0 != secondIndex }.map { stays[$0] }
-                        guard let (gap, known) = question((first: first, second: second), others: others, in: history)
+                        guard let (gap, known) = question(
+                            (first: first, second: second),
+                            others: others,
+                            in: history,
+                            branch: branch
+                        )
                         else {
                             continue
                         }
@@ -98,7 +96,8 @@ struct WayQuestionReader {
     private func question(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
-        in history: History
+        in history: History,
+        branch: String?
     ) -> (Bound, Bound)? {
         let (first, second) = pair
         guard !history.travel.isNested(first.place, second.place), let gap = gap(pair, in: history) else { return nil }
@@ -118,7 +117,7 @@ struct WayQuestionReader {
         guard let known = times.first ?? nil, times.allSatisfy({ $0 == known }) else { return nil }
         
         let reach = history.travel.reach(of: known)
-        guard !reach.isTighter(than: gap) else { return nil }
+        guard !reach.isTighter(than: gap), isApart(pair, in: history, branch: branch) else { return nil }
         
         return (gap, known)
     }
@@ -187,6 +186,34 @@ struct WayQuestionReader {
         }
         
         return [after, before].reduce(Bound(0)) { most, bound in most.isTighter(than: bound) ? bound : most }
+    }
+    
+    /// Whether neither place of the pair contains the other, in every history, at each instant the trip between them
+    /// may leave or arrive; read only where a mover lies on the `within` chain of either.
+    private func isApart(_ pair: (first: Stay, second: Stay), in history: History, branch: String?) -> Bool {
+        let (first, second) = pair
+        guard !containment.isStatic(first.place) || !containment.isStatic(second.place) else { return true }
+        
+        var nodes = [first.to, second.from, second.to, first.from]
+        if mustPrecede(first.to, second.from, in: history) {
+            nodes = [first.to, second.from]
+        } else if mustPrecede(second.to, first.from, in: history) {
+            nodes = [second.to, first.from]
+        }
+        for node in nodes {
+            guard let point = history.point(of: node) else { return false }
+            
+            for (place, other) in [(first.place, second.place), (second.place, first.place)] {
+                let located = Proposition.located(entity: other, stage: nil, place: place, at: .span(point, point))
+                guard world.supervaluation.truth(of: located, in: branch) == .false else { return false }
+            }
+        }
+        
+        return true
+    }
+    
+    private func mustPrecede(_ from: Int, _ to: Int, in history: History) -> Bool {
+        history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
     }
     
     /// The means the trip between the two may have (AKASHA-4, Routes): where one stay ends by the other's start in
