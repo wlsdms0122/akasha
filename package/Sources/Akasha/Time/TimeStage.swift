@@ -8,6 +8,10 @@
 // constraint in ascending code point order of their ids, and gives for each of its records the range the rest of the
 // set allows each point the record's constraints place. In a world with branches one placement meets the constraints of
 // every branch at once, and a reason lists the branches its record holds in (AKASHA-9, Checking).
+//
+// Where the search over every record is cut at its limit, the stage refuses only where it proves no history: it
+// searches the records in growing prefixes of that order, and refuses with the set the filter leaves within the first
+// prefix left with none, as fewer records allow more histories, never fewer. Where none is, it accepts.
 struct TimeStage {
     // MARK: - Property
     private let table: PointTable
@@ -22,9 +26,10 @@ struct TimeStage {
     private let reader: RecordTimeReader
     // L of an age in the reference calendar, which `History` counts ages in.
     private let ageLength: Int?
+    private let visitLimit: Int
     
     // MARK: - Initializer
-    init(canon: Canon) {
+    init(canon: Canon, visitLimit: Int = TimeNetwork.visitLimit) {
         let table = PointTable()
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
         let referenceID = calendars.first { $0.1.base == nil }?.0
@@ -91,14 +96,34 @@ struct TimeStage {
         self.travel = travel
         self.reader = reader
         self.ageLength = try? formReader.ageLength(in: nil)
+        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
     func history() throws(StageRefusal<TimeReason>) -> History {
-        let solutions = network(of: records).solutions()
-        guard solutions.isEmpty else { return history(of: solutions) }
-        
-        let conflict = minimalConflict()
+        let whole = network(of: records)
+        let (solutions, outcome) = whole.searched()
+        switch outcome {
+        case .found:
+            return history(of: solutions)
+            
+        case .empty:
+            throw refusal(of: minimalConflict(of: records))
+            
+        case .cut:
+            guard whole.outcome == .cut, let prefix = conflictingPrefix() else { return history(of: solutions) }
+            
+            throw refusal(of: minimalConflict(of: prefix))
+        }
+    }
+    
+    // The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
+    func supervaluation() -> Supervaluation {
+        Supervaluation(table: table, reader: reader, records: records.map(\.constraints), visitLimit: visitLimit)
+    }
+    
+    // MARK: - Private
+    private func refusal(of conflict: [RecordTime]) -> StageRefusal<TimeReason> {
         let reasons = conflict.indices.map { index in
             let rest = conflict.indices.filter { $0 != index }.map { conflict[$0] }
             let history = history(of: network(of: rest).solutions())
@@ -107,21 +132,31 @@ struct TimeStage {
             
             return TimeReason(id: record.id, branches: branches[record.id], says: record.says, points: points)
         }
-        throw StageRefusal(reasons: reasons)
+        
+        return StageRefusal(reasons: reasons)
     }
     
-    // The truth of propositions across the histories the records allow. Where they allow none, it is `open`.
-    func supervaluation() -> Supervaluation {
-        Supervaluation(table: table, reader: reader, constraints: records.flatMap(\.constraints))
+    // The first of the prefixes of the records, each twice as long as the one before, that allows no history.
+    private func conflictingPrefix() -> [RecordTime]? {
+        var count = 1
+        while count < records.count {
+            let prefix = Array(records[..<count])
+            if network(of: prefix).outcome == .empty {
+                return prefix
+            }
+            count *= 2
+        }
+        
+        return nil
     }
     
-    // MARK: - Private
-    // The set a deletion filter leaves, which drops each record in turn where the rest still allow no history. The
-    // filter keeps a record exactly where the records it kept before it and those after it allow a history; so the
-    // next record it keeps is the last from which the kept records and the records from it on allow none, as the
-    // more records, the fewer histories. That record is found by halving the records left, and the filter ends where
-    // the kept records alone allow none. A search cut at its limit counts as a history, so the set always allows none.
-    private func minimalConflict() -> [RecordTime] {
+    // The set a deletion filter leaves of `records`, which allow no history: it drops each record in turn where the
+    // rest still allow none. The filter keeps a record exactly where the records it kept before it and those after it
+    // allow a history; so the next record it keeps is the last from which the kept records and the records from it on
+    // allow none, as the more records, the fewer histories. That record is found by halving the records left, and the
+    // filter ends where the kept records alone allow none. A search cut at its limit counts as a history, so the set
+    // always allows none.
+    private func minimalConflict(of records: [RecordTime]) -> [RecordTime] {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.
         var start = records.startIndex
@@ -145,7 +180,7 @@ struct TimeStage {
     }
     
     private func network(of records: [RecordTime]) -> TimeNetwork {
-        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
+        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints), visitLimit: visitLimit)
     }
     
     private func history(of solutions: [DistanceMatrix]) -> History {

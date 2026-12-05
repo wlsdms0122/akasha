@@ -4,7 +4,8 @@
 //
 
 // `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
-// `true` where it is picked in every history and `open` where `during` picks it in some histories and not in others.
+// `true` where it is picked in every history and `open` where `during` picks it in some histories and not in others,
+// or `undecided`, listed as an `open` one is (AKASHA-6, Answers).
 // `entity` picks the events it is a participant of, is involved in, or is named in an effect of, as the effect's
 // `entity` or `a`, `b`, `place`, `from` or an entry of `to`; `place` picks those with a place reference to a place it
 // contains; `during` those whose start the time allows.
