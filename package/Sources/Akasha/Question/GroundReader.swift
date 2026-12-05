@@ -473,6 +473,9 @@ struct GroundReader {
             
         case let .time(time):
             return points(of: time)
+            
+        case let .span(from, to):
+            return [from, to]
         }
     }
     

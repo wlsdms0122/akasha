@@ -48,6 +48,12 @@ struct TravelTime {
         return travel
     }
     
+    /// Whether what contains each place is the same at every instant of every history (`PlaceContainment.isStatic`),
+    /// so nesting and serving are read once for the trip.
+    func isSettled(_ place: String, _ other: String) -> Bool {
+        containment.isStatic(place) && containment.isStatic(other)
+    }
+    
     /// Whether one place contains the other, so the travel time is 0.
     func isNested(_ place: String, _ other: String) -> Bool {
         containment.contains(place, other) || containment.contains(other, place)

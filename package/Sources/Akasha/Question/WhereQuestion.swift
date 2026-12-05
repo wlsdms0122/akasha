@@ -3,14 +3,9 @@
 //  Akasha
 //
 
-/// `where` (AKASHA-6, Questions): each place where the entity's `located` proposition at an anchor's point or a time
-/// is `true`, and each where it is `open` and a stay makes it `true` in some history, with the events of the stays
-/// that may (AKASHA-4, Whereabouts in one history). Each where it is `undecided` is listed as an `open` one is
-/// (AKASHA-6, Answers).
-///
-/// A place is a candidate where a stay of a stage the reading may mean lies at a place it contains; a `located` that is
-/// `true` needs such a stay, as a position no stay gives is free. A stay may make it `true` where its stage may hold
-/// the point and the stay may hold it, as far as the bounds between their points tell.
+/// `where` (AKASHA-6, Questions): each place where the entity's `located` proposition is `true`, and each where it is
+/// `open` or `undecided` and a stay may make it `true`, with the events of those stays. A candidate is a place that may
+/// contain the place of a stay that may hold the point, at some instant (`PlaceContainment.possibleContainers(of:)`).
 struct WhereQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -48,11 +43,11 @@ struct WhereQuestion: Question {
         }.filter { stay in
             history.mayFollow(fromNode: stay.from, toNode: node) && history.mayFollow(fromNode: node, toNode: stay.to)
         }
-        var places: Set<String> = []
-        for stay in stays {
-            places.insert(stay.place)
-            places.formUnion(containment.containers(of: stay.place))
+        var containers: [String: Set<String>] = [:]
+        for stay in stays where containers[stay.place] == nil {
+            containers[stay.place] = Set(containment.possibleContainers(of: stay.place) + [stay.place])
         }
+        let places = containers.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         
         return places.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }.compactMap { place in
             let located = Proposition.located(
@@ -62,7 +57,7 @@ struct WhereQuestion: Question {
                 at: reading.moment
             )
             let truth = world.supervaluation.truth(of: located, in: branch)
-            let events = Set(stays.filter { containment.contains(place, $0.place) }.map(\.event))
+            let events = Set(stays.filter { containers[$0.place]?.contains(place) ?? false }.map(\.event))
             guard truth == .true || (truth == .open || truth == .undecided) && !events.isEmpty else { return nil }
             
             let sorted = events.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }

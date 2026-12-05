@@ -133,7 +133,7 @@ These give the time propositions of [AKASHA-2](../AKASHA-2/SPEC.md) their meanin
 - **lived**: `value` is a span, and the proposition holds when the personal time at `to` less the personal time at `from`, each in the stage a reference to the entity means at that point, is a length the span lasts ([AKASHA-3](../AKASHA-3/SPEC.md#spans)). Where the reference means no stage at either point, it is `false`.
 - **elapsed**: `value` is a span, and it holds when the point `to` lies in the granule the span places after the one holding `from`, as an offset places it.
 - **precedes**: the end of `a` is not later than the start of `b`.
-- **exists**: `true` at an instant when the reference to the entity means there a stage that holds it, the stage `stage` names where given, and, for a place, a stage of each place that contains it holds it as well ([AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here)); otherwise `false`.
+- **exists**: `true` at an instant when the reference to the entity means there a stage that holds it, the stage `stage` names where given, and, for a place, a stage of each place that contains it there holds it as well ([AKASHA-4](../AKASHA-4/SPEC.md#event-fields-read-here)); otherwise `false`.
 
 A proposition whose `at` is an anchor is read at the anchor's point. One whose `at` is a time is, in a history, `true` when it is `true` at some instant the time allows, and `false` otherwise. "Nine years old in the spring of 2003" is true if she is nine on some day of that spring.
 

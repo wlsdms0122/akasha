@@ -23,7 +23,7 @@ Things that hold for a while are everywhere in a world's history: a steward who 
 | `kind` | a string: what sort of entity it is, for people. Akasha reads one kind, `"place"` |
 | `name` | optional string |
 | `aliases` | optional array of strings |
-| `within` | a place only: optional place id, the place that holds it ([AKASHA-4](../AKASHA-4/SPEC.md)) |
+| `within` | a place only: optional place id, the place that holds it until an event moves it ([AKASHA-4](../AKASHA-4/SPEC.md)) |
 | `attributes` | optional object from a key (string) to a value (any JSON value): values the entity has before any event changes them |
 | `relations` | optional array of `{"relation": <string>, "b": <id>}`: the entity is `relation` of `b`, the fluent `{"relation": {"a": <the entity>, "relation", "b"}}`, before any event changes it |
 

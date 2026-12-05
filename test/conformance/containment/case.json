@@ -1,0 +1,104 @@
+{
+ "steps": [
+  {
+   "batch": "batch.json",
+   "status": 0
+  },
+  {
+   "batch": "r-voyage-short.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-ship-at-sea.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-treaty-instant.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-walk-short.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "checks",
+   "ids": [
+    null
+   ]
+  },
+  {
+   "batch": "r-rite.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev_rite",
+    "ev_tree_falls"
+   ]
+  },
+  {
+   "batch": "r-cycle.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "time",
+   "ids": [
+    "ev_lift",
+    "ev_voyage"
+   ]
+  },
+  {
+   "ask": "truth",
+   "input": "truth.json",
+   "status": 0,
+   "answer": "truth-answer.json"
+  },
+  {
+   "batch": "batch-court.json",
+   "status": 0
+  },
+  {
+   "ask": "timeline",
+   "input": "timeline.json",
+   "status": 0,
+   "answer": "timeline-answer.json"
+  },
+  {
+   "ask": "timeline",
+   "input": "timeline-during.json",
+   "status": 0,
+   "answer": "timeline-during-answer.json"
+  },
+  {
+   "ask": "where",
+   "input": "where.json",
+   "status": 0,
+   "answer": "where-answer.json"
+  },
+  {
+   "ask": "truth",
+   "input": "grounds.json",
+   "status": 0,
+   "answer": "grounds-answer.json"
+  },
+  {
+   "ask": "open",
+   "input": "open.json",
+   "status": 0,
+   "answer": "open-answer.json"
+  }
+ ]
+}

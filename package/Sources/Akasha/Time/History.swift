@@ -170,6 +170,11 @@ struct History {
         nodes[point]
     }
     
+    /// The point of the records whose node is `node`; `nil` where none is.
+    func point(of node: Int) -> TimePoint? {
+        nodes.first { $0.value == node }?.key
+    }
+    
     /// How far the node `end` lies after the node `start`.
     func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
         let ranges = solutions.map { $0.distance(from: start, to: end) }
