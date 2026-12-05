@@ -4,9 +4,10 @@
 //
 
 /// `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
-/// `true` where it is picked in every history, `open` where in some and not others, or `undecided`, listed as `open`.
-/// `place` picks a reference whose `within` chain reaches it before any mover in every history; past a mover, where
-/// the reference's `located` there holds at some instant of its span, read with `during` as one proposition.
+/// `true` where it is picked in every history, `open` where in some and not others, or `undecided`, listed as `open`,
+/// in the order of their starts. `place` picks a reference whose `within` chain reaches it before any mover in every
+/// history; past a mover, where the reference's `located` there holds at some instant of its span, read with `during`
+/// as one proposition.
 struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -50,26 +51,60 @@ struct TimelineQuestion: Question {
     // MARK: - Public
     func answers(in branches: [String?]) -> [[JSONMember]] {
         branches.map { branch in
-            let events = world.canon.records.compactMap { record -> JSONValue? in
-                guard let event = record.event, event.holds(in: branch) else { return nil }
+            var entries: [String: JSONValue] = [:]
+            for record in world.canon.records {
+                guard let event = record.event, event.holds(in: branch) else { continue }
                 
                 if let entity, !names(entity, event) {
-                    return nil
+                    continue
                 }
                 let start = Anchor(event: record.id, point: .start)
                 let required = during.map { [Proposition.when(point: start, time: $0)] } ?? []
                 let picked = place.map { picking(event, id: record.id, in: $0, with: required, branch: branch) }
                     ?? truth(of: required, in: branch)
-                guard picked != .false else { return nil }
+                guard picked != .false else { continue }
                 
-                return entry(of: record.id, truth: picked)
+                entries[record.id] = entry(of: record.id, truth: picked)
             }
+            let events = ordered(Array(entries.keys)).compactMap { entries[$0] }
             
             return [JSONMember(name: "events", value: .array(events))]
         }
     }
     
     // MARK: - Private
+    /// The events in a topological order of the order of their starts (`History.startsBefore`), the least id in
+    /// ascending code point order first where more than one may come next (AKASHA-6, Timeline).
+    private func ordered(_ events: [String]) -> [String] {
+        let sorted = events.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+        var successors = Array(repeating: [Int](), count: sorted.count)
+        var waiting = Array(repeating: 0, count: sorted.count)
+        for (index, first) in sorted.enumerated() {
+            for (other, second) in sorted.enumerated() where index != other {
+                guard world.history.startsBefore(first, second) else { continue }
+                
+                successors[index].append(other)
+                waiting[other] += 1
+            }
+        }
+        
+        var isListed = Array(repeating: false, count: sorted.count)
+        var listed: [String] = []
+        while listed.count < sorted.count {
+            // Where every event left waits on another, the least id left comes next, so each event is listed once.
+            let free = sorted.indices.first { !isListed[$0] && waiting[$0] == 0 }
+            guard let next = free ?? sorted.indices.first(where: { !isListed[$0] }) else { break }
+            
+            isListed[next] = true
+            listed.append(sorted[next])
+            for successor in successors[next] {
+                waiting[successor] -= 1
+            }
+        }
+        
+        return listed
+    }
+    
     private func names(_ entity: String, _ event: Event) -> Bool {
         if (event.participants ?? []).contains(where: { $0.entity == entity }) {
             return true

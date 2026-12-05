@@ -17,18 +17,36 @@ struct OpenQuestionReader {
     }
     
     // MARK: - Public
-    /// `nil` is the one branch of a world without branches.
-    func questions(in branch: String?) -> [OpenQuestionEntry] {
-        let entries = undecided(in: branch)
-            + times(in: branch)
-            + SourceQuestionReader(world: world).questions(in: branch)
-            + WayQuestionReader(world: world).questions(in: branch)
-            + claims(in: branch)
+    /// `nil` is the one branch of a world without branches; `kinds` the kinds gathered, each read only where given.
+    func questions(
+        in branch: String?,
+        of kinds: [OpenQuestionKind] = OpenQuestionKind.allCases
+    ) -> [OpenQuestionEntry] {
+        let entries = kinds.flatMap { questions(of: $0, in: branch) }
         
         return entries.sorted { $0.precedes($1) }
     }
     
     // MARK: - Private
+    private func questions(of kind: OpenQuestionKind, in branch: String?) -> [OpenQuestionEntry] {
+        switch kind {
+        case .undecided:
+            return undecided(in: branch)
+            
+        case .time:
+            return times(in: branch)
+            
+        case .source:
+            return SourceQuestionReader(world: world).questions(in: branch)
+            
+        case .way:
+            return WayQuestionReader(world: world).questions(in: branch)
+            
+        case .claim:
+            return claims(in: branch)
+        }
+    }
+    
     private func undecided(in branch: String?) -> [OpenQuestionEntry] {
         world.canon.records.compactMap { record in
             guard case .open = record.form, record.holds(in: branch) else { return nil }
