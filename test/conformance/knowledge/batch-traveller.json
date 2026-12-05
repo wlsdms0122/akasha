@@ -1,0 +1,144 @@
+{
+ "rationale": "kael is born in year 1, leaves in year 31 and arrives, as old as he left, in year 5; in year 20 of his first stage he learns of the poisoning of year 2; in year 6 the later stage has lived 31 years and knows of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poison",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kael"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_depart",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 31,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kael",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kael",
+      "from": "ev_depart"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "stage": "ev_birth",
+      "of": "ev_poison"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "knows": {
+      "entity": "kael",
+      "stage": "ev_arrive",
+      "event": "ev_poison",
+      "at": "ev_late"
+     }
+    }
+   }
+  }
+ ]
+}

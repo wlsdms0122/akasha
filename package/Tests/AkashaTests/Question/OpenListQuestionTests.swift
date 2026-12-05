@@ -20,23 +20,6 @@ struct OpenListQuestionTests {
             , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
             """#)
     ]
-    /// Mara takes part in the feast in year 11. Orin tells Mara of it in year 12 and acts on Mara having been there in
-    /// years 12 and 14; Mara tells Orin of it in year 13.
-    private static let sourceWorld = [TimeFixture.calendar, mara, orin] + [
-        TimeFixture.event("ev_feast", TimeFixture.year(11) + #", "participants": [{"entity": "mara"}]"#),
-        TimeFixture.event("ev_tell", TimeFixture.year(12) + #"""
-            , "effects": [{"kind": "learns", "entity": "mara", "of": "ev_feast", "from": "orin"}]
-            """#),
-        TimeFixture.event("ev_act_early", TimeFixture.year(12) + #"""
-            , "uses": [{"entity": "orin", "that": {"did": {"entity": "mara", "event": "ev_feast"}}}]
-            """#),
-        TimeFixture.event("ev_recount", TimeFixture.year(13) + #"""
-            , "effects": [{"kind": "learns", "entity": "orin", "of": "ev_feast", "from": "mara"}]
-            """#),
-        TimeFixture.event("ev_act", TimeFixture.year(14) + #"""
-            , "uses": [{"entity": "orin", "that": {"did": {"entity": "mara", "event": "ev_feast"}}}]
-            """#)
-    ]
     
     private let fixture = QuestionFixture()
     
@@ -56,48 +39,6 @@ struct OpenListQuestionTests {
             {"questions": [{"kind": "undecided", "id": "op_heir"},
                            {"kind": "time", "event": "ev_later"},
                            {"kind": "claim", "claim": "ev_tale/0"}]}
-            """#)
-        #expect(answer == expected)
-    }
-    
-    @Test("a telling or acting with no source surely before it is listed, and one with a source is not")
-    func listsSource() throws {
-        // Given
-        let world = try fixture.world(Self.sourceWorld)
-        let sut = OpenListQuestion(try fixture.input("{}", in: world))
-        
-        // When
-        let answer = try fixture.answer(of: sut)
-        
-        // Then
-        let expected = try fixture.expected(#"""
-            {"questions": [{"kind": "source", "entity": "orin", "event": "ev_feast", "by": ["ev_tell"]},
-                           {"kind": "source", "entity": "orin",
-                            "that": {"did": {"entity": "mara", "event": "ev_feast"}}, "by": ["ev_act_early"]}]}
-            """#)
-        #expect(answer == expected)
-    }
-    
-    @Test("a telling after a stop of knowing with no later source is listed")
-    func listsSourceAfterStop() throws {
-        // Given
-        let world = try fixture.world([TimeFixture.calendar, Self.mara, Self.orin] + [
-            TimeFixture.event("ev_feast", TimeFixture.year(11) + #", "participants": [{"entity": "mara"}]"#),
-            TimeFixture.event("ev_forget", TimeFixture.year(12) + #"""
-                , "effects": [{"kind": "learns", "entity": "mara", "of": "ev_feast", "ends": true}]
-                """#),
-            TimeFixture.event("ev_recount", TimeFixture.year(13) + #"""
-                , "effects": [{"kind": "learns", "entity": "orin", "of": "ev_feast", "from": "mara"}]
-                """#)
-        ])
-        let sut = OpenListQuestion(try fixture.input("{}", in: world))
-        
-        // When
-        let answer = try fixture.answer(of: sut)
-        
-        // Then
-        let expected = try fixture.expected(#"""
-            {"questions": [{"kind": "source", "entity": "mara", "event": "ev_feast", "by": ["ev_recount"]}]}
             """#)
         #expect(answer == expected)
     }

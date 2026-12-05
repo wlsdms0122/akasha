@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-people.json", "status": 0},
+  {"ask": "open", "input": "open.json", "with": "with-telling.json", "status": 0, "answer": "open-telling-answer.json"},
+  {"ask": "open", "input": "open.json", "with": "with-forgetting.json", "status": 0,
+   "answer": "open-forgetting-answer.json"}
+ ]
+}

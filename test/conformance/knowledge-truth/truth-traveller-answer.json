@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "mara's later stage knows in year 6 the meeting of year 3 her first stage took part in",
+   "truth": "true"
+  },
+  {
+   "label": "mara's later stage knows the meeting of year 3 in year 3",
+   "truth": "false"
+  }
+ ]
+}
