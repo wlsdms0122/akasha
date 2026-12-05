@@ -5,13 +5,16 @@
 
 // `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
 // placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
-// type or kind its field requires. Marks no history can place refuse, with one reason at `/marks`.
+// type or kind its field requires. With `part`, a truth is taken over the constraints of the records it names and of
+// the marks alone. Marks no history can place refuse, with one reason at `/marks`.
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     
     private let world: WorldHistory
     private let marks: [Mark]
+    // The ids of the records in the part with the marks' own, where the input gives `part`.
+    private let part: Set<String>?
     // In the order asked, each proposition with the ids it names.
     private let items: [(label: String, proposition: Proposition, references: [Reference])]
     
@@ -34,6 +37,8 @@ struct TruthQuestion: Question {
                 marks.append(read)
             }
         }
+        
+        let part = input.reader.ids(input.field("part"), of: .record).map { Set($0).union(ids.values) }
         
         var items: [(label: String, proposition: Proposition, references: [Reference])] = []
         let start = input.reader.problemCount
@@ -58,6 +63,7 @@ struct TruthQuestion: Question {
         
         self.world = input.world
         self.marks = marks
+        self.part = part
         self.items = items
     }
     
@@ -70,7 +76,7 @@ struct TruthQuestion: Question {
             let answers = items.map { item in
                 let isInCanon = item.references.allSatisfy { $0.reason(of: "", in: marked.canon) == nil }
                 let truth = isInCanon
-                    ? marked.supervaluation.truth(of: item.proposition, in: branch).rawValue
+                    ? truth(of: item.proposition, in: branch, over: marked.supervaluation).rawValue
                     : "not-in-canon"
                 
                 return JSONValue.object(JSONObject(distinct: [
@@ -84,6 +90,12 @@ struct TruthQuestion: Question {
     }
     
     // MARK: - Private
+    private func truth(of proposition: Proposition, in branch: String?, over supervaluation: Supervaluation) -> Truth {
+        guard let part else { return supervaluation.truth(of: proposition, in: branch) }
+        
+        return supervaluation.truth(of: proposition, in: branch, over: part)
+    }
+    
     // A mark, `{"time": <time>, "occurrence_of"?: <recurrence id>}`, whose time is read with every mark's anchor
     // written as its event's; `nil` where it is not of its form.
     private static func mark(
