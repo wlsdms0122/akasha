@@ -198,10 +198,10 @@ struct WhereaboutsReader {
         )
     }
     
-    // Where `node` lies nearer to the stay than the travel time between its place and `place`, with the strongest
-    // travel time the trip may have; negated, where it does not, with the weakest. One alternative inside the stay,
-    // and on each side of it one for each way the routes' periods may stand. `unknown` where the routes are too many
-    // or their numbers leave `Int`'s range.
+    // Where `node` lies nearer to the stay than the travel time between its place and `place`; negated, where it does
+    // not. One alternative inside the stay, and on each side of it one for each way the routes' periods may stand.
+    // Where the travel times the trip may have give more than one reach, the instants between the least and the
+    // greatest are `unknown`. `unknown` where the routes are too many or their numbers leave `Int`'s range.
     private func nearness(
         of stay: Stay,
         _ key: StageKey,
@@ -222,8 +222,11 @@ struct WhereaboutsReader {
             // Inside the stay no trip lies between, so no period decides a route there.
             let anyRoutes = TripRoutes(atoms: [], taken: fixed, undecided: periodic)
             let inside = try reach(stay.place, place, routes: anyRoutes, means: [nil] + byMeans)
-            if (isNegated ? inside.weakest : inside.strongest).isSatisfiable != isNegated {
+            let isNear = (surely: inside.weakest.isSatisfiable, maybe: inside.strongest.isSatisfiable)
+            if isNegated ? !isNear.maybe : isNear.surely {
                 alternatives.append(self.inside(stay, node))
+            } else if isNear.surely != isNear.maybe {
+                alternatives.append(self.inside(stay, node) + [.unknown])
             }
             let sides: [(leave: Int, arrive: Int, means: [String?])] = [
                 (leave: stay.to, arrive: node, means: [nil]),
@@ -237,14 +240,15 @@ struct WhereaboutsReader {
                 for way in ways {
                     let routes = TripRoutes(atoms: way.atoms, taken: fixed + way.taken, undecided: way.undecided)
                     let bounds = try reach(stay.place, place, routes: routes, means: side.means)
-                    let within = TimeAtom.difference(
-                        from: side.leave,
-                        to: side.arrive,
-                        most: isNegated ? bounds.weakest : bounds.strongest
-                    )
-                    let distance = isNegated ? within.negation() : [within]
                     let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
-                    alternatives.append([after] + way.atoms + distance)
+                    let exact = isNegated ? bounds.strongest : bounds.weakest
+                    let surely = distance(from: side.leave, to: side.arrive, within: exact, isNegated: isNegated)
+                    alternatives.append([after] + way.atoms + surely)
+                    if bounds.weakest != bounds.strongest {
+                        let loose = isNegated ? bounds.weakest : bounds.strongest
+                        let gap = distance(from: side.leave, to: side.arrive, within: loose, isNegated: isNegated)
+                        alternatives.append([after] + way.atoms + gap + [.unknown])
+                    }
                 }
             }
         } catch {
@@ -255,8 +259,15 @@ struct WhereaboutsReader {
         return TimeConstraint(alternatives: alternatives)
     }
     
-    // For each periodic route, either an instant its period allows lies inside the trip, so some history has one and
-    // the trip may take it, or none does or that is not known, and it may or may not: one way for each choice.
+    // `arrive` lies within `reach` of `leave`; negated, beyond it.
+    private func distance(from leave: Int, to arrive: Int, within reach: Bound, isNegated: Bool) -> [TimeAtom] {
+        let within = TimeAtom.difference(from: leave, to: arrive, most: reach)
+        
+        return isNegated ? within.negation() : [within]
+    }
+    
+    // For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
+    // none does, and it may not, or that is not known, and it may or may not: one way for each choice.
     private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
         var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
         for index in periodic {
