@@ -13,7 +13,7 @@ Akasha is the archive of one fictional world. Its **author**, whoever decides wh
 - **The canon is the history, not a work.** Works are not stored. A work shows part of the history in its own order, often through someone's eyes, and what its audience has been shown by a given point is the work's to track.
 - **The canon is written from the omniscient view.** Facts are so. What a character believes or says is recorded as theirs, and its truth is computed against the facts.
 - **The order the canon is written in is its own.** It is unrelated to world time and to the order of any work. What no work has revealed yet, and may never reveal, is canon like the rest.
-- **World time is counted on the world's own calendar,** which the world defines as data ([AKASHA-3](AKASHA-3/SPEC.md)).
+- **World time is counted on the world's own calendar,** which the world defines as data once it says a date or a span ([AKASHA-3](AKASHA-3/SPEC.md)).
 - **Akasha holds no language model.** Turning prose or the author's intent into records is the work of whoever writes to it, usually an LLM session. Akasha validates, computes and answers without one, the same way every time.
 - **Akasha does the arithmetic.** Dates, ages, elapsed time, travel, who knows what and when, and the truth of every claim follow from the records. Whoever writes the records states what was said and computes nothing.
 - **Akasha does not choose the history.** Where the history is undecided it keeps the question open. Where a change conflicts it says what conflicts and where things could still fit, and the choice stays with the author.
