@@ -97,7 +97,7 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
 
 Leave out what the author has not decided. An event without `time` lies wherever the other records allow, and Akasha lists it as an open `time` question.
 
-### Route ([AKASHA-4](spec/AKASHA-4/SPEC.md#routes))
+### Route ([AKASHA-11](spec/AKASHA-11/SPEC.md#routes))
 
 Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks stage, unless a `location` effect with `way` between them explains the move.
 
