@@ -20,6 +20,30 @@ Akasha is the archive of one fictional world. Its **author**, whoever decides wh
 - **Only what is surely contradictory is refused.** What is unknown or undecided is accepted and answered as open.
 - **A change shows what it moves.** Before and after any change the author can see every date, truth and choice it shifts, not only whether it was accepted.
 
+## The world model
+
+Akasha does not simulate a world. It holds the concepts a world told in text stands on, the world's spacetime and what the beings in it are and hold, and computes from them what the records imply.
+
+- **Time** is the ground. The world has one clock, counted on its own calendars, with their eras, parts and recurrences, and every record lies somewhere on it. Where the history runs more than one course, time branches, and each branch is one course on that clock.
+- **Space** is the world's places, each within the places that contain it.
+- **Events** are what happens: each lies over a stretch of time at a place, with those who take part in it present there.
+- **Change** is what starts and stops holding in time. A fluent holds from a start until a stop, and nothing changes without a record of it.
+- **Existence.** An entity is in the world over its stages. Outside them it is out of world time: at no place, in no event and of no age, while what it knows, believes and holds goes on in its own order.
+- **A stage is a worldline.** At each instant it holds, it is at one place, and it has a clock of its own, its personal time. The stages of one entity form one line.
+- **Causal structure.** How soon anything can get from one place to another, by any means or by a named one, is what the routes say, and an entity comes to know only along a way: taking part, being told, finding out.
+- **Knowing, believing and saying.** What an entity knows is true. What it believes or says may not be, and its truth is computed against the facts. What it does may rest on what it knows.
+- **Truth.** The records allow one or more histories, each a course the world may have taken, and a proposition is true where it holds in every one ([AKASHA-2](AKASHA-2/SPEC.md)).
+
+The world's dynamics, what follows from what, are not held. Everything else an author records, a mood, an alliance, a title, is a fluent of the author's own keys, which Akasha follows in time without knowing what it means.
+
+A rule Akasha applies is one of three kinds:
+
+- **A definition** says what a concept is, and holds in every world: what is known is true, a stage is at one place at an instant, an entity out of world time is at no place.
+- **A default** says how a world goes where the records say nothing, and holds until a record says otherwise: personal time runs with world time unless `lived` says how much was lived, and one who takes part in an event knows it unless the entry says `"knows": false`.
+- **A law of the world** holds only where the author records it: the least time between two places is a route, and a move whose `way` explains it is not held to the routes.
+
+A concept enters the world model only where its rules close over the records, and hold whatever the world is like. A world that breaks a default or has no such law needs nothing from Akasha but its records.
+
 ## How the specification works
 
 The specification is a record of decisions, kept as specs. A spec is not rewritten once it is decided. When what it decides has to change, a new spec replaces it, and the old one stays where it was: what held before is still there to read, it is plain that it no longer holds, and the spec that replaced it says what holds instead. So the specification is also the project's history, and it can be read in the order things were decided.
