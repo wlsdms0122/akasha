@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "timeline", "input": "timeline-teo.json", "status": 0, "answer": "timeline-teo-answer.json"},
+  {"ask": "open", "input": "open-all.json", "status": 0, "answer": "open-all-answer.json"},
+  {"ask": "open", "input": "open-undecided.json", "status": 0, "answer": "open-undecided-answer.json"},
+  {"ask": "open", "input": "open-time.json", "status": 0, "answer": "open-time-answer.json"},
+  {"ask": "open", "input": "open-unknown.json", "status": 1, "stage": "question", "answer": "open-unknown-answer.json"},
+  {"ask": "changes", "input": "changes-teo-attributes.json", "status": 0, "answer": "changes-teo-attributes-answer.json"},
+  {"ask": "changes", "input": "changes-teo-relations.json", "status": 0, "answer": "changes-teo-relations-answer.json"}
+ ]
+}

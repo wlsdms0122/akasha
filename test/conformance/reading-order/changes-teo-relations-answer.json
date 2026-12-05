@@ -1,0 +1,44 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "stop",
+      "event": "ev_exodus",
+      "fluent": {
+        "relation": {
+          "a": "teo",
+          "b": "mira",
+          "relation": "ward_of"
+        }
+      },
+      "lived": null,
+      "range": {
+        "earliest": null,
+        "latest": null
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_impact",
+      "fluent": {
+        "relation": {
+          "a": "teo",
+          "b": "mira",
+          "relation": "ward_of"
+        }
+      },
+      "lived": null,
+      "range": {
+        "earliest": null,
+        "latest": null
+      }
+    }
+  ]
+}

@@ -1,18 +1,6 @@
 {
   "events": [
     {
-      "id": "ev_bram_tells",
-      "range": {
-        "earliest": {
-          "day": 10,
-          "month": 6,
-          "year": 320
-        },
-        "latest": null
-      },
-      "truth": "true"
-    },
-    {
       "id": "ev_fire",
       "range": {
         "earliest": {
@@ -25,6 +13,18 @@
           "month": 6,
           "year": 320
         }
+      },
+      "truth": "true"
+    },
+    {
+      "id": "ev_bram_tells",
+      "range": {
+        "earliest": {
+          "day": 10,
+          "month": 6,
+          "year": 320
+        },
+        "latest": null
       },
       "truth": "true"
     },

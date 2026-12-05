@@ -1,0 +1,192 @@
+{
+ "rationale": "a star fall told only with after anchors, a dated war and its battle, and the author's open question",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "teo",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_impact",
+    "summary": "A star falls on the valley",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "teo",
+      "relation": "ward_of",
+      "b": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_extinction",
+    "summary": "The valley's herds die out",
+    "time": {
+     "after": "ev_impact"
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "teo",
+      "key": "mood",
+      "value": "grief"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_exodus",
+    "summary": "Teo and Mira leave the valley",
+    "time": {
+     "after": "ev_extinction"
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     },
+     {
+      "entity": "mira"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "teo",
+      "key": "home",
+      "value": "north"
+     },
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "home",
+      "value": "north"
+     },
+     {
+      "kind": "relation",
+      "a": "teo",
+      "relation": "ward_of",
+      "b": "mira",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dream",
+    "summary": "Teo dreams of the sea",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_war",
+    "summary": "The border war",
+    "time": {
+     "at": {
+      "year": 5
+     }
+    },
+    "end": {
+     "at": {
+      "year": 8
+     }
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_battle",
+    "summary": "The battle at the ford",
+    "time": {
+     "after": "ev_war",
+     "within": {
+      "year": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "open",
+    "id": "op_cause",
+    "question": "What made the star fall?",
+    "about": [
+     "ev_impact"
+    ]
+   }
+  }
+ ]
+}
