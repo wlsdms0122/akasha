@@ -1,0 +1,45 @@
+{
+ "rationale": "a rite in the hollow after the tree that holds it falls",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tree_falls",
+    "summary": "ev_tree_falls",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 7,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_tree",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rite",
+    "summary": "ev_rite",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 7,
+      "day": 30,
+      "hour": 0
+     }
+    },
+    "place": "pl_hollow"
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "mira-kingdom-b-at-toast",
+   "truth": "true"
+  },
+  {
+   "label": "mira-kingdom-a-at-dinner",
+   "truth": "open"
+  },
+  {
+   "label": "mira-harbor-b-at-dinner",
+   "truth": "false"
+  },
+  {
+   "label": "ship-harbor-a-at-day-5",
+   "truth": "true"
+  },
+  {
+   "label": "ship-at-itself",
+   "truth": "true"
+  },
+  {
+   "label": "elder-plains-at-council",
+   "truth": "false"
+  },
+  {
+   "label": "elder-kingdom-a-at-council",
+   "truth": "open"
+  },
+  {
+   "label": "oren-kingdom-a-at-fair",
+   "truth": "true"
+  },
+  {
+   "label": "oren-kingdom-a-at-census",
+   "truth": "false"
+  },
+  {
+   "label": "oren-kingdom-b-at-census",
+   "truth": "true"
+  }
+ ]
+}
