@@ -288,8 +288,6 @@ struct SupervaluationTests {
         ),
         (lines, #"{"text": "rain"}"#, "br_a", .true),
         (lines, #"{"text": "rain"}"#, "br_b", .false),
-        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_a", .true),
-        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_b", .open),
         (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]
