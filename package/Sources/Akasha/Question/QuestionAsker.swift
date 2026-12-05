@@ -23,7 +23,8 @@ struct QuestionAsker {
             "changes": ChangesQuestion.self,
             "timeline": TimelineQuestion.self,
             "search": SearchQuestion.self,
-            "open": OpenListQuestion.self
+            "open": OpenListQuestion.self,
+            "fit": FitQuestion.self
         ]
     }
     
