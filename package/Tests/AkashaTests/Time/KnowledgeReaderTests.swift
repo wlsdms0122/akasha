@@ -270,6 +270,15 @@ struct KnowledgeReaderTests {
             ],
             ["ev_poison", "ev_use"]
         ),
+        // Kael uses that Osric poisoned a year before the poisoning, knowing neither that nor the poisoning by then.
+        (
+            people + [
+                osric,
+                event("ev_use", #"\#(TimeFixture.year(1)), "uses": [{"entity": "kael", "that": \#(poisoned)}]"#),
+                event("ev_poison", #"\#(TimeFixture.year(2)), "participants": [{"entity": "osric"}]"#)
+            ],
+            ["ev_poison", "ev_use"]
+        ),
         // Somebody knows of the poisoning a year before it.
         (
             people + [

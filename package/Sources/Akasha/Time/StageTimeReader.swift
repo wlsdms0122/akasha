@@ -401,9 +401,9 @@ struct StageTimeReader {
     
     // In each branch the later start holds in, personal time at it is that at the stop it continues, grown by as long
     // as `lived` lasts: the stop as read in that branch where the stop's event holds there, and otherwise as read in
-    // the one branch it holds in (AKASHA-9, Stages across branches).
+    // the one branch it holds in (AKASHA-9, Stages across branches). `unknown` where it is not read.
     private func continuing(_ entity: String, at event: String, from stop: String, lived: Span?) -> TimeConstraint? {
-        guard map.tracksPersonalTime(of: entity) else { return nil }
+        guard map.tracksPersonalTime(of: entity) else { return .unknown }
         
         let range: DistanceRange?
         do {
@@ -421,6 +421,7 @@ struct StageTimeReader {
             } else if stopBranches.count == 1 {
                 read = stopBranches[0]
             } else {
+                atoms.append(.unknown)
                 continue
             }
             guard
@@ -428,6 +429,7 @@ struct StageTimeReader {
                 let start = frame.start,
                 let lag = map.lag(ofStopOf: entity, at: stop, in: read)
             else {
+                atoms.append(.unknown)
                 continue
             }
             
