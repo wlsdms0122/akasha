@@ -5,24 +5,24 @@
 
 /// Reads whether a place contains another at one instant in one history (AKASHA-4, Event fields read here): a place
 /// contains itself, and another where `located` of that one at it is `true` there. The climb up `within` decides alone
-/// until it meets a mover; past one it reads the mover's `located` (`WhereaboutsReader`), whose stays' places climb in
-/// turn. Each polarity is written on its own: `holding` where it contains, `failing` where it does not.
+/// until it meets a mover; past one it reads a truth node (`TruthDefinitions`) standing for the mover's `located`
+/// (`WhereaboutsReader`) holding, or failing, whose stays' places climb in turn. Each polarity is written on its own:
+/// `holding` where it contains, `failing` where it does not.
 ///
-/// A climb that comes back to a mover it passed reads a cycle, which no history has (`WhereaboutsReader.cycles(at:)`):
-/// it holds nowhere and fails everywhere there.
-///
-/// A position is a place number (`ChoiceTable`), and the places a place contains at the instant are no longer one run
-/// of numbers: they are pieces (`PlacePiece`), each in it always, never, or where it contains the piece's mover.
+/// The node of a place, a mover and a polarity is made once for the reader, so a reading that comes back to a mover
+/// reads the node being defined. A position is a place number (`ChoiceTable`), and the places a place contains at the
+/// instant are no longer one run of numbers: they are pieces (`PlacePiece`), each in it always, never, or where it
+/// contains the piece's mover.
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
     let node: Int
     private let whereabouts: WhereaboutsReader
     private let containment: PlaceContainment
+    /// The truth nodes the reading defines, and their definitions.
+    let definitions: TruthDefinitions
     /// By stage of a free mover, the node of its position at the instant; `nil` where none is read there.
     private let positions: [StageKey: Int]?
-    /// The movers the climb has passed.
-    private let visited: Set<String>
     
     // MARK: - Initializer
     init(
@@ -30,13 +30,13 @@ struct ContainmentReader {
         whereabouts: WhereaboutsReader,
         containment: PlaceContainment,
         positions: [StageKey: Int]?,
-        visited: Set<String> = []
+        definitions: TruthDefinitions
     ) {
         self.node = node
         self.whereabouts = whereabouts
         self.containment = containment
         self.positions = positions
-        self.visited = visited
+        self.definitions = definitions
     }
     
     // MARK: - Public
@@ -87,12 +87,12 @@ struct ContainmentReader {
             guard !condition.alternatives.isEmpty else { continue }
             
             let within = ChoiceTable.position(position, in: piece.run, isNegated: false)
-            result = result.or(within.and(condition, limit: whereabouts.limit), limit: whereabouts.limit)
+            result = result.or(within.and(condition))
         }
         if isNegated {
             // Somewhere no record names.
             let named = 1...max(containment.places.count, 1)
-            result = result.or(ChoiceTable.position(position, in: named, isNegated: true), limit: whereabouts.limit)
+            result = result.or(ChoiceTable.position(position, in: named, isNegated: true))
         }
         
         return result
@@ -112,18 +112,11 @@ struct ContainmentReader {
         }
     }
     
-    /// Where `located` of the mover at `place` holds at the instant, or fails, read one mover further up.
+    /// Where `located` of the mover at `place` holds at the instant, or fails: a node for each polarity, standing for
+    /// the mover's reading one mover further up.
     private func moving(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
-        guard !visited.contains(mover) else { return isNegated ? .always : .never }
-        
-        let further = ContainmentReader(
-            node: node,
-            whereabouts: whereabouts,
-            containment: containment,
-            positions: positions,
-            visited: visited.union([mover])
-        )
-        
-        return whereabouts.placing(mover, in: place, within: further, isNegated: isNegated)
+        definitions.truth(named: [place, mover, isNegated ? "failing" : "holding"]) {
+            whereabouts.placing(mover, in: place, within: self, isNegated: isNegated)
+        }
     }
 }
