@@ -1,0 +1,78 @@
+//
+//  RelaxedSearchTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+// A search cut over every record, retried over the records around the added constraints.
+@Suite("Relaxed Search Tests")
+struct RelaxedSearchTests {
+    // MARK: - Property
+    // One record ties nodes 1 and 2 to node 0; another leaves node 3 before or after node 0, which its search
+    // branches on.
+    private static let records = [
+        [
+            TimeConstraint([.difference(from: 0, to: 1, most: Bound(100))]),
+            TimeConstraint([.difference(from: 1, to: 2, most: Bound(10))])
+        ],
+        [
+            TimeConstraint(alternatives: [
+                [.difference(from: 0, to: 3, most: Bound(-1))],
+                [.difference(from: 3, to: 0, most: Bound(-1))]
+            ])
+        ]
+    ]
+    // Three alternatives over nodes 1 and 2, each of which no placement meets, though each atom alone may hold.
+    private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
+        [.difference(from: 1, to: 2, most: Bound(most)), .difference(from: 2, to: 1, most: Bound(most))]
+    })
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("a part of the records around the added constraints proves none left where the whole search is cut")
+    func decidesOverPart() {
+        // Given
+        let whole = TimeNetwork(nodeCount: 4, constraints: Self.records.flatMap { $0 }, visitLimit: 1)
+        let sut = RelaxedSearch(nodeCount: 4, records: Self.records, visitLimit: 1)
+        
+        // When
+        let outcome = sut.outcome(adding: [Self.broken])
+        
+        // Then
+        #expect(whole.adding([Self.broken]).outcome == .cut)
+        #expect(outcome == .empty)
+    }
+    
+    @Test("a placement found over a part proves nothing, so the search stays cut")
+    func staysCut() {
+        // Given
+        let sut = RelaxedSearch(nodeCount: 4, records: Self.records, visitLimit: 1)
+        let added = TimeConstraint(alternatives: [
+            [.difference(from: 1, to: 2, most: Bound(-1))],
+            [.difference(from: 2, to: 1, most: Bound(-1))]
+        ])
+        
+        // When
+        let outcome = sut.outcome(adding: [added])
+        
+        // Then
+        #expect(outcome == .cut)
+    }
+    
+    @Test("the search over every record decides where it is not cut")
+    func decidesOverWhole() {
+        // Given
+        let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
+        
+        // When
+        let outcomes = [sut.outcome(adding: [Self.broken]), sut.outcome(adding: [])]
+        
+        // Then
+        #expect(outcomes == [.empty, .found])
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+}
