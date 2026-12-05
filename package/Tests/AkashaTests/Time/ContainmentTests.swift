@@ -84,6 +84,16 @@ struct ContainmentTests {
         visit("ev_toast", "mira", at: "pl_cabin", day: 22)
     ]
     
+    /// The ship of `ship` without its meals, with harbor A gone from day 8, two days before the ship sails from it, and
+    /// a look on days 9, 12 and 25: the ship still lies in harbor A, is between its stays, and lies in harbor B.
+    static let sunken = world + [
+        move("ev_voyage", "pl_ship", to: "pl_harbor_b", at: 10, days: 10),
+        TimeFixture.event("ev_sinks", #"\#(hour(8)), "effects": [\#(sinking)]"#),
+        TimeFixture.event("ev_look_9", hour(9)),
+        TimeFixture.event("ev_look_12", hour(12)),
+        TimeFixture.event("ev_look_25", hour(25))
+    ]
+    
     /// Worlds, a `located` asked of them, and its truth.
     private static let readings: [([String], String, Truth)] = [
         // The ship lies in harbor B from the end of the voyage.
@@ -120,7 +130,16 @@ struct ContainmentTests {
         (cession, located("pl_riverton", "pl_kingdom_b", at: ending("ev_cede")), .true),
         (cession, located("pl_riverton", "pl_kingdom_a", at: ending("ev_cede")), .open),
         // Overlapping stays: the tow's stay in harbor B holds while the drift's in kingdom B does.
-        (tow, located("mira", "pl_harbor_b", at: "ev_toast"), .true)
+        (tow, located("mira", "pl_harbor_b", at: "ev_toast"), .true),
+        // Over an hour: the toast shares an instant with the ship's stay in harbor B, so Mira is in kingdom B then;
+        // the tree's stay in the forest misses the council, so the tree may lie outside kingdom A all hour.
+        (ship, located("mira", "pl_kingdom_b", at: within(22)), .true),
+        (tree(council: 105), located("elder", "pl_kingdom_a", at: within(105)), .open),
+        // The cabin exists where the places the ship lies in then exist: not while it lies in the sunken harbor, and
+        // where it lies in harbor B; between its stays the ship may lie in a place that exists or one that does not.
+        (sunken, existing("pl_cabin", at: "ev_look_9"), .false),
+        (sunken, existing("pl_cabin", at: "ev_look_25"), .true),
+        (sunken, existing("pl_cabin", at: "ev_look_12"), .undecided)
     ]
     /// Worlds refused at the time stage, and the records refused.
     private static let refusals: [([String], [String])] = [
@@ -144,7 +163,14 @@ struct ContainmentTests {
                 move("ev_flood", "pl_sea", to: "pl_cabin", at: 8)
             ],
             ["ev_flood", "ev_sail"]
-        )
+        ),
+        // A dinner in the cabin while the ship lies in harbor A, after the harbor is gone. Dropping the voyage frees
+        // only its time, so the ship may then have reached harbor B before the dinner: the voyage is in the set.
+        (sunken + [visit("ev_dinner", "mira", at: "pl_cabin", day: 9)], ["ev_dinner", "ev_sinks", "ev_voyage"])
+    ]
+    /// Worlds with a history: a dinner in the cabin after the ship left the sunken harbor.
+    private static let acceptances: [[String]] = [
+        sunken + [visit("ev_dinner", "mira", at: "pl_cabin", day: 12)]
     ]
     
     private let fixture = TimeFixture()
@@ -173,6 +199,18 @@ struct ContainmentTests {
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
+    }
+    
+    @Test("a place in a moving place may lie where the places that hold it then exist", arguments: acceptances)
+    func acceptsWorlds(records: [String]) throws {
+        // Given
+        let sut = TimeStage(canon: try fixture.canon(records))
+        
+        // When
+        let history = try sut.history()
+        
+        // Then
+        #expect(history.range(of: .event("ev_dinner", .start)) != nil)
     }
     
     // MARK: - Public
@@ -224,6 +262,11 @@ struct ContainmentTests {
         #"{"kind": "location", "entity": "pl_riverton", "place": "pl_kingdom_b", "way": "ceded by treaty"}"#
     }
     
+    /// The `exists` effect that ends harbor A.
+    private static var sinking: String {
+        #"{"kind": "exists", "entity": "pl_harbor_a", "ends": true}"#
+    }
+    
     /// An event in hour 0 of day 5 at the dock, with the ship taking part and Mira in its cabin.
     private static var docking: String {
         let participants = #"[{"entity": "pl_ship"}, {"entity": "mira", "place": "pl_cabin"}]"#
@@ -231,11 +274,22 @@ struct ContainmentTests {
         return TimeFixture.event("ev_dock", #"\#(hour(5)), "place": "pl_dock", "participants": \#(participants)"#)
     }
     
-    /// `located` at an event, or at day 5 without one.
+    /// `located` at an event, an anchor or a time, or at day 5 without one.
     private static func located(_ entity: String, _ place: String, at event: String?) -> String {
-        let moment = event.map { $0.hasPrefix("{") ? $0 : #""\#($0)""# } ?? #"{"at": \#(date(5))}"#
+        let given = event.map { $0.hasPrefix("{") ? $0 : #""\#($0)""# }
+        let moment = given ?? #"{"at": \#(date(5))}"#
         
         return #"{"located": {"entity": "\#(entity)", "place": "\#(place)", "at": \#(moment)}}"#
+    }
+    
+    /// Hour 0 of day `day`, as a time.
+    private static func within(_ day: Int) -> String {
+        #"{"at": \#(String(date(day).dropLast())), "hour": 0}}"#
+    }
+    
+    /// `exists` at an event.
+    private static func existing(_ entity: String, at event: String) -> String {
+        #"{"exists": {"entity": "\#(entity)", "at": "\#(event)"}}"#
     }
     
     /// The end of the event, as an anchor.

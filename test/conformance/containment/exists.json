@@ -1,0 +1,31 @@
+{
+ "items": [
+  {
+   "label": "cabin-at-look-9",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_9"
+    }
+   }
+  },
+  {
+   "label": "cabin-at-look-12",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_12"
+    }
+   }
+  },
+  {
+   "label": "cabin-at-look-25",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_25"
+    }
+   }
+  }
+ ]
+}

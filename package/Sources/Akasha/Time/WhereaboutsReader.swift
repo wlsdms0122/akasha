@@ -190,7 +190,7 @@ struct WhereaboutsReader {
     /// Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
     /// propositions), in each stage the reference may mean there or where another stage holds them: each stay at a
     /// place `place` may contain misses the window, and the stage's position fails at each anchor and presence in it.
-    /// Past a mover on the stay's chain, a stay that meets the window fails as `unknown`.
+    /// A stay whose place lies in a mover is read through the mover's chain of stays (`chained`).
     private func failing(
         _ entity: String,
         stage: String?,
@@ -200,11 +200,18 @@ struct WhereaboutsReader {
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: entity, stage: stage, in: window) {
             for stay in stays(of: reading.key) where isMet(place, stay, reading.key) {
-                var missed = misses(reading.window, stay).or(meaning(stay, reading.key, isNegated: true))
-                if stay.place != reading.key.entity, case .mover = containment.climb(from: stay.place, to: place) {
-                    missed = missed.or(.unknown)
+                let missed = misses(reading.window, stay)
+                    .or(meaning(stay, reading.key, isNegated: true))
+                    .or(reading.others)
+                guard
+                    stay.place != reading.key.entity,
+                    case let .mover(mover) = containment.climb(from: stay.place, to: place)
+                else {
+                    constraints.append(missed)
+                    continue
                 }
-                constraints.append(missed.or(reading.others))
+                
+                constraints += chained(place, over: reading.window, through: [stay], missed: missed, mover: mover)
             }
             for anchor in choices.anchors(of: reading.key) {
                 let node = table.node(anchor)
@@ -221,6 +228,70 @@ struct WhereaboutsReader {
                 let missed = reading.window.misses(from: node, to: node)
                     .or(failing(reading.key, place: place, at: presence.position, within: reader))
                 constraints.append(missed.or(reading.others))
+                constraints += reader.definitions.constraints
+            }
+        }
+        
+        return constraints
+    }
+    
+    /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain: it
+    /// does where it contains `mover`, the first mover that place's climb meets. Each stay of `mover` at a place
+    /// `place` may contain extends the chain, which misses where two of its intervals are apart (one-dimensional
+    /// Helly), and a free mover's position fails at each anchor and presence it holds. `missed` is where the chain so
+    /// far misses.
+    private func chained(
+        _ place: String,
+        over window: StageWindow,
+        through chain: [Whereabout],
+        missed: TimeConstraint,
+        mover: String,
+        passed: Set<String> = []
+    ) -> [TimeConstraint] {
+        // A chain back to a mover on it is a cycle at its instants.
+        guard !passed.contains(mover) else { return [missed.or(.unknown)] }
+        
+        var constraints: [TimeConstraint] = []
+        for key in map.stages(meant: mover, stage: nil, at: nil) {
+            for stay in stays(of: key) where isMet(place, stay, key) {
+                var apart = missed.or(meaning(stay, key, isNegated: true)).or(misses(window, stay))
+                for link in chain {
+                    apart = apart.or(link.interval.misses(stay.interval))
+                }
+                guard
+                    stay.place != key.entity,
+                    case let .mover(next) = containment.climb(from: stay.place, to: place)
+                else {
+                    constraints.append(apart)
+                    continue
+                }
+                
+                constraints += chained(
+                    place,
+                    over: window,
+                    through: chain + [stay],
+                    missed: apart,
+                    mover: next,
+                    passed: passed.union([mover])
+                )
+            }
+            guard containment.free.contains(mover) else { continue }
+            
+            let anchored = choices.anchors(of: key).map { anchor in
+                (node: table.node(anchor), anchor: Optional(anchor), position: choices.position(of: key, at: anchor))
+            }
+            let present = choices.presences(of: key).map { presence in
+                (node: presence.instant, anchor: TimePoint?.none, position: presence.position)
+            }
+            for read in anchored + present {
+                var outside = missed
+                    .or(window.misses(from: read.node, to: read.node))
+                    .or(TimeConstraint(map.holding(key, from: read.node, to: read.node)).negation())
+                for link in chain {
+                    outside = outside.or(link.outside(read.node))
+                }
+                let reader = reader(at: read.node, anchor: read.anchor, isRead: read.anchor != nil)
+                constraints.append(outside.or(failing(key, place: place, at: read.position, within: reader)))
                 constraints += reader.definitions.constraints
             }
         }
@@ -540,23 +611,9 @@ struct WhereaboutsReader {
         stays.whereabouts(of: key, in: map)
     }
     
-    /// Where the stay is of the stage: the reference of its entry or effect means it, over the stay or, for a lasting
-    /// stay, at its event's end. A lasting stay `within` gives is of its stage.
+    /// Where the stay is of the stage (`StageTimeReader.meaning(_:of:isNegated:)`).
     private func meaning(_ stay: Whereabout, _ key: StageKey, isNegated: Bool) -> TimeConstraint {
-        guard let event = stay.event else { return isNegated ? .never : .always }
-        
-        let end = table.node(.event(event, .end))
-        
-        return stageReader.meaning(
-            key,
-            by: stay.entity,
-            named: stay.stage,
-            at: event,
-            from: stay.isLasting ? end : stay.from ?? end,
-            to: stay.isLasting ? end : stay.to ?? end,
-            isHeld: true,
-            isNegated: isNegated
-        )
+        stageReader.meaning(stay, of: key, isNegated: isNegated)
     }
     
     /// Where no instant of the window lies in the stay.
