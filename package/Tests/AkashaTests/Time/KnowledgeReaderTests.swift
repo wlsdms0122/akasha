@@ -39,6 +39,24 @@ struct KnowledgeReaderTests {
     
     // Worlds that have a history.
     private static let soundWorlds: [[String]] = [
+        // A vision says how Kael came to know of the poisoning a year ahead of it.
+        people + [
+            learning("ev_vision", year: 2, #""of": "ev_poison", "way": "a vision""#),
+            event("ev_poison", TimeFixture.year(3))
+        ],
+        people + [
+            learning("ev_vision", year: 2, #""that": {"did": {"event": "ev_poison"}}, "way": "a dream""#),
+            event("ev_poison", TimeFixture.year(3))
+        ],
+        // Mara foresees the poisoning in year 2 and tells Kael in year 3, two years ahead of it.
+        people + [
+            event("ev_vision", #"""
+                \#(TimeFixture.year(2)),
+                "effects": [{"kind": "learns", "entity": "mara", "of": "ev_poison", "way": "a vision"}]
+                """#),
+            learning("ev_tell", year: 3, #""of": "ev_poison", "from": "mara""#),
+            event("ev_poison", TimeFixture.year(5))
+        ],
         people + [
             event("ev_poison", #"\#(TimeFixture.year(2)), "participants": [{"entity": "kael"}]"#),
             event("ev_late", TimeFixture.year(3)),
@@ -164,6 +182,23 @@ struct KnowledgeReaderTests {
     
     // Worlds that leave no history, and the ids of their minimal conflicting set.
     private static let conflicts: [([String], [String])] = [
+        // Mara tells Kael of the poisoning two years ahead of it, with no way of her own to know it by then.
+        (
+            people + [
+                learning("ev_tell", year: 3, #""of": "ev_poison", "from": "mara""#),
+                event("ev_poison", TimeFixture.year(5))
+            ],
+            ["ev_poison", "ev_tell"]
+        ),
+        // A vision that Osric poisons, of a poisoning he takes no part in.
+        (
+            people + [
+                osric,
+                learning("ev_vision", year: 2, #""that": \#(poisoned), "way": "a vision""#),
+                event("ev_poison", TimeFixture.year(3))
+            ],
+            ["ev_vision"]
+        ),
         // Kael knows nothing of the poisoning at the funeral, though he learned of it before.
         (funeral, ["ev_funeral", "ev_learn", "st"]),
         (
