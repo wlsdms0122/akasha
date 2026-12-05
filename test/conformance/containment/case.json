@@ -67,6 +67,12 @@
    "answer": "truth-answer.json"
   },
   {
+   "ask": "truth",
+   "input": "window.json",
+   "status": 0,
+   "answer": "window-answer.json"
+  },
+  {
    "batch": "batch-court.json",
    "status": 0
   },
@@ -99,6 +105,16 @@
    "input": "open.json",
    "status": 0,
    "answer": "open-answer.json"
+  },
+  {
+   "batch": "batch-sinks.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "exists.json",
+   "status": 0,
+   "answer": "exists-answer.json"
   }
  ]
 }
