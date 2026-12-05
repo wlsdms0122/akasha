@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-// A record of type `route`: the least time anyone, or anyone by `means`, takes between two places (AKASHA-4,
-// Routes).
+/// A record of type `route`: the least time anyone, or anyone by `means`, takes between two places (AKASHA-4,
+/// Routes).
 struct Route: Equatable {
     // MARK: - Property
-    // The route's `a` and `b`, which it joins either way.
+    /// The route's `a` and `b`, which it joins either way.
     let places: [String]
     let travel: Span
     let means: String?
     let period: Time?
-    // The branches it holds in, every branch where `nil` (AKASHA-9).
+    /// The branches it holds in, every branch where `nil` (AKASHA-9).
     let branches: [String]?
     
     // MARK: - Initializer
@@ -34,8 +34,8 @@ struct Route: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
-    // branches.
+    /// Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
+    /// branches.
     func holds(in branch: String?) -> Bool {
         guard let branch else { return true }
         

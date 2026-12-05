@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// A record of the canon: its id, its form, every id it refers to, and its object as written, which a time refusal
-// quotes (AKASHA-1, Refusals).
+/// A record of the canon: its id, its form, every id it refers to, and its object as written, which a time refusal
+/// quotes (AKASHA-1, Refusals).
 struct CanonRecord: Equatable {
     // MARK: - Property
     let id: String
     let form: RecordForm
     let references: [Reference]
-    // Its dates, spans and time forms, which their calendars hold once every record is read.
+    /// Its dates, spans and time forms, which their calendars hold once every record is read.
     let calendarValues: [CalendarValue]
     let object: JSONObject
     
@@ -66,9 +66,9 @@ struct CanonRecord: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch): an event, a statement, a recurrence or a
-    // route in the branches it names, every other record in every branch. `nil` is the one branch of a world without
-    // branches.
+    /// Whether it holds in `branch` (AKASHA-9, What holds in a branch): an event, a statement, a recurrence or a
+    /// route in the branches it names, every other record in every branch. `nil` is the one branch of a world without
+    /// branches.
     func holds(in branch: String?) -> Bool {
         guard let branch else { return true }
         

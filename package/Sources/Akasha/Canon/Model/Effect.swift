@@ -3,25 +3,25 @@
 //  Akasha
 //
 
-// An effect of an event (AKASHA-5, Effects), by its `kind`. Its `entity`, and a `relation` effect's `a`, is a
-// reference to a stage of the entity, which `stage` may name.
+/// An effect of an event (AKASHA-5, Effects), by its `kind`. Its `entity`, and a `relation` effect's `a`, is a
+/// reference to a stage of the entity, which `stage` may name.
 indirect enum Effect: Equatable {
     // MARK: - Property
     private static let kinds = ["exists", "attribute", "relation", "location", "learns", "says", "believes"]
     
     case exists(entity: String, change: StageChange)
     case attribute(entity: String, stage: String?, key: String, value: JSONValue)
-    // `entity` is `relation` of `counterpart`, the effect's `a` and `b`; with `ends` it stops being so.
+    /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`; with `ends` it stops being so.
     case relation(entity: String, stage: String?, relation: String, counterpart: String, ends: Bool)
-    // `way` and `means`, at most one of them.
+    /// `way` and `means`, at most one of them.
     case location(entity: String, stage: String?, place: String, way: String?, means: String?)
-    // `from` and `ends`, at most one of them; `way` only without `ends`.
+    /// `from` and `ends`, at most one of them; `way` only without `ends`.
     case learns(entity: String, stage: String?, learning: Learning, from: EntityReference?, way: String?, ends: Bool)
     case says(entity: String, stage: String?, to: [EntityReference]?, claim: Proposition)
     case believes(entity: String, stage: String?, claim: Proposition, ends: Bool)
     
     // MARK: - Initializer
-    // `branches`, those of its event, which a later start's `from` is held to (AKASHA-9, Stages across branches).
+    /// `branches`, those of its event, which a later start's `from` is held to (AKASHA-9, Stages across branches).
     init?(_ field: Field, branches: [String]?, reader: FormReader) {
         guard var object = reader.object(field) else { return nil }
         guard case let .string(kind) = object.field("kind")?.value, Effect.kinds.contains(kind) else {

@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// What a `learns` effect makes known: the events its `of` names, by id or by a selector, or the proposition its
-// `that` gives (AKASHA-5, Effects).
+/// What a `learns` effect makes known: the events its `of` names, by id or by a selector, or the proposition its
+/// `that` gives (AKASHA-5, Effects).
 indirect enum Learning: Equatable {
     // MARK: - Property
     case event(String)
@@ -12,7 +12,7 @@ indirect enum Learning: Equatable {
     case proposition(Proposition)
     
     // MARK: - Initializer
-    // Exactly one of `of` and `that`, else `"form"` at the effect.
+    /// Exactly one of `of` and `that`, else `"form"` at the effect.
     init?(_ object: inout FieldObject, reader: FormReader) {
         let isOf = object.holds("of")
         let of = object.field("of").flatMap { Learning(of: $0, reader: reader) }

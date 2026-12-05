@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-// Reads an impact's `truth` (AKASHA-1, Acceptance): every claim and statement whose truth differs before and after a
-// batch, that is new, or that is gone, in each branch. A claim is read in each branch its event holds in, and compared
-// by its name with the claim that holds the name on the other side (AKASHA-2, Claims). A statement is `true` in each
-// branch it holds in, as every history makes it so (AKASHA-2, Statements).
+/// Reads an impact's `truth` (AKASHA-1, Acceptance): every claim and statement whose truth differs before and after a
+/// batch, that is new, or that is gone, in each branch. A claim is read in each branch its event holds in, and compared
+/// by its name with the claim that holds the name on the other side (AKASHA-2, Claims). A statement is `true` in each
+/// branch it holds in, as every history makes it so (AKASHA-2, Statements).
 struct TruthReader {
     // MARK: - Property
     private let before: WorldHistory
@@ -19,7 +19,7 @@ struct TruthReader {
     }
     
     // MARK: - Public
-    // By the claim's name or the statement's id, then by branch; `branch` is written in each where it is not `nil`.
+    /// By the claim's name or the statement's id, then by branch; `branch` is written in each where it is not `nil`.
     func changes(in branches: [String?]) -> [TruthChange] {
         // By world, before at 0, and by the own branch read, as a world without branches is read once for every
         // branch of the other.
@@ -59,7 +59,7 @@ struct TruthReader {
     }
     
     // MARK: - Private
-    // By name, each claim of an event and each statement that holds in `branch`, with its truth there.
+    /// By name, each claim of an event and each statement that holds in `branch`, with its truth there.
     private func truths(in world: WorldHistory, branch: String?) -> [String: (TruthSubject, Truth)] {
         var truths: [String: (TruthSubject, Truth)] = [:]
         for record in world.canon.records {

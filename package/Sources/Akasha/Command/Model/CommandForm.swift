@@ -5,19 +5,19 @@
 
 import Foundation
 
-// A command line of one of the forms of AKASHA-7, Commands, its paths read against the current folder.
+/// A command line of one of the forms of AKASHA-7, Commands, its paths read against the current folder.
 enum CommandForm: Equatable {
     // MARK: - Property
-    // `akasha init <world>`.
+    /// `akasha init <world>`.
     case initialize(world: URL)
     case apply(world: URL, isDryRun: Bool)
     case export(world: URL, folder: URL)
     case `import`(folder: URL, world: URL)
-    // `akasha ask <world> <question>`, with `--with <batch file>` the file's batch.
+    /// `akasha ask <world> <question>`, with `--with <batch file>` the file's batch.
     case ask(world: URL, question: String, batch: URL?)
     
     // MARK: - Initializer
-    // The form of `arguments`, the command line's after the program's name; `nil` where they are of none.
+    /// The form of `arguments`, the command line's after the program's name; `nil` where they are of none.
     init?(_ arguments: [String]) {
         guard let name = arguments.first, !arguments.contains(where: \.isEmpty) else { return nil }
         

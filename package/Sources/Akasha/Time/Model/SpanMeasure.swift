@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// A span read against its calendar: its unit, and its keys as granules of chain units from its coarsest, a cycle
-// being coarser than its unit (AKASHA-3, Spans).
+/// A span read against its calendar: its unit, and its keys as granules of chain units from its coarsest, a cycle
+/// being coarser than its unit (AKASHA-3, Spans).
 struct SpanMeasure {
     // MARK: - Property
     let unit: GridUnit

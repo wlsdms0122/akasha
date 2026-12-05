@@ -13,7 +13,7 @@ enum JSONValue: Equatable, Sendable {
     case object(JSONObject)
     
     // MARK: - Initializer
-    // A value a form may leave out, `nil` written `null`.
+    /// A value a form may leave out, `nil` written `null`.
     init(_ text: String?) {
         self = text.map { .string($0) } ?? .null
     }

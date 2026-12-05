@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-// The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
-// each record into its type's form and holds what the forms bound across records, the reference stage holds every
-// id a record refers to, the time stage places the points, and the checks stage runs the `travel` check over the
-// histories (AKASHA-4, Checks). It stands apart from the canon and the time modules, as it runs both, and reads the
-// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
+/// The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9): the shape stage reads
+/// each record into its type's form and holds what the forms bound across records, the reference stage holds every
+/// id a record refers to, the time stage places the points, and the checks stage runs the `travel` check over the
+/// histories (AKASHA-4, Checks). It stands apart from the canon and the time modules, as it runs both, and reads the
+/// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer

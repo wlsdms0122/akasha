@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-// An entry of an impact's `truth`: a claim or statement whose truth differs before and after a batch, that is new, or
-// that is gone (AKASHA-1, Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on the side that does
-// not hold it.
+/// An entry of an impact's `truth`: a claim or statement whose truth differs before and after a batch, that is new, or
+/// that is gone (AKASHA-1, Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on the side that does
+/// not hold it.
 struct TruthChange: Equatable, Sendable {
     // MARK: - Property
     let subject: TruthSubject
     let old: String?
     let new: String?
-    // The branch it is read in, in a world with branches.
+    /// The branch it is read in, in a world with branches.
     let branch: String?
     
     var json: JSONValue {

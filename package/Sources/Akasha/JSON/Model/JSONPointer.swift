@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-// A JSON Pointer (RFC 6901): each reference token after a `/`, with `~` written `~0` and `/` written `~1`.
+/// A JSON Pointer (RFC 6901): each reference token after a `/`, with `~` written `~0` and `/` written `~1`.
 struct JSONPointer: Equatable {
     // MARK: - Property
     let text: String
     
     // MARK: - Initializer
-    // The whole value.
+    /// The whole value.
     init() {
         self.text = ""
     }

@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// `search` (AKASHA-6, Questions, Search): the records whose text matches the input's, best first, as a reference
-// answer. A record's text is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`; with `branch`
-// only the records that hold in it count.
-//
-// The ranking: the input's text, in lower case, is split at white space into terms. A record matches where one of its
-// fields holds a term. Its score is, for each term, the times the term occurs in each field, without overlap, 3 for
-// each in its id, `name` or an alias and 1 for each in another field, plus 10 for each field equal to the whole input
-// text in lower case. Hits are ordered by descending score and then by id, at most `limit` of them.
+/// `search` (AKASHA-6, Questions, Search): the records whose text matches the input's, best first, as a reference
+/// answer. A record's text is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`; with `branch`
+/// only the records that hold in it count.
+///
+/// The ranking: the input's text, in lower case, is split at white space into terms. A record matches where one of its
+/// fields holds a term. Its score is, for each term, the times the term occurs in each field, without overlap, 3 for
+/// each in its id, `name` or an alias and 1 for each in another field, plus 10 for each field equal to the whole input
+/// text in lower case. Hits are ordered by descending score and then by id, at most `limit` of them.
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
@@ -79,7 +79,7 @@ struct SearchQuestion: Question {
         return score
     }
     
-    // The record's text, each field with the weight of a term found in it.
+    /// The record's text, each field with the weight of a term found in it.
     private func fields(of record: CanonRecord) -> [(String, Int)] {
         var fields = [(record.id, 3)]
         let names: [(String, Int)] = [("name", 3), ("summary", 1), ("question", 1)]
@@ -102,7 +102,7 @@ struct SearchQuestion: Question {
         return fields
     }
     
-    // The times the term's code points occur in a row in the field, without overlap.
+    /// The times the term's code points occur in a row in the field, without overlap.
     private func occurrences(of term: String, in field: String) -> Int {
         let scalars = Array(field.unicodeScalars)
         let wanted = Array(term.unicodeScalars)

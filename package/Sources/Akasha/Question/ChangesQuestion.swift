@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-// `changes` (AKASHA-6, Questions, Changes): each effect of an event of the branch that starts a fluent the pattern
-// matches, and each `relation` effect with `ends` that stops one, with the range of the event's end, and the ages and
-// the time lived there of the fluent's entity, its `a` for a relation, in the stage the effect's reference means,
-// ordered by event and then by the fluent's compact JSON text.
-//
-// The ages and the time lived are joined over the stages the reference may mean that may hold the event's end, each
-// taken over every history; `null` where none may. The time lived is `null` where a stage's line reaches a first stage
-// whose start is not recorded, and unbounded where the entity has a lived stretch, whose personal time is not tracked.
+/// `changes` (AKASHA-6, Questions, Changes): each effect of an event of the branch that starts a fluent the pattern
+/// matches, and each `relation` effect with `ends` that stops one, with the range of the event's end, and the ages and
+/// the time lived there of the fluent's entity, its `a` for a relation, in the stage the effect's reference means,
+/// ordered by event and then by the fluent's compact JSON text.
+///
+/// The ages and the time lived are joined over the stages the reference may mean that may hold the event's end, each
+/// taken over every history; `null` where none may. The time lived is `null` where a stage's line reaches a first stage
+/// whose start is not recorded, and unbounded where the entity has a lived stretch, whose personal time is not tracked.
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -66,7 +66,7 @@ struct ChangesQuestion: Question {
     }
     
     // MARK: - Private
-    // The fluent an `attribute` or `relation` effect names, whether it starts it, and the stage its reference names.
+    /// The fluent an `attribute` or `relation` effect names, whether it starts it, and the stage its reference names.
     private func change(of effect: Effect) -> (fluent: Fluent, isStart: Bool, stage: String?)? {
         switch effect {
         case let .attribute(entity, stage, key, value):
@@ -133,8 +133,8 @@ struct ChangesQuestion: Question {
         ]))
     }
     
-    // The time lived at the point in any of the stages, as a length; `null` where there is none or a stage reaches
-    // back to a first stage whose start is not recorded.
+    /// The time lived at the point in any of the stages, as a length; `null` where there is none or a stage reaches
+    /// back to a first stage whose start is not recorded.
     private func lived(of entity: String, in stages: [StageKey], at point: TimePoint, history: History) -> JSONValue {
         guard !stages.isEmpty, stages.allSatisfy({ hasRecordedStart($0, in: history.map, visited: []) }) else {
             return .null
@@ -151,7 +151,7 @@ struct ChangesQuestion: Question {
         return .object(JSONObject(distinct: joined.members))
     }
     
-    // Whether every first stage the stage's start reaches through the stops it is `from` has a recorded start.
+    /// Whether every first stage the stage's start reaches through the stops it is `from` has a recorded start.
     private func hasRecordedStart(_ key: StageKey, in map: StageMap, visited: Set<StageKey>) -> Bool {
         guard key.start != nil, !visited.contains(key) else { return false }
         

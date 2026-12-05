@@ -3,12 +3,12 @@
 //  Akasha
 //
 
-// A unit's `per`: how many of it one granule of the unit before it holds, one count for every parent or one for each
-// parent by its number inside its own parent (AKASHA-3, The calendar record).
+/// A unit's `per`: how many of it one granule of the unit before it holds, one count for every parent or one for each
+/// parent by its number inside its own parent (AKASHA-3, The calendar record).
 enum UnitCount: Equatable {
     // MARK: - Property
     case constant(Int)
-    // Entry i is the count in the parent numbered the parent unit's `first` + i.
+    /// Entry i is the count in the parent numbered the parent unit's `first` + i.
     case byParent([Int])
     
     var smallest: Int {
@@ -32,7 +32,7 @@ enum UnitCount: Equatable {
     }
     
     // MARK: - Initializer
-    // A positive integer, or a non-empty array of them.
+    /// A positive integer, or a non-empty array of them.
     init?(_ field: Field?, reader: FormReader) {
         guard let field else { return nil }
         guard case .array = field.value else {
@@ -53,7 +53,7 @@ enum UnitCount: Equatable {
     }
     
     // MARK: - Public
-    // The count in the parent at `position` from 0; where the parent is not known, the largest it can hold.
+    /// The count in the parent at `position` from 0; where the parent is not known, the largest it can hold.
     func count(at position: Int?) -> Int {
         guard case let .byParent(counts) = self, let position, counts.indices.contains(position) else {
             return largest

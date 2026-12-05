@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-// Reads one record's values into their forms, gathering every value not of its form and every id the record refers
-// to. A reader is shared by the values of one record as they read each other, so it is a reference.
+/// Reads one record's values into their forms, gathering every value not of its form and every id the record refers
+/// to. A reader is shared by the values of one record as they read each other, so it is a reference.
 final class FormReader {
     // MARK: - Property
     private(set) var problems: [FieldProblem] = []
@@ -23,7 +23,7 @@ final class FormReader {
         problems.append(FieldProblem(pointer: pointer, problem: problem))
     }
     
-    // A value its calendar holds once every record is read.
+    /// A value its calendar holds once every record is read.
     func add(_ value: CalendarValue) {
         calendarValues.append(value)
     }
@@ -38,7 +38,7 @@ final class FormReader {
         return FieldObject(object: object, pointer: field.pointer)
     }
     
-    // An object of any members, read as it is.
+    /// An object of any members, read as it is.
     func jsonObject(_ field: Field?) -> JSONObject? {
         guard let field else { return nil }
         guard case let .object(object) = field.value else {
@@ -88,7 +88,7 @@ final class FormReader {
         return value
     }
     
-    // An integer of AKASHA-1, JSON values.
+    /// An integer of AKASHA-1, JSON values.
     func integer(_ field: Field?) -> Int? {
         guard let field else { return nil }
         guard case let .number(number) = field.value, let integer = number.integer else {
@@ -109,8 +109,8 @@ final class FormReader {
         return integer
     }
     
-    // Whether the field holds `value`, for a field that may hold that value and no other (`"public": true`,
-    // `"ends": true`, `"knows": false`); absent, it does not.
+    /// Whether the field holds `value`, for a field that may hold that value and no other (`"public": true`,
+    /// `"ends": true`, `"knows": false`); absent, it does not.
     func flag(_ field: Field?, holding value: Bool) -> Bool {
         guard let field else { return false }
         guard field.value == .bool(value) else {
@@ -121,7 +121,7 @@ final class FormReader {
         return true
     }
     
-    // An id (AKASHA-1, Records), which the reference stage holds to `requirement`.
+    /// An id (AKASHA-1, Records), which the reference stage holds to `requirement`.
     func id(_ field: Field?, of requirement: ReferenceRequirement) -> String? {
         guard let field else { return nil }
         guard case let .string(text) = field.value, RecordID(text) != nil else {
@@ -143,19 +143,19 @@ final class FormReader {
         return ids
     }
     
-    // An event id naming the stage of `entity` its start begins; the entity unread, its form alone.
+    /// An event id naming the stage of `entity` its start begins; the entity unread, its form alone.
     func stage(_ field: Field?, of entity: String?) -> String? {
         guard let entity else { return id(field, of: .event) }
         
         return id(field, of: .start(of: entity))
     }
     
-    // At least one branch id, each once (AKASHA-5, Fields).
+    /// At least one branch id, each once (AKASHA-5, Fields).
     func branches(_ field: Field?) -> [String]? {
         distinctIds(field, of: .branch)
     }
     
-    // An array of at least one id, each once, which the reference stage holds to `requirement`.
+    /// An array of at least one id, each once, which the reference stage holds to `requirement`.
     func distinctIds(_ field: Field?, of requirement: ReferenceRequirement) -> [String]? {
         guard let field, let elements = array(field) else { return nil }
         guard !elements.isEmpty else {
@@ -179,9 +179,9 @@ final class FormReader {
         return ids
     }
     
-    // A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
-    // under `calendar` and, where `era` is allowed, a date's, a string under `era` (AKASHA-1, Validation). Holding
-    // it to its calendar's units is AKASHA-3's.
+    /// A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
+    /// under `calendar` and, where `era` is allowed, a date's, a string under `era` (AKASHA-1, Validation). Holding
+    /// it to its calendar's units is AKASHA-3's.
     func calendarObject(_ field: Field?, era allowsEra: Bool) -> JSONObject? {
         guard let field else { return nil }
         guard case let .object(object) = field.value else {

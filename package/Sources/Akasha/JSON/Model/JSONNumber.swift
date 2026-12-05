@@ -5,22 +5,22 @@
 
 struct JSONNumber: Comparable, Sendable {
     // MARK: - Property
-    // The largest integer of AKASHA-1, 2^53 - 1, so that every integer is exact in an IEEE double as well.
+    /// The largest integer of AKASHA-1, 2^53 - 1, so that every integer is exact in an IEEE double as well.
     private static let largestInteger = 9_007_199_254_740_991
-    // A world keeps a number as text without an exponent, and SQLite holds a text of at most 10^9 bytes, its default
-    // SQLITE_MAX_LENGTH; RFC 8259 lets a reader limit the range of numbers.
+    /// A world keeps a number as text without an exponent, and SQLite holds a text of at most 10^9 bytes, its default
+    /// SQLITE_MAX_LENGTH; RFC 8259 lets a reader limit the range of numbers.
     private static let longestForm = 1_000_000_000
     
-    // The value is -1 (where negative) times `digits` read as a decimal integer times 10 to the `exponent`. The digits
-    // are ASCII, with no leading or trailing zero and none for 0, so one value has one set of parts.
+    /// The value is -1 (where negative) times `digits` read as a decimal integer times 10 to the `exponent`. The digits
+    /// are ASCII, with no leading or trailing zero and none for 0, so one value has one set of parts.
     let isNegative: Bool
     let digits: [UInt8]
     let exponent: Int
-    // The value, where it was written as an integer: without a fraction or an exponent, within the largest integer.
+    /// The value, where it was written as an integer: without a fraction or an exponent, within the largest integer.
     let integer: Int?
     
     // MARK: - Initializer
-    // `text` is of the number grammar of RFC 8259; the parser holds it to that.
+    /// `text` is of the number grammar of RFC 8259; the parser holds it to that.
     init?(text: ArraySlice<UInt8>) {
         var index = text.startIndex
         let isNegative = text.first == UInt8(ascii: "-")
@@ -96,7 +96,7 @@ struct JSONNumber: Comparable, Sendable {
         lhs.isNegative == rhs.isNegative && lhs.digits == rhs.digits && lhs.exponent == rhs.exponent
     }
     
-    // By value.
+    /// By value.
     static func < (lhs: JSONNumber, rhs: JSONNumber) -> Bool {
         guard lhs.isNegative == rhs.isNegative else { return lhs.isNegative }
         
@@ -105,8 +105,8 @@ struct JSONNumber: Comparable, Sendable {
     
     // MARK: - Public
     // MARK: - Private
-    // Whether the magnitude is less than `other`'s. The first digit is never 0, so the place of the first digit
-    // orders two magnitudes, and digits in the same places order them as text, a shorter one being followed by zeros.
+    /// Whether the magnitude is less than `other`'s. The first digit is never 0, so the place of the first digit
+    /// orders two magnitudes, and digits in the same places order them as text, a shorter one being followed by zeros.
     private func isSmaller(than other: JSONNumber) -> Bool {
         guard !digits.isEmpty, !other.digits.isEmpty else { return digits.isEmpty && !other.digits.isEmpty }
         

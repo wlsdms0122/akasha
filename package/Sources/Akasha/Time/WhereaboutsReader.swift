@@ -3,29 +3,29 @@
 //  Akasha
 //
 
-// Reads `located` (AKASHA-4, Whereabouts in one history). In the stage the reference means at t, it is:
-//
-// - `false` where the reference means no stage, and where the stage `stage` names does not hold t;
-// - `true` where a stay of the stage at a place p contains holds t;
-// - `false` where a stay of the stage at a place q that p does not contain lies nearer to t than the travel time
-//   between q and p, or, with no travel time, holds t;
-// - otherwise the stage's position at t (`ChoiceTable`).
-//
-// Each polarity is written on its own as alternatives that hold wherever it does. Which stage an entry or effect
-// means is read through `StageTimeReader.meaning`, a choice each constraint reads on its own. What a trip may take is
-// fixed across histories, so in one history it is known only in part:
-//
-// - a route without `period` may be taken;
-// - a route whose `period` allows an instant inside the trip in this history may be taken, as some history has one;
-// - a route whose `period` allows none in this history, or of which that is not known, may or may not be;
-// - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
-//   other stay, and may have it or none otherwise; a trip from a stay to t has none.
-//
-// Failing at every instant of a time `at` is read over a window whose instants are one interval (`StageWindow`).
-//
-// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stage's
-// stays are those of the records holding in the branch read in, and its position is the one the history fixes there
-// (AKASHA-9, What holds in a branch).
+/// Reads `located` (AKASHA-4, Whereabouts in one history). In the stage the reference means at t, it is:
+///
+/// - `false` where the reference means no stage, and where the stage `stage` names does not hold t;
+/// - `true` where a stay of the stage at a place p contains holds t;
+/// - `false` where a stay of the stage at a place q that p does not contain lies nearer to t than the travel time
+///   between q and p, or, with no travel time, holds t;
+/// - otherwise the stage's position at t (`ChoiceTable`).
+///
+/// Each polarity is written on its own as alternatives that hold wherever it does. Which stage an entry or effect
+/// means is read through `StageTimeReader.meaning`, a choice each constraint reads on its own. What a trip may take is
+/// fixed across histories, so in one history it is known only in part:
+///
+/// - a route without `period` may be taken;
+/// - a route whose `period` allows an instant inside the trip in this history may be taken, as some history has one;
+/// - a route whose `period` allows none in this history, or of which that is not known, may or may not be;
+/// - a trip from t to a later stay that a `location` effect with `means` gives has that means where the stage has no
+///   other stay, and may have it or none otherwise; a trip from a stay to t has none.
+///
+/// Failing at every instant of a time `at` is read over a window whose instants are one interval (`StageWindow`).
+///
+/// The holding side reads the weakest travel time the trip may have and the failing side the strongest. A stage's
+/// stays are those of the records holding in the branch read in, and its position is the one the history fixes there
+/// (AKASHA-9, What holds in a branch).
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable
@@ -59,7 +59,7 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Public
-    // The constraint `located` makes, or its negation; `.unknown` where it is not read.
+    /// The constraint `located` makes, or its negation; `.unknown` where it is not read.
     func constraints(
         of entity: String,
         stage: String?,
@@ -102,10 +102,10 @@ struct WhereaboutsReader {
         return [result]
     }
     
-    // Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
-    // place, any instant of it, as a stage may take part in an event with `others` (AKASHA-2, Truth): the instant and
-    // the position then are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a
-    // window reads too. `.unknown` where the place is not read.
+    /// Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
+    /// place, any instant of it, as a stage may take part in an event with `others` (AKASHA-2, Truth): the instant and
+    /// the position then are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a
+    /// window reads too. `.unknown` where the place is not read.
     func present(_ key: StageKey, at event: String, place: String?) -> TimeConstraint {
         let from = table.node(.event(event, .start))
         let to = table.node(.event(event, .end))
@@ -122,11 +122,11 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
-    // Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    // propositions), in each stage the reference may mean there, or where another stage holds the instants: each
-    // stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
-    // `located` reads the stage's position, and each instant at which the stage took part in an event where it did,
-    // or it fails there. At any other instant the position is free, so it may lie elsewhere.
+    /// Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
+    /// propositions), in each stage the reference may mean there, or where another stage holds the instants: each
+    /// stay of the stage at a place `place` contains misses the window, and so does each anchor's point at which a
+    /// `located` reads the stage's position, and each instant at which the stage took part in an event where it did,
+    /// or it fails there. At any other instant the position is free, so it may lie elsewhere.
     private func failing(
         _ entity: String,
         stage: String?,
@@ -159,9 +159,9 @@ struct WhereaboutsReader {
         return constraints
     }
     
-    // Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
-    // is too near, with no explained move between, and the position is there; and the stage is there at each instant
-    // at which it took part in an event that `node` is (`agreeing`).
+    /// Where `located` holds in the stage at `node`: a stay at a place `place` contains holds it, or no stay elsewhere
+    /// is too near, with no explained move between, and the position is there; and the stage is there at each instant
+    /// at which it took part in an event that `node` is (`agreeing`).
     private func holding(
         _ key: StageKey,
         place: String,
@@ -185,9 +185,9 @@ struct WhereaboutsReader {
             .and(agreeing(key, run: run, at: node, isNegated: false))
     }
     
-    // Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
-    // is too near, with no explained move between, or the position is not there; and the stage is not there at each
-    // instant at which it took part in an event that `node` is (`agreeing`).
+    /// Where `located` fails in the stage at `node`: no stay at a place `place` contains holds it, and a stay elsewhere
+    /// is too near, with no explained move between, or the position is not there; and the stage is not there at each
+    /// instant at which it took part in an event that `node` is (`agreeing`).
     private func failing(
         _ key: StageKey,
         place: String,
@@ -212,9 +212,9 @@ struct WhereaboutsReader {
             .and(agreeing(key, run: run, at: node, isNegated: true))
     }
     
-    // Where each instant at which the stage took part in an event and was there (`ChoiceTable`) is another than
-    // `node`, or the position then is one of the places numbered `run`; negated, is not. A history fixes one position
-    // at an instant, so a reading at `node` reads the one such an instant fixes.
+    /// Where each instant at which the stage took part in an event and was there (`ChoiceTable`) is another than
+    /// `node`, or the position then is one of the places numbered `run`; negated, is not. A history fixes one position
+    /// at an instant, so a reading at `node` reads the one such an instant fixes.
     private func agreeing(_ key: StageKey, run: ClosedRange<Int>, at node: Int, isNegated: Bool) -> TimeConstraint {
         var result = TimeConstraint.always
         for presence in choices.presences(of: key) {
@@ -228,9 +228,9 @@ struct WhereaboutsReader {
         return result
     }
     
-    // Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
-    // the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
-    // than its start. Negated, where none does.
+    /// Where an explained move of the stage lies between the stay and `node` (AKASHA-4, Whereabouts in one history):
+    /// the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
+    /// than its start. Negated, where none does.
     private func crossing(_ stay: Stay, _ key: StageKey, at node: Int, isNegated: Bool) -> TimeConstraint {
         var result = isNegated ? TimeConstraint.always : .never
         for move in stays(of: key) where move.isExplained {
@@ -270,10 +270,10 @@ struct WhereaboutsReader {
         )
     }
     
-    // Where `node` lies nearer to the stay than the travel time between its place and `place`; negated, where it does
-    // not. One alternative inside the stay, and on each side of it one for each way the routes' periods may stand.
-    // Where the travel times the trip may have give more than one reach, the instants between the least and the
-    // greatest are `unknown`. `unknown` where the routes are too many or their numbers leave `Int`'s range.
+    /// Where `node` lies nearer to the stay than the travel time between its place and `place`; negated, where it does
+    /// not. One alternative inside the stay, and on each side of it one for each way the routes' periods may stand.
+    /// Where the travel times the trip may have give more than one reach, the instants between the least and the
+    /// greatest are `unknown`. `unknown` where the routes are too many or their numbers leave `Int`'s range.
     private func nearness(
         of stay: Stay,
         _ key: StageKey,
@@ -331,15 +331,15 @@ struct WhereaboutsReader {
         return TimeConstraint(alternatives: alternatives)
     }
     
-    // `arrive` lies within `reach` of `leave`; negated, beyond it.
+    /// `arrive` lies within `reach` of `leave`; negated, beyond it.
     private func distance(from leave: Int, to arrive: Int, within reach: Bound, isNegated: Bool) -> [TimeAtom] {
         let within = TimeAtom.difference(from: leave, to: arrive, most: reach)
         
         return isNegated ? within.negation() : [within]
     }
     
-    // For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
-    // none does, and it may not, or that is not known, and it may or may not: one way for each choice.
+    /// For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
+    /// none does, and it may not, or that is not known, and it may or may not: one way for each choice.
     private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
         var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
         for index in periodic {
@@ -359,9 +359,9 @@ struct WhereaboutsReader {
         return ways
     }
     
-    // The weakest and the strongest reach over the route sets and means the trip may have. A reach is the distance
-    // up to which a point is nearer than the travel time: `Bound(0)` where there is none, so only the stay's own
-    // instants are, and none where the travel time is 0.
+    /// The weakest and the strongest reach over the route sets and means the trip may have. A reach is the distance
+    /// up to which a point is nearer than the travel time: `Bound(0)` where there is none, so only the stay's own
+    /// instants are, and none where the travel time is 0.
     private func reach(
         _ place: String,
         _ other: String,
@@ -382,7 +382,7 @@ struct WhereaboutsReader {
         return (weakest: weakest, strongest: strongest)
     }
     
-    // An instant the period allows lies after `leave` and before `arrive`: a node of its own placed there.
+    /// An instant the period allows lies after `leave` and before `arrive`: a node of its own placed there.
     private func allowing(_ period: Time, after leave: Int, before arrive: Int) -> [TimeAtom] {
         let node = table.makeNode()
         
@@ -392,9 +392,9 @@ struct WhereaboutsReader {
         ]
     }
     
-    // No instant the period allows lies after `leave` and before `arrive`: the trip is empty, it arrives by a
-    // window's start, it leaves at or after a window's end, or the windows leave no instant. `nil` where that is not
-    // known, for a window with conditions or exclusions.
+    /// No instant the period allows lies after `leave` and before `arrive`: the trip is empty, it arrives by a
+    /// window's start, it leaves at or after a window's end, or the windows leave no instant. `nil` where that is not
+    /// known, for a window with conditions or exclusions.
     private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> TimeConstraint? {
         let windows = reader.windows(of: period, for: table.makeNode())
         guard windows.allSatisfy({ $0.isComplementable && $0.conditions.isEmpty && $0.exclusions.isEmpty }) else {

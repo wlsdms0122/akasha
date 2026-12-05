@@ -3,23 +3,23 @@
 //  Akasha
 //
 
-// The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
-// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
-// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
-// lies after another, and the checks stage reads the stages, stays and routes the time stage read, on its nodes.
+/// The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
+/// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
+/// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
+/// lies after another, and the checks stage reads the stages, stays and routes the time stage read, on its nodes.
 struct History {
     // MARK: - Property
-    // The stages of the world's entities and their readings in each branch; ages and personal time are read in the
-    // map's branch, the world's first unless `reading(in:)` gives another.
+    /// The stages of the world's entities and their readings in each branch; ages and personal time are read in the
+    /// map's branch, the world's first unless `reading(in:)` gives another.
     let map: StageMap
     let stays: StayTable
     let travel: TravelTime
-    // The reference calendar, in which ranges are written; a world without one has no bounded range.
+    /// The reference calendar, in which ranges are written; a world without one has no bounded range.
     let reference: CalendarGrid?
     
     private let solutions: [DistanceMatrix]
     private let nodes: [TimePoint: Int]
-    // L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
+    /// L of an age in the reference calendar; `nil` where ages are not counted (see `TimeFormReader.ageLength`).
     private let ageLength: Int?
     
     // MARK: - Initializer
@@ -42,7 +42,7 @@ struct History {
     }
     
     // MARK: - Public
-    // The same histories, with the stages and routes read in `branch`.
+    /// The same histories, with the stages and routes read in `branch`.
     func reading(in branch: String?) -> History {
         History(
             solutions: solutions,
@@ -55,72 +55,72 @@ struct History {
         )
     }
     
-    // How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
-    // point of the records.
+    /// How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
+    /// point of the records.
     func distance(from: TimePoint, to: TimePoint) -> DistanceRange? {
         guard let start = nodes[from], let end = nodes[to] else { return nil }
         
         return distance(fromNode: start, toNode: end)
     }
     
-    // Whether the event `first` ends no later than the event `second` starts in every history: no distance from the
-    // one point to the other is below 0.
+    /// Whether the event `first` ends no later than the event `second` starts in every history: no distance from the
+    /// one point to the other is below 0.
     func precedes(_ first: String, _ second: String) -> Bool {
         guard let least = distance(from: .event(first, .end), to: .event(second, .start))?.least else { return false }
         
         return least.value >= 0
     }
     
-    // Where the point lies, as its distance after instant 0 of the reference calendar.
+    /// Where the point lies, as its distance after instant 0 of the reference calendar.
     func range(of point: TimePoint) -> DistanceRange? {
         guard let node = nodes[point] else { return nil }
         
         return distance(fromNode: 0, toNode: node)
     }
     
-    // Its range as AKASHA-8 writes it: `earliest` the granule of the last unit holding the greatest instant no
-    // history places it before, `latest` the one holding the least instant none places it after, or the one ending
-    // there where none places it at that instant.
+    /// Its range as AKASHA-8 writes it: `earliest` the granule of the last unit holding the greatest instant no
+    /// history places it before, `latest` the one holding the least instant none places it after, or the one ending
+    /// there where none places it at that instant.
     func timeRange(of point: TimePoint) -> TimeRange {
         timeRange(ofNode: nodes[point])
     }
     
-    // Where the stage's start lies; `nil` where the stage reaches back without end.
+    /// Where the stage's start lies; `nil` where the stage reaches back without end.
     func startRange(of stage: StageKey) -> TimeRange? {
         map.frames[stage]?.start.map { timeRange(ofNode: $0) }
     }
     
-    // Where the stage's stop lies; `nil` where no stop can belong to it and it reaches on without end.
+    /// Where the stage's stop lies; `nil` where no stop can belong to it and it reaches on without end.
     func stopRange(of stage: StageKey) -> TimeRange? {
         map.frames[stage]?.stop.map { timeRange(ofNode: $0) }
     }
     
-    // The stage's personal time at the point, in granules of the reference calendar's last unit, where no lived
-    // stretch lies before the point in the stage. Whether the stage holds the point is the caller's.
+    /// The stage's personal time at the point, in granules of the reference calendar's last unit, where no lived
+    /// stretch lies before the point in the stage. Whether the stage holds the point is the caller's.
     func personalTime(of stage: StageKey, at point: TimePoint) -> DistanceRange? {
         guard let origin = map.frames[stage]?.origin, let node = nodes[point] else { return nil }
         
         return distance(fromNode: origin, toNode: node)
     }
     
-    // The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted in the reference calendar's first
-    // unit, read as `personalTime(of:at:)` is.
+    /// The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted in the reference calendar's first
+    /// unit, read as `personalTime(of:at:)` is.
     func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
         guard let ageLength, let personalTime = personalTime(of: stage, at: point) else { return nil }
         
         return AgeRange(personalTime: personalTime, length: ageLength)
     }
     
-    // Whether the node `end` may lie no earlier than the node `start` in some history, as far as the bounds between
-    // the two tell: a history that places both so may still be one the records leave none of.
+    /// Whether the node `end` may lie no earlier than the node `start` in some history, as far as the bounds between
+    /// the two tell: a history that places both so may still be one the records leave none of.
     func mayFollow(fromNode start: Int, toNode end: Int) -> Bool {
         guard let most = distance(fromNode: start, toNode: end)?.most else { return true }
         
         return most.value > 0 || most.value == 0 && !most.isStrict
     }
     
-    // Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
-    // some history, as `mayFollow` tells it; a stage not in the branch holds none.
+    /// Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
+    /// some history, as `mayFollow` tells it; a stage not in the branch holds none.
     func mayHold(_ key: StageKey, from: Int, to: Int) -> Bool {
         guard let frame = map.frames[key] else { return false }
         
@@ -130,12 +130,12 @@ struct History {
         return isAfterStart && isBeforeStop
     }
     
-    // The point's node; `nil` where it is not a point of the records.
+    /// The point's node; `nil` where it is not a point of the records.
     func node(of point: TimePoint) -> Int? {
         nodes[point]
     }
     
-    // How far the node `end` lies after the node `start`.
+    /// How far the node `end` lies after the node `start`.
     func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
         let ranges = solutions.map { $0.distance(from: start, to: end) }
         guard let first = ranges.first else { return nil }

@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-// Reads a batch and its operations (AKASHA-1, Batches), each fault of their forms a reason at the shape stage. An
-// operation is read as far as it can be applied, so that the rest of the batch is applied and its records held to
-// their forms as well.
+/// Reads a batch and its operations (AKASHA-1, Batches), each fault of their forms a reason at the shape stage. An
+/// operation is read as far as it can be applied, so that the rest of the batch is applied and its records held to
+/// their forms as well.
 struct BatchReader {
     // MARK: - Property
     // MARK: - Initializer
@@ -48,8 +48,8 @@ struct BatchReader {
     }
     
     // MARK: - Private
-    // The operation `value` at `index` in `ops`, where it can be applied. Its discriminator is `op`, so one that
-    // lacks it or names no form has the one reason `"form"` at the operation.
+    /// The operation `value` at `index` in `ops`, where it can be applied. Its discriminator is `op`, so one that
+    /// lacks it or names no form has the one reason `"form"` at the operation.
     private func operation(_ value: JSONValue, at index: Int, reasons: inout [ShapeReason]) -> Operation? {
         guard case let .object(object) = value, case let .string(name) = object["op"],
             name.utf8.elementsEqual("put".utf8) || name.utf8.elementsEqual("delete".utf8)

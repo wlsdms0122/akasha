@@ -3,54 +3,54 @@
 //  Akasha
 //
 
-// The finite choices a history makes that more than one record may read (AKASHA-2, Truth): the value of each `text`
-// proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
-// first change, each stage's position at the point of each anchor a `located` statement is read at, and, for each
-// entity and what it knows or believes, the instant before its first change of knowing or believing at which it came
-// to know or believe through no recorded way, or none (AKASHA-4, Knowledge in one history; AKASHA-2, Claims), and, for
-// each event with `others` and each stage of an entity none of its participant entries has, whether the stage took
-// part in it, and in each role, with an instant of the event at which it was there where it did and its position then
-// (AKASHA-2, Truth). Each is one node, whose distance after node 0 names the choice, so every constraint that reads a
-// choice reads the same one and its negation is that of its difference bounds:
-//
-// - a truth value is `true` where the node lies after node 0, and `false` where it does not, as whether there is an
-//   instant of coming to know or believe is, and whether a stage took part, or took part in a role;
-// - the instant of coming to know or believe, and the instant at which a stage was there, is a node of its own, read
-//   only where there is one;
-// - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
-//   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
-// - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
-//   somewhere no record names where it lies at most 0 or after the last number.
-//
-// A history fixes each choice in each branch (AKASHA-2, Truth), so every node is made once for each branch, from
-// every record, and a table reads in `branch` as `StageMap` does; a world without branches is the one branch `nil`.
-// Dropping a record drops what it reads of a choice, not the choice. A `knows` or `believes` without `entity` reads
-// the choice of every entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of. A
-// string, key, relation, position, knowing, believing or taking part that no record reads gets nodes of its own each
-// time it is read.
+/// The finite choices a history makes that more than one record may read (AKASHA-2, Truth): the value of each `text`
+/// proposition without `truth`, one for every such proposition with the same string, each fluent's value before its
+/// first change, each stage's position at the point of each anchor a `located` statement is read at, and, for each
+/// entity and what it knows or believes, the instant before its first change of knowing or believing at which it came
+/// to know or believe through no recorded way, or none (AKASHA-4, Knowledge in one history; AKASHA-2, Claims), and, for
+/// each event with `others` and each stage of an entity none of its participant entries has, whether the stage took
+/// part in it, and in each role, with an instant of the event at which it was there where it did and its position then
+/// (AKASHA-2, Truth). Each is one node, whose distance after node 0 names the choice, so every constraint that reads a
+/// choice reads the same one and its negation is that of its difference bounds:
+///
+/// - a truth value is `true` where the node lies after node 0, and `false` where it does not, as whether there is an
+///   instant of coming to know or believe is, and whether a stage took part, or took part in a role;
+/// - the instant of coming to know or believe, and the instant at which a stage was there, is a node of its own, read
+///   only where there is one;
+/// - the value of an entity's attribute key is the i-th value the records give that key, from 1, where the node lies
+///   after i - 1 and at most i, the last one unbounded above, and none of them where it lies at most 0;
+/// - a position is the place numbered i (`PlaceContainment`) where the node lies after i - 1 and at most i, and
+///   somewhere no record names where it lies at most 0 or after the last number.
+///
+/// A history fixes each choice in each branch (AKASHA-2, Truth), so every node is made once for each branch, from
+/// every record, and a table reads in `branch` as `StageMap` does; a world without branches is the one branch `nil`.
+/// Dropping a record drops what it reads of a choice, not the choice. A `knows` or `believes` without `entity` reads
+/// the choice of every entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of. A
+/// string, key, relation, position, knowing, believing or taking part that no record reads gets nodes of its own each
+/// time it is read.
 struct ChoiceTable {
     // MARK: - Property
     private(set) var branch: String?
     private let table: PointTable
-    // By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
+    /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
     private let texts: [String?: [[UInt8]: Int]]
-    // By branch, entity and key, the node; by entity and key, the values the records give the key, in the order the
-    // records give them.
+    /// By branch, entity and key, the node; by entity and key, the values the records give the key, in the order the
+    /// records give them.
     private let attributes: [String?: [String: [String: Int]]]
     private let values: [String: [String: [JSONValue]]]
-    // By branch, `a`, relation and `b`.
+    /// By branch, `a`, relation and `b`.
     private let relations: [String?: [String: [String: [String: Int]]]]
-    // By branch, stage and the anchor's point.
+    /// By branch, stage and the anchor's point.
     private let positions: [String?: [StageKey: [TimePoint: Int]]]
-    // By branch and entity, then what is known in the order the records name it: the instant's node and the truth's.
+    /// By branch and entity, then what is known in the order the records name it: the instant's node and the truth's.
     private let knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]]
-    // By branch and entity, then what is believed in the order the records name it: the instant's node and the
-    // truth's.
+    /// By branch and entity, then what is believed in the order the records name it: the instant's node and the
+    /// truth's.
     private let beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]]
-    // By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
-    // branch the event holds in, whose participants are the same in each (AKASHA-9, What holds in a branch).
+    /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
+    /// branch the event holds in, whose participants are the same in each (AKASHA-9, What holds in a branch).
     private let participations: [String: [StageKey: [String?: Int]]]
-    // By branch, stage and event, an instant at which the stage took part and its position then.
+    /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
     
     // MARK: - Initializer
@@ -95,19 +95,19 @@ struct ChoiceTable {
     }
     
     // MARK: - Public
-    // The same choices, read in `branch`.
+    /// The same choices, read in `branch`.
     func reading(in branch: String?) -> ChoiceTable {
         var choices = self
         choices.branch = branch
         
         return choices
     }
-        // Where the `text` proposition without `truth` holds, or where it does not.
+        /// Where the `text` proposition without `truth` holds, or where it does not.
     func text(_ text: String, isNegated: Bool) -> TimeConstraint {
         truth(of: texts[branch]?[Array(text.utf8)] ?? table.makeNode(), isNegated: isNegated)
     }
     
-    // Where the fluent holds before its first change, or where it does not.
+    /// Where the fluent holds before its first change, or where it does not.
     func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint {
         switch fluent {
         case let .attribute(entity, key, value):
@@ -134,17 +134,17 @@ struct ChoiceTable {
         }
     }
     
-    // The anchors' points at which a `located` reads the stage's position, in the order of their nodes.
+    /// The anchors' points at which a `located` reads the stage's position, in the order of their nodes.
     func anchors(of stage: StageKey) -> [TimePoint] {
         (positions[branch]?[stage] ?? [:]).sorted { $0.value < $1.value }.map(\.key)
     }
     
-    // The node of the stage's position at `point`, an anchor's point or `nil` for a node of its own.
+    /// The node of the stage's position at `point`, an anchor's point or `nil` for a node of its own.
     func position(of stage: StageKey, at point: TimePoint?) -> Int {
         point.flatMap { positions[branch]?[stage]?[$0] } ?? table.makeNode()
     }
     
-    // Where the position the node names is one of the places numbered `run`, or where it is not.
+    /// Where the position the node names is one of the places numbered `run`, or where it is not.
     func position(_ node: Int, in run: ClosedRange<Int>, isNegated: Bool) -> TimeConstraint {
         let holding = TimeConstraint([
             .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
@@ -154,7 +154,7 @@ struct ChoiceTable {
         return isNegated ? holding.negation() : holding
     }
     
-    // The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.
+    /// The nodes of the instant at which the entity came to know through no recorded way, and of whether there is one.
     func instant(of knowledge: Knowledge, by entity: String) -> (node: Int, truth: Int) {
         guard let known = knowings[branch]?[entity]?.first(where: { $0.knowledge == knowledge }) else {
             return (node: table.makeNode(), truth: table.makeNode())
@@ -163,8 +163,8 @@ struct ChoiceTable {
         return (node: known.node, truth: known.truth)
     }
     
-    // The nodes of the instant at which the entity came to believe the proposition through no recorded way, and of
-    // whether there is one.
+    /// The nodes of the instant at which the entity came to believe the proposition through no recorded way, and of
+    /// whether there is one.
     func instant(believing proposition: Proposition, by entity: String) -> (node: Int, truth: Int) {
         guard let believed = beliefs[branch]?[entity]?.first(where: { $0.proposition == proposition }) else {
             return (node: table.makeNode(), truth: table.makeNode())
@@ -173,27 +173,27 @@ struct ChoiceTable {
         return (node: believed.node, truth: believed.truth)
     }
     
-    // The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
-    // participant entries has.
+    /// The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
+    /// participant entries has.
     func participation(of stage: StageKey, at event: String, role: String?) -> Int {
         participations[event]?[stage]?[role] ?? table.makeNode()
     }
     
-    // The nodes of an instant of the event at which the stage, where it took part, was there, and of its position
-    // then.
+    /// The nodes of an instant of the event at which the stage, where it took part, was there, and of its position
+    /// then.
     func presence(of stage: StageKey, at event: String) -> (instant: Int, position: Int) {
         presences[branch]?[stage]?[event] ?? (instant: table.makeNode(), position: table.makeNode())
     }
     
-    // The nodes of each instant at which the stage took part in an event, where it did, and of its position then, in
-    // ascending code point order of the events' ids.
+    /// The nodes of each instant at which the stage took part in an event, where it did, and of its position then, in
+    /// ascending code point order of the events' ids.
     func presences(of stage: StageKey) -> [(instant: Int, position: Int)] {
         (presences[branch]?[stage] ?? [:])
             .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
             .map(\.value)
     }
     
-    // Where the truth value the node names is `true`, or where it is `false` when negated.
+    /// Where the truth value the node names is `true`, or where it is `false` when negated.
     func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
         isNegated
             ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
@@ -201,8 +201,8 @@ struct ChoiceTable {
     }
     
     // MARK: - Private
-    // The nodes of one branch, made from every record over the stages `map` reads in that branch, and the choices of
-    // taking part, which every branch shares.
+    /// The nodes of one branch, made from every record over the stages `map` reads in that branch, and the choices of
+    /// taking part, which every branch shares.
     private static func read(
         canon: Canon,
         map: StageMap,

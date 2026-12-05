@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-// Reads an impact's `order` (AKASHA-1, Acceptance): every pair of events, at least one of them moved or new, whose
-// order differs before and after a batch, or, where one is new, whose order after is not `open`. An event is new where
-// the world before holds no event of its id. The order is of the one world clock, so the part is read once in a world
-// with branches.
+/// Reads an impact's `order` (AKASHA-1, Acceptance): every pair of events, at least one of them moved or new, whose
+/// order differs before and after a batch, or, where one is new, whose order after is not `open`. An event is new where
+/// the world before holds no event of its id. The order is of the one world clock, so the part is read once in a world
+/// with branches.
 struct OrderReader {
     // MARK: - Property
     private let before: WorldHistory
@@ -19,7 +19,7 @@ struct OrderReader {
     }
     
     // MARK: - Public
-    // By `a`, then `b`, the lesser id `a`; `moved` the ids of the moved events.
+    /// By `a`, then `b`, the lesser id `a`; `moved` the ids of the moved events.
     func changes(moved: [String]) -> [OrderChange] {
         let existing = Set(before.events)
         let events = after.events

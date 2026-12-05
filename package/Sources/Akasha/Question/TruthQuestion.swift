@@ -3,19 +3,19 @@
 //  Akasha
 //
 
-// `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
-// placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
-// type or kind its field requires. With `part`, a truth is taken over the constraints of the records it names and of
-// the marks alone. Marks no history can place refuse, with one reason at `/marks`.
+/// `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
+/// placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
+/// type or kind its field requires. With `part`, a truth is taken over the constraints of the records it names and of
+/// the marks alone. Marks no history can place refuse, with one reason at `/marks`.
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     
     private let world: WorldHistory
     private let marks: [Mark]
-    // The ids of the records in the part with the marks' own, where the input gives `part`.
+    /// The ids of the records in the part with the marks' own, where the input gives `part`.
     private let part: Set<String>?
-    // In the order asked, each proposition with the ids it names.
+    /// In the order asked, each proposition with the ids it names.
     private let items: [(label: String, proposition: Proposition, references: [Reference])]
     
     // MARK: - Initializer
@@ -96,8 +96,8 @@ struct TruthQuestion: Question {
         return supervaluation.truth(of: proposition, in: branch, over: part)
     }
     
-    // A mark, `{"time": <time>, "occurrence_of"?: <recurrence id>}`, whose time is read with every mark's anchor
-    // written as its event's; `nil` where it is not of its form.
+    /// A mark, `{"time": <time>, "occurrence_of"?: <recurrence id>}`, whose time is read with every mark's anchor
+    /// written as its event's; `nil` where it is not of its form.
     private static func mark(
         _ field: Field,
         id: String,

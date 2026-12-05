@@ -3,18 +3,18 @@
 //  Akasha
 //
 
-// An entry of an impact's `age`: a participant entry whose ages at the start of its presence differ before and after
-// a batch, each as AKASHA-8 writes them, `null` where the entity has none there or, before, where the event is new
-// (AKASHA-1, Acceptance).
+/// An entry of an impact's `age`: a participant entry whose ages at the start of its presence differ before and after
+/// a batch, each as AKASHA-8 writes them, `null` where the entity has none there or, before, where the event is new
+/// (AKASHA-1, Acceptance).
 struct AgeChange: Equatable, Sendable {
     // MARK: - Property
     let event: String
     let entity: String
-    // The entry's `stage`.
+    /// The entry's `stage`.
     let stage: String?
     let old: JSONValue
     let new: JSONValue
-    // The branch it is read in, in a world with branches.
+    /// The branch it is read in, in a world with branches.
     let branch: String?
     
     var json: JSONValue {

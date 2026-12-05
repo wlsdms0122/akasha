@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-// A record of type `recurrence`: something that happens again and again (AKASHA-5, Recurrences).
+/// A record of type `recurrence`: something that happens again and again (AKASHA-5, Recurrences).
 struct Recurrence: Equatable {
     // MARK: - Property
     let summary: String
-    // Where the first occurrence starts.
+    /// Where the first occurrence starts.
     let first: Time
     let every: Span
-    // No occurrence starts after it.
+    /// No occurrence starts after it.
     let until: Anchor?
-    // The branches it holds in, every branch where `nil` (AKASHA-9).
+    /// The branches it holds in, every branch where `nil` (AKASHA-9).
     let branches: [String]?
     
     // MARK: - Initializer
@@ -34,7 +34,7 @@ struct Recurrence: Equatable {
     }
     
     // MARK: - Public
-    // Whether it holds in `branch` (AKASHA-9, What holds in a branch).
+    /// Whether it holds in `branch` (AKASHA-9, What holds in a branch).
     func holds(in branch: String) -> Bool {
         branches?.contains(branch) ?? true
     }

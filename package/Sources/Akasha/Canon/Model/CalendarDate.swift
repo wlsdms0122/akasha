@@ -3,12 +3,12 @@
 //  Akasha
 //
 
-// A date, whole or partial (AKASHA-3), held in its JSON form until its calendar reads it.
+/// A date, whole or partial (AKASHA-3), held in its JSON form until its calendar reads it.
 struct CalendarDate: Equatable {
     // MARK: - Property
     let object: JSONObject
     
-    // Of the reference calendar where `nil`.
+    /// Of the reference calendar where `nil`.
     var calendar: String? {
         guard case let .string(calendar) = object["calendar"] else { return nil }
         
@@ -23,10 +23,10 @@ struct CalendarDate: Equatable {
     }
     
     // MARK: - Public
-    // Its unit, the finest of its keys, where it is of `calendar`'s form: its keys besides `calendar` and `era` name
-    // units of the chain without a gap, from the first unit but where `isPartialAllowed`, `era` names an era and
-    // stands only with the first unit, and each number lies in its parent's count, any count its parent can have
-    // where the date does not give the parent (AKASHA-3, Instants and granules).
+    /// Its unit, the finest of its keys, where it is of `calendar`'s form: its keys besides `calendar` and `era` name
+    /// units of the chain without a gap, from the first unit but where `isPartialAllowed`, `era` names an era and
+    /// stands only with the first unit, and each number lies in its parent's count, any count its parent can have
+    /// where the date does not give the parent (AKASHA-3, Instants and granules).
     func unit(
         in calendar: WorldCalendar,
         at pointer: JSONPointer,

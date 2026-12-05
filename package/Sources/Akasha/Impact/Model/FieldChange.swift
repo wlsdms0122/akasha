@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-// A top-level field whose values in two versions of a record are not equal (AKASHA-1, Acceptance).
+/// A top-level field whose values in two versions of a record are not equal (AKASHA-1, Acceptance).
 enum FieldChange: Equatable, Sendable {
     // MARK: - Property
     case added(String)
     case removed(String)
-    // With the entities its array gains and loses, where in both versions it is an array of objects each with an
-    // entity.
+    /// With the entities its array gains and loses, where in both versions it is an array of objects each with an
+    /// entity.
     case changed(String, entities: EntityChange?)
     
     var field: String {
@@ -33,7 +33,7 @@ enum FieldChange: Equatable, Sendable {
     }
     
     // MARK: - Initializer
-    // The change of the field `field` from `old` to `new`, `nil` where they are equal.
+    /// The change of the field `field` from `old` to `new`, `nil` where they are equal.
     init?(field: String, old: JSONValue?, new: JSONValue?) {
         switch (old, new) {
         case (.none, .none):

@@ -3,28 +3,28 @@
 //  Akasha
 //
 
-// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
-// (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
-// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give, but one with
-// `way` or `from`, puts on coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of
-// knowing; AKASHA-2, Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition
-// speaks of time, stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in
-// propositions; AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its
-// own.
+/// Reads the time constraints a record makes (AKASHA-1, Validation): an event's points and the fields that place them
+/// (AKASHA-8, Events in time), the stages its `exists` effects, participant entries and places mean (AKASHA-8, Stages
+/// and personal time; AKASHA-4, Event fields read here), the bound each source its `learns` effects give, but one with
+/// `way` or `from`, puts on coming to know, and what its `learns` effects and `uses` entries assert (AKASHA-4, Ways of
+/// knowing; AKASHA-2, Facts), another calendar's start and each era's (AKASHA-3), and a statement whose proposition
+/// speaks of time, stages, personal time, events, fluents, whereabouts, knowing, believing or `text` (AKASHA-8, Time in
+/// propositions; AKASHA-2, Propositions, Claims; AKASHA-4). A `believes` effect, a claim, adds no constraint of its
+/// own.
 struct RecordTimeReader {
     // MARK: - Property
-    // The effects whose values a time refusal quotes (AKASHA-1, Refusals).
+    /// The effects whose values a time refusal quotes (AKASHA-1, Refusals).
     private static let quotedEffects = ["exists", "location", "learns"]
     
-    // Every branch of the world in ascending code point order, or `nil` alone in a world without branches.
+    /// Every branch of the world in ascending code point order, or `nil` alone in a world without branches.
     let branches: [String?]
     
     private let table: PointTable
     private let reader: TimeFormReader
     private let choices: ChoiceTable
-    // The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks (AKASHA-6, Fit).
+    /// The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks (AKASHA-6, Fit).
     private let released: TimePoint?
-    // By branch, the readers that read in it.
+    /// By branch, the readers that read in it.
     private let stageReaders: [String?: StageTimeReader]
     private let eventReaders: [String?: EventPropositionReader]
     private let fluentReaders: [String?: FluentTimeReader]
@@ -119,11 +119,11 @@ struct RecordTimeReader {
         }
     }
     
-    // The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
-    // `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
-    // every branch (AKASHA-9, Histories). Outside a window is one of several alternatives. Each set of constraints
-    // holds in every history where the proposition holds, or fails where negated; a condition the atoms cannot state
-    // is carried as `.unknown`, so a placement found does not prove such a history.
+    /// The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
+    /// `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
+    /// every branch (AKASHA-9, Histories). Outside a window is one of several alternatives. Each set of constraints
+    /// holds in every history where the proposition holds, or fails where negated; a condition the atoms cannot state
+    /// is carried as `.unknown`, so a placement found does not prove such a history.
     func constraints(of proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
         switch proposition {
         case let .when(point, time):
@@ -208,7 +208,7 @@ struct RecordTimeReader {
     }
     
     // MARK: - Private
-    // Its start, its end not before it, and each presence inside it in the order start, `from`, `to`, end.
+    /// Its start, its end not before it, and each presence inside it in the order start, `from`, `to`, end.
     private func read(_ event: Event, of record: CanonRecord) -> RecordTime {
         let start = table.node(.event(record.id, .start))
         let end = table.node(.event(record.id, .end))
@@ -268,7 +268,7 @@ struct RecordTimeReader {
         )
     }
     
-    // Another calendar's start, and each era's start, placed as an event's start is (AKASHA-3, Other calendars).
+    /// Another calendar's start, and each era's start, placed as an event's start is (AKASHA-3, Other calendars).
     private func read(_ calendar: WorldCalendar, of record: CanonRecord) -> RecordTime {
         var points: [TimePoint] = []
         var constraints: [TimeConstraint] = []
@@ -301,7 +301,7 @@ struct RecordTimeReader {
         )
     }
     
-    // Its proposition holds in each branch it holds in.
+    /// Its proposition holds in each branch it holds in.
     private func read(_ statement: Statement, of record: CanonRecord) -> RecordTime {
         RecordTime(
             id: record.id,
@@ -357,7 +357,7 @@ struct RecordTimeReader {
         TimeConstraint(reader.windows(of: time, for: node).flatMap { $0.membership(of: node) })
     }
     
-    // An anchor places the point at the anchor's point, a time as an event's `time` places its start.
+    /// An anchor places the point at the anchor's point, a time as an event's `time` places its start.
     private func placing(_ node: Int, at moment: Moment) -> TimeConstraint {
         switch moment {
         case let .anchor(anchor):
@@ -386,7 +386,7 @@ struct RecordTimeReader {
         }
     }
     
-    // The end lies after the start by as long as the span lasts (AKASHA-8, Events in time).
+    /// The end lies after the start by as long as the span lasts (AKASHA-8, Events in time).
     private func lasting(_ span: Span, from start: Int, to end: Int) -> TimeConstraint {
         do {
             let lasting = try reader.lasting(span)
@@ -404,9 +404,9 @@ struct RecordTimeReader {
         }
     }
     
-    // From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the
-    // `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect, and
-    // each era's `start` (AKASHA-1, Refusals).
+    /// From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the
+    /// `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect, and
+    /// each era's `start` (AKASHA-1, Refusals).
     private func says(_ record: CanonRecord, fields: [String]) -> JSONObject {
         var members: [JSONMember] = []
         for field in fields {

@@ -3,17 +3,17 @@
 //  Akasha
 //
 
-// The stays of the world's entities (AKASHA-4, Whereabouts in one history), read once from every event: one for each
-// participant entry with a place, the entry's own or else the event's, over the entry's presence, and one for each
-// `location` effect, at the event's end. `located` and the `travel` check read them.
+/// The stays of the world's entities (AKASHA-4, Whereabouts in one history), read once from every event: one for each
+/// participant entry with a place, the entry's own or else the event's, over the entry's presence, and one for each
+/// `location` effect, at the event's end. `located` and the `travel` check read them.
 struct StayTable {
     // MARK: - Property
-    // The entities with a stay, in ascending code point order.
+    /// The entities with a stay, in ascending code point order.
     let entities: [String]
-    // By entity, in ascending code point order of their events' ids.
+    /// By entity, in ascending code point order of their events' ids.
     private let stays: [String: [Stay]]
     
-    // Every stay of every entity.
+    /// Every stay of every entity.
     var all: [Stay] {
         entities.flatMap { stays[$0] ?? [] }
     }
@@ -64,7 +64,7 @@ struct StayTable {
     }
     
     // MARK: - Public
-    // The stays of the entity whose event holds in the map's branch and whose entry or effect may mean the stage.
+    /// The stays of the entity whose event holds in the map's branch and whose entry or effect may mean the stage.
     func stays(of key: StageKey, in map: StageMap) -> [Stay] {
         (stays[key.entity] ?? []).filter { stay in
             map.branches(of: stay.event).contains(map.branch)

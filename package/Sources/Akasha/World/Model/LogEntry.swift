@@ -8,7 +8,7 @@ struct LogEntry: Equatable {
     let batch: Int
     let rationale: String
     let operations: [JSONValue]
-    // Ids in ascending code point order.
+    /// Ids in ascending code point order.
     let added: [String]
     let replaced: [String]
     let deleted: [String]
