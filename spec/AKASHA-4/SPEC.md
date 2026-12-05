@@ -148,7 +148,7 @@ A reason of a refusal at the checks stage names the check in `check` and has the
 | check | field | value |
 |---|---|---|
 | `travel` | `entity` | the entity |
-| | `stays` | the ids of the events that give the two stays, in ascending code point order |
+| | `stays` | the ids of the records that give the two stays, in ascending code point order: an event, or for a lasting stay a place's `within` gives, the place |
 | | `gap` | the most time between the two stays the histories allow, a bound ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) |
 | | `needed` | the least travel time the trip may have, in granules of the reference calendar's last unit, or 0 where there is none |
 | | `route` | the least id of the routes that give that travel time, or `null` where there is none |
