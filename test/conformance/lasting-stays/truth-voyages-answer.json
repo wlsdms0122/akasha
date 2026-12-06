@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "back in harbor A from the sixth voyage until the seventh",
+   "truth": "true"
+  },
+  {
+   "label": "in harbor B after the seventh",
+   "truth": "true"
+  },
+  {
+   "label": "so no longer in harbor A",
+   "truth": "false"
+  }
+ ]
+}

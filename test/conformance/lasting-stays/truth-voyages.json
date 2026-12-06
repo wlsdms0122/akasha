@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "back in harbor A from the sixth voyage until the seventh",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 25
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in harbor B after the seventh",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 28
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "so no longer in harbor A",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 28
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "questions": [
+  {
+   "kind": "route",
+   "entity": "oren",
+   "places": [
+    "pl_kingdom_b",
+    "pl_riverton"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_census",
+      "ev_court"
+     ],
+     "gap": {
+      "value": 1201,
+      "strict": true
+     }
+    },
+    {
+     "stays": [
+      "ev_court",
+      "ev_fair"
+     ],
+     "gap": {
+      "value": 6001,
+      "strict": true
+     }
+    }
+   ],
+   "known": 9600
+  }
+ ]
+}

@@ -14,6 +14,7 @@
   {"batch": "batch-long-walk.json", "dryRun": true, "status": 0},
   {"batch": "batch-voyage.json", "dryRun": true, "status": 0},
   {"batch": "batch-sink.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_sink"]},
-  {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]}
+  {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]},
+  {"ask": "truth", "input": "truth-voyages.json", "with": "with-voyages.json", "status": 0, "answer": "truth-voyages-answer.json"}
  ]
 }

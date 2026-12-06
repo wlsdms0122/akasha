@@ -1,0 +1,57 @@
+{
+ "rationale": "calm before every change, so not angry either",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "mara",
+        "key": "mood",
+        "value": "angry"
+       }
+      },
+      "at": "ev_q"
+     }
+    }
+   }
+  }
+ ]
+}
