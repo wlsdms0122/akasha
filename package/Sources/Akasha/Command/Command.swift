@@ -46,9 +46,9 @@ public struct Command {
             try WorldBundle(url: world).create()
             return text(empty)
             
-        case let .apply(world, isDryRun):
+        case let .apply(world, isDryRun, visitLimit):
             let batch = try input()
-            let applier = BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator())
+            let applier = batchApplier(of: world, visitLimit: visitLimit)
             return text(try (isDryRun ? applier.dryRun(batch) : applier.apply(batch)).json)
             
         case let .export(world, folder):
@@ -58,31 +58,36 @@ public struct Command {
             try ExportWriter(url: folder).write(try WorldBundle(url: world).read())
             return text(empty)
             
-        case let .import(folder, world):
+        case let .import(folder, world, visitLimit):
             guard !exists(world) else { throw WorldError.exists }
             
             let export = try ExportReader(url: folder).read()
-            try BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator()).importing(export)
+            try batchApplier(of: world, visitLimit: visitLimit).importing(export)
             return text(empty)
             
-        case let .ask(world, question, batch):
+        case let .ask(world, question, batch, visitLimit):
             // The batch file is read first, so a file that cannot be opened stops the command before the world is.
             let change = try batch.map { try [UInt8](Data(contentsOf: $0)) }
-            let applier = BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator())
+            let applier = batchApplier(of: world, visitLimit: visitLimit)
             let history = try change.map { try applier.asked($0) } ?? applier.stored()
             
             return text(try QuestionAsker(world: history).answer(question, input: try input()))
         }
     }
     
+    /// The applier of the world at `world`, each of whose searches for a history visits at most `visitLimit` branches.
+    private func batchApplier(of world: URL, visitLimit: Int) -> BatchApplier<CanonValidator> {
+        BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator(visitLimit: visitLimit))
+    }
+    
     /// Why the command of `form` cannot run, from the error that stopped it.
     private func failure(_ error: any Error, of form: CommandForm) -> CommandFailure {
         switch (error as? WorldError, form) {
-        case let (.exists?, .initialize(url)), let (.exists?, .import(_, url)), let (.exists?, .export(_, url)):
+        case let (.exists?, .initialize(url)), let (.exists?, .import(_, url, _)), let (.exists?, .export(_, url)):
             return .exists(url)
             
-        case let (.notFolder?, .apply(url, _)), let (.notFolder?, .ask(url, _, _)), let (.notFolder?, .export(url, _)),
-            let (.notFolder?, .import(url, _)):
+        case let (.notFolder?, .apply(url, _, _)), let (.notFolder?, .ask(url, _, _, _)),
+            let (.notFolder?, .export(url, _)), let (.notFolder?, .import(url, _, _)):
             return .notFolder(url)
             
         case (.notFileName?, _):
