@@ -27,6 +27,9 @@ struct StageMap {
     /// By branch, the stop's event and its entity, the node the origin of the stop's reading there is bound to, which
     /// a start continuing the stop reads.
     private let lags: [String?: [String: [String: Int]]]
+    /// By branch, the stop's event and its entity, the node the rank of the stop's reading there is bound to, which a
+    /// start continuing the stop ranks after, for an entity whose stages may continue themselves.
+    private let stopRanks: [String?: [String: [String: Int]]]
     /// By event and then entity, the stage a start in the event begins.
     private let starts: [String: [String: StageKey]]
     /// By later stage, the events of the stops its start is `from`, in the order recorded.
@@ -161,6 +164,7 @@ struct StageMap {
         }
         
         var ranks: [String?: [StageKey: Int]] = [:]
+        var stopRanks: [String?: [String: [String: Int]]] = [:]
         var graphs: [String: StageGraph] = [:]
         for entity in entities {
             let stages = stagesOfEntity[entity] ?? []
@@ -171,6 +175,11 @@ struct StageMap {
                 for branch in branches {
                     for key in stages where isIn(key, branch) {
                         ranks[branch, default: [:]][key] = table.makeNode()
+                    }
+                }
+                for (event, _) in named[entity] ?? [] {
+                    for branch in holders[event] ?? [] {
+                        stopRanks[branch, default: [:]][event, default: [:]][entity] = table.makeNode()
                     }
                 }
             }
@@ -204,6 +213,7 @@ struct StageMap {
         self.froms = froms
         self.continuations = continuations
         self.ranks = ranks
+        self.stopRanks = stopRanks
         self.graphs = graphs
         self.stretched = stretched
     }
@@ -326,21 +336,34 @@ struct StageMap {
         }
     }
     
-    /// Where the stop in `event` belongs to the stage `key` in `branch`, its reading there ranks before each reading
-    /// that continues the stop as read there; none where the entity's stages cannot continue themselves.
+    /// Where the stop in `event` belongs to the stage `key` in `branch`, the rank of its reading there is the stop's,
+    /// which the starts continuing it rank after (`ordering(ofStartOf:in:)`); none where the entity's stages cannot
+    /// continue themselves.
     func ordering(ofStopOf entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
+        guard let rank = ranks[branch]?[key], let stopRank = stopRanks[branch]?[event]?[entity] else { return [] }
+        
+        return [
+            .difference(from: rank, to: stopRank, most: Bound(0)),
+            .difference(from: stopRank, to: rank, most: Bound(0))
+        ]
+    }
+    
+    /// The reading of the later stage `key` in `branch` ranks after the stops its start is `from`, each as read for
+    /// it, so no stage continues itself through any number of starts; none where the entity's stages cannot continue
+    /// themselves.
+    func ordering(ofStartOf key: StageKey, in branch: String?) -> [TimeAtom] {
         guard let rank = ranks[branch]?[key] else { return [] }
         
-        var atoms: [TimeAtom] = []
-        for later in continuations[event]?[entity] ?? [] {
-            for other in branches where readBranch(ofStop: event, from: other) == [branch] {
-                guard let laterRank = ranks[other]?[later] else { continue }
-                
-                atoms.append(.difference(from: laterRank, to: rank, most: Bound(0, isStrict: true)))
+        return (froms[key] ?? []).compactMap { stop in
+            guard
+                let read = readBranch(ofStop: stop, from: branch).first,
+                let stopRank = stopRanks[read]?[stop]?[key.entity]
+            else {
+                return nil
             }
+            
+            return .difference(from: rank, to: stopRank, most: Bound(0, isStrict: true))
         }
-        
-        return atoms
     }
     
     /// The branch the stop in `event` is read in for a start in `branch`: that branch where the event holds there, and
