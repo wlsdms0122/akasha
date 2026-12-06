@@ -837,6 +837,62 @@ struct CanonValidatorTests {
         ]))
     }
     
+    @Test("an event's effects and an entity's relations give a key one value at one point, each later one at fault")
+    func refusesTwoValuesOfOneKey() throws {
+        // Given
+        let sut = CanonValidator()
+        let accepted = try world(
+            #"""
+            {"type": "entity", "id": "lia", "kind": "person",
+             "relations": [{"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "oren", "value": "boss"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev", "summary": "s",
+             "effects": [{"kind": "attribute", "entity": "lia", "key": "coins", "value": 1},
+                         {"kind": "attribute", "entity": "lia", "key": "coins", "value": 1.0},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"},
+                         {"kind": "attribute", "entity": "lia", "stage": "ev_a", "key": "mood", "value": "angry"},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim",
+                          "ends": true},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain"}]}
+            """#
+        )
+        let conflicting = try world(
+            #"""
+            {"type": "entity", "id": "mira", "kind": "person",
+             "relations": [{"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "kain", "value": "oppa"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_moods", "summary": "s",
+             "effects": [{"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "angry"},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_calls", "summary": "s",
+             "effects": [{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain"}]}
+            """#
+        )
+        
+        // When
+        let canon = try sut.shape(accepted)
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
+        
+        // Then
+        #expect(canon.record("ev")?.event?.effects?.count == 6)
+        #expect(canon.record("lia")?.entity?.relations?.count == 3)
+        #expect(refusal == StageRefusal(reasons: [
+            reason("mira", "/relations/1", .form),
+            reason("ev_moods", "/effects/1", .form),
+            reason("ev_moods", "/effects/2", .form),
+            reason("ev_calls", "/effects/1", .form)
+        ]))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func world(_ texts: String...) throws -> WorldCopy {
