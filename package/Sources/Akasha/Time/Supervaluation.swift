@@ -5,8 +5,8 @@
 
 /// The truth of a proposition across the histories the records allow, from a search of the records' constraints with
 /// the proposition's and one with its negation's. A search left with no history proves that no history has that side,
-/// so `true` and `false` are never wrong; a search cut at its limit proves nothing, and `RelaxedSearch` retries it over
-/// subsets of the records, which can only prove that none is left.
+/// so `true` and `false` are never wrong; a search stopped at its limit proves nothing, and `RelaxedSearch` retries it
+/// over subsets of the records, which can only prove that none is left.
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -61,7 +61,7 @@ struct Supervaluation {
         return truth == .open ? .undecided : truth
     }
     
-    /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search cut at its
+    /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search stopped at its
     /// limit that no subset of the records decides counts as having one.
     func hasHistory(adding added: [TimeConstraint]) -> Bool {
         search.outcome(adding: added) != .empty

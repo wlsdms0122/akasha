@@ -30,7 +30,7 @@ struct HistorySide {
         case .empty:
             return false
             
-        case .cut, .unconfirmed:
+        case .stopped, .unconfirmed:
             throw UndecidedSearch()
         }
     }

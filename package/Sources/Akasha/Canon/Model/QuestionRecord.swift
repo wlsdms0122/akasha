@@ -1,14 +1,14 @@
 //
-//  OpenQuestion.swift
+//  QuestionRecord.swift
 //  Akasha
 //
 
-/// A record of type `open`: a question the author has left undecided, about the records `about` names.
-struct OpenQuestion: Equatable {
+/// A record of type `question`: a question the author has left unanswered, about the records `about` names.
+struct QuestionRecord: Equatable {
     // MARK: - Property
     /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
     static let fields = [
-        #""question": <string>, a question the author has left undecided"#,
+        #""question": <string>, a question the author has left unanswered"#,
         #""about": [<id>], the records it is about"#
     ]
     
