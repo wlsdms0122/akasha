@@ -1,0 +1,11 @@
+{
+ "rationale": "Mara stays at the inn in day 1 and at the keep in day 10, three days of road apart",
+ "ops": [
+  {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person"}},
+  {"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place"}},
+  {"op": "put", "record": {"type": "entity", "id": "keep", "kind": "place"}},
+  {"op": "put", "record": {"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_inn", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 1}}, "place": "inn", "participants": [{"entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_keep", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 10}}, "place": "keep", "participants": [{"entity": "mara"}]}}
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-alive.json", "with": "with-death.json", "status": 0, "answer": "truth-alive-answer.json"},
+  {"ask": "stages", "input": "stages-mara.json", "with": "with-death.json", "status": 0, "answer": "stages-mara-answer.json"},
+  {"ask": "truth", "input": "truth-alive-h1.json", "with": "with-death.json", "status": 0, "answer": "truth-alive-h1-answer.json"},
+  {"ask": "order", "input": "order-birth-feast.json", "with": "with-death.json", "status": 0, "answer": "order-birth-feast-answer.json"},
+  {"ask": "stages", "input": "stages-branch-absent.json", "with": "with-death.json", "status": 1, "phase": "question", "reasons": "stages-branch-absent-reasons.json"},
+  {"ask": "stages", "input": "stages-branch-event.json", "with": "with-death.json", "status": 1, "phase": "question", "reasons": "stages-branch-event-reasons.json"},
+  {"ask": "claims", "input": "all.json", "with": "with-rumor.json", "status": 0, "answer": "claims-answer.json"},
+  {"ask": "who", "input": "who-secret.json", "with": "with-secret.json", "status": 0, "answer": "who-secret-answer.json"},
+  {"ask": "open", "input": "all.json", "with": "with-tale.json", "status": 0, "answer": "open-answer.json"},
+  {"ask": "stages", "input": "stages-mara-h1.json", "with": "with-split.json", "status": 0, "answer": "stages-mara-h1-split-answer.json"}
+ ]
+}

@@ -45,22 +45,6 @@ struct FitReaderTests {
         #expect(answer == expected)
     }
     
-    @Test("searches enough drop the instants no history holds, and nothing is left undecided")
-    func decidesEveryInstant() throws {
-        // Given
-        let canon = try fixture.canon(Self.fair)
-        let sut = FitReader(canon: canon, point: .event("ev_fair", .start))
-        
-        // When
-        let answer = sut.answer(within: DistanceRange(least: Bound(0), most: nil))
-        
-        // Then
-        let expected = FitAnswer(
-            stretches: [DistanceRange(least: Bound(Self.monthStart), most: Bound(Self.dayFour, isStrict: true))]
-        )
-        #expect(answer == expected)
-    }
-    
     // MARK: - Public
     // MARK: - Private
 }

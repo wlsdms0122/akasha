@@ -1,0 +1,88 @@
+{
+ "rationale": "Orin hears of the feast from Mara in year 12, learns that it happened in year 13, and forgets it in year 20",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "orin",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tell",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "orin",
+      "of": "ev_feast",
+      "from": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hear",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 13,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "orin",
+      "that": {
+       "did": {
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forget",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "orin",
+      "of": "ev_feast",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

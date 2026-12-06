@@ -1,0 +1,22 @@
+[
+ {
+  "field": "/items/0/label",
+  "problem": "missing"
+ },
+ {
+  "field": "/items/0/proposition/exists/at",
+  "problem": "form"
+ },
+ {
+  "field": "/items/1/proposition/exists/at",
+  "problem": "missing"
+ },
+ {
+  "field": "/marks/Scene",
+  "problem": "form"
+ },
+ {
+  "field": "/marks/dawn/occurrence_of",
+  "problem": "mismatch"
+ }
+]

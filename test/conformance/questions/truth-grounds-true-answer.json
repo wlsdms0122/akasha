@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "label": "alive",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "ev_feast"
+    ]
+   }
+  },
+  {
+   "label": "after birth",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "ev_birth",
+     "ev_feast"
+    ]
+   }
+  },
+  {
+   "label": "nobody",
+   "truth": "not-in-canon"
+  }
+ ]
+}

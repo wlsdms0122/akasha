@@ -1,0 +1,19 @@
+{
+ "rationale": "a wandering at the inn somewhere in year 11",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wander",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11
+     }
+    },
+    "place": "inn"
+   }
+  }
+ ]
+}

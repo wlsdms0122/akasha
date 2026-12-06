@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "queen",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "initial": {
+        "attribute": {
+         "entity": "mara",
+         "key": "title"
+        }
+       }
+      },
+      "values": [
+       "queen"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "initial": {
+        "attribute": {
+         "entity": "mara",
+         "key": "title"
+        }
+       }
+      },
+      "values": [
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

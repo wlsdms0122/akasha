@@ -1,0 +1,44 @@
+{
+ "changes": [
+  {
+   "event": "ev_uncle",
+   "fluent": {
+    "relation": {
+     "a": "mara",
+     "relation": "calls",
+     "b": "orin",
+     "value": "uncle"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 23,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 23,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 21,
+    "most": 22
+   },
+   "lived": {
+    "least": {
+     "value": 47519,
+     "strict": true
+    },
+    "most": {
+     "value": 47521,
+     "strict": true
+    }
+   }
+  }
+ ]
+}

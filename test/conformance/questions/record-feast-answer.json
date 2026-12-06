@@ -1,0 +1,49 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_feast",
+  "summary": "s",
+  "time": {
+   "at": {
+    "year": 11,
+    "month": 2,
+    "day": 1,
+    "hour": 0
+   }
+  },
+  "place": "inn",
+  "participants": [
+   {
+    "entity": "mara"
+   }
+  ]
+ },
+ "start": {
+  "earliest": {
+   "year": 11,
+   "month": 2,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 11,
+   "month": 2,
+   "day": 1,
+   "hour": 0
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 11,
+   "month": 2,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 11,
+   "month": 2,
+   "day": 1,
+   "hour": 0
+  }
+ }
+}

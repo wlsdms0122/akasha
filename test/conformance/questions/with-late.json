@@ -1,0 +1,13 @@
+{
+ "rationale": "an event with no time",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s"
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "at the port",
+   "proposition": {
+    "located": {
+     "entity": "orin",
+     "place": "port",
+     "at": "ev_census"
+    }
+   }
+  }
+ ]
+}
