@@ -1,0 +1,83 @@
+{
+ "rationale": "a route that holds in a branch the world does not hold",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "keep",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_a",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 1
+    },
+    "branches": [
+     "br_a"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_b",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 1
+    },
+    "branches": [
+     "br_c"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "others": true,
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": "ev_a",
+      "way": "a vision"
+     }
+    ]
+   }
+  }
+ ]
+}

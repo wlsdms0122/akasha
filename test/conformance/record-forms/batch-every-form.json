@@ -1,0 +1,597 @@
+{
+ "rationale": "every record type, effect, proposition and time form, each of its form and naming records of the right type; the meeting's times conflict, so it refuses only at the time phase",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "epoch": "the founding",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31,
+       30,
+       31,
+       30,
+       31,
+       31,
+       30,
+       31,
+       30,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 3
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "dawn",
+      "of": "day",
+      "from": 5,
+      "to": 6
+     },
+     {
+      "name": "daytime",
+      "of": "day",
+      "from": 8,
+      "to": 17
+     }
+    ],
+    "eras": [
+     {
+      "name": "new",
+      "start": {
+       "after": "ev_birth",
+       "offset": {
+        "year": 1
+       }
+      }
+     }
+    ],
+    "age": {
+     "unit": "year",
+     "first": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_lunar",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 354
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec",
+    "summary": "the fair",
+    "first": {
+     "at": {
+      "year": 2,
+      "month": 3
+     }
+    },
+    "every": {
+     "year": 1
+    },
+    "until": "ev_return",
+    "branches": [
+     "br_a"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a",
+    "summary": "the course"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "city",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place",
+    "within": "city"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "name": "Mara",
+    "aliases": [
+     "M"
+    ],
+    "attributes": {
+     "eyes": "grey"
+    },
+    "relations": [
+     {
+      "relation": "member",
+      "b": "guild"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "born",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meeting",
+    "summary": "meeting",
+    "place": "inn",
+    "public": true,
+    "time": [
+     {
+      "after": "ev_birth",
+      "offset": {
+       "day": 20
+      },
+      "ordinal": true,
+      "part": "night"
+     },
+     {
+      "before": {
+       "event": "ev_birth",
+       "point": "end"
+      }
+     },
+     {
+      "before": {
+       "event": "ev_birth",
+       "point": "end"
+      },
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 3
+       }
+      }
+     }
+    ],
+    "duration": {
+     "hour": 2
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "stage": "ev_birth",
+      "role": "host",
+      "place": "city",
+      "from": {
+       "after": "ev_birth"
+      },
+      "to": "ev_birth",
+      "lived": {
+       "hour": 1
+      },
+      "knows": false
+     },
+     {
+      "entity": "mara",
+      "from": {
+       "part": {
+        "calendar": "cal",
+        "part": [
+         "dawn"
+        ]
+       }
+      }
+     }
+    ],
+    "involves": [
+     {
+      "entity": "guild"
+     }
+    ],
+    "uses": [
+     {
+      "entity": "mara",
+      "of": "ev_birth"
+     },
+     {
+      "entity": "mara",
+      "that": {
+       "text": "x"
+      }
+     }
+    ],
+    "occurrence_of": "rec",
+    "branches": [
+     "br_a"
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "stage": "ev_birth",
+      "key": "eyes",
+      "value": null
+     },
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "ends": true
+     },
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "inn",
+      "way": "walked"
+     },
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": {
+       "involves": "guild"
+      },
+      "from": {
+       "entity": "mara",
+       "stage": "ev_birth"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_birth"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "says",
+      "entity": "mara",
+      "to": [
+       "guild"
+      ],
+      "that": {
+       "not": {
+        "located": {
+         "entity": "mara",
+         "place": "city",
+         "at": "ev_birth"
+        }
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "exists": {
+        "entity": "guild",
+        "at": {
+         "part": "night"
+        }
+       }
+      }
+     },
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true,
+      "stage": "ev_birth"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_return",
+    "summary": "return",
+    "end": {
+     "at": {
+      "year": 30
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_meeting",
+      "lived": {
+       "year": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "branches": [
+     "br_a"
+    ],
+    "holds": {
+     "knows": {
+      "that": {
+       "says": {
+        "entity": "mara",
+        "that": {
+         "text": "x",
+         "truth": true
+        },
+        "event": "ev_meeting"
+       }
+      },
+      "at": [
+       {
+        "after": "ev_birth"
+       }
+      ],
+      "except": [
+       "guild"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "in": "br_a",
+     "holds": {
+      "fluent": {
+       "relation": {
+        "a": "mara",
+        "relation": "member",
+        "b": "guild"
+       }
+      },
+      "stage": "ev_birth",
+      "at": "ev_meeting"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "age": {
+      "entity": "mara",
+      "value": 20,
+      "at": "ev_meeting",
+      "calendar": "cal"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_d",
+    "holds": {
+     "lived": {
+      "entity": "mara",
+      "from": "ev_birth",
+      "to": {
+       "event": "ev_meeting",
+       "point": "end"
+      },
+      "value": {
+       "year": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_e",
+    "holds": {
+     "elapsed": {
+      "from": "ev_birth",
+      "to": "ev_meeting",
+      "value": {
+       "calendar": "cal_lunar",
+       "year": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_f",
+    "holds": {
+     "precedes": {
+      "a": "ev_birth",
+      "b": "ev_meeting"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_g",
+    "holds": {
+     "when": {
+      "point": "ev_birth",
+      "time": {
+       "at": {
+        "era": "new",
+        "year": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_h",
+    "holds": {
+     "believes": {
+      "at": "ev_birth",
+      "that": {
+       "knows": {
+        "entity": "mara",
+        "stage": "ev_birth",
+        "event": "ev_meeting",
+        "at": "ev_birth"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "city",
+    "travel": {
+     "hour": 1
+    },
+    "means": "cart",
+    "period": [
+     {
+      "part": "daytime"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "rule",
+    "id": "rl",
+    "text": "magic is rare"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "open",
+    "id": "op",
+    "question": "who?",
+    "about": [
+     "mara",
+     "ev_birth"
+    ]
+   }
+  }
+ ]
+}

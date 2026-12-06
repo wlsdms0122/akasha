@@ -1,0 +1,158 @@
+{
+ "rationale": "a calendar's units, cycles, parts, eras and age each held to the others, and a base and start held to their forms",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_b",
+    "units": [
+     {
+      "name": "year",
+      "per": 1
+     },
+     {
+      "name": "day"
+     }
+    ],
+    "base": {
+     "calendar": "cal_c",
+     "unit": "day",
+     "count": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_c",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 2
+     },
+     {
+      "name": "day",
+      "per": [
+       30,
+       29
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "name": "era",
+      "unit": "hour",
+      "per": 6,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "name": "fortnight",
+      "unit": "moon",
+      "per": 2,
+      "start": {
+       "year": 1
+      }
+     },
+     {
+      "name": "dekad",
+      "unit": "day",
+      "per": 10,
+      "start": {
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "late",
+      "of": "month",
+      "from": 1,
+      "to": 30
+     },
+     {
+      "name": "week",
+      "of": "hour",
+      "from": 0,
+      "to": 0
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 8
+     }
+    ],
+    "eras": [
+     {
+      "name": "night",
+      "start": {
+       "at": {
+        "year": 1
+       }
+      }
+     }
+    ],
+    "age": {
+     "unit": "week"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_d",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": [
+       12
+      ]
+     }
+    ],
+    "base": {
+     "calendar": "cal_c",
+     "unit": "hour",
+     "count": 1
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  }
+ ]
+}

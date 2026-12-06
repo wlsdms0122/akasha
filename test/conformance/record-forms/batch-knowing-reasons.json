@@ -1,0 +1,23 @@
+[
+ {
+  "op": 0,
+  "id": "st_a",
+  "file": null,
+  "field": "/holds/knows",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "st_b",
+  "file": null,
+  "field": "/holds/knows",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "st_c",
+  "file": null,
+  "field": "/holds/believes",
+  "problem": "form"
+ }
+]
