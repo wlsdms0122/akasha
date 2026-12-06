@@ -1,0 +1,44 @@
+{
+ "rationale": "Two council openings with no time, the second one to three days after the first",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s",
+    "occurrence_of": "rc_council"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "occurrence_of": "rc_council"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_pq",
+    "holds": {
+     "elapsed": {
+      "from": "ev_p",
+      "to": "ev_q",
+      "value": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 3
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
