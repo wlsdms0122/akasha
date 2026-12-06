@@ -10,6 +10,9 @@ struct WorldHistory {
     let canon: Canon
     let history: History
     let supervaluation: Supervaluation
+    /// The branches each search for a history visits before it stops, which every search a question makes of it takes
+    /// too (AKASHA-10, Search limit).
+    let visitLimit: Int
     
     /// The ids of its events, in ascending code point order.
     var events: [String] {
@@ -17,10 +20,11 @@ struct WorldHistory {
     }
     
     // MARK: - Initializer
-    init(canon: Canon, history: History, supervaluation: Supervaluation) {
+    init(canon: Canon, history: History, supervaluation: Supervaluation, visitLimit: Int) {
         self.canon = canon
         self.history = history
         self.supervaluation = supervaluation
+        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
