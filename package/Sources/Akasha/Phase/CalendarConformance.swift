@@ -163,21 +163,21 @@ struct CalendarConformance {
         case let .range(range, pointer):
             hold(range, at: pointer, reader: reader)
             
-        case let .form(form, pointer, isPartialDateAllowed):
-            hold(form, at: pointer, isPartialDateAllowed: isPartialDateAllowed, reader: reader)
+        case let .form(form, pointer, isOrigin):
+            hold(form, at: pointer, isOrigin: isOrigin, reader: reader)
             
         case .age:
             break
         }
     }
     
-    private func hold(_ form: TimeForm, at pointer: JSONPointer, isPartialDateAllowed: Bool, reader: FormReader) {
+    private func hold(_ form: TimeForm, at pointer: JSONPointer, isOrigin: Bool, reader: FormReader) {
         switch form {
         case let .at(date, part):
             let datePointer = pointer.appending("at")
             let id = calendarID(named: date.calendar, at: datePointer, reader: reader)
             let unit = id.flatMap { self.calendar($0) }.flatMap { calendar in
-                date.unit(in: calendar, at: datePointer, isPartialAllowed: isPartialDateAllowed, reader: reader)
+                date.unit(in: calendar, at: datePointer, isPartialAllowed: !isOrigin, reader: reader)
             }
             if let part {
                 hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)

@@ -13,7 +13,8 @@ enum TimeForm: Equatable {
     case part(PartList)
     
     // MARK: - Initializer
-    init?(_ field: Field, reader: FormReader, isPartialDateAllowed: Bool) {
+    /// Where `isOrigin`, a part form is not of its form, as its window lies in every granule of its unit.
+    init?(_ field: Field, reader: FormReader, isOrigin: Bool) {
         guard var object = reader.object(field) else { return nil }
         
         let start = reader.problemCount
@@ -38,12 +39,15 @@ enum TimeForm: Equatable {
             }
             
             form = PartList(object.field("part"), reader: reader).map { .part($0) }
+            if isOrigin, form != nil {
+                reader.report(.form, at: field.pointer)
+            }
         }
         object.close(in: reader)
         guard reader.problemCount == start, let form else { return nil }
         
         self = form
-        reader.add(.form(form, at: field.pointer, isPartialDateAllowed: isPartialDateAllowed))
+        reader.add(.form(form, at: field.pointer, isOrigin: isOrigin))
     }
     
     private init?(

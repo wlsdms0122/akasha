@@ -15,8 +15,7 @@ struct CalendarEra: Equatable {
         
         let problemStart = reader.problemCount
         let name = reader.string(object.required("name", in: reader))
-        // No partial date, as `CalendarValue.date` gives.
-        let start = Time(object.required("start", in: reader), reader: reader, isPartialDateAllowed: false)
+        let start = Time(object.required("start", in: reader), reader: reader, isOrigin: true)
         object.close(in: reader)
         guard reader.problemCount == problemStart, let name, let start else { return nil }
         
