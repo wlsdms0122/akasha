@@ -1,0 +1,67 @@
+{
+ "rationale": "one event starts lia calling kain nunim and ends it, and another ends oren trusting kain and starts it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_start_ends",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ends_start",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "trusts",
+      "b": "kain",
+      "ends": true
+     },
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "trusts",
+      "b": "kain"
+     }
+    ]
+   }
+  }
+ ]
+}

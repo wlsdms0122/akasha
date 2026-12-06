@@ -14,6 +14,9 @@
   {"batch": "batch-two-moods.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-moods-reasons.json"},
   {"batch": "batch-two-calls.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-calls-reasons.json"},
   {"batch": "batch-two-entries.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-entries-reasons.json"},
-  {"batch": "batch-one-value.json", "dryRun": true, "status": 0}
+  {"batch": "batch-start-ends.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-start-ends-reasons.json"},
+  {"batch": "batch-one-value.json", "dryRun": true, "status": 0},
+  {"batch": "02-same-point.json", "status": 0},
+  {"ask": "truth", "input": "same-point.json", "status": 0, "answer": "same-point-answer.json"}
  ]
 }
