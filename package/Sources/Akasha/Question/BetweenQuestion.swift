@@ -17,8 +17,8 @@ struct BetweenQuestion: Question {
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
-        let from = Anchor(input.required("from"), reader: input.reader)
-        let to = Anchor(input.required("to"), reader: input.reader)
+        let from = Anchor(input.required("from"), bareIdPoint: .start, reader: input.reader)
+        let to = Anchor(input.required("to"), bareIdPoint: .start, reader: input.reader)
         guard let from, let to else { return nil }
         
         self.world = input.world

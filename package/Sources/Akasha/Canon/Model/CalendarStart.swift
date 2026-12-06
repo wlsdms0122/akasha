@@ -19,12 +19,12 @@ enum CalendarStart: Equatable {
         
         switch field.value {
         case .string:
-            guard let anchor = Anchor(field, reader: reader) else { return nil }
+            guard let anchor = Anchor(field, bareIdPoint: .start, reader: reader) else { return nil }
             
             self = .anchor(anchor)
             
         case let .object(object) where object["event"] != nil:
-            guard let anchor = Anchor(field, reader: reader) else { return nil }
+            guard let anchor = Anchor(field, bareIdPoint: .start, reader: reader) else { return nil }
             
             self = .anchor(anchor)
             
