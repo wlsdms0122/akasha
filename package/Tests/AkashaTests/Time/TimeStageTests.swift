@@ -172,6 +172,34 @@ struct TimeStageTests {
         (
             [
                 TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(31))"#),
+                event("ev_b", #""time": {"after": "ev_a", "offset": {"least": {"month": 1}, "most": {"month": 2}}}"#)
+            ],
+            .event("ev_b", .start), [1, 2, 1, 0], [1, 3, 31, 23]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(10))"#),
+                event("ev_b", #"""
+                    "time": {"before": "ev_a", "offset": {"least": {"day": 1}, "most": {"day": 3}}, "ordinal": true}
+                    """#)
+            ],
+            .event("ev_b", .start), [1, 1, 8, 0], [1, 1, 10, 23]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(10))"#),
+                event("ev_b", #"""
+                    "time": {"after": "ev_a", "offset": {"least": {"day": 1}, "most": {"day": 2}}, "part": "morning"}
+                    """#)
+            ],
+            .event("ev_b", .start), [1, 1, 11, 6], [1, 1, 12, 11]
+        ),
+        (
+            [
+                TimeFixture.calendar,
                 event("ev_a", #""time": \#(day(31, month: 3))"#),
                 event("ev_b", #""time": {"after": "ev_a", "offset": {"day": 1}}"#)
             ],

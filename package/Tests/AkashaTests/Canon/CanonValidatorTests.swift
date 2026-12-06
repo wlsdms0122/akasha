@@ -149,7 +149,10 @@ struct CanonValidatorTests {
         #expect(canon.branches == ["br_a"])
         #expect(canon.record("ev_meeting")?.event?.participants?.map(\.entity) == ["mara", "mara"])
         #expect(canon.record("ev_return")?.event?.effects == [
-            .exists(entity: "mara", change: .laterStart(from: ["ev_meeting"], lived: try span(#"{"year": 1}"#)))
+            .exists(
+                entity: "mara",
+                change: .laterStart(from: ["ev_meeting"], lived: try span(#"{"year": 1}"#).map { SpanRange($0) })
+            )
         ])
         #expect(canon.record("cal")?.calendar?.units.map(\.name) == ["year", "month", "day", "hour"])
         #expect(canon.record("rec")?.recurrence?.branches == ["br_a"])
@@ -613,6 +616,66 @@ struct CanonValidatorTests {
             reason("ev_d", "/time/part", .form),
             reason("ev_e", "/time/part", .form),
             reason("ev_f", "/end/part", .form)
+        ]))
+    }
+    
+    @Test("a range holds two spans of one calendar and one unit, ordered from every granule and apart from some")
+    func holdsOffsetRangesToTheirForm() throws {
+        // Given
+        let sut = CanonValidator()
+        let copy = try world(
+            Self.calendar,
+            Self.moonCalendar,
+            #"""
+            {"type": "event", "id": "ev_a", "summary": "a", "time": {"after": "ev_b", "offset": {"least": {"day": 1}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_b", "summary": "b",
+             "time": {"after": "ev_a", "offset": {"least": {"day": 1}, "most": {"day": 1}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_c", "summary": "c",
+             "time": {"after": "ev_a", "offset": {"least": {"day": 1}, "most": {"month": 1}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_d", "summary": "d",
+             "time": {"after": "ev_a", "offset": {"least": {"day": 3}, "most": {"day": 2}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_e", "summary": "e",
+             "time": {"after": "ev_a", "offset": {"least": {"day": 1},
+                                                   "most": {"calendar": "cal_moon", "year": 0, "day": 2}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_f", "summary": "f",
+             "time": {"after": "ev_a", "offset": {"least": {"month": 1, "day": 30}, "most": {"month": 2, "day": 0}}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_g", "summary": "g",
+             "time": {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 2}}, "ordinal": true}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_ok", "summary": "ok",
+             "time": [{"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"month": 1, "day": 2}}},
+                      {"after": "ev_a", "offset": {"least": {"month": 1, "day": 3}, "most": {"month": 2, "day": 0}}},
+                      {"before": "ev_a", "offset": {"least": {"day": 1}, "most": {"day": 3}}, "ordinal": true,
+                       "part": "night"}],
+             "duration": {"least": {"hour": 1}, "most": {"day": 1, "hour": 0}}}
+            """#
+        )
+        
+        // When
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        
+        // Then
+        #expect(refusal == StageRefusal(reasons: [
+            reason("ev_a", "/time/offset/most", .missing),
+            reason("ev_b", "/time/offset", .form),
+            reason("ev_c", "/time/offset", .form),
+            reason("ev_d", "/time/offset", .form),
+            reason("ev_e", "/time/offset", .form),
+            reason("ev_f", "/time/offset", .form),
+            reason("ev_g", "/time", .form)
         ]))
     }
     
