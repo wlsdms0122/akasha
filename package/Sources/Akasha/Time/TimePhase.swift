@@ -90,7 +90,8 @@ struct TimePhase {
         var branches: [String: [String]] = [:]
         if !canon.branches.isEmpty {
             for record in canon.records {
-                let held = record.event?.branches ?? record.statement?.branches ?? canon.branches
+                let held = record.event?.branches ?? record.statement?.branches ?? record.recurrence?.branches
+                    ?? canon.branches
                 branches[record.id] = held.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
             }
         }
