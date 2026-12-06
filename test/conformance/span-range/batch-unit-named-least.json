@@ -1,0 +1,31 @@
+{
+ "rationale": "unit named least",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_bad",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "least",
+      "per": 10
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,550 @@
+{
+ "rationale": "a calendar to the hour with mornings and nights, a civil calendar with months of unequal length, and events placed with ranges of spans",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 6,
+      "to": 11
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_civil",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31,
+       30,
+       31,
+       30,
+       31,
+       31,
+       30,
+       31,
+       30,
+       31
+      ]
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "wood",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "ev_a",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 12
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_after",
+    "summary": "ev_after",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "day": 2
+      },
+      "most": {
+       "day": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_before",
+    "summary": "ev_before",
+    "time": {
+     "before": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "day": 1
+      },
+      "most": {
+       "day": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ord",
+    "summary": "ev_ord",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "day": 3
+      },
+      "most": {
+       "day": 5
+      }
+     },
+     "ordinal": true
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_morn",
+    "summary": "ev_morn",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "day": 1
+      },
+      "most": {
+       "day": 2
+      }
+     },
+     "part": "morning"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_found",
+    "summary": "ev_found",
+    "time": {
+     "at": {
+      "year": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_split",
+    "summary": "ev_split",
+    "time": {
+     "before": {
+      "event": "ev_found",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "year": 10000000
+      },
+      "most": {
+       "year": 100000000
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "ev_d",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "least": {
+      "hour": 2
+     },
+     "most": {
+      "hour": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_insult",
+    "summary": "ev_insult",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "least": {
+        "hour": 2
+       },
+       "most": {
+        "hour": 4
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cave",
+    "summary": "ev_cave",
+    "time": {
+     "at": {
+      "year": 21,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "wood",
+      "lived": {
+       "least": {
+        "year": 10
+       },
+       "most": {
+        "year": 30
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ash",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_vanish",
+    "summary": "ev_vanish",
+    "time": {
+     "at": {
+      "year": 30,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ash",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_return",
+    "summary": "ev_return",
+    "time": {
+     "at": {
+      "year": 31,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ash",
+      "from": "ev_vanish",
+      "lived": {
+       "least": {
+        "year": 10
+       },
+       "most": {
+        "year": 30
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_m",
+    "summary": "ev_m",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 11,
+      "hour": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_n",
+    "summary": "ev_n",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 11,
+      "hour": 14
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_o",
+    "summary": "ev_o",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 13,
+      "hour": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "ev_p",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 11
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "ev_q",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_r",
+    "summary": "ev_r",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 13,
+      "hour": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_s",
+    "summary": "ev_s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14,
+      "hour": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_t",
+    "summary": "ev_t",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 11,
+      "hour": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_u",
+    "summary": "ev_u",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 22
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_v",
+    "summary": "ev_v",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 12
+     }
+    }
+   }
+  }
+ ]
+}

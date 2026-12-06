@@ -1,0 +1,30 @@
+{
+ "rationale": "forty days civil",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "ev_x",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "calendar": "cal_civil",
+       "day": 40
+      },
+      "most": {
+       "calendar": "cal_civil",
+       "month": 2,
+       "day": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

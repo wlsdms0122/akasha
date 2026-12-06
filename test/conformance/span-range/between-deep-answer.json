@@ -1,0 +1,10 @@
+{
+ "least": {
+  "value": 86399991360,
+  "strict": true
+ },
+ "most": {
+  "value": 864000008640,
+  "strict": true
+ }
+}
