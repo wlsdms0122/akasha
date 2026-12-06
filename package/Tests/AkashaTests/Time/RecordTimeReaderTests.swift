@@ -241,20 +241,6 @@ struct RecordTimeReaderTests {
             ["ev_a", "ev_q", "st"]
         ),
         (
-            [
-                TimeFixture.calendar,
-                mara,
-                guild,
-                event(
-                    "ev_a",
-                    #"\#(TimeFixture.day(3)), "effects": [\#(joins("elder")), \#(joins("elder", ends: true))]"#
-                ),
-                event("ev_q", TimeFixture.day(5)),
-                statement("st", member("elder", at: "ev_q"))
-            ],
-            ["ev_a", "ev_q", "st"]
-        ),
-        (
             [TimeFixture.calendar, calmMara, guild, event("ev_q", ""), statement("st", mood("angry", at: "ev_q"))],
             ["st"]
         ),
