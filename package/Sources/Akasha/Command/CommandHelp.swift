@@ -21,7 +21,7 @@ struct CommandHelp {
             ),
             CommandUsage(
                 name: "apply",
-                arguments: "<world> [--dry-run] [--search <n>]",
+                arguments: "<world> [--dry-run] [--limit <name>=<n>]...",
                 input: "a batch",
                 output: "the impact of the accepted batch, or the refusal",
                 details: [
@@ -32,13 +32,13 @@ struct CommandHelp {
                     "The first phase that finds a fault refuses the whole batch, and the world is left as it was.",
                     #"A refusal is {"refused": {"phase": <phase>, "reasons": [<reason>]}}."#,
                     "With --dry-run it gives the same impact or refusal and leaves the world as it was."
-                ] + searchDetails + [
-                    "The impact reads the world before and the world after under the same n."
+                ] + limitDetails + [
+                    "The impact reads the world before and the world after under the same limits."
                 ]
             ),
             CommandUsage(
                 name: "ask",
-                arguments: "<world> <question> [--with <batch file>] [--search <n>]",
+                arguments: "<world> <question> [--with <batch file>] [--limit <name>=<n>]...",
                 input: "the question's input",
                 output: "the answer, or the refusal",
                 details: [
@@ -49,8 +49,8 @@ struct CommandHelp {
                         + #"is answered in each branch, as {"branches": [{"branch": <id>, ...}]}."#,
                     #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}."#
-                ] + searchDetails + [
-                    #"Where a truth comes back undecided, ask again with a larger --search, "#
+                ] + limitDetails + [
+                    "Where a truth comes back undecided, ask again with the limits cut names raised, "
                         + #"or ask truth with "subset" naming the records that bear on it, "#
                         + "which decides it where they do."
                 ]
@@ -67,14 +67,14 @@ struct CommandHelp {
             ),
             CommandUsage(
                 name: "import",
-                arguments: "<folder> <world> [--search <n>]",
+                arguments: "<folder> <world> [--limit <name>=<n>]...",
                 input: "none",
                 output: "{} after making the world from the export in the folder, or the refusal",
                 details: [
                     "<world> must not exist.",
                     "The export's records are checked as one batch applied to an empty world, and a refusal makes "
                         + "nothing."
-                ] + searchDetails
+                ] + limitDetails
             ),
             CommandUsage(
                 name: "help",
@@ -88,15 +88,46 @@ struct CommandHelp {
         ]
     }
     
-    /// What `--search <n>` does (AKASHA-10, Search limit), with the implementation's default.
-    private static var searchDetails: [String] {
+    /// What `--limit <name>=<n>` does (AKASHA-10, Resource limits).
+    private static var limitDetails: [String] {
         [
-            "With --search <n>, each search for a history visits at most n branches "
-                + "(default \(WorkBudget.defaultSearch)), and every other bound on the command's work grows with n.",
-            "A search that stops leaves a truth undecided, and the time phase refuses only a conflict it has found.",
-            "A larger n decides more, and never changes what is decided.",
-            #"Where some work stopped at a bound, the output's top-level object also holds "cut": true; a range "#
-                + "is then an outer bound and a list of fluents may hold more than are in force."
+            "With --limit <name>=<n>, the resource limit <name> is n, over the config file's value; akasha help "
+                + "lists the limits with their defaults.",
+            "Work that stops at a limit leaves a truth undecided, and the time phase refuses only a conflict it has "
+                + "found.",
+            "A larger limit decides more, and never changes what is decided.",
+            #"Where some work stopped at a limit, the output's top-level object also holds "cut", the names of the "#
+                + "limits it stopped at; a range is then an outer bound and a list of fluents may hold more than "
+                + "are in force."
+        ]
+    }
+    
+    /// Each resource limit with its default and what it counts, and where its value comes from.
+    private static var limitLines: [String] {
+        let width = ResourceLimit.allCases.map(\.name.count).max() ?? 0
+        let defaults = ResourceLimit.allCases.map { String($0.defaultValue) }
+        let defaultWidth = defaults.map(\.count).max() ?? 0
+        let limits = zip(ResourceLimit.allCases, defaults).map { limit, value in
+            let name = limit.name.padding(toLength: width, withPad: " ", startingAt: 0)
+            let padding = String(repeating: " ", count: defaultWidth - value.count)
+            
+            return "  \(name)  \(padding)\(value)  \(limit.summary)"
+        }
+        
+        return [
+            "apply, ask and import take --limit <name>=<n>, any number of times with each name at most once, which "
+                + "sets a resource limit, a bound on the command's work, to the positive integer n. The limits, "
+                + "each with its default and what it counts:"
+        ] + limits + [
+            "",
+            "A limit is the value --limit gives it, or else the value the config file gives it, or else its "
+                + "default. The config file is $XDG_CONFIG_HOME/akasha/config.toml, or "
+                + "$HOME/.config/akasha/config.toml where XDG_CONFIG_HOME is not an absolute path. It holds a "
+                + "table [limits] of lines <name> = <n>, such as visits = 1_000_000, and # comments.",
+            "",
+            "A small limit answers quickly, and a larger one decides what a small one leaves undecided. "
+                + #"An output made where some work stopped at a limit holds "cut", the names of the limits it "#
+                + #"stopped at, such as "cut": ["visits"]."#
         ]
     }
     
@@ -143,11 +174,8 @@ struct CommandHelp {
         ] + commands + [
             "",
             "Every command but help writes one JSON value, and reads JSON where it reads input.",
-            "",
-            "apply, ask and import take --search <n>, the branches each search for a history visits before it "
-                + "stops (default \(WorkBudget.defaultSearch)), which every other bound on their work grows with: "
-                + "a small n answers quickly, and a larger one decides what a small one leaves undecided. "
-                + #"An output made where some work stopped at a bound holds "cut": true."#,
+            ""
+        ] + Self.limitLines + [
             "",
             "Questions for ask: \(questions).",
             "",
