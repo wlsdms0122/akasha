@@ -164,15 +164,28 @@
     "type": "event",
     "id": "ev_battle",
     "summary": "The battle at the ford",
-    "time": {
-     "after": {
-      "event": "ev_war",
-      "point": "start"
+    "time": [
+     {
+      "after": {
+       "event": "ev_war",
+       "point": "start"
+      }
      },
-     "within": {
-      "year": 1
+     {
+      "after": {
+       "event": "ev_war",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "year": 0
+       },
+       "most": {
+        "year": 1
+       }
+      }
      }
-    },
+    ],
     "participants": [
      {
       "entity": "teo"
