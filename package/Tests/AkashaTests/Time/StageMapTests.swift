@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// Stages read in each branch, solved by the time stage that reads them.
+/// Stages read in each branch, solved by the time phase that reads them.
 @Suite("Stage Map Tests")
 struct StageMapTests {
     // MARK: - Property
@@ -137,7 +137,7 @@ struct StageMapTests {
           arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -149,10 +149,10 @@ struct StageMapTests {
     @Test("a world whose readings leave no history is refused with a minimal conflicting set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -161,20 +161,22 @@ struct StageMapTests {
     @Test("an event after the stop of its only stage in its branch is refused with the branches of each record")
     func refusesEventAfterStopInBranch() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(
+        let sut = TimePhase(canon: try fixture.canon(
             Self.mother + [Self.event("ev_after", Self.hour(20), branches: #"["br_a"]"#, fields: Self.present)]
         ))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         let unbounded = TimeRange(earliest: nil, latest: nil)
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_after",
                 branches: ["br_a"],
-                says: try fixture.object(#"{"/time": \#(Self.hour(20)), "/participants/0": {"entity": "mara"}}"#),
+                constraints: try fixture.object(
+                    #"{"/time": \#(Self.hour(20)), "/participants/0": {"entity": "mara"}}"#
+                ),
                 points: [
                     PointRange(point: .event("ev_after", .start), allows: unbounded),
                     PointRange(point: .event("ev_after", .end), allows: unbounded)
@@ -183,7 +185,7 @@ struct StageMapTests {
             TimeReason(
                 id: "ev_fire",
                 branches: ["br_a"],
-                says: try fixture.object(#"{"/time": \#(Self.hour(10)), "/effects/0": \#(Self.ends)}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.hour(10)), "/effects/0": \#(Self.ends)}"#),
                 points: [
                     PointRange(point: .event("ev_fire", .start), allows: unbounded),
                     PointRange(point: .event("ev_fire", .end), allows: unbounded)
@@ -195,21 +197,21 @@ struct StageMapTests {
     @Test("a friend who stayed is refused knowing a departure of the branch the traveller left")
     func refusesKnowingAcrossBranches() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.traveller + [
+        let sut = TimePhase(canon: try fixture.canon(Self.traveller + [
             Self.kael,
             Self.event("ev_x", Self.hour(40)),
             Self.statement("st", branches: #"["br_b"]"#, Self.kaelKnowsDeparture)
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "st",
                 branches: ["br_b"],
-                says: try fixture.object(#"{"/holds": \#(Self.kaelKnowsDeparture)}"#),
+                constraints: try fixture.object(#"{"/holds": \#(Self.kaelKnowsDeparture)}"#),
                 points: [
                     PointRange(
                         point: .event("ev_x", .start),

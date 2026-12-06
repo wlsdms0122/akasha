@@ -88,13 +88,13 @@ struct TruthQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("over a part an item is true or false where the part decides it, and undecided otherwise, never open")
-    func answersOverPart() throws {
+    @Test("over a subset an item is true or false where the subset decides it, and undecided otherwise, never open")
+    func answersOverSubset() throws {
         // Given
         let world = try fixture.world()
         let input = #"""
             {"marks": {"scene": {"time": {"at": {"year": 11}}}},
-             "part": ["ev_birth", "ev_feast"],
+             "subset": ["ev_birth", "ev_feast"],
              "items": [{"label": "after birth", "proposition": {"precedes": {"a": "ev_birth", "b": "ev_feast"}}},
                        {"label": "late", "proposition": {"precedes": {"a": "ev_feast", "b": "ev_birth"}}},
                        {"label": "before death", "proposition": {"precedes": {"a": "ev_feast", "b": "ev_death"}}},
@@ -178,13 +178,13 @@ struct TruthQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("over a part the records are of the part, the marks are not listed, and an undecided item holds none")
-    func groundsOverPart() throws {
+    @Test("over a subset the records are of the subset, the marks are not listed, and an undecided item holds none")
+    func groundsOverSubset() throws {
         // Given
         let world = try fixture.world()
         let input = #"""
             {"marks": {"scene": {"time": {"at": {"year": 11}}}},
-             "part": ["ev_birth", "ev_feast"],
+             "subset": ["ev_birth", "ev_feast"],
              "grounds": true,
              "items": [{"label": "after birth", "proposition": {"precedes": {"a": "ev_birth", "b": "ev_feast"}}},
                        {"label": "scene", "proposition": {"when": {"point": {"mark": "scene"},
@@ -251,13 +251,13 @@ struct TruthQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("a part naming an id the world does not hold, or a value that is no id, refuses")
-    func refusesPart() throws {
+    @Test("a subset naming an id the world does not hold, or a value that is no id, refuses")
+    func refusesSubset() throws {
         // Given
         let world = try fixture.world()
         let sut = fixture
         let input = #"""
-            {"part": ["nobody", 3],
+            {"subset": ["nobody", 3],
              "items": [{"label": "a", "proposition": {"exists": {"entity": "mara", "at": "ev_feast"}}}]}
             """#
         
@@ -265,7 +265,7 @@ struct TruthQuestionTests {
         let answer = sut.asked("truth", input, in: world)
         
         // Then
-        #expect(answer == fixture.refusal([("/part/0", .absent), ("/part/1", .form)]))
+        #expect(answer == fixture.refusal([("/subset/0", .absent), ("/subset/1", .form)]))
     }
     
     @Test("marks no history can place refuse with one reason at marks")

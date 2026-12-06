@@ -38,7 +38,7 @@ struct OpenChangeReaderTests {
         
         // Then
         let expected = try fixture.expected(#"""
-            [{"question": {"kind": "undecided", "id": "op_heir"}, "change": "opened"},
+            [{"question": {"kind": "open", "id": "op_heir"}, "change": "opened"},
              {"question": {"kind": "time", "event": "ev_later"}, "change": "opened"},
              {"question": {"kind": "claim", "claim": "ev_tale/0"}, "change": "closed"}]
             """#)

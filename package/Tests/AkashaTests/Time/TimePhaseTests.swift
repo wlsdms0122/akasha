@@ -1,13 +1,13 @@
 //
-//  TimeStageTests.swift
+//  TimePhaseTests.swift
 //  AkashaTests
 //
 
 import Testing
 @testable import Akasha
 
-@Suite("Time Stage Tests")
-struct TimeStageTests {
+@Suite("Time Phase Tests")
+struct TimePhaseTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     private static let branch = #"{"type": "branch", "id": "br_a", "summary": "s"}"#
@@ -565,7 +565,7 @@ struct TimeStageTests {
     @Test("a world whose constraints some placement meets has a history", arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -577,7 +577,7 @@ struct TimeStageTests {
     @Test("a point lies where its time forms place it on its calendars", arguments: placements)
     func placesPoints(records: [String], point: TimePoint, earliest: [Int], latest: [Int]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let range = try sut.history().timeRange(of: point)
@@ -590,10 +590,10 @@ struct TimeStageTests {
     @Test("a world without a history is refused with the records of a minimal conflicting set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -602,14 +602,14 @@ struct TimeStageTests {
     @Test("a number past Int's range admits no history, and only its record is in the set", arguments: overflows)
     func refusesOverflows(fields: String) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.event("ev_a", fields),
             Self.event("ev_b", #""time": \#(Self.day(1))"#)
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ["ev_a"])
@@ -618,7 +618,7 @@ struct TimeStageTests {
     @Test("the filter drops a record outside the conflict, and each reason gives what the rest allows its points")
     func refusesWithAMinimalSet() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.event("ev_a", #""time": \#(Self.day(5))"#),
             Self.event("ev_b", #""time": \#(Self.day(3))"#),
@@ -627,13 +627,13 @@ struct TimeStageTests {
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_a",
-                says: try fixture.object(#"{"/time": \#(Self.day(5))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(5))}"#),
                 points: [
                     PointRange(point: .event("ev_a", .start), allows: TimeRange(earliest: nil, latest: nil)),
                     PointRange(point: .event("ev_a", .end), allows: TimeRange(earliest: nil, latest: date(1, 3, 23)))
@@ -641,7 +641,7 @@ struct TimeStageTests {
             ),
             TimeReason(
                 id: "ev_b",
-                says: try fixture.object(#"{"/time": \#(Self.day(3))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(3))}"#),
                 points: [
                     PointRange(point: .event("ev_b", .start), allows: TimeRange(earliest: date(1, 5, 0), latest: nil)),
                     PointRange(point: .event("ev_b", .end), allows: TimeRange(earliest: nil, latest: nil))
@@ -649,7 +649,7 @@ struct TimeStageTests {
             ),
             TimeReason(
                 id: "st_order",
-                says: try fixture.object(#"{"/holds": {"precedes": {"a": "ev_a", "b": "ev_b"}}}"#),
+                constraints: try fixture.object(#"{"/holds": {"precedes": {"a": "ev_a", "b": "ev_b"}}}"#),
                 points: [
                     PointRange(
                         point: .event("ev_a", .end),
@@ -672,7 +672,7 @@ struct TimeStageTests {
              "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
              "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": "ev_a"}
             """#
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             moon,
             Self.event("ev_a", #""time": \#(Self.day(3))"#),
@@ -685,18 +685,18 @@ struct TimeStageTests {
         let beforeYearOne = TimeRange(earliest: nil, latest: fixture.date(0, 3, 31, 23))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "cal_moon",
-                says: try fixture.object(#"{"/start": "ev_a"}"#),
+                constraints: try fixture.object(#"{"/start": "ev_a"}"#),
                 points: [PointRange(point: .calendar("cal_moon", era: nil), allows: beforeYearOne)]
             ),
             TimeReason(
                 id: "ev_a",
-                says: try fixture.object(#"{"/time": \#(Self.day(3))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(3))}"#),
                 points: [
                     PointRange(point: .event("ev_a", .start), allows: beforeYearOne),
                     PointRange(point: .event("ev_a", .end), allows: unbounded)
@@ -704,7 +704,7 @@ struct TimeStageTests {
             ),
             TimeReason(
                 id: "ev_b",
-                says: try fixture.object(#"{"/time": {"at": {"calendar": "cal_moon", "year": 1, "day": 2}}}"#),
+                constraints: try fixture.object(#"{"/time": {"at": {"calendar": "cal_moon", "year": 1, "day": 2}}}"#),
                 points: [
                     PointRange(point: .event("ev_b", .start), allows: unbounded),
                     PointRange(point: .event("ev_b", .end), allows: TimeRange(earliest: nil, latest: date(1, 4, 23)))
@@ -712,7 +712,7 @@ struct TimeStageTests {
             ),
             TimeReason(
                 id: "ev_c",
-                says: try fixture.object(#"{"/time": \#(Self.day(4))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(4))}"#),
                 points: [
                     PointRange(point: .event("ev_c", .start), allows: TimeRange(earliest: date(1, 7, 0), latest: nil)),
                     PointRange(point: .event("ev_c", .end), allows: unbounded)
@@ -720,7 +720,7 @@ struct TimeStageTests {
             ),
             TimeReason(
                 id: "st",
-                says: try fixture.object(#"{"/holds": {"precedes": {"a": "ev_b", "b": "ev_c"}}}"#),
+                constraints: try fixture.object(#"{"/holds": {"precedes": {"a": "ev_b", "b": "ev_c"}}}"#),
                 points: [
                     PointRange(
                         point: .event("ev_b", .end),
@@ -738,7 +738,7 @@ struct TimeStageTests {
     @Test("a refusal quotes each participant entry and places the points its from and to name")
     func quotesEntries() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.mara,
             Self.event("ev_a", #"""
@@ -747,13 +747,13 @@ struct TimeStageTests {
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_a",
-                says: try fixture.object(#"""
+                constraints: try fixture.object(#"""
                     {"/time": \#(Self.day(1)), "/participants/0": {"entity": "mara"},
                      "/participants/1": {"entity": "mara", "to": \#(Self.day(2))}}
                     """#),
@@ -781,7 +781,7 @@ struct TimeStageTests {
         ]
         
         // When
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // Then
         // The counts of the records' own constraints, atoms and nodes, which the reading of ages leaves as they are.

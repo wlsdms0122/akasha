@@ -121,7 +121,7 @@ struct KnowledgeReaderTests {
     @Test("a world whose believing holds in a history is accepted", arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -133,10 +133,10 @@ struct KnowledgeReaderTests {
     @Test("a world whose believing leaves no history is refused with a minimal set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -145,17 +145,17 @@ struct KnowledgeReaderTests {
     @Test("knowing nothing at the funeral of what was learned before it is refused whole")
     func refusesFuneral() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.funeral))
+        let sut = TimePhase(canon: try fixture.canon(Self.funeral))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         let unbounded = TimeRange(earliest: nil, latest: nil)
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_funeral",
-                says: try fixture.object(#"{"/time": \#(Self.yearTime(4))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.yearTime(4))}"#),
                 points: [
                     PointRange(
                         point: .event("ev_funeral", .start),
@@ -166,7 +166,7 @@ struct KnowledgeReaderTests {
             ),
             TimeReason(
                 id: "ev_learn",
-                says: try fixture.object(#"""
+                constraints: try fixture.object(#"""
                     {"/time": \#(Self.yearTime(3)), "/effects/0": \#(Self.learns(#""of": "ev_poison""#))}
                     """#),
                 points: [
@@ -179,7 +179,7 @@ struct KnowledgeReaderTests {
             ),
             TimeReason(
                 id: "st",
-                says: try fixture.object(#"{"/holds": {"not": \#(Self.knows(at: #""ev_funeral""#))}}"#),
+                constraints: try fixture.object(#"{"/holds": {"not": \#(Self.knows(at: #""ev_funeral""#))}}"#),
                 points: [
                     PointRange(
                         point: .event("ev_funeral", .start),
@@ -193,17 +193,17 @@ struct KnowledgeReaderTests {
     @Test("not believing what was come to believe before is refused whole")
     func refusesOmen() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.omen))
+        let sut = TimePhase(canon: try fixture.canon(Self.omen))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         let unbounded = TimeRange(earliest: nil, latest: nil)
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_late",
-                says: try fixture.object(#"{"/time": \#(Self.yearTime(3))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.yearTime(3))}"#),
                 points: [
                     PointRange(
                         point: .event("ev_late", .start),
@@ -214,7 +214,7 @@ struct KnowledgeReaderTests {
             ),
             TimeReason(
                 id: "ev_omen",
-                says: try fixture.object(#"{"/time": \#(Self.yearTime(2))}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.yearTime(2))}"#),
                 points: [
                     PointRange(point: .event("ev_omen", .start), allows: unbounded),
                     PointRange(
@@ -225,7 +225,7 @@ struct KnowledgeReaderTests {
             ),
             TimeReason(
                 id: "st",
-                says: try fixture.object(#"{"/holds": {"not": \#(Self.believes(at: "ev_late"))}}"#),
+                constraints: try fixture.object(#"{"/holds": {"not": \#(Self.believes(at: "ev_late"))}}"#),
                 points: [
                     PointRange(
                         point: .event("ev_late", .start),

@@ -236,21 +236,21 @@ struct TruthChoiceGroundsTests {
         let sut = TruthQuestion(try fixture.input(input, in: world))
         
         // When
-        let grounds = try choices(of: fixture.answer(of: sut), among: ["means", "stop"])
+        let grounds = try choices(of: fixture.answer(of: sut), among: ["referent", "stop"])
         
         // Then
         // An end before the return is of the first stage, or of the later one where the end is an instant at the
         // return; after it, of the later one. Seen outside both stages, Tom is out of world time: no stage is meant.
         let stop = #"{"stop": {"entity": "tom", "event": "ev_end"}}"#
-        let means = #"{"means": {"entity": "tom", "at": {"event": "ev_sighting", "point": "start"}}}"#
+        let referent = #"{"referent": {"entity": "tom", "at": {"event": "ev_sighting", "point": "start"}}}"#
         let expected = [
             try compact(#"""
                 {"true": [{"of": \#(stop), "values": ["ev_birth", "ev_return"]}],
                  "false": [{"of": \#(stop), "values": ["ev_return"]}]}
                 """#),
             try compact(#"""
-                {"true": [{"of": \#(means), "values": ["ev_birth", "ev_return"]}],
-                 "false": [{"of": \#(means), "values": []}]}
+                {"true": [{"of": \#(referent), "values": ["ev_birth", "ev_return"]}],
+                 "false": [{"of": \#(referent), "values": []}]}
                 """#)
         ]
         #expect(grounds == expected)

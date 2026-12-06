@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The constraints statements of `text`, `did`, `says` and `fluent` make, solved by the time stage that reads them.
+/// The constraints statements of `text`, `did`, `says` and `fluent` make, solved by the time phase that reads them.
 @Suite("Record Time Reader Tests")
 struct RecordTimeReaderTests {
     // MARK: - Property
@@ -322,7 +322,7 @@ struct RecordTimeReaderTests {
     @Test("a world whose statements of text, events and fluents hold in a history is accepted", arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -334,7 +334,7 @@ struct RecordTimeReaderTests {
     @Test("a point lies where a fluent statement places it", arguments: placements)
     func placesPoints(records: [String], point: TimePoint, earliest: [Int], latest: [Int]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let range = try sut.history().timeRange(of: point)
@@ -347,10 +347,10 @@ struct RecordTimeReaderTests {
     @Test("a world whose statements leave no history is refused with a minimal conflicting set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -361,7 +361,7 @@ struct RecordTimeReaderTests {
         // Given
         let calmAtP = Self.mood("calm", at: "ev_p")
         let angryAtQ = Self.mood("angry", at: "ev_q")
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.mara,
             Self.event("ev_p", ""),
@@ -371,22 +371,22 @@ struct RecordTimeReaderTests {
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         // Neither changes Mara's mood, and each fixes it before its first change, where the other reads it.
         let unbounded = TimeRange(earliest: nil, latest: nil)
         let maraMood = JSONValue.object(try fixture.object(#"{"attribute": {"entity": "mara", "key": "mood"}}"#))
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "st_a",
-                says: try fixture.object(#"{"/holds": \#(calmAtP)}"#),
+                constraints: try fixture.object(#"{"/holds": \#(calmAtP)}"#),
                 points: [PointRange(point: .event("ev_p", .start), allows: unbounded)],
                 fluents: [FluentReading(fluent: maraMood, at: .string("ev_p"), changes: [], isInitial: true)]
             ),
             TimeReason(
                 id: "st_b",
-                says: try fixture.object(#"{"/holds": \#(angryAtQ)}"#),
+                constraints: try fixture.object(#"{"/holds": \#(angryAtQ)}"#),
                 points: [PointRange(point: .event("ev_q", .start), allows: unbounded)],
                 fluents: [FluentReading(fluent: maraMood, at: .string("ev_q"), changes: [], isInitial: true)]
             )

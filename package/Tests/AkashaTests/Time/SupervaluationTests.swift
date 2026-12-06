@@ -316,7 +316,7 @@ struct SupervaluationTests {
     @Test("a proposition is true, false or open across the histories the records allow", arguments: readings)
     func readsTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))
@@ -329,7 +329,7 @@ struct SupervaluationTests {
           arguments: branchReadings)
     func readsTruthInBranch(records: [String], proposition: String, branch: String?, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition), in: branch)
@@ -341,7 +341,7 @@ struct SupervaluationTests {
     @Test("two text propositions of one string read one choice, which a statement fixes")
     func sharesTextChoice() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             Self.mara,
             TimeFixture.statement("st_a", #"{"text": "x"}"#),
             TimeFixture.statement("st_b", #"{"not": {"text": "y"}}"#)
@@ -359,7 +359,7 @@ struct SupervaluationTests {
     @Test("a side whose search is cut leaves the truth undecided, which visits enough decide")
     func undecidedWhereCut() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.days)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(Self.days)).supervaluation()
         let proposition = try fixture.proposition(
             #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#
         )
@@ -372,10 +372,10 @@ struct SupervaluationTests {
         #expect(truths == [.undecided, .open])
     }
     
-    @Test("a part holding what decides a truth decides it under a tight limit, and one without leaves it undecided")
-    func decidesOverPart() throws {
+    @Test("a subset holding what decides a truth decides it under a tight limit, and one without leaves it undecided")
+    func decidesOverSubset() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.days)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(Self.days)).supervaluation()
         let proposition = try fixture.proposition(
             #"{"when": {"point": "ev_a", "time": {"at": {"year": 1, "month": 1, "day": 1}}}}"#
         )
