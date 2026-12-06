@@ -1,0 +1,63 @@
+{
+ "rationale": "A patrol every six to eight days from January 1, out in January after a sighting on January 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_patrol",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "every": {
+     "least": {
+      "day": 6
+     },
+     "most": {
+      "day": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sighting",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_pafter",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "year": 1,
+       "month": 1
+      }
+     },
+     {
+      "after": "ev_sighting"
+     }
+    ],
+    "occurrence_of": "rc_patrol"
+   }
+  }
+ ]
+}

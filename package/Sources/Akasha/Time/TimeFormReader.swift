@@ -170,6 +170,33 @@ struct TimeFormReader {
         return try window(in: held, of: granularity, part: granule.part, definitions: held.atoms)
     }
     
+    /// The window `granule`'s form gives in the granules of its unit from the one starting at `first` to the one
+    /// starting at `last`, both included, each a start of that unit: those granules, or the window of its part list
+    /// in any of them. It is empty where `first` is after `last`.
+    func window(
+        of granule: FormGranule,
+        from first: Int,
+        to last: Int,
+        for point: Int
+    ) throws(TimeOverflow) -> PointWindow {
+        guard first != last else { return try window(of: granule, at: first) }
+        
+        let granularity = granule.granularity
+        let origin = granule.frame.origin
+        let near = try following(first, in: granularity, origin: origin)
+        let far = try following(last, in: granularity, origin: origin)
+        
+        return try rangeWindow(
+            from: near,
+            to: far,
+            definitions: near.atoms + far.atoms,
+            in: granularity,
+            part: granule.part,
+            origin: origin,
+            for: point
+        )
+    }
+    
     /// The granularities `granule`'s part list reads, one for each part's unit, on the part list's calendar or else on
     /// the granule's; empty without a part list.
     func granularities(of granule: FormGranule) throws(TimeOverflow) -> [Granularity] {
