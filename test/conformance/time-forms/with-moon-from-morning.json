@@ -1,0 +1,53 @@
+{
+ "rationale": "Day 1 of a moon calendar that starts in the morning of day 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_moon",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "watch",
+      "per": 4
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     },
+     "part": "morning"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "calendar": "cal_moon",
+      "year": 1,
+      "day": 1
+     }
+    }
+   }
+  }
+ ]
+}

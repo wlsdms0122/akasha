@@ -1,0 +1,133 @@
+[
+ {
+  "id": "ev_a",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 5
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_a",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_a",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 23
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_b",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_b",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_b",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "st_order",
+  "constraints": {
+   "/holds": {
+    "precedes": {
+     "a": "ev_a",
+     "b": "ev_b"
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_a",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 23
+     }
+    }
+   },
+   {
+    "point": {
+     "event": "ev_b",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 23
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "rationale": "A day 31 in year 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "day": 31
+      }
+     },
+     {
+      "at": {
+       "year": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

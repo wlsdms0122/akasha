@@ -1,0 +1,19 @@
+{
+ "rationale": "The spring of year 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2
+     },
+     "part": "spring"
+    }
+   }
+  }
+ ]
+}

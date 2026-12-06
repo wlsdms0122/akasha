@@ -1,0 +1,40 @@
+{
+ "rationale": "A morning one to two days after day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "least": {
+       "day": 1
+      },
+      "most": {
+       "day": 2
+      }
+     },
+     "part": "morning"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "rationale": "After day 1 within a day of it, on day 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_a"
+     },
+     {
+      "after": "ev_a",
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 1
+       }
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 3
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

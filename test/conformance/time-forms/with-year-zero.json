@@ -1,0 +1,25 @@
+{
+ "rationale": "February of year 0",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "month": 2
+      }
+     },
+     {
+      "at": {
+       "year": 0
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
