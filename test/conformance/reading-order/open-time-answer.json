@@ -1,0 +1,20 @@
+{
+  "questions": [
+    {
+      "event": "ev_dream",
+      "kind": "time"
+    },
+    {
+      "event": "ev_exodus",
+      "kind": "time"
+    },
+    {
+      "event": "ev_extinction",
+      "kind": "time"
+    },
+    {
+      "event": "ev_impact",
+      "kind": "time"
+    }
+  ]
+}

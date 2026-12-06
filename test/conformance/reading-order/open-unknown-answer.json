@@ -1,0 +1,11 @@
+{
+  "refused": {
+    "reasons": [
+      {
+        "field": "/kind",
+        "problem": "form"
+      }
+    ],
+    "stage": "question"
+  }
+}

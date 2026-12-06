@@ -28,8 +28,8 @@ struct TimelineQuestionTests {
             #"{"entity": "mara"}"#,
             #"""
             {"events": [{"id": "ev_birth", "range": {"earliest": \#(year), "latest": \#(year)}, "truth": "true"},
-                        {"id": "ev_death", "range": {"earliest": \#(death), "latest": \#(death)}, "truth": "true"},
-                        \#(feastEntry)]}
+                        \#(feastEntry),
+                        {"id": "ev_death", "range": {"earliest": \#(death), "latest": \#(death)}, "truth": "true"}]}
             """#
         ),
         (

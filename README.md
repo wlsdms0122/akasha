@@ -189,7 +189,7 @@ Every question takes a JSON object on standard input and answers a JSON object (
 | `record` | `{"id"}` | `{"record", "start"?, "end"?}`: the record, with an event's ranges |
 | `find` | `{"text"}` | `{"ids"}`: records whose id, name, alias, summary or question contains the text |
 | `search` | `{"text", "limit"?}` | `{"reference": true, "hits": [{"id", "score"}]}`, best first |
-| `timeline` | `{"entity"?, "place"?, "during"?}`, at least one | `{"events": [{"id", "range", "truth"}]}` |
+| `timeline` | `{"entity"?, "place"?, "during"?}`, at least one | `{"events": [{"id", "range", "truth"}]}`, in the order of their starts |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length |
 | `order` | `{"a", "b"}` (event ids) | `{"order": "before" or "after" or "open"}` |
 | `age` | `{"entity", "stage"?, "at"}` | `{"ages": <ages> or null}` |
@@ -199,7 +199,7 @@ Every question takes a JSON object on standard input and answers a JSON object (
 | `truth` | `{"items": [{"label", "proposition"}], "marks"?, "part"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
-| `open` | `{}` | `{"questions": [{"kind", ...}]}`: `open` records, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists |
+| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `open` records, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case the implementation did not decide), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item ([AKASHA-6](spec/AKASHA-6/SPEC.md#grounds)). An input not of its form refuses with exit 1: `{"refused": {"stage": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
@@ -382,19 +382,19 @@ Accepted. The impact shows the claim `ev_bram_tells/0` is false (Ada took no par
 }
 ```
 
-**Questions.** What Bram was part of (`timeline`, input `{"entity": "bram"}`). The telling can start on the 10th, and it has no latest date:
+**Questions.** What Bram was part of (`timeline`, input `{"entity": "bram"}`), in the order of their starts. The telling can start on the 10th, and it has no latest date:
 
 ```json
 {
   "events": [
     {
-      "id": "ev_bram_tells",
-      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": null},
+      "id": "ev_fire",
+      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": {"day": 10, "month": 6, "year": 320}},
       "truth": "true"
     },
     {
-      "id": "ev_fire",
-      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": {"day": 10, "month": 6, "year": 320}},
+      "id": "ev_bram_tells",
+      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": null},
       "truth": "true"
     },
     {
