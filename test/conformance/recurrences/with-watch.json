@@ -1,0 +1,40 @@
+{
+ "rationale": "A night watch every seven days from the night of January 1, kept on January 9",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_watch",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     },
+     "part": "night"
+    },
+    "every": {
+     "day": 7
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_w",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 9
+     }
+    },
+    "occurrence_of": "rc_watch"
+   }
+  }
+ ]
+}

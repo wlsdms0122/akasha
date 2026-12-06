@@ -10,8 +10,8 @@ struct SettledNetwork {
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
-    /// The nodes aligned to each lattice of starts, by `[origin, step, phase]`.
-    private var lattices: [[Int]: [Int]]
+    /// The nodes aligned to each lattice of starts, by its step and then by `[origin, phase]`.
+    private var lattices: [Int: [[Int]: [Int]]]
     
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
@@ -19,7 +19,7 @@ struct SettledNetwork {
     }
     
     /// The point `undo(to:)` returns to.
-    var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [[Int]: [Int]]) {
+    var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [Int: [[Int]: [Int]]]) {
         (matrix: matrix.mark, rounded: rounded, lattices: lattices)
     }
     
@@ -69,7 +69,7 @@ struct SettledNetwork {
             case let .alignment(node, origin, granularity):
                 rounded.append(atom)
                 if let lattice = granularity.lattice {
-                    lattices[[origin, lattice.step, lattice.phase], default: []].append(node)
+                    lattices[lattice.step, default: [:]][[origin, lattice.phase], default: []].append(node)
                 }
                 isChanged = true
                 
@@ -106,8 +106,8 @@ struct SettledNetwork {
                     break
                 }
             }
-            for (key, nodes) in lattices {
-                switch SettledNetwork.tighten(&matrix, nodes: nodes, onStepsOf: key[1]) {
+            for (step, nodes) in lattices {
+                switch SettledNetwork.tighten(&matrix, nodes: nodes, onStepsOf: step) {
                 case .emptied:
                     return false
                     
@@ -168,7 +168,7 @@ struct SettledNetwork {
     
     // Takes back every change made since `mark`.
     mutating func undo(
-        to mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [[Int]: [Int]])
+        to mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [Int: [[Int]: [Int]]])
     ) {
         matrix.undo(to: mark.matrix)
         rounded = mark.rounded
@@ -299,24 +299,57 @@ struct SettledNetwork {
         }
     }
     
-    /// Two nodes on one lattice lie a multiple of its step apart.
-    private static func tighten(_ matrix: inout DistanceMatrix, nodes: [Int], onStepsOf step: Int) -> Tightening {
-        let lattice = Lattice(step: step, phase: 0)
+    /// Two nodes on lattices of one step, by `[origin, phase]`, lie their phases' difference apart and a multiple of
+    /// the step more where their origins lie a fixed distance apart, as one origin does from itself; where the
+    /// distance between the origins varies, so does that between the nodes, and it is left to the alignments.
+    private static func tighten(
+        _ matrix: inout DistanceMatrix,
+        nodes lattices: [[Int]: [Int]],
+        onStepsOf step: Int
+    ) -> Tightening {
         var result = Tightening.unchanged
-        for first in nodes {
-            for second in nodes where first != second {
-                guard
-                    let most = matrix.most(from: first, to: second),
-                    let rounded = try? lattice.rounded(most)
-                else {
-                    continue
-                }
+        for (key, nodes) in lattices {
+            for (otherKey, others) in lattices {
+                guard let lattice = difference(from: key, to: otherKey, onStepsOf: step, in: matrix) else { continue }
                 
-                result = combine(result, matrix.tighten(from: first, to: second, rounded))
+                for first in nodes {
+                    for second in others where first != second {
+                        guard
+                            let most = matrix.most(from: first, to: second),
+                            let rounded = try? lattice.rounded(most)
+                        else {
+                            continue
+                        }
+                        
+                        result = combine(result, matrix.tighten(from: first, to: second, rounded))
+                    }
+                }
             }
         }
         
         return result
+    }
+    
+    /// The distances a node of the lattice `second` may lie after one of `first`, each by `[origin, phase]`: the
+    /// origins' fixed distance plus the phases' difference, and a multiple of `step`; `nil` where the origins lie no
+    /// fixed distance apart.
+    private static func difference(
+        from first: [Int],
+        to second: [Int],
+        onStepsOf step: Int,
+        in matrix: DistanceMatrix
+    ) -> Lattice? {
+        var distance = 0
+        if first[0] != second[0] {
+            let range = matrix.distance(from: first[0], to: second[0])
+            guard let least = range.least, let most = range.most, least == most, !most.isStrict else { return nil }
+            
+            distance = most.value
+        }
+        // Each phase lies below the step, so neither sum leaves `Int`'s range.
+        let phase = distance - distance.flooredDivision(by: step) * step + second[1] - first[1]
+        
+        return Lattice(step: step, phase: phase)
     }
     
     /// The least `node` lies after `origin`.

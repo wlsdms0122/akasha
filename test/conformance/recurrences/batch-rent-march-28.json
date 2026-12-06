@@ -1,0 +1,39 @@
+{
+ "rationale": "Monthly rent from January 31 paid on March 28",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_rent",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 31
+     }
+    },
+    "every": {
+     "month": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rent_28",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 28
+     }
+    },
+    "occurrence_of": "rc_rent"
+   }
+  }
+ ]
+}

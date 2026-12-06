@@ -1,0 +1,43 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_w",
+  "summary": "s",
+  "time": {
+   "at": {
+    "year": 1,
+    "month": 1,
+    "day": 9
+   }
+  },
+  "occurrence_of": "rc_watch"
+ },
+ "start": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 9,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 9,
+   "hour": 3
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 9,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 9,
+   "hour": 23
+  }
+ }
+}

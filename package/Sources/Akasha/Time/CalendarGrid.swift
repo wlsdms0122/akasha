@@ -138,6 +138,25 @@ struct CalendarGrid {
         return sum
     }
     
+    /// The fewest granules of `level` after which they repeat: each granule holds as many children as the one that
+    /// many after it. A granule's children and all below them follow from how many children it holds, since a count
+    /// is read by the number inside the parent, so moving that many granules of `level` moves every granule of
+    /// `level` and of the units after it onto one alike. It divides the granules of `level` one granule of the first
+    /// unit holds.
+    func period(of level: Int) throws(TimeOverflow) -> Int {
+        guard !isAlike(level) else { return 1 }
+        
+        let count = try descendants(of: 0, at: 0, to: level)
+        var children: [Int] = []
+        for index in 0..<count {
+            children.append(childCount(level, at: try positions(ofIndex: index, level: level)[level]))
+        }
+        
+        return (1...count).first { candidate in
+            count % candidate == 0 && children.indices.allSatisfy { children[$0] == children[($0 + candidate) % count] }
+        } ?? count
+    }
+    
     /// The length of the granules before `position` inside one parent.
     func offset(before position: Int, level: Int) throws(TimeOverflow) -> Int {
         guard !isAlike(level) else { return try position.multiplied(by: lengths[level][0]) }

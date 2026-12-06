@@ -1,0 +1,64 @@
+{
+ "rationale": "a landing in month 1, a yearly feast from the day of the landing, and a moon calendar counted from the landing",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_feast",
+    "summary": "s",
+    "first": {
+     "after": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "offset": {
+      "day": 0
+     }
+    },
+    "every": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_moon",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "event": "ev_landing",
+     "point": "start"
+    }
+   }
+  }
+ ]
+}

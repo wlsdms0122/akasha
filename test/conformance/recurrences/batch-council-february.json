@@ -1,0 +1,20 @@
+{
+ "rationale": "An occurrence of the council in February, where no window lies",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cfeb",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2
+     }
+    },
+    "occurrence_of": "rc_council"
+   }
+  }
+ ]
+}

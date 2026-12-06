@@ -1,0 +1,20 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "council in year 5",
+   "proposition": {
+    "when": {
+     "point": "ev_c5",
+     "time": {
+      "at": {
+       "year": 5,
+       "month": 1,
+       "day": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}
