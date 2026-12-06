@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "mara may have been at the feast",
+   "truth": "open"
+  },
+  {
+   "label": "as a guest too",
+   "truth": "open"
+  },
+  {
+   "label": "so her absence is open",
+   "truth": "open"
+  },
+  {
+   "label": "osric is not yet born at the feast",
+   "truth": "false"
+  },
+  {
+   "label": "nor in the stage his birth starts",
+   "truth": "false"
+  },
+  {
+   "label": "orin is three days from the inn at the hour of the feast",
+   "truth": "false"
+  },
+  {
+   "label": "kael is listed",
+   "truth": "true"
+  },
+  {
+   "label": "kael's entry holds no role host",
+   "truth": "false"
+  },
+  {
+   "label": "the dinner lists all those present",
+   "truth": "false"
+  }
+ ]
+}

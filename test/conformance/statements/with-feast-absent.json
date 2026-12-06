@@ -1,0 +1,20 @@
+{
+ "rationale": "mara was not at the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "did": {
+       "entity": "mara",
+       "event": "ev_feast"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

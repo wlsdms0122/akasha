@@ -1,0 +1,56 @@
+{
+ "rationale": "before the first change she has at most one value, and without one is a value too",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild",
+       "value": "novice"
+      }
+     },
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild"
+      }
+     },
+     "at": "ev_p"
+    }
+   }
+  }
+ ]
+}

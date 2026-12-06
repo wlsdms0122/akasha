@@ -1,0 +1,82 @@
+[
+ {
+  "id": "st_a",
+  "constraints": {
+   "/holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_p"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_p",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ],
+  "fluents": [
+   {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood"
+     }
+    },
+    "at": "ev_p",
+    "by": [],
+    "initial": true
+   }
+  ]
+ },
+ {
+  "id": "st_b",
+  "constraints": {
+   "/holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": "ev_q"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_q",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ],
+  "fluents": [
+   {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood"
+     }
+    },
+    "at": "ev_q",
+    "by": [],
+    "initial": true
+   }
+  ]
+ }
+]

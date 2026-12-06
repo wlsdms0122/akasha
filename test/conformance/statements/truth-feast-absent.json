@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "so she was no guest",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast",
+     "role": "guest"
+    }
+   }
+  }
+ ]
+}

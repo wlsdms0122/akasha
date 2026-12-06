@@ -1,0 +1,14 @@
+{
+ "branch": "br_b",
+ "items": [
+  {
+   "label": "so she was there in br_b too",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast"
+    }
+   }
+  }
+ ]
+}

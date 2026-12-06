@@ -1,0 +1,13 @@
+{
+ "items": [
+  {
+   "label": "so she took part",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast"
+    }
+   }
+  }
+ ]
+}

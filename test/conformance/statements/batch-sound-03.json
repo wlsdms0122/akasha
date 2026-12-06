@@ -1,0 +1,27 @@
+{
+ "rationale": "two texts, one not",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "text": "x"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "text": "y"
+     }
+    }
+   }
+  }
+ ]
+}
