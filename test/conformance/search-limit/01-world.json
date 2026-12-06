@@ -1,0 +1,19 @@
+{
+ "rationale": "Mara says x on days 1 and 5 and is born on day 3; the fair has no time.",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal",
+   "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
+             {"name": "hour", "per": 24, "first": 0}]}},
+  {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person"}},
+  {"op": "put", "record": {"type": "branch", "id": "br"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "Mara says x.",
+   "time": {"at": {"year": 1, "month": 1, "day": 1}},
+   "effects": [{"kind": "says", "entity": "mara", "that": {"text": "x"}}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_b", "summary": "Mara is born.",
+   "time": {"at": {"year": 1, "month": 1, "day": 3}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_c", "summary": "Mara says x again.",
+   "time": {"at": {"year": 1, "month": 1, "day": 5}},
+   "effects": [{"kind": "says", "entity": "mara", "that": {"text": "x"}}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_fair", "summary": "The fair."}}
+ ]
+}
