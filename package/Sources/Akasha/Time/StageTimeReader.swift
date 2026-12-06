@@ -666,11 +666,14 @@ struct StageTimeReader {
         return [.never]
     }
     
-    /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.
+    /// The stop and the stops before it that may share a stage with it are those of the stages one of their ways
+    /// (`StageMap.stopChoices(of:at:)`) gives, as `stopping(_:at:as:)` gives each.
     private func stopping(_ entity: String, at event: String) -> TimeConstraint {
-        let stages = map.stopStages(of: entity, at: event)
+        let ways = map.stopChoices(of: entity, at: event)
         
-        return TimeConstraint(alternatives: stages.map { stopping(entity, at: event, as: $0) })
+        return TimeConstraint(alternatives: ways.map { way in
+            way.sorted { $0.key < $1.key }.flatMap { stopping(entity, at: $0.key, as: $0.value) }
+        })
     }
     
     /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
