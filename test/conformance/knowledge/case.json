@@ -14,6 +14,7 @@
   {"batch": "batch-rumor.json", "dryRun": true, "status": 0},
   {"batch": "batch-traveller-uses.json", "dryRun": true, "status": 0},
   {"batch": "batch-secret.json", "dryRun": true, "status": 0},
+  {"batch": "batch-forget-who.json", "dryRun": true, "status": 0},
   {"batch": "batch-told-unknown.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_poison", "ev_tell"]},
   {"batch": "batch-false-vision.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_vision"]},
   {"batch": "batch-funeral.json", "dryRun": true, "status": 1, "stage": "time",
@@ -38,6 +39,8 @@
   {"batch": "batch-uses-ahead.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_poison", "ev_use"]},
   {"batch": "batch-uses-that-ahead.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_poison", "ev_use"]},
   {"batch": "batch-somebody-early.json", "dryRun": true, "status": 1, "stage": "time",
-   "ids": ["ev_early", "ev_poison", "st"]}
+   "ids": ["ev_early", "ev_poison", "st"]},
+  {"batch": "batch-same-point.json", "dryRun": true, "status": 1, "stage": "shape",
+   "reasons": "batch-same-point-reasons.json"}
  ]
 }

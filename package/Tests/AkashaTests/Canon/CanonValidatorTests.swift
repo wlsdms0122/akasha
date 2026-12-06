@@ -972,6 +972,59 @@ struct CanonValidatorTests {
         ]))
     }
     
+    @Test("an event that starts and stops one knowing or believing at one point is at fault at the later effect")
+    func refusesConflictingAttitudes() throws {
+        // Given
+        let sut = CanonValidator()
+        let accepted = try world(
+            #"""
+            {"type": "event", "id": "ev", "summary": "s",
+             "effects": [{"kind": "learns", "entity": "lia", "of": "ev_lantern"},
+                         {"kind": "learns", "entity": "lia", "of": "ev_lantern"},
+                         {"kind": "learns", "entity": "lia", "stage": "ev_a", "of": "ev_lantern", "ends": true},
+                         {"kind": "believes", "entity": "lia", "that": {"did": {"event": "ev_lantern"}},
+                          "ends": true},
+                         {"kind": "learns", "entity": "lia", "that": {"did": {"event": "ev_lantern"}}},
+                         {"kind": "learns", "entity": "lia", "that": {"did": {"entity": "kain", "event": "ev_lantern"}},
+                          "ends": true},
+                         {"kind": "learns", "entity": "kain", "of": "ev_lantern", "ends": true},
+                         {"kind": "believes", "entity": "lia", "that": {"did": {"event": "ev_lantern"}},
+                          "ends": true}]}
+            """#
+        )
+        let conflicting = try world(
+            #"""
+            {"type": "event", "id": "ev_knowing", "summary": "s",
+             "effects": [{"kind": "learns", "entity": "lia", "of": "ev_lantern"},
+                         {"kind": "learns", "entity": "lia", "of": "ev_lantern", "ends": true},
+                         {"kind": "learns", "entity": "lia", "that": {"did": {"event": "ev_lantern"}}, "ends": true},
+                         {"kind": "learns", "entity": "lia", "that": {"did": {"event": "ev_lantern"}}}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_believing", "summary": "s",
+             "effects": [{"kind": "believes", "entity": "lia",
+                          "that": {"did": {"event": "ev_lantern", "entity": "kain"}}, "ends": true},
+                         {"kind": "believes", "entity": "lia",
+                          "that": {"did": {"entity": "kain", "event": "ev_lantern"}}},
+                         {"kind": "believes", "entity": "lia",
+                          "that": {"did": {"entity": "kain", "event": "ev_lantern"}}}]}
+            """#
+        )
+        
+        // When
+        let canon = try sut.shape(accepted)
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
+        
+        // Then
+        #expect(canon.record("ev")?.event?.effects?.count == 8)
+        #expect(refusal == StageRefusal(reasons: [
+            reason("ev_believing", "/effects/1", .form),
+            reason("ev_believing", "/effects/2", .form),
+            reason("ev_knowing", "/effects/1", .form),
+            reason("ev_knowing", "/effects/3", .form)
+        ]))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func world(_ texts: String...) throws -> WorldCopy {
