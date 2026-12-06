@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out
-/// (AKASHA-6, Fit). Under differences alone the checks change outcome only at finitely many instants, so they are run
-/// once at each and once over each stretch between. Beyond differences the solver's range is an outer bound, whose
-/// intervals are decided by searching for a placement within them, an unproved one halved until
-/// `fit_searches` searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
+/// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out. Under
+/// differences alone the checks change outcome only at finitely many instants, so they are run once at each and once
+/// over each stretch between. Beyond differences the solver's range is an outer bound, whose intervals are decided by
+/// searching for a placement within them, an unproved one halved until `fit_searches` searches are spent; what is left,
+/// and a side the bound leaves unbounded, is undecided.
 struct FitReader {
     // MARK: - Property
     private let phase: TimePhase

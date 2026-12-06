@@ -4,9 +4,9 @@
 //
 
 /// The instants of a time that form one interval: from the latest of `lowers` to the earliest of `uppers`, a bound
-/// itself allowed where `isInclusive`, read in the personal time of a stage whose origin is `origin` (AKASHA-8,
-/// Personal time). `definitions` place the nodes the bounds lean on and hold in every placement. A proposition fails
-/// at every instant of it where each stretch over which it holds misses it.
+/// itself allowed where `isInclusive`, read in the personal time of a stage whose origin is `origin`. `definitions`
+/// place the nodes the bounds lean on and hold in every placement. A proposition fails at every instant of it where
+/// each stretch over which it holds misses it.
 struct StageWindow {
     // MARK: - Property
     let definitions: [TimeAtom]

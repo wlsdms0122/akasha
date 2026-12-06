@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// One bound the implementation puts on its work (AKASHA-10, Resource limits), named by what it counts. Each is set on
-/// its own, and none moves with another.
+/// One bound the implementation puts on its work, named by what it counts. Each is set on its own, and none moves with
+/// another.
 enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     // MARK: - Property
     /// Branches one search for a history visits before it stops.
@@ -23,7 +23,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     /// Granule starts across which a step's bound is carried before it is carried to the last one reached.
     case granuleSteps = "granule_steps"
     
-    /// The largest value a limit takes, the largest integer a JSON number holds exactly (AKASHA-1, JSON values).
+    /// The largest value a limit takes, the largest integer a JSON number holds exactly.
     static let largest = 9_007_199_254_740_991
     
     /// The name a command line, the config file and `cut` give it.
