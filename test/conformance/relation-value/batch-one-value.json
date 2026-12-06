@@ -1,0 +1,118 @@
+{
+ "rationale": "values given twice are equal, 1 and 1.0 among them, and values of different keys, or a relation that ends beside one that starts, do not conflict",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "relation": "calls",
+      "b": "lia",
+      "value": "unni"
+     },
+     {
+      "relation": "sworn",
+      "b": "kain",
+      "value": "sister"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_twice",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "calm"
+     },
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "calm"
+     },
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "coins",
+      "value": 1
+     },
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "coins",
+      "value": 1.0
+     },
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     },
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "oren",
+      "value": "boss"
+     },
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "boss",
+      "ends": true
+     },
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "sir"
+     }
+    ]
+   }
+  }
+ ]
+}
