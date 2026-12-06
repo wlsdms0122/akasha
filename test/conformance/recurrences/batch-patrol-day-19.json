@@ -1,0 +1,44 @@
+{
+ "rationale": "A patrol every six to eight days from January 1, out on January 19",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_patrol",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "every": {
+     "least": {
+      "day": 6
+     },
+     "most": {
+      "day": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p19",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 19
+     }
+    },
+    "occurrence_of": "rc_patrol"
+   }
+  }
+ ]
+}
