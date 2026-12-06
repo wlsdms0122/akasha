@@ -98,13 +98,13 @@ struct FluentReaderTests {
             FluentReaderTests.orin,
             TimeFixture.event("ev_s", #"""
                 \#(TimeFixture.day(2)), "effects": [{"kind": "says", "entity": "orin",
-                "claim": {"believes": {"entity": "mara", "that": \#(well), "at": "ev_x"}}}]
+                "that": {"believes": {"entity": "mara", "that": \#(well), "at": "ev_x"}}}]
                 """#),
             TimeFixture.event("ev_x", "\(TimeFixture.day(5)), \(FluentReaderTests.present)")
         ]
         let after = before + [
             TimeFixture.event("ev_e", #"""
-                \#(TimeFixture.day(3)), "effects": [{"kind": "believes", "entity": "mara", "claim": \#(well),
+                \#(TimeFixture.day(3)), "effects": [{"kind": "believes", "entity": "mara", "that": \#(well),
                 "ends": true}]
                 """#)
         ]

@@ -77,8 +77,8 @@ An effect is an object with a `kind`:
 | `relation` | `a`, `relation` (string), `b`, `value` (optional, any JSON value but `null`), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | this spec |
 | `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-11](../AKASHA-11/SPEC.md) |
 | `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) and `lasts` (an optional span) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
-| `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
-| `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | [AKASHA-2](../AKASHA-2/SPEC.md) |
+| `says` | `entity`, `to` (optional array of entity references), `that` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
+| `believes` | `entity`, `that` (a proposition), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | [AKASHA-2](../AKASHA-2/SPEC.md) |
 
 An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage of it ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and an effect may name the stage with `stage` (an event id) beside it, an `exists` effect only in the form that allows it. A group an entity belongs to is a `relation` named `"member"` whose `b` is the group. A relation's `value`, on an effect, an entity's `relations` entry or a fluent, says how `a` is `relation` of `b`, as an attribute's `value` says what its key is; a `value` that is `null` refuses at the shape stage, since a relation that stops holding is written with `ends`.
 
@@ -187,6 +187,8 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 **How long a kind of state lasts, held once for the world**, such as anger fading after a week. It is a rule over a class of effects, set aside as laws are (A law: a rule over a class of events that Akasha checks, above). `lasts` is said effect by effect.
 
 **Closed world for fluents: a fluent with no start before *t* is false.** A missing record is not evidence ([AKASHA-4](../AKASHA-4/SPEC.md)). Before its first recorded start, a fluent may have held under a record not yet written.
+
+**`claim` for what a `says` or `believes` effect holds.** The proposition is `that` in the `says` and `believes` propositions that read it ([AKASHA-2](../AKASHA-2/SPEC.md#propositions)) and in a `learns` effect, so a name of its own would give one thing two names. Whether a proposition is asserted is said by the effect's kind, a `learns` asserting it and a `says` or `believes` not, never by the field's name.
 
 ## Notes
 

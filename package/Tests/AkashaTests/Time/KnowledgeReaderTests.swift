@@ -47,7 +47,7 @@ struct KnowledgeReaderTests {
             believing("ev_omen", year: 2, ends: false),
             event("ev_prophecy", #"""
                 \#(TimeFixture.year(2)),
-                "effects": [{"kind": "believes", "entity": "kael", "claim": \#(crowned)}]
+                "effects": [{"kind": "believes", "entity": "kael", "that": \#(crowned)}]
                 """#),
             event("ev_late", TimeFixture.year(3)),
             event("ev_crown", TimeFixture.year(5)),
@@ -70,7 +70,7 @@ struct KnowledgeReaderTests {
             event("ev_crown", TimeFixture.year(5)),
             event("ev_prophecy", #"""
                 \#(TimeFixture.year(6)),
-                "effects": [{"kind": "believes", "entity": "kael", "claim": \#(crowned)}]
+                "effects": [{"kind": "believes", "entity": "kael", "that": \#(crowned)}]
                 """#),
             statement("st", #"{"believes": {"entity": "kael", "that": \#(crowned), "at": "ev_early"}}"#)
         ],
@@ -78,7 +78,7 @@ struct KnowledgeReaderTests {
         traveller + [
             event("ev_omen", #"""
                 \#(TimeFixture.year(20)),
-                "effects": [{"kind": "believes", "entity": "kael", "stage": "ev_birth", "claim": {"text": "x"}}]
+                "effects": [{"kind": "believes", "entity": "kael", "stage": "ev_birth", "that": {"text": "x"}}]
                 """#),
             statement("st", #"""
                 {"believes": {"entity": "kael", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_late"}}
@@ -267,7 +267,7 @@ struct KnowledgeReaderTests {
         
         return event(id, #"""
             \#(TimeFixture.year(year)),
-            "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}\#(stop)}]
+            "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}\#(stop)}]
             """#)
     }
     

@@ -30,7 +30,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "that": {
@@ -51,7 +51,7 @@
      {
       "kind": "says",
       "entity": "seori",
-      "claim": {
+      "that": {
        "knows": {
         "that": {
          "did": {
@@ -70,7 +70,7 @@
      {
       "kind": "says",
       "entity": "gal",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "that": {
