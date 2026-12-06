@@ -34,28 +34,30 @@ struct RelaxedSearchTests {
     @Test("a part of the records around the added constraints proves none left where the whole search is cut")
     func decidesOverPart() {
         // Given
-        let whole = TimeNetwork(nodeCount: 4, constraints: Self.records.flatMap { $0 }, visitLimit: 1)
-        let sut = RelaxedSearch(nodeCount: 4, records: Self.records, visitLimit: 1)
+        let whole = TimeNetwork(nodeCount: 4, constraints: Self.records.flatMap { $0 })
+        let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
         
         // When
-        let outcome = sut.outcome(adding: [Self.broken])
+        let outcomes = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+            (whole: whole.adding([Self.broken]).outcome, part: sut.outcome(adding: [Self.broken]))
+        }
         
         // Then
-        #expect(whole.adding([Self.broken]).outcome == .cut)
-        #expect(outcome == .empty)
+        #expect(outcomes.whole == .cut)
+        #expect(outcomes.part == .empty)
     }
     
     @Test("a placement found over a part proves nothing, so the search stays cut")
     func staysCut() {
         // Given
-        let sut = RelaxedSearch(nodeCount: 4, records: Self.records, visitLimit: 1)
+        let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
         let added = TimeConstraint(alternatives: [
             [.difference(from: 1, to: 2, most: Bound(-1))],
             [.difference(from: 2, to: 1, most: Bound(-1))]
         ])
         
         // When
-        let outcome = sut.outcome(adding: [added])
+        let outcome = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.outcome(adding: [added]) }
         
         // Then
         #expect(outcome == .cut)
