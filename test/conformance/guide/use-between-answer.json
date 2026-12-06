@@ -1,0 +1,10 @@
+{
+ "least": {
+  "strict": true,
+  "value": 3
+ },
+ "most": {
+  "strict": true,
+  "value": 5
+ }
+}

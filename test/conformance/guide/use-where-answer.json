@@ -1,0 +1,12 @@
+{
+ "places": [
+  {
+   "place": "saltharbour",
+   "stays": [
+    "ev_bram_tells",
+    "ev_wedding"
+   ],
+   "truth": "true"
+  }
+ ]
+}
