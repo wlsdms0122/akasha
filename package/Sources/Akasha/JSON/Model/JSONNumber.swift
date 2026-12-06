@@ -5,7 +5,7 @@
 
 struct JSONNumber: Comparable, Sendable {
     // MARK: - Property
-    /// The largest integer of AKASHA-1, 2^53 - 1, so that every integer is exact in an IEEE double as well.
+    /// The largest integer a JSON value holds, 2^53 - 1, so that every integer is exact in an IEEE double.
     private static let largestInteger = 9_007_199_254_740_991
     /// A world keeps a number as text without an exponent, and SQLite holds a text of at most 10^9 bytes, its default
     /// SQLITE_MAX_LENGTH; RFC 8259 lets a reader limit the range of numbers.

@@ -4,8 +4,8 @@
 //
 
 /// Reads, for a statement of a minimal conflicting set, what the records but the statement give each `attribute` or
-/// `relation` fluent its proposition reads, itself or inside `not` and `in` (AKASHA-1, Refusals): each change that is
-/// the fluent's last at or before the instant it is read at in some history they allow, and whether no change is.
+/// `relation` fluent its proposition reads, itself or inside `not` and `in`: each change that is the fluent's last at
+/// or before the instant it is read at in some history they allow, and whether no change is.
 struct LastChangeReader {
     // MARK: - Property
     private let reader: RecordTimeReader

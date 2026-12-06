@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// One of an event's two points (AKASHA-8, Points).
+/// One of an event's two points.
 enum EventPoint: String {
     // MARK: - Property
     case start

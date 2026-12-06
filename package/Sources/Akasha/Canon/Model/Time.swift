@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-/// A time: one form, or an array of one or more forms that all hold (AKASHA-8, Time forms).
+/// A time: one form, or an array of one or more forms that all hold.
 struct Time: Equatable {
     // MARK: - Property
     let forms: [TimeForm]
     
     // MARK: - Initializer
-    /// A partial date stands in its forms' `at` where `isPartialDateAllowed` (AKASHA-3, Instants and granules).
+    /// A partial date stands in its forms' `at` where `isPartialDateAllowed`.
     init?(_ field: Field?, reader: FormReader, isPartialDateAllowed: Bool = true) {
         guard let field else { return nil }
         guard case let .array(values) = field.value else {

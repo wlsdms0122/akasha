@@ -3,15 +3,14 @@
 //  Akasha
 //
 
-/// An effect of an event (AKASHA-5, Effects), by its `kind`. Its `entity`, and a `relation` effect's `a`, is a
-/// reference to a stage of the entity, which `stage` may name.
+/// An effect of an event, by its `kind`. Its `entity`, and a `relation` effect's `a`, is a reference to a stage of the
+/// entity, which `stage` may name.
 indirect enum Effect: Equatable {
     // MARK: - Property
     private static let kinds = ["exists", "attribute", "relation", "location", "learns", "says", "believes"]
     
     case exists(entity: String, change: StageChange)
-    /// `lasts`, the span until its lapse (AKASHA-5, Lapses), here and on `relation`, `learns` and `believes` only
-    /// without `ends`.
+    /// `lasts`, the span until its lapse, here and on `relation`, `learns` and `believes` only without `ends`.
     case attribute(entity: String, stage: String?, key: String, value: JSONValue, lasts: SpanRange?)
     /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`, with `value` where it has one; with `ends` it
     /// stops being so.
@@ -62,7 +61,7 @@ indirect enum Effect: Equatable {
         }
     }
     
-    /// The span until its lapse, where it holds `lasts` (AKASHA-5, Lapses).
+    /// The span until its lapse, where it holds `lasts`.
     var lasts: SpanRange? {
         switch self {
         case let .attribute(_, _, _, _, lasts), let .relation(_, _, _, _, _, _, lasts),
@@ -75,7 +74,7 @@ indirect enum Effect: Equatable {
     }
     
     /// The fluent an `attribute` or `relation` effect names, and whether it starts it: without `ends` it starts it and
-    /// stops every other fluent of its key, and with `ends` it stops it alone (AKASHA-5, Fluents).
+    /// stops every other fluent of its key, and with `ends` it stops it alone.
     var change: (fluent: Fluent, isStart: Bool)? {
         switch self {
         case let .attribute(entity, _, key, value, _):
@@ -92,8 +91,8 @@ indirect enum Effect: Equatable {
     }
     
     /// What it starts or stops at the end of its event, with the value that tells it apart among those of its key, and
-    /// whether it starts it (AKASHA-5, Fluents): the fluent of an `attribute` or `relation` effect, and knowing or
-    /// believing of a `learns` or `believes` effect, the one fluent of its key, so with no value.
+    /// whether it starts it: the fluent of an `attribute` or `relation` effect, and knowing or believing of a `learns`
+    /// or `believes` effect, the one fluent of its key, so with no value.
     var keyedChange: (key: ChangeKey, value: JSONValue?, isStart: Bool)? {
         switch self {
         case let .learns(entity, _, learning, _, _, ends, _):
@@ -108,7 +107,7 @@ indirect enum Effect: Equatable {
     }
     
     // MARK: - Initializer
-    /// `branches`, those of its event, which a later start's `from` is held to (AKASHA-9, Stages across branches).
+    /// `branches`, those of its event, which a later start's `from` is held to.
     init?(_ field: Field, branches: [String]?, reader: FormReader) {
         guard var object = reader.object(field) else { return nil }
         guard case let .string(kind) = object.field("kind")?.value, Effect.kinds.contains(kind) else {
@@ -212,7 +211,7 @@ indirect enum Effect: Equatable {
     
     // MARK: - Public
     // MARK: - Private
-    /// Its `lasts`, which refuses beside `ends` (AKASHA-5, Lapses).
+    /// Its `lasts`, which refuses beside `ends`.
     private static func lasts(of object: inout FieldObject, reader: FormReader) -> SpanRange? {
         let lasts = SpanRange(object.field("lasts"), reader: reader)
         if object.holds("ends"), object.holds("lasts") {

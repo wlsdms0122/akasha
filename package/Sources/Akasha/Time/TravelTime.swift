@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// The travel time of a trip between two places (AKASHA-11, Routes): the least `travel` of the general routes that
-/// serve it, and for a trip with a means the greater of that and the least `travel` of the routes with that means
-/// that serve it, where either exists; 0 where one place contains the other. A time is a least bound on how long the
-/// trip lasts, strict where no trip lasts exactly that long. A trip is served only by the routes that hold in the
-/// branch read in (AKASHA-9, What holds in a branch), the world's first unless `reading(in:)` gives another.
+/// The travel time of a trip between two places: the least `travel` of the general routes that serve it, and for a trip
+/// with a means the greater of that and the least `travel` of the routes with that means that serve it, where either
+/// exists; 0 where one place contains the other. A time is a least bound on how long the trip lasts, strict where no
+/// trip lasts exactly that long. A trip is served only by the routes that hold in the branch read in, the world's first
+/// unless `reading(in:)` gives another.
 struct TravelTime {
     // MARK: - Property
     private(set) var branch: String?
@@ -98,9 +98,9 @@ struct TravelTime {
         return isBelow(general, byMeans) ? byMeans : general
     }
     
-    /// How far apart two instants may lie and be too near for the travel time `time` (AKASHA-11, Checks): less than
-    /// it, or up to it where no trip lasts exactly that long; with no travel time, 0, as only being in both at once is
-    /// ruled out. A travel time of 0 leaves none too near.
+    /// How far apart two instants may lie and be too near for the travel time `time`: less than it, or up to it where
+    /// no trip lasts exactly that long; with no travel time, 0, as only being in both at once is ruled out. A travel
+    /// time of 0 leaves none too near.
     func reach(of time: Bound?) -> Bound {
         time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
     }

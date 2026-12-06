@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Reads an impact's `fluent` (AKASHA-1, Acceptance), the topics of each participant given by `FluentTopicReader`. A
-/// truth is `nil` on a side whose world does not hold the event in the branch, and each proposition is read once in
-/// each world and branch, however many participants and branches of the comparison read it.
+/// Reads an impact's `fluent`, the topics of each participant given by `FluentTopicReader`. A truth is `nil` on a side
+/// whose world does not hold the event in the branch, and each proposition is read once in each world and branch,
+/// however many participants and branches of the comparison read it.
 struct FluentReader {
     // MARK: - Property
     private let before: WorldHistory

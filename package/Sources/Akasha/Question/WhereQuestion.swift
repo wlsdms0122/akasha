@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// `where` (AKASHA-6, Questions): each place where the entity's `located` proposition is `true`, and each where it is
-/// `open` or `undecided` and a stay may make it `true`, with the events of those stays. A candidate is a place that may
-/// contain the place of a stay that may hold the point, at some instant (`PlaceContainment.possibleContainers(of:)`).
+/// `where`: each place where the entity's `located` proposition is `true`, and each where it is `open` or `undecided`
+/// and a stay may make it `true`, with the events of those stays. A candidate is a place that may contain the place of
+/// a stay that may hold the point, at some instant (`PlaceContainment.possibleContainers(of:)`).
 struct WhereQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

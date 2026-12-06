@@ -3,10 +3,9 @@
 //  Akasha
 //
 
-/// A question of AKASHA-6, read from its input and answered of the world the input was read against.
+/// A question `ask` answers, read from its input and answered of the world the input was read against.
 protocol Question {
-    /// Whether it reads only the records and the one world clock, and so answers once in a world with branches
-    /// (AKASHA-6, Branches).
+    /// Whether it reads only the records and the one world clock, and so answers once in a world with branches.
     static var isAnsweredOnce: Bool { get }
     /// The form of its input, as its row gives it, for help.
     static var input: String { get }

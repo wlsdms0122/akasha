@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// What a command writes to standard output and to standard error, and the status it exits with (AKASHA-10,
-/// Commands).
+/// What a command writes to standard output and to standard error, and the status it exits with.
 public struct CommandResult: Equatable, Sendable {
     // MARK: - Property
     /// One JSON value in the indented form followed by a line break, or the text of `help`; nothing where the status

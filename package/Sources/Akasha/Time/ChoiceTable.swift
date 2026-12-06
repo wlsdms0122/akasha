@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The finite choices a history makes that more than one record may read (AKASHA-2, Truth; AKASHA-4, Knowledge in one
-/// history; AKASHA-11, Whereabouts in one history), one node each, whose distance after node 0 names the choice: a
-/// truth is `true` after node 0, and the i-th of a key's values, or the place numbered i, after i - 1 and at most i. So
-/// every constraint that reads a choice reads the same one, and dropping a record drops what it reads, not the choice.
-/// What no record reads gets fresh nodes, which `noting(_:)` gives.
+/// The finite choices a history makes that more than one record may read, one node each, whose distance after node 0
+/// names the choice: a truth is `true` after node 0, and the i-th of a key's values, or the place numbered i, after i -
+/// 1 and at most i. So every constraint that reads a choice reads the same one, and dropping a record drops what it
+/// reads, not the choice. What no record reads gets fresh nodes, which `noting(_:)` gives.
 struct ChoiceTable {
     // MARK: - Property
     // The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
@@ -26,10 +25,10 @@ struct ChoiceTable {
     /// truth node of whether there is.
     private let knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]]
     /// By branch and entity, then what is believed in the order the records name it: the instant's node and the
-    /// truth's, as for `knowings` (AKASHA-2, Claims).
+    /// truth's, as for `knowings`.
     private let beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
-    /// branch the event holds in, whose participants are the same in each (AKASHA-9, What holds in a branch).
+    /// branch the event holds in, whose participants are the same in each.
     private let participations: [String: [StageKey: [String?: Int]]]
     /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
@@ -141,7 +140,7 @@ struct ChoiceTable {
     }
     
     /// Where the fluent holds before its first change, or where it does not: of the fluents of its key, the one whose
-    /// value the key's node names holds (AKASHA-5, Fluents).
+    /// value the key's node names holds.
     func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint {
         let key = fluent.key
         let given = values[key] ?? key.values

@@ -6,8 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The `route` open question (AKASHA-6, Questions) reads containment at the instant of the trip, in a world of a ceded
-/// city.
+/// The `route` open question reads containment at the instant of the trip, in a world of a ceded city.
 @Suite("Containment Question Tests")
 struct ContainmentQuestionTests {
     // MARK: - Property

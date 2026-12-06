@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// `open` (AKASHA-6, Questions, Open questions): the open questions of the branch, of `kind` alone where it is given,
-/// in the order of their kinds and then by key.
+/// `open`: the open questions of the branch, of `kind` alone where it is given, in the order of their kinds and then by
+/// key.
 struct OpenListQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -15,7 +15,7 @@ struct OpenListQuestion: Question {
     private let kinds: [OpenQuestionKind]
     
     // MARK: - Initializer
-    /// A `kind` the table of AKASHA-6 does not give is `"form"` at `/kind`.
+    /// A `kind` that is not an `OpenQuestionKind` is `"form"` at `/kind`.
     init?(_ input: QuestionInput) {
         let kindField = input.field("kind")
         let kind = OpenQuestionKind(kindField, reader: input.reader)

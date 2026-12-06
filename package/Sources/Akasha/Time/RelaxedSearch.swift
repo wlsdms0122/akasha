@@ -4,10 +4,10 @@
 //
 
 /// Whether some history of the records meets added constraints, searched over every record's constraints and, where
-/// that search is cut, over growing parts of the records around the added constraints (AKASHA-2, Truth). Fewer
-/// constraints allow more placements, so a part with none left proves the whole has none. Each part adds the records
-/// reading a node the records last added, or first the added constraints, read; node 0 is read by nearly every date,
-/// so it ties no record to another.
+/// that search is cut, over growing parts of the records around the added constraints. Fewer constraints allow more
+/// placements, so a part with none left proves the whole has none. Each part adds the records reading a node the
+/// records last added, or first the added constraints, read; node 0 is read by nearly every date, so it ties no record
+/// to another.
 struct RelaxedSearch {
     // MARK: - Property
     private let nodeCount: Int

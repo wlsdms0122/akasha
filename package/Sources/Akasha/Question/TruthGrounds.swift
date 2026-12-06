@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// What decides a `truth` item (AKASHA-6, Grounds): for `true` or `false` the records a deletion filter leaves, for
-/// `open` the readings that tell the histories with the proposition true from those with it false.
+/// What decides a `truth` item: for `true` or `false` the records a deletion filter leaves, for `open` the readings
+/// that tell the histories with the proposition true from those with it false.
 struct TruthGrounds {
     // MARK: - Property
     /// The world with the question's marks placed.

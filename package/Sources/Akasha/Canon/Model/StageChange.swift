@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// What an `exists` effect does to its entity's being in world time, one of its three forms (AKASHA-8, Stages and
-/// personal time).
+/// What an `exists` effect does to its entity's being in world time, one of its three forms.
 enum StageChange: Equatable {
     // MARK: - Property
     /// The start of the entity's first stage, at the start of its event.

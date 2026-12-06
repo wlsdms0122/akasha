@@ -5,10 +5,10 @@
 
 import Foundation
 
-/// Reads the user's config file (AKASHA-10, Resource limits), written in a subset of TOML: blank lines, `#` comments
-/// on a line of their own or after a value, `[table]` headers, and `key = <integer>` with TOML's decimal integer
-/// syntax without a sign. Only the table `[limits]` is known, and in it only the names of the resource limits, each a
-/// positive integer of at most 2^53 - 1 set at most once.
+/// Reads the user's config file, written in a subset of TOML: blank lines, `#` comments on a line of their own or after
+/// a value, `[table]` headers, and `key = <integer>` with TOML's decimal integer syntax without a sign. Only the table
+/// `[limits]` is known, and in it only the names of the resource limits, each a positive integer of at most 2^53 - 1
+/// set at most once.
 struct ConfigReader {
     // MARK: - Property
     /// The config file's path.

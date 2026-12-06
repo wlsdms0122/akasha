@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A fluent pattern (AKASHA-6, Changes): a fluent with any of its fields left out, which matches every fluent of its
-/// form that has the values it gives.
+/// A fluent pattern: a fluent with any of its fields left out, which matches every fluent of its form that has the
+/// values it gives.
 enum FluentPattern: Equatable {
     // MARK: - Property
     case attribute(entity: String?, key: String?, value: JSONValue?)

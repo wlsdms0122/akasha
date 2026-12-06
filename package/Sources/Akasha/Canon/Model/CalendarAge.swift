@@ -4,7 +4,7 @@
 //
 
 /// How ages counted on a calendar are taken: from and to the start of a granule of `unit`, the first granule counting
-/// as `first` (AKASHA-3, The calendar record).
+/// as `first`.
 struct CalendarAge: Equatable {
     // MARK: - Property
     let unit: String

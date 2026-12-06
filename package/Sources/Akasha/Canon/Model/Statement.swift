@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// A record of type `statement`: a proposition the canon asserts (AKASHA-2, Statements).
+/// A record of type `statement`: a proposition the canon asserts.
 struct Statement: Equatable {
     // MARK: - Property
     let holds: Proposition
-    /// The branches it holds in, every branch where `nil` (AKASHA-9).
+    /// The branches it holds in, every branch where `nil`.
     let branches: [String]?
     
     // MARK: - Initializer
@@ -22,8 +22,7 @@ struct Statement: Equatable {
     }
     
     // MARK: - Public
-    /// Whether it holds in `branch` (AKASHA-9, What holds in a branch); `nil` is the one branch of a world without
-    /// branches.
+    /// Whether it holds in `branch`; `nil` is the one branch of a world without branches.
     func holds(in branch: String?) -> Bool {
         guard let branch else { return true }
         

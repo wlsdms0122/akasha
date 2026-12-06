@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// An open question (AKASHA-6, Open questions): its kind, its key as the strings compared in turn, the elements of an
-/// array each one of them, and the entry as AKASHA-6 writes it.
+/// An open question: its kind, its key as the strings compared in turn, the elements of an array each one of them, and
+/// the entry as JSON.
 struct OpenQuestionEntry: Equatable {
     // MARK: - Property
     let kind: OpenQuestionKind
@@ -19,7 +19,7 @@ struct OpenQuestionEntry: Equatable {
     }
     
     // MARK: - Public
-    /// Whether it has the kind and key of `other`, which makes the two one question (AKASHA-1, Acceptance).
+    /// Whether it has the kind and key of `other`, which makes the two one question.
     func isSame(as other: OpenQuestionEntry) -> Bool {
         kind == other.kind && key == other.key
     }

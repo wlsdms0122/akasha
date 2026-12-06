@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// `search` (AKASHA-6, Questions, Search). The ranking chosen here: the input's text, in lower case, is split at white
-/// space into terms, and a record scores, for each term, 3 for each time it occurs without overlap in the id, `name`
-/// or an alias and 1 in another field, plus 10 for each field equal to the whole text in lower case.
+/// The `search` question. The ranking chosen here: the input's text, in lower case, is split at white space into terms,
+/// and a record scores, for each term, 3 for each time it occurs without overlap in the id, `name` or an alias and 1 in
+/// another field, plus 10 for each field equal to the whole text in lower case.
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

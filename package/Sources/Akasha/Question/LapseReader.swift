@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// Reads the `lasts` of an effect and its lapse for one thing it stops, as an answer writes them (AKASHA-6, Answers;
-/// AKASHA-5, Lapses), in one branch.
+/// Reads the `lasts` of an effect and its lapse for one thing it stops, as an answer writes them, in one branch.
 struct LapseReader {
     // MARK: - Property
     private let world: WorldHistory

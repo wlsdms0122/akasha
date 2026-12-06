@@ -4,8 +4,7 @@
 //
 
 /// Gathers, from the records of one world that hold in one branch, the topics an impact's `fluent` reads of each
-/// entity (AKASHA-1, Acceptance). A topic is left out unless both worlds hold every record it names as its reference
-/// requires.
+/// entity. A topic is left out unless both worlds hold every record it names as its reference requires.
 struct FluentTopicReader {
     // MARK: - Property
     private let world: WorldHistory

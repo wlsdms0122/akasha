@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The point of an event a bare event id names, which the form holding the anchor decides (AKASHA-8, Points).
+/// The point of an event a bare event id names, which the form holding the anchor decides.
 @Suite("Anchor Point Tests")
 struct AnchorPointTests {
     // MARK: - Property

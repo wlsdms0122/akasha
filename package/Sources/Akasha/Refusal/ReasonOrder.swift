@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The order of AKASHA-1, Refusals: reasons by their fields in the order of their table, a string in ascending code
+/// The order refusals are written in: reasons by their fields in the order of their table, a string in ascending code
 /// point order, a number by value, an array element by element, `null` before any value.
 struct ReasonOrder {
     // MARK: - Property
