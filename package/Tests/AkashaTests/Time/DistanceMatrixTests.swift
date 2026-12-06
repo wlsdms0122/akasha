@@ -87,6 +87,81 @@ struct DistanceMatrixTests {
         #expect(sut.most(from: 0, to: 3) == nil)
     }
     
+    @Test("two differences each allowed alone are not allowed together where they close a negative cycle")
+    func rulesOutPairedCycle() {
+        // Given
+        var sut = DistanceMatrix(count: 4)
+        _ = sut.tighten(from: 2, to: 3, Bound(0))
+        let first = (from: 3, to: 1, most: Bound(-1))
+        let second = (from: 1, to: 2, most: Bound(0))
+        
+        // When
+        let alone = [first, second].map { sut.allows(from: $0.from, to: $0.to, $0.most) }
+        let together = sut.allows(first, and: second)
+        
+        // Then
+        #expect(alone == [true, true])
+        #expect(!together)
+    }
+    
+    @Test("two differences closing a cycle of length zero are allowed together unless a bound in it is strict")
+    func allowsZeroCycle() {
+        // Given
+        var sut = DistanceMatrix(count: 4)
+        _ = sut.tighten(from: 2, to: 3, Bound(0))
+        let first = (from: 3, to: 1, most: Bound(-1))
+        
+        // When
+        let loose = sut.allows(first, and: (from: 1, to: 2, most: Bound(1)))
+        let strict = sut.allows(first, and: (from: 1, to: 2, most: Bound(1, isStrict: true)))
+        
+        // Then
+        #expect(loose)
+        #expect(!strict)
+    }
+    
+    @Test("two differences are allowed together exactly where tightening by one allows the other", arguments: seeds)
+    func pairMatchesTightening(seed: UInt64) {
+        // Given
+        var sut = DistanceMatrix(count: Self.count)
+        var state = seed
+        func next(below limit: Int) -> Int {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            
+            return Int(state >> 33) % limit
+        }
+        func difference() -> (from: Int, to: Int, most: Bound) {
+            (from: next(below: Self.count), to: next(below: Self.count), most: Bound(next(below: 40) - 20))
+        }
+        
+        for _ in 0..<12 {
+            let bound = difference()
+            var tightened = sut
+            guard tightened.tighten(from: bound.from, to: bound.to, bound.most) != .emptied else { continue }
+            
+            sut = tightened
+        }
+        
+        for _ in 0..<200 {
+            let first = difference()
+            let second = difference()
+            var tightened = sut
+            guard
+                sut.allows(from: first.from, to: first.to, first.most),
+                sut.allows(from: second.from, to: second.to, second.most),
+                tightened.tighten(from: first.from, to: first.to, first.most) != .emptied
+            else {
+                continue
+            }
+            
+            // When
+            let together = sut.allows(first, and: second)
+            
+            // Then
+            #expect(together == tightened.allows(from: second.from, to: second.to, second.most))
+        }
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func unbounded() -> [[Bound?]] {
