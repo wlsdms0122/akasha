@@ -140,7 +140,7 @@ Akasha answers from what is written and nothing more. These rules explain most s
 
 A batch is `{"rationale": <string>, "ops": [<op>]}` with at least one op. An op is `{"op": "put", "record": <record>}`, which inserts the record or replaces the record with the same id whole, or `{"op": "delete", "id": <id>}`. A put never merges fields: to change one field, put the whole record again.
 
-Every record has a `type` and an `id`. An id is unique across all types and matches `[a-z][a-z0-9_-]*`, at most 200 characters. A field its type does not give refuses at the shape phase. Leave an optional field out rather than writing `null`: `"name": null` refuses with `form`.
+Every record has a `type` and an `id`. An id is unique across all types and matches `[a-z][a-z0-9_-]*`, at most 200 characters. A field its type does not give refuses at the shape phase. Leave an optional field out rather than writing `null`: `"name": null` refuses with `form`. `akasha help apply` lists the same records and forms, with example batches.
 
 ### Calendar
 
@@ -179,7 +179,7 @@ An **effect** has a `kind`:
 | `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
 | `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` or `"ends": true`, optional `way` without `ends` |
-| `says` | `entity`, optional `to` (entity ids), `that` (a proposition) |
+| `says` | `entity`, optional `to` (entity ids, each alone or as `{"entity", "stage"}`), `that` (a proposition) |
 | `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
 
 An `attribute` effect, and a `relation`, `learns` or `believes` effect without `ends`, may hold `lasts`, a span: how long what it starts holds when no other change stops it.
