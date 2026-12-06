@@ -9,8 +9,18 @@
   {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"},
   {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
   {"ask": "age", "input": "age.json", "status": 0, "answer": "age-answer.json"},
-  {"ask": "claims", "input": "claims.json", "with": "04-try-early.json", "status": 1, "stage": "time",
-   "ids": ["ev_bram_tells", "ev_fire", "ev_wedding", "st_cole_unaware"]},
+  {"ask": "record", "input": "use-record.json", "status": 0, "answer": "use-record-answer.json"},
+  {"ask": "between", "input": "use-between.json", "status": 0, "answer": "use-between-answer.json"},
+  {"ask": "order", "input": "use-order.json", "status": 0, "answer": "use-order-answer.json"},
+  {"ask": "fit", "input": "use-fit.json", "status": 0, "answer": "use-fit-answer.json"},
+  {"ask": "timeline", "input": "use-timeline.json", "status": 0, "answer": "use-timeline-answer.json"},
+  {"ask": "where", "input": "use-where.json", "status": 0, "answer": "use-where-answer.json"},
+  {"ask": "truth", "input": "use-state.json", "status": 0, "answer": "use-state-answer.json"},
+  {"ask": "changes", "input": "use-changes.json", "status": 0, "answer": "use-changes-answer.json"},
+  {"ask": "open", "input": "use-open.json", "status": 0, "answer": "use-open-answer.json"},
+  {"ask": "truth", "input": "use-grounds.json", "status": 0, "answer": "use-grounds-answer.json"},
+  {"ask": "find", "input": "use-find.json", "status": 0, "answer": "use-find-answer.json"},
+  {"ask": "claims", "input": "claims.json", "with": "04-try-early.json", "status": 1, "stage": "time", "ids": ["ev_bram_tells", "ev_fire", "ev_wedding", "st_cole_unaware"]},
   {"ask": "claims", "input": "claims.json", "status": 0, "answer": "claims-answer.json"}
  ]
 }

@@ -1,0 +1,38 @@
+{
+ "items": [
+  {
+   "label": "Ada and Cole are married in year 319",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "ada",
+      "relation": "spouse",
+      "b": "cole"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 319
+     }
+    }
+   }
+  },
+  {
+   "label": "Cole knows of the fire on the 20th",
+   "proposition": {
+    "knows": {
+     "entity": "cole",
+     "event": "ev_fire",
+     "at": {
+      "at": {
+       "year": 320,
+       "month": 6,
+       "day": 20
+      }
+     }
+    }
+   }
+  }
+ ],
+ "grounds": true
+}
