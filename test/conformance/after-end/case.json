@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "order", "input": "order-rescue.json", "status": 0, "answer": "order-rescue-answer.json"},
+  {"ask": "order", "input": "order-lookout.json", "status": 0, "answer": "order-lookout-answer.json"},
+  {"batch": "02-meeting-before-birth.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_meeting"]},
+  {"batch": "03-bell-at-storm-end.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_bell"]},
+  {"batch": "04-bell-after-storm-began.json", "dryRun": true, "status": 0}
+ ]
+}

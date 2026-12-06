@@ -1,0 +1,28 @@
+{
+ "rationale": "the same bell, written after the storm began",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "Mara rings the bell",
+    "time": {
+     "after": {
+      "event": "ev_storm",
+      "point": "start"
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "event": "ev_storm",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

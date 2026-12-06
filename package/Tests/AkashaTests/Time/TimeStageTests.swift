@@ -254,7 +254,7 @@ struct TimeStageTests {
                 event("ev_a", #"""
                     "time": \#(day(1)), "end": \#(day(5)), "participants": [{"entity": "mara", "to": "ev_b"}]
                     """#),
-                event("ev_b", #""time": {"after": "ev_a", "offset": {"day": 2}}"#)
+                event("ev_b", #""time": {"after": {"event": "ev_a", "point": "start"}, "offset": {"day": 2}}"#)
             ],
             .entry("ev_a", index: 0, .end), [1, 1, 3, 0], [1, 1, 3, 23]
         ),
@@ -295,6 +295,30 @@ struct TimeStageTests {
                 event("ev_a", #""time": {"at": \#(moonDay), "part": {"calendar": "cal", "part": "night"}}"#)
             ],
             .event("ev_a", .start), [1, 1, 3, 21], [1, 1, 4, 3]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(1)), "end": \#(day(5))"#),
+                event("ev_b", #""time": {"after": "ev_a", "offset": {"day": 2}}"#)
+            ],
+            .event("ev_b", .start), [1, 1, 7, 0], [1, 1, 7, 23]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(5)), "end": \#(day(9))"#),
+                event("ev_b", #""time": {"before": "ev_a", "offset": {"day": 2}}"#)
+            ],
+            .event("ev_b", .start), [1, 1, 3, 0], [1, 1, 3, 23]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                event("ev_a", #""time": \#(day(1)), "end": \#(day(5))"#),
+                event("ev_b", #""time": {"after": "ev_a", "within": {"day": 1}}"#)
+            ],
+            .event("ev_b", .start), [1, 1, 5, 0], [1, 1, 6, 23]
         )
     ]
     
@@ -452,6 +476,29 @@ struct TimeStageTests {
                 statement("st", #"{"not": {"when": {"point": "ev_a", "time": {"at": {"day": 28}}}}}"#)
             ],
             ["ev_a", "st"]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                mara,
+                event("ev_a", #""time": \#(day(1)), "end": \#(day(5))"#),
+                event("ev_b", #"""
+                    "time": {"after": "ev_a"},
+                    "participants": [{"entity": "mara", "from": {"event": "ev_a", "point": "end"}}]
+                    """#)
+            ],
+            ["ev_b"]
+        ),
+        (
+            [
+                TimeFixture.calendar,
+                mara,
+                event("ev_a", #"""
+                    "time": \#(day(5)), "participants": [{"entity": "mara", "to": {"event": "ev_b", "point": "end"}}]
+                    """#),
+                event("ev_b", #""time": {"before": "ev_a", "within": {"day": 1}}"#)
+            ],
+            ["ev_a", "ev_b"]
         )
     ]
     

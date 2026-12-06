@@ -22,7 +22,7 @@ struct Recurrence: Equatable {
         // No partial date, as `CalendarValue.date` gives.
         let first = Time(object.required("first", in: reader), reader: reader, isPartialDateAllowed: false)
         let every = Span(object.required("every", in: reader), reader: reader)
-        let until = Anchor(object.field("until"), reader: reader)
+        let until = Anchor(object.field("until"), bareIdPoint: .start, reader: reader)
         let branches = reader.branches(object.field("branches"))
         guard reader.problemCount == start, let summary, let first, let every else { return nil }
         

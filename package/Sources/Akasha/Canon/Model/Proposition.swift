@@ -217,8 +217,8 @@ indirect enum Proposition: Equatable {
     private init?(lived object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.required("entity", in: reader), of: .entity)
         let stage = reader.stage(object.field("stage"), of: entity)
-        let from = Anchor(object.required("from", in: reader), reader: reader)
-        let to = Anchor(object.required("to", in: reader), reader: reader)
+        let from = Anchor(object.required("from", in: reader), bareIdPoint: .start, reader: reader)
+        let to = Anchor(object.required("to", in: reader), bareIdPoint: .start, reader: reader)
         let value = Span(object.required("value", in: reader), reader: reader)
         guard let entity, let from, let to, let value else { return nil }
         
@@ -226,8 +226,8 @@ indirect enum Proposition: Equatable {
     }
     
     private init?(elapsed object: inout FieldObject, reader: FormReader) {
-        let from = Anchor(object.required("from", in: reader), reader: reader)
-        let to = Anchor(object.required("to", in: reader), reader: reader)
+        let from = Anchor(object.required("from", in: reader), bareIdPoint: .start, reader: reader)
+        let to = Anchor(object.required("to", in: reader), bareIdPoint: .start, reader: reader)
         let value = Span(object.required("value", in: reader), reader: reader)
         guard let from, let to, let value else { return nil }
         
@@ -243,7 +243,7 @@ indirect enum Proposition: Equatable {
     }
     
     private init?(when object: inout FieldObject, reader: FormReader) {
-        let point = Anchor(object.required("point", in: reader), reader: reader)
+        let point = Anchor(object.required("point", in: reader), bareIdPoint: .start, reader: reader)
         let time = Time(object.required("time", in: reader), reader: reader)
         guard let point, let time else { return nil }
         
