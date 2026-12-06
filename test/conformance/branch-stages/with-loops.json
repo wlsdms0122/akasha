@@ -1,0 +1,14 @@
+{
+ "rationale": "Kai dies in loop l1 in year 15 and wakes in loop l2 in year 11",
+ "ops": [
+  {"op": "put", "record": {"type": "entity", "id": "ana", "kind": "person"}},
+  {"op": "put", "record": {"type": "entity", "id": "kai", "kind": "person"}},
+  {"op": "put", "record": {"type": "branch", "id": "l1"}},
+  {"op": "put", "record": {"type": "branch", "id": "l2"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Kai is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "kai"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_die", "summary": "Kai dies in l1", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "branches": ["l1"], "effects": [{"kind": "exists", "entity": "kai", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_fall", "summary": "Kai and Ana see the fall in l1", "time": {"at": {"year": 12, "month": 1, "day": 1, "hour": 0}}, "branches": ["l1"], "participants": [{"entity": "kai"}, {"entity": "ana"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_late", "summary": "Midday of year 13", "time": {"at": {"year": 13, "month": 1, "day": 1, "hour": 12}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_wake", "summary": "Kai wakes in l2", "time": {"at": {"year": 11, "month": 1, "day": 1, "hour": 0}}, "branches": ["l2"], "effects": [{"kind": "exists", "entity": "kai", "from": "ev_die"}]}}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "73 on her birthday",
+   "truth": "true"
+  },
+  {
+   "label": "72 on the eve",
+   "truth": "true"
+  },
+  {
+   "label": "73 on the eve",
+   "truth": "false"
+  },
+  {
+   "label": "73 on some hour of her birthday",
+   "truth": "true"
+  },
+  {
+   "label": "72 on some hour of her birthday",
+   "truth": "false"
+  }
+ ]
+}

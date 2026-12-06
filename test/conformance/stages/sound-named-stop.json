@@ -1,0 +1,7 @@
+{
+ "rationale": "Mara's death names the stage it stops",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_death", "summary": "Mara dies", "time": {"at": {"year": 1, "month": 1, "day": 5}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_birth"}]}}
+ ]
+}

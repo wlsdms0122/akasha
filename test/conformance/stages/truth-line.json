@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "label": "the northern stage knows the secret",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_north",
+     "event": "ev_secret",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "the southern stage knows the secret",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_south",
+     "event": "ev_secret",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "the merged stage knows the secret",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_merge",
+     "event": "ev_secret",
+     "at": "ev_r"
+    }
+   }
+  },
+  {
+   "label": "Mara is at the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_inn"
+    }
+   }
+  },
+  {
+   "label": "the northern stage is at the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "stage": "ev_north",
+     "place": "inn",
+     "at": "ev_inn"
+    }
+   }
+  },
+  {
+   "label": "the southern stage is at the keep",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "stage": "ev_south",
+     "place": "keep",
+     "at": "ev_keep"
+    }
+   }
+  }
+ ]
+}

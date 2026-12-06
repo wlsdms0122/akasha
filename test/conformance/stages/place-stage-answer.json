@@ -1,0 +1,46 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_meet",
+  "summary": "A meeting",
+  "time": {
+   "at": {
+    "year": 5
+   }
+  },
+  "participants": [
+   {
+    "entity": "mara",
+    "stage": "ev_arrive"
+   }
+  ]
+ },
+ "start": {
+  "earliest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 5,
+   "month": 3,
+   "day": 31,
+   "hour": 23
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 5,
+   "month": 3,
+   "day": 31,
+   "hour": 23
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_arrive",
+  "summary": "Mara arrives, as old as she left",
+  "time": {
+   "at": {
+    "year": 5,
+    "month": 1,
+    "day": 1,
+    "hour": 0
+   }
+  },
+  "effects": [
+   {
+    "kind": "exists",
+    "entity": "mara",
+    "from": "ev_depart"
+   }
+  ]
+ },
+ "start": {
+  "earliest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 5,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ }
+}
