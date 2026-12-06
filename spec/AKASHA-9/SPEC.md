@@ -30,7 +30,7 @@ An event, a recurrence, a statement and a route may hold `branches`, a non-empty
 
 An event that holds in more than one branch is one event in each: it has one place in world time and the same participants, `involves`, `uses` and effects, and for an event with `others`, each history has the same entities take part beyond its list in each ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). An event that happens otherwise in another branch is another event. A reference without `stage` in an event that holds in several branches ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and a stop without `stage` there, mean one stage, the one begun by the same start, in every branch the event holds in: each history picks once for all of them. So a choice one branch leaves open and another decides is decided for both, and two branches that each decide it for a different stage leave no history.
 
-A `stage` that names a start whose event does not hold in a branch means no stage in that branch. An event with `occurrence_of` holds only in branches its recurrence holds in; any other refuses at the reference stage of [AKASHA-1](../AKASHA-1/SPEC.md).
+A `stage` that names a start whose event does not hold in a branch means no stage in that branch. An event with `occurrence_of` holds only in branches its recurrence holds in; any other refuses at the reference phase of [AKASHA-1](../AKASHA-1/SPEC.md).
 
 ### Histories
 
@@ -38,9 +38,9 @@ A history gives every point of every event one instant, whatever branches the ev
 
 ### Checking
 
-The stages of [AKASHA-1](../AKASHA-1/SPEC.md) read branches so:
+The phases of [AKASHA-1](../AKASHA-1/SPEC.md) read branches so:
 
-| stage | in a world with branches |
+| phase | in a world with branches |
 |---|---|
 | `shape` | each count the live set gives per entity, at most one start of a first stage ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)), is counted in each branch over the records that hold there, and its reason names the branch |
 | `reference` | as in one course, and a `from` as Stages across branches gives |
@@ -53,7 +53,7 @@ The fields that carry the branch are [AKASHA-1](../AKASHA-1/SPEC.md#refusals)'s.
 
 A stage ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) is **in** each branch its start's event holds in, and a first stage whose start is not recorded is in every branch, except as Existing only in some branches gives. A stage as read in one branch it is in is a **reading**. What belongs to a stage, its stop, the events it holds, its stays, and the ways and changes that count in it, is read in each branch over the records that hold there, so one stage may stop in one branch and run on in another: the mother's first stage stops at the fire in the branch her daughter left and runs on to 73 in the other.
 
-A start continues each stop it is `from`, in each branch *b* its event holds in, as read in *b* where the stop's event holds in *b*, and otherwise as read in the one branch the stop's event holds in. Where the stop's event does not hold in *b* and holds in more than one branch, the start refuses at the reference stage: moving the start or the stop into fewer branches says which. The reading, in that branch, of the stage the stop belongs to is a **predecessor** of the start's reading in *b*, and a reading's **predecessors** are those and their predecessors. One stop may be continued differently in different branches.
+A start continues each stop it is `from`, in each branch *b* its event holds in, as read in *b* where the stop's event holds in *b*, and otherwise as read in the one branch the stop's event holds in. Where the stop's event does not hold in *b* and holds in more than one branch, the start refuses at the reference phase: moving the start or the stop into fewer branches says which. The reading, in that branch, of the stage the stop belongs to is a **predecessor** of the start's reading in *b*, and a reading's **predecessors** are those and their predecessors. One stop may be continued differently in different branches.
 
 In each branch, each stop that holds there belongs to one stage in that branch that holds its event: the one its `stage` names, or else one each history picks. A reading has at most one stop, and no reading is among its own predecessors. Each of these is a time constraint. In a world of one course they are the graph of [AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time).
 

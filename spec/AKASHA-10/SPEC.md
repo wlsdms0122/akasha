@@ -28,14 +28,14 @@ A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs be
 
 `apply`, `ask` and `import` also take `--search <n>`, the search limit (Search limit). A command's options, `--dry-run`, `--with <batch file>` and `--search <n>` where it takes them, follow its other arguments in any order, each at most once.
 
-A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for a reader and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
+A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for the caller and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
 
 - its command-line arguments are not of the forms above;
 - the `<world>` of `init` or `import`, or the `<folder>` of `export`, already exists;
 - the `<world>` of another command is not a folder, or the `<folder>` of `import` is not a folder;
 - a file it must read cannot be opened, or a file or folder it must make cannot be made.
 
-A command that exits 2 leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape stage with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
+A command that exits 2 leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape phase with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
 
 ### Search limit
 
@@ -46,7 +46,7 @@ Every other bound an implementation puts on its work grows with the search limit
 The search limit changes how much is decided, never what is decided. A search under a larger limit goes at least as far as one under a smaller:
 
 - a truth `"true"`, `"false"` or `"open"` under one limit is the same under every larger one, and a truth `"undecided"` may be decided under a larger one, as may the instants a `fit` holds as undecided and the grounds of an item that holds none as its search is bounded ([AKASHA-6](../AKASHA-6/SPEC.md));
-- the time stage refuses only where it has found that the records allow no history ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), so a larger limit may refuse a batch that a smaller one accepts, and never accepts one that a smaller one refuses;
+- the time phase refuses only where it has found that the records allow no history ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), so a larger limit may refuse a batch that a smaller one accepts, and never accepts one that a smaller one refuses;
 - an output that is not cut (below) is the same under every larger limit.
 
 An output of `apply`, `ask` or `import` is **cut** where some of the work that made it stopped at a bound: a search for a history, or any reading or search behind the output, that stopped before it was done. A cut output holds `"cut": true` as a member of its top-level object, beside the members its form gives; an output that is not cut does not hold `cut`. In a cut output:
@@ -56,11 +56,11 @@ An output of `apply`, `ask` or `import` is **cut** where some of the work that m
 - a list read from where points may lie, such as the `by` of a refusal's `fluents` ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)), may hold more than the exact one;
 - an acceptance may be one a larger limit refuses.
 
-The impact of a batch compares the world before and the world after, each read under the command's search limit ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limit. `ask` holds the stored world to the stages up to the time stage again, under its own search limit ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), so a world accepted under one limit may be refused under a larger one that finds its records allow no history.
+The impact of a batch compares the world before and the world after, each read under the command's search limit ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limit. `ask` holds the stored world to the phases up to the time phase again, under its own search limit ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), so a world accepted under one limit may be refused under a larger one that finds its records allow no history.
 
 ## Interactions
 
-The store each command reads and writes, the transaction it works in and the text forms of its output are [AKASHA-7](../AKASHA-7/SPEC.md). The batch, its stages, the refusal and the impact are [AKASHA-1](../AKASHA-1/SPEC.md). The questions are [AKASHA-6](../AKASHA-6/SPEC.md).
+The store each command reads and writes, the transaction it works in and the text forms of its output are [AKASHA-7](../AKASHA-7/SPEC.md). The batch, its phases, the refusal and the impact are [AKASHA-1](../AKASHA-1/SPEC.md). The questions are [AKASHA-6](../AKASHA-6/SPEC.md).
 
 ## Alternatives considered
 
@@ -76,5 +76,5 @@ The store each command reads and writes, the transaction it works in and the tex
 
 ## Notes
 
-**Note.** A reader that gets a truth `"undecided"`, or an output that is cut, can go further two ways: ask again with a larger `--search`, or ask `truth` with `part` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)). A small limit answers quickly, and what it decides stays decided under a larger one.
+**Note.** A caller that gets a truth `"undecided"`, or an output that is cut, can go further two ways: ask again with a larger `--search`, or ask `truth` with `subset` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)). A small limit answers quickly, and what it decides stays decided under a larger one.
 

@@ -22,11 +22,11 @@ Instants, granules, dates, partial dates, windows, part lists and spans, and the
 
 Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names, and an effect with `lasts` has a point of its own where its lapse lies in world time ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)), which no anchor names either. An **anchor** names an event's point: `{"event": <id>, "point": "start" | "end"}`, both fields given, names either; an event id alone names the end as the anchor of an `after` form, and the start everywhere else: as the anchor of a `before` form, and where an anchor places a point at the event itself, such as a `from`, a `to`, an `until`, a proposition's `at` or `point` and a calendar's `start` (Time forms); and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
 
-A **history** gives every point an instant, meeting every constraint the records make, and fixes what else the records leave open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Whether one exists is the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
+A **history** gives every point an instant, meeting every constraint the records make, and fixes what else the records leave open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): a model of the records, a solution of their constraints. Branching-time logic's "history" is what Akasha calls a branch ([AKASHA-9](../AKASHA-9/SPEC.md)). Whether one exists is the time phase of [AKASHA-1](../AKASHA-1/SPEC.md).
 
 ### Ranges, lengths and ages
 
-A point's **range** is where it lies over the histories the records allow, written as dates of the reference calendar ([AKASHA-3](../AKASHA-3/SPEC.md)) to its last unit:
+A point's **range**, a set of instants and not a range of spans ([AKASHA-3](../AKASHA-3/SPEC.md#spans)), which bounds a length, is where it lies over the histories the records allow, written as dates of the reference calendar ([AKASHA-3](../AKASHA-3/SPEC.md)) to its last unit:
 
 ```
 range = {"earliest": <date> | null, "latest": <date> | null}
@@ -56,13 +56,13 @@ A record places a point with a **time**: one form, or an array of one or more fo
 | `{"at": <date>, "part"?: <part list>}` | a granule the date names, or the window of the part list in it |
 | `{"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the granule the span places after the one holding the anchor, or the window of the part list in it |
 | `{"before": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the same, placed before |
-| `{"after": <anchor>}` | the instants after the anchor's point |
-| `{"before": <anchor>}` | the instants before the anchor's point |
+| `{"after": <anchor>}` | the instants after the anchor's point, strictly: the anchor is Allen's *before* what lies there, where `precedes` ([AKASHA-2](../AKASHA-2/SPEC.md#propositions)) is *before* or *meets* |
+| `{"before": <anchor>}` | the instants before the anchor's point, strictly |
 | `{"part": <part list>}` | the window of the part list in any granule of its unit: at night, in a spring tide, in winter |
 
 A form places one point. An event whose `time` places both its points, with neither `duration` nor `end` (Events in time), and that is placed `after` or `before` another, lies wholly outside it, as the `after` and `before` of Allen's interval algebra: an event id alone names the end of the event it follows and the start of the event it precedes (Points), and the anchor's point is a strict bound of the forms without `offset`, so its instant is not in their window. `{"after": "ev_war"}` is after the war was over, and `{"after": {"event": "ev_war", "point": "start"}}` after it began. An offset form places a whole granule, which may hold the anchor's point: an offset of 0 is the granule that holds it. With `duration` or `end`, `time` places the start alone, so `{"before": "ev_war"}` with a `duration` begins before the war and may end after it began; ten days that end before it are `{"duration": {"day": 10}, "end": {"before": "ev_war"}}`.
 
-With `ordinal`, the granule holding the anchor is counted as the first, so the span's finest number is one less: "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. `ordinal` with a finest number of 0 refuses at the shape stage.
+With `ordinal`, the granule holding the anchor is counted as the first (inclusive counting), so the span's finest number is one less: "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. `ordinal` with a finest number of 0 refuses at the shape phase.
 
 An `offset` may be a range of spans ([AKASHA-3](../AKASHA-3/SPEC.md#spans)), and the point then lies in the granules it places after or before the one holding the anchor, from the one `least` places to the one `most` places, both included, or in the window of the part list in any one of them. With `ordinal` each span of the range is read as above, so the finest number of each is at least 1: "on the third to the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"least": {"day": 3}, "most": {"day": 5}}, "ordinal": true}`.
 
@@ -70,15 +70,15 @@ Granules *n* after or before another are counted in order, crossing their parent
 
 The **form's granule** is, with `at`, the granule the date names, each one in turn where a partial date names many, and with `offset`, the granule the span places, each one in turn where a range places many. The form's **unit** is that granule's unit, the date's unit or the span's or the range's unit.
 
-A part list written without `calendar` is of the form's calendar, the calendar of its date with `at` and of its span with `offset`, and its unit is the form's unit. Any other refuses at the shape stage.
+A part list written without `calendar` is of the form's calendar, the calendar of its date with `at` and of its span with `offset`, and its unit is the form's unit. Any other refuses at the shape phase.
 
-A part list of another calendar may have a unit of that calendar none of whose granules is longer than the shortest granule of the form's unit; any other refuses at the shape stage, so a season of a year cannot narrow a day. Its window is the first window of the list, over the granules of its unit, that starts at or after the start of the form's granule, and it may reach past the form's granule, as a night reaches into the next day. So `{"at": {"calendar": "cal_lunar", "year": 1, "month": 8, "day": 15}, "part": {"calendar": "cal_court", "part": "night"}}`, where the lunar day begins at the court's midnight, is the court's night from 21:00 of that day into the next; and where the lunar day begins at the court's 18:00, the court's morning of that lunar day is the morning of the court day after, inside the lunar day.
+A part list of another calendar may have a unit of that calendar none of whose granules is longer than the shortest granule of the form's unit; any other refuses at the shape phase, so a season of a year cannot narrow a day. Its window is the first window of the list, over the granules of its unit, that starts at or after the start of the form's granule, and it may reach past the form's granule, as a night reaches into the next day. So `{"at": {"calendar": "cal_lunar", "year": 1, "month": 8, "day": 15}, "part": {"calendar": "cal_court", "part": "night"}}`, where the lunar day begins at the court's midnight, is the court's night from 21:00 of that day into the next; and where the lunar day begins at the court's 18:00, the court's morning of that lunar day is the morning of the court day after, inside the lunar day.
 
 **Note.** Offsets place calendar granules, not lengths, because that is how people count dates. "A month after January 31" is any day of February, and "the day after" a night at 23:00 is the next calendar day, an hour later or not. A writer who means a length says it in a smaller unit (`{"day": 30}`).
 
 ### Events in time
 
-An event may have `time`, `duration` and `end`, each optional. Each puts its own constraint on the event's points, and constraints that no history meets together refuse at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
+An event may have `time`, `duration` and `end`, each optional. Each puts its own constraint on the event's points, and constraints that no history meets together refuse at the time phase of [AKASHA-1](../AKASHA-1/SPEC.md).
 
 - `time` places the start.
 - `duration`, a span: the end lies after the start by as long as the span lasts.
@@ -98,11 +98,11 @@ An `exists` effect ([AKASHA-5](../AKASHA-5/SPEC.md)) starts or stops its entity'
 | `{"kind": "exists", "entity": <id>, "ends": true, "stage"?: <event id>}` | a **stop**: the stage it belongs to (below) ends there: a death, a vanishing, a departure | the end of its event |
 | `{"kind": "exists", "entity": <id>, "from": <event id> \| [<event id>], "lived"?: <span>}` | the **start** of a later stage, which continues the entity's personal time from the stop of the entity that each event `from` names holds | the start of its event |
 
-An `exists` effect that holds `ends` with `from` or `lived`, or `stage` without `ends`, refuses at the shape stage. An entity has at most one start of a first stage; more refuse at the shape stage, and so does a `from` that is an empty array or names one event twice. An event that `from` names holds exactly one stop of the entity; any other refuses at the reference stage.
+An `exists` effect that holds `ends` with `from` or `lived`, or `stage` without `ends`, refuses at the shape phase. An entity has at most one start of a first stage; more refuse at the shape phase, and so does a `from` that is an empty array or names one event twice. An event that `from` names holds exactly one stop of the entity; any other refuses at the reference phase.
 
-A **stage** of an entity is a stretch of world time in which the entity is in the world, from a start to the end of the event of its stop, both included. A first stage whose start is not recorded reaches back without end, and a stage with no stop reaches on without end, so an entity with no `exists` effect has one stage, the whole of world time. A stage **holds** an instant inside it, and an event or a presence that lies inside it: its start is not before the stage's start, and its end is not after the stage's stop. An entity **exists** at an instant when a stage of it holds the instant.
+A **stage** of an entity, a temporal part in Lewis's sense, is a stretch of world time in which the entity is in the world, from a start to the end of the event of its stop, both included. A first stage whose start is not recorded reaches back without end, and a stage with no stop reaches on without end, so an entity with no `exists` effect has one stage, the whole of world time. A stage **holds** an instant inside it, and an event or a presence that lies inside it: its start is not before the stage's start, and its end is not after the stage's stop. An entity **exists** at an instant when a stage of it holds the instant.
 
-In each history every stop belongs to one stage that holds its event: the stage its `stage` names, or else one the history picks. A stage has at most one stop. A stage **continues** the stages whose stops its start is `from`, and the stages of an entity form a **graph**: each stage but the first continues one or more others, and none continues itself through any number of starts. Several stages may continue one stop, a **split**, as a soul divides or a saint is in two places one night, and one stage may continue several, a **merge**, as the two come back together. Each of these is a time constraint, and a batch that leaves no history refuses at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md). A stop that no `from` names ends its stage's course: no stage continues the entity's own time past it, as at a death, or at a vanishing until a start `from` it is recorded.
+In each history every stop belongs to one stage that holds its event: the stage its `stage` names, or else one the history picks. A stage has at most one stop. A stage **continues** the stages whose stops its start is `from`, and the stages of an entity form a **graph**: each stage but the first continues one or more others, and none continues itself through any number of starts. Several stages may continue one stop, a **split**, as a soul divides or a saint is in two places one night, and one stage may continue several, a **merge**, as the two come back together. Each of these is a time constraint, and a batch that leaves no history refuses at the time phase of [AKASHA-1](../AKASHA-1/SPEC.md). A stop that no `from` names ends its stage's course: no stage continues the entity's own time past it, as at a death, or at a vanishing until a start `from` it is recorded.
 
 A stage's **line** is the stages it continues through any number of starts, itself, and the stages that continue it through any number of starts. Two stages after a split are not on each other's line: each goes on from what they shared, and neither knows what only the other came to know until a merge.
 
@@ -110,7 +110,7 @@ In a world with branches, stages, their stops and the graph are read in each bra
 
 ### References to an entity
 
-A record that names an entity at an event or at an instant means one of its stages: an entry of an event's `participants`, `involves` or `uses`, an effect's `entity`, a `relation` effect's `a`, a `learns` effect's `from` and an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)), and the entity of a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)). A place named as where an event happens or where an entity is put is a reference to the place, as [AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here) gives. Such a **reference** may hold `"stage": <event id>` (in a `learns` effect's `from` and a `says` effect's `to`, an object `{"entity", "stage"}` in place of the id), and then means the stage the start in that event begins; an event that holds no start of the entity refuses at the reference stage. A reference without `stage` means:
+A record that names an entity at an event or at an instant means one of its stages: an entry of an event's `participants`, `involves` or `uses`, an effect's `entity`, a `relation` effect's `a`, a `learns` effect's `from` and an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)), and the entity of a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)). A place named as where an event happens or where an entity is put is a reference to the place, as [AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here) gives. Such a **reference** may hold `"stage": <event id>` (in a `learns` effect's `from` and a `says` effect's `to`, an object `{"entity", "stage"}` in place of the id), and then means the stage the start in that event begins; an event that holds no start of the entity refuses at the reference phase. A reference without `stage` means:
 
 - in an event that holds exactly one start or stop of the entity, the stage it begins or ends;
 - otherwise, a stage that holds the event, for an entry of `participants` its presence, or, in a proposition, the instant the proposition is read at; where more than one can, each history picks one ([AKASHA-2](../AKASHA-2/SPEC.md#truth));
@@ -120,7 +120,7 @@ The stage an entry of `participants` means holds the entry's presence, and the s
 
 ### Personal time
 
-In a history, each stage has a **personal time** at each instant it holds, a real number: how much of its own time the entity has lived there. The entity's **origin** is the start of its first stage, or, where that start is not recorded, an instant the history gives ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Personal time:
+In a history, each stage has a **personal time**, Lewis's term, at each instant it holds, a real number: how much of its own time the entity has lived there. The entity's **origin** is the start of its first stage, or, where that start is not recorded, an instant the history gives ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Personal time:
 
 - is 0 at the origin;
 - grows with world time inside a stage, by the length from one of its instants to a later one, except over a lived stretch of the stage;
@@ -153,7 +153,7 @@ The truth of a proposition across the histories the records allow is [AKASHA-2](
 
 **Durations in a fixed unit, such as seconds.** Every phrase would have to be turned into a length, by whoever writes the records (forbidden: A5 of [the criteria](../review/CRITERIA.md)) or by a fixed rule that gets the calendar wrong. "A month after January 31" has no length that is right for every month.
 
-**At most one of `duration` and `end`.** It left no way to say both how long an event lasted and where it ended: ten days that end before the war needed a statement beside the event. `duration` relates the two points and `end` places one of them, so they are two constraints like any others, and two that disagree are a contradiction the time stage names.
+**At most one of `duration` and `end`.** It left no way to say both how long an event lasted and where it ended: ten days that end before the war needed a statement beside the event. `duration` relates the two points and `end` places one of them, so they are two constraints like any others, and two that disagree are a contradiction the time phase names.
 
 **A `before` form placing the end of an event with a length.** "Before the war, for ten days" is read as wholly before it, and the form could bound the end where the event has `duration`. A form would then place the start or the end by its direction and by the fields beside it, and one written as the `time` of an event would no longer mean what it means in an `end`, a `from` or a calendar's `start`. A form places one point wherever it is written, and `end` says where the end lies.
 
