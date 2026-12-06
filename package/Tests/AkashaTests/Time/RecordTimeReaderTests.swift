@@ -374,17 +374,21 @@ struct RecordTimeReaderTests {
         let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
+        // Neither changes Mara's mood, and each fixes it before its first change, where the other reads it.
         let unbounded = TimeRange(earliest: nil, latest: nil)
+        let maraMood = JSONValue.object(try fixture.object(#"{"attribute": {"entity": "mara", "key": "mood"}}"#))
         #expect(refusal == StageRefusal(reasons: [
             TimeReason(
                 id: "st_a",
                 says: try fixture.object(#"{"/holds": \#(calmAtP)}"#),
-                points: [PointRange(point: .event("ev_p", .start), allows: unbounded)]
+                points: [PointRange(point: .event("ev_p", .start), allows: unbounded)],
+                fluents: [FluentReading(fluent: maraMood, at: .string("ev_p"), changes: [], isInitial: true)]
             ),
             TimeReason(
                 id: "st_b",
                 says: try fixture.object(#"{"/holds": \#(angryAtQ)}"#),
-                points: [PointRange(point: .event("ev_q", .start), allows: unbounded)]
+                points: [PointRange(point: .event("ev_q", .start), allows: unbounded)],
+                fluents: [FluentReading(fluent: maraMood, at: .string("ev_q"), changes: [], isInitial: true)]
             )
         ]))
     }

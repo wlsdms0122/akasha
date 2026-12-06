@@ -10,8 +10,10 @@
 /// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
-    private let events: [(id: String, event: Event)]
-    private let entities: [String: Entity]
+    /// Each event with its `effects` as the record writes them.
+    private let events: [(id: String, event: Event, effects: [JSONValue])]
+    /// Each entity with its `relations` as the record writes them.
+    private let entities: [String: (entity: Entity, relations: [JSONValue])]
     private let stageReader: StageTimeReader
     private let map: StageMap
     private let choices: ChoiceTable
@@ -19,14 +21,14 @@ struct FluentTimeReader {
     
     // MARK: - Initializer
     init(canon: Canon, stageReader: StageTimeReader, map: StageMap, choices: ChoiceTable, table: PointTable) {
-        var events: [(id: String, event: Event)] = []
-        var entities: [String: Entity] = [:]
+        var events: [(id: String, event: Event, effects: [JSONValue])] = []
+        var entities: [String: (entity: Entity, relations: [JSONValue])] = [:]
         for record in canon.records {
             if let event = record.event {
-                events.append((id: record.id, event: event))
+                events.append((id: record.id, event: event, effects: Self.entries(of: record, field: "effects")))
             }
             if let entity = record.entity {
-                entities[record.id] = entity
+                entities[record.id] = (entity: entity, relations: Self.entries(of: record, field: "relations"))
             }
         }
         
@@ -87,6 +89,78 @@ struct FluentTimeReader {
         }
         
         return [TimeConstraint(point.atoms).and(result)]
+    }
+    
+    /// Each change of the fluent, each lapse, and no change, with where it is the fluent's last change at the instant
+    /// the proposition reads it at (AKASHA-1, Refusals), in a stage the reference may mean there; `nil` where it is
+    /// not read. A start is not last where a lapse that happens lies at or before the instant (AKASHA-5, Lapses).
+    func lastChanges(of fluent: Fluent, stage: String?, at moment: Moment) -> [LastChange]? {
+        guard
+            map.tracksPersonalTime(of: fluent.entity),
+            let point = stageReader.point(of: moment, isNegated: false)
+        else {
+            return nil
+        }
+        
+        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
+        guard !lines.isEmpty else { return nil }
+        
+        var base = [TimeConstraint(point.atoms)]
+        if let stage {
+            base.append(TimeConstraint(map.holding(
+                StageKey(entity: fluent.entity, start: stage),
+                from: point.node,
+                to: point.node
+            )))
+        }
+        var found: [LastChange] = []
+        func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
+            guard !constraints.contains(where: \.alternatives.isEmpty) else { return }
+            
+            let cases = [base + constraints]
+            if let index = found.firstIndex(where: { $0.change == change }) {
+                found[index] = LastChange(change: change, cases: found[index].cases + cases)
+            } else {
+                found.append(LastChange(change: change, cases: cases))
+            }
+        }
+        for (reading, line) in lines {
+            guard let line, let changes = changes(of: fluent, on: line) else { return nil }
+            
+            var choicesOfStage: [[PersonalPoint?]] = [[]]
+            for candidates in changes.map(\.readings) {
+                choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
+                guard choicesOfStage.count <= 64 else { return nil }
+            }
+            for choice in choicesOfStage {
+                let lapses = zip(changes, choice).map { change, at in change.lapse(at: at) }
+                // No change of the fluent lies after `index`'s and at or before the instant.
+                func unfollowed(_ index: Int) -> [TimeConstraint] {
+                    choice.indices.filter { $0 != index }.map { other in
+                        compare(choice[other], choice[index], isStrict: false)
+                            .or(compare(reading, choice[other], isStrict: true))
+                    }
+                }
+                for (index, change) in changes.enumerated() {
+                    var constraints = [compare(choice[index], reading, isStrict: false)] + unfollowed(index)
+                    for (other, lapse) in lapses.enumerated() {
+                        guard let lapse else { continue }
+                        
+                        let after = compare(reading, lapse, isStrict: true)
+                        constraints.append(other == index
+                            ? after
+                            : compare(choice[other], choice[index], isStrict: true).or(after))
+                    }
+                    add(change.source, constraints)
+                    if let lapse = lapses[index], let lasts = change.lasts {
+                        add(lasts, [compare(lapse, reading, isStrict: false)] + unfollowed(index))
+                    }
+                }
+                add(nil, choice.map { compare(reading, $0, isStrict: true) })
+            }
+        }
+        
+        return found
     }
     
     /// Where the lapse of the effect at `index` of the event, which starts the fluent, happens for it (AKASHA-5,
@@ -266,7 +340,7 @@ struct FluentTimeReader {
     /// (AKASHA-5, Fluents); `nil` where whether one counts on the line is not known.
     private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
-        for (id, event) in events {
+        for (id, event, written) in events {
             for (index, effect) in (event.effects ?? []).enumerated() {
                 guard
                     let change = effect.change,
@@ -290,15 +364,60 @@ struct FluentTimeReader {
                 }
                 
                 if !readings.isEmpty {
-                    let lapse = isStart && effect.lasts != nil ? table.node(.lapse(id, effect: index)) : nil
-                    changes.append(FluentChange(isStart: isStart, readings: readings, lapse: lapse))
+                    let pointer = JSONPointer().appending("effects").appending(index)
+                    let value = written.indices.contains(index) ? written[index] : .null
+                    var lapse: (node: Int, lasts: RecordValue)?
+                    if isStart, effect.lasts != nil, case let .object(object) = value, let lasts = object["lasts"] {
+                        let source = RecordValue(id: id, field: pointer.appending("lasts"), value: lasts)
+                        lapse = (node: table.node(.lapse(id, effect: index)), lasts: source)
+                    }
+                    let source = RecordValue(id: id, field: pointer, value: value)
+                    changes.append(FluentChange(isStart: isStart, readings: readings, source: source, lapse: lapse))
                 }
             }
         }
-        for given in entities[fluent.entity]?.fluents(of: fluent.entity) ?? [] where given.key == fluent.key {
-            changes.append(FluentChange(isStart: given == fluent, readings: [nil]))
+        
+        return changes + given(of: fluent)
+    }
+    
+    /// The starts and stops the entity's `attributes` and `relations` give the fluent before every point, an entry
+    /// equal to an earlier one giving none of its own.
+    private func given(of fluent: Fluent) -> [FluentChange] {
+        guard let (entity, relations) = entities[fluent.entity] else { return [] }
+        
+        var changes: [FluentChange] = []
+        for member in entity.attributes?.members ?? [] {
+            let given = Fluent.attribute(entity: fluent.entity, key: member.name, value: member.value)
+            guard given.key == fluent.key else { continue }
+            
+            let pointer = JSONPointer().appending("attributes").appending(member.name)
+            let source = RecordValue(id: fluent.entity, field: pointer, value: member.value)
+            changes.append(FluentChange(isStart: given == fluent, readings: [nil], source: source))
+        }
+        var seen: [Fluent] = []
+        for (index, entry) in (entity.relations ?? []).enumerated() {
+            let given = Fluent.relation(
+                entity: fluent.entity,
+                relation: entry.relation,
+                counterpart: entry.counterpart,
+                value: entry.value
+            )
+            guard given.key == fluent.key, !seen.contains(given) else { continue }
+            
+            seen.append(given)
+            let pointer = JSONPointer().appending("relations").appending(index)
+            let value = relations.indices.contains(index) ? relations[index] : .null
+            let source = RecordValue(id: fluent.entity, field: pointer, value: value)
+            changes.append(FluentChange(isStart: given == fluent, readings: [nil], source: source))
         }
         
         return changes
+    }
+    
+    /// The entries of the record's array `field` as it writes them; none where it holds no array there.
+    private static func entries(of record: CanonRecord, field: String) -> [JSONValue] {
+        guard case let .array(entries) = record.object[field] else { return [] }
+        
+        return entries
     }
 }
