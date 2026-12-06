@@ -58,7 +58,7 @@ A record places a point with a **time**: one form, or an array of one or more fo
 | `{"before": <anchor>}` | the instants before the anchor's point |
 | `{"part": <part list>}` | the window of the part list in any granule of its unit: at night, in a spring tide, in winter |
 
-An event placed `after` or `before` another lies wholly outside it, as the `after` and `before` of Allen's interval algebra: an event id alone names the end of the event it follows and the start of the event it precedes (Points), and the anchor's point is a strict bound of the forms without `offset`, so its instant is not in their window. `{"after": "ev_war"}` is after the war was over, and `{"after": {"event": "ev_war", "point": "start"}}` after it began. An offset form places a whole granule, which may hold the anchor's point: an offset of 0 is the granule that holds it.
+A form places one point. An event whose `time` places both its points, with neither `duration` nor `end` (Events in time), and that is placed `after` or `before` another, lies wholly outside it, as the `after` and `before` of Allen's interval algebra: an event id alone names the end of the event it follows and the start of the event it precedes (Points), and the anchor's point is a strict bound of the forms without `offset`, so its instant is not in their window. `{"after": "ev_war"}` is after the war was over, and `{"after": {"event": "ev_war", "point": "start"}}` after it began. An offset form places a whole granule, which may hold the anchor's point: an offset of 0 is the granule that holds it. With `duration` or `end`, `time` places the start alone, so `{"before": "ev_war"}` with a `duration` begins before the war and may end after it began; ten days that end before it are `{"duration": {"day": 10}, "end": {"before": "ev_war"}}`.
 
 With `ordinal`, the granule holding the anchor is counted as the first, so the span's finest number is one less: "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. `ordinal` with a finest number of 0 refuses at the shape stage.
 
@@ -76,7 +76,7 @@ A part list of another calendar may have a unit of that calendar none of whose g
 
 ### Events in time
 
-An event may have `time`, and has at most one of `duration` and `end`. A record with both refuses at the shape stage.
+An event may have `time`, `duration` and `end`, each optional. Each puts its own constraint on the event's points, and constraints that no history meets together refuse at the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
 
 - `time` places the start.
 - `duration`, a span: the end lies after the start by as long as the span lasts.
@@ -150,6 +150,10 @@ The truth of a proposition across the histories the records allow is [AKASHA-2](
 ## Alternatives considered
 
 **Durations in a fixed unit, such as seconds.** Every phrase would have to be turned into a length, by whoever writes the records (forbidden: A5 of [the criteria](../review/CRITERIA.md)) or by a fixed rule that gets the calendar wrong. "A month after January 31" has no length that is right for every month.
+
+**At most one of `duration` and `end`.** It left no way to say both how long an event lasted and where it ended: ten days that end before the war needed a statement beside the event. `duration` relates the two points and `end` places one of them, so they are two constraints like any others, and two that disagree are a contradiction the time stage names.
+
+**A `before` form placing the end of an event with a length.** "Before the war, for ten days" is read as wholly before it, and the form could bound the end where the event has `duration`. A form would then place the start or the end by its direction and by the fields beside it, and one written as the `time` of an event would no longer mean what it means in an `end`, a `from` or a calendar's `start`. A form places one point wherever it is written, and `end` says where the end lies.
 
 **Pinned dates with the relation kept as text.** The date would not follow when the event it was counted from moves. Round 3 lost "the fifth night of the funeral" this way.
 

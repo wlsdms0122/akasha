@@ -72,7 +72,7 @@ Fields: `kind` (a string; `"place"` is the one kind Akasha reads), and optional 
 
 ### Event ([AKASHA-5](spec/AKASHA-5/SPEC.md#events), [AKASHA-8](spec/AKASHA-8/SPEC.md#events-in-time))
 
-Fields: `summary`, and optional `place`, `participants`, `involves` (`[{"entity", "stage"?}]`, concerned but not present), `time`, `duration` (a span) or `end` (a time) but not both, `public` (`true`: everyone comes to know it), `others` (`true`: more were present than listed), `uses`, `effects`, `occurrence_of` (a recurrence id), `branches`.
+Fields: `summary`, and optional `place`, `participants`, `involves` (`[{"entity", "stage"?}]`, concerned but not present), `time`, `duration` (a span), `end` (a time), `public` (`true`: everyone comes to know it), `others` (`true`: more were present than listed), `uses`, `effects`, `occurrence_of` (a recurrence id), `branches`.
 
 A **participant entry** is `{"entity", "stage"?, "role"?, "place"?, "from"?, "to"?, "lived"?, "knows"?}`. `from` and `to` are anchors or times that bound this entity's presence inside the event; `"knows": false` means taking part is not a way of knowing the event.
 
@@ -188,7 +188,7 @@ A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an arr
 | `{"after": <anchor>}` | after the anchor's point, not at it, without end; `before` likewise |
 | `{"part": <part>}` | that part of any granule: at night, in summer |
 
-`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
+`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. A `time` places the start, and the end too unless `duration` or `end` is given: ten days that end before the fire are `"duration": {"day": 10}, "end": {"before": "ev_fire"}`, while `"time": {"before": "ev_fire"}` with that `duration` only begins before it. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
 
 ## 6. Questions
 
