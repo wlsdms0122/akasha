@@ -6,6 +6,12 @@
 /// A record of type `open`: a question the author has left undecided, about the records `about` names.
 struct OpenQuestion: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""question": <string>, a question the author has left undecided"#,
+        #""about": [<id>], the records it is about"#
+    ]
+    
     let question: String
     let about: [String]
     
