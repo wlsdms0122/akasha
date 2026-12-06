@@ -218,7 +218,7 @@
      {
       "kind": "believes",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"
@@ -255,7 +255,7 @@
      {
       "kind": "says",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"
@@ -327,7 +327,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "says": {
         "entity": "kongsae",
         "that": {
@@ -390,7 +390,7 @@
      {
       "kind": "says",
       "entity": "darae",
-      "claim": {
+      "that": {
        "not": {
         "did": {
          "entity": "yeon",
@@ -431,7 +431,7 @@
      {
       "kind": "says",
       "entity": "manbok",
-      "claim": {
+      "that": {
        "text": "범이 소를 물어 갔다"
       },
       "to": [
@@ -494,7 +494,7 @@
      {
       "kind": "says",
       "entity": "yeon",
-      "claim": {
+      "that": {
        "did": {
         "entity": "yeon",
         "event": "ev-rob-1"
@@ -504,7 +504,7 @@
      {
       "kind": "believes",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"

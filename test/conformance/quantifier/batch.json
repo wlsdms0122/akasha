@@ -298,7 +298,7 @@
      {
       "kind": "says",
       "entity": "gal",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "that": {
@@ -368,7 +368,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "that": {

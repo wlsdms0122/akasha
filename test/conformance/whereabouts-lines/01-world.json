@@ -250,7 +250,7 @@
      {
       "kind": "believes",
       "entity": "mara",
-      "claim": {
+      "that": {
        "text": "x"
       }
      }

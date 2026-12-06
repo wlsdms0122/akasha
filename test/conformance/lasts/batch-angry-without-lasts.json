@@ -90,7 +90,7 @@
      {
       "kind": "believes",
       "entity": "oren",
-      "claim": {
+      "that": {
        "text": "lia betrayed kain"
       },
       "lasts": {
