@@ -42,7 +42,84 @@ Every command but `help` writes one JSON value to standard output. The exit stat
 
 The world keeps every accepted batch with its `rationale` as its revision history. Write the rationale in the author's terms.
 
-## 4. Batches and records
+## 4. Using a world
+
+Writing records is half the work. The other half is asking. Each use below says what you want to know, which question answers it, and how to read the answer. The examples ask the world of section 10 after its batch 3, where Bram tells Cole of the fire, and each is a step of that section's conformance case. A question reads its input on standard input: `echo '{"id": "ev_bram_tells"}' | akasha ask rivers.akasha record`.
+
+### When it happened, and how far apart
+
+- `record`, `{"id": "ev_bram_tells"}`: the record and the range of each of its points. The telling's `start` runs from the 10th of month 6 of year 320 with no latest date (`"latest": null`), and its `end` from the 14th: the statement that Cole knew nothing at the wedding leaves only histories in which the telling ends after the wedding begins.
+- `between`, `{"from": "ev_fire", "to": "ev_wedding"}`: `{"least": {"strict": true, "value": 3}, "most": {"strict": true, "value": 5}}`, more than three and less than five days from the start of the fire to the start of the wedding. A length counts the calendar's last unit, and an event id alone is the event's start here (section 7).
+- `order`, `{"a": "ev_bram_tells", "b": "ev_wedding"}`: `"before"`, `"after"`, or `"open"` as here.
+- `fit`, `{"event": "ev_bram_tells", "point": "start"}`: where the point can lie, counting everything the records say, travel included. The telling starts on the 13th at the earliest: Bram was at the fire in Millford on the 10th, and the road to Saltharbour, where he tells Cole, takes three days.
+
+### How old someone was
+
+`age`, `{"entity": "ada", "at": "ev_wedding"}`: `{"ages": {"least": 20, "most": 20}}`. Someone with no recorded birth is at least 0 with no upper bound. `changes` gives the ages at each change as well.
+
+### What happened to someone, or at a place
+
+`timeline`, with `entity`, `place` or `during` (a time), or several of them: the events in the order of their starts, each with its range and `truth`, whether it is one of them. With `{"entity": "bram", "during": {"at": {"year": 320, "month": 6}}}`, the fire and the wedding are `"true"` and the telling `"open"`: it may begin after month 6.
+
+### Where someone was
+
+`where`, `{"entity": "bram", "at": "ev_wedding"}`: `{"places": [{"place": "saltharbour", "stays": ["ev_bram_tells", "ev_wedding"], "truth": "true"}]}`. `stays` are the events that put him there.
+
+### What was true at a moment
+
+`truth` takes a list of items, each a label and a proposition (section 7), so one call can check everything a part of a work takes for granted.
+
+- The mill is `"burnt"` at `{"event": "ev_fire", "point": "end"}`: `"true"`.
+- The mill is `"working"` at `{"event": "ev_fire", "point": "start"}`: `"open"`. An effect takes hold at the end of its event, and the fire has no length, so in some histories it begins and ends at the same instant. With a `duration` the answer is `"true"`.
+- At a time rather than an anchor, a proposition is true when it holds at some instant the time allows. The mill is `"working"` at `{"before": "ev_wedding"}`: `"true"`, as it worked until the fire. `{"before": ...}` is some time before, not just before.
+
+No question lists every value at a moment. Ask for the fluents you need, or use `changes` for all of an entity's.
+
+### How something changed
+
+`changes`, `{"fluent": {"attribute": {"entity": "mill"}}}`: one entry, the fire starting `"state": "burnt"`, with the range of the fire's end, where the change takes place. An entry is an effect that starts a fluent the pattern matches, or a `relation` effect with `ends` that stops one. The value a change replaces has no entry of its own (`"working"` stops at the fire too), and neither does a value the entity record gives before any event. Leave a field out of the pattern to match every value of it: `{"relation": {"a": "ada"}}` matches every relation of Ada's.
+
+### Who knows what, and since when
+
+`who`, `{"event": "ev_fire"}`: who took part, who is involved, and who knows it, each knower with the `ways` they came to know and the `stops` where they stopped knowing (the answer is in section 10). For knowing at a moment ask `truth` with `knows`: Cole knows of the fire at no time before the wedding, `{"before": "ev_wedding"}` is `"false"`. `believes` asks the same of what someone holds true.
+
+### Whether what someone said is true
+
+`claims`, `{}` or `{"entity": "bram"}`: each `says` and `believes` claim with its truth against the canon. Bram's claim `ev_bram_tells/0`, that Ada started the fire, is `"false"`. Whether a false claim is a lie or a mistake is the author's to say.
+
+### What is still undecided
+
+`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `open` records the author wrote, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
+
+### Why an answer is open
+
+`truth` with `"grounds": true` says what decides each item. For an `"open"` item it lists what the histories in which it is true hold apart from those in which it is false, under `true` and `false`. Two common cases:
+
+- A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"relation": {"a": "ada", "b": "cole", "relation": "spouse"}}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
+- An event with no end. "Cole knows of the fire on the 20th" is open: under `true` the telling's end is from the 14th, under `false` from the 21st. The telling's end is unbounded, and so is what it changes. A bound on its end decides it.
+
+### Trying a change
+
+`apply --dry-run` gives the impact of a batch without keeping it, and `ask --with <batch>` asks of the world as the batch would leave it. Read `moved`, `order`, `fluent` and `truth` in the impact: they show what the change reaches beyond the records it touches. A refusal names the records the change contradicts. Section 10 ends with such a try.
+
+### Finding a record
+
+`find`, `{"text": "miller"}`: `{"ids": ["bram"]}`, the records whose id, name, alias, summary or question contains the text. `search` ranks records by how well they match words.
+
+## 5. Writing so that the answers come out
+
+Akasha answers from what is written and nothing more. These rules explain most surprises.
+
+- **An effect takes hold at the end of its event.** An event whose end is unbounded leaves its effects unplaced, and what they change is `"open"` after it. Bound the end: a `time` placed before something, a `duration` from a placed start, an `end`, or a statement.
+- **An event may take no time.** Without `duration`, its start and end may be one instant, so its effects may already hold at its start. Give it a `duration` when the state at its start matters.
+- **A form places one point.** An event's `time` places its start, and its end too only when it has neither `duration` nor `end`. Ten days that end before the war are `"duration": {"day": 10}, "end": {"before": "ev_war"}`. With the same form as `time`, they would only begin before it. "Through the 12th" is `"end": {"at": <the 12th>}`.
+- **Spans count calendar units.** `{"day": 3}` lasts at least three days and less than four. An offset counts granules: `{"after": "ev_fire", "offset": {"day": 1}}` is any time on the day after the one the fire ended in. With `"ordinal": true` the granule of the anchor counts as the first, so "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. A length known only within bounds is a range of spans (section 6).
+- **What is not written is open.** A value before its first change is open unless the entity's `attributes` or `relations` give it, or a statement does. An event with `"others": true` leaves who else was there open, so a `did` of someone not listed in it is `"open"`, not `"false"`.
+- **A state can have a length.** `lasts` on an effect says how long what it starts holds when nothing else changes it: `{"kind": "attribute", "entity": "ada", "key": "mood", "value": "angry", "lasts": {"day": 7}}`. A later change ends it sooner, and the answers name the lapse.
+- **One record gives a key one value at one point.** Two values of one key in one event, or a start and an `ends` of the same fluent there, refuse.
+- **Statements are the canon's, claims are someone's.** A statement narrows the histories and can refuse a later batch. A `says` or `believes` claim never refuses anything, and Akasha computes its truth.
+
+## 6. Batches and records
 
 A batch ([AKASHA-1](spec/AKASHA-1/SPEC.md#batches)) is `{"rationale": <string>, "ops": [<op>]}` with at least one op. An op is `{"op": "put", "record": <record>}`, which inserts the record or replaces the record with the same id whole, or `{"op": "delete", "id": <id>}`. A put never merges fields: to change one field, put the whole record again.
 
@@ -50,7 +127,7 @@ Every record has a `type` and an `id`. An id is unique across all types and matc
 
 ### Calendar ([AKASHA-3](spec/AKASHA-3/SPEC.md))
 
-A world that holds any time, date or span holds exactly one calendar without `base`, the reference calendar. Fields: `units` (biggest first; each `{"name", "per"?, "first"?}`, `per` required on every unit but the first, `first` default 1), and optional `epoch`, `cycles` (`{"name", "unit", "per", "start"}`), `parts` (`{"name", "of", "from", "to"}`), `eras` (`{"name", "start"}`), `age` (`{"unit", "first"?}`). Other calendars add `base` and `start`. Without `age`, an age counts whole granules of the first unit, years here, from the birth instant. With `age`, it counts them from the start of the granule of `unit` that holds the birth to the start of the one that holds the instant, the first granule counting as `first` (default 0): `{"unit": "day"}` makes someone 73 on her birthday even when the hour of her birth is unknown, and `{"unit": "year", "first": 1}` makes a child 1 at birth and one more each new year.
+A world that holds any time, date or span holds exactly one calendar without `base`, the reference calendar. Fields: `units` (biggest first; each `{"name", "per"?, "first"?}`, `per` required on every unit but the first, `first` default 1; `per` may be an array with one count for each granule of the unit before it, such as the days of each month, where that unit has an integer `per`), and optional `epoch`, `cycles` (`{"name", "unit", "per", "start"}`), `parts` (`{"name", "of", "from", "to"}`), `eras` (`{"name", "start"}`), `age` (`{"unit", "first"?}`). Other calendars add `base` and `start`. Without `age`, an age counts whole granules of the first unit, years here, from the birth instant. With `age`, it counts them from the start of the granule of `unit` that holds the birth to the start of the one that holds the instant, the first granule counting as `first` (default 0): `{"unit": "day"}` makes someone 73 on her birthday even when the hour of her birth is unknown, and `{"unit": "year", "first": 1}` makes a child 1 at birth and one more each new year.
 
 ```json
 {"type": "calendar", "id": "cal",
@@ -87,6 +164,8 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
 | `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` or `"ends": true`, optional `way` without `ends` |
 | `says` | `entity`, optional `to` (entity ids), `that` (a proposition) |
 | `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
+
+An `attribute` effect, and a `relation`, `learns` or `believes` effect without `ends`, may hold `lasts`, a span: how long what it starts holds when no other change stops it ([AKASHA-5](spec/AKASHA-5/SPEC.md#lapses)).
 
 ```json
 {"type": "event", "id": "ev_wedding", "summary": "Ada marries Cole in Saltharbour",
@@ -153,9 +232,9 @@ Fields: `summary`, `first` (a time), `every` (a span), and optional `until` (an 
  "occurrence_of": "rc_market", "time": {"after": "ev_wedding"}, "place": "saltharbour", "participants": [{"entity": "cole"}]}
 ```
 
-Every example in this section was put together in one batch and accepted by a dry run on the world of section 8.
+Every example in this section was put together in one batch and accepted by a dry run on the world of section 10.
 
-## 5. Propositions and time
+## 7. Propositions and time
 
 A **proposition** ([AKASHA-2](spec/AKASHA-2/SPEC.md#propositions)) is one of these objects. Fields with `?` are optional.
 
@@ -190,7 +269,7 @@ A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an arr
 
 `{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. A `time` places the start, and the end too unless `duration` or `end` is given: ten days that end before the fire are `"duration": {"day": 10}, "end": {"before": "ev_fire"}`, while `"time": {"before": "ev_fire"}` with that `duration` only begins before it. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
 
-## 6. Questions
+## 8. Questions
 
 Every question takes a JSON object on standard input and answers a JSON object ([AKASHA-6](spec/AKASHA-6/SPEC.md#questions)). `akasha help ask` lists the same inputs.
 
@@ -214,7 +293,7 @@ Every question takes a JSON object on standard input and answers a JSON object (
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case the implementation did not decide), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item ([AKASHA-6](spec/AKASHA-6/SPEC.md#grounds)). An input not of its form refuses with exit 1: `{"refused": {"stage": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
-## 7. Reading a refusal and an impact
+## 9. Reading a refusal and an impact
 
 A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"stage", "reasons"}, "impact"?}`. The stages run in order, and the first that finds anything refuses:
 
@@ -227,7 +306,7 @@ A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"stage",
 
 An accepted batch writes its **impact** ([AKASHA-1](spec/AKASHA-1/SPEC.md#acceptance)), seven arrays: `records` (added, replaced or deleted, with an added event's range and a replaced record's changed fields), `moved` (events whose range changed), `order` (pairs of events whose order changed), `age` (participants' ages at their events), `fluent` (fluents and knowing that changed at an event), `truth` (claims and statements whose truth changed), and `open` (open questions opened or closed). Read it after every batch: a change you did not expect in `moved`, `truth` or `fluent` means the batch says more than you meant.
 
-## 8. A worked example
+## 10. A worked example
 
 Two towns three days apart by road, a mill fire, a wedding and a lie. The files are in [test/conformance/guide](test/conformance/guide), and the conformance runner checks every step below against the binary. Outputs are shown compact; the binary writes them indented.
 
