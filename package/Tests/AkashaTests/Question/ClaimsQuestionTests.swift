@@ -14,14 +14,14 @@ struct ClaimsQuestionTests {
     private static let world = QuestionFixture.world + [
         #"{"type": "entity", "id": "orin", "kind": "person"}"#,
         TimeFixture.event("ev_say", TimeFixture.year(12) + #"""
-            , "effects": [{"kind": "says", "entity": "orin", "claim": {"did": {"event": "ev_feast"}}},
-                          {"kind": "says", "entity": "orin", "claim": {"precedes": {"a": "ev_death", "b": "ev_birth"}}}]
+            , "effects": [{"kind": "says", "entity": "orin", "that": {"did": {"event": "ev_feast"}}},
+                          {"kind": "says", "entity": "orin", "that": {"precedes": {"a": "ev_death", "b": "ev_birth"}}}]
             """#),
         TimeFixture.event("ev_doubt", TimeFixture.year(13) + #"""
-            , "effects": [{"kind": "believes", "entity": "mara", "claim": {"did": {"event": "ev_feast"}}}]
+            , "effects": [{"kind": "believes", "entity": "mara", "that": {"did": {"event": "ev_feast"}}}]
             """#),
         TimeFixture.event("ev_give", TimeFixture.year(14) + #"""
-            , "effects": [{"kind": "believes", "entity": "mara", "claim": {"did": {"event": "ev_feast"}}, "ends": true}]
+            , "effects": [{"kind": "believes", "entity": "mara", "that": {"did": {"event": "ev_feast"}}, "ends": true}]
             """#)
     ]
     
@@ -91,10 +91,10 @@ struct ClaimsQuestionTests {
             TimeFixture.event("ev_death", TimeFixture.year(30) + #", "branches": ["h0"]"#),
             TimeFixture.event("ev_say", TimeFixture.year(20) + #"""
                 , "branches": ["h0"],
-                "effects": [{"kind": "says", "entity": "mara", "claim": {"did": {"event": "ev_death"}}}]
+                "effects": [{"kind": "says", "entity": "mara", "that": {"did": {"event": "ev_death"}}}]
                 """#),
             TimeFixture.event("ev_rumor", TimeFixture.year(20) + #"""
-                , "effects": [{"kind": "says", "entity": "mara", "claim": {"did": {"event": "ev_death"}}}]
+                , "effects": [{"kind": "says", "entity": "mara", "that": {"did": {"event": "ev_death"}}}]
                 """#)
         ]
         let sut = fixture

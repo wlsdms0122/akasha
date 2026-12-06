@@ -15,7 +15,7 @@ struct ImpactReaderTests {
     /// Mara says, at day 10, that `ev_b` ends before `ev_a` starts.
     private static let saying = TimeFixture.event("ev_q", #"""
         \#(TimeFixture.day(10)), "effects": [{"kind": "says", "entity": "mara",
-        "claim": {"precedes": {"a": "ev_b", "b": "ev_a"}}}]
+        "that": {"precedes": {"a": "ev_b", "b": "ev_a"}}}]
         """#)
     
     private let fixture = TimeFixture()
