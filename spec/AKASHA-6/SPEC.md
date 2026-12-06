@@ -24,7 +24,7 @@ A question whose input is not of its form, or that names an id the world does no
 
 with one reason for each value at fault: `field` points to it within the input ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)), and `problem` is `"missing"`, `"extra"` or `"form"`, as at the shape phase of [AKASHA-1](../AKASHA-1/SPEC.md), `"absent"` or `"mismatch"`, as at its reference phase, `"time"`, for marks no history can place (below), or `"unbounded"`, for a `fit` whose answer would hold stretches without end (below). `"time"` and `"unbounded"` are found only where the input has no other reason. Reasons are ordered by `field` and then `problem`, in ascending code point order. The ids inside a `truth` item are the exception: they are not looked up (Items).
 
-Every answer but one is **exact**: it follows from the records by the rules of these specs, and two implementations give equal answers, but for a truth one of them gives as `"undecided"` ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), and the instants a `fit` holds as undecided (Fit), which the other may have decided. Where an answer holds what is `"open"`, it holds what is `"undecided"` as well, with that truth. The answer of `search` is a **reference**: it ranks candidates by a method each implementation chooses, and it says so by holding `"reference": true` (Search). An answer, or a refusal, made where some of the work that made it stopped at a resource limit is **cut**, and says so by holding `cut`, the names of the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)): it is exact in what it decides, but a truth `"undecided"` in it may be one that raising those limits decides, its ranges, lengths and ages are outer bounds, and a list read from where points may lie, such as the events `timeline` gives for a period, may hold more.
+Every answer but one is **exact**: it follows from the records by the rules of these specs, and two implementations give equal answers, but for a truth one of them gives as `"undecided"` ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), and the instants a `fit` holds as undecided (Fit), which the other may have decided. Where an answer holds what is `"open"`, it holds what is `"undecided"` as well, with that truth. The answer of `search` is not exact: it ranks candidates by a method each implementation chooses, and it says so by holding `"exact": false` (Search). An answer, or a refusal, made where some of the work that made it stopped at a resource limit says so by holding `limits_reached`, the names of the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)): it is exact in what it decides, but a truth `"undecided"` in it may be one that raising those limits decides, its ranges, lengths and ages are outer bounds, and a list read from where points may lie, such as the events `timeline` gives for a period, may hold more.
 
 Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives, and a truth as [AKASHA-2](../AKASHA-2/SPEC.md) gives. The lapse of an effect with `lasts` ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)) is written, for one thing it stops, as `{"range": <range> | null, "truth": <truth>}`: `range` is the range of its point over the histories in which it has one, `null` where it has one in none, and `truth` is `"true"` where it happens for that thing in every history, `"false"` where it happens in none, and `"open"` otherwise. Every list in an answer is ordered by its entries' first field, or by the entries themselves where they are ids, in ascending code point order, unless its row says otherwise. A list of ids, or of entries, holds each one once. A string *contains* another when the other's code points occur in it in a row, compared exactly.
 
@@ -34,7 +34,7 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 |---|---|---|
 | `record` | `{"id": <id>}` | `{"record": <record>, "start"?: <range>, "end"?: <range>}`: the record, and for an event the ranges of its start and of its end |
 | `find` | `{"text": <string>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text |
-| `search` | `{"text": <string>, "limit"?: <positive integer>}` | `{"reference": true, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, best first, at most `limit` of them (below) |
+| `search` | `{"text": <string>, "limit"?: <positive integer>}` | `{"exact": false, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, best first, at most `limit` of them (below) |
 | `timeline` | `{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}`, at least one of the three | `{"events": [{"id": <id>, "range": <range>, "truth": "true" \| "open"}]}`: every event that each given field picks, each with the event's range, in the order of their starts ([Timeline](#timeline)) |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length: from the point `from` names to the point `to` names |
 | `order` | `{"a": <event id>, "b": <event id>}` | `{"order": "before" \| "after" \| "open"}`: the order of `a` and `b` ([AKASHA-1](../AKASHA-1/SPEC.md)) |
@@ -145,7 +145,7 @@ The open questions are, in this order of kinds and within a kind by its key, com
 
 | kind | entry | key |
 |---|---|---|
-| `open` | `{"kind": "open", "id": <id>}`: an `open` record ([AKASHA-5](../AKASHA-5/SPEC.md)) | `id` |
+| `question` | `{"kind": "question", "id": <id>}`: a `question` record ([AKASHA-5](../AKASHA-5/SPEC.md)) | `id` |
 | `time` | `{"kind": "time", "event": <id>}`: an event whose start is unbounded on either side | `event` |
 | `source` | `{"kind": "source", "entity": <id>, "event": <id>, "by": [<id>]}` or `{"kind": "source", "entity": <id>, "that": <proposition>, "by": [<id>]}`: an entity, an event or a proposition, and the events of the tellings and actings that need a source ([AKASHA-4](../AKASHA-4/SPEC.md#open-questions)), in ascending code point order | `entity`, then `event` or `that`, a `that` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)) |
 | `route` | `{"kind": "route", "entity": <id>, "places": [<id>, <id>], "trips": [{"stays": [<id>, <id>], "gap": <bound>}], "known": <integer>}`: an entity and two places in ascending code point order; for each pair of its stays between them that raises the question, the events that give the two stays, in ascending code point order, and the most time between them, a bound ([AKASHA-8](../AKASHA-8/SPEC.md)); and the shortest recorded route time in granules of the reference calendar's last unit ([AKASHA-11](../AKASHA-11/SPEC.md#routes)). `trips` is ordered by `stays` | `entity`, `places` |
@@ -168,7 +168,7 @@ An end is the instant at the start of the granule of the reference calendar's la
 
 ## Interactions
 
-Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing and stays are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-11](../AKASHA-11/SPEC.md), and so are the open questions each derives. `open` records and fluents are [AKASHA-5](../AKASHA-5/SPEC.md). The impact report of a change is [AKASHA-1](../AKASHA-1/SPEC.md), not a question here. What holds in a branch is [AKASHA-9](../AKASHA-9/SPEC.md).
+Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing and stays are [AKASHA-4](../AKASHA-4/SPEC.md) and [AKASHA-11](../AKASHA-11/SPEC.md), and so are the open questions each derives. `question` records and fluents are [AKASHA-5](../AKASHA-5/SPEC.md). The impact report of a change is [AKASHA-1](../AKASHA-1/SPEC.md), not a question here. What holds in a branch is [AKASHA-9](../AKASHA-9/SPEC.md).
 
 ## Alternatives considered
 
@@ -202,7 +202,7 @@ Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and
 
 **A question per selector.** `at` for a place and `during` for a period could each be a question of its own. Each would answer the same list of events in the same shape, and a question that needs a place and a period together would need a third. One question whose fields each pick events, and which keeps the events they all pick, gives every combination.
 
-**`find` matching by relevance.** `find` answers exactly, so two implementations agree on it. A ranking cannot be fixed without fixing an index and a scoring method every implementation must reproduce, so it is a question of its own whose answer says it is a reference.
+**`find` matching by relevance.** `find` answers exactly, so two implementations agree on it. A ranking cannot be fixed without fixing an index and a scoring method every implementation must reproduce, so it is a question of its own whose answer says it is not exact.
 
 ## Notes
 

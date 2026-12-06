@@ -91,7 +91,7 @@ An **event selector** is `{"during": <time>}` or `{"involves": <id>}`. Which eve
 | type | fields | meaning |
 |---|---|---|
 | `rule` | `id`, `text` | a rule of the world in the author's words. Akasha does not read it |
-| `open` | `id`, `question` (string), `about` (array of ids) | a question the author has left undecided. Akasha lists it with the questions it derives |
+| `question` | `id`, `question` (string), `about` (array of ids) | a question the author has left unanswered. Akasha lists it with the questions it derives |
 | `branch` | `id`, `summary` (optional string) | a course the world's history takes ([AKASHA-9](../AKASHA-9/SPEC.md)) |
 
 ### Recurrences
