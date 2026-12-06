@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "fair-day-four.json", "options": ["--limit", "visits=1"], "status": 0,
+   "answer": "fair-day-four-cut-answer.json", "cut": ["visits"]},
+  {"ask": "truth", "input": "fair-day-four.json", "status": 0, "answer": "fair-day-four-answer.json", "cut": []},
+  {"ask": "truth", "input": "fair-day-four.json", "options": ["--limit", "visits=2000000"], "status": 0,
+   "answer": "fair-day-four-answer.json", "cut": []},
+  {"ask": "truth", "input": "fair-day-four.json", "options": ["--limit", "visits=1", "--limit", "visits=2"],
+   "status": 2},
+  {"ask": "truth", "input": "fair-day-four.json", "options": ["--search", "1"], "status": 2}
+ ]
+}
