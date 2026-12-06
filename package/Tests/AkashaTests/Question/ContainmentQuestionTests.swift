@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The `way` open question (AKASHA-6, Questions) reads containment at the instant of the trip, in a world of a ceded
+/// The `route` open question (AKASHA-6, Questions) reads containment at the instant of the trip, in a world of a ceded
 /// city.
 @Suite("Containment Question Tests")
 struct ContainmentQuestionTests {
@@ -46,8 +46,8 @@ struct ContainmentQuestionTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("way leaves out a trip between a city and a kingdom the city is ceded to before the trip arrives")
-    func skipsWayNestedByMove() throws {
+    @Test("route leaves out a trip between a city and a kingdom the city is ceded to before the trip arrives")
+    func skipsRouteNestedByMove() throws {
         // Given
         let court = TimeFixture.event("ev_court", #"""
             \#(Self.hour(450)), "place": "pl_kingdom_b", "participants": [{"entity": "oren"}]
@@ -64,8 +64,8 @@ struct ContainmentQuestionTests {
         let answers = (ceded: sut.asked("open", "{}", in: ceded), kept: sut.asked("open", "{}", in: kept))
         
         // Then
-        #expect(try ways(in: answers.ceded) == [])
-        #expect(try ways(in: answers.kept) == [["pl_kingdom_b", "pl_riverton"]])
+        #expect(try routeQuestions(in: answers.ceded) == [])
+        #expect(try routeQuestions(in: answers.kept) == [["pl_kingdom_b", "pl_riverton"]])
     }
     
     // MARK: - Public
@@ -112,10 +112,10 @@ struct ContainmentQuestionTests {
         return #"{"year": \#(index / 90 + 1), "month": \#(month), "day": \#(inMonth + 1)}"#
     }
     
-    /// The places of each `way` open question, in the answer's order.
-    private func ways(in answer: String) throws -> [[String]] {
+    /// The places of each `route` open question, in the answer's order.
+    private func routeQuestions(in answer: String) throws -> [[String]] {
         try entries(in: answer, list: "questions").compactMap { entry in
-            guard entry["kind"] == .string("way"), case let .array(places)? = entry["places"] else { return nil }
+            guard entry["kind"] == .string("route"), case let .array(places)? = entry["places"] else { return nil }
             
             return places.compactMap { place in
                 guard case let .string(id) = place else { return nil }

@@ -34,7 +34,7 @@ struct HistoryTests {
     @Test("a point's range counts hours after instant 0, its end open where no history reaches it")
     func readsRanges() throws {
         // Given
-        let sut = try TimeStage(canon: try fixture.canon(Self.records)).history()
+        let sut = try TimePhase(canon: try fixture.canon(Self.records)).history()
         
         // When
         let range = sut.range(of: .event("ev_b", .start))
@@ -48,7 +48,7 @@ struct HistoryTests {
     @Test("a distance between two points is bounded by what every history allows")
     func readsDistances() throws {
         // Given
-        let sut = try TimeStage(canon: try fixture.canon(Self.records)).history()
+        let sut = try TimePhase(canon: try fixture.canon(Self.records)).history()
         
         // When
         let distance = sut.distance(from: .event("ev_a", .start), to: .event("ev_b", .start))
@@ -62,7 +62,7 @@ struct HistoryTests {
     @Test("a range is written as the dates of the reference calendar's last unit holding its ends")
     func writesRangesAsDates() throws {
         // Given
-        let sut = try TimeStage(canon: try fixture.canon(Self.records)).history()
+        let sut = try TimePhase(canon: try fixture.canon(Self.records)).history()
         
         // When
         let range = sut.timeRange(of: .event("ev_b", .end))
@@ -75,7 +75,7 @@ struct HistoryTests {
     @Test("a range holds every history's placement where the choices are too many to visit")
     func widensRangesPastTheSearchLimit() throws {
         // Given
-        let sut = try TimeStage(canon: try fixture.canon(Self.negatedRecords)).history()
+        let sut = try TimePhase(canon: try fixture.canon(Self.negatedRecords)).history()
         let month = DistanceRange(least: Bound(0), most: Bound(744, isStrict: true))
         
         // When

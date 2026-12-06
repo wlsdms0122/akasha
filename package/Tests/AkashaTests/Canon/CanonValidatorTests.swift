@@ -34,7 +34,7 @@ struct CanonValidatorTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a world holding every record type, effect, proposition and time form passes the shape and reference stages")
+    @Test("a world holding every record type, effect, proposition and time form passes the shape and reference phases")
     func acceptsEveryForm() throws {
         // Given
         let sut = CanonValidator()
@@ -181,10 +181,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("smaug", "", .form),
             reason("lone", "/kind", .missing),
             reason("pat", "/within", .extra),
@@ -234,10 +234,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("st_a", "/holds/when/time/after", .extra),
             reason("st_b", "/holds/when/point", .form),
             reason("st_c", "/holds/when/time/within", .extra),
@@ -267,10 +267,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("st_a", "/holds/knows", .form),
             reason("st_b", "/holds/knows", .form),
             reason("st_c", "/holds/believes", .form)
@@ -292,10 +292,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_a", "/effects/0", .form),
             reason("ev_b", "/others", .form),
             reason("rt_a", "/branches", .form),
@@ -323,7 +323,7 @@ struct CanonValidatorTests {
         let canon = try sut.shape(copy)
         
         // When
-        let refusal = #expect(throws: StageRefusal<ReferenceReason>.self) { try sut.reference(canon) }
+        let refusal = #expect(throws: PhaseRefusal<ReferenceReason>.self) { try sut.reference(canon) }
         
         // Then
         #expect(canon.record("rt_a")?.route?.branches == ["br_a"])
@@ -339,7 +339,7 @@ struct CanonValidatorTests {
                 lasts: nil
             )
         ])
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             ReferenceReason(id: "rt_b", field: "/branches/0", target: "br_c", problem: .absent)
         ]))
     }
@@ -359,10 +359,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_a", "/effects/0", .count, branch: .named("br_a")),
             reason("ev_c", "/effects/0", .count, branch: .named("br_a")),
             reason("ev_b", "/effects/0", .count, branch: .named("br_b")),
@@ -384,10 +384,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("here", "/within", .cycle),
             reason("there", "/within", .cycle)
         ]))
@@ -414,10 +414,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_a", "/effects/0/from", .form),
             reason("ev_b", "/effects/0/from/1", .form)
         ]))
@@ -450,10 +450,10 @@ struct CanonValidatorTests {
         let canon = try sut.shape(copy)
         
         // When
-        let refusal = #expect(throws: StageRefusal<ReferenceReason>.self) { try sut.reference(canon) }
+        let refusal = #expect(throws: PhaseRefusal<ReferenceReason>.self) { try sut.reference(canon) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             ReferenceReason(id: "ev_bad", field: "/place", target: "mara", problem: .mismatch),
             ReferenceReason(id: "ev_bad", field: "/participants/0/entity", target: "ev_stop", problem: .mismatch),
             ReferenceReason(id: "ev_bad", field: "/participants/1/stage", target: "ev_stop", problem: .mismatch),
@@ -492,10 +492,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("cal_a", "/units", .form),
             reason("cal_a", "/start", .extra),
             reason("cal_b", "/units/0/per", .extra),
@@ -555,10 +555,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("cal_sun", "/start", .form),
             reason("ev_a", "/time/at/day", .form),
             reason("ev_a", "/duration", .form),
@@ -612,10 +612,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_a", "/time", .form),
             reason("ev_b", "/time/part", .form),
             reason("ev_c", "/time/part", .form),
@@ -671,10 +671,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_a", "/time/offset/most", .missing),
             reason("ev_b", "/time/offset", .form),
             reason("ev_c", "/time/offset", .form),
@@ -716,23 +716,23 @@ struct CanonValidatorTests {
         
         // When
         let accepted = try sut.shape(try world(anchored))
-        let neededRefusal = #expect(throws: StageRefusal<ShapeReason>.self) {
+        let neededRefusal = #expect(throws: PhaseRefusal<ShapeReason>.self) {
             try sut.shape(try world(anchored + needing))
         }
-        let doubledRefusal = #expect(throws: StageRefusal<ShapeReason>.self) {
+        let doubledRefusal = #expect(throws: PhaseRefusal<ShapeReason>.self) {
             try sut.shape(try world(anchored + calendars))
         }
         
         // Then
         #expect(accepted.records.count == 3)
-        #expect(neededRefusal == StageRefusal(reasons: [
+        #expect(neededRefusal == PhaseRefusal(reasons: [
             reason("ev_c", "/time/at", .count),
             reason("ev_d", "/duration", .count),
             reason("ev_e", "/time/1/offset", .count),
             reason("ev_f", "/time/part", .count),
             reason("st_b", "/holds/not", .count)
         ]))
-        #expect(doubledRefusal == StageRefusal(reasons: [
+        #expect(doubledRefusal == PhaseRefusal(reasons: [
             reason("cal_a", "", .count),
             reason("cal_b", "", .count)
         ]))
@@ -768,10 +768,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("cal_w", "/base/unit", .form),
             reason("cal_x", "/base/calendar", .cycle),
             reason("cal_y", "/base/calendar", .cycle),
@@ -797,10 +797,10 @@ struct CanonValidatorTests {
         )
         
         // When
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(copy) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(copy) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("rec_a", "/summary", .missing),
             reason("rec_a", "/first", .missing),
             reason("rec_a", "/until", .form),
@@ -829,10 +829,10 @@ struct CanonValidatorTests {
         let canon = try sut.shape(copy)
         
         // When
-        let refusal = #expect(throws: StageRefusal<ReferenceReason>.self) { try sut.reference(canon) }
+        let refusal = #expect(throws: PhaseRefusal<ReferenceReason>.self) { try sut.reference(canon) }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             ReferenceReason(id: "ev_b", field: "/occurrence_of", target: "rec", problem: .mismatch),
             ReferenceReason(id: "ev_c", field: "/occurrence_of", target: "ev_a", problem: .mismatch)
         ]))
@@ -875,7 +875,7 @@ struct CanonValidatorTests {
         
         // When
         let canon = try sut.shape(valued)
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(nulls) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(nulls) }
         
         // Then
         let name = JSONValue.object(JSONObject(distinct: [JSONMember(name: "form", value: .string("name"))]))
@@ -899,7 +899,7 @@ struct CanonValidatorTests {
             counterpart: "kain",
             value: .bool(false)
         ))
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("mira", "/relations/0/value", .form),
             reason("ev_null", "/effects/0/value", .form),
             reason("st_null", "/holds/fluent/relation/value", .form)
@@ -957,12 +957,12 @@ struct CanonValidatorTests {
         
         // When
         let canon = try sut.shape(accepted)
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
         
         // Then
         #expect(canon.record("ev")?.event?.effects?.count == 6)
         #expect(canon.record("lia")?.entity?.relations?.count == 3)
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("mira", "/relations/1", .form),
             reason("ev_moods", "/effects/1", .form),
             reason("ev_moods", "/effects/2", .form),
@@ -1013,11 +1013,11 @@ struct CanonValidatorTests {
         
         // When
         let canon = try sut.shape(accepted)
-        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
         
         // Then
         #expect(canon.record("ev")?.event?.effects?.count == 8)
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             reason("ev_believing", "/effects/1", .form),
             reason("ev_believing", "/effects/2", .form),
             reason("ev_knowing", "/effects/1", .form),

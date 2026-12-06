@@ -86,11 +86,11 @@ struct LastChangeReaderTests {
     @Test("a statement's reason names each change that can be the last of a fluent it reads", arguments: conflicts)
     func namesLastChanges(records: [String], fluents: String) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([TimeFixture.calendar] + records))
+        let sut = TimePhase(canon: try fixture.canon([TimeFixture.calendar] + records))
         let expected = try fixture.object(#"{"fluents": \#(fluents)}"#)["fluents"]
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         let reason = refusal?.reasons.first { $0.id == "st" }
@@ -100,7 +100,7 @@ struct LastChangeReaderTests {
     @Test("a reason of a record that is not a statement of fluents writes no fluents")
     func writesNoFluentsElsewhere() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.event("ev_a", day: 5, effects: []),
             Self.event("ev_b", day: 3, effects: []),
@@ -108,7 +108,7 @@ struct LastChangeReaderTests {
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ["ev_a", "ev_b", "st"])
