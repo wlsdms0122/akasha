@@ -45,7 +45,7 @@ bound  = {"value": <integer>, "strict": <boolean>}
 
 An entity's **ages** at an anchor's point, or at a time over every instant the time allows, are written `{"least": <integer> | null, "most": <integer> | null}`: the least and the most of its age there (Time in propositions), in the stage a reference to it means there (Stages and personal time), over the histories in which it has one, each `null` where unbounded on that side. Where there is no such history, it has no ages there, written `null`.
 
-A range, a length or ages are exact: what the histories the records allow give, no wider. In an output that is cut ([AKASHA-10](../AKASHA-10/SPEC.md#search-limit)) each is an outer bound instead: every history the records allow lies within it, and it may be wider than the exact one.
+A range, a length or ages are exact: what the histories the records allow give, no wider. In an output that is cut ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)) each is an outer bound instead: every history the records allow lies within it, and it may be wider than the exact one.
 
 ### Time forms
 
