@@ -20,8 +20,8 @@ indirect enum Proposition: Equatable {
     case located(entity: String, stage: String?, place: String, at: Moment)
     case exists(entity: String, stage: String?, at: Moment)
     case age(entity: String, stage: String?, value: Int, at: Moment, calendar: String?)
-    case lived(entity: String, stage: String?, from: Anchor, to: Anchor, value: Span)
-    case elapsed(from: Anchor, to: Anchor, value: Span)
+    case lived(entity: String, stage: String?, from: Anchor, to: Anchor, value: SpanRange)
+    case elapsed(from: Anchor, to: Anchor, value: SpanRange)
     /// The event `a` ends no later than the event `b` starts.
     case precedes(earlier: String, later: String)
     case when(point: Anchor, time: Time)
@@ -219,7 +219,7 @@ indirect enum Proposition: Equatable {
         let stage = reader.stage(object.field("stage"), of: entity)
         let from = Anchor(object.required("from", in: reader), bareIdPoint: .start, reader: reader)
         let to = Anchor(object.required("to", in: reader), bareIdPoint: .start, reader: reader)
-        let value = Span(object.required("value", in: reader), reader: reader)
+        let value = SpanRange(object.required("value", in: reader), reader: reader)
         guard let entity, let from, let to, let value else { return nil }
         
         self = .lived(entity: entity, stage: stage, from: from, to: to, value: value)
@@ -228,7 +228,7 @@ indirect enum Proposition: Equatable {
     private init?(elapsed object: inout FieldObject, reader: FormReader) {
         let from = Anchor(object.required("from", in: reader), bareIdPoint: .start, reader: reader)
         let to = Anchor(object.required("to", in: reader), bareIdPoint: .start, reader: reader)
-        let value = Span(object.required("value", in: reader), reader: reader)
+        let value = SpanRange(object.required("value", in: reader), reader: reader)
         guard let from, let to, let value else { return nil }
         
         self = .elapsed(from: from, to: to, value: value)

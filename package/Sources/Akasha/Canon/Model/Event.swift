@@ -11,7 +11,7 @@ struct Event: Equatable {
     let participants: [Participant]?
     let involves: [EntityReference]?
     let time: Time?
-    let duration: Span?
+    let duration: SpanRange?
     let end: Time?
     let isPublic: Bool
     /// Those present were more than `participants` lists, and who else is left to the histories (AKASHA-2, Truth).
@@ -33,7 +33,7 @@ struct Event: Equatable {
             EntityReference(entry: $0, reader: reader)
         }
         let time = Time(object.field("time"), reader: reader)
-        let duration = Span(object.field("duration"), reader: reader)
+        let duration = SpanRange(object.field("duration"), reader: reader)
         let end = Time(object.field("end"), reader: reader)
         // AKASHA-8, Events in time: at most one of `duration` and `end`.
         if object.holds("duration"), object.holds("end") {

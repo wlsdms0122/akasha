@@ -160,6 +160,9 @@ struct CalendarConformance {
             
             _ = span.unit(in: calendar, at: pointer, reader: reader)
             
+        case let .range(range, pointer):
+            hold(range, at: pointer, reader: reader)
+            
         case let .form(form, pointer, isPartialDateAllowed):
             hold(form, at: pointer, isPartialDateAllowed: isPartialDateAllowed, reader: reader)
             
@@ -180,16 +183,26 @@ struct CalendarConformance {
                 hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)
             }
             
-        case let .offset(_, _, span, isOrdinal, part):
-            // The span is held as a value of its own, so its unit is found here without its reasons.
+        case let .offset(_, _, range, isOrdinal, part):
+            // The spans are held as values of their own, so their units are found here without their reasons.
             let silent = FormReader()
-            let id = calendarID(named: span.calendar, at: pointer, reader: silent)
-            let unit = id.flatMap { self.calendar($0) }.flatMap { calendar in
-                span.unit(in: calendar, at: pointer, reader: silent)
+            let id = calendarID(named: range.least.calendar, at: pointer, reader: silent)
+            let calendar = id.flatMap { self.calendar($0) }
+            let unit = calendar.flatMap { range.least.unit(in: $0, at: pointer, reader: silent) }
+            // With `ordinal` the anchor's granule is the first, so the finest number of each span counts from 1
+            // (AKASHA-8, Time forms).
+            let isFinestZero = [range.least, range.most].contains { span in
+                guard
+                    let calendar,
+                    let finest = span.unit(in: calendar, at: pointer, reader: silent),
+                    case let .number(number) = span.object[finest]
+                else {
+                    return false
+                }
+                
+                return number.integer == 0
             }
-            // With `ordinal` the anchor's granule is the first, so the finest number counts from 1 (AKASHA-8, Time
-            // forms).
-            if isOrdinal, let unit, case let .number(number) = span.object[unit], number.integer == 0 {
+            if isOrdinal, isFinestZero {
                 reader.report(.form, at: pointer)
             }
             if let part {
@@ -202,6 +215,38 @@ struct CalendarConformance {
         case let .part(list):
             // A part form has no date or span, so its list may name any calendar.
             hold(list, at: pointer.appending("part"), formCalendar: nil, formUnit: nil, reader: reader)
+        }
+    }
+    
+    /// A range's spans are of one calendar and one unit, and make an ordered range (`SpanOrder`; AKASHA-3, Spans).
+    /// Where either span is not of its form, that is a reason of its own; where placing them leaves `Int`'s range, the
+    /// time stage holds them.
+    private func hold(_ range: SpanRange, at pointer: JSONPointer, reader: FormReader) {
+        let silent = FormReader()
+        let leastID = calendarID(named: range.least.calendar, at: pointer, reader: silent)
+        let mostID = calendarID(named: range.most.calendar, at: pointer, reader: silent)
+        guard let leastID, let mostID else { return }
+        guard leastID == mostID else {
+            reader.report(.form, at: pointer)
+            return
+        }
+        guard
+            let calendar = calendar(leastID),
+            range.least.unit(in: calendar, at: pointer, reader: silent) != nil,
+            range.most.unit(in: calendar, at: pointer, reader: silent) != nil,
+            let grid = CalendarGrid(calendar: calendar, tick: 1)
+        else {
+            return
+        }
+        
+        do {
+            let least = try SpanMeasure(range.least, in: grid, isOrdinal: false)
+            let most = try SpanMeasure(range.most, in: grid, isOrdinal: false)
+            if try !SpanOrder(grid: grid).isOrderedRange(from: least, to: most) {
+                reader.report(.form, at: pointer)
+            }
+        } catch {
+            return
         }
     }
     

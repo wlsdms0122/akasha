@@ -32,7 +32,7 @@ struct LapseReader {
         ])
         
         return [
-            JSONMember(name: "lasts", value: .object(lasts.object)),
+            JSONMember(name: "lasts", value: lasts.value),
             JSONMember(name: "lapse", value: .object(lapse))
         ]
     }

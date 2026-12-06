@@ -174,7 +174,8 @@ struct WorldCalendar: Equatable {
     }
     
     /// Every unit, cycle, part and era has its own name, and no unit or cycle is named `era` or `calendar`, the keys a
-    /// date holds besides units; a name taken before is refused at the later one.
+    /// date holds besides units, or `least` or `most`, the keys of a range of spans; a name taken before is refused at
+    /// the later one.
     private func holdNames(at pointer: JSONPointer, reader: FormReader) {
         var taken: Set<[UInt8]> = []
         for (index, unit) in units.enumerated() {
@@ -195,7 +196,7 @@ struct WorldCalendar: Equatable {
         }
     }
     
-    /// `isKeyAllowed` where the name may be one of a date's keys besides units, `era` and `calendar`.
+    /// `isKeyAllowed` where the name may be one of the keys a date or a span holds besides units and cycles.
     private func holdName(
         _ name: String,
         isKeyAllowed: Bool,
@@ -203,7 +204,7 @@ struct WorldCalendar: Equatable {
         taken: inout Set<[UInt8]>,
         reader: FormReader
     ) {
-        let isKey = ["era", "calendar"].contains { isName($0, name) }
+        let isKey = ["era", "calendar", "least", "most"].contains { isName($0, name) }
         let isTaken = !taken.insert(Array(name.utf8)).inserted
         if isTaken || isKey && !isKeyAllowed {
             reader.report(.form, at: pointer)

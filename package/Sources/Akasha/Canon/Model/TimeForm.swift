@@ -8,7 +8,7 @@
 enum TimeForm: Equatable {
     // MARK: - Property
     case at(CalendarDate, part: PartList?)
-    case offset(TimeDirection, anchor: Anchor, offset: Span, isOrdinal: Bool, part: PartList?)
+    case offset(TimeDirection, anchor: Anchor, offset: SpanRange, isOrdinal: Bool, part: PartList?)
     case within(TimeDirection, anchor: Anchor, within: Span?)
     case part(PartList)
     
@@ -52,7 +52,7 @@ enum TimeForm: Equatable {
         in object: inout FieldObject,
         reader: FormReader
     ) {
-        let offset = Span(object.field("offset"), reader: reader)
+        let offset = SpanRange(object.field("offset"), reader: reader)
         let isOrdinal = reader.flag(object.field("ordinal"), holding: true)
         let part = PartList(object.field("part"), reader: reader)
         guard let anchor, let offset else { return nil }
