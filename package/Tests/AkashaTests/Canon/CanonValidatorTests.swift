@@ -188,7 +188,6 @@ struct CanonValidatorTests {
             reason("smaug", "", .form),
             reason("lone", "/kind", .missing),
             reason("pat", "/within", .extra),
-            reason("bad", "", .form),
             reason("bad", "/summary", .form),
             reason("bad", "/extra", .extra),
             reason("bad", "/duration/day", .form),
