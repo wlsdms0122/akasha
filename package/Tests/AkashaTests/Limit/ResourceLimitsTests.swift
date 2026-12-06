@@ -39,8 +39,8 @@ struct ResourceLimitsTests {
         #expect(values == [1, 64, 256, 64, 6, 2_000, 9_007_199_254_740_991, 64])
     }
     
-    @Test("a count past its limit is refused and names the limit as cut, and one within it does not")
-    func recordsCut() {
+    @Test("a count past its limit is refused and names the limit as reached, and one within it does not")
+    func recordsReached() {
         // Given
         let sut = ResourceLimits([.visits: 1, .solutions: 1])
         
@@ -55,10 +55,10 @@ struct ResourceLimitsTests {
         
         // Then
         #expect(allowed == [true, false, false, false, true])
-        #expect(sut.cut == [.solutions, .visits])
+        #expect(sut.reached == [.solutions, .visits])
     }
     
-    @Test("limits that stopped no work leave nothing cut")
+    @Test("limits that stopped no work leave none reached")
     func leavesUncut() {
         // Given
         let sut = ResourceLimits()
@@ -68,7 +68,7 @@ struct ResourceLimitsTests {
         
         // Then
         #expect(allowed)
-        #expect(sut.cut.isEmpty)
+        #expect(sut.reached.isEmpty)
     }
     
     // MARK: - Public

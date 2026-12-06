@@ -23,7 +23,7 @@ struct SearchQuestionTests {
         let answer = try fixture.answer(of: sut)
         
         // Then
-        let expected = try fixture.expected(#"{"reference": true, "hits": [{"id": "mara", "score": 26}]}"#)
+        let expected = try fixture.expected(#"{"exact": false, "hits": [{"id": "mara", "score": 26}]}"#)
         #expect(answer == expected)
     }
     
@@ -38,7 +38,7 @@ struct SearchQuestionTests {
         
         // Then
         let expected = try fixture.expected(#"""
-            {"reference": true, "hits": [{"id": "ev_birth", "score": 3}, {"id": "ev_death", "score": 3}]}
+            {"exact": false, "hits": [{"id": "ev_birth", "score": 3}, {"id": "ev_death", "score": 3}]}
             """#)
         #expect(answer == expected)
     }
