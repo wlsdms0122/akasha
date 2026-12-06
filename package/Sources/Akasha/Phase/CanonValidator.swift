@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// The record types' stages (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9, AKASHA-11): the shape stage
-/// reads each record into its type's form and holds what the forms bound across records, the reference stage holds
-/// every id a record refers to, the time stage places the points, and the checks stage runs the `travel` check over the
+/// The record types' phases (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9, AKASHA-11): the shape phase
+/// reads each record into its type's form and holds what the forms bound across records, the reference phase holds
+/// every id a record refers to, the time phase places the points, and the checks phase runs the `travel` check over the
 /// histories (AKASHA-11, Checks). It stands apart from the canon and the time modules, as it runs both, and reads the
 /// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
 struct CanonValidator: RecordValidator {
@@ -14,7 +14,7 @@ struct CanonValidator: RecordValidator {
     init() {}
     
     // MARK: - Lifecycle
-    func shape(_ copy: WorldCopy) throws(StageRefusal<ShapeReason>) -> Canon {
+    func shape(_ copy: WorldCopy) throws(PhaseRefusal<ShapeReason>) -> Canon {
         var reasons: [ShapeReason] = []
         var records: [CanonRecord] = []
         for record in copy.records {
@@ -38,27 +38,27 @@ struct CanonValidator: RecordValidator {
         reasons += StageCounter().reasons(in: canon, copy: copy)
         reasons += PlaceNesting().reasons(in: canon, copy: copy)
         reasons += CalendarConformance(canon: canon).reasons(copy: copy)
-        guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
+        guard reasons.isEmpty else { throw PhaseRefusal(reasons: reasons) }
         
         return canon
     }
     
-    func reference(_ canon: Canon) throws(StageRefusal<ReferenceReason>) {
+    func reference(_ canon: Canon) throws(PhaseRefusal<ReferenceReason>) {
         let reasons = canon.records.flatMap { record in
             record.references.compactMap { $0.reason(of: record.id, in: canon) }
         }
-        guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
+        guard reasons.isEmpty else { throw PhaseRefusal(reasons: reasons) }
     }
     
-    func time(_ canon: Canon) throws(StageRefusal<TimeReason>) -> WorldHistory {
-        let stage = TimeStage(canon: canon)
+    func time(_ canon: Canon) throws(PhaseRefusal<TimeReason>) -> WorldHistory {
+        let phase = TimePhase(canon: canon)
         
-        return WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
+        return WorldHistory(canon: canon, history: try phase.history(), supervaluation: phase.supervaluation())
     }
     
-    func check(_ history: WorldHistory) throws(StageRefusal<CheckReason>) {
+    func check(_ history: WorldHistory) throws(PhaseRefusal<CheckReason>) {
         let reasons = TravelCheck(history: history.history).reasons()
-        guard reasons.isEmpty else { throw StageRefusal(reasons: reasons) }
+        guard reasons.isEmpty else { throw PhaseRefusal(reasons: reasons) }
     }
     
     func history(of world: WorldCopy) -> WorldHistory? {

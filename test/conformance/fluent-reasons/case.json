@@ -1,9 +1,9 @@
 {
  "steps": [
   {"batch": "01-world.json", "status": 0},
-  {"batch": "batch-trial.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_calm"], "reasons": "batch-trial-reasons.json"},
-  {"batch": "batch-meal.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_calm"], "reasons": "batch-meal-reasons.json"},
-  {"batch": "batch-rumor.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_calm"], "reasons": "batch-rumor-reasons.json"},
-  {"batch": "batch-initial.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_dawn", "st_never"], "reasons": "batch-initial-reasons.json"}
+  {"batch": "batch-trial.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-trial-reasons.json"},
+  {"batch": "batch-meal.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-meal-reasons.json"},
+  {"batch": "batch-rumor.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-rumor-reasons.json"},
+  {"batch": "batch-initial.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_dawn", "st_never"], "reasons": "batch-initial-reasons.json"}
  ]
 }

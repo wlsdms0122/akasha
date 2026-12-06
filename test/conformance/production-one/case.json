@@ -28,7 +28,7 @@
    "batch": "../production/06-retcon-one.json",
    "dryRun": true,
    "status": 1,
-   "stage": "time",
+   "phase": "time",
    "ids": [
     "ev-baekho-sees-lock",
     "ev-n2-gal",

@@ -4,7 +4,7 @@
 //
 
 /// Applies a batch to a world (AKASHA-1; AKASHA-7, `apply`): applies it to a copy of the world's records, holds the
-/// copy to the stages in order, and either refuses at the first that finds anything, writing nothing, or writes the
+/// copy to the phases in order, and either refuses at the first that finds anything, writing nothing, or writes the
 /// accepted batch and reports its impact.
 struct BatchApplier<Validator: RecordValidator> {
     // MARK: - Property
@@ -51,15 +51,15 @@ struct BatchApplier<Validator: RecordValidator> {
     }
     
     /// The histories of the world as stored, for a question asked of it. A world whose version is earlier than the
-    /// implementation's is held to every stage and refuses with the first it fails, without an impact; any other
-    /// passed them when its last batch was accepted and is held to the stages up to the time stage, whose histories
+    /// implementation's is held to every phase and refuses with the first it fails, without an impact; any other
+    /// passed them when its last batch was accepted and is held to the phases up to the time phase, whose histories
     /// the question reads (AKASHA-7, Reading and changing the world).
     func stored() throws -> Validator.History {
         let world = try world()
         let copy = WorldCopy(records: world.records)
         let history = try histories(of: copy, reasons: copy.records.flatMap { recordReasons(of: $0, in: copy) })
         if world.version < .implementation {
-            do throws(StageRefusal<CheckReason>) {
+            do throws(PhaseRefusal<CheckReason>) {
                 try validator.check(history)
             } catch {
                 throw Refusal.checks(error, impact: nil)
@@ -71,7 +71,7 @@ struct BatchApplier<Validator: RecordValidator> {
     
     /// Makes the bundle from an export read as a world (AKASHA-7, Export and import): validates its records as one
     /// batch applied to an empty world, whose `ops` put each record in ascending code point order of their ids, and
-    /// where the stages accept it, makes the world of those records and the export's log. A refused import makes
+    /// where the phases accept it, makes the world of those records and the export's log. A refused import makes
     /// nothing. An export without records has no batch to validate, as a batch's `ops` is not empty; it makes the
     /// empty world `init` makes, with the export's log.
     func importing(_ export: World) throws {
@@ -97,7 +97,7 @@ struct BatchApplier<Validator: RecordValidator> {
     /// A batch that is not JSON refuses with one reason at the whole batch (AKASHA-7, Commands).
     private func batch(_ text: [UInt8]) throws(Refusal) -> JSONValue {
         guard let value = try? parser.parse(text) else {
-            throw .shape(StageRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)]))
+            throw .shape(PhaseRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)]))
         }
         
         return value
@@ -106,7 +106,7 @@ struct BatchApplier<Validator: RecordValidator> {
     private func writeLock() throws -> WriteLock {
         do {
             return try bundle.lock()
-        } catch let refusal as StageRefusal<ShapeReason> {
+        } catch let refusal as PhaseRefusal<ShapeReason> {
             throw Refusal.shape(refusal)
         }
     }
@@ -114,12 +114,12 @@ struct BatchApplier<Validator: RecordValidator> {
     private func world() throws -> World {
         do {
             return try bundle.read()
-        } catch let refusal as StageRefusal<ShapeReason> {
+        } catch let refusal as PhaseRefusal<ShapeReason> {
             throw Refusal.shape(refusal)
         }
     }
     
-    /// Applies the batch `value` to `copy` and holds the copy to the stages, reading the impact once it is accepted.
+    /// Applies the batch `value` to `copy` and holds the copy to the phases, reading the impact once it is accepted.
     private func accept(_ value: JSONValue, copy: WorldCopy) throws(Refusal) -> Acceptance {
         let validated = try validated(value, copy: copy)
         let impact = validated.impact()
@@ -127,8 +127,8 @@ struct BatchApplier<Validator: RecordValidator> {
         return Acceptance(batch: validated.batch, copy: validated.copy, impact: impact)
     }
     
-    /// Applies the batch `value` to `copy` and holds the copy to the stages. Where the checks stage refuses, the world
-    /// before is held to the stages too, for the impact its refusal reports; `impact` reads it for an acceptance.
+    /// Applies the batch `value` to `copy` and holds the copy to the phases. Where the checks phase refuses, the world
+    /// before is held to the phases too, for the impact its refusal reports; `impact` reads it for an acceptance.
     private func validated(
         _ value: JSONValue,
         copy: WorldCopy
@@ -148,7 +148,7 @@ struct BatchApplier<Validator: RecordValidator> {
             
             return validator.impact(of: changed.changes, puts: batch.puts, before: before, after: history)
         }
-        do throws(StageRefusal<CheckReason>) {
+        do throws(PhaseRefusal<CheckReason>) {
             try validator.check(history)
         } catch {
             throw .checks(error, impact: impact())
@@ -157,23 +157,23 @@ struct BatchApplier<Validator: RecordValidator> {
         return (batch: batch, copy: copy, history: history, impact: impact)
     }
     
-    /// Holds `copy` to the stages up to the time stage, `reasons` those the shape stage has found already.
+    /// Holds `copy` to the phases up to the time phase, `reasons` those the shape phase has found already.
     private func histories(of copy: WorldCopy, reasons: [ShapeReason]) throws(Refusal) -> Validator.History {
         let canon: Validator.Canon
-        do throws(StageRefusal<ShapeReason>) {
+        do throws(PhaseRefusal<ShapeReason>) {
             canon = try validator.shape(copy)
         } catch {
-            throw .shape(StageRefusal(reasons: written(reasons + error.reasons, in: copy)))
+            throw .shape(PhaseRefusal(reasons: written(reasons + error.reasons, in: copy)))
         }
-        guard reasons.isEmpty else { throw .shape(StageRefusal(reasons: written(reasons, in: copy))) }
+        guard reasons.isEmpty else { throw .shape(PhaseRefusal(reasons: written(reasons, in: copy))) }
         
-        do throws(StageRefusal<ReferenceReason>) {
+        do throws(PhaseRefusal<ReferenceReason>) {
             try validator.reference(canon)
         } catch {
             throw .reference(error)
         }
         
-        do throws(StageRefusal<TimeReason>) {
+        do throws(PhaseRefusal<TimeReason>) {
             return try validator.time(canon)
         } catch {
             throw .time(error)

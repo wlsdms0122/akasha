@@ -6,13 +6,13 @@ Each case is a folder holding `case.json`: `{"steps": [<step>]}`. The steps run 
 makes with `akasha init`. A step applies a batch file, or asks a question its input file gives, each a path relative
 to the case's folder read on standard input:
 
-    {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>],
+    {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>, "ids"?: [<id>],
      "reasons"?: <path>, "cut"?: <boolean>}
-    {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1, "stage"?: <stage>,
+    {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>,
      "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: <boolean>}
 
 `with` is a batch file the question is asked with (`ask --with`). `options` are arguments added after the command's
-others, such as `["--search", "1"]`. `status` is the exit status the step expects. For a refusal, `stage` is the stage
+others, such as `["--search", "1"]`. `status` is the exit status the step expects. For a refusal, `phase` is the phase
 it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and `reasons` a file holding the whole
 `reasons` array it expects, compared as JSON values, which tells apart reasons with no `id`, such as a check's.
 `answer` is a file holding the answer the question expects, compared as JSON values but for `cut`. `cut` is whether
@@ -60,15 +60,15 @@ def cut_problems(result, step):
 
 
 def refusal_problems(result, folder, step):
-    """The problems of a refusal with the `stage`, `ids` and `reasons` the step expects; none where the command did not
+    """The problems of a refusal with the `phase`, `ids` and `reasons` the step expects; none where the command did not
     refuse.
     """
     if result.returncode != 1:
         return []
     problems = []
     refused = json.loads(result.stdout)["refused"]
-    if "stage" in step and refused["stage"] != step["stage"]:
-        problems.append(f"stage {refused['stage']}, expected {step['stage']}")
+    if "phase" in step and refused["phase"] != step["phase"]:
+        problems.append(f"phase {refused['phase']}, expected {step['phase']}")
     ids = [reason.get("id") for reason in refused["reasons"]]
     if "ids" in step and ids != step["ids"]:
         problems.append(f"ids {ids}, expected {step['ids']}")

@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Holds what AKASHA-3 bounds across records at the shape stage: at most one reference calendar, and one where a
+/// Holds what AKASHA-3 bounds across records at the shape phase: at most one reference calendar, and one where a
 /// record needs it; each `base` naming a unit of one length and forming no cycle between calendars; and every date,
-/// span and part list to its calendar where that calendar is in the copy and passes the stage itself (AKASHA-1,
+/// span and part list to its calendar where that calendar is in the copy and passes the phase itself (AKASHA-1,
 /// Validation). A calendar passes it itself when it reads into its form and its `base` holds; the dates its own
 /// `start` and eras hold do not decide it, so that two calendars may start from each other's dates.
 struct CalendarConformance {
@@ -71,14 +71,14 @@ struct CalendarConformance {
     
     // MARK: - Private
     /// `base` forms a cycle between calendars, or names a calendar of the canon and not a unit of it whose granules
-    /// all have one length (AKASHA-3, The calendar record). A `base` naming no calendar is the reference stage's.
+    /// all have one length (AKASHA-3, The calendar record). A `base` naming no calendar is the reference phase's.
     private func baseProblem(of id: String) -> FieldProblem? {
         guard let base = canon.record(id)?.calendar?.base else { return nil }
         
         let pointer = JSONPointer().appending("base")
         guard !isInBaseCycle(id) else { return FieldProblem(pointer: pointer.appending("calendar"), problem: .cycle) }
         guard let named = canon.record(base.calendar)?.calendar else { return nil }
-        // Lengths past `Int`'s range are the time stage's: no placement reaches them.
+        // Lengths past `Int`'s range are the time phase's: no placement reaches them.
         let lengths = named.lengths(of: base.unit)
         guard named.unitIndex(named: base.unit) != nil, lengths.map({ $0.lowerBound == $0.upperBound }) ?? true else {
             return FieldProblem(pointer: pointer.appending("unit"), problem: .form)
@@ -100,7 +100,7 @@ struct CalendarConformance {
         return false
     }
     
-    /// The calendar `id` names where it is in the canon and passes the stage itself.
+    /// The calendar `id` names where it is in the canon and passes the phase itself.
     private func calendar(_ id: String) -> WorldCalendar? {
         guard let calendar = canon.record(id)?.calendar, baseProblem(of: id) == nil else { return nil }
         
@@ -220,7 +220,7 @@ struct CalendarConformance {
     
     /// A range's spans are of one calendar and one unit, and make an ordered range (`SpanOrder`; AKASHA-3, Spans).
     /// Where either span is not of its form, that is a reason of its own; where placing them leaves `Int`'s range, the
-    /// time stage holds them.
+    /// time phase holds them.
     private func hold(_ range: SpanRange, at pointer: JSONPointer, reader: FormReader) {
         let silent = FormReader()
         let leastID = calendarID(named: range.least.calendar, at: pointer, reader: silent)
@@ -288,7 +288,7 @@ struct CalendarConformance {
             return
         }
         
-        // A length past `Int`'s range is the time stage's to refuse.
+        // A length past `Int`'s range is the time phase's to refuse.
         let listLength = listLongest.multipliedReportingOverflow(by: listScale)
         let formLength = formShortest.multipliedReportingOverflow(by: formScale)
         if !listLength.overflow, !formLength.overflow, listLength.partialValue > formLength.partialValue {

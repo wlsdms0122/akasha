@@ -7,7 +7,7 @@ import Testing
 @testable import Akasha
 
 /// A proposition whose `at` is a window, read on its failing side: false at every instant the window allows, solved by
-/// the time stage and read across its histories.
+/// the time phase and read across its histories.
 @Suite("Stage Window Tests")
 struct StageWindowTests {
     // MARK: - Property
@@ -224,7 +224,7 @@ struct StageWindowTests {
     @Test("a world whose propositions fail over their windows in a history is accepted", arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -236,10 +236,10 @@ struct StageWindowTests {
     @Test("a world whose proposition holds inside a negated window is refused with a minimal set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -248,7 +248,7 @@ struct StageWindowTests {
     @Test("a negated window whose instants are not one interval rules out no history")
     func acceptsNights() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.people + [
+        let sut = TimePhase(canon: try fixture.canon(Self.people + [
             Self.angering("ev_anger", year: 4),
             Self.statement("st", #"{"not": \#(Self.fluent("angry", at: Self.nights))}"#)
         ]))
@@ -263,7 +263,7 @@ struct StageWindowTests {
     @Test("a proposition over a window is true, false or open across the histories", arguments: readings)
     func readsTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))
@@ -275,7 +275,7 @@ struct StageWindowTests {
     @Test("a later proposition over a window is read too", arguments: pending)
     func readsPendingTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))

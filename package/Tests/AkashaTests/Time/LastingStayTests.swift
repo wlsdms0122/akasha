@@ -66,7 +66,7 @@ struct LastingStayTests {
     @Test("a world in which no place has a stay of its own builds the constraints and nodes it built before")
     func keepsWorldsWithoutMovers() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.still))
+        let sut = TimePhase(canon: try fixture.canon(Self.still))
         
         // When
         let constraints = sut.constraints
@@ -81,7 +81,7 @@ struct LastingStayTests {
     @Test("a place lies where its lasting stays put it, and between them where its moves allow", arguments: readings)
     func readsPlaces(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))

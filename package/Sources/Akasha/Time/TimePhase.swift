@@ -1,13 +1,13 @@
 //
-//  TimeStage.swift
+//  TimePhase.swift
 //  Akasha
 //
 
-/// The time stage (AKASHA-1, Validation; AKASHA-9, Checking): one placement meets the constraints of every branch at
-/// once. Where the search over every record is cut at its limit, the stage refuses only where it proves no history:
+/// The time phase (AKASHA-1, Validation; AKASHA-9, Checking): one placement meets the constraints of every branch at
+/// once. Where the search over every record is cut at its limit, the phase refuses only where it proves no history:
 /// with the set the deletion filter leaves within the first of the doubling prefixes of the records that is left with
 /// none, as fewer records allow more histories, never fewer. Where none is, it accepts.
-struct TimeStage {
+struct TimePhase {
     // MARK: - Property
     private let table: PointTable
     /// In ascending code point order of their ids, as the canon holds them.
@@ -120,7 +120,7 @@ struct TimeStage {
     }
     
     // MARK: - Public
-    func history() throws(StageRefusal<TimeReason>) -> History {
+    func history() throws(PhaseRefusal<TimeReason>) -> History {
         // The bases ages are counted from are placed in the histories alone, as they hold wherever the records do.
         let bases = ageDefinitions.isEmpty ? [] : [TimeConstraint(ageDefinitions)]
         let whole = TimeNetwork(nodeCount: table.count, constraints: constraints + bases)
@@ -187,7 +187,7 @@ struct TimeStage {
         return bases
     }
     
-    private func refusal(of conflict: [RecordTime]) -> StageRefusal<TimeReason> {
+    private func refusal(of conflict: [RecordTime]) -> PhaseRefusal<TimeReason> {
         let reasons = conflict.indices.map { index in
             let rest = conflict.indices.filter { $0 != index }.map { conflict[$0] }
             let history = history(of: network(of: rest).solutions())
@@ -197,13 +197,13 @@ struct TimeStage {
             return TimeReason(
                 id: record.id,
                 branches: branches[record.id],
-                says: record.says,
+                constraints: record.constrainingValues,
                 points: points,
                 fluents: fluents(of: record, rest: rest)
             )
         }
         
-        return StageRefusal(reasons: reasons)
+        return PhaseRefusal(reasons: reasons)
     }
     
     /// For a statement, what the records but it give each fluent its proposition reads (AKASHA-1, Refusals); read

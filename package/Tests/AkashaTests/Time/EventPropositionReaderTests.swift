@@ -66,7 +66,7 @@ struct EventPropositionReaderTests {
     @Test("did is true, false or open across the histories the records allow", arguments: readings)
     func readsDid(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))
@@ -85,7 +85,7 @@ struct EventPropositionReaderTests {
             {"type": "statement", "id": "st", "holds": \#(Self.did("mara", event: "ev_feast")), "branches": ["br_a"]}
             """#
         ]
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(Self.did("mara", event: "ev_feast")), in: "br_b")
@@ -97,12 +97,12 @@ struct EventPropositionReaderTests {
     @Test("a statement that one who could not be there took part in an event with others leaves no history")
     func refusesAbsentParticipant() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.feast + [
+        let sut = TimePhase(canon: try fixture.canon(Self.feast + [
             TimeFixture.statement("st", Self.did("orin", event: "ev_feast"))
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id).contains("st") == true)

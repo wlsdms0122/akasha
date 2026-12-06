@@ -5,7 +5,7 @@
 
 @testable import Akasha
 
-/// Worlds for the questions' tests, held to the stages up to the time stage, and their answers and refusals written in
+/// Worlds for the questions' tests, held to the phases up to the time phase, and their answers and refusals written in
 /// the compact form.
 struct QuestionFixture {
     // MARK: - Property

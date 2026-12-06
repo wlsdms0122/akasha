@@ -28,9 +28,9 @@ struct CommandHelp {
                     #"A batch is {"rationale": <string>, "ops": [<op>]}, with at least one op (AKASHA-1)."#,
                     #"An op is {"op": "put", "record": <record>} or {"op": "delete", "id": <id>}."#,
                     "A put inserts the record, or replaces the record with the same id whole.",
-                    "The batch is checked in four stages, shape, reference, time and checks.",
-                    "The first stage that finds a fault refuses the whole batch, and the world is left as it was.",
-                    #"A refusal is {"refused": {"stage": <stage>, "reasons": [<reason>]}}."#,
+                    "The batch is checked in four phases, shape, reference, time and checks.",
+                    "The first phase that finds a fault refuses the whole batch, and the world is left as it was.",
+                    #"A refusal is {"refused": {"phase": <phase>, "reasons": [<reason>]}}."#,
                     "With --dry-run it gives the same impact or refusal and leaves the world as it was."
                 ] + searchDetails + [
                     "The impact reads the world before and the world after under the same n."
@@ -47,11 +47,12 @@ struct CommandHelp {
                         + "dry run would leave it, and the world is left as it was.",
                     #"In a world with branches an input may also hold "branch": <branch id>. Without it, a question "#
                         + #"is answered in each branch, as {"branches": [{"branch": <id>, ...}]}."#,
-                    #"A refusal is {"refused": {"stage": "question", "reasons": [{"field": <JSON Pointer>, "#
+                    #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}."#
                 ] + searchDetails + [
-                    #"Where a truth comes back undecided, ask again with a larger --search, or ask truth with "part" "#
-                        + "naming the records that bear on it, which decides it where they do."
+                    #"Where a truth comes back undecided, ask again with a larger --search, "#
+                        + #"or ask truth with "subset" naming the records that bear on it, "#
+                        + "which decides it where they do."
                 ]
             ),
             CommandUsage(
@@ -92,7 +93,7 @@ struct CommandHelp {
         [
             "With --search <n>, each search for a history visits at most n branches "
                 + "(default \(WorkBudget.defaultSearch)), and every other bound on the command's work grows with n.",
-            "A search that stops leaves a truth undecided, and the time stage refuses only a conflict it has found.",
+            "A search that stops leaves a truth undecided, and the time phase refuses only a conflict it has found.",
             "A larger n decides more, and never changes what is decided.",
             #"Where some work stopped at a bound, the output's top-level object also holds "cut": true; a range "#
                 + "is then an outer bound and a list of fluents may hold more than are in force."

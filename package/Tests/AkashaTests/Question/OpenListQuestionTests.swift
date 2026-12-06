@@ -12,7 +12,7 @@ struct OpenListQuestionTests {
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
     /// The heir is left undecided, an event lies some time after the feast, and Orin tells a tale nobody can judge.
-    private static let undecidedWorld = QuestionFixture.world + [
+    private static let openRecordWorld = QuestionFixture.world + [
         orin,
         #"{"type": "open", "id": "op_heir", "question": "Who is the heir?", "about": ["mara"]}"#,
         TimeFixture.event("ev_later", #""time": {"after": "ev_feast"}"#),
@@ -28,7 +28,7 @@ struct OpenListQuestionTests {
     @Test("an open record, an event with an unbounded start and an open claim are listed in the order of their kinds")
     func listsUndecidedTimeAndClaim() throws {
         // Given
-        let world = try fixture.world(Self.undecidedWorld)
+        let world = try fixture.world(Self.openRecordWorld)
         let sut = OpenListQuestion(try fixture.input("{}", in: world))
         
         // When
@@ -36,7 +36,7 @@ struct OpenListQuestionTests {
         
         // Then
         let expected = try fixture.expected(#"""
-            {"questions": [{"kind": "undecided", "id": "op_heir"},
+            {"questions": [{"kind": "open", "id": "op_heir"},
                            {"kind": "time", "event": "ev_later"},
                            {"kind": "claim", "claim": "ev_tale/0"}]}
             """#)

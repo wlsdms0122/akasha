@@ -5,13 +5,13 @@
 
 /// `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
 /// placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
-/// type or kind its field requires. With `part`, a truth is taken over the constraints of the records it names and of
+/// type or kind its field requires. With `subset`, a truth is taken over the constraints of the records it names and of
 /// the marks alone. Marks no history can place refuse, with one reason at `/marks`. With `"grounds": true`, an item
 /// `true`, `false` or `open` holds what decides it (Grounds).
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
-    static let input = #"{"marks"?: {<name>: <mark>}, "part"?: [<id>], "grounds"?: <boolean>, "#
+    static let input = #"{"marks"?: {<name>: <mark>}, "subset"?: [<id>], "grounds"?: <boolean>, "#
         + #""items": [{"label": <string>, "proposition": <proposition>}]}"#
     static let answer = "the truth of each item: true, false, open, undecided or not-in-canon"
     
@@ -19,8 +19,8 @@ struct TruthQuestion: Question {
     private let marks: [Mark]
     /// The names of the marks, by the ids of their events.
     private let names: [String: String]
-    /// The ids of the records in the part with the marks' own, where the input gives `part`.
-    private let part: Set<String>?
+    /// The ids of the records in the subset with the marks' own, where the input gives `subset`.
+    private let subset: Set<String>?
     /// In the order asked, each proposition with the ids it names.
     private let items: [TruthItem]
     private let isGrounded: Bool
@@ -45,7 +45,7 @@ struct TruthQuestion: Question {
             }
         }
         
-        let part = input.reader.ids(input.field("part"), of: .record).map { Set($0).union(ids.values) }
+        let subset = input.reader.ids(input.field("subset"), of: .record).map { Set($0).union(ids.values) }
         let isGrounded = input.reader.boolean(input.field("grounds")) ?? false
         
         var items: [TruthItem] = []
@@ -78,7 +78,7 @@ struct TruthQuestion: Question {
         self.world = input.world
         self.marks = marks
         self.names = Dictionary(ids.map { ($0.value, $0.key) }) { first, _ in first }
-        self.part = part
+        self.subset = subset
         self.items = items
         self.isGrounded = isGrounded
     }
@@ -88,7 +88,7 @@ struct TruthQuestion: Question {
         let marked = marks.isEmpty ? world : MarkPlacer(world: world).history(with: marks)
         guard let marked else { throw QuestionRefusal(reasons: [QuestionReason(field: "/marks", problem: .time)]) }
         
-        let grounds = TruthGrounds(world: marked, marks: names, part: part)
+        let grounds = TruthGrounds(world: marked, marks: names, subset: subset)
         
         return branches.map { branch in
             let answers = items.map { item in
@@ -111,9 +111,9 @@ struct TruthQuestion: Question {
     
     // MARK: - Private
     private func truth(of proposition: Proposition, in branch: String?, over supervaluation: Supervaluation) -> Truth {
-        guard let part else { return supervaluation.truth(of: proposition, in: branch) }
+        guard let subset else { return supervaluation.truth(of: proposition, in: branch) }
         
-        return supervaluation.truth(of: proposition, in: branch, over: part)
+        return supervaluation.truth(of: proposition, in: branch, over: subset)
     }
     
     /// A mark, `{"time": <time>, "occurrence_of"?: <recurrence id>}`, whose time is read with every mark's anchor

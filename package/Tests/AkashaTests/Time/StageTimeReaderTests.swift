@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The constraints of stages and personal time, solved by the time stage that reads them.
+/// The constraints of stages and personal time, solved by the time phase that reads them.
 @Suite("Stage Time Reader Tests")
 struct StageTimeReaderTests {
     // MARK: - Property
@@ -353,7 +353,7 @@ struct StageTimeReaderTests {
     @Test("a world whose stages hold every presence, stop and reading has a history", arguments: soundWorlds)
     func acceptsSoundWorlds(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -365,7 +365,7 @@ struct StageTimeReaderTests {
     @Test("a point lies where stages and personal time place it", arguments: placements)
     func placesPoints(records: [String], point: TimePoint, earliest: [Int], latest: [Int]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let range = try sut.history().timeRange(of: point)
@@ -378,10 +378,10 @@ struct StageTimeReaderTests {
     @Test("a world whose stages leave no history is refused with a minimal conflicting set", arguments: conflicts)
     func refusesConflicts(records: [String], ids: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ids)
@@ -390,7 +390,7 @@ struct StageTimeReaderTests {
     @Test("a presence outside every stage is refused with what the rest allows each point")
     func refusesPresenceOutsideEveryStage() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon([
+        let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
             Self.mara,
             Self.event("ev_birth", #""time": \#(Self.day(5)), "effects": [\#(Self.born)]"#),
@@ -398,13 +398,13 @@ struct StageTimeReaderTests {
         ]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(refusal == StageRefusal(reasons: [
+        #expect(refusal == PhaseRefusal(reasons: [
             TimeReason(
                 id: "ev_birth",
-                says: try fixture.object(#"{"/time": \#(Self.day(5)), "/effects/0": \#(Self.born)}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(5)), "/effects/0": \#(Self.born)}"#),
                 points: [
                     PointRange(
                         point: .event("ev_birth", .start),
@@ -415,7 +415,7 @@ struct StageTimeReaderTests {
             ),
             TimeReason(
                 id: "ev_meet",
-                says: try fixture.object(#"{"/time": \#(Self.day(2)), "/participants/0": {"entity": "mara"}}"#),
+                constraints: try fixture.object(#"{"/time": \#(Self.day(2)), "/participants/0": {"entity": "mara"}}"#),
                 points: [
                     PointRange(point: .event("ev_meet", .start), allows: TimeRange(earliest: nil, latest: nil)),
                     PointRange(point: .event("ev_meet", .end), allows: TimeRange(earliest: nil, latest: nil))
@@ -428,7 +428,7 @@ struct StageTimeReaderTests {
     func readsAgeAlongPredecessor() throws {
         // Given
         let question = Self.event("ev_q", #""time": \#(Self.hour(7, 12))"#)
-        let sut = TimeStage(canon: try fixture.canon(Self.traveller + [question]))
+        let sut = TimePhase(canon: try fixture.canon(Self.traveller + [question]))
         
         // When
         let history = try sut.history()
@@ -446,7 +446,7 @@ struct StageTimeReaderTests {
     @Test("a merge's personal time at its start is the greatest of its stops'")
     func readsMergeAlongGreatestStop() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.merger))
+        let sut = TimePhase(canon: try fixture.canon(Self.merger))
         
         // When
         let history = try sut.history()
@@ -462,7 +462,7 @@ struct StageTimeReaderTests {
     @Test("an age is true, false or open as the calendar's age counts it", arguments: ageReadings)
     func readsCalendarAges(records: [String], proposition: String, truth: Truth) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records)).supervaluation()
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         
         // When
         let read = sut.truth(of: try fixture.proposition(proposition))
@@ -475,11 +475,11 @@ struct StageTimeReaderTests {
     func refusesAgeAgainstCalendarCount() throws {
         // Given
         let statement = Self.statement("st_young", Self.age(72, at: #""ev_birthday""#))
-        let sut = TimeStage(canon: try fixture.canon([Self.dayAge] + Self.birthday + [statement]))
-        let completed = TimeStage(canon: try fixture.canon([TimeFixture.calendar] + Self.birthday + [statement]))
+        let sut = TimePhase(canon: try fixture.canon([Self.dayAge] + Self.birthday + [statement]))
+        let completed = TimePhase(canon: try fixture.canon([TimeFixture.calendar] + Self.birthday + [statement]))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { _ = try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { _ = try sut.history() }
         
         // Then
         #expect(refusal?.reasons.map(\.id) == ["ev_birth", "ev_birthday", "st_young"])
@@ -490,7 +490,7 @@ struct StageTimeReaderTests {
           arguments: ageCounts)
     func countsAgesFromGranuleStart(records: [String], event: String, ages: AgeRange?) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
         let history = try sut.history()
@@ -505,10 +505,10 @@ struct StageTimeReaderTests {
     ])
     func refusesStartFromDescendant(records: [String]) throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(records))
+        let sut = TimePhase(canon: try fixture.canon(records))
         
         // When
-        let refusal = #expect(throws: StageRefusal<TimeReason>.self) { try sut.history() }
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
         #expect(refusal?.reasons.isEmpty == false)

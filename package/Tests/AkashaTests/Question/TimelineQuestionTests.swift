@@ -68,7 +68,7 @@ struct TimelineQuestionTests {
     func listsUndecided() throws {
         // Given
         let canon = try TimeFixture().canon(Self.world)
-        let stage = TimeStage(canon: canon)
+        let stage = TimePhase(canon: canon)
         let world = WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
         let sut = TimelineQuestion(try fixture.input(#"{"during": {"at": {"year": 11, "month": 2}}}"#, in: world))
         

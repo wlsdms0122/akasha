@@ -229,7 +229,7 @@ struct ImpactReaderTests {
             """#))
     }
     
-    @Test("where the world before does not pass the stages, the impact is its records alone")
+    @Test("where the world before does not pass the phases, the impact is its records alone")
     func readsRecordsAlone() throws {
         // Given
         let after = [TimeFixture.calendar, TimeFixture.event("ev_a", TimeFixture.day(1))]

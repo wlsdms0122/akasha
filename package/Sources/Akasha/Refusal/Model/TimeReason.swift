@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct TimeReason: StageReason {
+struct TimeReason: PhaseReason {
     // MARK: - Property
     /// A record of the minimal conflicting set.
     let id: String
@@ -12,7 +12,7 @@ struct TimeReason: StageReason {
     let branches: [String]?
     /// From a JSON Pointer within the record to the value there, as the record writes it, for each value of the
     /// record that makes a time constraint.
-    let says: JSONObject
+    let constraints: JSONObject
     /// One for each point those constraints place, in the order of AKASHA-1, Refusals.
     let points: [PointRange]
     /// For a statement whose proposition reads an `attribute` or `relation` fluent, what the records but the statement
@@ -26,7 +26,7 @@ struct TimeReason: StageReason {
         }
         
         members += [
-            JSONMember(name: "says", value: .object(says)),
+            JSONMember(name: "constraints", value: .object(constraints)),
             JSONMember(name: "points", value: .array(points.map(\.json)))
         ]
         if let fluents {
@@ -40,7 +40,7 @@ struct TimeReason: StageReason {
     init(
         id: String,
         branches: [String]? = nil,
-        says: JSONObject,
+        constraints: JSONObject,
         points: [PointRange],
         fluents: [FluentReading]? = nil
     ) {
@@ -48,7 +48,7 @@ struct TimeReason: StageReason {
         
         self.id = id
         self.branches = branches
-        self.says = says
+        self.constraints = constraints
         self.points = points.sorted { order.precedes($0.point.key, $1.point.key) }
         self.fluents = fluents
     }

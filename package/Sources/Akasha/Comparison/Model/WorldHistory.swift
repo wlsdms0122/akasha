@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A world that passes the time stage: its canon, the histories its records allow, and the truth of propositions over
-/// them, which the checks stage and the impact of a batch read.
+/// A world that passes the time phase: its canon, the histories its records allow, and the truth of propositions over
+/// them, which the checks phase and the impact of a batch read.
 struct WorldHistory {
     // MARK: - Property
     let canon: Canon

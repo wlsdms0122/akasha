@@ -2,7 +2,7 @@
  "steps": [
   {"batch": "01-world.json", "status": 0},
   {"batch": "02-events.json", "status": 0},
-  {"batch": "03-still-72.json", "dryRun": true, "status": 1, "stage": "time",
+  {"batch": "03-still-72.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_birthday", "ev_hana_born", "st_still_72"]},
   {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
   {"ask": "age", "input": "age-birthday.json", "status": 0, "answer": "age-birthday-answer.json"},

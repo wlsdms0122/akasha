@@ -53,7 +53,7 @@ struct BatchReaderTests {
         _ = sut.read(value, reasons: &reasons)
         
         // Then
-        #expect(StageRefusal(reasons: reasons) == StageRefusal(reasons: expected))
+        #expect(PhaseRefusal(reasons: reasons) == PhaseRefusal(reasons: expected))
     }
     
     @Test("an operation that can be applied is read in order with its index, even beside a fault of its form")
@@ -78,7 +78,7 @@ struct BatchReaderTests {
         ])
         #expect(batch.operations.map { index(of: $0) } == [0, 2])
         let expected = [reason(0, "/x", .extra), reason(1, "", .form)]
-        #expect(StageRefusal(reasons: reasons) == StageRefusal(reasons: expected))
+        #expect(PhaseRefusal(reasons: reasons) == PhaseRefusal(reasons: expected))
     }
     
     // MARK: - Public
