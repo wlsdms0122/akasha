@@ -65,7 +65,10 @@ struct TimeStageTests {
         [
             TimeFixture.calendar,
             event("ev_a", #""time": \#(day(2))"#),
-            event("ev_b", #""time": [{"before": "ev_a", "within": {"day": 1}}, \#(day(1))]"#)
+            event("ev_b", #"""
+                "time": [{"before": "ev_a"}, {"before": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}},
+                         \#(day(1))]
+                """#)
         ],
         [
             TimeFixture.calendar,
@@ -126,7 +129,10 @@ struct TimeStageTests {
         [
             TimeFixture.calendar,
             event("ev_a", #""time": {"part": "night"}"#),
-            event("ev_b", #""time": [{"part": "morning"}, {"after": "ev_a", "within": {"day": 1}}]"#)
+            event("ev_b", #"""
+                "time": [{"part": "morning"}, {"after": "ev_a"},
+                         {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}]
+                """#)
         ],
         [
             TimeFixture.calendar,
@@ -217,7 +223,9 @@ struct TimeStageTests {
             [
                 TimeFixture.calendar,
                 event("ev_a", #""time": \#(day(5))"#),
-                event("ev_b", #""time": {"after": "ev_a", "within": {"day": 1}}"#)
+                event("ev_b", #"""
+                    "time": [{"after": "ev_a"}, {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}]
+                    """#)
             ],
             .event("ev_b", .start), [1, 1, 5, 0], [1, 1, 6, 23]
         ),
@@ -344,7 +352,9 @@ struct TimeStageTests {
             [
                 TimeFixture.calendar,
                 event("ev_a", #""time": \#(day(1)), "end": \#(day(5))"#),
-                event("ev_b", #""time": {"after": "ev_a", "within": {"day": 1}}"#)
+                event("ev_b", #"""
+                    "time": [{"after": "ev_a"}, {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}]
+                    """#)
             ],
             .event("ev_b", .start), [1, 1, 5, 0], [1, 1, 6, 23]
         )
@@ -405,7 +415,10 @@ struct TimeStageTests {
             [
                 TimeFixture.calendar,
                 event("ev_a", #""time": \#(day(1))"#),
-                event("ev_b", #""time": [{"after": "ev_a", "within": {"day": 1}}, \#(day(3))]"#)
+                event("ev_b", #"""
+                    "time": [{"after": "ev_a"}, {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}},
+                             \#(day(3))]
+                    """#)
             ],
             ["ev_a", "ev_b"]
         ),
@@ -524,7 +537,10 @@ struct TimeStageTests {
                 event("ev_a", #"""
                     "time": \#(day(5)), "participants": [{"entity": "mara", "to": {"event": "ev_b", "point": "end"}}]
                     """#),
-                event("ev_b", #""time": {"before": "ev_a", "within": {"day": 1}}"#)
+                event("ev_b", #"""
+                    "time": [{"before": "ev_a"},
+                             {"before": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}]
+                    """#)
             ],
             ["ev_a", "ev_b"]
         )
@@ -536,7 +552,10 @@ struct TimeStageTests {
         #""time": {"at": {"year": -9007199254740991}}"#,
         #""time": {"at": {"year": 1}}, "duration": {"year": 9007199254740991}"#,
         #""time": {"after": "ev_b", "offset": {"year": 9007199254740991}}"#,
-        #""time": {"before": "ev_b", "within": {"year": 9007199254740991}}"#
+        #"""
+        "time": [{"before": "ev_b"},
+                 {"before": "ev_b", "offset": {"least": {"year": 0}, "most": {"year": 9007199254740991}}}]
+        """#
     ]
     
     private let fixture = TimeFixture()

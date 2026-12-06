@@ -209,7 +209,7 @@ struct CalendarConformance {
                 hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)
             }
             
-        case .within:
+        case .bound:
             break
             
         case let .part(list):

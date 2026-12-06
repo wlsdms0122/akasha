@@ -21,6 +21,7 @@
   {"batch": "batch-forty-days-civil.json", "dryRun": true, "status": 0},
   {"batch": "batch-meet-civil.json", "dryRun": true, "status": 0},
   {"batch": "batch-alike-even.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-alike-even-reasons.json"},
-  {"batch": "batch-unit-named-least.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-unit-named-least-reasons.json"}
+  {"batch": "batch-unit-named-least.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-unit-named-least-reasons.json"},
+  {"batch": "batch-within.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-within-reasons.json"}
  ]
 }
