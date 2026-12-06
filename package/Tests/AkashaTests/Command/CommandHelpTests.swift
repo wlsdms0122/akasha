@@ -55,6 +55,26 @@ struct CommandHelpTests {
         #expect(lines.contains { $0.hasPrefix("2  ") && $0.contains("standard error") })
     }
     
+    @Test("help lists each resource limit with its default and what it counts, the config file and the precedence")
+    func helpListsLimits() {
+        // Given
+        let sut = Command(arguments: ["help"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        let lines = text.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
+        for limit in ResourceLimit.allCases {
+            #expect(lines.contains("\(limit.name) \(limit.defaultValue) \(limit.summary)"))
+        }
+        #expect(lines.contains("visits 200000 branches one search for a history visits"))
+        #expect(text.contains("$XDG_CONFIG_HOME/akasha/config.toml"))
+        #expect(text.contains("$HOME/.config/akasha/config.toml"))
+        #expect(text.contains("A limit is the value --limit gives it, or else the value the config file gives it, "
+            + "or else its default."))
+    }
+    
     @Test("help names each question this implementation answers, from the one list ask reads")
     func helpNamesQuestions() {
         // Given

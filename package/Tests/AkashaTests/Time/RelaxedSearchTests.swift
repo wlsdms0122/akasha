@@ -38,7 +38,7 @@ struct RelaxedSearchTests {
         let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
         
         // When
-        let outcomes = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+        let outcomes = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
             (whole: whole.adding([Self.broken]).outcome, part: sut.outcome(adding: [Self.broken]))
         }
         
@@ -57,7 +57,7 @@ struct RelaxedSearchTests {
         ])
         
         // When
-        let outcome = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.outcome(adding: [added]) }
+        let outcome = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.outcome(adding: [added]) }
         
         // Then
         #expect(outcome == .cut)
