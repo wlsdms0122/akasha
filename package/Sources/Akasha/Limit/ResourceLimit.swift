@@ -21,7 +21,8 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     case tighteningRounds = "tightening_rounds"
     /// Granule starts across which a step's bound is carried before it is carried to the last one reached.
     case granuleSteps = "granule_steps"
-    /// Windows one occurrence's constraint lists, past which it holds the occurrence only at or after the earliest.
+    /// Windows one occurrence's constraint lists, past which those it leaves out give way to the instants at or after
+    /// the earliest of their starts.
     case occurrenceWindows = "occurrence_windows"
     
     /// The largest value a limit takes, the largest integer a JSON number holds exactly.
