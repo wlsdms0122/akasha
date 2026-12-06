@@ -150,6 +150,20 @@ struct CalendarGrid {
         return sum
     }
     
+    /// A chain unit by its level, or a cycle with the index of the granule of its unit its `start` names.
+    func unit(named name: String) throws(TimeOverflow) -> GridUnit {
+        if let level = calendar.unitIndex(named: name) {
+            return .chain(level: level)
+        }
+        guard let cycle = calendar.cycle(named: name), let level = calendar.unitIndex(named: cycle.unit) else {
+            throw TimeOverflow()
+        }
+        
+        let start = try index(of: try positions(of: cycle.start).compactMap { $0 })
+        
+        return .cycle(level: level, per: cycle.per, startIndex: start)
+    }
+    
     /// The positions a date names by level, `nil` for a unit it leaves out: each number less its unit's `first`, and
     /// in a date with an era the first unit's from the era's first granule, as 0 (AKASHA-3, Instants and granules).
     func positions(of date: CalendarDate) throws(TimeOverflow) -> [Int?] {

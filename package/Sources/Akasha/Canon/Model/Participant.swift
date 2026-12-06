@@ -13,7 +13,7 @@ struct Participant: Equatable {
     /// Where the presence begins and ends, the event's start and end without them (AKASHA-8, Events in time).
     let from: Moment?
     let to: Moment?
-    let lived: Span?
+    let lived: SpanRange?
     /// Whether taking part is a way of knowing the event, `false` only as `"knows": false` (AKASHA-4).
     let knows: Bool
     
@@ -28,7 +28,7 @@ struct Participant: Equatable {
         let place = reader.id(object.field("place"), of: .place)
         let from = Moment(object.field("from"), reader: reader)
         let to = Moment(object.field("to"), reader: reader)
-        let lived = Span(object.field("lived"), reader: reader)
+        let lived = SpanRange(object.field("lived"), reader: reader)
         let knows = !reader.flag(object.field("knows"), holding: false)
         object.close(in: reader)
         guard reader.problemCount == start, let entity else { return nil }

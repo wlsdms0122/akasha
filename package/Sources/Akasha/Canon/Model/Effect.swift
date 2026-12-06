@@ -12,7 +12,7 @@ indirect enum Effect: Equatable {
     case exists(entity: String, change: StageChange)
     /// `lasts`, the span until its lapse (AKASHA-5, Lapses), here and on `relation`, `learns` and `believes` only
     /// without `ends`.
-    case attribute(entity: String, stage: String?, key: String, value: JSONValue, lasts: Span?)
+    case attribute(entity: String, stage: String?, key: String, value: JSONValue, lasts: SpanRange?)
     /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`, with `value` where it has one; with `ends` it
     /// stops being so.
     case relation(
@@ -22,7 +22,7 @@ indirect enum Effect: Equatable {
         counterpart: String,
         value: JSONValue?,
         ends: Bool,
-        lasts: Span?
+        lasts: SpanRange?
     )
     /// `way` and `means`, at most one of them.
     case location(entity: String, stage: String?, place: String, way: String?, means: String?)
@@ -34,10 +34,10 @@ indirect enum Effect: Equatable {
         from: EntityReference?,
         way: String?,
         ends: Bool,
-        lasts: Span?
+        lasts: SpanRange?
     )
     case says(entity: String, stage: String?, to: [EntityReference]?, claim: Proposition)
-    case believes(entity: String, stage: String?, claim: Proposition, ends: Bool, lasts: Span?)
+    case believes(entity: String, stage: String?, claim: Proposition, ends: Bool, lasts: SpanRange?)
     
     /// Its `entity`, a `relation` effect's `a`.
     var entity: String {
@@ -63,7 +63,7 @@ indirect enum Effect: Equatable {
     }
     
     /// The span until its lapse, where it holds `lasts` (AKASHA-5, Lapses).
-    var lasts: Span? {
+    var lasts: SpanRange? {
         switch self {
         case let .attribute(_, _, _, _, lasts), let .relation(_, _, _, _, _, _, lasts),
             let .learns(_, _, _, _, _, _, lasts), let .believes(_, _, _, _, lasts):
@@ -122,7 +122,7 @@ indirect enum Effect: Equatable {
         case "attribute":
             let key = reader.string(object.required("key", in: reader))
             let value = object.required("value", in: reader)?.value
-            let lasts = Span(object.field("lasts"), reader: reader)
+            let lasts = SpanRange(object.field("lasts"), reader: reader)
             guard let entity, let key, let value else { return nil }
             
             self = .attribute(entity: entity, stage: stage, key: key, value: value, lasts: lasts)
@@ -161,7 +161,7 @@ indirect enum Effect: Equatable {
             let from = object.field("from").flatMap { EntityReference($0, reader: reader) }
             let way = reader.string(object.field("way"))
             let ends = reader.flag(object.field("ends"), holding: true)
-            let lasts = Span(object.field("lasts"), reader: reader)
+            let lasts = SpanRange(object.field("lasts"), reader: reader)
             if object.holds("ends"), object.holds("from") || object.holds("way") || object.holds("lasts") {
                 reader.report(.form, at: object.pointer)
             }
@@ -197,8 +197,8 @@ indirect enum Effect: Equatable {
     // MARK: - Public
     // MARK: - Private
     /// Its `lasts`, which refuses beside `ends` (AKASHA-5, Lapses).
-    private static func lasts(of object: inout FieldObject, reader: FormReader) -> Span? {
-        let lasts = Span(object.field("lasts"), reader: reader)
+    private static func lasts(of object: inout FieldObject, reader: FormReader) -> SpanRange? {
+        let lasts = SpanRange(object.field("lasts"), reader: reader)
         if object.holds("ends"), object.holds("lasts") {
             reader.report(.form, at: object.pointer)
         }

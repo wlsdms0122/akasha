@@ -488,8 +488,8 @@ struct RecordTimeReader {
         }
     }
     
-    /// The end lies after the start by as long as the span lasts (AKASHA-8, Events in time).
-    private func lasting(_ span: Span, from start: Int, to end: Int) -> TimeConstraint {
+    /// The end lies after the start by as long as the span or the range lasts (AKASHA-8, Events in time).
+    private func lasting(_ span: SpanRange, from start: Int, to end: Int) -> TimeConstraint {
         do {
             let lasting = try reader.lasting(span)
             var atoms: [TimeAtom] = []
