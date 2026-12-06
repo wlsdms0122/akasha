@@ -48,14 +48,16 @@ struct TimeNetworkTests {
     @Test("a search that runs out of visits is cut, not left with none")
     func cutIsNotEmpty() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.broken], visitLimit: 1)
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.broken])
         
         // When
-        let outcome = sut.outcome
+        let searched = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+            (outcome: sut.outcome, hasHistory: sut.hasHistory)
+        }
         
         // Then
-        #expect(outcome == .cut)
-        #expect(sut.hasHistory)
+        #expect(searched.outcome == .cut)
+        #expect(searched.hasHistory)
     }
     
     @Test("the same search with visits enough finds none left")
@@ -87,10 +89,10 @@ struct TimeNetworkTests {
     @Test("a cut solution search stands for its placements with the network without its choices")
     func cutSolutionSearch() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free], visitLimit: 1)
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
         
         // When
-        let searched = sut.searched()
+        let searched = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.searched() }
         
         // Then
         #expect(searched.outcome == .cut)

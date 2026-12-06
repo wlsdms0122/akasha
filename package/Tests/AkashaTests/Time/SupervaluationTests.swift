@@ -359,15 +359,14 @@ struct SupervaluationTests {
     @Test("a side whose search is cut leaves the truth undecided, which visits enough decide")
     func undecidedWhereCut() throws {
         // Given
-        let canon = try fixture.canon(Self.days)
-        let sut = TimeStage(canon: canon, visitLimit: 1).supervaluation()
-        let decided = TimeStage(canon: canon).supervaluation()
+        let sut = TimeStage(canon: try fixture.canon(Self.days)).supervaluation()
         let proposition = try fixture.proposition(
             #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#
         )
         
         // When
-        let truths = [sut.truth(of: proposition), decided.truth(of: proposition)]
+        let cut = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.truth(of: proposition) }
+        let truths = [cut, sut.truth(of: proposition)]
         
         // Then
         #expect(truths == [.undecided, .open])
@@ -376,16 +375,18 @@ struct SupervaluationTests {
     @Test("a part holding what decides a truth decides it under a tight limit, and one without leaves it undecided")
     func decidesOverPart() throws {
         // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.days), visitLimit: 1).supervaluation()
+        let sut = TimeStage(canon: try fixture.canon(Self.days)).supervaluation()
         let proposition = try fixture.proposition(
             #"{"when": {"point": "ev_a", "time": {"at": {"year": 1, "month": 1, "day": 1}}}}"#
         )
         
         // When
-        let truths = [
-            sut.truth(of: proposition, in: "br", over: ["ev_a"]),
-            sut.truth(of: proposition, in: "br", over: ["ev_b"])
-        ]
+        let truths = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+            [
+                sut.truth(of: proposition, in: "br", over: ["ev_a"]),
+                sut.truth(of: proposition, in: "br", over: ["ev_b"])
+            ]
+        }
         
         // Then
         #expect(truths == [.true, .undecided])

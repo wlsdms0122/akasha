@@ -28,10 +28,14 @@ struct FitReaderTests {
     func leavesRestUndecided() throws {
         // Given
         let canon = try fixture.canon(Self.fair)
-        let sut = FitReader(canon: canon, point: .event("ev_fair", .start), searchLimit: 1)
+        let sut = FitReader(canon: canon, point: .event("ev_fair", .start))
+        // The least search limit under which one search with the point held within an interval is made.
+        let budget = WorkBudget(search: 3_125)
         
         // When
-        let answer = sut.answer(within: DistanceRange(least: Bound(0), most: nil))
+        let answer = WorkBudget.$current.withValue(budget) {
+            sut.answer(within: DistanceRange(least: Bound(0), most: nil))
+        }
         
         // Then
         let expected = FitAnswer(
