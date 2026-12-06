@@ -49,5 +49,15 @@ struct SpanMeasure {
     }
     
     // MARK: - Public
+    /// The span with each number times `factor`.
+    func multiplied(by factor: Int) throws(TimeOverflow) -> SpanMeasure {
+        var multiplied: [SpanKey] = []
+        for key in keys {
+            multiplied.append(SpanKey(level: key.level, count: try key.count.multiplied(by: factor)))
+        }
+        
+        return SpanMeasure(unit: unit, keys: multiplied)
+    }
+    
     // MARK: - Private
 }
