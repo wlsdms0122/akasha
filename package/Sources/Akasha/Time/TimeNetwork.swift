@@ -360,19 +360,39 @@ struct TimeNetwork {
         }
     }
     
-    /// Whether the formula is not ruled out by the bounds atom by atom: every child of a conjunction allowed and some
-    /// child of a disjunction.
+    /// Whether the formula is not ruled out by the bounds: every child of a conjunction allowed and every two of its
+    /// differences allowed together, and some child of a disjunction.
     private func isAllowed(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
         switch formula {
         case let .atom(atom):
             return isAllowed(atom, in: matrix)
             
         case let .conjunction(children):
-            return children.allSatisfy { isAllowed($0, in: matrix) }
+            return children.allSatisfy { isAllowed($0, in: matrix) } && areAllowedInPairs(children, in: matrix)
             
         case let .disjunction(children):
             return children.contains { isAllowed($0, in: matrix) }
         }
+    }
+    
+    /// Whether no two differences among the children close a negative cycle with the distance graph of the bounds
+    /// (`DistanceMatrix.allows(_:and:)`), a cycle settling them would find: O(k^2) lookups for k differences, where
+    /// settling closes the matrix. A cycle through three differences or more, or through an alignment, step or link,
+    /// is left to settling.
+    private func areAllowedInPairs(_ children: [TimeFormula], in matrix: DistanceMatrix) -> Bool {
+        var differences: [(from: Int, to: Int, most: Bound)] = []
+        for child in children {
+            guard case let .atom(.difference(from, to, most)) = child else { continue }
+            
+            differences.append((from: from, to: to, most: most))
+        }
+        for second in differences.indices {
+            for first in differences.indices where first < second {
+                guard matrix.allows(differences[first], and: differences[second]) else { return false }
+            }
+        }
+        
+        return true
     }
     
     /// Whether the atom is not ruled out by the bounds on its own: a difference that closes a cycle no placement meets,
