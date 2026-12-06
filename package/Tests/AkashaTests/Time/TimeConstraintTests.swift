@@ -57,7 +57,7 @@ struct TimeConstraintTests {
         ])
         
         // When
-        let negation = sut.negation(limit: 1)
+        let negation = ResourceLimits.$current.withValue(ResourceLimits([.alternatives: 1])) { sut.negation() }
         
         // Then
         #expect(isUnknown(negation))
@@ -69,7 +69,7 @@ struct TimeConstraintTests {
         let sut = Self.either
         
         // When
-        let both = sut.and(Self.either, limit: 3)
+        let both = ResourceLimits.$current.withValue(ResourceLimits([.alternatives: 3])) { sut.and(Self.either) }
         
         // Then
         #expect(isUnknown(both))
@@ -81,7 +81,7 @@ struct TimeConstraintTests {
         let sut = Self.either
         
         // When
-        let either = sut.or(Self.either, limit: 3)
+        let either = ResourceLimits.$current.withValue(ResourceLimits([.alternatives: 3])) { sut.or(Self.either) }
         
         // Then
         #expect(isUnknown(either))

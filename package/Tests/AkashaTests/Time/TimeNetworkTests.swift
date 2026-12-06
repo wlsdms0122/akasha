@@ -51,7 +51,7 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.broken])
         
         // When
-        let searched = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+        let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
             (outcome: sut.outcome, hasHistory: sut.hasHistory)
         }
         
@@ -92,7 +92,7 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
         
         // When
-        let searched = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.searched() }
+        let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.searched() }
         
         // Then
         #expect(searched.outcome == .cut)

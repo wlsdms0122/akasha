@@ -73,7 +73,7 @@ struct TimelineQuestionTests {
         let sut = TimelineQuestion(try fixture.input(#"{"during": {"at": {"year": 11, "month": 2}}}"#, in: world))
         
         // When
-        let answer = try WorkBudget.$current.withValue(WorkBudget(search: 1)) { try fixture.answer(of: sut) }
+        let answer = try ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { try fixture.answer(of: sut) }
         
         // Then
         let wander = #"{"id": "ev_wander", "range": \#(Self.wanderRange), "truth": "undecided"}"#

@@ -29,11 +29,11 @@ struct FitReaderTests {
         // Given
         let canon = try fixture.canon(Self.fair)
         let sut = FitReader(canon: canon, point: .event("ev_fair", .start))
-        // The least search limit under which one search with the point held within an interval is made.
-        let budget = WorkBudget(search: 3_125)
+        // One search with the point held within an interval.
+        let limits = ResourceLimits([.fitSearches: 1])
         
         // When
-        let answer = WorkBudget.$current.withValue(budget) {
+        let answer = ResourceLimits.$current.withValue(limits) {
             sut.answer(within: DistanceRange(least: Bound(0), most: nil))
         }
         
