@@ -1,0 +1,112 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "ada",
+         "b": "cole",
+         "relation": "spouse"
+        }
+       }
+      },
+      "values": [
+       false
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "ada",
+         "b": "cole",
+         "relation": "spouse"
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ]
+   },
+   "label": "Ada and Cole are married in year 319",
+   "truth": "open"
+  },
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "cole",
+        "knows": "ev_fire"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 21,
+        "month": 6,
+        "year": 320
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_bram_tells",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 21,
+        "month": 6,
+        "year": 320
+       },
+       "latest": null
+      }
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "cole",
+        "knows": "ev_fire"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 14,
+        "month": 6,
+        "year": 320
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_bram_tells",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 14,
+        "month": 6,
+        "year": 320
+       },
+       "latest": null
+      }
+     }
+    ]
+   },
+   "label": "Cole knows of the fire on the 20th",
+   "truth": "open"
+  }
+ ]
+}

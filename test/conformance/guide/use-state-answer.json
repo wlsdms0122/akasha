@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "label": "the mill is burnt when the fire is over",
+      "truth": "true"
+    },
+    {
+      "label": "the mill works as the fire begins",
+      "truth": "open"
+    },
+    {
+      "label": "Cole knows of the fire at some time before the wedding",
+      "truth": "false"
+    },
+    {
+      "label": "the mill works at some time before the wedding",
+      "truth": "true"
+    }
+  ]
+}
