@@ -21,6 +21,8 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     case tighteningRounds = "tightening_rounds"
     /// Granule starts across which a step's bound is carried before it is carried to the last one reached.
     case granuleSteps = "granule_steps"
+    /// Windows one occurrence's constraint lists, past which it holds the occurrence only at or after the earliest.
+    case occurrenceWindows = "occurrence_windows"
     
     /// The largest value a limit takes, the largest integer a JSON number holds exactly.
     static let largest = 9_007_199_254_740_991
@@ -50,6 +52,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             
         case .granuleSteps:
             return 4_096
+            
+        case .occurrenceWindows:
+            return 64
         }
     }
     
@@ -76,6 +81,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             
         case .granuleSteps:
             return "granule starts one step's bound is carried across"
+            
+        case .occurrenceWindows:
+            return "windows one occurrence of a recurrence is held to"
         }
     }
     

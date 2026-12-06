@@ -4,8 +4,8 @@
 //
 
 /// Reads the time constraints a record makes: an event's points, the stages and places it refers to, each lapse, its
-/// `learns` effects and `uses` entries, a calendar's starts, and a statement's proposition. A `believes` effect adds
-/// only its lapse.
+/// `learns` effects and `uses` entries and the windows of the recurrence it is an occurrence of, a calendar's starts,
+/// a recurrence's first point, and a statement's proposition. A `believes` effect adds only its lapse.
 struct RecordTimeReader {
     // MARK: - Property
     /// The kinds of effect a time refusal quotes; one of another kind is quoted where it holds `lasts`.
@@ -19,6 +19,7 @@ struct RecordTimeReader {
     private let choices: ChoiceTable
     private let containment: PlaceContainment
     private let map: StageMap
+    private let recurrences: RecurrenceReader
     /// The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks.
     private let released: TimePoint?
     /// By branch, the readers that read in it.
@@ -104,6 +105,7 @@ struct RecordTimeReader {
         self.choices = choices
         self.containment = containment
         self.map = map
+        self.recurrences = RecurrenceReader(canon: canon, table: table, reader: reader)
         self.released = released
         self.stageReaders = stageReaders
         self.eventReaders = eventReaders
@@ -123,6 +125,14 @@ struct RecordTimeReader {
             
         case let .statement(statement):
             return read(statement, of: record)
+            
+        case .recurrence:
+            return RecordTime(
+                id: record.id,
+                constrainingValues: constrainingValues(record, fields: ["first", "every", "until"]),
+                points: [.recurrence(record.id)],
+                constraints: recurrences.constraints(of: record.id)
+            )
             
         default:
             return nil
@@ -305,6 +315,10 @@ struct RecordTimeReader {
             if event.duration == nil, event.end == nil, !isEndReleased {
                 constraints.append(membership(time, for: end))
             }
+        }
+        // An occurrence's start lies in a window whatever is released.
+        if let id = event.occurrenceOf, let occurrence = recurrences.occurrence(starting: start, of: id) {
+            constraints.append(occurrence)
         }
         if let duration = event.duration, !isStartReleased, !isEndReleased {
             constraints.append(lasting(duration, from: start, to: end))

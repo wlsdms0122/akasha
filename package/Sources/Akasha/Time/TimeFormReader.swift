@@ -170,6 +170,22 @@ struct TimeFormReader {
         return try window(in: held, of: granularity, part: granule.part, definitions: held.atoms)
     }
     
+    /// The granularities `granule`'s part list reads, one for each part's unit, on the part list's calendar or else on
+    /// the granule's; empty without a part list.
+    func granularities(of granule: FormGranule) throws(TimeOverflow) -> [Granularity] {
+        guard let list = granule.part else { return [] }
+        
+        let grid = list.calendar == nil ? granule.frame.grid : try frame(list.calendar).grid
+        var granularities: [Granularity] = []
+        for name in list.parts {
+            guard let part = grid.calendar.part(named: name) else { throw TimeOverflow() }
+            
+            granularities.append(Granularity(grid: grid, unit: try grid.unit(named: part.of)))
+        }
+        
+        return granularities
+    }
+    
     /// The granule of `granule`'s unit that `measure`, a span of its calendar, places after or before it, with its
     /// numbers within its parents from the span's unit down to its own.
     func granule(
