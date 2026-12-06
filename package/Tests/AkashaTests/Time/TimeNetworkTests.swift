@@ -20,10 +20,26 @@ struct TimeNetworkTests {
         [.difference(from: 0, to: 1, most: Bound(0))],
         [.difference(from: 0, to: 2, most: Bound(0))]
     ])
-    /// Three alternatives over nodes 3 and 4, each of which no placement meets, though each atom alone may hold.
+    /// Three alternatives over nodes 3 to 5, each a cycle of three differences that no placement meets, though every
+    /// two of its atoms may hold together.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
+        [
+            .difference(from: 3, to: 4, most: Bound(most)),
+            .difference(from: 4, to: 5, most: Bound(most)),
+            .difference(from: 5, to: 3, most: Bound(most))
+        ]
+    })
+    /// Three alternatives over nodes 3 and 4, each two differences that close a negative cycle together, though each
+    /// alone may hold.
+    private static let paired = TimeConstraint(alternatives: [-5, -6, -7].map { most in
         [.difference(from: 3, to: 4, most: Bound(most)), .difference(from: 4, to: 3, most: Bound(most))]
     })
+    /// Node 4 lies exactly one before node 3, two differences that close a cycle of length zero, or a number past
+    /// `Int`'s range.
+    private static let tight = TimeConstraint(alternatives: [
+        [.difference(from: 3, to: 4, most: Bound(-1)), .difference(from: 4, to: 3, most: Bound(1))],
+        [.never]
+    ])
     /// Nodes 1 to 3 lie one after another within the first granule, which only real instants meet.
     private static let crowded = [
         TimeConstraint([.difference(from: 1, to: 0, most: Bound(0))]),
@@ -48,7 +64,7 @@ struct TimeNetworkTests {
     @Test("a search that runs out of visits is cut, not left with none")
     func cutIsNotEmpty() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.broken])
+        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.free, Self.broken])
         
         // When
         let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
@@ -63,7 +79,7 @@ struct TimeNetworkTests {
     @Test("the same search with visits enough finds none left")
     func emptyWithVisitsEnough() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.broken])
+        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.free, Self.broken])
         
         // When
         let outcome = sut.outcome
@@ -71,6 +87,30 @@ struct TimeNetworkTests {
         // Then
         #expect(outcome == .empty)
         #expect(!sut.hasHistory)
+    }
+    
+    @Test("a child whose two differences close a negative cycle together is ruled out before the search branches")
+    func rulesOutPairedChild() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free, Self.paired])
+        
+        // When
+        let outcome = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.outcome }
+        
+        // Then
+        #expect(outcome == .empty)
+    }
+    
+    @Test("a child whose two differences close a cycle of length zero is kept")
+    func keepsZeroCycleChild() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.tight])
+        
+        // When
+        let outcome = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.outcome }
+        
+        // Then
+        #expect(outcome == .found)
     }
     
     @Test("a search that meets a placement finds it")
@@ -143,7 +183,7 @@ struct TimeNetworkTests {
     @Test("a network no placement meets is left with none, though it holds an unknown condition")
     func unknownKeepsEmpty() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.broken, .unknown])
+        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.broken, .unknown])
         
         // When
         let outcome = sut.outcome

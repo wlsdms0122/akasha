@@ -24,9 +24,14 @@ struct RelaxedSearchTests {
             ])
         ]
     ]
-    /// Three alternatives over nodes 1 and 2, each of which no placement meets, though each atom alone may hold.
+    /// Three alternatives over nodes 1, 2 and a node of their own, each a cycle of three differences that no placement
+    /// meets, though every two of its atoms may hold together.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
-        [.difference(from: 1, to: 2, most: Bound(most)), .difference(from: 2, to: 1, most: Bound(most))]
+        [
+            .difference(from: 2, to: 1, most: Bound(most)),
+            .difference(from: 1, to: 4, most: Bound(most)),
+            .difference(from: 4, to: 2, most: Bound(most))
+        ]
     })
     
     // MARK: - Initializer
