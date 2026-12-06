@@ -178,7 +178,7 @@ An **effect** has a `kind`:
 | `attribute` | `entity`, `key`, `value` (`null` for none) |
 | `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
-| `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` or `"ends": true`, optional `way` without `ends` |
+| `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` (an entity id, or `{"entity", "stage"}`) or `"ends": true`, optional `way` without `ends` |
 | `says` | `entity`, optional `to` (entity ids, each alone or as `{"entity", "stage"}`), `that` (a proposition) |
 | `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
 
