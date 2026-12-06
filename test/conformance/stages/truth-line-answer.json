@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "the northern stage knows the secret",
+   "truth": "true"
+  },
+  {
+   "label": "the southern stage knows the secret",
+   "truth": "open"
+  },
+  {
+   "label": "the merged stage knows the secret",
+   "truth": "true"
+  },
+  {
+   "label": "Mara is at the inn",
+   "truth": "open"
+  },
+  {
+   "label": "the northern stage is at the inn",
+   "truth": "true"
+  },
+  {
+   "label": "the southern stage is at the keep",
+   "truth": "true"
+  }
+ ]
+}

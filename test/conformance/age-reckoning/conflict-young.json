@@ -1,0 +1,10 @@
+{
+ "rationale": "Mara is 72 on her 73rd birthday by the day",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal", "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]}, {"name": "hour", "per": 24, "first": 0}], "age": {"unit": "day"}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born, at an hour no one wrote down", "time": {"at": {"year": 1, "month": 1, "day": 5}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birthday", "summary": "The first hour of Mara's 73rd birthday", "time": {"at": {"year": 74, "month": 1, "day": 5, "hour": 0}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_eve", "summary": "The last hour before Mara's 73rd birthday", "time": {"at": {"year": 74, "month": 1, "day": 4, "hour": 23}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_young", "holds": {"age": {"entity": "mara", "value": 72, "at": "ev_birthday"}}}}
+ ]
+}

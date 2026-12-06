@@ -1,0 +1,7 @@
+{
+ "rationale": "Mara, of no exists effect, does not exist on day 1",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "Day 1", "time": {"at": {"year": 1, "month": 1, "day": 1}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st", "holds": {"not": {"exists": {"entity": "mara", "at": "ev_a"}}}}}
+ ]
+}

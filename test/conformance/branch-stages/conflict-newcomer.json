@@ -1,0 +1,11 @@
+{
+ "rationale": "Mara takes part in br_b before she arrives",
+ "ops": [
+  {"op": "put", "record": {"type": "branch", "id": "br_a"}},
+  {"op": "put", "record": {"type": "branch", "id": "br_b"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara arrives in br_b", "time": {"at": {"year": 30, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born in br_a", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_depart", "summary": "Mara leaves br_a", "time": {"at": {"year": 20, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_early", "summary": "Mara takes part in br_b in year 10", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "participants": [{"entity": "mara"}]}}
+ ]
+}

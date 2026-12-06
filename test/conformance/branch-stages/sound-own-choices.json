@@ -1,0 +1,16 @@
+{
+ "rationale": "Each branch fixes its own text and its own position",
+ "ops": [
+  {"op": "put", "record": {"type": "branch", "id": "br_a"}},
+  {"op": "put", "record": {"type": "branch", "id": "br_b"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara arrives in br_b, as old as she left br_a", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_depart", "summary": "Mara leaves br_a", "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "Year 7", "time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 0}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_a", "branches": ["br_a"], "holds": {"text": "rain"}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_b", "branches": ["br_b"], "holds": {"not": {"text": "rain"}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_c", "branches": ["br_a"], "holds": {"located": {"entity": "mara", "place": "inn", "at": "ev_q"}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_d", "branches": ["br_b"], "holds": {"not": {"located": {"entity": "mara", "place": "inn", "at": "ev_q"}}}}}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "rationale": "Mara lives two days from day 1 to an event of no time",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "Day 1", "time": {"at": {"year": 1, "month": 1, "day": 1}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_b", "summary": "Two days later, as Mara lives them"}},
+  {"op": "put", "record": {"type": "statement", "id": "st", "holds": {"lived": {"entity": "mara", "from": "ev_a", "to": "ev_b", "value": {"day": 2}}}}}
+ ]
+}

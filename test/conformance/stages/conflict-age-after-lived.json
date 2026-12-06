@@ -1,0 +1,10 @@
+{
+ "rationale": "Mara, at least 40 in her later stage, is 32 in year 7",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara arrives, ten years older than she left", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart", "lived": {"year": 10}}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_depart", "summary": "Mara leaves", "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "Midday of year 7", "time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st", "holds": {"age": {"entity": "mara", "value": 32, "at": "ev_q"}}}}
+ ]
+}

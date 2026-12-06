@@ -1,0 +1,26 @@
+{
+ "branch": "l2",
+ "items": [
+  {
+   "label": "Kai, woken, knows the fall",
+   "proposition": {
+    "knows": {
+     "entity": "kai",
+     "stage": "ev_wake",
+     "event": "ev_fall",
+     "at": "ev_late"
+    }
+   }
+  },
+  {
+   "label": "Ana knows the fall",
+   "proposition": {
+    "knows": {
+     "entity": "ana",
+     "event": "ev_fall",
+     "at": "ev_late"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "rationale": "Mara splits in year 10 and is one again in year 15",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_part", "summary": "Mara parts in two", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_birth"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_north", "summary": "Mara goes north as she was", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_part"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_south", "summary": "Mara goes south, living ten years on the way", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_part"], "lived": {"year": 10}}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_north_end", "summary": "The northern Mara comes back", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_north"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_south_end", "summary": "The southern Mara comes back", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_south"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_merge", "summary": "Mara is one again", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_south_end", "ev_north_end"]}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "Midday of year 20", "time": {"at": {"year": 20, "month": 1, "day": 1, "hour": 12}}}}
+ ]
+}
