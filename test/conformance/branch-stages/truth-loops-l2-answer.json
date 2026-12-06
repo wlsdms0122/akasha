@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "Kai, woken, knows the fall",
+   "truth": "true"
+  },
+  {
+   "label": "Ana knows the fall",
+   "truth": "false"
+  }
+ ]
+}

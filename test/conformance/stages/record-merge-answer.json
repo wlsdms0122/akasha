@@ -1,0 +1,53 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_merge",
+  "summary": "Mara is one again",
+  "time": {
+   "at": {
+    "year": 15,
+    "month": 1,
+    "day": 1,
+    "hour": 0
+   }
+  },
+  "effects": [
+   {
+    "kind": "exists",
+    "entity": "mara",
+    "from": [
+     "ev_south_end",
+     "ev_north_end"
+    ]
+   }
+  ]
+ },
+ "start": {
+  "earliest": {
+   "year": 15,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 15,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 15,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 15,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ }
+}

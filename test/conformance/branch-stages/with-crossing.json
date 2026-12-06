@@ -1,0 +1,12 @@
+{
+ "rationale": "Mara leaves br_a in year 31 and arrives in br_b in year 5",
+ "ops": [
+  {"op": "put", "record": {"type": "branch", "id": "br_a"}},
+  {"op": "put", "record": {"type": "branch", "id": "br_b"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara arrives in br_b, as old as she left br_a", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_depart", "summary": "Mara leaves br_a", "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "Midday of year 7", "time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_x", "summary": "Midday of year 40", "time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}}}
+ ]
+}

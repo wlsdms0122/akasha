@@ -1,0 +1,8 @@
+{
+ "rationale": "Mara is 10 in year 5",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "Year 5", "time": {"at": {"year": 5}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 3}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "statement", "id": "st", "holds": {"age": {"entity": "mara", "value": 10, "at": "ev_a"}}}}
+ ]
+}

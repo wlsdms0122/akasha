@@ -1,0 +1,66 @@
+{
+ "items": [
+  {
+   "label": "73 on her birthday",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 73,
+     "at": "ev_birthday"
+    }
+   }
+  },
+  {
+   "label": "72 on the eve",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 72,
+     "at": "ev_eve"
+    }
+   }
+  },
+  {
+   "label": "73 on the eve",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 73,
+     "at": "ev_eve"
+    }
+   }
+  },
+  {
+   "label": "73 on some hour of her birthday",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 73,
+     "at": {
+      "at": {
+       "year": 74,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "72 on some hour of her birthday",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 72,
+     "at": {
+      "at": {
+       "year": 74,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  }
+ ]
+}

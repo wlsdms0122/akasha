@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "73 on her birthday",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 73,
+     "at": "ev_birthday"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "rationale": "Mara exists before her birth",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "Day 1", "time": {"at": {"year": 1, "month": 1, "day": 1}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 3}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "statement", "id": "st", "holds": {"exists": {"entity": "mara", "at": "ev_a"}}}}
+ ]
+}
