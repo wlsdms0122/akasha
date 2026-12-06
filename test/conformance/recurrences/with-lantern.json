@@ -1,0 +1,23 @@
+{
+ "rationale": "A lantern festival on March 15 of every year",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_lantern",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 15
+     }
+    },
+    "every": {
+     "year": 1
+    }
+   }
+  }
+ ]
+}
