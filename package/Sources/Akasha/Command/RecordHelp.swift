@@ -187,8 +187,8 @@ enum RecordHelp {
         case .rule:
             return Rule.fields
             
-        case .open:
-            return OpenQuestion.fields
+        case .question:
+            return QuestionRecord.fields
             
         case .branch:
             return Branch.fields

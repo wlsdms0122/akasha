@@ -130,13 +130,14 @@ public struct Command {
     }
     
     /// The value as the command writes it: an object made where some of the command's work stopped at a resource limit
-    /// holds `cut` too, the names of the limits it stopped at.
+    /// holds `limits_reached` too, the names of the limits it stopped at.
     private func text(_ value: JSONValue) -> String {
         var written = value
-        let cut = ResourceLimits.current.cut
-        if !cut.isEmpty, case let .object(object) = value {
-            let names = JSONValue.array(cut.map { .string($0.name) })
-            written = .object(JSONObject(distinct: object.members + [JSONMember(name: "cut", value: names)]))
+        let reached = ResourceLimits.current.reached
+        if !reached.isEmpty, case let .object(object) = value {
+            let names = JSONValue.array(reached.map { .string($0.name) })
+            let member = JSONMember(name: "limits_reached", value: names)
+            written = .object(JSONObject(distinct: object.members + [member]))
         }
         
         return JSONWriter(form: .indented).write(written) + "\n"

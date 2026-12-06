@@ -4,7 +4,7 @@
 //
 
 /// Whether some history of the records meets added constraints, searched over every record's constraints and, where
-/// that search is cut, over growing parts of the records around the added constraints. Fewer constraints allow more
+/// that search stops, over growing parts of the records around the added constraints. Fewer constraints allow more
 /// placements, so a part with none left proves the whole has none. Each part adds the records reading a node the
 /// records last added, or first the added constraints, read; node 0 is read by nearly every date, so it ties no record
 /// to another.
@@ -38,16 +38,16 @@ struct RelaxedSearch {
     }
     
     // MARK: - Public
-    /// The outcome of the search over every record, or, where it is cut, `empty` where a part has none left.
+    /// The outcome of the search over every record, or, where it stops, `empty` where a part has none left.
     func outcome(adding added: [TimeConstraint]) -> SearchOutcome {
         let outcome = network.adding(added).outcome
-        guard outcome == .cut else { return outcome }
+        guard outcome == .stopped else { return outcome }
         
         var part: Set<Int> = []
         var reached = Set(added.flatMap(\.nodes)).subtracting([0])
         while true {
             let ring = Set(reached.flatMap { readers[$0] ?? [] }).subtracting(part)
-            guard !ring.isEmpty, part.count + ring.count < records.count else { return .cut }
+            guard !ring.isEmpty, part.count + ring.count < records.count else { return .stopped }
             
             part.formUnion(ring)
             let constraints = part.sorted().flatMap { records[$0] }

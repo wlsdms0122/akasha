@@ -28,7 +28,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     /// The largest value a limit takes, the largest integer a JSON number holds exactly.
     static let largest = 9_007_199_254_740_991
     
-    /// The name a command line, the config file and `cut` give it.
+    /// The name a command line, the config file and `limits_reached` give it.
     var name: String {
         rawValue
     }

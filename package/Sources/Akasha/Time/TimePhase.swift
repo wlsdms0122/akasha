@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// The time phase: one placement meets the constraints of every branch at once. Where the search over every record is
-/// cut at its limit, the phase refuses only where it proves no history: with the set the deletion filter leaves within
-/// the first of the doubling prefixes of the records that is left with none, as fewer records allow more histories,
-/// never fewer. Where none is, it accepts.
+/// The time phase: one placement meets the constraints of every branch at once. Where the search over every record
+/// stops at its limit, the phase refuses only where it proves no history: with the set the deletion filter leaves
+/// within the first of the doubling prefixes of the records that is left with none, as fewer records allow more
+/// histories, never fewer. Where none is, it accepts.
 struct TimePhase {
     // MARK: - Property
     private let table: PointTable
@@ -132,8 +132,8 @@ struct TimePhase {
         case .empty:
             throw refusal(of: minimalConflict(of: records))
             
-        case .cut:
-            guard whole.outcome == .cut, let prefix = conflictingPrefix() else { return history(of: solutions) }
+        case .stopped:
+            guard whole.outcome == .stopped, let prefix = conflictingPrefix() else { return history(of: solutions) }
             
             throw refusal(of: minimalConflict(of: prefix))
         }
@@ -246,8 +246,8 @@ struct TimePhase {
     
     /// The set a deletion filter leaves of `records`, which allow no history. The filter keeps a record exactly where
     /// the records it kept before it and those after it allow a history, so the next one it keeps is found by halving
-    /// the records left, as the more records, the fewer histories. A search cut at its limit counts as a history, so
-    /// the set always allows none.
+    /// the records left, as the more records, the fewer histories. A search stopped at its limit counts as a history,
+    /// so the set always allows none.
     private func minimalConflict(of records: [RecordTime]) -> [RecordTime] {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.
