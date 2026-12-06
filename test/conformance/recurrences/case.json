@@ -19,6 +19,11 @@
   {"ask": "record", "input": "record-ev-t9.json", "with": "with-tide.json", "status": 0, "answer": "record-tide-answer.json"},
   {"batch": "batch-first-alone.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_x", "rc_x"], "reasons": "batch-first-alone-reasons.json"},
   {"batch": "batch-branch.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_b", "rc_b"], "reasons": "batch-branch-reasons.json"},
-  {"ask": "truth", "input": "truth-council.json", "status": 0, "answer": "truth-council-answer.json"}
+  {"ask": "truth", "input": "truth-council.json", "status": 0, "answer": "truth-council-answer.json"},
+  {"ask": "truth", "input": "truth-lantern-february.json", "with": "with-lantern.json", "status": 0, "answer": "truth-lantern-february-answer.json"},
+  {"ask": "truth", "input": "truth-lantern-march-20.json", "with": "with-lantern.json", "status": 0, "answer": "truth-lantern-march-20-answer.json"},
+  {"ask": "truth", "input": "truth-lantern-march.json", "with": "with-lantern.json", "status": 0, "answer": "truth-lantern-march-answer.json"},
+  {"ask": "truth", "input": "truth-lantern-january.json", "with": "with-lantern.json", "status": 1, "phase": "question", "reasons": "truth-lantern-january-reasons.json"},
+  {"ask": "fit", "input": "fit-ev-c5.json", "status": 0, "answer": "fit-ev-c5-answer.json"}
  ]
 }
