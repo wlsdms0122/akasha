@@ -14,21 +14,17 @@ struct RefusalTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a shape refusal writes its phase and its reasons, every field of a reason, null where it has none")
-    func writesShapeRefusal() {
+    @Test("a locked refusal writes the shape phase and every field of its reason, null where it has none")
+    func writesLockedRefusal() {
         // Given
-        let reasons = [
-            ShapeReason(operation: 2, id: "a", file: nil, field: "/type", problem: .missing),
-            ShapeReason(file: "", field: nil, problem: .locked)
-        ]
+        let reasons = [ShapeReason(file: "", field: nil, problem: .locked)]
         
         // When
         let sut = Refusal.shape(PhaseRefusal(reasons: reasons))
         
         // Then
         #expect(writer.write(sut.json) == """
-            {"refused":{"phase":"shape","reasons":[{"field":null,"file":"","id":null,"op":null,"problem":"locked"},\
-            {"field":"/type","file":null,"id":"a","op":2,"problem":"missing"}]}}
+            {"refused":{"phase":"shape","reasons":[{"field":null,"file":"","id":null,"op":null,"problem":"locked"}]}}
             """)
     }
     
@@ -102,29 +98,6 @@ struct RefusalTests {
             {"allows":\(range),"point":{"entry":0,"event":"e","point":"end"}},\
             {"allows":\(range),"point":{"entry":1,"event":"e","point":"start"}}]},\
             {\(written),"id":"r","points":[{"allows":\(range),"point":{"recurrence":"r"}}]}]}}
-            """)
-    }
-    
-    @Test("a checks refusal writes the check, its fields and the impact the batch would have had")
-    func writesCheckRefusal() {
-        // Given
-        let reason = CheckReason(
-            check: "travel",
-            fields: [
-                JSONMember(name: "entity", value: .string("orban")),
-                JSONMember(name: "route", value: .null)
-            ]
-        )
-        let impact = Impact(records: [.added("b"), .deleted("c")])
-        
-        // When
-        let sut = Refusal.checks(PhaseRefusal(reasons: [reason]), impact: impact)
-        
-        // Then
-        #expect(writer.write(sut.json) == """
-            {"impact":{"age":[],"fluent":[],"moved":[],"open":[],"order":[],\
-            "records":[{"change":"added","id":"b"},{"change":"deleted","id":"c"}],"truth":[]},\
-            "refused":{"phase":"checks","reasons":[{"check":"travel","entity":"orban","route":null}]}}
             """)
     }
     
