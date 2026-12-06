@@ -230,17 +230,12 @@ struct RecordTimeReader {
         in branch: String?
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
         let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
+        if let change = effect.change {
+            let reader = fluentReaders[branch]
+            
+            return reader?.lapse(of: change.fluent, stage: effect.stage, event: event, effect: index) ?? unknown
+        }
         switch effect {
-        case let .attribute(entity, stage, key, value, _):
-            let fluent = Fluent.attribute(entity: entity, key: key, value: value)
-            
-            return fluentReaders[branch]?.lapse(of: fluent, stage: stage, event: event, effect: index) ?? unknown
-            
-        case let .relation(entity, stage, relation, counterpart, _, _):
-            let fluent = Fluent.relation(entity: entity, relation: relation, counterpart: counterpart)
-            
-            return fluentReaders[branch]?.lapse(of: fluent, stage: stage, event: event, effect: index) ?? unknown
-            
         case let .believes(entity, stage, claim, _, _):
             return knowledgeReaders[branch]?.lapse(
                 of: event,

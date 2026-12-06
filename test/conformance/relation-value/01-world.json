@@ -1,0 +1,304 @@
+{
+ "rationale": "lia calls kain nunim and then by name, is his sworn sister until a parting, and oren calls him boss until a promotion; on day 16 she owes him a coin for three days",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lia",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oren",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": "boss"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_prologue",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meeting",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_vow",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain",
+      "value": "sister"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dawn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_promotion",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "friend"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_scene_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fight",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "name"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quarrel",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 13
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain",
+      "value": "brother",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_scene_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bet",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 16
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "owes",
+      "b": "kain",
+      "value": "coin",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_parting",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain",
+      "value": "sister",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_scene_c",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 25
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "rationale": "mira's relations call kain both nunim and oppa",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     },
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": "oppa"
+     }
+    ]
+   }
+  }
+ ]
+}

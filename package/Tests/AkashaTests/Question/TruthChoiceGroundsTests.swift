@@ -37,6 +37,20 @@ struct TruthChoiceGroundsTests {
             "effects": [{"kind": "attribute", "entity": "mara", "key": "title", "value": "queen"}]
             """#)
     ]
+    /// Mara calls the king "sire" from day 5 and serves him from day 6; the audit is on day 1.
+    private static let court = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+        #"{"type": "entity", "id": "king", "kind": "person"}"#,
+        TimeFixture.event("ev_audit", TimeFixture.day(1)),
+        TimeFixture.event("ev_court", #"""
+            \#(TimeFixture.day(5)),
+            "effects": [{"kind": "relation", "a": "mara", "relation": "calls", "b": "king", "value": "sire"}]
+            """#),
+        TimeFixture.event("ev_oath", #"""
+            \#(TimeFixture.day(6)), "effects": [{"kind": "relation", "a": "mara", "relation": "serves", "b": "king"}]
+            """#)
+    ]
     /// Orin is at no recorded place on day 3, when the census is held; the world has a capital and a port.
     private static let census = [
         TimeFixture.calendar,
@@ -153,6 +167,37 @@ struct TruthChoiceGroundsTests {
             {"true": [{"of": \#(title), "values": ["queen"]}], "false": [{"of": \#(title), "values": [null]}]}
             """#)
         #expect(grounds == [expected])
+    }
+    
+    @Test("a relation before its first change is read as a value the records give it, without one, or none of them")
+    func groundsRelationInitial() throws {
+        // Given
+        let world = try fixture.world(Self.court)
+        let input = #"""
+            {"grounds": true, "items": [
+             {"label": "sire", "proposition": {"fluent":
+              {"relation": {"a": "mara", "relation": "calls", "b": "king", "value": "sire"}}, "at": "ev_audit"}},
+             {"label": "serves", "proposition": {"fluent":
+              {"relation": {"a": "mara", "relation": "serves", "b": "king"}}, "at": "ev_audit"}}]}
+            """#
+        let sut = TruthQuestion(try fixture.input(input, in: world))
+        
+        // When
+        let grounds = try choices(of: fixture.answer(of: sut), among: ["initial"])
+        
+        // Then
+        let calls = #"{"initial": {"relation": {"a": "mara", "relation": "calls", "b": "king"}}}"#
+        let serves = #"{"initial": {"relation": {"a": "mara", "relation": "serves", "b": "king"}}}"#
+        let expected = try [
+            compact(#"""
+                {"true": [{"of": \#(calls), "values": [{"value": "sire"}]}],
+                 "false": [{"of": \#(calls), "values": [false, true]}]}
+                """#),
+            compact(#"""
+                {"true": [{"of": \#(serves), "values": [true]}], "false": [{"of": \#(serves), "values": [false]}]}
+                """#)
+        ]
+        #expect(grounds == expected)
     }
     
     @Test("where no stay decides it, a position at an anchor is read as a place or somewhere no record names")

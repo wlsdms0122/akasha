@@ -178,29 +178,14 @@ struct GroundReader {
         case let .text(text, truth):
             return [GroundReading(thing: object([member("text", text)]), values: try truths(of: truth, over: side))]
             
-        case let .attribute(entity, key, values, node):
-            let fluent = object([
-                JSONMember(name: "attribute", value: object([member("entity", entity), member("key", key)]))
-            ])
-            // At most 0 the node names none of the values the records give.
-            var found: [JSONValue] = try side.admits(ChoiceTable.truth(of: node, isNegated: true)) ? [.null] : []
+        case let .initial(key, values, node):
+            // At most 0 the node names none of the values.
+            var found = try side.admits(ChoiceTable.truth(of: node, isNegated: true)) ? [none(of: key)] : []
             found += try values.indices
                 .filter { try side.admits(ChoiceTable.value(node, at: $0, of: values.count)) }
-                .map { values[$0] }
+                .map { written(values[$0], of: key) }
             
-            return [GroundReading(thing: object([JSONMember(name: "initial", value: fluent)]), values: sorted(found))]
-            
-        case let .relation(entity, relation, counterpart, truth):
-            let fluent = object([JSONMember(name: "relation", value: object([
-                member("a", entity),
-                member("relation", relation),
-                member("b", counterpart)
-            ]))])
-            
-            return [GroundReading(
-                thing: object([JSONMember(name: "initial", value: fluent)]),
-                values: try truths(of: truth, over: side)
-            )]
+            return [GroundReading(thing: object([JSONMember(name: "initial", value: key.json)]), values: sorted(found))]
             
         case let .position(key, point, node):
             guard let at = thing(of: point) else { return [] }
@@ -361,6 +346,21 @@ struct GroundReader {
             .filter { try side.admits(ChoiceTable.truth(of: node, isNegated: !$0)) }
             .sorted { !$0 && $1 }
             .map { .bool($0) })
+    }
+    
+    /// A value of an `initial` reading: an attribute's value, and for a relation `true` for the fluent without `value`
+    /// and `{"value": <value>}` for one with it, which a boolean value alone would write alike.
+    private func written(_ value: JSONValue?, of key: FluentKey) -> JSONValue {
+        guard case .relation = key else { return value ?? .null }
+        
+        return value.map { object([JSONMember(name: "value", value: $0)]) } ?? .bool(true)
+    }
+    
+    /// The value of an `initial` reading for none of the values: `null` for an attribute, `false` for a relation.
+    private func none(of key: FluentKey) -> JSONValue {
+        guard case .relation = key else { return .null }
+        
+        return .bool(false)
     }
     
     /// The places the node names in some history of the side, and `null` where it names somewhere no record names.
