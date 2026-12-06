@@ -1,0 +1,24 @@
+{
+ "rationale": "a ten-day watch that begins before the storm",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_watch",
+    "summary": "Mara keeps watch for ten days",
+    "time": {
+     "before": "ev_storm"
+    },
+    "duration": {
+     "day": 10
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

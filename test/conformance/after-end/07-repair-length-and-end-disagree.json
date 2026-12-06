@@ -1,0 +1,30 @@
+{
+ "rationale": "a ten-day repair that would end months later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_repair",
+    "summary": "Mara repairs the hull",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "end": {
+     "at": {
+      "year": 20,
+      "month": 6,
+      "day": 1
+     }
+    }
+   }
+  }
+ ]
+}
