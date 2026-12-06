@@ -5,7 +5,7 @@
 
 @testable import Akasha
 
-/// Worlds for the time stage's tests, read through the shape and reference stages as a batch's copy would be.
+/// Worlds for the time phase's tests, read through the shape and reference phases as a batch's copy would be.
 struct TimeFixture {
     // MARK: - Property
     /// A reference calendar of three months of 31, 28 and 31 days, so a year is 2160 hours and instant 0 is hour 0 of

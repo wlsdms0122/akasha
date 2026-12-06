@@ -8,7 +8,7 @@
    "batch": "r-voyage-short.json",
    "dryRun": true,
    "status": 1,
-   "stage": "checks",
+   "phase": "checks",
    "ids": [
     null
    ]
@@ -17,7 +17,7 @@
    "batch": "r-ship-at-sea.json",
    "dryRun": true,
    "status": 1,
-   "stage": "checks",
+   "phase": "checks",
    "ids": [
     null
    ]
@@ -26,7 +26,7 @@
    "batch": "r-treaty-instant.json",
    "dryRun": true,
    "status": 1,
-   "stage": "checks",
+   "phase": "checks",
    "ids": [
     null
    ]
@@ -35,7 +35,7 @@
    "batch": "r-walk-short.json",
    "dryRun": true,
    "status": 1,
-   "stage": "checks",
+   "phase": "checks",
    "ids": [
     null
    ]
@@ -44,7 +44,7 @@
    "batch": "r-rite.json",
    "dryRun": true,
    "status": 1,
-   "stage": "time",
+   "phase": "time",
    "ids": [
     "ev_rite",
     "ev_tree_falls"
@@ -54,7 +54,7 @@
    "batch": "r-cycle.json",
    "dryRun": true,
    "status": 1,
-   "stage": "time",
+   "phase": "time",
    "ids": [
     "ev_lift",
     "ev_voyage"

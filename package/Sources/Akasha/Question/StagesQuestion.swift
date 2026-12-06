@@ -74,7 +74,7 @@ struct StagesQuestion: Question {
             JSONMember(name: "lived", value: .array(lived.map { .string($0) }))
         ]
         if !world.canon.branches.isEmpty {
-            // `null` where the branch is not known, which the reference stage refuses.
+            // `null` where the branch is not known, which the reference phase refuses.
             let branches = from.map { stop in
                 JSONValue(history.map.readBranch(ofStop: stop, from: history.map.branch).first ?? nil)
             }

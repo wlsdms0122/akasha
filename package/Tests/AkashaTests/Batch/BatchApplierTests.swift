@@ -85,7 +85,7 @@ struct BatchApplierTests {
         #expect(impact == applied)
     }
     
-    @Test("a batch that is not JSON refuses at the shape stage with one reason at the whole batch")
+    @Test("a batch that is not JSON refuses at the shape phase with one reason at the whole batch")
     func refusesNotJSON() throws {
         // Given
         let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
@@ -94,7 +94,7 @@ struct BatchApplierTests {
         let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(#"{"rationale": "\ud800", "ops": []}"#)) }
         
         // Then
-        #expect(refusal == .shape(StageRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)])))
+        #expect(refusal == .shape(PhaseRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)])))
     }
     
     @Test("an apply while another command holds the write lock refuses with locked")
@@ -108,15 +108,15 @@ struct BatchApplierTests {
         
         // Then
         try lock.release()
-        #expect(refusal == .shape(StageRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])))
+        #expect(refusal == .shape(PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])))
     }
     
-    @Test("the shape stage lists the batch's, the records' and the validator's reasons, each where its record is from")
+    @Test("the shape phase lists the batch's, the records' and the validator's reasons, each where its record is from")
     func refusesShape() throws {
         // Given
         try database().execute(#"INSERT INTO records VALUES ('z', '{"id": "z"}')"#)
-        let validator = RecordValidatorMock(shape: { copy throws(StageRefusal<ShapeReason>) in
-            throw StageRefusal(reasons: [copy.reason(about: "a", field: "/n", problem: .missing)])
+        let validator = RecordValidatorMock(shape: { copy throws(PhaseRefusal<ShapeReason>) in
+            throw PhaseRefusal(reasons: [copy.reason(about: "a", field: "/n", problem: .missing)])
         })
         let sut = BatchApplier(bundle: bundle, validator: validator)
         let batch = """
@@ -129,7 +129,7 @@ struct BatchApplierTests {
         let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(batch)) }
         
         // Then
-        #expect(refusal == .shape(StageRefusal(reasons: [
+        #expect(refusal == .shape(PhaseRefusal(reasons: [
             ShapeReason(operation: 0, id: "Bad", file: nil, field: "/id", problem: .form),
             ShapeReason(operation: 1, id: "q", file: nil, field: "/id", problem: .absent),
             ShapeReason(operation: 3, id: "a", file: nil, field: "", problem: .form),
@@ -137,16 +137,16 @@ struct BatchApplierTests {
             ShapeReason(operation: 4, file: nil, field: "", problem: .form),
             ShapeReason(id: "z", file: "records/z", field: "", problem: .form)
         ])))
-        #expect(validator.stages == ["shape"])
+        #expect(validator.phases == ["shape"])
         #expect(try bundle.read().log.isEmpty)
     }
     
-    @Test("the first stage after shape that finds anything refuses, and the stages after it are not run")
+    @Test("the first phase after shape that finds anything refuses, and the phases after it are not run")
     func stopsAtFirstStage() throws {
         // Given
         let reason = ReferenceReason(id: "a", field: "/at", target: "x", problem: .absent)
-        let validator = RecordValidatorMock(reference: { _ throws(StageRefusal<ReferenceReason>) in
-            throw StageRefusal(reasons: [reason])
+        let validator = RecordValidatorMock(reference: { _ throws(PhaseRefusal<ReferenceReason>) in
+            throw PhaseRefusal(reasons: [reason])
         })
         let sut = BatchApplier(bundle: bundle, validator: validator)
         
@@ -154,8 +154,8 @@ struct BatchApplierTests {
         let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(first)) }
         
         // Then
-        #expect(refusal == .reference(StageRefusal(reasons: [reason])))
-        #expect(validator.stages == ["shape", "reference"])
+        #expect(refusal == .reference(PhaseRefusal(reasons: [reason])))
+        #expect(validator.phases == ["shape", "reference"])
         #expect(try bundle.read().records.isEmpty)
     }
     
@@ -163,8 +163,8 @@ struct BatchApplierTests {
     func refusesChecksWithImpact() throws {
         // Given
         let reason = CheckReason(check: "travel", fields: [JSONMember(name: "entity", value: .string("b"))])
-        let validator = RecordValidatorMock(check: { _ throws(StageRefusal<CheckReason>) in
-            throw StageRefusal(reasons: [reason])
+        let validator = RecordValidatorMock(check: { _ throws(PhaseRefusal<CheckReason>) in
+            throw PhaseRefusal(reasons: [reason])
         })
         let sut = BatchApplier(bundle: bundle, validator: validator)
         
@@ -173,14 +173,14 @@ struct BatchApplierTests {
         
         // Then
         let impact = Impact(records: [.added("a"), .added("b")])
-        #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
-        #expect(validator.stages == ["shape", "reference", "time", "checks"])
+        #expect(refusal == .checks(PhaseRefusal(reasons: [reason]), impact: impact))
+        #expect(validator.phases == ["shape", "reference", "time", "checks"])
         #expect(try bundle.read() == World(version: .implementation, records: [], log: []))
         let next = try bundle.lock()
         try next.release()
     }
     
-    @Test("a batch whose stays lie too near for the route between them is refused at the checks stage")
+    @Test("a batch whose stays lie too near for the route between them is refused at the checks phase")
     func refusesTravel() throws {
         // Given
         let records = [
@@ -219,7 +219,7 @@ struct BatchApplierTests {
             """#)
         let ages = try parser.parse(#"{"least": 0, "most": null}"#)
         let way = try parser.parse(#"""
-            {"kind": "way", "entity": "mara", "places": ["inn", "keep"],
+            {"kind": "route", "entity": "mara", "places": ["inn", "keep"],
              "trips": [{"stays": ["ev_a", "ev_b"], "gap": {"value": 48, "strict": true}}], "known": 72}
             """#)
         let impact = Impact(
@@ -231,7 +231,7 @@ struct BatchApplierTests {
             },
             open: [OpenChange(question: way, change: "opened", branch: nil)]
         )
-        #expect(refusal == .checks(StageRefusal(reasons: [reason]), impact: impact))
+        #expect(refusal == .checks(PhaseRefusal(reasons: [reason]), impact: impact))
         #expect(try bundle.read().records.isEmpty)
     }
     

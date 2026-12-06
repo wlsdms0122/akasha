@@ -1,6 +1,6 @@
 {
  "refused": {
-  "stage": "question",
+  "phase": "question",
   "reasons": [
    {
     "field": "/items/0/proposition",

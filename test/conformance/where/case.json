@@ -3,8 +3,8 @@
   {"batch": "01-world.json", "status": 0},
   {"ask": "where", "input": "where-feast.json", "status": 0, "answer": "where-feast-answer.json"},
   {"ask": "where", "input": "where-year-11.json", "status": 0, "answer": "where-year-11-answer.json"},
-  {"ask": "where", "input": "where-missing-entity.json", "status": 1, "stage": "question", "reasons": "where-missing-entity-reasons.json"},
-  {"ask": "where", "input": "where-place-in-at.json", "status": 1, "stage": "question", "reasons": "where-place-in-at-reasons.json"},
+  {"ask": "where", "input": "where-missing-entity.json", "status": 1, "phase": "question", "reasons": "where-missing-entity-reasons.json"},
+  {"ask": "where", "input": "where-place-in-at.json", "status": 1, "phase": "question", "reasons": "where-place-in-at-reasons.json"},
   {"ask": "where", "input": "where-visit-during.json", "with": "with-visit.json", "status": 0, "answer": "where-visit-during-answer.json"},
   {"ask": "where", "input": "where-visit-before.json", "with": "with-visit.json", "status": 0, "answer": "where-visit-before-answer.json"}
  ]

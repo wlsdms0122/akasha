@@ -190,7 +190,7 @@ struct CommandTests {
         
         // Then
         let refusal = """
-            {"refused": {"stage": "reference", "reasons": \
+            {"refused": {"phase": "reference", "reasons": \
             [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
             """
         #expect(result.status == 1)
@@ -209,7 +209,7 @@ struct CommandTests {
         
         // Then
         let refusal = """
-            {"refused": {"stage": "shape", "reasons": \
+            {"refused": {"phase": "shape", "reasons": \
             [{"op": null, "id": null, "file": null, "field": "", "problem": "form"}]}}
             """
         #expect(result.status == 1)
@@ -359,7 +359,7 @@ struct CommandTests {
         // Then
         #expect(exists == failed("akasha: path exists: \(path(existing))"))
         let refusal = """
-            {"refused": {"stage": "shape", "reasons": \
+            {"refused": {"phase": "shape", "reasons": \
             [{"op": null, "id": null, "file": "", "field": "", "problem": "form"}]}}
             """
         #expect(result.status == 1)
@@ -412,7 +412,7 @@ struct CommandTests {
         let result = sut.run { [] }
         
         // Then
-        let expected = Refusal.shape(StageRefusal(reasons: reasons.map { reason in
+        let expected = Refusal.shape(PhaseRefusal(reasons: reasons.map { reason in
             ShapeReason(file: reason[0], field: reason[1], problem: ShapeProblem(rawValue: reason[2]) ?? .form)
         }))
         #expect(result == CommandResult(standardOutput: text(expected.json), status: 1))
@@ -430,7 +430,7 @@ struct CommandTests {
         
         // Then
         let refusal = """
-            {"refused": {"stage": "shape", "reasons": \
+            {"refused": {"phase": "shape", "reasons": \
             [{"op": null, "id": null, "file": "akasha.json", "field": "/akasha", "problem": "version"}]}}
             """
         #expect(result.status == 1)
@@ -438,7 +438,7 @@ struct CommandTests {
         #expect(!FileManager.default.fileExists(atPath: path(world)))
     }
     
-    @Test("import holds the records to the stages, a shape reason at the record's file, and a refusal makes nothing")
+    @Test("import holds the records to the phases, a shape reason at the record's file, and a refusal makes nothing")
     func importRefusesRecords() throws {
         // Given
         let shape = try exportFolder([
@@ -461,7 +461,7 @@ struct CommandTests {
         
         // Then
         let shapeRefusal = """
-            {"refused": {"stage": "shape", "reasons": \
+            {"refused": {"phase": "shape", "reasons": \
             [{"op": null, "id": "inn", "file": "records/inn.json", "field": "/bogus", "problem": "extra"}]}}
             """
         #expect(result.status == 1)
@@ -487,7 +487,7 @@ struct CommandTests {
     }
     
     // MARK: - Public
-    @Test("ask answers of the world as stored, exits 0, and refuses a question with the question stage, exit 1")
+    @Test("ask answers of the world as stored, exits 0, and refuses a question with the question phase, exit 1")
     func askAnswers() throws {
         // Given
         try WorldBundle(url: world).create()
@@ -500,7 +500,7 @@ struct CommandTests {
         
         // Then
         #expect(found == CommandResult(standardOutput: text(try parser.parse(#"{"ids": ["mara"]}"#)), status: 0))
-        let refusal = #"{"refused": {"stage": "question", "reasons": [{"field": "", "problem": "form"}]}}"#
+        let refusal = #"{"refused": {"phase": "question", "reasons": [{"field": "", "problem": "form"}]}}"#
         #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
     }
     
@@ -540,7 +540,7 @@ struct CommandTests {
         
         // Then
         let refusal = """
-            {"refused": {"stage": "reference", "reasons": \
+            {"refused": {"phase": "reference", "reasons": \
             [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
             """
         #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))

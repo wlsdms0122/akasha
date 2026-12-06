@@ -13,8 +13,8 @@ struct WorldBundle {
         url.appending(path: "world.db")
     }
     
-    private var notWorld: StageRefusal<ShapeReason> {
-        StageRefusal(reasons: [ShapeReason(file: "", field: "", problem: .form)])
+    private var notWorld: PhaseRefusal<ShapeReason> {
+        PhaseRefusal(reasons: [ShapeReason(file: "", field: "", problem: .form)])
     }
     
     // MARK: - Initializer
@@ -68,7 +68,7 @@ struct WorldBundle {
             
             return WriteLock(database: database, world: world)
         } catch DatabaseError.busy {
-            throw StageRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])
+            throw PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])
         } catch DatabaseError.notDatabase {
             throw notWorld
         }

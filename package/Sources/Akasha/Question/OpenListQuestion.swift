@@ -8,7 +8,7 @@
 struct OpenListQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
-    static let input = #"{"kind"?: "undecided" | "time" | "source" | "way" | "claim"}"#
+    static let input = #"{"kind"?: "open" | "time" | "source" | "route" | "claim"}"#
     static let answer = "the open questions, of the given kind alone"
     
     private let world: WorldHistory

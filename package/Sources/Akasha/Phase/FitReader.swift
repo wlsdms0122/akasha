@@ -10,17 +10,17 @@
 /// `WorkBudget.fitSearches` searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
 struct FitReader {
     // MARK: - Property
-    private let stage: TimeStage
+    private let phase: TimePhase
     private let point: TimePoint
     
     /// The reference calendar, in which stretches are written.
     var reference: CalendarGrid? {
-        stage.reference
+        phase.reference
     }
     
     // MARK: - Initializer
     init(canon: Canon, point: TimePoint) {
-        self.stage = TimeStage(canon: canon, released: point)
+        self.phase = TimePhase(canon: canon, released: point)
         self.point = point
     }
     
@@ -28,12 +28,12 @@ struct FitReader {
     /// The stretches within `window`, as instants after instant 0 of the reference calendar.
     func answer(within window: DistanceRange) -> FitAnswer {
         // No record places the point, so nothing but the checks holds it.
-        guard let node = stage.node(of: point) else {
+        guard let node = phase.node(of: point) else {
             return FitAnswer(stretches: [], undecided: cells(of: window).map { [written($0)] } ?? [])
         }
         
-        let network = stage.network()
-        let isPlain = stage.constraints.allSatisfy { constraint in
+        let network = phase.network()
+        let isPlain = phase.constraints.allSatisfy { constraint in
             constraint.alternatives.allSatisfy { atoms in atoms.allSatisfy(isDifference) }
         }
         if isPlain, let answer = exact(node, in: network, within: window) {
@@ -139,7 +139,7 @@ struct FitReader {
     ) -> [DistanceRange] {
         guard placement.isWhole else { return [] }
         
-        let constraints = stage.constraints
+        let constraints = phase.constraints
         let rounded = constraints.flatMap { constraint in
             constraint.alternatives.flatMap { atoms in atoms.filter { !isDifference($0) }.flatMap(\.nodes) }
         }
@@ -271,7 +271,7 @@ struct FitReader {
     /// The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
     /// range.
     private func cuts(of node: Int, in solutions: [DistanceMatrix], window: DistanceRange) -> [Int]? {
-        let history = stage.history(of: solutions)
+        let history = phase.history(of: solutions)
         let nodes = checkedNodes(of: history).union([node])
         let travel = history.travel
         let thresholds = Set([0] + travel.routes.indices.compactMap { travel.least(ofRoute: $0)?.value })
@@ -349,7 +349,7 @@ struct FitReader {
         return pieces
     }
     
-    /// Whether the world passes the time and checks stages with the point held within `piece`; `nil` where the
+    /// Whether the world passes the time and checks phases with the point held within `piece`; `nil` where the
     /// search for its solutions is cut or finds too many.
     private func isFit(_ node: Int, in piece: DistanceRange, network: TimeNetwork) -> Bool? {
         guard piece.least.map({ (try? $0.value.negated()) != nil }) ?? true else { return nil }
@@ -358,7 +358,7 @@ struct FitReader {
         guard let solutions = held.exhaustiveSolutions() else { return nil }
         guard !solutions.isEmpty else { return false }
         
-        return TravelCheck(history: stage.history(of: solutions)).reasons().isEmpty
+        return TravelCheck(history: phase.history(of: solutions)).reasons().isEmpty
     }
     
     /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.

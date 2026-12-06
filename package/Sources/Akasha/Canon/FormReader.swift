@@ -133,7 +133,7 @@ final class FormReader {
         return true
     }
     
-    /// An id (AKASHA-1, Records), which the reference stage holds to `requirement`.
+    /// An id (AKASHA-1, Records), which the reference phase holds to `requirement`.
     func id(_ field: Field?, of requirement: ReferenceRequirement) -> String? {
         guard let field else { return nil }
         guard case let .string(text) = field.value, RecordID(text) != nil else {
@@ -167,7 +167,7 @@ final class FormReader {
         distinctIds(field, of: .branch)
     }
     
-    /// An array of at least one id, each once, which the reference stage holds to `requirement`.
+    /// An array of at least one id, each once, which the reference phase holds to `requirement`.
     func distinctIds(_ field: Field?, of requirement: ReferenceRequirement) -> [String]? {
         guard let field, let elements = array(field) else { return nil }
         guard !elements.isEmpty else {

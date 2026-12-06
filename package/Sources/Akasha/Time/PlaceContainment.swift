@@ -68,7 +68,7 @@ struct PlaceContainment {
         for place in within.keys {
             var chain: [String] = []
             var current = within[place]
-            // A cycle refuses at the shape stage; the visited check only keeps this loop finite.
+            // A cycle refuses at the shape phase; the visited check only keeps this loop finite.
             while let parent = current, parent != place, !chain.contains(parent) {
                 chain.append(parent)
                 current = within[parent]

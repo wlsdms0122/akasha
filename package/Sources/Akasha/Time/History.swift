@@ -6,7 +6,7 @@
 /// The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
 /// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
 /// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
-/// lies after another, and the checks stage reads the stages, stays and routes the time stage read, on its nodes.
+/// lies after another, and the checks phase reads the stages, stays and routes the time phase read, on its nodes.
 struct History {
     // MARK: - Property
     /// The stages of the world's entities and their readings in each branch; ages and personal time are read in the
