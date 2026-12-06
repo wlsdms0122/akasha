@@ -20,7 +20,7 @@ Instants, granules, dates, partial dates, windows, part lists and spans, and the
 
 ### Points
 
-Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names, and an effect with `lasts` has a point of its own where its lapse lies in world time ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)), which no anchor names either. An **anchor** names an event's point: an event id names its start, `{"event": <id>, "point": "start" | "end"}`, both fields given, names either, and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
+Each event has two **points**, its start and its end, and the end is not earlier than the start. The `from` and the `to` of a participant entry each place a point of the entry's own (Events in time), which no anchor names, and an effect with `lasts` has a point of its own where its lapse lies in world time ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)), which no anchor names either. An **anchor** names an event's point: `{"event": <id>, "point": "start" | "end"}`, both fields given, names either; an event id alone names the end as the anchor of an `after` form, and the start everywhere else: as the anchor of a `before` form, and where an anchor places a point at the event itself, such as a `from`, a `to`, an `until`, a proposition's `at` or `point` and a calendar's `start` (Time forms); and, in a `truth` question only, `{"mark": <name>}` names a mark's point ([AKASHA-6](../AKASHA-6/SPEC.md#marks)).
 
 A **history** gives every point an instant, meeting every constraint the records make, and fixes what else the records leave open ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Whether one exists is the time stage of [AKASHA-1](../AKASHA-1/SPEC.md).
 
@@ -54,13 +54,15 @@ A record places a point with a **time**: one form, or an array of one or more fo
 | `{"at": <date>, "part"?: <part list>}` | a granule the date names, or the window of the part list in it |
 | `{"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the granule the span places after the one holding the anchor, or the window of the part list in it |
 | `{"before": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}` | the same, placed before |
-| `{"after": <anchor>, "within"?: <span>}` | the instants from the anchor on, up to the end of the granule the span places after the one holding the anchor |
-| `{"before": <anchor>, "within"?: <span>}` | the instants up to the anchor, from the start of the granule the span places before the one holding the anchor |
+| `{"after": <anchor>, "within"?: <span>}` | the instants after the anchor's point, up to the end of the granule the span places after the one holding the anchor |
+| `{"before": <anchor>, "within"?: <span>}` | the instants before the anchor's point, from the start of the granule the span places before the one holding the anchor |
 | `{"part": <part list>}` | the window of the part list in any granule of its unit: at night, in a spring tide, in winter |
 
-With `ordinal`, the granule holding the anchor is counted as the first, so the span's finest number is one less ("the fifth day of the funeral"). `ordinal` with a finest number of 0 refuses at the shape stage. Without `within`, `after` and `before` reach without end.
+An event placed `after` or `before` another lies wholly outside it, as the `after` and `before` of Allen's interval algebra: an event id alone names the end of the event it follows and the start of the event it precedes (Points), and the anchor's point is a strict bound of the forms without `offset`, so its instant is not in their window. `{"after": "ev_war"}` is after the war was over, and `{"after": {"event": "ev_war", "point": "start"}}` after it began. An offset form places a whole granule, which may hold the anchor's point: an offset of 0 is the granule that holds it.
 
-Granules *n* after or before another are counted in order, crossing their parents: the granule after December's last day is January 1 of the next year. An offset of 0 is the anchor's own granule, so `{"after": "ev_funeral", "offset": {"day": 0}, "part": "night"}` is the night of the day the funeral began.
+With `ordinal`, the granule holding the anchor is counted as the first, so the span's finest number is one less: "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. `ordinal` with a finest number of 0 refuses at the shape stage. Without `within`, `after` and `before` reach without end.
+
+Granules *n* after or before another are counted in order, crossing their parents: the granule after December's last day is January 1 of the next year. An offset of 0 is the anchor's own granule, so `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the funeral began.
 
 The **form's granule** is, with `at`, the granule the date names, each one in turn where a partial date names many, and with `offset`, the granule the span places. The form's **unit** is that granule's unit, the date's unit or the span's unit.
 
@@ -174,6 +176,10 @@ The truth of a proposition across the histories the records allow is [AKASHA-2](
 **Two places at once in one stage.** A stage at two places at an instant is no longer a worldline, and the `travel` check and `located` read one place for a stage at an instant ([AKASHA-11](../AKASHA-11/SPEC.md)). Two bodies are two stages.
 
 **A merge's personal time given by the history**, anywhere between the least and the greatest of its stops'. Every age and `lived` after a merge would be `open`. The greatest says the one who came back together has lived all that either side lived.
+
+**An event id naming its start in every form.** "After the collision" was read as after the collision began, so an event the records put after it could fall while it was still going on, and the collision's effects were `open` at its start. Writers spelled out `{"event": <id>, "point": "end"}` to say after the event was over, and left it out where they meant the same. Writers mean after it was over, and the `after` of Allen's interval algebra means that. A record that means after the event began says so with `{"event": <id>, "point": "start"}`.
+
+**`after` and `before` holding the anchor's instant.** A meeting written `before` a participant's birth, with neither given a length, was allowed as a meeting of length 0 at the birth's instant, where the participant already exists, so the records were accepted where the writer had made a mistake. With the anchor's instant a strict bound, such a meeting leaves no history, and the batch refuses. Touching at one instant, the `meets` of the interval algebra, is not written with `after` or `before`.
 
 ## Notes
 
