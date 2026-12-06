@@ -1,0 +1,47 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_pafter",
+  "summary": "s",
+  "time": [
+   {
+    "at": {
+     "year": 1,
+     "month": 1
+    }
+   },
+   {
+    "after": "ev_sighting"
+   }
+  ],
+  "occurrence_of": "rc_patrol"
+ },
+ "start": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 13,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 31,
+   "hour": 23
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 13,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 31,
+   "hour": 23
+  }
+ }
+}

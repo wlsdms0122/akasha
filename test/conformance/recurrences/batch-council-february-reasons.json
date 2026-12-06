@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ev_cfeb",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 5,
+     "month": 2
+    }
+   },
+   "/occurrence_of": "rc_council"
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_cfeb",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_cfeb",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "rc_council",
+  "constraints": {
+   "/first": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   },
+   "/every": {
+    "year": 1
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "recurrence": "rc_council"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]

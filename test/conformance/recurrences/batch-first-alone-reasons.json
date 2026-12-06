@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ev_x",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 3
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_x",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_x",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 1,
+      "month": 3,
+      "day": 31,
+      "hour": 23
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "rc_x",
+  "constraints": {
+   "/first": [
+    {
+     "at": {
+      "year": 1
+     }
+    },
+    {
+     "after": "ev_x"
+    }
+   ],
+   "/every": {
+    "year": 1
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "recurrence": "rc_x"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]

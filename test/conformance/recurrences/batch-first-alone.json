@@ -1,0 +1,39 @@
+{
+ "rationale": "A recurrence whose first point lies in year 1 and after an event of year 3, with no occurrence",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_x",
+    "summary": "s",
+    "first": [
+     {
+      "at": {
+       "year": 1
+      }
+     },
+     {
+      "after": "ev_x"
+     }
+    ],
+    "every": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3
+     }
+    }
+   }
+  }
+ ]
+}

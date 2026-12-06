@@ -1,0 +1,170 @@
+{
+ "items": [
+  {
+   "label": "landing on day 6",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "calendar": "cal_moon"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_landing",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 31,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_landing",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "recurrence": "rc_feast"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 23
+       }
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "calendar": "cal_moon"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 31,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_landing",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 31,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_landing",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 31,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "recurrence": "rc_feast"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 31,
+        "hour": 23
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

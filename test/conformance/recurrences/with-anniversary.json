@@ -1,0 +1,55 @@
+{
+ "rationale": "A yearly anniversary of a founding, its third on February 10 of year 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_founding",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_anniv",
+    "summary": "s",
+    "first": {
+     "after": {
+      "event": "ev_founding",
+      "point": "start"
+     },
+     "offset": {
+      "day": 0
+     }
+    },
+    "every": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 10
+     }
+    },
+    "occurrence_of": "rc_anniv"
+   }
+  }
+ ]
+}

@@ -17,9 +17,10 @@ struct Lattice: Equatable {
     }
     
     // MARK: - Public
-    /// The greatest multiple of `step` not past `bound`.
+    /// The greatest of its instants not past `bound`.
     func rounded(_ bound: Bound) throws(TimeOverflow) -> Bound {
-        var value = try bound.value.flooredDivision(by: step).multiplied(by: step)
+        let steps = try bound.value.subtracting(phase).flooredDivision(by: step)
+        var value = try steps.multiplied(by: step).adding(phase)
         if bound.isStrict, value == bound.value {
             value = try value.subtracting(step)
         }

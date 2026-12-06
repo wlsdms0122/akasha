@@ -1,0 +1,41 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_rent_p",
+  "summary": "s",
+  "time": {
+   "at": {
+    "year": 2
+   }
+  },
+  "occurrence_of": "rc_rent"
+ },
+ "start": {
+  "earliest": {
+   "year": 2,
+   "month": 1,
+   "day": 31,
+   "hour": 0
+  },
+  "latest": {
+   "year": 2,
+   "month": 1,
+   "day": 31,
+   "hour": 23
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 2,
+   "month": 1,
+   "day": 31,
+   "hour": 0
+  },
+  "latest": {
+   "year": 2,
+   "month": 3,
+   "day": 31,
+   "hour": 23
+  }
+ }
+}

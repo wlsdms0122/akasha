@@ -1,0 +1,57 @@
+{
+ "rationale": "Two rent payments with no time, the second 28 days after the first",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_rent",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 31
+     }
+    },
+    "every": {
+     "month": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rent_p",
+    "summary": "s",
+    "occurrence_of": "rc_rent"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rent_q",
+    "summary": "s",
+    "occurrence_of": "rc_rent"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_rent",
+    "holds": {
+     "elapsed": {
+      "from": "ev_rent_p",
+      "to": "ev_rent_q",
+      "value": {
+       "day": 28
+      }
+     }
+    }
+   }
+  }
+ ]
+}

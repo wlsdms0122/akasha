@@ -1,0 +1,41 @@
+{
+ "marks": {
+  "moment": {
+   "time": {
+    "at": {
+     "year": 4,
+     "month": 3,
+     "day": 20
+    }
+   }
+  },
+  "festival": {
+   "time": {
+    "after": {
+     "mark": "moment"
+    },
+    "offset": {
+     "year": 0
+    }
+   },
+   "occurrence_of": "rc_lantern"
+  }
+ },
+ "items": [
+  {
+   "label": "festival past",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "moment"
+     },
+     "time": {
+      "after": {
+       "mark": "festival"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
