@@ -21,6 +21,9 @@ struct StageMap {
     /// By the stop's event and then its entity, the stages the stop may belong to, one stage in every branch its event
     /// holds in.
     private let stops: [String: [String: [StageKey]]]
+    /// By the stop's event and then its entity, the ways it and the stops before it that may share a stage with it
+    /// belong to stages, no stage holding two of them in a shared branch: each by stop, the stage it belongs to.
+    private let stopChoices: [String: [String: [[String: StageKey]]]]
     /// By branch, the stop's event and its entity, the node the origin of the stop's reading there is bound to, which
     /// a start continuing the stop reads.
     private let lags: [String?: [String: [String: Int]]]
@@ -102,11 +105,13 @@ struct StageMap {
         }
         
         var stops: [String: [String: [StageKey]]] = [:]
+        var stopChoices: [String: [String: [[String: StageKey]]]] = [:]
         var lags: [String?: [String: [String: Int]]] = [:]
         var stopped: [String?: Set<StageKey>] = [:]
         for entity in entities {
             let line = stagesOfEntity[entity] ?? []
             let stopsOfEntity = named[entity] ?? []
+            var candidatesOfStop: [String: [StageKey]] = [:]
             for (event, stage) in stopsOfEntity {
                 let held = holders[event] ?? []
                 let successors = continued[entity]?[event] ?? []
@@ -127,10 +132,16 @@ struct StageMap {
                 }
                 // A stop belongs to one stage in every branch its event holds in.
                 candidates.removeAll { key in !held.allSatisfy { isIn(key, $0) } }
+                candidatesOfStop[event] = candidates
+            }
+            let chosen = Self.stopChoices(of: candidatesOfStop, holders: holders)
+            for (event, choices) in chosen.choices {
+                let candidates = chosen.candidates[event] ?? []
                 stops[event, default: [:]][entity] = candidates
-                for branch in held {
+                stopChoices[event, default: [:]][entity] = choices
+                for branch in holders[event] ?? [] {
                     lags[branch, default: [:]][event, default: [:]][entity] = table.makeNode()
-                    stopped[branch, default: []].formUnion(candidates)
+                    stopped[branch, default: []].formUnion(candidatesOfStop[event] ?? [])
                 }
             }
         }
@@ -187,6 +198,7 @@ struct StageMap {
         self.stagesOfEntity = stagesOfEntity
         self.holders = holders
         self.stops = stops
+        self.stopChoices = stopChoices
         self.lags = lags
         self.starts = starts
         self.froms = froms
@@ -249,6 +261,12 @@ struct StageMap {
     
     func stopStages(of entity: String, at event: String) -> [StageKey] {
         stops[event]?[entity] ?? []
+    }
+    
+    /// The ways the stop of `entity` in `event` and the stops before it that may share a stage with it belong to
+    /// stages, each by stop, as `stopChoices` holds them.
+    func stopChoices(of entity: String, at event: String) -> [[String: StageKey]] {
+        stopChoices[event]?[entity] ?? []
     }
     
     func lag(ofStopOf entity: String, at event: String, in branch: String?) -> Int? {
@@ -362,6 +380,71 @@ struct StageMap {
     }
     
     // MARK: - Private
+    /// By stop, the ways of `stopChoices` from each stop's candidates, and the candidates each keeps in some way of
+    /// every stop: stops that hold in a shared branch and may belong to a shared stage are chosen together, as a stage
+    /// has at most one stop. A stop's ways are those of the stops before it in its group and itself, so a record's
+    /// constraint reads no stop after it. Past `stage_choices` combinations of one group, each of its stops is chosen
+    /// alone.
+    private static func stopChoices(
+        of candidates: [String: [StageKey]],
+        holders: [String: [String?]]
+    ) -> (choices: [String: [[String: StageKey]]], candidates: [String: [StageKey]]) {
+        func isShared(_ stop: String, _ other: String) -> Bool {
+            let held = holders[stop] ?? []
+            
+            return holders[other]?.contains { held.contains($0) } == true
+        }
+        func mayMeet(_ stop: String, _ other: String) -> Bool {
+            isShared(stop, other) && candidates[stop]?.contains { candidates[other]?.contains($0) == true } == true
+        }
+        
+        var choices: [String: [[String: StageKey]]] = [:]
+        var kept = candidates
+        var left = candidates.keys.sorted()
+        while !left.isEmpty {
+            var group = [left.removeFirst()]
+            var index = 0
+            while index < group.count {
+                let joined = left.filter { mayMeet(group[index], $0) }
+                group += joined
+                left.removeAll { joined.contains($0) }
+                index += 1
+            }
+            group.sort()
+            
+            var isWithin = group.count > 1
+            var count = 1
+            for stop in group where isWithin {
+                let product = count.multipliedReportingOverflow(by: candidates[stop]?.count ?? 0)
+                count = product.overflow ? .max : product.partialValue
+                isWithin = ResourceLimits.current.allows(count, within: .stageChoices)
+            }
+            guard isWithin else {
+                for stop in group {
+                    choices[stop] = (candidates[stop] ?? []).map { [stop: $0] }
+                }
+                continue
+            }
+            
+            var ways: [[String: StageKey]] = [[:]]
+            for stop in group {
+                ways = ways.flatMap { way in
+                    (candidates[stop] ?? []).compactMap { key in
+                        guard !way.contains(where: { $0.value == key && isShared($0.key, stop) }) else { return nil }
+                        
+                        return way.merging([stop: key]) { first, _ in first }
+                    }
+                }
+                choices[stop] = ways
+            }
+            for stop in group {
+                kept[stop] = (candidates[stop] ?? []).filter { key in ways.contains { $0[stop] == key } }
+            }
+        }
+        
+        return (choices: choices, candidates: kept)
+    }
+    
     /// For each stop the reading's start is `from`, the stages that stop may belong to, and the branch it is read in;
     /// none for a first stage. No stage where that branch is not known, as for a stop whose event holds in several
     /// branches but not in `branch`. In a course there is at most one.
