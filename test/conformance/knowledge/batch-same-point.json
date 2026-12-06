@@ -1,0 +1,129 @@
+{
+ "rationale": "kael learns of the poisoning and forgets it in one event, and forgets and learns that it happened in it; mara comes to believe kael did it and gives it up in another",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poison",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forget",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison"
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison",
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_poison"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_poison"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_poison"
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_doubt",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_poison"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_poison"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_poison",
+        "entity": "kael"
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

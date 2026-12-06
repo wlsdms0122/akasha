@@ -1,0 +1,113 @@
+{
+ "rationale": "kael forgets who poisoned the cup and still knows that it was poisoned, learns of it twice in one event, and gives up believing it while he learns it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poison",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forget",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_poison"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_poison"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_remind",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison"
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison"
+     },
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_poison"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_poison"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
