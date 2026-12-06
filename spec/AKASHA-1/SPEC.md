@@ -75,7 +75,7 @@ A value that may take one of several forms is held to the one its **discriminato
 | a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) | which one of `attribute`, `relation` it holds |
 | a proposition ([AKASHA-2](../AKASHA-2/SPEC.md)) | which one of `did`, `knows`, `believes`, `says`, `exists`, `located`, `age`, `lived`, `elapsed`, `precedes`, `when`, `fluent`, `not`, `in`, `text` it holds |
 | a time ([AKASHA-8](../AKASHA-8/SPEC.md)) | an array: an array of time forms; an object: one time form |
-| a time form ([AKASHA-8](../AKASHA-8/SPEC.md)) | the first of `at`, `after`, `before` it holds; with `after` or `before`, an offset form when it holds `offset` and a `within` form when it does not; holding none of them, a part form when it holds `part` |
+| a time form ([AKASHA-8](../AKASHA-8/SPEC.md)) | the first of `at`, `after`, `before` it holds; with `after` or `before`, an offset form when it holds `offset` and `{"after": <anchor>}` or `{"before": <anchor>}` when it does not; holding none of them, a part form when it holds `part` |
 | an anchor ([AKASHA-8](../AKASHA-8/SPEC.md)) | a string: an event id; an object: `event`, or, in a `truth` question only, `mark` ([AKASHA-6](../AKASHA-6/SPEC.md)) |
 | a `learns` effect's `of` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an event id; an object: an event selector, by which one of `during`, `involves` it holds |
 | a `learns` effect's `from`, an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an entity id; an object: `{"entity", "stage"}` |

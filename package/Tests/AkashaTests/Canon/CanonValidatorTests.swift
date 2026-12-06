@@ -74,7 +74,9 @@ struct CanonValidatorTests {
             #"""
             {"type": "event", "id": "ev_meeting", "summary": "meeting", "place": "inn", "public": true,
              "time": [{"after": "ev_birth", "offset": {"day": 20}, "ordinal": true, "part": "night"},
-                      {"before": {"event": "ev_birth", "point": "end"}, "within": {"day": 3}}],
+                      {"before": {"event": "ev_birth", "point": "end"}},
+                      {"before": {"event": "ev_birth", "point": "end"},
+                       "offset": {"least": {"day": 0}, "most": {"day": 3}}}],
              "duration": {"hour": 2},
              "participants": [
                {"entity": "mara", "stage": "ev_birth", "role": "host", "place": "city", "from": {"after": "ev_birth"},
@@ -225,6 +227,10 @@ struct CanonValidatorTests {
             #"""
             {"type": "statement", "id": "st_f", "holds": {"elapsed": {"from": "ev", "to": "ev",
              "value": {"year": 1, "era": "new"}}}}
+            """#,
+            #"""
+            {"type": "statement", "id": "st_g", "holds": {"when": {"point": "ev", "time": {"after": "ev",
+             "within": {"day": 2}}}}}
             """#
         )
         
@@ -239,7 +245,8 @@ struct CanonValidatorTests {
             reason("st_d", "/holds/when/time", .form),
             reason("st_e", "/holds/age/value", .form),
             reason("st_e", "/holds/age/at/at/era", .form),
-            reason("st_f", "/holds/elapsed/value/era", .form)
+            reason("st_f", "/holds/elapsed/value/era", .form),
+            reason("st_g", "/holds/when/time/within", .extra)
         ]))
     }
     
@@ -692,7 +699,7 @@ struct CanonValidatorTests {
             #"{"type": "event", "id": "ev_c", "summary": "s", "time": {"at": {"day": 1}, "part": "night"}}"#,
             #"""
             {"type": "event", "id": "ev_d", "summary": "s", "duration": {"day": 1},
-             "time": {"after": "ev_a", "within": {"day": 2}}}
+             "time": [{"after": "ev_a"}, {"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 2}}}]}
             """#,
             #"""
             {"type": "event", "id": "ev_e", "summary": "s",

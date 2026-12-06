@@ -35,7 +35,7 @@ enum CalendarValue: Equatable {
         case let .form(.offset(_, _, _, _, part), pointer, _):
             return part == nil ? [] : [pointer.appending("part")]
             
-        case .range, .form(.within, _, _):
+        case .range, .form(.bound, _, _):
             return []
             
         case let .form(.part, pointer, _):

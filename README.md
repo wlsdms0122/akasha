@@ -59,7 +59,7 @@ A world that holds any time, date or span holds exactly one calendar without `ba
  "parts": [{"name": "night", "of": "day", "from": 21, "to": 4}, {"name": "summer", "of": "year", "from": 6, "to": 8}]}
 ```
 
-A **date** names units from the first, without a gap: `{"year": 320, "month": 6, "day": 14}`. A **span** is a length in units: `{"day": 3}`, `{"month": 1, "day": 3}`. Wherever a span goes but in `within`, a range of spans may go instead, for a length known only within bounds: `{"least": {"year": 10000000}, "most": {"year": 100000000}}` is ten to a hundred million years. `least` may place no farther than `most` from any granule, and nearer from some; ends that place alike from every granule are the span itself and refuse.
+A **date** names units from the first, without a gap: `{"year": 320, "month": 6, "day": 14}`. A **span** is a length in units: `{"day": 3}`, `{"month": 1, "day": 3}`. Wherever a span goes, a range of spans may go instead, for a length known only within bounds: `{"least": {"year": 10000000}, "most": {"year": 100000000}}` is ten to a hundred million years. `least` may place no farther than `most` from any granule, and nearer from some; ends that place alike from every granule are the span itself and refuse.
 
 ### Entity and place ([AKASHA-5](spec/AKASHA-5/SPEC.md#entities))
 
@@ -137,7 +137,8 @@ Akasha does not read a rule's text. A world with branch records has branches: an
 
 ```json
 {"type": "event", "id": "ev_bram_returns", "summary": "Bram rides home to Millford",
- "branches": ["br_leaves"], "time": {"after": "ev_wedding", "within": {"day": 5}}, "place": "millford",
+ "branches": ["br_leaves"],
+ "time": [{"after": "ev_wedding"}, {"after": "ev_wedding", "offset": {"least": {"day": 0}, "most": {"day": 5}}}], "place": "millford",
  "participants": [{"entity": "bram"}], "effects": [{"kind": "location", "entity": "bram", "place": "millford", "means": "horse"}]}
 ```
 
@@ -184,10 +185,10 @@ A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an arr
 |---|---|
 | `{"at": <date>, "part"?: <part>}` | the date's granule, or that part of it |
 | `{"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part>}` | the granule the span places after the anchor's; `before` likewise |
-| `{"after": <anchor>, "within"?: <span>}` | after the anchor's point, not at it, up to the end of the granule the span places; `before` likewise |
+| `{"after": <anchor>}` | after the anchor's point, not at it, without end; `before` likewise |
 | `{"part": <part>}` | that part of any granule: at night, in summer |
 
-`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
+`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
 
 ## 6. Questions
 

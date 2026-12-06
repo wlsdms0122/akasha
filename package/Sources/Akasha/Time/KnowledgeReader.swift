@@ -185,7 +185,7 @@ struct KnowledgeReader {
         func noteTime(_ time: Time) {
             for form in time.forms {
                 switch form {
-                case let .offset(_, anchor, _, _, _), let .within(_, anchor, _):
+                case let .offset(_, anchor, _, _, _), let .bound(_, anchor):
                     noteEvent(anchor.event)
                     
                 default:
