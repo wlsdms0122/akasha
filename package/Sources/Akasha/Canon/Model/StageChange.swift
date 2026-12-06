@@ -13,7 +13,7 @@ enum StageChange: Equatable {
     case stop(stage: String?)
     /// The start of a later stage, continuing the greatest personal time at the stops of the entity the events of
     /// `from` hold, in the order recorded.
-    case laterStart(from: [String], lived: Span?)
+    case laterStart(from: [String], lived: SpanRange?)
     
     var isStart: Bool {
         guard case .stop = self else { return true }
@@ -29,7 +29,7 @@ enum StageChange: Equatable {
         let stage = reader.stage(object.field("stage"), of: entity)
         let continued = entity.map { ReferenceRequirement.stop(of: $0, branches: branches) } ?? .event
         let from = Self.stops(object.field("from"), of: continued, reader: reader)
-        let lived = Span(object.field("lived"), reader: reader)
+        let lived = SpanRange(object.field("lived"), reader: reader)
         let holdsEnds = object.holds("ends")
         let holdsFrom = object.holds("from")
         let holdsLived = object.holds("lived")

@@ -682,7 +682,7 @@ struct StageTimeReader {
         _ entity: String,
         at event: String,
         from stops: [String],
-        lived: Span?
+        lived: SpanRange?
     ) -> [TimeConstraint] {
         guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
         
@@ -855,7 +855,7 @@ struct StageTimeReader {
         stage: String?,
         from: Int,
         to: Int,
-        _ value: Span,
+        _ value: SpanRange,
         isNegated: Bool
     ) -> TimeConstraint {
         let range: DistanceRange

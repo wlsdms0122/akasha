@@ -16,6 +16,38 @@ struct SpanMeasure {
         self.keys = keys
     }
     
+    /// The span's unit and keys, its finest number one less where `isOrdinal` (AKASHA-8, Time forms).
+    init(_ span: Span, in grid: CalendarGrid, isOrdinal: Bool) throws(TimeOverflow) {
+        var chainKeys: [SpanKey] = []
+        var cycle: (unit: GridUnit, count: Int)?
+        for member in span.object.members where member.name != "calendar" {
+            guard case let .number(number) = member.value, let count = number.integer else { throw TimeOverflow() }
+            
+            let unit = try grid.unit(named: member.name)
+            if case .cycle = unit {
+                cycle = (unit, count)
+            } else {
+                chainKeys.append(SpanKey(level: unit.level, count: count))
+            }
+        }
+        chainKeys.sort { $0.level < $1.level }
+        if isOrdinal, let finest = chainKeys.last {
+            chainKeys[chainKeys.count - 1] = SpanKey(level: finest.level, count: finest.count - 1)
+        } else if isOrdinal, let current = cycle {
+            cycle = (current.unit, current.count - 1)
+        }
+        guard let cycle else {
+            guard let finest = chainKeys.last else { throw TimeOverflow() }
+            
+            self.init(unit: .chain(level: finest.level), keys: chainKeys)
+            return
+        }
+        
+        let cycleKey = SpanKey(level: cycle.unit.level, count: try cycle.count.multiplied(by: cycle.unit.stride))
+        let unit = chainKeys.last.map { GridUnit.chain(level: $0.level) } ?? cycle.unit
+        self.init(unit: unit, keys: [cycleKey] + chainKeys)
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

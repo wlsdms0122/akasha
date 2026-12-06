@@ -13,6 +13,8 @@ enum CalendarValue: Equatable {
     /// Instants and granules).
     case date(CalendarDate, at: JSONPointer, isPartialAllowed: Bool)
     case span(Span, at: JSONPointer)
+    /// A range of two spans, each a value of its own (AKASHA-3, Spans).
+    case range(SpanRange, at: JSONPointer)
     /// A time form: its date, a partial one where `isPartialDateAllowed`, and its `ordinal` and part list, which its
     /// date or span gives a calendar and a unit (AKASHA-8, Time forms). Its spans are values of their own.
     case form(TimeForm, at: JSONPointer, isPartialDateAllowed: Bool)
@@ -33,7 +35,7 @@ enum CalendarValue: Equatable {
         case let .form(.offset(_, _, _, _, part), pointer, _):
             return part == nil ? [] : [pointer.appending("part")]
             
-        case .form(.within, _, _):
+        case .range, .form(.within, _, _):
             return []
             
         case let .form(.part, pointer, _):

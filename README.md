@@ -59,7 +59,7 @@ A world that holds any time, date or span holds exactly one calendar without `ba
  "parts": [{"name": "night", "of": "day", "from": 21, "to": 4}, {"name": "summer", "of": "year", "from": 6, "to": 8}]}
 ```
 
-A **date** names units from the first, without a gap: `{"year": 320, "month": 6, "day": 14}`. A **span** is a length in units: `{"day": 3}`, `{"month": 1, "day": 3}`.
+A **date** names units from the first, without a gap: `{"year": 320, "month": 6, "day": 14}`. A **span** is a length in units: `{"day": 3}`, `{"month": 1, "day": 3}`. Wherever a span goes but in `within`, a range of spans may go instead, for a length known only within bounds: `{"least": {"year": 10000000}, "most": {"year": 100000000}}` is ten to a hundred million years. `least` may place no farther than `most` from any granule, and nearer from some; ends that place alike from every granule are the span itself and refuse.
 
 ### Entity and place ([AKASHA-5](spec/AKASHA-5/SPEC.md#entities))
 
