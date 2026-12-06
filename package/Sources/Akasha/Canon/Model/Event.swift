@@ -6,6 +6,24 @@
 /// A record of type `event`.
 struct Event: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""summary": <string>, what happened, in the author's words"#,
+        #""place"?: <place id>, where it happens"#,
+        #""participants"?: [<participant>], those present"#,
+        #""involves"?: [{"entity": <entity id>, "stage"?: <event id>}], those it concerns who are not present"#,
+        #""time"?: <time>, places its start, and its end too where it has neither duration nor end"#,
+        #""duration"?: <span>, how long it lasts"#,
+        #""end"?: <time>, places its end"#,
+        #""public"?: true, everyone comes to know it"#,
+        #""others"?: true, more were present than participants lists"#,
+        #""uses"?: [{"entity": <entity id>, "stage"?: <event id>, and "of": <event id> or "that": <proposition>}], "#
+            + "what each entity named acts on knowing",
+        #""effects"?: [<effect>], what it changes, at its end, but an exists start, at its start"#,
+        #""occurrence_of"?: <recurrence id>, it is an occurrence of the recurrence"#,
+        #""branches"?: [<branch id>], at least one, each once: it holds in these branches alone"#
+    ]
+    
     let summary: String
     let place: String?
     let participants: [Participant]?

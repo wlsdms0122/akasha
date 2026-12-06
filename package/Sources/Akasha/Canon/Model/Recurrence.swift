@@ -6,6 +6,16 @@
 /// A record of type `recurrence`: something that happens again and again.
 struct Recurrence: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""summary": <string>, what recurs"#,
+        #""first": <time>, where the first occurrence starts"#,
+        #""every": <span>, how far apart the occurrences start"#,
+        #""until"?: <anchor>, no occurrence starts after it"#,
+        #""branches"?: [<branch id>], as for an event"#,
+        #"An occurrence is recorded as an event with "occurrence_of" only where something is said about it."#
+    ]
+    
     let summary: String
     /// Where the first occurrence starts.
     let first: Time
