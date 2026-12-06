@@ -16,7 +16,7 @@ The rules of [AKASHA-1](../AKASHA-1/SPEC.md) to [AKASHA-5](../AKASHA-5/SPEC.md) 
 
 Every question is asked of the world as it stands, or of the copy a batch leaves, as for a dry run ([AKASHA-1](../AKASHA-1/SPEC.md)); a batch that refuses makes the question refuse with the batch's refusal. A question's input is a JSON object, and its answer is a JSON object, each of the form its row below gives.
 
-A question whose input is not of its form, or that names an id the world does not hold or, where its input holds an event id, a recurrence id, a branch id or an anchor, a record of another type, refuses. An id in an input is of its form only under the grammar of [AKASHA-1](../AKASHA-1/SPEC.md#records). A `stage` in an input that names an event holding no start of the input's entity refuses as a record of another type does. The refusal is:
+A question whose input is not of its form, or that names an id the world does not hold or, where its input holds an event id, a recurrence id, a branch id or an anchor, a record of another type, refuses. An id in an input is of its form only under the grammar of [AKASHA-1](../AKASHA-1/SPEC.md#records). A `stage` in an input that names an event holding no start of the input's entity refuses as a record of another type does. In a world without a reference calendar, a date, a span, a part list or an `age` proposition in an input is not of its form. The refusal is:
 
 ```
 {"refused": {"stage": "question", "reasons": [{"field": <JSON Pointer>, "problem": <problem>}, ...]}}

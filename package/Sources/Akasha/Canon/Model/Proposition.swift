@@ -63,6 +63,9 @@ indirect enum Proposition: Equatable {
         guard reader.problemCount == start, let proposition else { return nil }
         
         self = proposition
+        if case .age = proposition {
+            reader.add(.age(at: field.pointer))
+        }
     }
     
     /// The proposition of the form `key` names, from the object under `key`. A value built here may still be

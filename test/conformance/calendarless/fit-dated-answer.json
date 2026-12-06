@@ -1,0 +1,11 @@
+{
+ "refused": {
+  "stage": "question",
+  "reasons": [
+   {
+    "field": "/from",
+    "problem": "form"
+   }
+  ]
+ }
+}

@@ -21,6 +21,8 @@ struct History {
     private let nodes: [TimePoint: Int]
     /// How the reference calendar counts ages; `nil` where they are not counted (see `TimeFormReader.ageCount`).
     private let ageCount: AgeCount?
+    /// Whether the world holds a reference calendar, without which no age is counted.
+    private let hasReferenceCalendar: Bool
     /// By personal origin, the node of the base ages are counted from, where the reference calendar has `age`.
     private let ageBases: [Int: Int]
     
@@ -38,6 +40,7 @@ struct History {
         stays: StayTable,
         travel: TravelTime,
         ageCount: AgeCount?,
+        hasReferenceCalendar: Bool,
         ageBases: [Int: Int]
     ) {
         self.map = map
@@ -47,6 +50,7 @@ struct History {
         self.nodes = nodes
         self.reference = reference
         self.ageCount = ageCount
+        self.hasReferenceCalendar = hasReferenceCalendar
         self.ageBases = ageBases
     }
     
@@ -61,6 +65,7 @@ struct History {
             stays: stays,
             travel: travel.reading(in: branch),
             ageCount: ageCount,
+            hasReferenceCalendar: hasReferenceCalendar,
             ageBases: ageBases
         )
     }
@@ -76,6 +81,7 @@ struct History {
             stays: stays,
             travel: travel,
             ageCount: ageCount,
+            hasReferenceCalendar: hasReferenceCalendar,
             ageBases: ageBases
         )
     }
@@ -142,16 +148,17 @@ struct History {
     }
     
     /// The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted as the reference calendar counts
-    /// them, read as `personalTime(of:at:)` is.
+    /// them, read as `personalTime(of:at:)` is. In a world without a reference calendar, unbounded on both sides.
     func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
         guard
-            let ageCount,
             let origin = map.frames[stage]?.origin,
             let node = nodes[point],
             let personalTime = distance(fromNode: origin, toNode: node)
         else {
             return nil
         }
+        guard hasReferenceCalendar else { return AgeRange(uncountedAt: personalTime) }
+        guard let ageCount else { return nil }
         
         let base = ageCount.granularity == nil ? origin : ageBases[origin]
         guard let base, let counted = distance(fromNode: base, toNode: node) else { return nil }
