@@ -75,7 +75,7 @@ struct LastingStayTests {
         // Then
         #expect(constraints.count == 10)
         #expect(nodes == 13)
-        #expect(Self.fingerprint(of: constraints.map(\.alternatives)) == 3_632_101_664_088_608_028)
+        #expect(Self.fingerprint(of: constraints.map { Self.alternatives(of: $0.formula) }) == 3_632_101_664_088_608_028)
     }
     
     @Test("a place lies where its lasting stays put it, and between them where its moves allow", arguments: readings)
@@ -114,6 +114,24 @@ struct LastingStayTests {
     /// The `time` field placing an event in hour 0 of a day of month 1 of year 1.
     private static func hour(_ day: Int) -> String {
         #""time": {"at": {"year": 1, "month": 1, "day": \#(day), "hour": 0}}"#
+    }
+    
+    /// The formula multiplied out into the atoms of each way it holds, conjunctions in the order written.
+    private static func alternatives(of formula: TimeFormula) -> [[TimeAtom]] {
+        switch formula {
+        case let .atom(atom):
+            return [[atom]]
+            
+        case let .conjunction(children):
+            return children.reduce([[]]) { result, child in
+                let ways = alternatives(of: child)
+                
+                return result.flatMap { prefix in ways.map { prefix + $0 } }
+            }
+            
+        case let .disjunction(children):
+            return children.flatMap(alternatives)
+        }
     }
     
     /// An FNV-1a hash of the alternatives' descriptions, the same in every run.
