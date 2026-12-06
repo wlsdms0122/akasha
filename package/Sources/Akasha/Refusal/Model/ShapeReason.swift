@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-struct ShapeReason: StageReason {
+struct ShapeReason: PhaseReason {
     // MARK: - Property
-    /// The fields of a reason at the shape stage (AKASHA-1, Refusals), `op` named in full; `nil` is JSON `null`.
+    /// The fields of a reason at the shape phase (AKASHA-1, Refusals), `op` named in full; `nil` is JSON `null`.
     let operation: Int?
     let id: String?
     let file: String?

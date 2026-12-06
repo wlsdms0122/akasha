@@ -76,7 +76,7 @@ struct WorldCopy {
         return true
     }
     
-    /// A reason at the shape stage about the record with `id`, `field` within it: at its last `put` where the batch
+    /// A reason at the shape phase about the record with `id`, `field` within it: at its last `put` where the batch
     /// put it, or at its file `records/<id>.json` where that batch is an import's, and at its row of the world
     /// otherwise.
     func reason(

@@ -6,10 +6,10 @@
 /// The kind of an open question (AKASHA-6, Open questions), in the order of its table.
 enum OpenQuestionKind: String, CaseIterable {
     // MARK: - Property
-    case undecided
+    case open
     case time
     case source
-    case way
+    case route
     case claim
     
     /// Its place in the order of the table.

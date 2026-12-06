@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct CheckReason: StageReason {
+struct CheckReason: PhaseReason {
     // MARK: - Property
     /// The name of the failing check, and the fields the spec that defines it gives, in the order it gives them.
     let check: String

@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-struct ReferenceReason: StageReason {
+struct ReferenceReason: PhaseReason {
     // MARK: - Property
     /// The referring record, a JSON Pointer to the reference within it, and the id referred to.
     let id: String

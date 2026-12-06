@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-/// A batch refused at the first stage that finds anything (AKASHA-1, Validation), with every reason that stage finds.
+/// A batch refused at the first phase that finds anything (AKASHA-1, Validation), with every reason that phase finds.
 enum Refusal: Error, Equatable {
     // MARK: - Property
-    case shape(StageRefusal<ShapeReason>)
-    case reference(StageRefusal<ReferenceReason>)
-    case time(StageRefusal<TimeReason>)
-    /// Histories exist at the checks stage, so a batch's refusal reports the impact the batch would have had; a world
-    /// as stored that `ask` holds to the stages has none (AKASHA-7, Reading and changing the world).
-    case checks(StageRefusal<CheckReason>, impact: Impact?)
+    case shape(PhaseRefusal<ShapeReason>)
+    case reference(PhaseRefusal<ReferenceReason>)
+    case time(PhaseRefusal<TimeReason>)
+    /// Histories exist at the checks phase, so a batch's refusal reports the impact the batch would have had; a world
+    /// as stored that `ask` holds to the phases has none (AKASHA-7, Reading and changing the world).
+    case checks(PhaseRefusal<CheckReason>, impact: Impact?)
     
     /// As AKASHA-1, Refusals, writes it.
     var json: JSONValue {
@@ -35,8 +35,8 @@ enum Refusal: Error, Equatable {
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private
-    private func refused(_ stage: String, _ reasons: JSONValue) -> JSONMember {
-        let members = [JSONMember(name: "stage", value: .string(stage)), JSONMember(name: "reasons", value: reasons)]
+    private func refused(_ phase: String, _ reasons: JSONValue) -> JSONMember {
+        let members = [JSONMember(name: "phase", value: .string(phase)), JSONMember(name: "reasons", value: reasons)]
         
         return JSONMember(name: "refused", value: .object(JSONObject(distinct: members)))
     }

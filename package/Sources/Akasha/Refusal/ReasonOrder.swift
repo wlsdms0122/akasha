@@ -10,7 +10,7 @@ struct ReasonOrder {
     // MARK: - Initializer
     // MARK: - Public
     /// `reasons` in order, each once.
-    func arrange<Reason: StageReason>(_ reasons: [Reason]) -> [Reason] {
+    func arrange<Reason: PhaseReason>(_ reasons: [Reason]) -> [Reason] {
         var arranged: [Reason] = []
         let sorted = reasons.sorted { precedes(.array($0.members.map(\.value)), .array($1.members.map(\.value))) }
         for reason in sorted where arranged.last != reason {

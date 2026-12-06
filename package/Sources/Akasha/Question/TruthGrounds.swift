@@ -11,14 +11,14 @@ struct TruthGrounds {
     private let world: WorldHistory
     /// The names of the marks, by the ids of their events.
     private let marks: [String: String]
-    /// The ids of the records in the part, with the marks' own, where the question gives `part`.
-    private let part: Set<String>?
+    /// The ids of the records in the subset, with the marks' own, where the question gives `subset`.
+    private let subset: Set<String>?
     
     // MARK: - Initializer
-    init(world: WorldHistory, marks: [String: String], part: Set<String>?) {
+    init(world: WorldHistory, marks: [String: String], subset: Set<String>?) {
         self.world = world
         self.marks = marks
-        self.part = part
+        self.subset = subset
     }
     
     // MARK: - Public
@@ -42,11 +42,11 @@ struct TruthGrounds {
     }
     
     // MARK: - Private
-    /// The set a deletion filter leaves of the records that make a constraint, or of those in the part: it drops each
+    /// The set a deletion filter leaves of the records that make a constraint, or of those in the subset: it drops each
     /// in ascending code point order where the rest still give the truth. The marks always stay and are not listed.
-    /// As in `TimeStage.minimalConflict`, the next record kept is found by halving, as more records decide more.
+    /// As in `TimePhase.minimalConflict`, the next record kept is found by halving, as more records decide more.
     private func records(deciding proposition: Proposition, as truth: Truth, in branch: String?) -> [String] {
-        let records = world.supervaluation.ids.filter { id in marks[id] == nil && (part?.contains(id) ?? true) }
+        let records = world.supervaluation.ids.filter { id in marks[id] == nil && (subset?.contains(id) ?? true) }
         var kept: [String] = []
         // The kept records and the records from `start` on give the truth.
         var start = records.startIndex
@@ -71,9 +71,9 @@ struct TruthGrounds {
     
     /// Whether the records with the marks give the truth; a search cut at its limit gives none.
     private func gives(_ truth: Truth, of proposition: Proposition, over ids: [String], in branch: String?) -> Bool {
-        let part = Set(ids).union(marks.keys)
+        let subset = Set(ids).union(marks.keys)
         
-        return world.supervaluation.truth(of: proposition, in: branch, over: part) == truth
+        return world.supervaluation.truth(of: proposition, in: branch, over: subset) == truth
     }
     
     /// The readings of each side, where the proposition is true and where it is false, each listed where the other

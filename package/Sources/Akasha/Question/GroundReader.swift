@@ -17,7 +17,7 @@ struct GroundReader {
     private let branch: String?
     private let written: WrittenPropositions
     /// The stages a reference without `stage` at an anchor's point may mean, where it may mean more than one.
-    private let meanings: [(entity: String, point: TimePoint, stages: [StageKey])]
+    private let referents: [(entity: String, point: TimePoint, stages: [StageKey])]
     /// The stages each stop without `stage` may belong to, where it may belong to more than one.
     private let stops: [(entity: String, event: String, stages: [StageKey])]
     /// The stages whose personal time an `age` or `lived` reads at an anchor's point.
@@ -44,13 +44,13 @@ struct GroundReader {
                 propositions.append(statement.holds)
             }
         }
-        var meanings: [(entity: String, point: TimePoint, stages: [StageKey])] = []
+        var referents: [(entity: String, point: TimePoint, stages: [StageKey])] = []
         var personal: [(key: StageKey, point: TimePoint)] = []
         for reference in propositions.flatMap(Self.references) {
             let stages = map.stages(meant: reference.entity, stage: reference.stage, at: nil)
             if reference.stage == nil, stages.count > 1,
-               !meanings.contains(where: { $0.entity == reference.entity && $0.point == reference.point }) {
-                meanings.append((entity: reference.entity, point: reference.point, stages: stages))
+               !referents.contains(where: { $0.entity == reference.entity && $0.point == reference.point }) {
+                referents.append((entity: reference.entity, point: reference.point, stages: stages))
             }
             if reference.isPersonal {
                 for key in stages where !personal.contains(where: { $0.key == key && $0.point == reference.point }) {
@@ -75,7 +75,7 @@ struct GroundReader {
         self.world = world
         self.branch = branch
         self.written = written
-        self.meanings = meanings
+        self.referents = referents
         self.stops = stops
         self.personal = personal
     }
@@ -279,15 +279,15 @@ struct GroundReader {
     /// to, each by the event of its start, and the personal time of the stages `age` and `lived` read.
     private func stageReadings(over side: HistorySide, history: History) throws -> [GroundReading] {
         var readings: [GroundReading] = []
-        for meaning in meanings {
-            guard let node = history.node(of: meaning.point), let at = thing(of: meaning.point) else { continue }
+        for referent in referents {
+            guard let node = history.node(of: referent.point), let at = thing(of: referent.point) else { continue }
             
-            let meant = try meaning.stages.filter {
+            let meant = try referent.stages.filter {
                 try side.admits(TimeConstraint(history.map.holding($0, from: node, to: node)))
             }
             readings.append(GroundReading(
-                thing: object([JSONMember(name: "means", value: object([
-                    member("entity", meaning.entity),
+                thing: object([JSONMember(name: "referent", value: object([
+                    member("entity", referent.entity),
                     JSONMember(name: "at", value: at)
                 ]))]),
                 values: sorted(meant.map(\.json))

@@ -1,14 +1,14 @@
 //
-//  WayQuestionReader.swift
+//  RouteQuestionReader.swift
 //  Akasha
 //
 
-/// Reads the `way` open questions of a branch (AKASHA-11, Routes, Open questions; AKASHA-6, Open questions): each
+/// Reads the `route` open questions of a branch (AKASHA-11, Routes, Open questions; AKASHA-6, Open questions): each
 /// entity and two places with the pairs of stays of one stage there whose time between is less, in every history,
-/// than the known-way time of the trip, read as the `travel` check reads stays and stages. A pair is left out where
-/// that time is not decided, and where, past a mover, either place may contain the other when the trip leaves or
-/// arrives; of pairs with different times the least is written.
-struct WayQuestionReader {
+/// than the shortest recorded route time of the trip, read as the `travel` check reads stays and stages. A pair is
+/// left out where that time is not decided, and where, past a mover, either place may contain the other when the trip
+/// leaves or arrives; of pairs with different times the least is written.
+struct RouteQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
     private let containment: PlaceContainment
@@ -60,7 +60,7 @@ struct WayQuestionReader {
         }
         
         return found.map { key, entry in
-            OpenQuestionEntry(kind: .way, key: key, json: json(of: key, trips: entry.trips, known: entry.known))
+            OpenQuestionEntry(kind: .route, key: key, json: json(of: key, trips: entry.trips, known: entry.known))
         }
     }
     
@@ -84,7 +84,7 @@ struct WayQuestionReader {
         }
         
         return .object(JSONObject(distinct: [
-            JSONMember(name: "kind", value: .string(OpenQuestionKind.way.rawValue)),
+            JSONMember(name: "kind", value: .string(OpenQuestionKind.route.rawValue)),
             JSONMember(name: "entity", value: .string(key[0])),
             JSONMember(name: "places", value: .array(key.dropFirst().map { .string($0) })),
             JSONMember(name: "trips", value: .array(written)),
@@ -92,7 +92,8 @@ struct WayQuestionReader {
         ]))
     }
     
-    /// The most time between the pair and its known-way time, where the time is less than it in every history.
+    /// The most time between the pair and its shortest recorded route time, where the time is less than it in every
+    /// history.
     private func question(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
@@ -105,7 +106,7 @@ struct WayQuestionReader {
         var times: [Bound?] = []
         for means in means(pair, others: others, in: history) {
             for isPeriodicTaken in [false, true] {
-                times.append(knownWay(
+                times.append(shortestRouteTime(
                     between: first.place,
                     and: second.place,
                     means: means,
@@ -125,7 +126,7 @@ struct WayQuestionReader {
     /// The least total `travel` over chains of the routes for `means` that hold in the branch `travel` reads in, from
     /// a place containing `place` but not `other` to a place containing `other` but not `place`, taking the routes
     /// with `period` where `periodic` holds.
-    private func knownWay(
+    private func shortestRouteTime(
         between place: String,
         and other: String,
         means: String?,
