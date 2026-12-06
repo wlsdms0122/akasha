@@ -191,15 +191,19 @@ final class FormReader {
         return ids
     }
     
-    /// Reports `"form"` at each value an earlier one of the same key and stage holds unequal to it: values given at
-    /// one point, where each would stop the other and the key would hold neither (AKASHA-5, Fluents). A value `nil`, a
-    /// relation without `value`, is one value among them.
-    func oneValuePerKey<Key: Equatable>(
-        _ values: [(key: Key, stage: String?, value: JSONValue?, pointer: JSONPointer)]
+    /// Reports `"form"` at each change that, with an earlier one of the same key and stage, would leave a fluent
+    /// either starts not holding just after their point (AKASHA-5, Fluents): two starts of unequal values, each
+    /// stopping the other, or a start and a stop of one value. A value `nil`, a relation without `value`, is one value
+    /// among them.
+    func consistentChanges<Key: Equatable>(
+        _ changes: [(key: Key, stage: String?, value: JSONValue?, isStart: Bool, pointer: JSONPointer)]
     ) {
-        for (index, given) in values.enumerated() {
-            let conflicts = values[..<index].contains {
-                $0.key == given.key && $0.stage == given.stage && $0.value != given.value
+        for (index, given) in changes.enumerated() {
+            let conflicts = changes[..<index].contains { earlier in
+                guard earlier.key == given.key, earlier.stage == given.stage else { return false }
+                guard earlier.isStart || given.isStart else { return false }
+                
+                return earlier.isStart == given.isStart ? earlier.value != given.value : earlier.value == given.value
             }
             if conflicts {
                 report(.form, at: given.pointer)

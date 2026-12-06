@@ -1,0 +1,75 @@
+{
+ "rationale": "two events each preceding the other lie at one instant, one starting lia guarding kain and one stopping it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_guard",
+    "summary": "lia starts guarding kain",
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "guards",
+      "b": "kain"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_release",
+    "summary": "lia stops guarding kain",
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "guards",
+      "b": "kain",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_guard_first",
+    "holds": {
+     "precedes": {
+      "a": "ev_guard",
+      "b": "ev_release"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_release_first",
+    "holds": {
+     "precedes": {
+      "a": "ev_release",
+      "b": "ev_guard"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_watch",
+    "summary": "s",
+    "time": {
+     "after": "ev_guard"
+    }
+   }
+  }
+ ]
+}
