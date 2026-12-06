@@ -21,7 +21,7 @@ struct CommandHelp {
             ),
             CommandUsage(
                 name: "apply",
-                arguments: "<world> [--dry-run]",
+                arguments: "<world> [--dry-run] [--search <n>]",
                 input: "a batch",
                 output: "the impact of the accepted batch, or the refusal",
                 details: [
@@ -32,11 +32,13 @@ struct CommandHelp {
                     "The first stage that finds a fault refuses the whole batch, and the world is left as it was.",
                     #"A refusal is {"refused": {"stage": <stage>, "reasons": [<reason>]}}."#,
                     "With --dry-run it gives the same impact or refusal and leaves the world as it was."
+                ] + searchDetails + [
+                    "The impact reads the world before and the world after under the same n."
                 ]
             ),
             CommandUsage(
                 name: "ask",
-                arguments: "<world> <question> [--with <batch file>]",
+                arguments: "<world> <question> [--with <batch file>] [--search <n>]",
                 input: "the question's input",
                 output: "the answer, or the refusal",
                 details: [
@@ -47,6 +49,9 @@ struct CommandHelp {
                         + #"is answered in each branch, as {"branches": [{"branch": <id>, ...}]}."#,
                     #"A refusal is {"refused": {"stage": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}."#
+                ] + searchDetails + [
+                    #"Where a truth comes back undecided, ask again with a larger --search, or ask truth with "part" "#
+                        + "naming the records that bear on it, which decides it where they do."
                 ]
             ),
             CommandUsage(
@@ -61,14 +66,14 @@ struct CommandHelp {
             ),
             CommandUsage(
                 name: "import",
-                arguments: "<folder> <world>",
+                arguments: "<folder> <world> [--search <n>]",
                 input: "none",
                 output: "{} after making the world from the export in the folder, or the refusal",
                 details: [
                     "<world> must not exist.",
                     "The export's records are checked as one batch applied to an empty world, and a refusal makes "
                         + "nothing."
-                ]
+                ] + searchDetails
             ),
             CommandUsage(
                 name: "help",
@@ -79,6 +84,16 @@ struct CommandHelp {
                     "akasha --help is the same as akasha help."
                 ]
             )
+        ]
+    }
+    
+    /// What `--search <n>` does (AKASHA-10, Search limit), with the implementation's default.
+    private static var searchDetails: [String] {
+        [
+            "With --search <n>, each search for a history visits at most n branches "
+                + "(default \(TimeNetwork.visitLimit)).",
+            "A search that stops leaves a truth undecided, and the time stage refuses only a conflict it has found.",
+            "A larger n decides more, and never changes what is decided."
         ]
     }
     
@@ -125,6 +140,10 @@ struct CommandHelp {
         ] + commands + [
             "",
             "Every command but help writes one JSON value, and reads JSON where it reads input.",
+            "",
+            "apply, ask and import take --search <n>, the branches each search for a history visits before it "
+                + "stops (default \(TimeNetwork.visitLimit)): a small n answers quickly, and a larger one decides "
+                + "what a small one leaves undecided.",
             "",
             "Questions for ask: \(questions).",
             "",
