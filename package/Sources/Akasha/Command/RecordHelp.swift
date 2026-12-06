@@ -61,7 +61,8 @@ enum RecordHelp {
             + "it is not the event's, from and to where its presence begins and ends inside the event, lived how "
             + "much of its own time it lives there, and knows false where taking part is no way of knowing the "
             + "event.",
-        #"  <entity reference> is an entity id, or {"entity": <entity id>, "stage": <event id>}."#,
+        #"  <entity reference> is an entity id, such as "mara", or, to name one of its stages, "#
+            + #"{"entity": <entity id>, "stage": <event id>} with both fields."#,
         #"  <effect> is one of these; each but exists may hold "stage"?: <event id> beside its entity, a relation's "#
             + "a:",
         #"    {"kind": "exists", "entity": <entity id>}: the start of its first stage, such as a birth, at the "#
