@@ -5,9 +5,9 @@ Akasha keeps the records of one fictional world, the **canon**, and answers ques
 ## 1. What Akasha is
 
 - One world lives in one bundle, a folder such as `rivers.akasha`. Every work set in the world reads the same bundle.
-- The records are the canon. You write facts from the omniscient view. What a character says or believes is recorded as theirs, and Akasha computes its truth against the facts.
+- The records are the canon. You write facts from the omniscient view. What an entity says or believes is recorded as its own, and Akasha computes its truth against the facts.
 - Akasha refuses a change only when it is surely contradictory. What is unknown or undecided is accepted and kept open.
-- The records allow one or more histories. A proposition is `"true"` when it holds in every history, `"false"` when it holds in none, and `"open"` otherwise.
+- The records allow one or more histories, each a model of the records (a solution of their constraints); branching-time logic's "history" is what Akasha calls a branch. A proposition is `"true"` when it holds in every history, `"false"` when it holds in none, and `"open"` otherwise, supervaluation's indeterminate value.
 - Akasha does the arithmetic: dates, ages, elapsed time, travel, who knows what and when. You state what was said and compute nothing.
 
 The model, its terms and the list of specs are in [spec/README.md](spec/README.md). Each section below links the spec that decides the details.
@@ -34,11 +34,11 @@ Every command but `help` writes one JSON value to standard output. The exit stat
 
 1. Make the world once: `akasha init rivers.akasha` writes `{}`.
 2. Write a batch and apply it on standard input: `akasha apply rivers.akasha < batch.json`.
-3. Read the output. Exit 0 gives the **impact**: what the batch changed in dates, order, ages, fluents, truths and open questions. Exit 1 gives the **refusal**: the stage that refused and every reason. Fix the batch and apply it again. A refused batch changes nothing.
+3. Read the output. Exit 0 gives the **impact**: what the batch changed in dates, order, ages, fluents, truths and open questions. Exit 1 gives the **refusal**: the phase that refused and every reason. Fix the batch and apply it again. A refused batch changes nothing.
 4. To see what a batch would do without keeping it, add `--dry-run`: `akasha apply rivers.akasha --dry-run < batch.json`.
 5. Ask a question with its input on standard input: `echo '{"entity": "bram"}' | akasha ask rivers.akasha timeline`.
 6. To ask of the world as a batch would leave it, without applying it: `akasha ask rivers.akasha claims --with try.json < input.json`. A batch that refuses makes the question refuse with the batch's refusal.
-7. To read or edit the world as text: `akasha export rivers.akasha rivers-export` writes `akasha.json`, `records/<id>.json` and `log.jsonl`. `akasha import rivers-export rivers2.akasha` makes a new world from such a folder and holds every record to the same stages.
+7. To read or edit the world as text: `akasha export rivers.akasha rivers-export` writes `akasha.json`, `records/<id>.json` and `log.jsonl`. `akasha import rivers-export rivers2.akasha` makes a new world from such a folder and holds every record to the same phases.
 
 The world keeps every accepted batch with its `rationale` as its revision history. Write the rationale in the author's terms.
 
@@ -123,7 +123,7 @@ Akasha answers from what is written and nothing more. These rules explain most s
 
 A batch ([AKASHA-1](spec/AKASHA-1/SPEC.md#batches)) is `{"rationale": <string>, "ops": [<op>]}` with at least one op. An op is `{"op": "put", "record": <record>}`, which inserts the record or replaces the record with the same id whole, or `{"op": "delete", "id": <id>}`. A put never merges fields: to change one field, put the whole record again.
 
-Every record has a `type` and an `id`. An id is unique across all types and matches `[a-z][a-z0-9_-]*`, at most 200 characters. A field its type does not give refuses at the shape stage. Leave an optional field out rather than writing `null`: `"name": null` refuses with `form`.
+Every record has a `type` and an `id`. An id is unique across all types and matches `[a-z][a-z0-9_-]*`, at most 200 characters. A field its type does not give refuses at the shape phase. Leave an optional field out rather than writing `null`: `"name": null` refuses with `form`.
 
 ### Calendar ([AKASHA-3](spec/AKASHA-3/SPEC.md))
 
@@ -180,7 +180,7 @@ Leave out what the author has not decided. An event without `time` lies wherever
 
 ### Route ([AKASHA-11](spec/AKASHA-11/SPEC.md#routes))
 
-Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks stage, unless a `location` effect with `way` between them explains the move.
+Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
 
 ```json
 {"type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}}
@@ -188,7 +188,7 @@ Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), an
 
 ### Statement and claims ([AKASHA-2](spec/AKASHA-2/SPEC.md#statements))
 
-A **statement** is a proposition the canon asserts: `holds`, and optional `branches`. It narrows the histories to those where it is true, so it can refuse a later batch at the time stage.
+A **statement** is a proposition the canon asserts: `holds`, and optional `branches`. It narrows the histories to those where it is true, so it can refuse a later batch at the time phase.
 
 ```json
 {"type": "statement", "id": "st_cole_unaware",
@@ -285,23 +285,23 @@ Every question takes a JSON object on standard input and answers a JSON object (
 | `stages` | `{"entity"}` | `{"stages": [{"start", "from", "stops", "lived"}]}` |
 | `who` | `{"event"}` or `{"that": <proposition>}` | `{"participants", "involves", "knowers": [{"entity", "ways", "stops"}]}` |
 | `where` | `{"entity", "stage"?, "at"}` | `{"places": [{"place", "truth", "stays"}]}` |
-| `truth` | `{"items": [{"label", "proposition"}], "marks"?, "part"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
+| `truth` | `{"items": [{"label", "proposition"}], "marks"?, "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
 | `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `open` records, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
-A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case the implementation did not decide), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item ([AKASHA-6](spec/AKASHA-6/SPEC.md#grounds)). An input not of its form refuses with exit 1: `{"refused": {"stage": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
+A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case the implementation did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item ([AKASHA-6](spec/AKASHA-6/SPEC.md#grounds)). An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
 ## 9. Reading a refusal and an impact
 
-A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"stage", "reasons"}, "impact"?}`. The stages run in order, and the first that finds anything refuses:
+A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"phase", "reasons"}, "impact"?}`. The phases run in order, and the first that finds anything refuses:
 
 1. `shape`: the batch and the records have their forms. A reason has `op` (index in `ops`), `id`, `file`, `field` (a JSON Pointer into the record) and `problem` (`missing`, `extra`, `form`, `absent`, `count`, `cycle`, `locked` or `version`). A misspelt field is `extra`, and so is `within` on a person:
-   `{"refused": {"reasons": [{"field": "/nmae", "file": null, "id": "dara", "op": 0, "problem": "extra"}, {"field": "/within", "file": null, "id": "dara", "op": 0, "problem": "extra"}], "stage": "shape"}}`
+   `{"refused": {"phase": "shape", "reasons": [{"field": "/nmae", "file": null, "id": "dara", "op": 0, "problem": "extra"}, {"field": "/within", "file": null, "id": "dara", "op": 0, "problem": "extra"}]}}`
 2. `reference`: every id a record names exists and has the right type or kind. A reason has `id`, `field`, `target` and `problem` (`absent` or `mismatch`):
-   `{"refused": {"reasons": [{"field": "/place", "id": "ev_visit", "problem": "absent", "target": "dockside"}], "stage": "reference"}}`
-3. `time`: the records allow at least one history. The reasons are a minimal conflicting set of records, each with `says` (the values of the record that constrain time) and `points` (the range the rest of the set allows each point). Change or drop one of them.
+   `{"refused": {"phase": "reference", "reasons": [{"field": "/place", "id": "ev_visit", "problem": "absent", "target": "dockside"}]}}`
+3. `time`: the records allow at least one history. The reasons are a minimal conflicting set of records, each with `constraints` (the values of the record that constrain time) and `points` (the range the rest of the set allows each point). Change or drop one of them.
 4. `checks`: each check holds in some history. The only check is `travel`: a reason gives `entity`, `stays` (the two events), `gap` (the most time between them), `needed` and `route`. A checks refusal also carries the `impact` the batch would have had.
 
 An accepted batch writes its **impact** ([AKASHA-1](spec/AKASHA-1/SPEC.md#acceptance)), seven arrays: `records` (added, replaced or deleted, with an added event's range and a replaced record's changed fields), `moved` (events whose range changed), `order` (pairs of events whose order changed), `age` (participants' ages at their events), `fluent` (fluents and knowing that changed at an event), `truth` (claims and statements whose truth changed), and `open` (open questions opened or closed). Read it after every batch: a change you did not expect in `moved`, `truth` or `fluent` means the batch says more than you meant.
@@ -370,11 +370,12 @@ It is accepted (exit 0). In the impact, `records` lists the eight ids, each as `
 }
 ```
 
-It is refused at the checks stage (exit 1). The road takes three days, and the most time between the end of the fire and the start of the wedding is just under three days (`"strict": true`):
+It is refused at the checks phase (exit 1). The road takes three days, and the most time between the end of the fire and the start of the wedding is just under three days (`"strict": true`):
 
 ```json
 {
   "refused": {
+    "phase": "checks",
     "reasons": [
       {
         "check": "travel",
@@ -384,13 +385,12 @@ It is refused at the checks stage (exit 1). The road takes three days, and the m
         "route": "rt_coast_road",
         "stays": ["ev_fire", "ev_wedding"]
       }
-    ],
-    "stage": "checks"
+    ]
   }
 }
 ```
 
-The refusal also holds the `impact` the batch would have had, left out here. It opens a `way` question: Bram would need a faster way than any recorded route. The fix is the author's choice: Bram leaves the wedding, a faster route is added, or the wedding moves. Here the wedding moves to the 14th (`02-events-fixed.json`, the same batch with `"day": 14`), and it is accepted. Its impact, trimmed to `records`:
+The refusal also holds the `impact` the batch would have had, left out here. It opens a `route` question: Bram would need a faster route than any recorded one. The fix is the author's choice: Bram leaves the wedding, a faster route is added, or the wedding moves. Here the wedding moves to the 14th (`02-events-fixed.json`, the same batch with `"day": 14`), and it is accepted. Its impact, trimmed to `records`:
 
 ```
 "records": [
@@ -546,18 +546,18 @@ The telling has no date, but the statement leaves only histories where it ends a
 
 **Trying a change.** What if Bram told Cole the day after the fire? `04-try-early.json` puts `ev_bram_tells` again, as in batch 3 but with `"time": {"after": "ev_fire", "offset": {"day": 1}}`.
 
-`akasha ask rivers.akasha claims --with 04-try-early.json < claims.json` refuses with the batch's refusal, at the time stage, and the world is unchanged. The conflicting set is `ev_bram_tells`, `ev_fire`, `ev_wedding` and `st_cole_unaware`, one reason each. Each reason's `points` gives the range the rest of the set allows a point. The reason for the statement, the other three trimmed:
+`akasha ask rivers.akasha claims --with 04-try-early.json < claims.json` refuses with the batch's refusal, at the time phase, and the world is unchanged. The conflicting set is `ev_bram_tells`, `ev_fire`, `ev_wedding` and `st_cole_unaware`, one reason each. Each reason's `points` gives the range the rest of the set allows a point. The reason for the statement, the other three trimmed:
 
 ```json
 {
+  "constraints": {"/holds": {"not": {"knows": {"at": "ev_wedding", "entity": "cole", "event": "ev_fire"}}}},
   "id": "st_cole_unaware",
   "points": [
     {
       "allows": {"earliest": {"day": 14, "month": 6, "year": 320}, "latest": {"day": 14, "month": 6, "year": 320}},
       "point": {"event": "ev_wedding", "point": "start"}
     }
-  ],
-  "says": {"/holds": {"not": {"knows": {"at": "ev_wedding", "entity": "cole", "event": "ev_fire"}}}}
+  ]
 }
 ```
 

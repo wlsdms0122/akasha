@@ -26,7 +26,7 @@ The forms of these fields are [AKASHA-5](../AKASHA-5/SPEC.md)'s. What each means
 | `participants` | those present at the event, each entry a stage of its entity ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)) there over the entry's presence, the whole event unless its `from` or `to` says otherwise ([AKASHA-8](../AKASHA-8/SPEC.md#events-in-time)). An entry's `place`, where given, is where that participant is when it differs from the event's place |
 | `location` effect | the entity is at the place at the end of the event, and a place stays there until it is moved (Whereabouts in one history); `way`, where given, says how it got there; `means`, where given, names the means it came by |
 
-A place entity's `within` names the place that holds it until an event moves it. A place is an entity, so it is somewhere at each instant it holds, and in one history a place *p* **contains** a place *q* at an instant *t* when *p* is *q*, or `{"located": {"entity": q, "place": p, "at": t}}` is `true` there (Whereabouts in one history): a place contains itself, the places that are in it at that instant, and so on down. A `within` that forms a cycle between places refuses at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md).
+A place entity's `within` names the place that holds it until an event moves it. A place is an entity, so it is somewhere at each instant it holds, and in one history a place *p* **contains** a place *q* at an instant *t* when *p* is *q*, or `{"located": {"entity": q, "place": p, "at": t}}` is `true` there (Whereabouts in one history): a place contains itself, the places that are in it at that instant, and so on down. A `within` that forms a cycle between places refuses at the shape phase of [AKASHA-1](../AKASHA-1/SPEC.md).
 
 An event's `place`, the `place` of an entry of its `participants` and the `place` of a `location` effect are references to the place ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), like any reference to an entity: the stage of the place a reference means holds the event, or, for the `place` of a participant entry, the entry's presence. A place exists at an instant only where every place that contains it there exists, so at each instant of the event, or of the entry's presence, a stage of each place that contains the place there holds that instant as well. Each of these is a time constraint. A place with no `exists` effect of its own or of a place that contains it is in world time throughout, so it holds every event.
 
@@ -46,7 +46,7 @@ A record of type `route` gives the least time anyone can take between two places
 
 A **trip** from one stay (below) to a later one of the same stage leaves at the end of the first and arrives by the start of the second. In a history, its **means** is the `means` of the `location` effect that gives the later stay, where there is one and no other stay of the stage lies between the two there; otherwise it has none. A stay lies **between** two others when it starts no earlier than the end of the earlier and ends no later than the start of the later. In a history, a trip may take a route unless no instant the route's `period` allows lies there after the trip leaves and before it arrives. A route **serves** a trip between two places when the trip may take it and one of the route's places contains the one and the other contains the other. Containment on a trip is read where the trip is: the place it leaves at the instant it leaves, and the place it arrives at at the instant it arrives. The **travel time** of a trip is the least `travel` of the general routes that serve it; for a trip with a means, it is the greater of that and the least `travel` of the routes with that means that serve it, where either exists. It is 0 when one place contains the other, at the instant the trip leaves or the instant it arrives. With no such route there is no travel time, and only being in both at once is ruled out (Checks). A route bounds every way between its places, so a trip that passes through other places is held to it as well.
 
-The **known-way time** of a trip between two places *p* and *q* is the least total `travel` over chains of routes the trip may take, general routes for a trip without a means and routes with its means for one with, each joined to the next at the same place, that start at a place containing *p* but not *q* and end at a place containing *q* but not *p*. It is what the recorded routes take, not a bound: a way no record gives may be shorter. With no such chain there is no known-way time.
+The **shortest recorded route time** of a trip between two places *p* and *q* is the least total `travel` over chains of routes the trip may take, general routes for a trip without a means and routes with its means for one with, each joined to the next at the same place, that start at a place containing *p* but not *q* and end at a place containing *q* but not *p*. It is what the recorded routes take, not a bound: a route no record gives may be shorter. With no such chain there is no shortest recorded route time.
 
 ### Whereabouts in one history
 
@@ -70,11 +70,11 @@ Where *a* is an anchor, *t* is its point. Where *a* is a time, the proposition t
 
 ### Checks
 
-The checks stage of [AKASHA-1](../AKASHA-1/SPEC.md) refuses a batch when a stage of an entity has a pair of stays that fails `travel` in every history the records allow. Each pair is judged on its own:
+The checks phase of [AKASHA-1](../AKASHA-1/SPEC.md) refuses a batch when a stage of an entity has a pair of stays that fails `travel` in every history the records allow. Each pair is judged on its own:
 
 - `travel`: a pair of stays of one stage fails when they are at places neither of which contains the other, at the instant the trip between them leaves or the instant it arrives, no explained move of that stage lies between them, and the time between them is less than the travel time of the trip between them, or, where there is no travel time, is 0;
 
-A reason of a refusal at the checks stage names the check in `check` and has these fields beside it:
+A reason of a refusal at the checks phase names the check in `check` and has these fields beside it:
 
 | check | field | value |
 |---|---|---|
@@ -88,13 +88,13 @@ A reason of a refusal at the checks stage names the check in `check` and has the
 
 Akasha lists, among what the records leave open:
 
-- each entity with two stays of one stage at places *p* and *q*, neither containing the other, in every history, at the instant the trip between them leaves or the instant it arrives, between which there is a known-way time, with less time between the two stays in every history than that known-way time: "by what way did *x* get between *p* and *q*?".
+- each entity with two stays of one stage at places *p* and *q*, neither containing the other, in every history, at the instant the trip between them leaves or the instant it arrives, between which there is a shortest recorded route time, with less time between the two stays in every history than that time: "by what route did *x* get between *p* and *q*?".
 
 The list is derived from the records, and [AKASHA-6](../AKASHA-6/SPEC.md#open-questions) writes it. Adding a route, or moving either stay, empties an entry.
 
 ## Interactions
 
-Truth across histories, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md), whose `located` this spec gives meaning in one history. Each check run in each branch is [AKASHA-9](../AKASHA-9/SPEC.md). Points, stages and the stage a reference means are [AKASHA-8](../AKASHA-8/SPEC.md), and spans and the calendar [AKASHA-3](../AKASHA-3/SPEC.md). Refusal stages are [AKASHA-1](../AKASHA-1/SPEC.md). Who knows what, and the source questions listed beside the way question, are [AKASHA-4](../AKASHA-4/SPEC.md); taking part in an event is one way of coming to know it.
+Truth across histories, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md), whose `located` this spec gives meaning in one history. Each check run in each branch is [AKASHA-9](../AKASHA-9/SPEC.md). Points, stages and the stage a reference means are [AKASHA-8](../AKASHA-8/SPEC.md), and spans and the calendar [AKASHA-3](../AKASHA-3/SPEC.md). Refusal stages are [AKASHA-1](../AKASHA-1/SPEC.md). Who knows what, and the source questions listed beside the route question, are [AKASHA-4](../AKASHA-4/SPEC.md); taking part in an event is one way of coming to know it.
 
 ## Alternatives considered
 
