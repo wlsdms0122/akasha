@@ -61,11 +61,6 @@ struct QuestionFixture {
         }
     }
     
-    /// A refusal with these reasons, as `field` and `problem` pairs.
-    func refusal(_ reasons: [(String, QuestionProblem)]) -> String {
-        writer.write(QuestionRefusal(reasons: reasons.map { QuestionReason(field: $0.0, problem: $0.1) }).json)
-    }
-    
     func expected(_ text: String) throws -> String {
         writer.write(try parser.parse(Array(text.utf8)))
     }
