@@ -1,0 +1,9 @@
+{
+ "rationale": "a meeting in day 5 that lasts two hours and ends no later than the parting in day 10 starts",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal", "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]}, {"name": "hour", "per": 24, "first": 0}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_meet", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 5}}, "duration": {"hour": 2}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_part", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 10}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_order", "holds": {"precedes": {"a": "ev_meet", "b": "ev_part"}}}}
+ ]
+}

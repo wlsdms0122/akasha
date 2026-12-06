@@ -1,0 +1,32 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "sire",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "mara",
+      "relation": "calls",
+      "b": "king",
+      "value": "sire"
+     }
+    },
+    "at": "ev_audit"
+   }
+  },
+  {
+   "label": "serves",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "mara",
+      "relation": "serves",
+      "b": "king"
+     }
+    },
+    "at": "ev_audit"
+   }
+  }
+ ]
+}

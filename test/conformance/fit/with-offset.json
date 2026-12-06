@@ -1,0 +1,7 @@
+{
+ "rationale": "an event three days after an event with no time",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_x", "summary": "s"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "s", "time": {"after": "ev_x", "offset": {"day": 3}}}}
+ ]
+}

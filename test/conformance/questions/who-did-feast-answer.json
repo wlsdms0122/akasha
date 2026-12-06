@@ -1,0 +1,37 @@
+{
+ "knowers": [
+  {
+   "entity": "mara",
+   "ways": [
+    {
+     "way": "participant",
+     "event": "ev_feast",
+     "of": "ev_feast"
+    },
+    {
+     "way": "tells",
+     "event": "ev_tell",
+     "of": "ev_feast"
+    }
+   ],
+   "stops": []
+  },
+  {
+   "entity": "orin",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_hear"
+    },
+    {
+     "way": "learns",
+     "event": "ev_tell",
+     "of": "ev_feast"
+    }
+   ],
+   "stops": [
+    "ev_forget"
+   ]
+  }
+ ]
+}

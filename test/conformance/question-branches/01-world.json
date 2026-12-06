@@ -1,0 +1,9 @@
+{
+ "rationale": "Mara in a world of two branches",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal", "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]}, {"name": "hour", "per": 24, "first": 0}]}},
+  {"op": "put", "record": {"type": "branch", "id": "h0"}},
+  {"op": "put", "record": {"type": "branch", "id": "h1"}},
+  {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person"}}
+ ]
+}

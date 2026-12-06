@@ -1,0 +1,17 @@
+{
+ "subset": [
+  "nobody",
+  3
+ ],
+ "items": [
+  {
+   "label": "a",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_feast"
+    }
+   }
+  }
+ ]
+}

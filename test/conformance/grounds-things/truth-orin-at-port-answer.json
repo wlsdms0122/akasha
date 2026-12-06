@@ -1,0 +1,45 @@
+{
+ "items": [
+  {
+   "label": "at the port",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "orin",
+        "stage": null,
+        "at": {
+         "event": "ev_census",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "port"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "orin",
+        "stage": null,
+        "at": {
+         "event": "ev_census",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "capital",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
