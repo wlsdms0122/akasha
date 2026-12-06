@@ -134,6 +134,8 @@ A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKAS
 - The lapse of an `attribute` or `relation` effect with `lasts` stops the fluent the effect starts, where the lapse happens (Lapses).
 - An entity's `attributes` start their fluents, and stop every fluent of that entity and key with a value not equal to theirs, before every point of world time. Its `relations` start their fluents, and stop every fluent of the same `a`, `relation` and `b` with another value, before every point of world time. These come before every point in its personal order too.
 
+A record gives a key at most one value at one point. An `attribute` effect, or a `relation` effect without `ends`, where an earlier effect of its event with the same `stage`, or neither holding one, names a fluent of the same entity and key, or of the same `a`, `relation` and `b`, with a value not equal to its own, the fluent without `value` among them, refuses at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md); so does an entry of an entity's `relations` where an earlier entry has the same `relation` and `b` and another value. Its reason is one, `"form"`, at the effect or the entry: the two would stop each other at one point and the key would hold neither value there. Equal values do not conflict.
+
 In one history, a fluent at an instant *t* is read at the personal time there of the stage the reference to its entity means, and *at or before t* and *after* below compare personal times. It is:
 
 - `true` when it has a start at or before *t*, and no stop after that start and at or before *t*;
