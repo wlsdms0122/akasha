@@ -48,22 +48,23 @@ struct TimeConstraint {
     /// alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
     /// An atom the atoms cannot negate fails as `.unknown`; past `limit` ways the result is `unknown`, which is looser
     /// than the exact negation.
-    func negation(limit: Int = 64) -> TimeConstraint {
+    func negation(limit: Int = WorkBudget.current.alternatives) -> TimeConstraint {
         var result: [[TimeAtom]] = [[]]
         for alternative in alternatives {
             guard !alternative.contains(where: \.isNever) else { continue }
             
             let failures = alternative.flatMap { $0.negation() }
             result = result.flatMap { prefix in failures.map { prefix + [$0] } }
-            guard result.count <= limit else { return .unknown }
+            guard WorkBudget.current.allows(result.count, upTo: limit) else { return .unknown }
         }
         
         return TimeConstraint(alternatives: result)
     }
     
     /// Where both hold: one alternative for each pair; `unknown` where they number more than `limit`.
-    func and(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint {
-        guard alternatives.count * other.alternatives.count <= limit else { return .unknown }
+    func and(_ other: TimeConstraint, limit: Int = WorkBudget.current.alternatives) -> TimeConstraint {
+        let count = alternatives.count.multipliedReportingOverflow(by: other.alternatives.count)
+        guard !count.overflow, WorkBudget.current.allows(count.partialValue, upTo: limit) else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives.flatMap { first in
             other.alternatives.map { first + $0 }
@@ -71,8 +72,9 @@ struct TimeConstraint {
     }
     
     /// Where either holds; `unknown` where the alternatives number more than `limit`.
-    func or(_ other: TimeConstraint, limit: Int = 64) -> TimeConstraint {
-        guard alternatives.count + other.alternatives.count <= limit else { return .unknown }
+    func or(_ other: TimeConstraint, limit: Int = WorkBudget.current.alternatives) -> TimeConstraint {
+        let count = alternatives.count + other.alternatives.count
+        guard WorkBudget.current.allows(count, upTo: limit) else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives + other.alternatives)
     }

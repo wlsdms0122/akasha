@@ -91,9 +91,11 @@ struct CommandHelp {
     private static var searchDetails: [String] {
         [
             "With --search <n>, each search for a history visits at most n branches "
-                + "(default \(TimeNetwork.visitLimit)).",
+                + "(default \(WorkBudget.defaultSearch)), and every other bound on the command's work grows with n.",
             "A search that stops leaves a truth undecided, and the time stage refuses only a conflict it has found.",
-            "A larger n decides more, and never changes what is decided."
+            "A larger n decides more, and never changes what is decided.",
+            #"Where some work stopped at a bound, the output's top-level object also holds "cut": true; a range "#
+                + "is then an outer bound and a list of fluents may hold more than are in force."
         ]
     }
     
@@ -142,8 +144,9 @@ struct CommandHelp {
             "Every command but help writes one JSON value, and reads JSON where it reads input.",
             "",
             "apply, ask and import take --search <n>, the branches each search for a history visits before it "
-                + "stops (default \(TimeNetwork.visitLimit)): a small n answers quickly, and a larger one decides "
-                + "what a small one leaves undecided.",
+                + "stops (default \(WorkBudget.defaultSearch)), which every other bound on their work grows with: "
+                + "a small n answers quickly, and a larger one decides what a small one leaves undecided. "
+                + #"An output made where some work stopped at a bound holds "cut": true."#,
             "",
             "Questions for ask: \(questions).",
             "",
