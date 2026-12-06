@@ -273,6 +273,12 @@ struct RecordTimeReader {
         return (constraints: noted.result, made: noted.made)
     }
     
+    /// Each change of the fluent, and no change, with where it is the fluent's last at or before the instant the
+    /// proposition reads it at in `branch` (`FluentTimeReader`); `nil` where it is not read.
+    func lastChanges(of fluent: Fluent, stage: String?, at moment: Moment, in branch: String?) -> [LastChange]? {
+        fluentReaders[branch]?.lastChanges(of: fluent, stage: stage, at: moment)
+    }
+    
     /// The choices the records read in `branch`.
     func choices(in branch: String?) -> [Choice] {
         choices.reading(in: branch).choices

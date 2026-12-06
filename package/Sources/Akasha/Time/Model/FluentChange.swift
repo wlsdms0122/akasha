@@ -10,14 +10,25 @@ struct FluentChange {
     // MARK: - Property
     let isStart: Bool
     let readings: [PersonalPoint?]
+    /// The value of the record that makes it: an effect, or an entry of an entity's `attributes` or `relations`.
+    let source: RecordValue
     /// The node of the lapse of a start whose effect holds `lasts` (AKASHA-5, Lapses).
     let lapse: Int?
+    /// The effect's `lasts`, where it has a lapse.
+    let lasts: RecordValue?
     
     // MARK: - Initializer
-    init(isStart: Bool, readings: [PersonalPoint?], lapse: Int? = nil) {
+    init(
+        isStart: Bool,
+        readings: [PersonalPoint?],
+        source: RecordValue,
+        lapse: (node: Int, lasts: RecordValue)? = nil
+    ) {
         self.isStart = isStart
         self.readings = readings
-        self.lapse = lapse
+        self.source = source
+        self.lapse = lapse?.node
+        self.lasts = lapse?.lasts
     }
     
     // MARK: - Public
