@@ -1,0 +1,30 @@
+[
+ {
+  "op": 0,
+  "id": "rt_a",
+  "file": null,
+  "field": "/branches",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "rt_b",
+  "file": null,
+  "field": "/branches/1",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "ev_a",
+  "file": null,
+  "field": "/effects/0",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "ev_b",
+  "file": null,
+  "field": "/others",
+  "problem": "form"
+ }
+]

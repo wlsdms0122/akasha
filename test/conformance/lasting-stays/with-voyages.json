@@ -1,0 +1,173 @@
+{
+ "rationale": "seven voyages of the ship four days apart, the odd ones to harbor B and the even ones back to harbor A",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_1",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_2",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_a",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_4",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_a",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 18,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_6",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 22,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_a",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage_7",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 26,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b",
+      "way": "a fast crossing"
+     }
+    ]
+   }
+  }
+ ]
+}

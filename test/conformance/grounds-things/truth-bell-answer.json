@@ -1,0 +1,30 @@
+{
+ "items": [
+  {
+   "label": "bell",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "text": "the bell rang"
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "text": "the bell rang"
+      },
+      "values": [
+       false
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

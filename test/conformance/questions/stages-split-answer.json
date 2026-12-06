@@ -1,0 +1,41 @@
+{
+ "stages": [
+  {
+   "start": "ev_birth",
+   "from": [],
+   "stops": [
+    "ev_death"
+   ],
+   "lived": []
+  },
+  {
+   "start": "ev_merge",
+   "from": [
+    "ev_north_end",
+    "ev_south_end"
+   ],
+   "stops": [],
+   "lived": []
+  },
+  {
+   "start": "ev_north",
+   "from": [
+    "ev_death"
+   ],
+   "stops": [
+    "ev_north_end"
+   ],
+   "lived": []
+  },
+  {
+   "start": "ev_south",
+   "from": [
+    "ev_death"
+   ],
+   "stops": [
+    "ev_south_end"
+   ],
+   "lived": []
+  }
+ ]
+}

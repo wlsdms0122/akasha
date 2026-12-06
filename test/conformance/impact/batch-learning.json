@@ -1,0 +1,50 @@
+{
+ "rationale": "Mara learns of day 1 on day 3 and forgets it on day 7",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_l",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": "ev_a"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_f",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 7
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": "ev_a",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

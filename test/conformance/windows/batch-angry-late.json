@@ -1,0 +1,50 @@
+{
+ "rationale": "kael is angry from year 9, which a window without end from year 3 meets wherever the two lie",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 9,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "kael",
+        "key": "mood",
+        "value": "angry"
+       }
+      },
+      "at": {
+       "after": "ev_open"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

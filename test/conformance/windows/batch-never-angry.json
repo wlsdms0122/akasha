@@ -1,0 +1,26 @@
+{
+ "rationale": "kael is never angry from year 3 on",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "kael",
+        "key": "mood",
+        "value": "angry"
+       }
+      },
+      "at": {
+       "after": "ev_open"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

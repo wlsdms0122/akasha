@@ -1,0 +1,12 @@
+{
+ "rationale": "Mara's life with a feast at the inn, and a tale Orin tells in h1 alone that nobody can judge",
+ "ops": [
+  {"op": "put", "record": {"type": "entity", "id": "city", "kind": "place"}},
+  {"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place", "within": "city"}},
+  {"op": "put", "record": {"type": "entity", "id": "orin", "kind": "person"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_feast", "summary": "s", "time": {"at": {"year": 11, "month": 2, "day": 1, "hour": 0}}, "place": "inn", "participants": [{"entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_death", "summary": "s", "time": {"at": {"year": 30, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_tale", "summary": "s", "time": {"at": {"year": 12, "month": 1, "day": 1, "hour": 0}}, "branches": ["h1"], "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is cursed"}}]}}
+ ]
+}

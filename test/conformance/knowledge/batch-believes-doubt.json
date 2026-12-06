@@ -1,0 +1,88 @@
+{
+ "rationale": "kael believes x in year 2 and gives it up in year 3, and a statement says he believes it in year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_omen",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_doubt",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_late"
+     }
+    }
+   }
+  }
+ ]
+}

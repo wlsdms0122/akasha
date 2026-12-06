@@ -1,0 +1,39 @@
+{
+ "rationale": "calm before any change, kael is calm in every window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "kael",
+        "key": "mood",
+        "value": "calm"
+       }
+      },
+      "at": [
+       {
+        "after": "ev_open"
+       },
+       {
+        "after": "ev_open",
+        "offset": {
+         "least": {
+          "year": 0
+         },
+         "most": {
+          "year": 1
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "rationale": "a from that is empty or names one event twice",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": []
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_stop",
+       "ev_stop"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "c",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_stop",
+       "ev_other"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

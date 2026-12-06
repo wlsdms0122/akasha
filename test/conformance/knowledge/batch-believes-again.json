@@ -1,0 +1,147 @@
+{
+ "rationale": "kael believes x in year 2, gives it up in year 3 and believes it again in year 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_omen",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_doubt",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mid",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_again",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "kael",
+       "that": {
+        "text": "x"
+       },
+       "at": "ev_mid"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_late"
+     }
+    }
+   }
+  }
+ ]
+}

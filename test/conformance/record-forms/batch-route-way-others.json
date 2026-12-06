@@ -1,0 +1,60 @@
+{
+ "rationale": "a route's branches, a learns' way with ends, and others false",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_a",
+    "a": "p",
+    "b": "q",
+    "travel": {
+     "day": 1
+    },
+    "branches": []
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_b",
+    "a": "p",
+    "b": "q",
+    "travel": {
+     "day": 1
+    },
+    "branches": [
+     "br",
+     "br"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "x",
+      "of": "ev",
+      "way": "a vision",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "others": false
+   }
+  }
+ ]
+}

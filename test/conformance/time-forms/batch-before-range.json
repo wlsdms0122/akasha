@@ -1,0 +1,51 @@
+{
+ "rationale": "An event before another, within a day of it, on day 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "before": "ev_a"
+     },
+     {
+      "before": "ev_a",
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 1
+       }
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

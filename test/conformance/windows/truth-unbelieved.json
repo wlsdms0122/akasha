@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "label": "kael believes x at ev_late",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_late"
+    }
+   }
+  },
+  {
+   "label": "somebody believes x at ev_late",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_late"
+    }
+   }
+  }
+ ]
+}

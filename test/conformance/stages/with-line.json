@@ -1,0 +1,20 @@
+{
+ "rationale": "Mara splits in year 10; her northern stage learns a secret; she is one again in year 16",
+ "ops": [
+  {"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place"}},
+  {"op": "put", "record": {"type": "entity", "id": "keep", "kind": "place"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_part", "summary": "Mara parts in two", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_birth"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_north", "summary": "Mara goes north", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_part"]}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_south", "summary": "Mara goes south", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_part"]}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_secret", "summary": "A secret is kept", "time": {"at": {"year": 11, "month": 1, "day": 1, "hour": 0}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_inn", "summary": "The northern Mara is at the inn", "time": {"at": {"year": 11, "month": 1, "day": 2, "hour": 0}}, "participants": [{"entity": "mara", "stage": "ev_north", "place": "inn"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_keep", "summary": "The southern Mara is at the keep", "time": {"at": {"year": 11, "month": 1, "day": 2, "hour": 0}}, "participants": [{"entity": "mara", "stage": "ev_south", "place": "keep"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_learn", "summary": "The northern Mara learns the secret", "time": {"at": {"year": 12, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "learns", "entity": "mara", "stage": "ev_north", "of": "ev_secret"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "Year 14", "time": {"at": {"year": 14, "month": 1, "day": 1, "hour": 0}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_north_end", "summary": "The northern Mara comes back", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_north"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_south_end", "summary": "The southern Mara comes back", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_south"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_merge", "summary": "Mara is one again", "time": {"at": {"year": 16, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": ["ev_north_end", "ev_south_end"]}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_r", "summary": "Year 20", "time": {"at": {"year": 20, "month": 1, "day": 1, "hour": 0}}}}
+ ]
+}

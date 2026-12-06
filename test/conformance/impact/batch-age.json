@@ -1,0 +1,48 @@
+{
+ "rationale": "the meeting moves to year 7, and Mara is seen in year 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 2
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     },
+     {
+      "entity": "orin"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_y",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

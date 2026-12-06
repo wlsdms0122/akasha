@@ -1,0 +1,12 @@
+{
+ "rationale": "Each branch holds the meeting of year 20 in another stage",
+ "ops": [
+  {"op": "put", "record": {"type": "branch", "id": "br_a"}},
+  {"op": "put", "record": {"type": "branch", "id": "br_b"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara's later stage begins from her death in br_b", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_die"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_die", "summary": "Mara's first stage dies in br_b", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_birth"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_meet", "summary": "Mara meets someone in both branches", "time": {"at": {"year": 20, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a", "br_b"], "participants": [{"entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_vanish", "summary": "Mara's later stage vanishes in br_a", "time": {"at": {"year": 15, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_arrive"}]}}
+ ]
+}

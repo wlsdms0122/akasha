@@ -1,0 +1,2 @@
+{"rationale": "the inn, read under a limit that leaves the fair's day undecided", "ops": [
+ {"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place"}}]}

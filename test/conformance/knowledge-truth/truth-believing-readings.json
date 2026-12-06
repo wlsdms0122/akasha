@@ -1,0 +1,170 @@
+{
+ "items": [
+  {
+   "label": "kael believes x in year 3",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "kael believes x in year 5, after giving it up",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_after"
+    }
+   }
+  },
+  {
+   "label": "kael does not believe x in year 5",
+   "proposition": {
+    "not": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_after"
+     }
+    }
+   }
+  },
+  {
+   "label": "kael does not believe x in year 3",
+   "proposition": {
+    "not": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_mid"
+     }
+    }
+   }
+  },
+  {
+   "label": "kael believes x in year 1, before the omen",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "kael believes x at the event of no time",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_free"
+    }
+   }
+  },
+  {
+   "label": "kael believes y in year 3",
+   "proposition": {
+    "believes": {
+     "entity": "kael",
+     "that": {
+      "text": "y"
+     },
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "mara believes x in year 3",
+   "proposition": {
+    "believes": {
+     "entity": "mara",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "somebody believes x in year 3",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "somebody believes x in year 5",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_after"
+    }
+   }
+  },
+  {
+   "label": "somebody but mara believes x in year 5",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_after",
+     "except": [
+      "mara"
+     ]
+    }
+   }
+  },
+  {
+   "label": "nobody but mara believes x in year 5",
+   "proposition": {
+    "not": {
+     "believes": {
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_after",
+      "except": [
+       "mara"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "somebody but kael believes x in year 3",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_mid",
+     "except": [
+      "kael"
+     ]
+    }
+   }
+  }
+ ]
+}

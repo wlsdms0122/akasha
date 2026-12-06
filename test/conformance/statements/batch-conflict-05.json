@@ -1,0 +1,27 @@
+{
+ "rationale": "no one took part in an event that exists",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "did": {
+       "event": "ev_a"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

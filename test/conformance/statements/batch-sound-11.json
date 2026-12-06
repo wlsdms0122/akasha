@@ -1,0 +1,37 @@
+{
+ "rationale": "calm on day 3 with no change: her value before every change",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

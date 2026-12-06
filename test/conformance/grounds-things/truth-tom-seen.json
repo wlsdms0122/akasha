@@ -1,0 +1,14 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "seen",
+   "proposition": {
+    "exists": {
+     "entity": "tom",
+     "at": "ev_sighting"
+    }
+   }
+  }
+ ]
+}

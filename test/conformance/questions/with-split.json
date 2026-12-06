@@ -1,0 +1,129 @@
+{
+ "rationale": "Mara goes on twice from her death in year 30, and the two stages stop in year 31 and merge",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_north",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 30,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_death"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_south",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 30,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_death"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_north_end",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 31,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true,
+      "stage": "ev_north"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_south_end",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 31,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true,
+      "stage": "ev_south"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_merge",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 31,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": [
+       "ev_south_end",
+       "ev_north_end"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

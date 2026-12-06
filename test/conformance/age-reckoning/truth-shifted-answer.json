@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "1 in the last hour of a year of cal_new",
+   "truth": "true"
+  },
+  {
+   "label": "2 in the first hour of the next year of cal_new",
+   "truth": "true"
+  },
+  {
+   "label": "2 in the last hour of a year of cal_new",
+   "truth": "false"
+  },
+  {
+   "label": "0 in the first hour of that year, by cal",
+   "truth": "true"
+  }
+ ]
+}

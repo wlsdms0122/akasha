@@ -1,0 +1,25 @@
+{
+ "rationale": "did without entity of an event that exists",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "event": "ev_a"
+     }
+    }
+   }
+  }
+ ]
+}

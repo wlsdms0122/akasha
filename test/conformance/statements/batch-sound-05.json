@@ -1,0 +1,31 @@
+{
+ "rationale": "mara took part in the event she is listed in",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_a"
+     }
+    }
+   }
+  }
+ ]
+}

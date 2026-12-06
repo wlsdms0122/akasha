@@ -1,0 +1,19 @@
+{
+ "rationale": "mara was a guest at the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_feast",
+      "role": "guest"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ev_bad",
+  "field": "/effects/0/from",
+  "target": "ev_stop",
+  "problem": "mismatch"
+ },
+ {
+  "id": "ev_bad",
+  "field": "/involves/0/entity",
+  "target": "nobody",
+  "problem": "absent"
+ },
+ {
+  "id": "ev_bad",
+  "field": "/participants/0/entity",
+  "target": "ev_stop",
+  "problem": "mismatch"
+ },
+ {
+  "id": "ev_bad",
+  "field": "/participants/1/stage",
+  "target": "ev_stop",
+  "problem": "mismatch"
+ },
+ {
+  "id": "ev_bad",
+  "field": "/place",
+  "target": "mara",
+  "problem": "mismatch"
+ },
+ {
+  "id": "ev_none",
+  "field": "/effects/0/from",
+  "target": "ev_bad",
+  "problem": "mismatch"
+ }
+]

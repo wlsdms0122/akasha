@@ -1,0 +1,61 @@
+{
+ "rationale": "ev_b is placed on day 5, the sighting moves to year 7, and br_b sees Mara in year 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 2
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_y",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 2
+     }
+    },
+    "branches": [
+     "br_b"
+    ],
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

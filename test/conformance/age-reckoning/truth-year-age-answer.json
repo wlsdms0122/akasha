@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "1 in the last hour of year 1",
+   "truth": "true"
+  },
+  {
+   "label": "0 in the last hour of year 1",
+   "truth": "false"
+  },
+  {
+   "label": "2 in the first hour of year 2",
+   "truth": "true"
+  },
+  {
+   "label": "1 in the first hour of year 2",
+   "truth": "false"
+  },
+  {
+   "label": "2 in some instant of year 2",
+   "truth": "true"
+  },
+  {
+   "label": "1 in some instant of year 2",
+   "truth": "false"
+  },
+  {
+   "label": "1 the day before her birth",
+   "truth": "false"
+  }
+ ]
+}

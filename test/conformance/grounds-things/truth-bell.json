@@ -1,0 +1,11 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "bell",
+   "proposition": {
+    "text": "the bell rang"
+   }
+  }
+ ]
+}

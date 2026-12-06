@@ -1,0 +1,8 @@
+{
+ "rationale": "Mara is born in year 1 and dies in year 30 in h0 alone; a feast in year 50 holds in both branches",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "s", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_death", "summary": "s", "time": {"at": {"year": 30, "month": 1, "day": 1, "hour": 0}}, "branches": ["h0"], "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_feast", "summary": "s", "time": {"at": {"year": 50, "month": 1, "day": 1, "hour": 0}}}}
+ ]
+}

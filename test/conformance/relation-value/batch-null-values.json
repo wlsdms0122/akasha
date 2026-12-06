@@ -1,0 +1,62 @@
+{
+ "rationale": "a relation's value that is null, on an entity's relations entry, an effect and a fluent",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_null",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_null",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "lia",
+       "relation": "calls",
+       "b": "kain",
+       "value": null
+      }
+     },
+     "at": "ev_meeting"
+    }
+   }
+  }
+ ]
+}

@@ -69,47 +69,6 @@ struct CommandLimitTests {
         ])
     }
     
-    @Test("a truth a small limit leaves undecided, naming the limit as cut, is decided under the default and not cut")
-    func decidesUnderLargerLimit() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        let applied = Command(arguments: ["apply", path(world), "--limit", "visits=1"]).run { batch(Self.days) }
-        let sut = (
-            small: Command(arguments: ["ask", path(world), "truth", "--limit", "visits=1"]),
-            large: Command(arguments: ["ask", path(world), "truth"])
-        )
-        
-        // When
-        let small = sut.small.run { Array(Self.dayFour.utf8) }
-        let large = sut.large.run { Array(Self.dayFour.utf8) }
-        
-        // Then
-        #expect(applied.status == 0)
-        #expect(small == CommandResult(standardOutput: try answer("undecided", cut: ["visits"]), status: 0))
-        #expect(large == CommandResult(standardOutput: try answer("open", cut: []), status: 0))
-    }
-    
-    @Test("apply reads the world before and after under the same limits, so the impact lists no truth a limit changes")
-    func comparesUnderOneLimit() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        _ = Command(arguments: ["apply", path(world)]).run { batch(Self.days) }
-        let inn = #"{"type": "entity", "id": "inn", "kind": "place"}"#
-        let sut = Command(arguments: ["apply", path(world), "--dry-run", "--limit", "visits=1"])
-        
-        // When
-        let result = sut.run { batch([inn]) }
-        
-        // Then
-        #expect(result.status == 0)
-        let impact = try parser.parse(Array(result.standardOutput.utf8))
-        guard case let .object(object) = impact else {
-            Issue.record("the impact is not an object")
-            return
-        }
-        #expect(object["truth"] == .array([]))
-    }
-    
     @Test("a limit is the command line's, or else the config file's, or else its default")
     func takesPrecedence() throws {
         // Given

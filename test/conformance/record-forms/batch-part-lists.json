@@ -1,0 +1,142 @@
+{
+ "rationale": "part lists of their form's calendar and unit or of another named calendar, and ordinal offsets counted from 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "time": {
+     "after": "ev_b",
+     "offset": {
+      "day": 0
+     },
+     "ordinal": true
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     },
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "c",
+    "time": {
+     "part": [
+      "summer",
+      "dawn"
+     ]
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "d",
+    "time": {
+     "at": {
+      "year": 1
+     },
+     "part": {
+      "calendar": "cal",
+      "part": "summer"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "e",
+    "time": {
+     "after": "ev_b",
+     "offset": {
+      "day": 1
+     },
+     "part": {
+      "calendar": "cal_moon",
+      "part": "first_watch"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_f",
+    "summary": "f",
+    "time": {
+     "at": {
+      "year": 1
+     },
+     "part": "summer"
+    },
+    "end": {
+     "part": "noon"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ok",
+    "summary": "ok",
+    "time": [
+     {
+      "part": [
+       "last_day",
+       "night"
+      ]
+     },
+     {
+      "after": "ev_b",
+      "offset": {
+       "month": 1
+      },
+      "part": {
+       "calendar": "cal_moon",
+       "part": "first_watch"
+      }
+     },
+     {
+      "after": "ev_b",
+      "offset": {
+       "day": 1
+      },
+      "ordinal": true,
+      "part": "night"
+     },
+     {
+      "after": "ev_b",
+      "offset": {
+       "week": 1
+      },
+      "part": "weekend"
+     }
+    ]
+   }
+  }
+ ]
+}

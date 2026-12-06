@@ -1,0 +1,80 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev",
+  "summary": "s",
+  "effects": [
+   {
+    "kind": "learns",
+    "entity": "lia",
+    "of": "ev_lantern"
+   },
+   {
+    "kind": "learns",
+    "entity": "lia",
+    "of": "ev_lantern"
+   },
+   {
+    "kind": "learns",
+    "entity": "lia",
+    "stage": "ev_a",
+    "of": "ev_lantern",
+    "ends": true
+   },
+   {
+    "kind": "believes",
+    "entity": "lia",
+    "that": {
+     "did": {
+      "event": "ev_lantern"
+     }
+    },
+    "ends": true
+   },
+   {
+    "kind": "learns",
+    "entity": "lia",
+    "that": {
+     "did": {
+      "event": "ev_lantern"
+     }
+    }
+   },
+   {
+    "kind": "learns",
+    "entity": "lia",
+    "that": {
+     "did": {
+      "entity": "kain",
+      "event": "ev_lantern"
+     }
+    },
+    "ends": true
+   },
+   {
+    "kind": "learns",
+    "entity": "kain",
+    "of": "ev_lantern",
+    "ends": true
+   },
+   {
+    "kind": "believes",
+    "entity": "lia",
+    "that": {
+     "did": {
+      "event": "ev_lantern"
+     }
+    },
+    "ends": true
+   }
+  ]
+ },
+ "start": {
+  "earliest": null,
+  "latest": null
+ },
+ "end": {
+  "earliest": null,
+  "latest": null
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "changes": [
+  {
+   "event": "ev_crown",
+   "fluent": {
+    "attribute": {
+     "entity": "mara",
+     "key": "rank",
+     "value": "general"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 21,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 21,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 19,
+    "most": 20
+   },
+   "lived": {
+    "least": {
+     "value": 43199,
+     "strict": true
+    },
+    "most": {
+     "value": 43201,
+     "strict": true
+    }
+   }
+  }
+ ]
+}

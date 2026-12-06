@@ -1,0 +1,30 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_q",
+  "summary": "Mara's 33rd year"
+ },
+ "start": {
+  "earliest": {
+   "year": 6,
+   "month": 3,
+   "day": 31,
+   "hour": 23
+  },
+  "latest": {
+   "year": 8,
+   "month": 1,
+   "day": 1,
+   "hour": 1
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 6,
+   "month": 3,
+   "day": 31,
+   "hour": 23
+  },
+  "latest": null
+ }
+}

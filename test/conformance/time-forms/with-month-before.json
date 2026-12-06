@@ -1,0 +1,35 @@
+{
+ "rationale": "A month before march 31",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 31
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "before": "ev_a",
+     "offset": {
+      "month": 1,
+      "day": 0
+     }
+    }
+   }
+  }
+ ]
+}

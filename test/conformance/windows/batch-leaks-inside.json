@@ -1,0 +1,62 @@
+{
+ "rationale": "nobody but kael and osric knows of the poisoning inside the window, yet mara learns of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leak",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": "ev_poison"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "knows": {
+       "event": "ev_poison",
+       "at": [
+        {
+         "after": "ev_open"
+        },
+        {
+         "after": "ev_open",
+         "offset": {
+          "least": {
+           "year": 0
+          },
+          "most": {
+           "year": 1
+          }
+         }
+        }
+       ],
+       "except": [
+        "kael",
+        "osric"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

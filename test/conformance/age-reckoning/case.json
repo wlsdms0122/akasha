@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "conflict-young.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_birth", "ev_birthday", "st_young"]},
+  {"batch": "sound-young.json", "dryRun": true, "status": 0},
+  {"ask": "truth", "input": "truth-day-age.json", "with": "with-day-age.json", "status": 0, "answer": "truth-day-age-answer.json"},
+  {"ask": "truth", "input": "truth-no-age.json", "with": "with-no-age.json", "status": 0, "answer": "truth-no-age-answer.json"},
+  {"ask": "truth", "input": "truth-year-age.json", "with": "with-year-age.json", "status": 0, "answer": "truth-year-age-answer.json"},
+  {"ask": "truth", "input": "truth-shifted.json", "with": "with-shifted.json", "status": 0, "answer": "truth-shifted-answer.json"},
+  {"ask": "age", "input": "age-ev_birthday.json", "with": "with-day-age.json", "status": 0, "answer": "age-day-age-ev_birthday-answer.json"},
+  {"ask": "age", "input": "age-ev_eve.json", "with": "with-day-age.json", "status": 0, "answer": "age-day-age-ev_eve-answer.json"},
+  {"ask": "age", "input": "age-ev_birthday.json", "with": "with-no-age.json", "status": 0, "answer": "age-no-age-ev_birthday-answer.json"},
+  {"ask": "age", "input": "age-ev_last.json", "with": "with-year-age.json", "status": 0, "answer": "age-year-age-ev_last-answer.json"},
+  {"ask": "age", "input": "age-ev_new.json", "with": "with-year-age.json", "status": 0, "answer": "age-year-age-ev_new-answer.json"},
+  {"ask": "age", "input": "age-ev_q.json", "with": "with-statements.json", "status": 0, "answer": "age-statements-answer.json"}
+ ]
+}

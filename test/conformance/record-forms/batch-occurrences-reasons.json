@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ev_b",
+  "field": "/occurrence_of",
+  "target": "rec",
+  "problem": "mismatch"
+ },
+ {
+  "id": "ev_c",
+  "field": "/occurrence_of",
+  "target": "ev_a",
+  "problem": "mismatch"
+ }
+]

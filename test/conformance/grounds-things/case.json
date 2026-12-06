@@ -1,0 +1,14 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-knows.json", "with": "with-fall.json", "status": 0, "answer": "truth-knows-answer.json"},
+  {"ask": "truth", "input": "truth-mara-at-feast.json", "with": "with-feast.json", "status": 0, "answer": "truth-mara-at-feast-answer.json"},
+  {"ask": "truth", "input": "truth-orin-at-feast.json", "with": "with-watch.json", "status": 0, "answer": "truth-orin-at-feast-answer.json"},
+  {"ask": "truth", "input": "truth-bell.json", "status": 0, "answer": "truth-bell-answer.json"},
+  {"ask": "truth", "input": "truth-queen.json", "with": "with-crown.json", "status": 0, "answer": "truth-queen-answer.json"},
+  {"ask": "truth", "input": "truth-sire-serves.json", "with": "with-court.json", "status": 0, "answer": "truth-sire-serves-answer.json"},
+  {"ask": "truth", "input": "truth-orin-at-port.json", "with": "with-census.json", "status": 0, "answer": "truth-orin-at-port-answer.json"},
+  {"ask": "truth", "input": "truth-tom-seen.json", "with": "with-journey.json", "status": 0, "answer": "truth-tom-seen-answer.json"},
+  {"ask": "truth", "input": "truth-council.json", "with": "with-council.json", "status": 0, "answer": "truth-council-answer.json"}
+ ]
+}

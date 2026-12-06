@@ -1,0 +1,52 @@
+{
+ "rationale": "Mara returns in year 35 from her death, and sleeps a day of her own time in year 36",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_return",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 35,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_death"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sleep",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 36,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "lived": {
+       "day": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

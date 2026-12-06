@@ -1,0 +1,14 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "ends first",
+   "proposition": {
+    "precedes": {
+     "a": "ev_council",
+     "b": "ev_vote"
+    }
+   }
+  }
+ ]
+}

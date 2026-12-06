@@ -1,0 +1,71 @@
+{
+ "items": [
+  {
+   "label": "at the feast",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "mara",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 15,
+        "hour": 12
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 15,
+        "hour": 12
+       }
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       false
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "mara",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": null
+     }
+    ]
+   }
+  }
+ ]
+}

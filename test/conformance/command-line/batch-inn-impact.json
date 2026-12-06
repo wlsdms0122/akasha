@@ -1,0 +1,3 @@
+{"records": [{"id": "city", "change": "deleted"}, {"id": "inn", "change": "added"},
+             {"id": "mara", "change": "replaced", "fields": [{"field": "name", "change": "added"}]}],
+ "moved": [], "order": [], "age": [], "fluent": [], "truth": [], "open": []}

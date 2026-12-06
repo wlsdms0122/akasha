@@ -1,0 +1,63 @@
+{
+ "rationale": "kael is angry from year 4, yet not angry from year 3 to the end of year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "kael",
+        "key": "mood",
+        "value": "angry"
+       }
+      },
+      "at": [
+       {
+        "after": "ev_open"
+       },
+       {
+        "after": "ev_open",
+        "offset": {
+         "least": {
+          "year": 0
+         },
+         "most": {
+          "year": 1
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

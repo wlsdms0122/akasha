@@ -1,0 +1,16 @@
+{
+ "rationale": "a text with truth true holds",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "text": "the sky is red",
+     "truth": true
+    }
+   }
+  }
+ ]
+}

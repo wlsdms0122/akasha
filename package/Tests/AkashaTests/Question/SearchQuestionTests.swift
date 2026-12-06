@@ -43,21 +43,6 @@ struct SearchQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("a missing text and a limit that is not a positive integer refuse")
-    func refusesInput() throws {
-        // Given
-        let world = try fixture.world()
-        let sut = fixture
-        
-        // When
-        let missing = sut.asked("search", #"{"limit": 1}"#, in: world)
-        let zero = sut.asked("search", #"{"text": "mara", "limit": 0}"#, in: world)
-        
-        // Then
-        #expect(missing == fixture.refusal([("/text", .missing)]))
-        #expect(zero == fixture.refusal([("/limit", .form)]))
-    }
-    
     // MARK: - Public
     // MARK: - Private
 }

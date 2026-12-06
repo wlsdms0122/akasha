@@ -1,0 +1,28 @@
+{
+ "rationale": "mara did not take part in an event that lists no one",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "did": {
+       "entity": "mara",
+       "event": "ev_a"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

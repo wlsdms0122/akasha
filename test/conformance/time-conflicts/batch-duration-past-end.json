@@ -1,0 +1,45 @@
+{
+ "rationale": "An event of two days whose end a statement puts on day 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 2
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_a",
+       "point": "end"
+      },
+      "time": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 2
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

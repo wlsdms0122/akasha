@@ -1,0 +1,101 @@
+{
+ "rationale": "ids that name no record, or one not of the type, kind, start or stop the field requires",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_c"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_stop",
+    "summary": "stop",
+    "branches": [
+     "br_a",
+     "br_b"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bad",
+    "summary": "bad",
+    "place": "mara",
+    "branches": [
+     "br_c"
+    ],
+    "participants": [
+     {
+      "entity": "ev_stop"
+     },
+     {
+      "entity": "mara",
+      "stage": "ev_stop"
+     }
+    ],
+    "involves": [
+     {
+      "entity": "nobody"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_stop"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_none",
+    "summary": "none",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_bad"
+     }
+    ]
+   }
+  }
+ ]
+}
