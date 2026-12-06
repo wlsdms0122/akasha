@@ -17,6 +17,8 @@
   {"batch": "batch-part-lists.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-part-lists-reasons.json"},
   {"batch": "batch-bases.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-bases-reasons.json"},
   {"batch": "batch-recurrences.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-recurrences-reasons.json"},
+  {"batch": "batch-part-form-places.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-part-form-places-reasons.json"},
+  {"batch": "batch-first-at-part.json", "dryRun": true, "status": 0},
   {"batch": "batch-occurrences.json", "dryRun": true, "status": 1, "phase": "reference", "reasons": "batch-occurrences-reasons.json"},
   {"batch": "02-reference-before-time.json", "status": 1, "phase": "reference", "reasons": "02-reference-before-time-reasons.json"},
   {"batch": "batch-delete-clash.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-delete-clash-reasons.json"}

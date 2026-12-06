@@ -13,9 +13,9 @@ enum CalendarValue: Equatable {
     case span(Span, at: JSONPointer)
     /// A range of two spans, each a value of its own.
     case range(SpanRange, at: JSONPointer)
-    /// A time form: its date, a partial one where `isPartialDateAllowed`, and its `ordinal` and part list, which its
-    /// date or span gives a calendar and a unit. Its spans are values of their own.
-    case form(TimeForm, at: JSONPointer, isPartialDateAllowed: Bool)
+    /// A time form: its date, a partial one unless `isOrigin`, and its `ordinal` and part list, which its date or
+    /// span gives a calendar and a unit. Its spans are values of their own.
+    case form(TimeForm, at: JSONPointer, isOrigin: Bool)
     /// An `age` proposition, whose integer counts the first unit of a calendar.
     case age(at: JSONPointer)
     
