@@ -15,6 +15,9 @@ struct TimeReason: StageReason {
     let says: JSONObject
     /// One for each point those constraints place, in the order of AKASHA-1, Refusals.
     let points: [PointRange]
+    /// For a statement whose proposition reads an `attribute` or `relation` fluent, what the records but the statement
+    /// give each fluent it reads, in the order of AKASHA-1, Refusals; `nil` elsewhere, where it is not written.
+    let fluents: [FluentReading]?
     
     var members: [JSONMember] {
         var members = [JSONMember(name: "id", value: .string(id))]
@@ -22,20 +25,32 @@ struct TimeReason: StageReason {
             members.append(JSONMember(name: "branches", value: .array(branches.map { .string($0) })))
         }
         
-        return members + [
+        members += [
             JSONMember(name: "says", value: .object(says)),
             JSONMember(name: "points", value: .array(points.map(\.json)))
         ]
+        if let fluents {
+            members.append(JSONMember(name: "fluents", value: .array(fluents.map(\.json))))
+        }
+        
+        return members
     }
     
     // MARK: - Initializer
-    init(id: String, branches: [String]? = nil, says: JSONObject, points: [PointRange]) {
+    init(
+        id: String,
+        branches: [String]? = nil,
+        says: JSONObject,
+        points: [PointRange],
+        fluents: [FluentReading]? = nil
+    ) {
         let order = ReasonOrder()
         
         self.id = id
         self.branches = branches
         self.says = says
         self.points = points.sorted { order.precedes($0.point.key, $1.point.key) }
+        self.fluents = fluents
     }
     
     // MARK: - Lifecycle

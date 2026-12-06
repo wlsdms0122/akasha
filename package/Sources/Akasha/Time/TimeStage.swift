@@ -14,6 +14,8 @@ struct TimeStage {
     private let records: [RecordTime]
     /// By record id, written in a world with branches only.
     private let branches: [String: [String]]
+    /// By record id, each statement with its `holds` as it writes it.
+    private let statements: [String: (statement: Statement, holds: JSONValue)]
     let reference: CalendarGrid?
     private let map: StageMap
     private let stays: StayTable
@@ -98,6 +100,13 @@ struct TimeStage {
         self.table = table
         self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
         self.branches = branches
+        var statements: [String: (statement: Statement, holds: JSONValue)] = [:]
+        for record in canon.records {
+            if let statement = record.statement, let holds = record.object["holds"] {
+                statements[record.id] = (statement: statement, holds: holds)
+            }
+        }
+        self.statements = statements
         self.reference = referenceID.flatMap { frames[$0]?.grid }
         self.map = stages
         self.stays = stays
@@ -187,10 +196,40 @@ struct TimeStage {
             let record = conflict[index]
             let points = record.points.map { PointRange(point: $0, allows: history.timeRange(of: $0)) }
             
-            return TimeReason(id: record.id, branches: branches[record.id], says: record.says, points: points)
+            return TimeReason(
+                id: record.id,
+                branches: branches[record.id],
+                says: record.says,
+                points: points,
+                fluents: fluents(of: record, rest: rest)
+            )
         }
         
         return StageRefusal(reasons: reasons)
+    }
+    
+    /// For a statement, what the records but it give each fluent its proposition reads (AKASHA-1, Refusals); read
+    /// against `rest`, the rest of the set, where those records allow no history. `nil` for any other record.
+    private func fluents(of record: RecordTime, rest: [RecordTime]) -> [FluentReading]? {
+        guard let (statement, holds) = statements[record.id] else { return nil }
+        
+        var context: [TimeConstraint]?
+        let lastChanges = LastChangeReader(reader: reader) { added in
+            let read = context ?? {
+                let others = records.filter { $0.id != record.id }
+                
+                return (network(of: others).hasHistory ? others : rest).flatMap(\.constraints)
+            }()
+            context = read
+            
+            return TimeNetwork(nodeCount: table.count, constraints: read + added, visitLimit: visitLimit).hasHistory
+        }
+        
+        return lastChanges.readings(
+            of: statement.holds,
+            written: holds,
+            in: reader.branches.filter { statement.holds(in: $0) }
+        )
     }
     
     /// The first of the prefixes of the records, each twice as long as the one before, that allows no history.
