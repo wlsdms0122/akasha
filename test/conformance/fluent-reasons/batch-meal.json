@@ -1,0 +1,25 @@
+{
+ "rationale": "mara calm at the end of the meal",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calm",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": {
+      "event": "ev_meal",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}
