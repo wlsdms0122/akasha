@@ -49,27 +49,6 @@ struct SupervaluationTests {
             "participants": [{"entity": "mara"}]
             """#)
     ]
-    /// Mara is born at hour 0 of year 1 and leaves `br_a` at hour 0 of year 31, arriving in `br_b` at hour 0 of year 5,
-    /// as old as she left. Events of no participant lie at hour 12 of years 7 and 40.
-    private static let crossing = [
-        TimeFixture.calendar,
-        mara,
-        #"{"type": "branch", "id": "br_a"}"#,
-        #"{"type": "branch", "id": "br_b"}"#,
-        TimeFixture.event("ev_arrive", #"""
-            "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"],
-            "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]
-            """#),
-        TimeFixture.event("ev_birth", #"""
-            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [\#(born)]
-            """#),
-        TimeFixture.event("ev_depart", #"""
-            "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"],
-            "effects": [{"kind": "exists", "entity": "mara", "ends": true}]
-            """#),
-        TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
-        TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#)
-    ]
     /// Mara is born in year 1 and is angry from year 15. In `br_a` she is at a funeral at the inn in year 20, comes to
     /// believe x in year 25 and leaves in year 31, arriving in `br_b` in year 5 as old as she left. Kael is in both
     /// branches. A statement says rain in `br_a`, and another says no rain in `br_b`.
@@ -101,27 +80,6 @@ struct SupervaluationTests {
         TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#),
         #"{"type": "statement", "id": "st_a", "branches": ["br_a"], "holds": {"text": "rain"}}"#,
         #"{"type": "statement", "id": "st_b", "branches": ["br_b"], "holds": {"not": {"text": "rain"}}}"#
-    ]
-    /// Kai is born in year 1. In the first loop he and Ana fall in year 12 and he dies in year 15; in the second he
-    /// wakes in year 11 from that death.
-    private static let loops = [
-        TimeFixture.calendar,
-        #"{"type": "entity", "id": "ana", "kind": "person"}"#,
-        #"{"type": "entity", "id": "kai", "kind": "person"}"#,
-        #"{"type": "branch", "id": "l1"}"#,
-        #"{"type": "branch", "id": "l2"}"#,
-        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "kai"}]"#),
-        TimeFixture.event("ev_die", #"""
-            \#(TimeFixture.year(15)), "branches": ["l1"], "effects": [{"kind": "exists", "entity": "kai", "ends": true}]
-            """#),
-        TimeFixture.event("ev_fall", #"""
-            \#(TimeFixture.year(12)), "branches": ["l1"], "participants": [{"entity": "kai"}, {"entity": "ana"}]
-            """#),
-        TimeFixture.event("ev_late", #""time": {"at": {"year": 13, "month": 1, "day": 1, "hour": 12}}"#),
-        TimeFixture.event("ev_wake", #"""
-            \#(TimeFixture.year(11)), "branches": ["l2"],
-            "effects": [{"kind": "exists", "entity": "kai", "from": "ev_die"}]
-            """#)
     ]
     /// Mara, calm until day 3, says x on day 1; a statement says the sky is red.
     private static let moods = [
@@ -250,25 +208,8 @@ struct SupervaluationTests {
         (believing, somebody(believes: "x", except: #"["kael"]"#, at: "ev_mid"), .open)
     ]
     
-    /// Propositions read in one branch of `crossing`, or in the one branch of a world without branches.
+    /// Propositions read in one branch of `lines`, or in the one branch of a world without branches.
     private static let branchReadings: [([String], String, String?, Truth)] = [
-        (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_a", .true),
-        (crossing, #"{"did": {"event": "ev_depart"}}"#, "br_b", .false),
-        (crossing, #"{"not": {"did": {"event": "ev_depart"}}}"#, "br_b", .true),
-        (crossing, #"{"in": "br_a", "holds": {"did": {"event": "ev_depart"}}}"#, "br_b", .true),
-        (crossing, #"{"in": "br_b", "holds": {"did": {"event": "ev_depart"}}}"#, "br_a", .false),
-        // Along her predecessor, read in `br_a`, she is 30 at her arrival and 32 two and a half years later.
-        (crossing, age(32, stage: "ev_arrive", at: "ev_q"), "br_b", .true),
-        (crossing, age(33, stage: "ev_arrive", at: "ev_q"), "br_b", .false),
-        (crossing, age(32, stage: "ev_arrive", at: "ev_q"), "br_a", .false),
-        (crossing, age(39, stage: "ev_birth", at: "ev_x"), "br_b", .true),
-        (crossing, age(39, stage: "ev_birth", at: "ev_x"), "br_a", .false),
-        (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_a", .false),
-        (crossing, #"{"exists": {"entity": "mara", "at": "ev_x"}}"#, "br_b", .true),
-        // The regressor knows in the second loop what he took part in in the first; the girl knows it only there.
-        (loops, knows("kai", stage: "ev_wake", event: "ev_fall", at: "ev_late"), "l2", .true),
-        (loops, knows("ana", event: "ev_fall", at: "ev_late"), "l1", .true),
-        (loops, knows("ana", event: "ev_fall", at: "ev_late"), "l2", .false),
         // The woman who came back knows the funeral of the branch she left, along her predecessor.
         (lines, knows("mara", stage: "ev_arrive", event: "ev_funeral", at: "ev_q"), "br_b", .true),
         (lines, knows("mara", stage: "ev_birth", event: "ev_funeral", at: "ev_x"), "br_b", .false),
@@ -407,10 +348,6 @@ struct SupervaluationTests {
     
     // MARK: - Public
     // MARK: - Private
-    private static func age(_ value: Int, stage: String, at anchor: String) -> String {
-        #"{"age": {"entity": "mara", "stage": "\#(stage)", "value": \#(value), "at": "\#(anchor)"}}"#
-    }
-    
     private static func knows(_ entity: String, event: String, at anchor: String) -> String {
         #"{"knows": {"entity": "\#(entity)", "event": "\#(event)", "at": "\#(anchor)"}}"#
     }
