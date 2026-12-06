@@ -1,0 +1,27 @@
+{
+ "rationale": "statements that x and that not y",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "text": "x"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "text": "y"
+     }
+    }
+   }
+  }
+ ]
+}

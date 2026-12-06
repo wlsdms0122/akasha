@@ -1,0 +1,117 @@
+{
+ "items": [
+  {
+   "label": "mara of her first stage takes part in ev_early",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "stage": "ev_birth",
+     "event": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun on her arrival takes part in ev_early",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "event": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun on her arrival takes part in ev_late",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "event": "ev_late"
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun on her arrival does not take part in ev_late",
+   "proposition": {
+    "not": {
+     "did": {
+      "entity": "mara",
+      "stage": "ev_arrive",
+      "event": "ev_late"
+     }
+    }
+   }
+  },
+  {
+   "label": "mara of the later stage is angry at ev_late",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "stage": "ev_arrive",
+    "at": "ev_late"
+   }
+  },
+  {
+   "label": "mara of her first stage is angry at ev_early",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "stage": "ev_birth",
+    "at": "ev_early"
+   }
+  },
+  {
+   "label": "mara of the later stage is angry at ev_early, which that stage does not hold",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "stage": "ev_arrive",
+    "at": "ev_early"
+   }
+  },
+  {
+   "label": "mara of the later stage is not angry at ev_early",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
+      }
+     },
+     "stage": "ev_arrive",
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "mara of the later stage believes x at ev_early",
+   "proposition": {
+    "believes": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_early"
+    }
+   }
+  }
+ ]
+}

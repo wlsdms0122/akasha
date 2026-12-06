@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-days.json", "with": "with-days.json", "status": 0, "answer": "truth-days-answer.json"},
+  {"ask": "truth", "input": "truth-moods.json", "with": "with-moods.json", "status": 0, "answer": "truth-moods-answer.json"},
+  {"ask": "truth", "input": "truth-burned.json", "with": "with-burned.json", "status": 0, "answer": "truth-burned-answer.json"},
+  {"ask": "truth", "input": "truth-texts.json", "with": "with-texts.json", "status": 0, "answer": "truth-texts-answer.json"},
+  {"ask": "truth", "input": "truth-subset.json", "with": "with-days.json", "status": 0, "options": ["--limit", "visits=1"], "answer": "truth-subset-answer.json"},
+  {"ask": "truth", "input": "truth-subset-without.json", "with": "with-days.json", "status": 0, "options": ["--limit", "visits=1"], "answer": "truth-subset-without-answer.json"},
+  {"ask": "record", "input": "record-apart.json", "with": "with-days-apart.json", "status": 0, "answer": "record-apart-answer.json"},
+  {"ask": "between", "input": "between-starts.json", "with": "with-days-apart.json", "status": 0, "answer": "between-starts-answer.json"},
+  {"ask": "between", "input": "between-ends.json", "with": "with-days-apart.json", "status": 0, "answer": "between-ends-answer.json"},
+  {"ask": "record", "input": "record-month.json", "with": "with-month.json", "status": 0, "answer": "record-month-answer.json"}
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "items": [
+  {
+   "label": "ida is not 4 from year 3 to the end of year 4",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 4,
+      "at": [
+       {
+        "after": "ev_open"
+       },
+       {
+        "after": "ev_open",
+        "offset": {
+         "least": {
+          "year": 0
+         },
+         "most": {
+          "year": 1
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

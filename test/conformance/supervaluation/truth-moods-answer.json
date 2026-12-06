@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "label": "the sky is red, as a statement says",
+   "truth": "true"
+  },
+  {
+   "label": "the sky is not red",
+   "truth": "false"
+  },
+  {
+   "label": "ev_c happened",
+   "truth": "true"
+  },
+  {
+   "label": "mara took part in ev_a",
+   "truth": "true"
+  },
+  {
+   "label": "mara was a guest at ev_a",
+   "truth": "false"
+  },
+  {
+   "label": "mara did not take part in ev_c",
+   "truth": "true"
+  },
+  {
+   "label": "mara took part in ev_b",
+   "truth": "false"
+  },
+  {
+   "label": "mara says x at ev_a",
+   "truth": "true"
+  },
+  {
+   "label": "mara says y at ev_a",
+   "truth": "false"
+  },
+  {
+   "label": "mara angry at ev_c",
+   "truth": "true"
+  },
+  {
+   "label": "mara angry at ev_a",
+   "truth": "false"
+  },
+  {
+   "label": "mara calm at ev_a",
+   "truth": "true"
+  },
+  {
+   "label": "mara not calm at ev_c",
+   "truth": "true"
+  },
+  {
+   "label": "mara angry at ev_free",
+   "truth": "open"
+  },
+  {
+   "label": "mara angry on day 2",
+   "truth": "false"
+  }
+ ]
+}

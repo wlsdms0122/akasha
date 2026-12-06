@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "mara who came back knows the funeral of the branch she left",
+   "truth": "true"
+  },
+  {
+   "label": "mara of her first stage knows the funeral in year 40",
+   "truth": "false"
+  },
+  {
+   "label": "kael knows the departure in year 40",
+   "truth": "false"
+  },
+  {
+   "label": "mara of the later stage is angry at ev_q",
+   "truth": "true"
+  },
+  {
+   "label": "mara of the later stage believes x at ev_q",
+   "truth": "true"
+  },
+  {
+   "label": "rain",
+   "truth": "false"
+  }
+ ]
+}

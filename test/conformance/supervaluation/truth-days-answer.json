@@ -1,0 +1,117 @@
+{
+ "branches": [
+  {
+   "branch": "br",
+   "items": [
+    {
+     "label": "x with truth true",
+     "truth": "true"
+    },
+    {
+     "label": "x with truth false",
+     "truth": "false"
+    },
+    {
+     "label": "not x with truth false",
+     "truth": "true"
+    },
+    {
+     "label": "x, which no statement fixes",
+     "truth": "open"
+    },
+    {
+     "label": "ev_b on day 3",
+     "truth": "true"
+    },
+    {
+     "label": "ev_b on day 4",
+     "truth": "false"
+    },
+    {
+     "label": "ev_free on day 4",
+     "truth": "open"
+    },
+    {
+     "label": "not ev_b on day 4",
+     "truth": "true"
+    },
+    {
+     "label": "4 days from ev_a to ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "3 days from ev_a to ev_c",
+     "truth": "false"
+    },
+    {
+     "label": "ev_a precedes ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "ev_c precedes ev_a",
+     "truth": "false"
+    },
+    {
+     "label": "ev_a precedes ev_free",
+     "truth": "open"
+    },
+    {
+     "label": "mara exists at ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "mara exists at ev_a",
+     "truth": "false"
+    },
+    {
+     "label": "mara does not exist at ev_a",
+     "truth": "true"
+    },
+    {
+     "label": "mara exists at ev_free",
+     "truth": "open"
+    },
+    {
+     "label": "mara is 0 at ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "mara is 1 at ev_c",
+     "truth": "false"
+    },
+    {
+     "label": "mara is 0 at ev_a, before her birth",
+     "truth": "false"
+    },
+    {
+     "label": "mara lives 2 days from ev_b to ev_c",
+     "truth": "open"
+    },
+    {
+     "label": "mara lives 5 days from ev_b to ev_c",
+     "truth": "false"
+    },
+    {
+     "label": "in br, ev_a precedes ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "in br, ev_a does not precede ev_c",
+     "truth": "false"
+    },
+    {
+     "label": "mara of the stage begun at ev_b says x at ev_c",
+     "truth": "true"
+    },
+    {
+     "label": "mara of the stage begun at ev_b says x at ev_a",
+     "truth": "false"
+    },
+    {
+     "label": "mara angry at ev_c, her mood never recorded",
+     "truth": "open"
+    }
+   ]
+  }
+ ]
+}

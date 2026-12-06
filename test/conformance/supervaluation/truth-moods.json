@@ -1,0 +1,175 @@
+{
+ "items": [
+  {
+   "label": "the sky is red, as a statement says",
+   "proposition": {
+    "text": "the sky is red"
+   }
+  },
+  {
+   "label": "the sky is not red",
+   "proposition": {
+    "not": {
+     "text": "the sky is red"
+    }
+   }
+  },
+  {
+   "label": "ev_c happened",
+   "proposition": {
+    "did": {
+     "event": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara took part in ev_a",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara was a guest at ev_a",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_a",
+     "role": "guest"
+    }
+   }
+  },
+  {
+   "label": "mara did not take part in ev_c",
+   "proposition": {
+    "not": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_c"
+     }
+    }
+   }
+  },
+  {
+   "label": "mara took part in ev_b",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_b"
+    }
+   }
+  },
+  {
+   "label": "mara says x at ev_a",
+   "proposition": {
+    "says": {
+     "entity": "mara",
+     "that": {
+      "text": "x"
+     },
+     "event": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara says y at ev_a",
+   "proposition": {
+    "says": {
+     "entity": "mara",
+     "that": {
+      "text": "y"
+     },
+     "event": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara angry at ev_c",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": "ev_c"
+   }
+  },
+  {
+   "label": "mara angry at ev_a",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": "ev_a"
+   }
+  },
+  {
+   "label": "mara calm at ev_a",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_a"
+   }
+  },
+  {
+   "label": "mara not calm at ev_c",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara angry at ev_free",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": "ev_free"
+   }
+  },
+  {
+   "label": "mara angry on day 2",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    }
+   }
+  }
+ ]
+}

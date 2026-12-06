@@ -41,6 +41,17 @@
   {"batch": "batch-somebody-early.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_early", "ev_poison", "st"]},
   {"batch": "batch-same-point.json", "dryRun": true, "status": 1, "phase": "shape",
-   "reasons": "batch-same-point-reasons.json"}
+   "reasons": "batch-same-point-reasons.json"},
+  {"batch": "batch-believes-later.json", "dryRun": true, "status": 0},
+  {"batch": "batch-believes-false.json", "dryRun": true, "status": 0},
+  {"batch": "batch-believes-again.json", "dryRun": true, "status": 0},
+  {"batch": "batch-believes-unrecorded.json", "dryRun": true, "status": 0},
+  {"batch": "batch-believes-traveller.json", "dryRun": true, "status": 0},
+  {"batch": "batch-believes-doubt.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_doubt", "ev_late", "ev_omen", "st"]},
+  {"batch": "batch-believes-not.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_late", "ev_omen", "st"], "reasons": "batch-believes-not-reasons.json"},
+  {"batch": "batch-funeral.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_funeral", "ev_learn", "st"], "reasons": "batch-funeral-reasons.json"},
+  {"batch": "batch-attitudes-apart.json", "dryRun": true, "status": 0},
+  {"batch": "batch-attitudes-clash.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-attitudes-clash-reasons.json"},
+  {"ask": "record", "input": "record-attitudes-apart.json", "with": "batch-attitudes-apart.json", "status": 0, "answer": "record-attitudes-apart-answer.json"}
  ]
 }

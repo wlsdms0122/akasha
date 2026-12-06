@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "the room exists at ev_mid",
+   "truth": "true"
+  },
+  {
+   "label": "the room exists at ev_late, after its house burned",
+   "truth": "false"
+  },
+  {
+   "label": "the room does not exist at ev_late",
+   "truth": "true"
+  },
+  {
+   "label": "the room exists at ev_free",
+   "truth": "open"
+  }
+ ]
+}
