@@ -26,7 +26,7 @@ enum TimeForm: Equatable {
             
         case let .some(name):
             let direction = TimeDirection(rawValue: name) ?? .after
-            let anchor = Anchor(object.field(name), reader: reader)
+            let anchor = Anchor(object.field(name), bareIdPoint: direction.anchorPoint, reader: reader)
             form = object.holds("offset")
                 ? TimeForm(offsetFrom: anchor, direction, in: &object, reader: reader)
                 : anchor.map { .within(direction, anchor: $0, within: Span(object.field("within"), reader: reader)) }

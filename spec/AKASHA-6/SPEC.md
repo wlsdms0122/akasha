@@ -66,7 +66,7 @@ In a branch, `timeline`, `changes` and `claims` read the events that hold there.
 
 So "what happened with her", "what happened at the old house" and "what happened in 1996" are one question, and "who passed the back corridor that night" is `place` and `during` together.
 
-The events are listed in a **topological order** of the order of their starts, over the one world clock: an event comes before another when its start is no later than the other's start in every history and earlier in some, and an event that comes before another is listed before it. Where more than one event may come next, the one with the least id, in ascending code point order, comes first, so the order is the same in every implementation. So an event is listed after an event `order` answers it is `"after"`, and after the event its `time` names in `{"after": <id>}`, unless their two starts are the same in every history.
+The events are listed in a **topological order** of the order of their starts, over the one world clock: an event comes before another when its start is no later than the other's start in every history and earlier in some, and an event that comes before another is listed before it. Where more than one event may come next, the one with the least id, in ascending code point order, comes first, so the order is the same in every implementation. So an event is listed after an event `order` answers it is `"after"`, unless their two starts are the same in every history, and after the event its `time` names in `{"after": <id>}`, since it starts after that event's end.
 
 ### Search
 

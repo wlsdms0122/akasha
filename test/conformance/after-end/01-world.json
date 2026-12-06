@@ -1,0 +1,129 @@
+{
+ "rationale": "a storm that leaves Mara afraid, a rescue after it and a lookout after it began",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mara_born",
+    "summary": "Mara is born",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "A storm of three days",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 3,
+      "day": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 20,
+      "month": 3,
+      "day": 3
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "afraid"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rescue",
+    "summary": "Mara is found after the storm",
+    "time": {
+     "after": "ev_storm"
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lookout",
+    "summary": "Mara climbs to the lookout once the storm has begun",
+    "time": {
+     "after": {
+      "event": "ev_storm",
+      "point": "start"
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

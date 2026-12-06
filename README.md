@@ -167,7 +167,7 @@ A **proposition** ([AKASHA-2](spec/AKASHA-2/SPEC.md#propositions)) is one of the
 | `{"in": <branch id>, "holds": <proposition>}` | the inner one holds in that branch |
 | `{"text": <string>, "truth"?: true or false}` | the recorder says so; not evaluated |
 
-An **anchor** ([AKASHA-8](spec/AKASHA-8/SPEC.md#points)) names a point of an event: `"ev_fire"` is its start, and `{"event": "ev_fire", "point": "end"}` names either point. Every `at` is an anchor or a time; at a time, a proposition is true when it holds at some instant the time allows.
+An **anchor** ([AKASHA-8](spec/AKASHA-8/SPEC.md#points)) names a point of an event: `{"event": "ev_fire", "point": "start"}` or `"end"` names either point, and `"ev_fire"` alone is its end as the anchor of an `after` form and its start everywhere else. Every `at` is an anchor or a time; at a time, a proposition is true when it holds at some instant the time allows.
 
 A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an array of forms that all hold:
 
@@ -175,10 +175,10 @@ A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an arr
 |---|---|
 | `{"at": <date>, "part"?: <part>}` | the date's granule, or that part of it |
 | `{"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part>}` | the granule the span places after the anchor's; `before` likewise |
-| `{"after": <anchor>, "within"?: <span>}` | from the anchor on, up to the end of the granule the span places; `before` likewise |
+| `{"after": <anchor>, "within"?: <span>}` | after the anchor's point, not at it, up to the end of the granule the span places; `before` likewise |
 | `{"part": <part>}` | that part of any granule: at night, in summer |
 
-`{"after": "ev_fire", "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
+`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
 
 ## 6. Questions
 

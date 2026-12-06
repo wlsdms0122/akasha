@@ -15,9 +15,6 @@
       "hour": 0
      }
     },
-    "end": {
-     "before": "ev_treaty"
-    },
     "effects": [
      {
       "kind": "location",
@@ -25,6 +22,19 @@
       "place": "pl_kingdom_b"
      }
     ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_treaty_instant",
+    "holds": {
+     "precedes": {
+      "a": "ev_treaty",
+      "b": "ev_treaty"
+     }
+    }
    }
   }
  ]

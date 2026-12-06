@@ -16,12 +16,13 @@ struct Anchor: Equatable {
         self.point = point
     }
     
-    init?(_ field: Field?, reader: FormReader) {
+    /// `bareIdPoint` is the point a bare event id names, which the form holding the anchor decides (AKASHA-8, Points).
+    init?(_ field: Field?, bareIdPoint: EventPoint, reader: FormReader) {
         guard let field else { return nil }
         if case .string = field.value {
             guard let event = reader.id(field, of: .event) else { return nil }
             
-            self.init(event: event, point: .start)
+            self.init(event: event, point: bareIdPoint)
             return
         }
         guard var object = reader.object(field) else { return nil }

@@ -1,0 +1,6 @@
+{"items": [
+  {"label": "Mara is afraid when she is found after the storm", "truth": "true"},
+  {"label": "Mara is afraid at the lookout", "truth": "open"},
+  {"label": "the rescue starts after the storm ends", "truth": "true"},
+  {"label": "the lookout starts after the storm ends", "truth": "open"}
+]}

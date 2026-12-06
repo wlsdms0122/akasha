@@ -1,0 +1,46 @@
+{
+ "rationale": "a meeting before Kai's birth with Kai in it, neither given a length",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kai",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_kai_born",
+    "summary": "Kai is born",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meeting",
+    "summary": "Kai meets Mara",
+    "time": {
+     "before": "ev_kai_born"
+    },
+    "participants": [
+     {
+      "entity": "kai"
+     },
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

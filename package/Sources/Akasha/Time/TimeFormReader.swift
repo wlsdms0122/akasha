@@ -256,15 +256,16 @@ struct TimeFormReader {
         )
     }
     
-    /// From the anchor on, up to the end of the granule the span places after the one holding it, or up to the
-    /// anchor from the start of the one it places before; without a span, without end (AKASHA-8, Time forms).
+    /// The instants after the anchor's point, up to the end of the granule the span places after the one holding it,
+    /// or those before the anchor's point, from the start of the one it places before; without a span, without end.
+    /// The edge at the anchor is a strict bound (AKASHA-8, Time forms).
     private func withinWindow(
         _ direction: TimeDirection,
         anchor: Anchor,
         within: Span?,
         for point: Int
     ) throws(TimeOverflow) -> PointWindow {
-        let anchorEdge = WindowEdge(node: node(of: anchor), offset: 0, isInclusive: true)
+        let anchorEdge = WindowEdge(node: node(of: anchor), offset: 0, isInclusive: false)
         guard let within else {
             return direction == .after
                 ? PointWindow(lower: anchorEdge, upper: nil)
