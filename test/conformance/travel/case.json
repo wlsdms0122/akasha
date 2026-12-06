@@ -1,13 +1,13 @@
 {
  "steps": [
   {"batch": "01-world.json", "status": 0},
-  {"batch": "batch-siblings.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-siblings-reasons.json"},
-  {"batch": "batch-move-at-end.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-move-at-end-reasons.json"},
-  {"batch": "batch-short-trip.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-short-trip-reasons.json"},
-  {"batch": "batch-carriage.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-carriage-reasons.json"},
-  {"batch": "batch-unexplained-move.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-unexplained-move-reasons.json"},
-  {"batch": "batch-stay-in-branch.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-stay-in-branch-reasons.json"},
-  {"batch": "batch-route-in-branch.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-route-in-branch-reasons.json"},
+  {"batch": "batch-siblings.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-siblings-reasons.json"},
+  {"batch": "batch-move-at-end.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-move-at-end-reasons.json"},
+  {"batch": "batch-short-trip.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-short-trip-reasons.json"},
+  {"batch": "batch-carriage.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-carriage-reasons.json"},
+  {"batch": "batch-unexplained-move.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-unexplained-move-reasons.json"},
+  {"batch": "batch-stay-in-branch.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-stay-in-branch-reasons.json"},
+  {"batch": "batch-route-in-branch.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-route-in-branch-reasons.json"},
   {"batch": "batch-long-trip.json", "dryRun": true, "status": 0},
   {"batch": "batch-contained.json", "dryRun": true, "status": 0},
   {"batch": "batch-back-door.json", "dryRun": true, "status": 0},
@@ -15,7 +15,7 @@
   {"batch": "batch-return.json", "dryRun": true, "status": 0},
   {"batch": "batch-split.json", "dryRun": true, "status": 0},
   {"batch": "batch-apart-branches.json", "dryRun": true, "status": 0},
-  {"ask": "open", "input": "open-way.json", "with": "with-way.json", "status": 0, "answer": "open-way-answer.json"},
-  {"ask": "open", "input": "open-way-in-branch.json", "with": "with-way-in-branch.json", "status": 0, "answer": "open-way-in-branch-answer.json"}
+  {"ask": "open", "input": "open-route.json", "with": "with-route.json", "status": 0, "answer": "open-route-answer.json"},
+  {"ask": "open", "input": "open-route-in-branch.json", "with": "with-route-in-branch.json", "status": 0, "answer": "open-route-in-branch-answer.json"}
  ]
 }

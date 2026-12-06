@@ -4,16 +4,16 @@
   {"ask": "truth", "input": "truth-world.json", "status": 0, "answer": "truth-world-answer.json"},
   {"ask": "truth", "input": "truth-voyage.json", "with": "with-voyage.json", "status": 0, "answer": "truth-voyage-answer.json"},
   {"ask": "truth", "input": "truth-drift.json", "with": "with-drift.json", "status": 0, "answer": "truth-drift-answer.json"},
-  {"batch": "batch-short-voyage.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-short-voyage-reasons.json"},
-  {"batch": "batch-battle-at-sea.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-battle-at-sea-reasons.json"},
-  {"batch": "batch-treaty-instant.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-treaty-instant-reasons.json"},
-  {"batch": "batch-short-walk.json", "dryRun": true, "status": 1, "stage": "checks", "reasons": "batch-short-walk-reasons.json"},
+  {"batch": "batch-short-voyage.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-short-voyage-reasons.json"},
+  {"batch": "batch-battle-at-sea.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-battle-at-sea-reasons.json"},
+  {"batch": "batch-treaty-instant.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-treaty-instant-reasons.json"},
+  {"batch": "batch-short-walk.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-short-walk-reasons.json"},
   {"batch": "batch-storm.json", "dryRun": true, "status": 0},
   {"batch": "batch-treaty-way.json", "dryRun": true, "status": 0},
   {"batch": "batch-treaty-day.json", "dryRun": true, "status": 0},
   {"batch": "batch-long-walk.json", "dryRun": true, "status": 0},
   {"batch": "batch-voyage.json", "dryRun": true, "status": 0},
-  {"batch": "batch-sink.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_sink"]},
-  {"batch": "batch-dock.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_dock"]}
+  {"batch": "batch-sink.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_sink"]},
+  {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]}
  ]
 }

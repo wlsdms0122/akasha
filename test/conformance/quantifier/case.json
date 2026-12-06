@@ -8,7 +8,7 @@
    "batch": "batch-leak.json",
    "dryRun": true,
    "status": 1,
-   "stage": "time"
+   "phase": "time"
   },
   {
    "batch": "batch-leak-after.json",

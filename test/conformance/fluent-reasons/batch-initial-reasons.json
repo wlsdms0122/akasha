@@ -1,7 +1,7 @@
 [
  {
   "id": "st_dawn",
-  "says": {
+  "constraints": {
    "/holds": {
     "fluent": {
      "attribute": {
@@ -41,7 +41,7 @@
  },
  {
   "id": "st_never",
-  "says": {
+  "constraints": {
    "/holds": {
     "not": {
      "fluent": {

@@ -28,7 +28,7 @@
     }
    }
   ],
-  "says": {
+  "constraints": {
    "/effects/0": {
     "entity": "hall",
     "kind": "exists"
@@ -67,7 +67,7 @@
     }
    }
   ],
-  "says": {
+  "constraints": {
    "/participants/0": {
     "entity": "mara"
    },
