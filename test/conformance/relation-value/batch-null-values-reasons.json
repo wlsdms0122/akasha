@@ -1,0 +1,23 @@
+[
+ {
+  "op": 0,
+  "id": "mira",
+  "file": null,
+  "field": "/relations/0/value",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "ev_null",
+  "file": null,
+  "field": "/effects/0/value",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "st_null",
+  "file": null,
+  "field": "/holds/fluent/relation/value",
+  "problem": "form"
+ }
+]

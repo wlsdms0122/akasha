@@ -1,0 +1,34 @@
+{
+ "rationale": "an event after another's end and a statement of when a point lies, with no date, span, part or age",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "Mara wakes after the impact",
+    "time": {
+     "after": {
+      "event": "ev_impact",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_rebuild_after_birth",
+    "holds": {
+     "when": {
+      "point": "ev_rebuild",
+      "time": {
+       "after": "ev_birth"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
