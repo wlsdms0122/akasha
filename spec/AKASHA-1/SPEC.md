@@ -95,10 +95,10 @@ A refused batch changes nothing.
 A refusal is a JSON object:
 
 ```
-{"refused": {"phase": <phase>, "reasons": [<reason>, ...]}, "impact"?: <impact>, "cut"?: [<name>, ...]}
+{"refused": {"phase": <phase>, "reasons": [<reason>, ...]}, "impact"?: <impact>, "limits_reached"?: [<name>, ...]}
 ```
 
-`phase` is `"shape"`, `"reference"`, `"time"` or `"checks"`, and `impact` is written at the checks phase only. `cut` is written where the refusal is cut: some of the work that made it stopped at a resource limit, and `cut` names the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)); a reason's `allows` is then an outer bound, and its `by` may list more changes than the exact one. A refusal lists every reason its phase finds, and a reason is an object whose fields depend on the phase:
+`phase` is `"shape"`, `"reference"`, `"time"` or `"checks"`, and `impact` is written at the checks phase only. `limits_reached` is written where the refusal reached a limit: some of the work that made it stopped at a resource limit, and `limits_reached` names the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)); a reason's `allows` is then an outer bound, and its `by` may list more changes than the exact one. A refusal lists every reason its phase finds, and a reason is an object whose fields depend on the phase:
 
 | phase | field | value |
 |---|---|---|
@@ -130,7 +130,7 @@ Reasons are ordered by their fields in the order the table gives them, and at th
 
 ### Acceptance
 
-An accepted batch replaces the world with the copy and reports its **impact**: what differs between the world before and the world after. The impact is a JSON object with the seven parts below, each an array of entries, and with `cut` where it is cut: some of the work that made it stopped at a resource limit, and `cut` names the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)). A cut impact's ranges are outer bounds, a truth `"undecided"` in it may be one that raising those limits decides, and the batch it accepts may be one that larger limits refuse. Where the world before does not pass the phases (a world written under an earlier version of this specification, [AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), it has no histories to compare with: the impact lists `records` only, and its other parts are empty.
+An accepted batch replaces the world with the copy and reports its **impact**: what differs between the world before and the world after. The impact is a JSON object with the seven parts below, each an array of entries, and with `limits_reached` where it reached a limit: some of the work that made it stopped at a resource limit, and `limits_reached` names the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)). The ranges of an impact that reached a limit are outer bounds, a truth `"undecided"` in it may be one that raising those limits decides, and the batch it accepts may be one that larger limits refuse. Where the world before does not pass the phases (a world written under an earlier version of this specification, [AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), it has no histories to compare with: the impact lists `records` only, and its other parts are empty.
 
 | part | lists | entry |
 |---|---|---|

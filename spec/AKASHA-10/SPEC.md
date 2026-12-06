@@ -60,15 +60,15 @@ solutions = 256
 
 Only a command that takes `--limit` reads the file. Where the file cannot be read, or a line of it is not of these forms, such as a table other than `[limits]`, a header or a name given twice, a name of no limit of the implementation or a value that is not a positive integer of at most 2^53 - 1, the command exits 2 as for a command line not of the forms above, and its one line on standard error names the file and the line.
 
-Resource limits change how much is decided, never what is decided. Raising any one limit, the others unchanged, goes at least as far, unless another limit stops the work the raised one lets through, and the output then names that limit in `cut`: a reading made exact where a looser one stood may take more of another kind of work, such as the visits of a search over more alternatives. Where it goes at least as far:
+Resource limits change how much is decided, never what is decided. Raising any one limit, the others unchanged, goes at least as far, unless another limit stops the work the raised one lets through, and the output then names that limit in `limits_reached`: a reading made exact where a looser one stood may take more of another kind of work, such as the visits of a search over more alternatives. Where it goes at least as far:
 
 - a truth `"true"`, `"false"` or `"open"` under one value is the same under every larger one, and a truth `"undecided"` may be decided under a larger one, as may the instants a `fit` holds as undecided and the grounds of an item that holds none as its search is bounded ([AKASHA-6](../AKASHA-6/SPEC.md));
 - the time phase refuses only where it has found that the records allow no history ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), so a larger value may refuse a batch that a smaller one accepts, and never accepts one that a smaller one refuses;
-- an output that is not cut (below) is the same under every larger value.
+- an output that reached no limit (below) is the same under every larger value.
 
-An output of `apply`, `ask` or `import` is **cut** where some of the work that made it stopped at a resource limit: a search for a history, or any reading or search behind the output, that stopped before it was done. A cut output holds `cut` as a member of its top-level object, beside the members its form gives: an array of the names of the limits that stopped some of its work, each once, in ascending order as JSON text, such as `"cut": ["solutions", "visits"]`. An output that is not cut does not hold `cut`. In a cut output:
+An output of `apply`, `ask` or `import` **reached a limit** where some of the work that made it stopped at a resource limit: a search for a history, or any reading or search behind the output, that stopped before it was done. An output that reached a limit holds `limits_reached` as a member of its top-level object, beside the members its form gives: an array of the names of the limits that stopped some of its work, each once, in ascending order as JSON text, such as `"limits_reached": ["solutions", "visits"]`. An output that reached no limit does not hold `limits_reached`. In an output that reached a limit:
 
-- a truth `"undecided"` may be one that raising the limits `cut` names decides, where in an output that is not cut it is one the implementation leaves undecided under any limits;
+- a truth `"undecided"` may be one that raising the limits `limits_reached` names decides, where in an output that reached no limit it is one the implementation leaves undecided under any limits;
 - a range, length or age ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) is an outer bound: every history the records allow lies within it, and it may be wider than the exact one, and so may the entries an impact lists as moved ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance));
 - a list read from where points may lie, such as the `by` of a refusal's `fluents` ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)), may hold more than the exact one;
 - an acceptance may be one that larger limits refuse.
@@ -81,9 +81,9 @@ The store each command reads and writes, the transaction it works in and the tex
 
 ## Alternatives considered
 
-**One limit that every other grows with.** One option, the visits of a search, could set every bound, each grown in proportion to it, so that a reader turns one dial. But the bounds count different work: raising all of them to lift one that stopped a search spends time on the rest, and a reader told only that the output is cut cannot tell which to raise. Rejected: each limit is set on its own and named by what it counts, and `cut` names the ones that stopped work.
+**One limit that every other grows with.** One option, the visits of a search, could set every bound, each grown in proportion to it, so that a reader turns one dial. But the bounds count different work: raising all of them to lift one that stopped a search spends time on the rest, and a reader told only that the output reached a limit cannot tell which to raise. Rejected: each limit is set on its own and named by what it counts, and `limits_reached` names the ones that stopped work.
 
-**A mark on each item a limit cut.** A truth or a range could say itself that a limit cut it. The reader's choice is the same either way, to raise a limit or to ask narrower, and the parts of one output share the searches behind them, so a limit that stops one reading may loosen several items at once. One member on the output says what the reader acts on, and leaves every answer that is not cut as it is.
+**A mark on each item a limit stopped.** A truth or a range could say itself that a limit stopped the work behind it. The reader's choice is the same either way, to raise a limit or to ask narrower, and the parts of one output share the searches behind them, so a limit that stops one reading may loosen several items at once. One member on the output says what the reader acts on, and leaves every answer that reached no limit as it is.
 
 **Limits as facts of the world.** The limits could be stored with the world, so that every reader of it works under the same ones. They bound the machine's work and not what the world holds: two readers on different machines may want different ones, and a world read under larger limits says nothing other than one read under smaller. They live with the user, in a config file and on the command line.
 
@@ -93,5 +93,5 @@ The store each command reads and writes, the transaction it works in and the tex
 
 ## Notes
 
-**Note.** A caller that gets a truth `"undecided"`, or an output that is cut, can go further three ways: ask again with the limits `cut` names raised, by `--limit` or in the config file; ask `truth` with `subset` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)); or ask a narrower question, such as a `truth` of one item rather than `claims` of the whole world. Small limits answer quickly, and what they decide stays decided under larger ones.
+**Note.** A caller that gets a truth `"undecided"`, or an output that reached a limit, can go further three ways: ask again with the limits `limits_reached` names raised, by `--limit` or in the config file; ask `truth` with `subset` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)); or ask a narrower question, such as a `truth` of one item rather than `claims` of the whole world. Small limits answer quickly, and what they decide stays decided under larger ones.
 
