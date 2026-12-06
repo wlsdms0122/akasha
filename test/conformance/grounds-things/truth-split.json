@@ -1,0 +1,14 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "ends before the market",
+   "proposition": {
+    "precedes": {
+     "a": "ev_end",
+     "b": "ev_c"
+    }
+   }
+  }
+ ]
+}

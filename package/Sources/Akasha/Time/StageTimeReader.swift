@@ -51,6 +51,11 @@ struct StageTimeReader {
                 
             case let .laterStart(from, lived):
                 constraints += continuing(entity, at: id, from: from, lived: lived)
+                let key = StageKey(entity: entity, start: id)
+                let ordering = map.branches(of: id).flatMap { map.ordering(ofStartOf: key, in: $0) }
+                if !ordering.isEmpty {
+                    constraints.append(TimeConstraint(ordering))
+                }
             }
         }
         for (index, participant) in (event.participants ?? []).enumerated() {
@@ -164,8 +169,8 @@ struct StageTimeReader {
     }
     
     /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
-    /// event holds in, the stop of its reading there is the event's end, the origin there is the stop's, and the
-    /// reading ranks before those that continue the stop (`StageMap`).
+    /// event holds in, the stop of its reading there is the event's end, and the origin and the rank there are the
+    /// stop's (`StageMap`).
     func stopping(_ entity: String, at event: String, as key: StageKey) -> [TimeAtom] {
         let start = table.node(.event(event, .start))
         let end = table.node(.event(event, .end))
@@ -666,11 +671,14 @@ struct StageTimeReader {
         return [.never]
     }
     
-    /// The stop is that of one stage it may belong to, as `stopping(_:at:as:)` gives each.
+    /// The stop and the stops before it that may share a stage with it are those of the stages one of their ways
+    /// (`StageMap.stopChoices(of:at:)`) gives, as `stopping(_:at:as:)` gives each.
     private func stopping(_ entity: String, at event: String) -> TimeConstraint {
-        let stages = map.stopStages(of: entity, at: event)
+        let ways = map.stopChoices(of: entity, at: event)
         
-        return TimeConstraint(alternatives: stages.map { stopping(entity, at: event, as: $0) })
+        return TimeConstraint(alternatives: ways.map { way in
+            way.sorted { $0.key < $1.key }.flatMap { stopping(entity, at: $0.key, as: $0.value) }
+        })
     }
     
     /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
