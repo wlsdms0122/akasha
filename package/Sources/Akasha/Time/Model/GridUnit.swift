@@ -29,5 +29,15 @@ enum GridUnit: Equatable {
     
     // MARK: - Initializer
     // MARK: - Public
+    /// Whether it is `unit` or a unit after it: a chain unit after `unit`'s level, or of that level where `unit` is a
+    /// cycle, whose units after it are its own unit and the chain units after that.
+    func isAtOrAfter(_ unit: GridUnit) -> Bool {
+        guard self != unit else { return true }
+        guard case .chain = self else { return false }
+        guard case .cycle = unit else { return level > unit.level }
+        
+        return level >= unit.level
+    }
+    
     // MARK: - Private
 }
