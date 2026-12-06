@@ -1,0 +1,28 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-presence.json", "dryRun": true, "status": 0, "impact": "batch-presence-impact.json"},
+  {"batch": "batch-fields.json", "dryRun": true, "status": 0, "impact": "batch-fields-impact.json"},
+  {"batch": "02-world.json", "status": 0},
+  {"batch": "batch-moved.json", "dryRun": true, "status": 0, "impact": "batch-moved-impact.json"},
+  {"batch": "batch-order.json", "dryRun": true, "status": 0, "impact": "batch-order-impact.json"},
+  {"batch": "batch-added.json", "dryRun": true, "status": 0, "impact": "batch-added-impact.json"},
+  {"batch": "03-world.json", "status": 0},
+  {"batch": "batch-no-calendar.json", "dryRun": true, "status": 0, "impact": "batch-no-calendar-impact.json"},
+  {"batch": "04-world.json", "status": 0},
+  {"batch": "batch-age.json", "dryRun": true, "status": 0, "impact": "batch-age-impact.json"},
+  {"batch": "05-world.json", "status": 0},
+  {"batch": "batch-truth.json", "dryRun": true, "status": 0, "impact": "batch-truth-impact.json"},
+  {"batch": "06-world.json", "status": 0},
+  {"batch": "batch-sad-early.json", "dryRun": true, "status": 0, "impact": "batch-sad-early-impact.json"},
+  {"batch": "batch-one-sided.json", "dryRun": true, "status": 0, "impact": "batch-one-sided-impact.json"},
+  {"batch": "batch-entries.json", "dryRun": true, "status": 0, "impact": "batch-entries-impact.json"},
+  {"batch": "07-world.json", "status": 0},
+  {"batch": "batch-learning.json", "dryRun": true, "status": 0, "impact": "batch-learning-impact.json"},
+  {"batch": "08-world.json", "status": 0},
+  {"batch": "batch-belief.json", "dryRun": true, "status": 0, "impact": "batch-belief-impact.json"},
+  {"batch": "09-world.json", "status": 0},
+  {"batch": "batch-open.json", "dryRun": true, "status": 0, "impact": "batch-open-impact.json"},
+  {"batch": "batch-same-key.json", "dryRun": true, "status": 0, "impact": "batch-same-key-impact.json"}
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "rationale": "the tale moves to year 13 and says the well is dry",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tale",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 13,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "orin",
+      "that": {
+       "text": "the well is dry"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

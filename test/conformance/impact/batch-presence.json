@@ -1,0 +1,4 @@
+{"rationale": "Fen comes, X goes, and B is written again as it was", "ops": [
+ {"op": "put", "record": {"type": "entity", "id": "f", "kind": "person"}},
+ {"op": "delete", "id": "x"},
+ {"op": "put", "record": {"kind": "pers\u006fn", "id": "b", "type": "entity"}}]}

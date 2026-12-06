@@ -1,0 +1,197 @@
+{
+ "records": [
+  {
+   "id": "ev_set",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "time",
+     "change": "changed"
+    }
+   ]
+  }
+ ],
+ "moved": [
+  {
+   "id": "ev_set",
+   "put": true,
+   "start": {
+    "old": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "change": "shifted"
+   },
+   "end": {
+    "old": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "change": "shifted"
+   }
+  }
+ ],
+ "order": [
+  {
+   "a": "ev_set",
+   "b": "ev_v",
+   "old": "after",
+   "new": "before"
+  },
+  {
+   "a": "ev_set",
+   "b": "ev_x",
+   "old": "after",
+   "new": "before"
+  }
+ ],
+ "age": [],
+ "fluent": [
+  {
+   "event": "ev_v",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_v"
+   },
+   "old": "true",
+   "new": "false",
+   "branch": "br_b"
+  },
+  {
+   "event": "ev_v",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "sad"
+     }
+    },
+    "at": "ev_v"
+   },
+   "old": "false",
+   "new": "true",
+   "branch": "br_b"
+  },
+  {
+   "event": "ev_x",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_x"
+   },
+   "old": "true",
+   "new": "false",
+   "branch": "br_a"
+  },
+  {
+   "event": "ev_x",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_x"
+   },
+   "old": "true",
+   "new": "false",
+   "branch": "br_b"
+  },
+  {
+   "event": "ev_x",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "sad"
+     }
+    },
+    "at": "ev_x"
+   },
+   "old": "false",
+   "new": "true",
+   "branch": "br_a"
+  },
+  {
+   "event": "ev_x",
+   "holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "sad"
+     }
+    },
+    "at": "ev_x"
+   },
+   "old": "false",
+   "new": "true",
+   "branch": "br_b"
+  }
+ ],
+ "truth": [],
+ "open": []
+}

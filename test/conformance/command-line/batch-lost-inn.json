@@ -1,0 +1,1 @@
+{"rationale": "a lost inn", "ops": [{"op": "put", "record": {"type": "entity", "id": "inn", "kind": "place", "within": "nowhere"}}]}

@@ -1,0 +1,34 @@
+{
+ "rationale": "the first event moves to day 3 and the last to any day of month 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  }
+ ]
+}

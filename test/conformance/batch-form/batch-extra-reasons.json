@@ -1,0 +1,16 @@
+[
+ {
+  "op": null,
+  "id": null,
+  "file": null,
+  "field": "/ops",
+  "problem": "missing"
+ },
+ {
+  "op": null,
+  "id": null,
+  "file": null,
+  "field": "/x~0~1",
+  "problem": "extra"
+ }
+]

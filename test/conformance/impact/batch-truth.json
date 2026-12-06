@@ -1,0 +1,37 @@
+{
+ "rationale": "ev_b is placed on day 5, and one statement replaces the other",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "delete",
+   "id": "st_old"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_new",
+    "holds": {
+     "precedes": {
+      "a": "ev_a",
+      "b": "ev_b"
+     }
+    }
+   }
+  }
+ ]
+}

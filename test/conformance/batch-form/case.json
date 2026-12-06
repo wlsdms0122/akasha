@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-array.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-array-reasons.json"},
+  {"batch": "batch-no-rationale.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-no-rationale-reasons.json"},
+  {"batch": "batch-rationale-number.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-rationale-number-reasons.json"},
+  {"batch": "batch-extra.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-extra-reasons.json"},
+  {"batch": "batch-ops-object.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-ops-object-reasons.json"},
+  {"batch": "batch-ops.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-ops-reasons.json"},
+  {"batch": "batch-beside-fault.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-beside-fault-reasons.json"},
+  {"batch": "batch-records.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-records-reasons.json"},
+  {"batch": "batch-surrogate.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-surrogate-reasons.json"},
+  {"batch": "batch-duplicate-name.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-duplicate-name-reasons.json"},
+  {"batch": "batch-not-utf8.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-not-utf8-reasons.json"},
+  {"batch": "batch-not-integer.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-not-integer-reasons.json"},
+  {"batch": "batch-bad-ids.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-bad-ids-reasons.json"}
+ ]
+}
