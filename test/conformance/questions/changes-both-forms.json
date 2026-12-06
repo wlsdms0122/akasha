@@ -1,0 +1,10 @@
+{
+ "fluent": {
+  "attribute": {
+   "key": "rank"
+  },
+  "relation": {
+   "relation": "ward"
+  }
+ }
+}

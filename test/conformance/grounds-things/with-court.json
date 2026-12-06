@@ -1,0 +1,67 @@
+{
+ "rationale": "Mara calls the king sire from day 5 and serves him from day 6; the audit is in day 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_audit",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_court",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "calls",
+      "b": "king",
+      "value": "sire"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oath",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "serves",
+      "b": "king"
+     }
+    ]
+   }
+  }
+ ]
+}

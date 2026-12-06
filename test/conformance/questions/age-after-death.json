@@ -1,0 +1,9 @@
+{
+ "entity": "mara",
+ "at": {
+  "after": "ev_death",
+  "offset": {
+   "year": 1
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "items": [
+  {
+   "label": "knows",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 5,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 10,
+        "hour": 12
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 10,
+        "hour": 12
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "oren",
+        "knows": "ev_fall"
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

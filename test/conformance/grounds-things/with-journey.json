@@ -1,0 +1,93 @@
+{
+ "rationale": "Tom is born in day 1, leaves the world in day 3 and returns from that leaving in day 6; he ends at some time and is seen at some time, neither recorded",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tom"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tom",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_return",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tom",
+      "from": "ev_leave"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_end",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tom",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sighting",
+    "summary": "s"
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "after birth",
+   "truth": "true"
+  },
+  {
+   "label": "late",
+   "truth": "false"
+  },
+  {
+   "label": "before death",
+   "truth": "undecided"
+  },
+  {
+   "label": "at the feast",
+   "truth": "undecided"
+  }
+ ]
+}

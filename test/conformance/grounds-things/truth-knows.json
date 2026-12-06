@@ -1,0 +1,15 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "knows",
+   "proposition": {
+    "knows": {
+     "entity": "oren",
+     "event": "ev_fall",
+     "at": "ev_death"
+    }
+   }
+  }
+ ]
+}

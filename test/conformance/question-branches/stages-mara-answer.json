@@ -1,0 +1,1 @@
+{"branches": [{"branch": "h0", "stages": [{"start": "ev_birth", "from": [], "from_branches": [], "stops": ["ev_death"], "lived": []}]}, {"branch": "h1", "stages": [{"start": "ev_birth", "from": [], "from_branches": [], "stops": [], "lived": []}]}]}

@@ -1,0 +1,1 @@
+{"branches": [{"branch": "h0", "claims": [{"claim": "ev_rumor/0", "entity": "mara", "truth": "true"}, {"claim": "ev_say/0", "entity": "mara", "truth": "true"}]}, {"branch": "h1", "claims": [{"claim": "ev_rumor/0", "entity": "mara", "truth": "false"}]}]}

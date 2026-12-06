@@ -1,0 +1,20 @@
+{
+ "rationale": "the census is held in day 3, and no record puts Orin anywhere",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_census",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  }
+ ]
+}

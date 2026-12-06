@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "fit", "input": "fit-meet-end.json", "status": 0, "answer": "fit-meet-end-answer.json"},
+  {"ask": "fit", "input": "fit-meet-end.json", "with": "with-not-day-7.json", "status": 0, "answer": "fit-meet-end-not-day-7-answer.json"},
+  {"ask": "fit", "input": "fit-meet-end-days-6-to-8.json", "status": 0, "answer": "fit-meet-end-days-6-to-8-answer.json"},
+  {"ask": "fit", "input": "fit-keep-start.json", "with": "with-road.json", "status": 0, "answer": "fit-keep-start-answer.json"},
+  {"ask": "fit", "input": "fit-fair-start-from-year-1.json", "with": "with-fair.json", "status": 0, "answer": "fit-fair-start-from-year-1-answer.json"},
+  {"ask": "fit", "input": "fit-offset-start.json", "with": "with-offset.json", "status": 0},
+  {"ask": "fit", "input": "fit-point-middle.json", "status": 1, "phase": "question", "reasons": "fit-point-middle-reasons.json"},
+  {"ask": "fit", "input": "fit-to-era.json", "status": 1, "phase": "question", "reasons": "fit-to-era-reasons.json"}
+ ]
+}
