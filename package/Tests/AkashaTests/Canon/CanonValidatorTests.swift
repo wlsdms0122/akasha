@@ -837,8 +837,8 @@ struct CanonValidatorTests {
         ]))
     }
     
-    @Test("an event's effects and an entity's relations give a key one value at one point, each later one at fault")
-    func refusesTwoValuesOfOneKey() throws {
+    @Test("a record's changes at one point leave each fluent they start holding, each later one at fault")
+    func refusesConflictingChanges() throws {
         // Given
         let sut = CanonValidator()
         let accepted = try world(
@@ -875,6 +875,14 @@ struct CanonValidatorTests {
             {"type": "event", "id": "ev_calls", "summary": "s",
              "effects": [{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"},
                          {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_ends", "summary": "s",
+             "effects": [{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim",
+                          "ends": true},
+                         {"kind": "relation", "a": "lia", "relation": "trusts", "b": "kain", "ends": true},
+                         {"kind": "relation", "a": "lia", "relation": "trusts", "b": "kain"}]}
             """#
         )
         
@@ -889,7 +897,9 @@ struct CanonValidatorTests {
             reason("mira", "/relations/1", .form),
             reason("ev_moods", "/effects/1", .form),
             reason("ev_moods", "/effects/2", .form),
-            reason("ev_calls", "/effects/1", .form)
+            reason("ev_calls", "/effects/1", .form),
+            reason("ev_ends", "/effects/1", .form),
+            reason("ev_ends", "/effects/3", .form)
         ]))
     }
     
