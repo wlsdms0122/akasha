@@ -2,7 +2,7 @@
   "questions": [
     {
       "id": "op_cause",
-      "kind": "open"
+      "kind": "question"
     }
   ]
 }
