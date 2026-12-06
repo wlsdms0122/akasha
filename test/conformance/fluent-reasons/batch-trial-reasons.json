@@ -1,7 +1,7 @@
 [
  {
   "id": "st_calm",
-  "says": {
+  "constraints": {
    "/holds": {
     "fluent": {
      "attribute": {

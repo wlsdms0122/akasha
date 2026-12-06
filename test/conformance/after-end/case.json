@@ -4,13 +4,13 @@
   {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
   {"ask": "order", "input": "order-rescue.json", "status": 0, "answer": "order-rescue-answer.json"},
   {"ask": "order", "input": "order-lookout.json", "status": 0, "answer": "order-lookout-answer.json"},
-  {"batch": "02-meeting-before-birth.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_meeting"]},
-  {"batch": "03-bell-at-storm-end.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_bell"]},
+  {"batch": "02-meeting-before-birth.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_meeting"]},
+  {"batch": "03-bell-at-storm-end.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_bell"]},
   {"batch": "04-bell-after-storm-began.json", "dryRun": true, "status": 0},
   {"batch": "05-drill-ends-before-storm.json", "status": 0},
   {"ask": "order", "input": "order-drill.json", "status": 0, "answer": "order-drill-answer.json"},
   {"batch": "06-watch-begins-before-storm.json", "status": 0},
   {"ask": "order", "input": "order-watch.json", "status": 0, "answer": "order-watch-answer.json"},
-  {"batch": "07-repair-length-and-end-disagree.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_repair"]}
+  {"batch": "07-repair-length-and-end-disagree.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_repair"]}
  ]
 }

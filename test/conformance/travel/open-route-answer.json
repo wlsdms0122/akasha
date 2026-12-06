@@ -2,7 +2,7 @@
  "questions": [
   {
    "entity": "mara",
-   "kind": "way",
+   "kind": "route",
    "known": 96,
    "places": [
     "inn",
