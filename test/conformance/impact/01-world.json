@@ -1,0 +1,184 @@
+{
+ "rationale": "five events and their entities",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "a",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "b",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "c",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "d",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "x",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place",
+    "name": "Inn",
+    "aliases": [
+     "the inn"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e1",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "involves": [
+     {
+      "entity": "b"
+     },
+     {
+      "entity": "a"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e2",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "involves": []
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "participants": [
+     {
+      "entity": "d",
+      "knows": false
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e4",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "b",
+      "key": "k",
+      "value": 1
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  }
+ ]
+}

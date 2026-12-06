@@ -1,0 +1,2 @@
+{"rationale": "the city", "ops": [{"op": "put", "record": {"type": "entity", "id": "city", "kind": "place"}},
+ {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person"}}]}

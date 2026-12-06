@@ -1,0 +1,43 @@
+{
+ "rationale": "Mara turns sad on day 2 at an event she attends and learns she was at",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_n",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "sad"
+     },
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_n"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

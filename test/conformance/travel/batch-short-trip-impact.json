@@ -1,0 +1,22 @@
+{
+ "records": [
+  {"id": "ev_a", "change": "added",
+   "range": {"earliest": {"year": 1, "month": 1, "day": 1, "hour": 0}, "latest": {"year": 1, "month": 1, "day": 1, "hour": 23}}},
+  {"id": "ev_b", "change": "added",
+   "range": {"earliest": {"year": 1, "month": 1, "day": 2, "hour": 0}, "latest": {"year": 1, "month": 1, "day": 2, "hour": 23}}},
+  {"id": "rt", "change": "added"}
+ ],
+ "moved": [],
+ "order": [{"a": "ev_a", "b": "ev_b", "old": null, "new": "before"}],
+ "age": [
+  {"event": "ev_a", "entity": "mara", "stage": null, "old": null, "new": {"least": 0, "most": null}},
+  {"event": "ev_b", "entity": "mara", "stage": null, "old": null, "new": {"least": 0, "most": null}}
+ ],
+ "fluent": [],
+ "truth": [],
+ "open": [
+  {"question": {"kind": "route", "entity": "mara", "places": ["inn", "keep"],
+                "trips": [{"stays": ["ev_a", "ev_b"], "gap": {"value": 48, "strict": true}}], "known": 72},
+   "change": "opened"}
+ ]
+}

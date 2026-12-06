@@ -1,0 +1,102 @@
+{
+ "records": [
+  {
+   "id": "ev_f",
+   "change": "added",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 7,
+     "hour": 0
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 7,
+     "hour": 23
+    }
+   }
+  },
+  {
+   "id": "ev_l",
+   "change": "added",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 3,
+     "hour": 0
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 3,
+     "hour": 23
+    }
+   }
+  }
+ ],
+ "moved": [],
+ "order": [
+  {
+   "a": "ev_a",
+   "b": "ev_f",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_a",
+   "b": "ev_l",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_f",
+   "b": "ev_l",
+   "old": null,
+   "new": "after"
+  },
+  {
+   "a": "ev_f",
+   "b": "ev_x",
+   "old": null,
+   "new": "after"
+  },
+  {
+   "a": "ev_f",
+   "b": "ev_z",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_l",
+   "b": "ev_x",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_l",
+   "b": "ev_z",
+   "old": null,
+   "new": "before"
+  }
+ ],
+ "age": [],
+ "fluent": [
+  {
+   "event": "ev_x",
+   "holds": {
+    "knows": {
+     "entity": "mara",
+     "event": "ev_a",
+     "at": "ev_x"
+    }
+   },
+   "old": "false",
+   "new": "true"
+  }
+ ],
+ "truth": [],
+ "open": []
+}

@@ -1,0 +1,79 @@
+{
+ "records": [
+  {
+   "id": "cal",
+   "change": "deleted"
+  },
+  {
+   "id": "ev_a",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "time",
+     "change": "removed"
+    }
+   ]
+  }
+ ],
+ "moved": [
+  {
+   "id": "ev_a",
+   "put": true,
+   "start": {
+    "old": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": null,
+     "latest": null
+    },
+    "change": "widened"
+   },
+   "end": {
+    "old": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": null,
+     "latest": null
+    },
+    "change": "widened"
+   }
+  }
+ ],
+ "order": [],
+ "age": [],
+ "fluent": [],
+ "truth": [],
+ "open": [
+  {
+   "question": {
+    "kind": "time",
+    "event": "ev_a"
+   },
+   "change": "opened"
+  }
+ ]
+}

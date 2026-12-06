@@ -1,0 +1,23 @@
+[
+ {
+  "op": 0,
+  "id": null,
+  "file": null,
+  "field": "/x",
+  "problem": "extra"
+ },
+ {
+  "op": 1,
+  "id": null,
+  "file": null,
+  "field": "",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "c",
+  "file": null,
+  "field": "/id",
+  "problem": "absent"
+ }
+]

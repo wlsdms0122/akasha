@@ -1,0 +1,30 @@
+{
+ "rationale": "Mara stops believing it on day 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "text": "the well is dry"
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

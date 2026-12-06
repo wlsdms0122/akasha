@@ -23,10 +23,6 @@ struct CommandTests {
         {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person", "name": "Mara"}}, \
         {"op": "delete", "id": "city"}]}
         """
-    private let dangling = """
-        {"rationale": "a lost inn", "ops": [{"op": "put", "record": \
-        {"type": "entity", "id": "inn", "kind": "place", "within": "nowhere"}}]}
-        """
     
     /// Argument lists of no command's form; each path in them is one no test makes.
     private static let badArguments: [[String]] = [
@@ -35,35 +31,11 @@ struct CommandTests {
         ["init", ""],
         ["init", "/nonexistent-akasha/a.akasha", "extra"],
         ["apply"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--dry"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--dry-run", "extra"],
         ["export", "/nonexistent-akasha/a.akasha"],
         ["import", "/nonexistent-akasha/export"],
         ["ask", "/nonexistent-akasha/a.akasha"],
-        ["ask", "/nonexistent-akasha/a.akasha", "unknown"],
-        ["ask", "/nonexistent-akasha/a.akasha", "record", "--with"],
-        ["ask", "/nonexistent-akasha/a.akasha", "record", "--dry-run", "/nonexistent-akasha/b.json"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--search", "1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits="],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "=1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "search=1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "Visits=1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=0"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=07"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=-1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=+1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=1e3"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=1_000"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=9007199254740992"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits=1", "--limit", "visits=2"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--limit", "visits = 1"],
-        ["apply", "/nonexistent-akasha/a.akasha", "--dry-run", "--dry-run"],
         ["apply", "--limit", "visits=1", "/nonexistent-akasha/a.akasha"],
-        ["ask", "/nonexistent-akasha/a.akasha", "record", "--limit", "x"],
         ["ask", "/nonexistent-akasha/a.akasha", "--limit", "visits=1", "record"],
-        ["ask", "/nonexistent-akasha/a.akasha", "record", "--with", "b.json", "--with", "b.json"],
         ["import", "/nonexistent-akasha/export", "/nonexistent-akasha/a.akasha", "--dry-run"],
         ["export", "/nonexistent-akasha/a.akasha", "/nonexistent-akasha/export", "--limit", "visits=1"],
         ["init", "/nonexistent-akasha/a.akasha", "--limit", "visits=1"],
@@ -169,7 +141,7 @@ struct CommandTests {
         #expect(!FileManager.default.fileExists(atPath: path(folder.url.appending(path: "missing"))))
     }
     
-    @Test("an accepted apply outputs the impact in the indented form, exits 0 and writes the batch")
+    @Test("an accepted apply outputs its impact in the indented form and logs the batch")
     func applyAccepts() throws {
         // Given
         try WorldBundle(url: world).create()
@@ -181,69 +153,10 @@ struct CommandTests {
         // Then
         let impact = Impact(records: [.added("city"), .added("mara")])
         #expect(result == CommandResult(standardOutput: text(impact.json), status: 0))
-        let read = try WorldBundle(url: world).read()
-        #expect(read.records.map(\.id) == ["city", "mara"])
-        #expect(read.log.map(\.added) == [["city", "mara"]])
+        #expect(try WorldBundle(url: world).read().log.map(\.added) == [["city", "mara"]])
     }
     
-    @Test("a refused apply outputs the refusal, exits 1 and leaves the world as it was")
-    func applyRefuses() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
-        let before = try WorldBundle(url: world).read()
-        let sut = Command(arguments: ["apply", path(world)])
-        
-        // When
-        let result = sut.run { Array(dangling.utf8) }
-        
-        // Then
-        let refusal = """
-            {"refused": {"phase": "reference", "reasons": \
-            [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
-            """
-        #expect(result.status == 1)
-        #expect(try parser.parse(result.standardOutput) == parser.parse(refusal))
-        #expect(try WorldBundle(url: world).read() == before)
-    }
-    
-    @Test("standard input that is not JSON refuses with one shape reason at the whole batch, field empty")
-    func applyRefusesNotJSON() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        let sut = Command(arguments: ["apply", path(world)])
-        
-        // When
-        let result = sut.run { Array(#"{"rationale": "x", "ops": [}"#.utf8) }
-        
-        // Then
-        let refusal = """
-            {"refused": {"phase": "shape", "reasons": \
-            [{"op": null, "id": null, "file": null, "field": "", "problem": "form"}]}}
-            """
-        #expect(result.status == 1)
-        #expect(try parser.parse(result.standardOutput) == parser.parse(refusal))
-    }
-    
-    @Test("a dry run outputs the impact apply would and leaves the world as it was")
-    func dryRunLeavesWorld() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
-        let before = try WorldBundle(url: world).read()
-        let sut = Command(arguments: ["apply", path(world), "--dry-run"])
-        
-        // When
-        let result = sut.run { Array(second.utf8) }
-        
-        // Then
-        #expect(result.status == 0)
-        #expect(try WorldBundle(url: world).read() == before)
-        let applied = Command(arguments: ["apply", path(world)]).run { Array(second.utf8) }
-        #expect(result == applied)
-    }
-    
-    @Test("arguments of no command's form, a question not answered among them, exit 2 with one line on standard error",
+    @Test("arguments of no command's form exit 2 with one line on standard error and read no standard input",
         arguments: badArguments)
     func refusesBadArguments(arguments: [String]) {
         // Given
@@ -496,66 +409,6 @@ struct CommandTests {
     }
     
     // MARK: - Public
-    @Test("ask answers of the world as stored, exits 0, and refuses a question with the question phase, exit 1")
-    func askAnswers() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
-        let sut = Command(arguments: ["ask", path(world), "find"])
-        
-        // When
-        let found = sut.run { Array(#"{"text": "ar"}"#.utf8) }
-        let refused = sut.run { Array("not json".utf8) }
-        
-        // Then
-        #expect(found == CommandResult(standardOutput: text(try parser.parse(#"{"ids": ["mara"]}"#)), status: 0))
-        let refusal = #"{"refused": {"phase": "question", "reasons": [{"field": "", "problem": "form"}]}}"#
-        #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
-    }
-    
-    @Test("ask with a batch answers of the copy it leaves and leaves the world as it was")
-    func askWithAcceptedBatch() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        _ = Command(arguments: ["apply", path(world)]).run { Array(first.utf8) }
-        let before = try WorldBundle(url: world).read()
-        let batch = folder.url.appending(path: "batch.json")
-        try Data(second.utf8).write(to: batch)
-        let sut = Command(arguments: ["ask", path(world), "find", "--with", path(batch)])
-        
-        // When
-        let result = sut.run { Array(#"{"text": "i"}"#.utf8) }
-        
-        // Then
-        #expect(result == CommandResult(standardOutput: text(try parser.parse(#"{"ids": ["inn"]}"#)), status: 0))
-        #expect(try WorldBundle(url: world).read() == before)
-    }
-    
-    @Test("ask with a batch that refuses refuses with the batch's refusal, and with no batch file exits 2")
-    func askWithRefusedBatch() throws {
-        // Given
-        try WorldBundle(url: world).create()
-        let batch = folder.url.appending(path: "batch.json")
-        try Data(dangling.utf8).write(to: batch)
-        let missing = folder.url.appending(path: "missing.json")
-        let sut = (
-            refused: Command(arguments: ["ask", path(world), "find", "--with", path(batch)]),
-            missing: Command(arguments: ["ask", path(world), "find", "--with", path(missing)])
-        )
-        
-        // When
-        let refused = sut.refused.run { Array(#"{"text": "i"}"#.utf8) }
-        let failed = sut.missing.run { Array(#"{"text": "i"}"#.utf8) }
-        
-        // Then
-        let refusal = """
-            {"refused": {"phase": "reference", "reasons": \
-            [{"id": "inn", "field": "/within", "target": "nowhere", "problem": "absent"}]}}
-            """
-        #expect(refused == CommandResult(standardOutput: text(try parser.parse(refusal)), status: 1))
-        #expect(isFileFailure(failed))
-    }
-    
     // MARK: - Private
     /// What a command that cannot run gives, `line` on standard error.
     private func failed(_ line: String) -> CommandResult {
