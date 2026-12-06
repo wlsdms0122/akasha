@@ -6,8 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The lasting stays of places (AKASHA-11, Whereabouts in one history): where a place lies, the moves that take it
-/// elsewhere, and the checks they meet.
+/// The lasting stays of places: where a place lies, the moves that take it elsewhere, and the checks they meet.
 @Suite("Lasting Stay Tests")
 struct LastingStayTests {
     // MARK: - Property
@@ -75,7 +74,9 @@ struct LastingStayTests {
         // Then
         #expect(constraints.count == 10)
         #expect(nodes == 13)
-        #expect(Self.fingerprint(of: constraints.map { Self.alternatives(of: $0.formula) }) == 3_632_101_664_088_608_028)
+        #expect(
+            Self.fingerprint(of: constraints.map { Self.alternatives(of: $0.formula) }) == 3_632_101_664_088_608_028
+        )
     }
     
     @Test("a place lies where its lasting stays put it, and between them where its moves allow", arguments: readings)
