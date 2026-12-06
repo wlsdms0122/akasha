@@ -1,5 +1,5 @@
 {
- "rationale": "values given twice are equal, 1 and 1.0 among them, and values of different keys, or a relation that ends beside one that starts, do not conflict",
+ "rationale": "values given twice are equal, 1 and 1.0 among them, and values of different keys, a relation that ends beside one that starts, or one that ends twice, do not conflict",
  "ops": [
   {
    "op": "put",
@@ -110,6 +110,14 @@
       "relation": "calls",
       "b": "kain",
       "value": "sir"
+     },
+     {
+      "kind": "relation",
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "boss",
+      "ends": true
      }
     ]
    }
