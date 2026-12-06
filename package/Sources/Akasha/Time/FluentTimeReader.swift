@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Reads a `fluent` proposition as one alternative for each choice of stages for the point and each change; failing at
-/// every instant of a time `at` is read over a `StageWindow`. It is not read past `stage_choices` choices of stages for
-/// the changes, where the entity has a lived stretch, or where the line, or whether a change counts on it, is not known
+/// Reads a `fluent` proposition as one alternative for each reading of the point, in which each change may have any of
+/// its readings; failing at every instant of a time `at` is read over a `StageWindow`. It is not read where the entity
+/// has a lived stretch, or where the line, or whether a change counts on it, is not known
 /// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
@@ -60,23 +60,7 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
             
-            let limits = ResourceLimits.current
-            var choicesOfStage: [[PersonalPoint?]] = [[]]
-            for candidates in changes.map(\.readings) {
-                choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return [.unknown] }
-            }
-            for choice in choicesOfStage {
-                let value = value(
-                    at: reading,
-                    changes: zip(changes, choice).map { change, reading in
-                        (isStart: change.isStart, reading: reading, lapse: change.lapse(at: reading))
-                    },
-                    initial: initial,
-                    isNegated: isNegated
-                )
-                result = result.or(value)
-            }
+            result = result.or(value(at: reading, changes: changes, initial: initial, isNegated: isNegated))
         }
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -127,38 +111,39 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return nil }
             
-            let limits = ResourceLimits.current
-            var choicesOfStage: [[PersonalPoint?]] = [[]]
-            for candidates in changes.map(\.readings) {
-                choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return nil }
-            }
-            for choice in choicesOfStage {
-                let lapses = zip(changes, choice).map { change, at in change.lapse(at: at) }
-                // No change of the fluent lies after `index`'s and at or before the instant.
-                func unfollowed(_ index: Int) -> [TimeConstraint] {
-                    choice.indices.filter { $0 != index }.map { other in
-                        compare(choice[other], choice[index], isStrict: false)
-                            .or(compare(reading, choice[other], isStrict: true))
-                    }
-                }
-                for (index, change) in changes.enumerated() {
-                    var constraints = [compare(choice[index], reading, isStrict: false)] + unfollowed(index)
-                    for (other, lapse) in lapses.enumerated() {
-                        guard let lapse else { continue }
+            // No other change of the fluent lies after `index`'s, read as `at`, and at or before the instant, and,
+            // where `isLapsing`, no lapse of a start before it does.
+            func unfollowed(_ index: Int, at: PersonalPoint?, isLapsing: Bool) -> [TimeConstraint] {
+                changes.indices.filter { $0 != index }.map { other in
+                    some(of: changes[other]) { otherReading in
+                        let unfollowed = compare(otherReading, at, isStrict: false)
+                            .or(compare(reading, otherReading, isStrict: true))
+                        guard isLapsing, let lapse = changes[other].lapse(at: otherReading) else { return unfollowed }
                         
                         let after = compare(reading, lapse, isStrict: true)
-                        constraints.append(other == index
-                            ? after
-                            : compare(choice[other], choice[index], isStrict: true).or(after))
-                    }
-                    add(change.source, constraints)
-                    if let lapse = lapses[index], let lasts = change.lasts {
-                        add(lasts, [compare(lapse, reading, isStrict: false)] + unfollowed(index))
+                        
+                        return unfollowed.and(compare(otherReading, at, isStrict: true).or(after))
                     }
                 }
-                add(nil, choice.map { compare(reading, $0, isStrict: true) })
             }
+            for (index, change) in changes.enumerated() {
+                for at in change.readings {
+                    let lapse = change.lapse(at: at)
+                    let unlapsed = lapse.map { [compare(reading, $0, isStrict: true)] } ?? []
+                    add(
+                        change.source,
+                        [compare(at, reading, isStrict: false)] + unlapsed
+                            + unfollowed(index, at: at, isLapsing: true)
+                    )
+                    if let lapse, let lasts = change.lasts {
+                        add(
+                            lasts,
+                            [compare(lapse, reading, isStrict: false)] + unfollowed(index, at: at, isLapsing: false)
+                        )
+                    }
+                }
+            }
+            add(nil, changes.map { change in some(of: change) { compare(reading, $0, isStrict: true) } })
         }
         
         return found
@@ -265,66 +250,85 @@ struct FluentTimeReader {
         return lapses
     }
     
-    /// Where the fluent holds at `point` under one choice of stages, or, negated, where it fails. Over the latest start
-    /// at or before the point, a lapse is a stop where it happens: the lapse of that start, or of a start at the same
-    /// instant, where it lies at or before the point, since a later start pre-empts the lapses of those before it and a
-    /// stop before a lapse ends the stretch first.
+    /// Where the fluent holds at `point` under some choice of a reading for each change, or, negated, where it fails.
+    /// Under one last change and its reading, each other change appears in one condition, so the choice of its reading
+    /// is a disjunction of its own. Over the latest start at or before the point, a lapse is a stop where it happens:
+    /// the lapse of that start, or of a start at the same instant, where it lies at or before the point, since a later
+    /// start pre-empts the lapses of those before it and a stop before a lapse ends the stretch first.
     private func value(
         at point: PersonalPoint,
-        changes: [(isStart: Bool, reading: PersonalPoint?, lapse: PersonalPoint?)],
+        changes: [FluentChange],
         initial: TimeConstraint,
         isNegated: Bool
     ) -> TimeConstraint {
         let starts = changes.filter(\.isStart)
-        let stops = changes.filter { !$0.isStart }.map(\.reading)
+        let stops = changes.filter { !$0.isStart }
         var result = TimeConstraint.never
         if isNegated {
             // Failing, a stop, or the lapse of a start, and no start after it to the point.
             for stop in stops {
-                var unbroken = compare(stop, point, isStrict: false)
-                for start in starts {
-                    let before = compare(start.reading, stop, isStrict: false)
-                    unbroken = unbroken.and(before.or(compare(point, start.reading, isStrict: true)))
+                for reading in stop.readings {
+                    var unbroken = compare(reading, point, isStrict: false)
+                    for start in starts {
+                        unbroken = unbroken.and(some(of: start) { startReading in
+                            compare(startReading, reading, isStrict: false)
+                                .or(compare(point, startReading, isStrict: true))
+                        })
+                    }
+                    result = result.or(unbroken)
                 }
-                result = result.or(unbroken)
             }
             for (index, lapsed) in starts.enumerated() {
-                guard let lapse = lapsed.lapse else { continue }
-                
-                var unbroken = compare(lapse, point, isStrict: false)
-                for (other, start) in starts.enumerated() where other != index {
-                    let before = compare(start.reading, lapsed.reading, isStrict: false)
-                    unbroken = unbroken.and(before.or(compare(point, start.reading, isStrict: true)))
+                for reading in lapsed.readings {
+                    guard let lapse = lapsed.lapse(at: reading) else { continue }
+                    
+                    var unbroken = compare(lapse, point, isStrict: false)
+                    for (other, start) in starts.enumerated() where other != index {
+                        unbroken = unbroken.and(some(of: start) { startReading in
+                            compare(startReading, reading, isStrict: false)
+                                .or(compare(point, startReading, isStrict: true))
+                        })
+                    }
+                    result = result.or(unbroken)
                 }
-                result = result.or(unbroken)
             }
         } else {
             // Holding, a start and no stop from it to the point, and no lapse of it or of a start not before it.
             for (index, start) in starts.enumerated() {
-                var unbroken = compare(start.reading, point, isStrict: false)
-                for stop in stops {
-                    let before = compare(stop, start.reading, isStrict: true)
-                    unbroken = unbroken.and(before.or(compare(point, stop, isStrict: true)))
-                }
-                for (other, lapsed) in starts.enumerated() {
-                    guard let lapse = lapsed.lapse else { continue }
-                    
-                    let after = compare(point, lapse, isStrict: true)
-                    if other == index {
-                        unbroken = unbroken.and(after)
-                    } else {
-                        unbroken = unbroken.and(compare(lapsed.reading, start.reading, isStrict: true).or(after))
+                for reading in start.readings {
+                    var unbroken = compare(reading, point, isStrict: false)
+                    if let lapse = start.lapse(at: reading) {
+                        unbroken = unbroken.and(compare(point, lapse, isStrict: true))
                     }
+                    for stop in stops {
+                        unbroken = unbroken.and(some(of: stop) { stopReading in
+                            compare(stopReading, reading, isStrict: true)
+                                .or(compare(point, stopReading, isStrict: true))
+                        })
+                    }
+                    for (other, lapsed) in starts.enumerated() where other != index && lapsed.lapse != nil {
+                        unbroken = unbroken.and(some(of: lapsed) { lapsedReading in
+                            guard let lapse = lapsed.lapse(at: lapsedReading) else { return .always }
+                            
+                            return compare(lapsedReading, reading, isStrict: true)
+                                .or(compare(point, lapse, isStrict: true))
+                        })
+                    }
+                    result = result.or(unbroken)
                 }
-                result = result.or(unbroken)
             }
         }
         var unchanged = initial
         for change in changes {
-            unchanged = unchanged.and(compare(point, change.reading, isStrict: true))
+            unchanged = unchanged.and(some(of: change) { compare(point, $0, isStrict: true) })
         }
         
         return result.or(unchanged)
+    }
+    
+    /// Where some reading of the change meets `constraint`.
+    private func some(of change: FluentChange, _ constraint: (PersonalPoint?) -> TimeConstraint) -> TimeConstraint {
+        change.readings.reduce(TimeConstraint.never) { $0.or(constraint($1)) }
     }
     
     /// Where `first`'s personal time is at most `second`'s, or less where `isStrict`; `nil` is before every point.

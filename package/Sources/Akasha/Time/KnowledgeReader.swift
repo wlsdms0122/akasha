@@ -4,9 +4,9 @@
 //
 
 /// Reads knowing and believing as fluents of the entity in its personal order, as `FluentTimeReader` reads fluents,
-/// over the line of the point's reading. Failing at every instant of a time is read over a window whose instants are
-/// one interval (`StageWindow`). It is not read past `stage_choices` combinations of the readings of its points, where
-/// the entity has a lived stretch, or where the line, or whether a way or a stop counts on it, is not known.
+/// over the line of the point's reading, in which each of its points may have any of its readings. Failing at every
+/// instant of a time is read over a window whose instants are one interval (`StageWindow`). It is not read where the
+/// entity has a lived stretch, or where the line, or whether a way or a stop counts on it, is not known.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -673,32 +673,21 @@ struct KnowledgeReader {
         let exists = hasInstant
             ? choices.truth(of: coming.truth, isNegated: isNegated)
             : (isNegated ? TimeConstraint.always : .never)
-        let limits = ResourceLimits.current
-        var combinations: [[Int]] = [[]]
-        for count in points.map(\.readings.count) + [instants.count] {
-            guard count > 0 else { return nil }
-            
-            combinations = combinations.flatMap { prefix in (0..<count).map { prefix + [$0] } }
-            guard limits.allows(combinations.count, within: .stageChoices) else { return nil }
-        }
+        guard !instants.isEmpty, points.allSatisfy({ !$0.readings.isEmpty }) else { return nil }
         
-        var result = TimeConstraint.never
-        for combination in combinations {
-            let instant = instants[combination[points.count]]
-            let chosen = zip(points, combination).map { (point: $0, reading: $0.readings[$1]) }
-            let initial: TimeConstraint
+        var initial = TimeConstraint.never
+        for instant in instants {
             if isNegated {
-                initial = exists.or(instant.holding.and(compare(point, instant.reading, isStrict: true)))
+                initial = initial.or(exists.or(instant.holding.and(compare(point, instant.reading, isStrict: true))))
             } else {
                 let reached = compare(instant.reading, point, isStrict: false)
-                initial = exists.and(instant.holding).and(bounds).and(reached)
+                initial = initial.or(exists.and(instant.holding).and(bounds).and(reached))
             }
-            let unchanged = unchanged(at: point, points: chosen, isNegated: isNegated)
-            let changed = changed(at: point, points: chosen, isNegated: isNegated)
-            result = result.or(changed.or(unchanged.and(initial)))
         }
+        let unchanged = unchanged(at: point, points: points, isNegated: isNegated)
+        let changed = changed(at: point, points: points, isNegated: isNegated)
         
-        return result
+        return changed.or(unchanged.and(initial))
     }
     
     /// The lapses that end the stretch from the start at `index` of `points`, read as `reading`: its own, and that of
@@ -724,70 +713,72 @@ struct KnowledgeReader {
     }
     
     /// Holding, a start given at or before `point` and no stop given from it to `point`; failing, a stop given at or
-    /// before `point` and no start given after it and at or before `point`. A start and a stop at one personal time
-    /// leave it stopped. Over the latest start given at or before the point, a lapse is a stop where it happens: the
-    /// lapse of that start, or of a start at the same instant, where it lies at or before the point, since a later
-    /// start pre-empts the lapses of those before it and a stop before a lapse ends it first.
-    private func changed(
-        at point: PersonalPoint,
-        points: [(point: KnowingPoint, reading: PersonalPoint)],
-        isNegated: Bool
-    ) -> TimeConstraint {
+    /// before `point` and no start given after it and at or before `point`, each point at any of its readings. A start
+    /// and a stop at one personal time leave it stopped. Over the latest start given at or before the point, a lapse is
+    /// a stop where it happens: the lapse of that start, or of a start at the same instant, where it lies at or before
+    /// the point, since a later start pre-empts the lapses of those before it and a stop before a lapse ends it first.
+    private func changed(at point: PersonalPoint, points: [KnowingPoint], isNegated: Bool) -> TimeConstraint {
         let (lastKind, breakKind) = isNegated ? (KnowingKind.stop, KnowingKind.start) : (KnowingKind.start, .stop)
         var result = TimeConstraint.never
-        for (index, last) in points.enumerated() where last.point.kind == lastKind {
-            var unbroken = last.point.given.and(compare(last.reading, point, isStrict: false))
-            for other in points where other.point.kind == breakKind {
-                let outside = other.point.absent
-                    .or(compare(other.reading, last.reading, isStrict: !isNegated))
-                    .or(compare(point, other.reading, isStrict: true))
-                unbroken = unbroken.and(outside)
-            }
-            if !isNegated {
-                for (other, lapsed) in points.enumerated() {
-                    guard let lapse = lapsed.point.lapse(at: lapsed.reading) else { continue }
-                    
-                    let after = compare(point, lapse, isStrict: true)
-                    if other == index {
-                        unbroken = unbroken.and(after)
-                    } else {
-                        let before = lapsed.point.absent.or(compare(lapsed.reading, last.reading, isStrict: true))
-                        unbroken = unbroken.and(before.or(after))
-                    }
+        for (index, last) in points.enumerated() where last.kind == lastKind {
+            for reading in last.readings {
+                var unbroken = last.given.and(compare(reading, point, isStrict: false))
+                if !isNegated, let lapse = last.lapse(at: reading) {
+                    unbroken = unbroken.and(compare(point, lapse, isStrict: true))
                 }
+                for (other, broken) in points.enumerated() where other != index {
+                    unbroken = unbroken.and(some(of: broken) { brokenReading in
+                        var outside = TimeConstraint.always
+                        if broken.kind == breakKind {
+                            outside = broken.absent
+                                .or(compare(brokenReading, reading, isStrict: !isNegated))
+                                .or(compare(point, brokenReading, isStrict: true))
+                        }
+                        if !isNegated, let lapse = broken.lapse(at: brokenReading) {
+                            let before = broken.absent.or(compare(brokenReading, reading, isStrict: true))
+                            outside = outside.and(before.or(compare(point, lapse, isStrict: true)))
+                        }
+                        
+                        return outside
+                    })
+                }
+                result = result.or(unbroken)
             }
-            result = result.or(unbroken)
         }
         guard isNegated else { return result }
         
         for (index, lapsed) in points.enumerated() {
-            guard let lapse = lapsed.point.lapse(at: lapsed.reading) else { continue }
-            
-            var unbroken = lapsed.point.given.and(compare(lapse, point, isStrict: false))
-            for (other, start) in points.enumerated() where start.point.kind == .start && other != index {
-                let outside = start.point.absent
-                    .or(compare(start.reading, lapsed.reading, isStrict: false))
-                    .or(compare(point, start.reading, isStrict: true))
-                unbroken = unbroken.and(outside)
+            for reading in lapsed.readings {
+                guard let lapse = lapsed.lapse(at: reading) else { continue }
+                
+                var unbroken = lapsed.given.and(compare(lapse, point, isStrict: false))
+                for (other, start) in points.enumerated() where start.kind == .start && other != index {
+                    unbroken = unbroken.and(some(of: start) { startReading in
+                        start.absent
+                            .or(compare(startReading, reading, isStrict: false))
+                            .or(compare(point, startReading, isStrict: true))
+                    })
+                }
+                result = result.or(unbroken)
             }
-            result = result.or(unbroken)
         }
         
         return result
     }
     
     /// No change given at or before `point`, and, when failing, no `tells` or `uses` way either.
-    private func unchanged(
-        at point: PersonalPoint,
-        points: [(point: KnowingPoint, reading: PersonalPoint)],
-        isNegated: Bool
-    ) -> TimeConstraint {
+    private func unchanged(at point: PersonalPoint, points: [KnowingPoint], isNegated: Bool) -> TimeConstraint {
         var result = TimeConstraint.always
-        for other in points where isNegated || other.point.kind != .way {
-            result = result.and(other.point.absent.or(compare(point, other.reading, isStrict: true)))
+        for other in points where isNegated || other.kind != .way {
+            result = result.and(other.absent.or(some(of: other) { compare(point, $0, isStrict: true) }))
         }
         
         return result
+    }
+    
+    /// Where some reading of the point meets `constraint`.
+    private func some(of point: KnowingPoint, _ constraint: (PersonalPoint) -> TimeConstraint) -> TimeConstraint {
+        point.readings.reduce(TimeConstraint.never) { $0.or(constraint($1)) }
     }
     
     private func compare(_ first: PersonalPoint, _ second: PersonalPoint, isStrict: Bool) -> TimeConstraint {
