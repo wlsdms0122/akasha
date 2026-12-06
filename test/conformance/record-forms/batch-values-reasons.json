@@ -1,0 +1,93 @@
+[
+ {
+  "op": 0,
+  "id": "smaug",
+  "file": null,
+  "field": "",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "lone",
+  "file": null,
+  "field": "/kind",
+  "problem": "missing"
+ },
+ {
+  "op": 2,
+  "id": "pat",
+  "file": null,
+  "field": "/within",
+  "problem": "extra"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/branches/1",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/duration/day",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/effects/0",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/effects/1",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/effects/2/that/did",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/effects/3/that",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/end",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/extra",
+  "problem": "extra"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/summary",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "bad",
+  "file": null,
+  "field": "/time",
+  "problem": "form"
+ }
+]

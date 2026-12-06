@@ -22,6 +22,19 @@
   {"batch": "batch-meet-civil.json", "dryRun": true, "status": 0},
   {"batch": "batch-alike-even.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-alike-even-reasons.json"},
   {"batch": "batch-unit-named-least.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-unit-named-least-reasons.json"},
-  {"batch": "batch-within.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-within-reasons.json"}
+  {"batch": "batch-within.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-within-reasons.json"},
+  {"batch": "batch-missing-most.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-missing-most-reasons.json"},
+  {"batch": "batch-week-day-day.json", "dryRun": true, "status": 0},
+  {"batch": "batch-week-day-day-unordered.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-day-day-unordered-reasons.json"},
+  {"batch": "batch-week-forty-days-two-months.json", "dryRun": true, "status": 0},
+  {"batch": "batch-week-fifty-nine-days-two-months.json", "dryRun": true, "status": 0},
+  {"batch": "batch-week-month-thirty-days-two-months.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-month-thirty-days-two-months-reasons.json"},
+  {"batch": "batch-week-month-three-days-two-months.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-month-three-days-two-months-reasons.json"},
+  {"batch": "batch-week-month-thirty-one-days.json", "dryRun": true, "status": 0},
+  {"batch": "batch-week-month-thirty-days.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-month-thirty-days-reasons.json"},
+  {"batch": "batch-week-week-three-days-eleven-days.json", "dryRun": true, "status": 0},
+  {"batch": "batch-week-week-seven-days.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-week-seven-days-reasons.json"},
+  {"batch": "batch-week-two-weeks-one-week.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-week-two-weeks-one-week-reasons.json"},
+  {"batch": "batch-week-ten-million-years.json", "dryRun": true, "status": 0}
  ]
 }

@@ -1,0 +1,105 @@
+{
+ "rationale": "bases that name a unit of more than one length or a cycle, or form a cycle",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_x",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "base": {
+     "calendar": "cal_y",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_y",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "base": {
+     "calendar": "cal_x",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_z",
+    "units": [
+     {
+      "name": "moon"
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "month",
+     "count": 1
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_w",
+    "units": [
+     {
+      "name": "span"
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "week",
+     "count": 1
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_v",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "base": {
+     "calendar": "cal_x",
+     "unit": "day",
+     "count": 2
+    },
+    "start": {
+     "year": 1
+    }
+   }
+  }
+ ]
+}

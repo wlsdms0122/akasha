@@ -1,0 +1,69 @@
+{
+ "rationale": "knows and believes with except, stage, event and that",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "knows": {
+      "entity": "x",
+      "event": "ev",
+      "that": {
+       "text": "t"
+      },
+      "at": "ev"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "knows": {
+      "stage": "ev",
+      "event": "ev",
+      "at": "ev"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "believes": {
+      "entity": "x",
+      "that": {
+       "text": "t"
+      },
+      "at": "ev",
+      "except": []
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_d",
+    "holds": {
+     "knows": {
+      "event": "ev",
+      "at": "ev",
+      "except": [
+       "x"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

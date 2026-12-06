@@ -1,0 +1,68 @@
+{
+ "rationale": "occurrences of a recurrence that does not hold in every branch the event holds in, and of an event",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec",
+    "summary": "the fair",
+    "first": {
+     "at": {
+      "year": 2
+     }
+    },
+    "every": {
+     "year": 1
+    },
+    "branches": [
+     "br_a"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "occurrence_of": "rec",
+    "branches": [
+     "br_a"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "occurrence_of": "rec"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "c",
+    "occurrence_of": "ev_a"
+   }
+  }
+ ]
+}

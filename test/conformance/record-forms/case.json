@@ -1,0 +1,24 @@
+{
+ "steps": [
+  {"batch": "batch-calendar-no-units.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-calendar-no-units-reasons.json"},
+  {"batch": "batch-calendar-forms.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-calendar-forms-reasons.json"},
+  {"batch": "batch-every-form.json", "dryRun": true, "status": 1, "phase": "time"},
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-values.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-values-reasons.json"},
+  {"batch": "batch-time-forms.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-time-forms-reasons.json"},
+  {"batch": "batch-knowing.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-knowing-reasons.json"},
+  {"batch": "batch-route-way-others.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-route-way-others-reasons.json"},
+  {"batch": "batch-route-branch-absent.json", "dryRun": true, "status": 1, "phase": "reference", "reasons": "batch-route-branch-absent-reasons.json"},
+  {"batch": "batch-first-starts.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-first-starts-reasons.json"},
+  {"batch": "batch-within-cycle.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-within-cycle-reasons.json"},
+  {"batch": "batch-froms.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-froms-reasons.json"},
+  {"batch": "batch-references.json", "dryRun": true, "status": 1, "phase": "reference", "reasons": "batch-references-reasons.json"},
+  {"batch": "batch-dates-spans.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-dates-spans-reasons.json"},
+  {"batch": "batch-part-lists.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-part-lists-reasons.json"},
+  {"batch": "batch-bases.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-bases-reasons.json"},
+  {"batch": "batch-recurrences.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-recurrences-reasons.json"},
+  {"batch": "batch-occurrences.json", "dryRun": true, "status": 1, "phase": "reference", "reasons": "batch-occurrences-reasons.json"},
+  {"batch": "02-reference-before-time.json", "status": 1, "phase": "reference", "reasons": "02-reference-before-time-reasons.json"},
+  {"batch": "batch-delete-clash.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-delete-clash-reasons.json"}
+ ]
+}

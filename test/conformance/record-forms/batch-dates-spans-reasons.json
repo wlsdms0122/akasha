@@ -1,0 +1,79 @@
+[
+ {
+  "op": 0,
+  "id": "cal_sun",
+  "file": null,
+  "field": "/start",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "ev_a",
+  "file": null,
+  "field": "/duration",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "ev_a",
+  "file": null,
+  "field": "/time/at/day",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "ev_b",
+  "file": null,
+  "field": "/duration/weekday",
+  "problem": "extra"
+ },
+ {
+  "op": 2,
+  "id": "ev_b",
+  "file": null,
+  "field": "/time/at",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "ev_c",
+  "file": null,
+  "field": "/duration/day",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "ev_c",
+  "file": null,
+  "field": "/time/at/month",
+  "problem": "form"
+ },
+ {
+  "op": 4,
+  "id": "ev_d",
+  "file": null,
+  "field": "/end/at",
+  "problem": "form"
+ },
+ {
+  "op": 4,
+  "id": "ev_d",
+  "file": null,
+  "field": "/time/at/era",
+  "problem": "form"
+ },
+ {
+  "op": 5,
+  "id": "ev_e",
+  "file": null,
+  "field": "/time/at",
+  "problem": "form"
+ },
+ {
+  "op": 7,
+  "id": "st_a",
+  "file": null,
+  "field": "/holds/elapsed/value/week",
+  "problem": "extra"
+ }
+]

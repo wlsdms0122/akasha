@@ -1,0 +1,50 @@
+{
+ "rationale": "recurrences without summary or first, with until not a time, a field of no form, empty branches, and a first of a partial date",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec_a",
+    "every": {
+     "year": 1
+    },
+    "until": 1,
+    "note": "x"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec_b",
+    "summary": "the fair",
+    "first": {
+     "at": {
+      "month": 1
+     }
+    },
+    "every": {
+     "year": 1
+    },
+    "branches": []
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec_c",
+    "summary": "the fair",
+    "first": {
+     "at": {
+      "month": 1
+     }
+    },
+    "every": {
+     "year": 1
+    }
+   }
+  }
+ ]
+}

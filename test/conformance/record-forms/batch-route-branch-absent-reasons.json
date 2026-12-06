@@ -1,0 +1,8 @@
+[
+ {
+  "id": "rt_b",
+  "field": "/branches/0",
+  "target": "br_c",
+  "problem": "absent"
+ }
+]

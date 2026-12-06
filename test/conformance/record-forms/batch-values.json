@@ -1,0 +1,77 @@
+{
+ "rationale": "values not of their form, and a type that names no form",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "dragon",
+    "id": "smaug"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lone"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pat",
+    "kind": "person",
+    "within": "lone"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "bad",
+    "summary": 3,
+    "extra": 1,
+    "duration": {
+     "day": 1.5
+    },
+    "end": "ev",
+    "time": [],
+    "effects": [
+     {
+      "entity": "x"
+     },
+     {
+      "kind": "exists",
+      "entity": "x",
+      "ends": true,
+      "from": "ev"
+     },
+     {
+      "kind": "says",
+      "entity": "x",
+      "that": {
+       "did": {
+        "event": "ev",
+        "role": "r"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "x",
+      "that": {
+       "not": {
+        "text": "a"
+       },
+       "text": "b"
+      }
+     }
+    ],
+    "branches": [
+     "br",
+     "br"
+    ]
+   }
+  }
+ ]
+}

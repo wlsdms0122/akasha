@@ -1,0 +1,131 @@
+{
+ "rationale": "time forms named by the first of at, after and before, and anchor objects",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "when": {
+      "point": "ev",
+      "time": {
+       "at": {
+        "year": 1
+       },
+       "after": "ev"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev",
+       "mark": "m"
+      },
+      "time": {
+       "part": "night"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "when": {
+      "point": "ev",
+      "time": {
+       "before": "ev",
+       "offset": {
+        "day": 1
+       },
+       "within": {
+        "day": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_d",
+    "holds": {
+     "when": {
+      "point": "ev",
+      "time": {
+       "ordinal": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_e",
+    "holds": {
+     "age": {
+      "entity": "x",
+      "value": 1.5,
+      "at": {
+       "at": {
+        "era": 1,
+        "year": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_f",
+    "holds": {
+     "elapsed": {
+      "from": "ev",
+      "to": "ev",
+      "value": {
+       "year": 1,
+       "era": "new"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_g",
+    "holds": {
+     "when": {
+      "point": "ev",
+      "time": {
+       "after": "ev",
+       "within": {
+        "day": 2
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

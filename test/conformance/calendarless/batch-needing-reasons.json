@@ -1,0 +1,37 @@
+[
+ {
+  "op": 0,
+  "id": "ev_c",
+  "file": null,
+  "field": "/time/at",
+  "problem": "count"
+ },
+ {
+  "op": 1,
+  "id": "ev_d",
+  "file": null,
+  "field": "/duration",
+  "problem": "count"
+ },
+ {
+  "op": 2,
+  "id": "ev_e",
+  "file": null,
+  "field": "/time/1/offset",
+  "problem": "count"
+ },
+ {
+  "op": 3,
+  "id": "ev_f",
+  "file": null,
+  "field": "/time/part",
+  "problem": "count"
+ },
+ {
+  "op": 4,
+  "id": "st_b",
+  "file": null,
+  "field": "/holds/not",
+  "problem": "count"
+ }
+]
