@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "x, which a statement says",
+   "truth": "true"
+  },
+  {
+   "label": "y, which a statement denies",
+   "truth": "false"
+  },
+  {
+   "label": "z, which nothing says",
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "rationale": "kael believes x, which is false, and a prophecy of a crowning three years before it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_omen",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_prophecy",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_crown"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_crown",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "text": "x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_late"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "kael",
+        "event": "ev_crown"
+       }
+      },
+      "at": "ev_late"
+     }
+    }
+   }
+  }
+ ]
+}

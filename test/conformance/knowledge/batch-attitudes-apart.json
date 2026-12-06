@@ -1,0 +1,116 @@
+{
+ "rationale": "lia learns of the lantern twice, and stops knowing it in her stage begun at ev_a; other starts and stops of knowing and believing in ev differ in kind, entity, stage or proposition, or are both stops",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lia",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lantern",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lia"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "of": "ev_lantern"
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "of": "ev_lantern"
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "stage": "ev_a",
+      "of": "ev_lantern",
+      "ends": true
+     },
+     {
+      "kind": "believes",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern"
+       }
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "entity": "kain",
+        "event": "ev_lantern"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "kain",
+      "of": "ev_lantern",
+      "ends": true
+     },
+     {
+      "kind": "believes",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern"
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

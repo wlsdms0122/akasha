@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "kael not angry from year 3 to the end of year 4",
+   "truth": "false"
+  },
+  {
+   "label": "ida does not exist in that window",
+   "truth": "false"
+  },
+  {
+   "label": "kael does not know of the poisoning from year 3 on",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+[
+ {
+  "id": "ev_late",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 3,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_late",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   },
+   {
+    "point": {
+     "event": "ev_late",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_omen",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 2,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_omen",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_omen",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "st",
+  "constraints": {
+   "/holds": {
+    "not": {
+     "believes": {
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      },
+      "at": "ev_late"
+     }
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_late",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  ]
+ }
+]

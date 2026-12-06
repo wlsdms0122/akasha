@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "kael believes x at ev_late",
+   "truth": "false"
+  },
+  {
+   "label": "somebody believes x at ev_late",
+   "truth": "false"
+  }
+ ]
+}

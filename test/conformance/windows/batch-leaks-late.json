@@ -1,0 +1,59 @@
+{
+ "rationale": "nobody but kael and osric knows from year 3 on that osric poisoned, yet mara learns it in year 9",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leak",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 9,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "entity": "osric",
+        "event": "ev_poison"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "knows": {
+       "that": {
+        "did": {
+         "entity": "osric",
+         "event": "ev_poison"
+        }
+       },
+       "at": {
+        "after": "ev_open"
+       },
+       "except": [
+        "kael",
+        "osric"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}
