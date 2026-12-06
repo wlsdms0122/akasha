@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// A search cut over every record, retried over the records around the added constraints.
+/// A search stopped over every record, retried over the records around the added constraints.
 @Suite("Relaxed Search Tests")
 struct RelaxedSearchTests {
     // MARK: - Property
@@ -36,7 +36,7 @@ struct RelaxedSearchTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a part of the records around the added constraints proves none left where the whole search is cut")
+    @Test("a part of the records around the added constraints proves none left where the whole search stops")
     func decidesOverPart() {
         // Given
         let whole = TimeNetwork(nodeCount: 4, constraints: Self.records.flatMap { $0 })
@@ -48,12 +48,12 @@ struct RelaxedSearchTests {
         }
         
         // Then
-        #expect(outcomes.whole == .cut)
+        #expect(outcomes.whole == .stopped)
         #expect(outcomes.part == .empty)
     }
     
-    @Test("a placement found over a part proves nothing, so the search stays cut")
-    func staysCut() {
+    @Test("a placement found over a part proves nothing, so the search stays stopped")
+    func staysStopped() {
         // Given
         let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
         let added = TimeConstraint(alternatives: [
@@ -65,10 +65,10 @@ struct RelaxedSearchTests {
         let outcome = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.outcome(adding: [added]) }
         
         // Then
-        #expect(outcome == .cut)
+        #expect(outcome == .stopped)
     }
     
-    @Test("the search over every record decides where it is not cut")
+    @Test("the search over every record decides where it does not stop")
     func decidesOverWhole() {
         // Given
         let sut = RelaxedSearch(nodeCount: 4, records: Self.records)

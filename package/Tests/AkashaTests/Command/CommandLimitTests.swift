@@ -89,9 +89,9 @@ struct CommandLimitTests {
         
         // Then
         #expect(results == [
-            CommandResult(standardOutput: try answer("undecided", cut: ["visits"]), status: 0),
-            CommandResult(standardOutput: try answer("open", cut: []), status: 0),
-            CommandResult(standardOutput: try answer("open", cut: []), status: 0)
+            CommandResult(standardOutput: try answer("undecided", reached: ["visits"]), status: 0),
+            CommandResult(standardOutput: try answer("open", reached: []), status: 0),
+            CommandResult(standardOutput: try answer("open", reached: []), status: 0)
         ])
     }
     
@@ -128,11 +128,11 @@ struct CommandLimitTests {
     }
     
     /// The answer of `truth` to `dayFour` in the one branch, with `truth`, as a command writes it, with the limits
-    /// `cut` names, where it names any.
-    private func answer(_ truth: String, cut: [String]) throws -> String {
+    /// `limits_reached` names, where it names any.
+    private func answer(_ truth: String, reached: [String]) throws -> String {
         let items = #"[{"label": "day 4", "truth": "\#(truth)"}]"#
-        let names = cut.map { #""\#($0)""# }.joined(separator: ", ")
-        let written = cut.isEmpty ? "" : #", "cut": [\#(names)]"#
+        let names = reached.map { #""\#($0)""# }.joined(separator: ", ")
+        let written = reached.isEmpty ? "" : #", "limits_reached": [\#(names)]"#
         let answer = #"{"branches": [{"branch": "br", "items": \#(items)}]\#(written)}"#
         
         return JSONWriter(form: .indented).write(try parser.parse(Array(answer.utf8))) + "\n"

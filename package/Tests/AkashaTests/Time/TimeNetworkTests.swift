@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// How a search for a placement ends: found, none left, cut at its visit limit, or settled with no placement found.
+/// How a search for a placement ends: found, none left, stopped at its visit limit, or settled with no placement found.
 @Suite("Time Network Tests")
 struct TimeNetworkTests {
     // MARK: - Property
@@ -61,7 +61,7 @@ struct TimeNetworkTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a search that runs out of visits is cut, not left with none")
+    @Test("a search that runs out of visits stops, not left with none")
     func cutIsNotEmpty() {
         // Given
         let sut = TimeNetwork(nodeCount: 6, constraints: [Self.free, Self.broken])
@@ -72,7 +72,7 @@ struct TimeNetworkTests {
         }
         
         // Then
-        #expect(searched.outcome == .cut)
+        #expect(searched.outcome == .stopped)
         #expect(searched.hasHistory)
     }
     
@@ -126,7 +126,7 @@ struct TimeNetworkTests {
         #expect(searched.solutions.count == 2)
     }
     
-    @Test("a cut solution search stands for its placements with the network without its choices")
+    @Test("a stopped solution search stands for its placements with the network without its choices")
     func cutSolutionSearch() {
         // Given
         let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
@@ -135,7 +135,7 @@ struct TimeNetworkTests {
         let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.searched() }
         
         // Then
-        #expect(searched.outcome == .cut)
+        #expect(searched.outcome == .stopped)
         #expect(searched.solutions.count == 1)
     }
     
