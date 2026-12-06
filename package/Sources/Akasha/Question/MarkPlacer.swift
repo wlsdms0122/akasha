@@ -108,9 +108,7 @@ struct MarkPlacer {
         }
         records.sort { $0.id.utf8.lexicographicallyPrecedes($1.id.utf8) }
         
-        let canon = Canon(records: records, branches: world.canon.branches)
-        
-        return try? CanonValidator(visitLimit: world.visitLimit).time(canon)
+        return try? CanonValidator().time(Canon(records: records, branches: world.canon.branches))
     }
     
     // MARK: - Private

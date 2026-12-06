@@ -28,7 +28,6 @@ struct TimeStage {
     private let ageBases: [Int: Int]
     /// The atoms that place `ageBases`, which hold in every placement of the records.
     private let ageDefinitions: [TimeAtom]
-    private let visitLimit: Int
     
     /// Every record's constraints.
     var constraints: [TimeConstraint] {
@@ -38,7 +37,7 @@ struct TimeStage {
     // MARK: - Initializer
     /// With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out
     /// (AKASHA-6, Fit).
-    init(canon: Canon, visitLimit: Int = TimeNetwork.visitLimit, released: TimePoint? = nil) {
+    init(canon: Canon, released: TimePoint? = nil) {
         let table = PointTable()
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
         let referenceID = calendars.first { $0.1.base == nil }?.0
@@ -118,14 +117,13 @@ struct TimeStage {
         self.hasReferenceCalendar = referenceID != nil
         self.ageBases = bases.mapValues(\.start)
         self.ageDefinitions = bases.keys.sorted().flatMap { bases[$0]?.atoms ?? [] }
-        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
     func history() throws(StageRefusal<TimeReason>) -> History {
         // The bases ages are counted from are placed in the histories alone, as they hold wherever the records do.
         let bases = ageDefinitions.isEmpty ? [] : [TimeConstraint(ageDefinitions)]
-        let whole = TimeNetwork(nodeCount: table.count, constraints: constraints + bases, visitLimit: visitLimit)
+        let whole = TimeNetwork(nodeCount: table.count, constraints: constraints + bases)
         let (solutions, outcome) = whole.searched()
         switch outcome {
         case .found, .unconfirmed:
@@ -143,7 +141,7 @@ struct TimeStage {
     
     /// The truth of propositions across the histories the records allow. Where they allow none, it is `undecided`.
     func supervaluation() -> Supervaluation {
-        Supervaluation(table: table, reader: reader, records: records, visitLimit: visitLimit)
+        Supervaluation(table: table, reader: reader, records: records)
     }
     
     /// The network of every record's constraints.
@@ -222,7 +220,7 @@ struct TimeStage {
             }()
             context = read
             
-            return TimeNetwork(nodeCount: table.count, constraints: read + added, visitLimit: visitLimit).hasHistory
+            return TimeNetwork(nodeCount: table.count, constraints: read + added).hasHistory
         }
         
         return lastChanges.readings(
@@ -274,6 +272,6 @@ struct TimeStage {
     }
     
     private func network(of records: [RecordTime]) -> TimeNetwork {
-        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints), visitLimit: visitLimit)
+        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
     }
 }

@@ -34,7 +34,7 @@ struct FitQuestion: Question {
     
     // MARK: - Public
     func answers(in branches: [String?]) throws(QuestionRefusal) -> [[JSONMember]] {
-        let reader = FitReader(canon: world.canon, point: point, visitLimit: world.visitLimit)
+        let reader = FitReader(canon: world.canon, point: point)
         let grid = reader.reference
         var window = DistanceRange(least: nil, most: nil)
         if let from {
