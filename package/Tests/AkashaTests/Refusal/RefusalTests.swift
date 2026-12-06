@@ -28,26 +28,6 @@ struct RefusalTests {
             """)
     }
     
-    @Test("a reference refusal writes its reasons ordered by id, field, target and problem")
-    func writesReferenceRefusal() {
-        // Given
-        let reasons = [
-            ReferenceReason(id: "b", field: "/at", target: "x", problem: .absent),
-            ReferenceReason(id: "a", field: "/participants/0/entity", target: "y", problem: .mismatch),
-            ReferenceReason(id: "a", field: "/at", target: "z", problem: .absent)
-        ]
-        
-        // When
-        let sut = Refusal.reference(PhaseRefusal(reasons: reasons))
-        
-        // Then
-        #expect(writer.write(sut.json) == """
-            {"refused":{"phase":"reference","reasons":[{"field":"/at","id":"a","problem":"absent","target":"z"},\
-            {"field":"/participants/0/entity","id":"a","problem":"mismatch","target":"y"},\
-            {"field":"/at","id":"b","problem":"absent","target":"x"}]}}
-            """)
-    }
-    
     @Test("a time refusal writes a recurrence's first point with its allowed range")
     func writesTimeRefusal() throws {
         // Given

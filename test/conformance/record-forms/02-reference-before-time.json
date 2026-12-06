@@ -1,0 +1,26 @@
+{
+ "rationale": "an event placed in two years at once, at a place no record names",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clash",
+    "summary": "clash",
+    "place": "nowhere",
+    "time": [
+     {
+      "at": {
+       "year": 1
+      }
+     },
+     {
+      "at": {
+       "year": 2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

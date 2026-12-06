@@ -1,0 +1,62 @@
+{
+ "rationale": "two starts continue one stop, and two places lie within each other",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "here",
+    "kind": "place",
+    "within": "there"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "there",
+    "kind": "place",
+    "within": "here"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "room",
+    "kind": "place",
+    "within": "here"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_stop"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_stop"
+     }
+    ]
+   }
+  }
+ ]
+}

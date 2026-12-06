@@ -1,0 +1,93 @@
+{
+ "rationale": "records whose first value that needs a calendar is a date, a duration, an offset, a part and an age",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 1
+     },
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "duration": {
+     "day": 1
+    },
+    "time": [
+     {
+      "after": "ev_impact"
+     },
+     {
+      "after": "ev_impact",
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 2
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_impact"
+     },
+     {
+      "before": "ev_rebuild",
+      "offset": {
+       "day": 1
+      },
+      "part": "night"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_f",
+    "summary": "s",
+    "time": {
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "mara",
+       "value": 5,
+       "at": "ev_impact"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

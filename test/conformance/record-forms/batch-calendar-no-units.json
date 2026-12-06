@@ -1,0 +1,14 @@
+{
+ "rationale": "a calendar with no units and a start without base",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_a",
+    "units": [],
+    "start": "ev"
+   }
+  }
+ ]
+}

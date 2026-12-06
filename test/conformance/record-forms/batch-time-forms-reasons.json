@@ -1,0 +1,58 @@
+[
+ {
+  "op": 0,
+  "id": "st_a",
+  "file": null,
+  "field": "/holds/when/time/after",
+  "problem": "extra"
+ },
+ {
+  "op": 1,
+  "id": "st_b",
+  "file": null,
+  "field": "/holds/when/point",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "st_c",
+  "file": null,
+  "field": "/holds/when/time/within",
+  "problem": "extra"
+ },
+ {
+  "op": 3,
+  "id": "st_d",
+  "file": null,
+  "field": "/holds/when/time",
+  "problem": "form"
+ },
+ {
+  "op": 4,
+  "id": "st_e",
+  "file": null,
+  "field": "/holds/age/at/at/era",
+  "problem": "form"
+ },
+ {
+  "op": 4,
+  "id": "st_e",
+  "file": null,
+  "field": "/holds/age/value",
+  "problem": "form"
+ },
+ {
+  "op": 5,
+  "id": "st_f",
+  "file": null,
+  "field": "/holds/elapsed/value/era",
+  "problem": "form"
+ },
+ {
+  "op": 6,
+  "id": "st_g",
+  "file": null,
+  "field": "/holds/when/time/within",
+  "problem": "extra"
+ }
+]

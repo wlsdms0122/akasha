@@ -1,0 +1,125 @@
+{
+ "rationale": "a calendar of two months of 30 and 29 days, hours, a week, parts and an era, and a moon calendar of watches",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 2
+     },
+     {
+      "name": "day",
+      "per": [
+       30,
+       29
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "summer",
+      "of": "year",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "last_day",
+      "of": "month",
+      "from": 29,
+      "to": 29
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "dawn",
+      "of": "day",
+      "from": 5,
+      "to": 6
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 7
+     }
+    ],
+    "eras": [
+     {
+      "name": "new",
+      "start": {
+       "at": {
+        "year": 10
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_moon",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "watch",
+      "per": 4
+     }
+    ],
+    "parts": [
+     {
+      "name": "first_watch",
+      "of": "day",
+      "from": 1,
+      "to": 1
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  }
+ ]
+}

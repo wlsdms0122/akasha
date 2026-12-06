@@ -1,0 +1,9 @@
+{
+ "rationale": "the refused event is not in the world",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "ev_clash"
+  }
+ ]
+}
