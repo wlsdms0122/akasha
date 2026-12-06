@@ -87,11 +87,11 @@ struct SettledNetwork {
         // A settled network that no atom changed is settled still.
         guard isChanged else { return true }
         
-        // Past `WorkBudget.rounds` rounds the network is taken as settled, its bounds still holding in every placement.
-        let budget = WorkBudget.current
+        // Past `tightening_rounds` rounds the network is taken as settled, its bounds still holding in every placement.
+        let limits = ResourceLimits.current
         var rounds = 0
         var isTightened = true
-        while isTightened, budget.allows(rounds + 1, upTo: budget.rounds) {
+        while isTightened, limits.allows(rounds + 1, within: .tighteningRounds) {
             rounds += 1
             isTightened = false
             for atom in rounded {
@@ -239,8 +239,8 @@ struct SettledNetwork {
         through step: GranuleStep
     ) -> Tightening {
         let source = step.source
-        // Past `WorkBudget.steps` starts the bound is carried to the last start reached, which every placement keeps.
-        let budget = WorkBudget.current
+        // Past `granule_steps` starts the bound is carried to the last start reached, which every placement keeps.
+        let limits = ResourceLimits.current
         var result = Tightening.unchanged
         if
             let least = earliest(of: from, from: origin, in: matrix),
@@ -255,7 +255,7 @@ struct SettledNetwork {
                     let current = candidate,
                     let image = try? step.apply(current),
                     image < bound.value || bound.isStrict && image == bound.value,
-                    budget.allows(steps + 1, upTo: budget.steps)
+                    limits.allows(steps + 1, within: .granuleSteps)
                 {
                     steps += 1
                     candidate = try? source.next(current)
@@ -278,7 +278,7 @@ struct SettledNetwork {
                     let current = candidate,
                     let image = try? step.apply(current),
                     image > bound.value || bound.isStrict && image == bound.value,
-                    budget.allows(steps + 1, upTo: budget.steps)
+                    limits.allows(steps + 1, within: .granuleSteps)
                 {
                     steps += 1
                     candidate = try? source.previous(current)

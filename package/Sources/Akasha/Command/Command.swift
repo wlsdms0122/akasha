@@ -9,12 +9,15 @@ import Foundation
 public struct Command {
     // MARK: - Property
     private let arguments: [String]
+    private let environment: [String: String]
     private let empty = JSONValue.object(JSONObject(distinct: []))
     
     // MARK: - Initializer
-    /// `arguments` are the command line's after the program's name.
-    public init(arguments: [String]) {
+    /// `arguments` are the command line's after the program's name; `environment` places the config file
+    /// (AKASHA-10, Resource limits), and without `XDG_CONFIG_HOME` or `HOME` none is read.
+    public init(arguments: [String], environment: [String: String] = [:]) {
         self.arguments = arguments
+        self.environment = environment
     }
     
     // MARK: - Public
@@ -22,8 +25,14 @@ public struct Command {
     public func run(input: () throws -> [UInt8]) -> CommandResult {
         guard let form = CommandForm(arguments) else { return CommandResult(.arguments(arguments)) }
         
-        // Every bound on the command's work derives from its search limit (AKASHA-10, Search limit).
-        return WorkBudget.$current.withValue(WorkBudget(search: form.search)) {
+        let limits: ResourceLimits
+        do throws(ConfigFault) {
+            limits = try self.limits(of: form)
+        } catch {
+            return CommandResult(.config(error))
+        }
+        
+        return ResourceLimits.$current.withValue(limits) {
             do {
                 return CommandResult(standardOutput: try output(form, input: input), status: 0)
             } catch let refusal as Refusal {
@@ -78,6 +87,16 @@ public struct Command {
         }
     }
     
+    /// The resource limits of the command of `form`, each at the value the command line gives it, or else the config
+    /// file, or else at its default (AKASHA-10, Resource limits). A command that takes no limits reads no config file.
+    private func limits(of form: CommandForm) throws(ConfigFault) -> ResourceLimits {
+        guard let set = form.limits else { return ResourceLimits() }
+        
+        let configured = try ConfigReader(environment: environment)?.limits() ?? [:]
+        
+        return ResourceLimits(configured.merging(set) { _, given in given })
+    }
+    
     private func batchApplier(of world: URL) -> BatchApplier<CanonValidator> {
         BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator())
     }
@@ -110,12 +129,14 @@ public struct Command {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
     }
     
-    /// The value as the command writes it: an object made where some of the command's work stopped at a bound holds
-    /// `"cut": true` too (AKASHA-10, Search limit).
+    /// The value as the command writes it: an object made where some of the command's work stopped at a resource limit
+    /// holds `cut` too, the names of the limits it stopped at (AKASHA-10, Resource limits).
     private func text(_ value: JSONValue) -> String {
         var written = value
-        if WorkBudget.current.isCut, case let .object(object) = value {
-            written = .object(JSONObject(distinct: object.members + [JSONMember(name: "cut", value: .bool(true))]))
+        let cut = ResourceLimits.current.cut
+        if !cut.isEmpty, case let .object(object) = value {
+            let names = JSONValue.array(cut.map { .string($0.name) })
+            written = .object(JSONObject(distinct: object.members + [JSONMember(name: "cut", value: names)]))
         }
         
         return JSONWriter(form: .indented).write(written) + "\n"

@@ -7,7 +7,7 @@
 /// (AKASHA-6, Fit). Under differences alone the checks change outcome only at finitely many instants, so they are run
 /// once at each and once over each stretch between. Beyond differences the solver's range is an outer bound, whose
 /// intervals are decided by searching for a placement within them, an unproved one halved until
-/// `WorkBudget.fitSearches` searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
+/// `fit_searches` searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
 struct FitReader {
     // MARK: - Property
     private let phase: TimePhase
@@ -87,7 +87,7 @@ struct FitReader {
         return FitAnswer(stretches: stretches, undecided: merged(undecided))
     }
     
-    /// The instants of the outer bound decided by witnesses within `WorkBudget.fitSearches` searches. Intervals are
+    /// The instants of the outer bound decided by witnesses within `fit_searches` searches. Intervals are
     /// kept as cells, each bound held.
     private func witnessed(
         _ node: Int,
@@ -99,8 +99,8 @@ struct FitReader {
         var undecided: [DistanceRange] = []
         var sure: [DistanceRange] = []
         var searches = 0
-        let budget = WorkBudget.current
-        while !open.isEmpty, budget.allows(searches + 1, upTo: budget.fitSearches) {
+        let limits = ResourceLimits.current
+        while !open.isEmpty, limits.allows(searches + 1, within: .fitSearches) {
             let interval = open.removeFirst()
             searches += 1
             let search = network.adding([TimeConstraint(bounds(holding: node, within: written(interval)))]).witness()

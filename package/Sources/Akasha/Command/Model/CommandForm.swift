@@ -10,24 +10,25 @@ enum CommandForm: Equatable {
     // MARK: - Property
     /// `akasha init <world>`.
     case initialize(world: URL)
-    /// `akasha apply <world>`, with `--dry-run` a dry run; `search` is the search limit (AKASHA-10, Search limit).
-    case apply(world: URL, isDryRun: Bool, search: Int)
+    /// `akasha apply <world>`, with `--dry-run` a dry run; `limits` are the resource limits each `--limit` sets
+    /// (AKASHA-10, Resource limits).
+    case apply(world: URL, isDryRun: Bool, limits: [ResourceLimit: Int])
     case export(world: URL, folder: URL)
-    case `import`(folder: URL, world: URL, search: Int)
+    case `import`(folder: URL, world: URL, limits: [ResourceLimit: Int])
     /// `akasha ask <world> <question>`, with `--with <batch file>` the file's batch.
-    case ask(world: URL, question: String, batch: URL?, search: Int)
+    case ask(world: URL, question: String, batch: URL?, limits: [ResourceLimit: Int])
     /// `akasha help` or `akasha --help`, or with a command's name, `akasha help <command>` or
     /// `akasha <command> ... --help`.
     case help(command: String?)
     
-    /// The search limit (AKASHA-10, Search limit), the default for a command that takes none.
-    var search: Int {
+    /// The resource limits the command line sets (AKASHA-10, Resource limits); `nil` for a command that takes none.
+    var limits: [ResourceLimit: Int]? {
         switch self {
-        case let .apply(_, _, search), let .import(_, _, search), let .ask(_, _, _, search):
-            return search
+        case let .apply(_, _, limits), let .import(_, _, limits), let .ask(_, _, _, limits):
+            return limits
             
         case .initialize, .export, .help:
-            return WorkBudget.defaultSearch
+            return nil
         }
     }
     
@@ -54,31 +55,31 @@ enum CommandForm: Equatable {
             
         case "apply" where !operands.isEmpty:
             guard
-                let options = Self.options(operands.dropFirst(), flags: ["--dry-run"], values: ["--search"]),
-                let search = Self.search(options["--search"])
+                let options = Self.options(operands.dropFirst(), flags: ["--dry-run"], values: []),
+                let limits = Self.limits(options["--limit"])
             else {
                 return nil
             }
             
-            self = .apply(world: Self.path(operands[0]), isDryRun: options["--dry-run"] != nil, search: search)
+            self = .apply(world: Self.path(operands[0]), isDryRun: options["--dry-run"] != nil, limits: limits)
             
         case "export" where operands.count == 2:
             self = .export(world: Self.path(operands[0]), folder: Self.path(operands[1]))
             
         case "import" where operands.count >= 2:
             guard
-                let options = Self.options(operands.dropFirst(2), flags: [], values: ["--search"]),
-                let search = Self.search(options["--search"])
+                let options = Self.options(operands.dropFirst(2), flags: [], values: []),
+                let limits = Self.limits(options["--limit"])
             else {
                 return nil
             }
             
-            self = .import(folder: Self.path(operands[0]), world: Self.path(operands[1]), search: search)
+            self = .import(folder: Self.path(operands[0]), world: Self.path(operands[1]), limits: limits)
             
         case "ask" where operands.count >= 2 && QuestionAsker.names.contains(operands[1]):
             guard
-                let options = Self.options(operands.dropFirst(2), flags: [], values: ["--with", "--search"]),
-                let search = Self.search(options["--search"])
+                let options = Self.options(operands.dropFirst(2), flags: [], values: ["--with"]),
+                let limits = Self.limits(options["--limit"])
             else {
                 return nil
             }
@@ -86,8 +87,8 @@ enum CommandForm: Equatable {
             self = .ask(
                 world: Self.path(operands[0]),
                 question: operands[1],
-                batch: options["--with"].map(Self.path),
-                search: search
+                batch: options["--with"]?.first.map(Self.path),
+                limits: limits
             )
             
         default:
@@ -101,23 +102,22 @@ enum CommandForm: Equatable {
         URL(filePath: argument, relativeTo: .currentDirectory()).absoluteURL
     }
     
-    /// The options after a command's other arguments, in any order and each at most once, by name: each of `flags`
-    /// alone, with an empty value, and each of `values` with the argument after it. `nil` where an argument is of
-    /// neither, an option is given twice, or one of `values` is last.
+    /// The options after a command's other arguments, in any order, by name: each of `flags` alone, with no value,
+    /// each of `values` with the argument after it, both at most once, and `--limit` with the argument after it any
+    /// number of times. `nil` where an argument is of none of these, an option is given twice that may not be, or one
+    /// with a value is last.
     private static func options(
         _ arguments: ArraySlice<String>,
         flags: Set<String>,
         values: Set<String>
-    ) -> [String: String]? {
-        var options: [String: String] = [:]
+    ) -> [String: [String]]? {
+        var options: [String: [String]] = [:]
         var rest = arguments[...]
         while let name = rest.popFirst() {
-            guard options[name] == nil else { return nil }
-            
-            if flags.contains(name) {
-                options[name] = ""
-            } else if values.contains(name), let value = rest.popFirst() {
-                options[name] = value
+            if flags.contains(name), options[name] == nil {
+                options[name] = []
+            } else if values.contains(name) && options[name] == nil || name == "--limit", let value = rest.popFirst() {
+                options[name, default: []].append(value)
             } else {
                 return nil
             }
@@ -126,21 +126,25 @@ enum CommandForm: Equatable {
         return options
     }
     
-    /// The search limit `--search` gives (AKASHA-10, Search limit): a positive integer in decimal digits without
-    /// leading zeros, at most 2^53 - 1 as a JSON integer is (AKASHA-1, JSON values); the implementation's own where
-    /// the option is absent, and `nil` where its value is of no such form.
-    private static func search(_ argument: String?) -> Int? {
-        guard let argument else { return WorkBudget.defaultSearch }
-        guard
-            let first = argument.utf8.first,
-            first != UInt8(ascii: "0"),
-            argument.utf8.allSatisfy({ (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }),
-            let value = Int(argument),
-            value <= 9_007_199_254_740_991
-        else {
-            return nil
+    /// The resource limits the values of `--limit` set (AKASHA-10, Resource limits), each `<name>=<value>` with the
+    /// name of a limit, at most once, and a positive integer of at most 2^53 - 1 in decimal digits without a leading
+    /// zero; `nil` where one is of no such form.
+    private static func limits(_ arguments: [String]?) -> [ResourceLimit: Int]? {
+        var limits: [ResourceLimit: Int] = [:]
+        for argument in arguments ?? [] {
+            let sides = argument.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            guard
+                sides.count == 2,
+                let limit = ResourceLimit(rawValue: String(sides[0])),
+                limits[limit] == nil,
+                let value = ResourceLimit.value(of: sides[1])
+            else {
+                return nil
+            }
+            
+            limits[limit] = value
         }
         
-        return value
+        return limits
     }
 }

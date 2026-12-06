@@ -27,15 +27,15 @@ struct TimeNetwork {
     /// Whether a placement is found, none is left, the search is cut before either, or the network it settles leaves
     /// no placement found.
     var outcome: SearchOutcome {
-        let (found, isComplete) = searched(limit: 1, isWitness: true)
+        let (found, isComplete) = searched(isWitness: true)
         
         return outcome(of: found, isComplete: isComplete)
     }
     
-    /// Whether a placement may be left: a search cut at `WorkBudget.visits`, or a network settled, counts as leaving
+    /// Whether a placement may be left: a search cut at the `visits` limit, or a network settled, counts as leaving
     /// one.
     var hasHistory: Bool {
-        let (found, isComplete) = searched(limit: 1, isWitness: true)
+        let (found, isComplete) = searched(isWitness: true)
         
         return !isComplete || !found.isEmpty
     }
@@ -77,18 +77,18 @@ struct TimeNetwork {
     }
     
     // MARK: - Public
-    /// The network under each choice of alternatives that leaves a placement. A search that finds more than `limit` of
-    /// them, or is cut, leaves choices unvisited whose placements may lie outside every one found, so the network
-    /// without the choices, which holds in every placement, then stands for them all.
-    func solutions(limit: Int = WorkBudget.current.solutions) -> [DistanceMatrix] {
-        let (found, isComplete) = searched(limit: limit, isWitness: false)
+    /// The network under each choice of alternatives that leaves a placement. A search that finds more than
+    /// `solutions` of them, or is cut, leaves choices unvisited whose placements may lie outside every one found, so
+    /// the network without the choices, which holds in every placement, then stands for them all.
+    func solutions() -> [DistanceMatrix] {
+        let (found, isComplete) = searched(isWitness: false)
         
         return solutions(of: found, isComplete: isComplete)
     }
     
     /// The solutions, and the outcome of the search for them.
-    func searched(limit: Int = WorkBudget.current.solutions) -> (solutions: [DistanceMatrix], outcome: SearchOutcome) {
-        let (found, isComplete) = searched(limit: limit, isWitness: false)
+    func searched() -> (solutions: [DistanceMatrix], outcome: SearchOutcome) {
+        let (found, isComplete) = searched(isWitness: false)
         let outcome = outcome(of: found, isComplete: isComplete)
         
         return (solutions: solutions(of: found, isComplete: isComplete), outcome: outcome)
@@ -96,9 +96,9 @@ struct TimeNetwork {
     
     /// Every solution, each the network under one choice of alternatives that leaves a placement, whose placements
     /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
-    /// `nil` where the search finds more than `limit` of them or is cut, as it then leaves choices unvisited.
-    func exhaustiveSolutions(limit: Int = WorkBudget.current.solutions) -> [DistanceMatrix]? {
-        let (found, isComplete) = searched(limit: limit, isWitness: false)
+    /// `nil` where the search finds more than `solutions` of them or is cut, as it then leaves choices unvisited.
+    func exhaustiveSolutions() -> [DistanceMatrix]? {
+        let (found, isComplete) = searched(isWitness: false)
         
         return isComplete ? found.map(\.matrix) : nil
     }
@@ -108,7 +108,7 @@ struct TimeNetwork {
     /// placement read finely and one read in whole granules; the first that lies on whole instants is given, or else
     /// the first that meets every constraint.
     func witness() -> (outcome: SearchOutcome, placement: Placement?) {
-        let (found, isComplete) = searched(limit: 1, isWitness: true)
+        let (found, isComplete) = searched(isWitness: true)
         guard !found.isEmpty else { return (outcome: isComplete ? .empty : .cut, placement: nil) }
         
         var first: Placement?
@@ -165,7 +165,7 @@ struct TimeNetwork {
     /// first, and a choice one of whose alternatives the bounds already meet is not branched on: a placement under any
     /// of its alternatives is one under that alternative too, as tightening by it changes nothing. The networks found
     /// then only witness that a placement may be left.
-    private func searched(limit: Int, isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
+    private func searched(isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
         guard var network = root else { return (found: [], isComplete: true) }
         
         network.record()
@@ -176,7 +176,6 @@ struct TimeNetwork {
             &network,
             choices: choices,
             compared: defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
-            limit: limit,
             isWitness: isWitness,
             found: &found,
             visits: &visits
@@ -186,7 +185,7 @@ struct TimeNetwork {
     }
     
     /// A search that visits every choice and settles no network leaves no placement, and one that stops before and has
-    /// settled none was cut at `WorkBudget.visits`. A placement is found where one built within a network settled meets
+    /// settled none was cut at the `visits` limit. A placement is found where one built within a network settled meets
     /// every constraint.
     private func outcome(of found: [SettledNetwork], isComplete: Bool) -> SearchOutcome {
         guard !found.isEmpty else { return isComplete ? .empty : .cut }
@@ -223,8 +222,8 @@ struct TimeNetwork {
         placement.meets(fixed) && choices.allSatisfy { $0.alternatives.contains(where: placement.meets) }
     }
     
-    /// Whether every choice below was visited: `false` where a placement past `limit` is found, the visits run out, or,
-    /// with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
+    /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
+    /// or, with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
     /// next; the network is left changed where the search returns, for its caller to undo. Without `isWitness`, the
     /// definitions whose nodes may be false are settled with them false where nothing else is left, and branched on
     /// where that leaves no placement.
@@ -232,13 +231,12 @@ struct TimeNetwork {
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
         compared: [Int]?,
-        limit: Int,
         isWitness: Bool,
         found: inout [SettledNetwork],
         visits: inout Int
     ) -> Bool {
-        let budget = WorkBudget.current
-        guard budget.allows(visits + 1, upTo: budget.visits) else { return false }
+        let limits = ResourceLimits.current
+        guard limits.allows(visits + 1, within: .visits) else { return false }
         
         visits += 1
         var open = choices
@@ -254,7 +252,6 @@ struct TimeNetwork {
                         &network,
                         choices: open.map { $0.branched() },
                         compared: compared,
-                        limit: limit,
                         isWitness: isWitness,
                         found: &found,
                         visits: &visits
@@ -264,7 +261,7 @@ struct TimeNetwork {
             if let compared, found.contains(where: { $0.matrix.isBounding(compared, as: network.matrix) }) {
                 return true
             }
-            guard budget.allows(found.count + 1, upTo: limit) else { return false }
+            guard isWitness || limits.allows(found.count + 1, within: .solutions) else { return false }
             
             found.append(network.unrecorded)
             
@@ -283,7 +280,6 @@ struct TimeNetwork {
                     &network,
                     choices: rest,
                     compared: compared,
-                    limit: limit,
                     isWitness: isWitness,
                     found: &found,
                     visits: &visits

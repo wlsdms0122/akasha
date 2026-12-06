@@ -1,0 +1,111 @@
+//
+//  ResourceLimit.swift
+//  Akasha
+//
+
+/// One bound the implementation puts on its work (AKASHA-10, Resource limits), named by what it counts. Each is set on
+/// its own, and none moves with another.
+enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
+    // MARK: - Property
+    /// Branches one search for a history visits before it stops.
+    case visits
+    /// Solutions one search collects before it stops, and the solutions stand for no more.
+    case solutions
+    /// Alternatives of one time constraint, or choices one reading combines into them, past which it is read as a
+    /// condition the atoms cannot state.
+    case alternatives
+    /// Choices of a stage for each stop past which an entity's lines of stages are not read.
+    case stageChoices = "stage_choices"
+    /// Searches with a point held within an interval that one `fit` makes.
+    case fitSearches = "fit_searches"
+    /// Routes with `period` serving one pair past which its travel time is not read.
+    case periodicRoutes = "periodic_routes"
+    /// Rounds of tightening before a network is taken as settled.
+    case tighteningRounds = "tightening_rounds"
+    /// Granule starts across which a step's bound is carried before it is carried to the last one reached.
+    case granuleSteps = "granule_steps"
+    
+    /// The largest value a limit takes, the largest integer a JSON number holds exactly (AKASHA-1, JSON values).
+    static let largest = 9_007_199_254_740_991
+    
+    /// The name a command line, the config file and `cut` give it.
+    var name: String {
+        rawValue
+    }
+    
+    /// Its value where neither the config file nor the command line sets it.
+    var defaultValue: Int {
+        switch self {
+        case .visits:
+            return 200_000
+            
+        case .solutions, .alternatives, .fitSearches:
+            return 64
+            
+        case .stageChoices:
+            return 256
+            
+        case .periodicRoutes:
+            return 6
+            
+        case .tighteningRounds:
+            return 2_000
+            
+        case .granuleSteps:
+            return 4_096
+        }
+    }
+    
+    /// What it counts, as `help` writes it.
+    var summary: String {
+        switch self {
+        case .visits:
+            return "branches one search for a history visits"
+            
+        case .solutions:
+            return "solutions one search collects to read ranges from"
+            
+        case .alternatives:
+            return "alternatives one time constraint is read into"
+            
+        case .stageChoices:
+            return "combinations of an entity's stage choices compared"
+            
+        case .fitSearches:
+            return "searches one fit makes for where a point may lie"
+            
+        case .periodicRoutes:
+            return "routes with a period serving one pair of places read"
+            
+        case .tighteningRounds:
+            return "rounds of tightening one network"
+            
+        case .granuleSteps:
+            return "granule starts one step's bound is carried across"
+        }
+    }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    static func < (left: ResourceLimit, right: ResourceLimit) -> Bool {
+        left.name < right.name
+    }
+    
+    /// The value `text` writes: a positive integer of at most `largest` in decimal digits without a leading zero;
+    /// `nil` where it is of no such form.
+    static func value(of text: Substring) -> Int? {
+        guard
+            let first = text.utf8.first,
+            first != UInt8(ascii: "0"),
+            text.utf8.allSatisfy({ (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }),
+            let value = Int(text),
+            value <= largest
+        else {
+            return nil
+        }
+        
+        return value
+    }
+    
+    // MARK: - Private
+}

@@ -73,8 +73,8 @@ struct TravelCheck {
         
         let serving = travel.serving(first.place, second.place)
         let periodic = serving.filter { travel.routes[$0].period != nil }
-        let budget = WorkBudget.current
-        guard budget.allows(periodic.count, upTo: budget.periodicRoutes) else { return nil }
+        let limits = ResourceLimits.current
+        guard limits.allows(periodic.count, within: .periodicRoutes) else { return nil }
         
         let routes = TripRoutes(
             atoms: [],
