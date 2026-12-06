@@ -35,10 +35,6 @@ struct Event: Equatable {
         let time = Time(object.field("time"), reader: reader)
         let duration = SpanRange(object.field("duration"), reader: reader)
         let end = Time(object.field("end"), reader: reader)
-        // AKASHA-8, Events in time: at most one of `duration` and `end`.
-        if object.holds("duration"), object.holds("end") {
-            reader.report(.form, at: object.pointer)
-        }
         let isPublic = reader.flag(object.field("public"), holding: true)
         let hasOthers = reader.flag(object.field("others"), holding: true)
         let uses = reader.array(object.field("uses"))?.compactMap { Use($0, reader: reader) }
