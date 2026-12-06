@@ -1,0 +1,6 @@
+{"items": [
+  {"label": "Mara is afraid when she is found after the storm", "proposition": {"fluent": {"attribute": {"entity": "mara", "key": "mood", "value": "afraid"}}, "at": "ev_rescue"}},
+  {"label": "Mara is afraid at the lookout", "proposition": {"fluent": {"attribute": {"entity": "mara", "key": "mood", "value": "afraid"}}, "at": "ev_lookout"}},
+  {"label": "the rescue starts after the storm ends", "proposition": {"precedes": {"a": "ev_storm", "b": "ev_rescue"}}},
+  {"label": "the lookout starts after the storm ends", "proposition": {"precedes": {"a": "ev_storm", "b": "ev_lookout"}}}
+]}
