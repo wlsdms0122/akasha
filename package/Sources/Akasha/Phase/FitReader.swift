@@ -34,7 +34,7 @@ struct FitReader {
         
         let network = phase.network()
         let isPlain = phase.constraints.allSatisfy { constraint in
-            constraint.alternatives.allSatisfy { atoms in atoms.allSatisfy(isDifference) }
+            constraint.formula.atoms.allSatisfy(isDifference)
         }
         if isPlain, let answer = exact(node, in: network, within: window) {
             return answer
@@ -141,7 +141,7 @@ struct FitReader {
         
         let constraints = phase.constraints
         let rounded = constraints.flatMap { constraint in
-            constraint.alternatives.flatMap { atoms in atoms.filter { !isDifference($0) }.flatMap(\.nodes) }
+            constraint.formula.atoms.filter { !isDifference($0) }.flatMap(\.nodes)
         }
         let nodes = Set(rounded).subtracting([0, node])
         let every = Set(1..<max(network.nodeCount, 1)).subtracting([node])
@@ -174,12 +174,11 @@ struct FitReader {
         for held in [nodes, nodes.union([node])] {
             var kept: [TimeConstraint] = []
             for constraint in constraints {
-                let alternatives = constraint.alternatives.map { atoms in
-                    atoms.map { stated($0, holding: held, free: node, by: placement) }
+                guard let stated = constraint.replacing({ stated($0, holding: held, free: node, by: placement) }) else {
+                    break
                 }
-                guard alternatives.allSatisfy({ $0.allSatisfy { $0 != nil } }) else { break }
                 
-                kept.append(TimeConstraint(alternatives: alternatives.map { $0.flatMap { $0 ?? [] } }))
+                kept.append(stated)
             }
             guard kept.count == constraints.count else { continue }
             

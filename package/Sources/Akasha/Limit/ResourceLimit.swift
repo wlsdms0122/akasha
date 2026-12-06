@@ -11,10 +11,8 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     case visits
     /// Solutions one search collects before it stops, and the solutions stand for no more.
     case solutions
-    /// Alternatives of one time constraint, or choices one reading combines into them, past which it is read as a
-    /// condition the atoms cannot state.
-    case alternatives
-    /// Choices of a stage for each stop past which an entity's lines of stages are not read.
+    /// Choices of a stage for each stop past which an entity's lines of stages are not read, and choices of a reading
+    /// for each change past which a fluent, knowing or believing is not read on a line.
     case stageChoices = "stage_choices"
     /// Searches with a point held within an interval that one `fit` makes.
     case fitSearches = "fit_searches"
@@ -39,7 +37,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
         case .visits:
             return 200_000
             
-        case .solutions, .alternatives, .fitSearches:
+        case .solutions, .fitSearches:
             return 64
             
         case .stageChoices:
@@ -64,9 +62,6 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             
         case .solutions:
             return "solutions one search collects to read ranges from"
-            
-        case .alternatives:
-            return "alternatives one time constraint is read into"
             
         case .stageChoices:
             return "combinations of an entity's stage choices compared"

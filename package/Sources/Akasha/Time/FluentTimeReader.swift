@@ -5,7 +5,7 @@
 
 /// Reads a `fluent` proposition (AKASHA-5, Fluents, Lapses; AKASHA-9, Personal time across branches) as one alternative
 /// for each choice of stages for the point and each change; failing at every instant of a time `at` is read over a
-/// `StageWindow`. It is not read past `alternatives` choices or alternatives, where the entity has a
+/// `StageWindow`. It is not read past `stage_choices` choices of stages for the changes, where the entity has a
 /// lived stretch, or where the line, or whether a change counts on it, is not known
 /// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
@@ -65,7 +65,7 @@ struct FluentTimeReader {
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .alternatives) else { return [.unknown] }
+                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return [.unknown] }
             }
             for choice in choicesOfStage {
                 let value = value(
@@ -116,7 +116,7 @@ struct FluentTimeReader {
         }
         var found: [LastChange] = []
         func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
-            guard !constraints.contains(where: \.alternatives.isEmpty) else { return }
+            guard !constraints.contains(where: \.isNever) else { return }
             
             let cases = [base + constraints]
             if let index = found.firstIndex(where: { $0.change == change }) {
@@ -132,7 +132,7 @@ struct FluentTimeReader {
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .alternatives) else { return nil }
+                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return nil }
             }
             for choice in choicesOfStage {
                 let lapses = zip(changes, choice).map { change, at in change.lapse(at: at) }

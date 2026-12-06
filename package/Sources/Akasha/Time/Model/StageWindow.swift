@@ -51,7 +51,7 @@ struct StageWindow {
         })
     }
     
-    /// Where the stage of `frame` holds an instant of it; `unknown` past the limit of alternatives.
+    /// Where the stage of `frame` holds an instant of it.
     func meeting(_ frame: StageFrame) -> TimeConstraint {
         bounded(by: frame).emptiness().negation()
     }
@@ -86,8 +86,7 @@ struct StageWindow {
     /// Where no instant lies in the stretch from one of `starts`, the personal time at which something comes to hold,
     /// up to and not including the first of `ends` given at or after it, or where `absent` holds and there is no
     /// stretch. A start or end of `nil` lies before every instant. Where `isEndedEarlier`, an end given before the
-    /// start leaves the stretch empty as well, as a change before the instant of coming to know does. `unknown` past
-    /// the limit of alternatives.
+    /// start leaves the stretch empty as well, as a change before the instant of coming to know does.
     func misses(
         from starts: [PersonalPoint?],
         absent: TimeConstraint,

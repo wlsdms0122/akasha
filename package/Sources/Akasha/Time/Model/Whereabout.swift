@@ -126,6 +126,6 @@ struct Whereabout {
     
     // MARK: - Private
     private static func truth(of node: Int, isNegated: Bool) -> [TimeAtom] {
-        ChoiceTable.truth(of: node, isNegated: isNegated).alternatives.first ?? []
+        ChoiceTable.truth(of: node, isNegated: isNegated).formula.atoms
     }
 }

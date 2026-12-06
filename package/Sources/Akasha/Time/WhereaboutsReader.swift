@@ -659,16 +659,16 @@ struct WhereaboutsReader {
         guard limits.allows(periodic.count, within: .periodicRoutes) else { return .unknown }
         
         let byMeans: [String?] = stay.means.map { stays(of: key).count == 1 ? [$0] : [nil, $0] } ?? [nil]
-        var alternatives: [[TimeAtom]] = []
+        var result = TimeConstraint.never
         do {
             // Inside the stay no trip lies between, so no period decides a route there.
             let anyRoutes = TripRoutes(atoms: [], taken: fixed, undecided: periodic)
             let inside = try reach(stay.place, place, routes: anyRoutes, means: [nil] + byMeans)
             let isNear = (surely: inside.weakest.isSatisfiable, maybe: inside.strongest.isSatisfiable)
             if isNegated ? !isNear.maybe : isNear.surely {
-                alternatives += stay.inside(node).alternatives
+                result = result.or(stay.inside(node))
             } else if isNear.surely != isNear.maybe {
-                alternatives += stay.inside(node).alternatives.map { $0 + [.unknown] }
+                result = result.or(stay.inside(node).and(.unknown))
             }
             var sides: [TripSide] = []
             if let ending = stay.ending {
@@ -678,30 +678,25 @@ struct WhereaboutsReader {
                 sides.append(TripSide(leave: node, arrive: from, means: byMeans, atoms: []))
             }
             for side in sides {
-                guard let ways = try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) else {
-                    return .unknown
-                }
-                
-                for way in ways {
+                for way in try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) {
                     let routes = TripRoutes(atoms: way.atoms, taken: fixed + way.taken, undecided: way.undecided)
                     let bounds = try reach(stay.place, place, routes: routes, means: side.means)
                     let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
                     let exact = isNegated ? bounds.strongest : bounds.weakest
                     let surely = distance(from: side.leave, to: side.arrive, within: exact, isNegated: isNegated)
-                    alternatives.append(side.atoms + [after] + way.atoms + surely)
+                    result = result.or(TimeConstraint(side.atoms + [after] + way.atoms + surely))
                     if bounds.weakest != bounds.strongest {
                         let loose = isNegated ? bounds.weakest : bounds.strongest
                         let gap = distance(from: side.leave, to: side.arrive, within: loose, isNegated: isNegated)
-                        alternatives.append(side.atoms + [after] + way.atoms + gap + [.unknown])
+                        result = result.or(TimeConstraint(side.atoms + [after] + way.atoms + gap + [.unknown]))
                     }
                 }
             }
         } catch {
             return .unknown
         }
-        guard limits.allows(alternatives.count, within: .alternatives) else { return .unknown }
         
-        return TimeConstraint(alternatives: alternatives)
+        return result
     }
     
     /// `nearness` where the stay's place or `place` may move, so which routes serve the trip and whether one place
@@ -758,21 +753,19 @@ struct WhereaboutsReader {
     
     /// For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
     /// none does, and it may not, or that is not known, and it may or may not: one way for each choice.
-    private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
-        let limits = ResourceLimits.current
+    private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes] {
         var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
         for index in periodic {
             guard let period = travel.routes[index].period else { continue }
             
             let allowed = allowing(period, after: leave, before: arrive)
-            let barred = try barring(period, after: leave, before: arrive)?.alternatives ?? [[]]
+            let barred = try barring(period, after: leave, before: arrive) ?? [[]]
             ways = ways.flatMap { way in
                 [TripRoutes(atoms: way.atoms + allowed, taken: way.taken + [index], undecided: way.undecided)]
                     + barred.map { atoms in
                         TripRoutes(atoms: way.atoms + atoms, taken: way.taken, undecided: way.undecided + [index])
                     }
             }
-            guard limits.allows(ways.count, within: .alternatives) else { return nil }
         }
         
         return ways
@@ -811,10 +804,10 @@ struct WhereaboutsReader {
         ]
     }
     
-    /// No instant the period allows lies after `leave` and before `arrive`: the trip is empty, it arrives by a
-    /// window's start, it leaves at or after a window's end, or the windows leave no instant. `nil` where that is not
-    /// known, for a window with conditions or exclusions.
-    private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> TimeConstraint? {
+    /// No instant the period allows lies after `leave` and before `arrive`, as the atoms of each way it can be so: the
+    /// trip is empty, it arrives by a window's start, it leaves at or after a window's end, or the windows leave no
+    /// instant. `nil` where that is not known, for a window with conditions or exclusions.
+    private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> [[TimeAtom]]? {
         let windows = reader.windows(of: period, for: table.makeNode())
         guard windows.allSatisfy({ $0.isComplementable && $0.conditions.isEmpty && $0.exclusions.isEmpty }) else {
             return nil
@@ -838,6 +831,6 @@ struct WhereaboutsReader {
         }
         let definitions = windows.flatMap(\.definitions)
         
-        return TimeConstraint(alternatives: ways.map { definitions + $0 })
+        return ways.map { definitions + $0 }
     }
 }
