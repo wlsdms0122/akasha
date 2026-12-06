@@ -1,0 +1,34 @@
+Sources/Fixture/AbbreviatedName.swift:10 names `errMsg` abbreviates err, msg
+Sources/Fixture/AbbreviatedName.swift:14 names `errMsg` abbreviates err, msg
+Sources/Fixture/AbbreviatedName.swift:20 names `idx` abbreviates idx
+Sources/Fixture/AbbreviatedName.swift:21 names the single-letter name `s`
+Sources/Fixture/AbbreviatedName.swift:23 names the single-letter name `i`
+Sources/Fixture/AbbreviatedName.swift:27 names the single-letter name `n`
+Sources/Fixture/AbbreviatedName.swift:30 names `tmp` abbreviates tmp
+Sources/Fixture/AbbreviatedName.swift:34 names `tmp` abbreviates tmp
+Sources/Fixture/AbbreviatedName.swift:34 names the single-letter name `x`
+Sources/Fixture/BlankIndent.swift:13 blank a blank line of 0 spaces, not 4
+Sources/Fixture/BlankIndent.swift:18 blank a blank line of 2 spaces, not 8
+Sources/Fixture/IncompleteMarks.swift:6 marks IncompleteMarks lacks MARK `Private`
+Sources/Fixture/IncompleteMarks.swift:6 marks IncompleteMarks lacks MARK `Public`
+Sources/Fixture/MarkSpacing.swift:7 marks empty MARK `Property` and the next apart
+Sources/Fixture/MarkSpacing.swift:9 marks MARK `Initializer` without a blank line after its content
+Sources/Fixture/Unmarked.swift:6 marks Unmarked lacks MARK `Initializer`
+Sources/Fixture/Unmarked.swift:6 marks Unmarked lacks MARK `Private`
+Sources/Fixture/Unmarked.swift:6 marks Unmarked lacks MARK `Property`
+Sources/Fixture/Unmarked.swift:6 marks Unmarked lacks MARK `Public`
+Tests/FixtureTests/CheckerSuite.swift:12 tests `testSomething` does not call its subject `sut`
+Tests/FixtureTests/CheckerSuite.swift:12 tests `testSomething` has no `// Given`
+Tests/FixtureTests/CheckerSuite.swift:12 tests `testSomething` has no `// Then`
+Tests/FixtureTests/CheckerSuite.swift:12 tests `testSomething` has no `// When`
+Tests/FixtureTests/CheckerSuite.swift:12 tests `testSomething` starts with `test`
+Tests/FixtureTests/CheckerSuite.swift:12 tests a @Test without its line as a string
+Tests/FixtureTests/CheckerSuite.swift:8 tests CheckerSuite holds tests and is not named <Subject>Tests
+Tests/FixtureTests/UngivenTests.swift:15 tests `startsAtWhen` has no `// Given`
+Sources/Fixture/Commentary.swift:9 comment-long a comment of 6 lines; a comment says why, what the code does is in its names and structure, and what a spec states is not restated
+Sources/Fixture/Commentary.swift:17 doc-comment documents a declaration with `//`; write `///`
+Sources/Fixture/Commentary.swift:20 comment-history a date or what the code was; history belongs to the commit
+Sources/Fixture/Commentary.swift:25 comment-history a date or what the code was; history belongs to the commit
+Sources/Fixture/Commentary.swift:30 doc-comment a `///` that documents no declaration; write `//`
+Sources/Fixture/Commentary.swift:28 spec-cite names a spec; say what the code does in its own terms
+Sources/Fixture/Commentary.swift:21 spec-cite names a spec; say what the code does in its own terms
