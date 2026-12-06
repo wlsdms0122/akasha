@@ -24,6 +24,10 @@
   {"ask": "truth", "input": "truth-lantern-march-20.json", "with": "with-lantern.json", "status": 0, "answer": "truth-lantern-march-20-answer.json"},
   {"ask": "truth", "input": "truth-lantern-march.json", "with": "with-lantern.json", "status": 0, "answer": "truth-lantern-march-answer.json"},
   {"ask": "truth", "input": "truth-lantern-january.json", "with": "with-lantern.json", "status": 1, "phase": "question", "reasons": "truth-lantern-january-reasons.json"},
-  {"ask": "fit", "input": "fit-ev-c5.json", "status": 0, "answer": "fit-ev-c5-answer.json"}
+  {"ask": "fit", "input": "fit-ev-c5.json", "status": 0, "answer": "fit-ev-c5-answer.json"},
+  {"batch": "batch-council-within-three-days.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_p", "ev_q", "rc_council", "st_pq"]},
+  {"batch": "batch-rent-ten-days.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_rent_p", "ev_rent_q", "rc_rent", "st_rent"]},
+  {"batch": "batch-rent-twenty-eight-days.json", "dryRun": true, "status": 0},
+  {"ask": "record", "input": "record-ev-rent-p.json", "with": "with-rent-twenty-eight-days.json", "status": 0, "answer": "record-rent-p-answer.json"}
  ]
 }

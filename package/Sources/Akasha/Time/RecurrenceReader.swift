@@ -93,9 +93,9 @@ struct RecurrenceReader {
     
     // MARK: - Private
     /// One alternative for each window: occurrence 0's own where it has one, and one for each residue, where a node
-    /// lies a whole number of lengths at or after each granule placed for it, the windows taken in the granules
-    /// starting there meet, and the nodes of one residue lie on one lattice from its placed granule. Past
-    /// `occurrence_windows`, the residues give way to the start at or after each granule's, as every window lies there.
+    /// lies a whole number of lengths at or after each granule placed for it, on a lattice from that granule, and the
+    /// windows taken in the granules starting there meet. Past `occurrence_windows`, the residues give way to the
+    /// start at or after each granule's, as every window lies there.
     private func windows(
         of granules: RecurrenceGranules,
         first: Time,
