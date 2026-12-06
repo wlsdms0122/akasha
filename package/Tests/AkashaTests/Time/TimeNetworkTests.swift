@@ -205,7 +205,7 @@ struct TimeNetworkTests {
         let (table, definitions) = Self.definitions()
         let first = definitions.truth(of: Self.either)
         let second = definitions.truth(of: Self.either)
-        let read = TimeConstraint(alternatives: first.alternatives + second.alternatives)
+        let read = first.or(second)
         let sut = TimeNetwork(nodeCount: table.count, constraints: [read] + definitions.constraints)
         
         // When

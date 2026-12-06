@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads whether a place contains another at one instant in one history (AKASHA-11, Event fields read here). The climb
-/// up `within` decides alone until it meets a mover; past one it reads a truth node (`TruthDefinitions`) for the
-/// mover's `located` holding, or failing, named by place, mover and polarity, so a reading that comes back to a mover
-/// reads the node being defined. A node only implies what it stands for, so each polarity has a node of its own.
+/// Reads whether a place contains another at one instant in one history. The climb up `within` decides alone until it
+/// meets a mover; past one it reads a truth node (`TruthDefinitions`) for the mover's `located` holding, or failing,
+/// named by place, mover and polarity, so a reading that comes back to a mover reads the node being defined. A node
+/// only implies what it stands for, so each polarity has a node of its own.
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
@@ -78,7 +78,7 @@ struct ContainmentReader {
             if let mover = piece.mover {
                 condition = moving(mover, in: place, isNegated: isNegated)
             }
-            guard !condition.alternatives.isEmpty else { continue }
+            guard !condition.isNever else { continue }
             
             let within = ChoiceTable.position(position, in: piece.run, isNegated: false)
             result = result.or(within.and(condition))

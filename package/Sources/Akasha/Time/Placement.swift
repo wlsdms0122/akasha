@@ -112,9 +112,23 @@ struct Placement {
         atoms.allSatisfy(meets)
     }
     
-    /// Whether some alternative holds.
+    /// Whether the constraint holds.
     func meets(_ constraint: TimeConstraint) -> Bool {
-        constraint.alternatives.contains { meets($0) }
+        meets(constraint.formula)
+    }
+    
+    /// Whether the formula holds: every child of a conjunction and some child of a disjunction.
+    func meets(_ formula: TimeFormula) -> Bool {
+        switch formula {
+        case let .atom(atom):
+            return meets(atom)
+            
+        case let .conjunction(children):
+            return children.allSatisfy { meets($0) }
+            
+        case let .disjunction(children):
+            return children.contains { meets($0) }
+        }
     }
     
     func meets(_ atom: TimeAtom) -> Bool {

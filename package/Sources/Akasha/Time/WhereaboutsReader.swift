@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Reads `located` (AKASHA-11, Whereabouts in one history) in the stage the reference means: `false` where none holds
-/// the instant, `true` where a stay at a place `place` contains holds it, `false` where a stay elsewhere lies nearer
-/// than the travel time, and otherwise the stage's position (`ChoiceTable`). Each polarity is written on its own; the
-/// holding side reads the weakest travel time a trip may have, the failing side the strongest. A mover's stays, and a
-/// stay at a place that may move, are read through truth nodes (`TruthDefinitions`).
+/// Reads `located` in the stage the reference means: `false` where none holds the instant, `true` where a stay at a
+/// place `place` contains holds it, `false` where a stay elsewhere lies nearer than the travel time, and otherwise the
+/// stage's position (`ChoiceTable`). Each polarity is written on its own; the holding side reads the weakest travel
+/// time a trip may have, the failing side the strongest. A mover's stays, and a stay at a place that may move, are read
+/// through truth nodes (`TruthDefinitions`).
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable
@@ -93,10 +93,10 @@ struct WhereaboutsReader {
     }
     
     /// Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
-    /// place, any instant of it, as a stage may take part in an event with `others` (AKASHA-2, Truth): the instant and
-    /// the position then are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a
-    /// window reads too. `.unknown` where the place is not read. The definitions of the truth nodes the reading makes
-    /// are conjoined into the one constraint.
+    /// place, any instant of it, as a stage may take part in an event with `others`: the instant and the position then
+    /// are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a window reads too.
+    /// `.unknown` where the place is not read. The definitions of the truth nodes the reading makes are conjoined into
+    /// the one constraint.
     func present(_ key: StageKey, at event: String, place: String?) -> TimeConstraint {
         let from = table.node(.event(event, .start))
         let to = table.node(.event(event, .end))
@@ -141,10 +141,10 @@ struct WhereaboutsReader {
         return result
     }
     
-    /// The constraints that no history puts a place inside a place it contains (AKASHA-11, Whereabouts in one history),
-    /// for each stay of a place the event gives in the branch read: where the stay is of a stage of the place, at its
-    /// first instant the place does not contain the stay's place. A cycle at an instant has a latest-starting stay
-    /// among its links, and the others hold at its start, so the starts are enough.
+    /// The constraints that no history puts a place inside a place it contains, for each stay of a place the event
+    /// gives in the branch read: where the stay is of a stage of the place, at its first instant the place does not
+    /// contain the stay's place. A cycle at an instant has a latest-starting stay among its links, and the others hold
+    /// at its start, so the starts are enough.
     func cycles(at event: String) -> [TimeConstraint] {
         var constraints: [TimeConstraint] = []
         for entity in stays.entities where containment.movers.contains(entity) {
@@ -187,10 +187,10 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
-    /// Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions), in each stage the reference may mean there or where another stage holds them: each stay at a
-    /// place `place` may contain misses the window, and the stage's position fails at each anchor and presence in it.
-    /// A stay whose place lies in a mover is read through the mover's chain of stays (`chained`).
+    /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
+    /// may mean there or where another stage holds them: each stay at a place `place` may contain misses the window,
+    /// and the stage's position fails at each anchor and presence in it. A stay whose place lies in a mover is read
+    /// through the mover's chain of stays (`chained`).
     private func failing(
         _ entity: String,
         stage: String?,
@@ -421,9 +421,9 @@ struct WhereaboutsReader {
         return reader.definitions.truth(of: put)
     }
     
-    /// Where the stay rules `located` out at the reader's instant (AKASHA-11, Whereabouts in one history): it is of the
-    /// stage, `place` does not contain its place there, the instant is nearer to it than the travel time, and no
-    /// explained move lies between; negated, where one of those fails. Read through a truth node.
+    /// Where the stay rules `located` out at the reader's instant: it is of the stage, `place` does not contain its
+    /// place there, the instant is nearer to it than the travel time, and no explained move lies between; negated,
+    /// where one of those fails. Read through a truth node.
     private func refuting(
         _ stay: Whereabout,
         _ key: StageKey,
@@ -543,9 +543,8 @@ struct WhereaboutsReader {
         )
     }
     
-    /// Where an explained move of the stage lies between the stay and `node` (AKASHA-11, Whereabouts in one history):
-    /// the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
-    /// than its start. Negated, where none does.
+    /// Where an explained move of the stage lies between the stay and `node`: the stay is before the move and `node` no
+    /// earlier than its end, or the stay is after it and `node` no later than its start. Negated, where none does.
     private func crossing(_ stay: Whereabout, _ key: StageKey, at node: Int, isNegated: Bool) -> TimeConstraint {
         var result = isNegated ? TimeConstraint.always : .never
         for move in stays(of: key) where move.isExplained {
@@ -659,16 +658,16 @@ struct WhereaboutsReader {
         guard limits.allows(periodic.count, within: .periodicRoutes) else { return .unknown }
         
         let byMeans: [String?] = stay.means.map { stays(of: key).count == 1 ? [$0] : [nil, $0] } ?? [nil]
-        var alternatives: [[TimeAtom]] = []
+        var result = TimeConstraint.never
         do {
             // Inside the stay no trip lies between, so no period decides a route there.
             let anyRoutes = TripRoutes(atoms: [], taken: fixed, undecided: periodic)
             let inside = try reach(stay.place, place, routes: anyRoutes, means: [nil] + byMeans)
             let isNear = (surely: inside.weakest.isSatisfiable, maybe: inside.strongest.isSatisfiable)
             if isNegated ? !isNear.maybe : isNear.surely {
-                alternatives += stay.inside(node).alternatives
+                result = result.or(stay.inside(node))
             } else if isNear.surely != isNear.maybe {
-                alternatives += stay.inside(node).alternatives.map { $0 + [.unknown] }
+                result = result.or(stay.inside(node).and(.unknown))
             }
             var sides: [TripSide] = []
             if let ending = stay.ending {
@@ -678,30 +677,25 @@ struct WhereaboutsReader {
                 sides.append(TripSide(leave: node, arrive: from, means: byMeans, atoms: []))
             }
             for side in sides {
-                guard let ways = try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) else {
-                    return .unknown
-                }
-                
-                for way in ways {
+                for way in try tripRoutes(periodic, leave: side.leave, arrive: side.arrive) {
                     let routes = TripRoutes(atoms: way.atoms, taken: fixed + way.taken, undecided: way.undecided)
                     let bounds = try reach(stay.place, place, routes: routes, means: side.means)
                     let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
                     let exact = isNegated ? bounds.strongest : bounds.weakest
                     let surely = distance(from: side.leave, to: side.arrive, within: exact, isNegated: isNegated)
-                    alternatives.append(side.atoms + [after] + way.atoms + surely)
+                    result = result.or(TimeConstraint(side.atoms + [after] + way.atoms + surely))
                     if bounds.weakest != bounds.strongest {
                         let loose = isNegated ? bounds.weakest : bounds.strongest
                         let gap = distance(from: side.leave, to: side.arrive, within: loose, isNegated: isNegated)
-                        alternatives.append(side.atoms + [after] + way.atoms + gap + [.unknown])
+                        result = result.or(TimeConstraint(side.atoms + [after] + way.atoms + gap + [.unknown]))
                     }
                 }
             }
         } catch {
             return .unknown
         }
-        guard limits.allows(alternatives.count, within: .alternatives) else { return .unknown }
         
-        return TimeConstraint(alternatives: alternatives)
+        return result
     }
     
     /// `nearness` where the stay's place or `place` may move, so which routes serve the trip and whether one place
@@ -758,21 +752,19 @@ struct WhereaboutsReader {
     
     /// For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
     /// none does, and it may not, or that is not known, and it may or may not: one way for each choice.
-    private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
-        let limits = ResourceLimits.current
+    private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes] {
         var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
         for index in periodic {
             guard let period = travel.routes[index].period else { continue }
             
             let allowed = allowing(period, after: leave, before: arrive)
-            let barred = try barring(period, after: leave, before: arrive)?.alternatives ?? [[]]
+            let barred = try barring(period, after: leave, before: arrive) ?? [[]]
             ways = ways.flatMap { way in
                 [TripRoutes(atoms: way.atoms + allowed, taken: way.taken + [index], undecided: way.undecided)]
                     + barred.map { atoms in
                         TripRoutes(atoms: way.atoms + atoms, taken: way.taken, undecided: way.undecided + [index])
                     }
             }
-            guard limits.allows(ways.count, within: .alternatives) else { return nil }
         }
         
         return ways
@@ -811,10 +803,10 @@ struct WhereaboutsReader {
         ]
     }
     
-    /// No instant the period allows lies after `leave` and before `arrive`: the trip is empty, it arrives by a
-    /// window's start, it leaves at or after a window's end, or the windows leave no instant. `nil` where that is not
-    /// known, for a window with conditions or exclusions.
-    private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> TimeConstraint? {
+    /// No instant the period allows lies after `leave` and before `arrive`, as the atoms of each way it can be so: the
+    /// trip is empty, it arrives by a window's start, it leaves at or after a window's end, or the windows leave no
+    /// instant. `nil` where that is not known, for a window with conditions or exclusions.
+    private func barring(_ period: Time, after leave: Int, before arrive: Int) throws(TimeOverflow) -> [[TimeAtom]]? {
         let windows = reader.windows(of: period, for: table.makeNode())
         guard windows.allSatisfy({ $0.isComplementable && $0.conditions.isEmpty && $0.exclusions.isEmpty }) else {
             return nil
@@ -838,6 +830,6 @@ struct WhereaboutsReader {
         }
         let definitions = windows.flatMap(\.definitions)
         
-        return TimeConstraint(alternatives: ways.map { definitions + $0 })
+        return ways.map { definitions + $0 }
     }
 }

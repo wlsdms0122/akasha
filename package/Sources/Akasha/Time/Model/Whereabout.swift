@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// A stay as `located` and the `travel` check read it (AKASHA-11, Whereabouts in one history): one an event gives, or a
-/// **lasting** stay of a place, which its `within` gives from the start of its stage, or a `location` effect for it
-/// from the end of its event. A lasting stay may begin before every instant and last past every one, and it lasts
-/// until the earliest start of another move of its stage, a node of its own the history places.
+/// A stay as `located` and the `travel` check read it: one an event gives, or a **lasting** stay of a place, which its
+/// `within` gives from the start of its stage, or a `location` effect for it from the end of its event. A lasting stay
+/// may begin before every instant and last past every one, and it lasts until the earliest start of another move of its
+/// stage, a node of its own the history places.
 struct Whereabout {
     // MARK: - Property
     let entity: String
@@ -126,6 +126,6 @@ struct Whereabout {
     
     // MARK: - Private
     private static func truth(of node: Int, isNegated: Bool) -> [TimeAtom] {
-        ChoiceTable.truth(of: node, isNegated: isNegated).alternatives.first ?? []
+        ChoiceTable.truth(of: node, isNegated: isNegated).formula.atoms
     }
 }

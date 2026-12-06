@@ -26,9 +26,9 @@ final class TruthDefinitions {
     }
     
     // MARK: - Public
-    /// The constraint, where it has one alternative or none; otherwise a node of its own that stands for it.
+    /// The constraint, where the search makes no choice to meet it; otherwise a node of its own that stands for it.
     func truth(of constraint: TimeConstraint) -> TimeConstraint {
-        guard constraint.alternatives.count > 1 else { return constraint }
+        guard constraint.hasChoice else { return constraint }
         
         let node = table.makeNode()
         define(node, as: constraint)
@@ -52,8 +52,14 @@ final class TruthDefinitions {
     
     // MARK: - Private
     private func define(_ node: Int, as constraint: TimeConstraint) {
-        let alternatives = ChoiceTable.truth(of: node, isNegated: true).or(constraint).alternatives
-        // Past the alternative limit `or` gives `unknown`: one alternative, not the node's being false.
-        definitions.append(TimeConstraint(alternatives: alternatives, defined: alternatives.count > 1 ? node : nil))
+        let formula = ChoiceTable.truth(of: node, isNegated: true).or(constraint).formula
+        // Where the constraint always holds, so does the definition, which is then no disjunction.
+        guard case .disjunction = formula else {
+            definitions.append(TimeConstraint(formula: formula))
+            
+            return
+        }
+        
+        definitions.append(TimeConstraint(formula: formula, defined: node))
     }
 }

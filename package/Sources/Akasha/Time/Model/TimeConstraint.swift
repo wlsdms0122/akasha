@@ -3,23 +3,23 @@
 //  Akasha
 //
 
-/// A time constraint: one of `alternatives` holds, each a set of atoms that all hold. Most have one; a negated form
-/// has one for each way a point can lie outside it.
+/// A time constraint: a formula of atoms kept as written. Choosing among the ways a disjunction can hold is the
+/// search's work (`TimeNetwork`), so building one never multiplies them out.
 struct TimeConstraint {
     // MARK: - Property
-    let alternatives: [[TimeAtom]]
-    /// The truth node it defines, where it is a definition (`TruthDefinitions`): its first alternative is the node's
-    /// being false, and every other constraint reads the node true or not at all.
+    let formula: TimeFormula
+    /// The truth node it defines, where it is a definition (`TruthDefinitions`): a disjunction whose first child is the
+    /// node's being false, and every other constraint reads the node true or not at all.
     let defined: Int?
     
     /// Holds in every placement.
     static var always: TimeConstraint {
-        TimeConstraint([])
+        TimeConstraint(formula: .always)
     }
     
     /// Holds in no placement.
     static var never: TimeConstraint {
-        TimeConstraint(alternatives: [])
+        TimeConstraint(formula: .never)
     }
     
     /// A condition the atoms cannot state: met by every placement the search tries, known of none.
@@ -27,65 +27,65 @@ struct TimeConstraint {
         TimeConstraint([.unknown])
     }
     
+    var isAlways: Bool {
+        formula.isAlways
+    }
+    
+    var isNever: Bool {
+        formula.isNever
+    }
+    
+    /// Whether the search makes a choice to meet it.
+    var hasChoice: Bool {
+        formula.hasChoice
+    }
+    
     /// The nodes its atoms read.
     var nodes: [Int] {
-        alternatives.flatMap { $0.flatMap(\.nodes) }
+        formula.atoms.flatMap(\.nodes)
     }
     
     // MARK: - Initializer
+    /// Where every atom holds.
     init(_ atoms: [TimeAtom]) {
-        self.alternatives = [atoms]
-        self.defined = nil
+        self.init(formula: .all(atoms.map { .atom($0) }))
     }
     
-    init(alternatives: [[TimeAtom]], defined: Int? = nil) {
-        self.alternatives = alternatives
+    /// Where every atom of some alternative holds.
+    init(alternatives: [[TimeAtom]]) {
+        self.init(formula: .any(alternatives.map { atoms in .all(atoms.map { .atom($0) }) }))
+    }
+    
+    init(formula: TimeFormula, defined: Int? = nil) {
+        self.formula = formula
         self.defined = defined
     }
     
     // MARK: - Public
-    /// The constraint that holds where this one does not: for each alternative one of its atoms fails, so one
-    /// alternative for each way of picking a failing atom from each. An alternative that never holds fails already.
-    /// An atom the atoms cannot negate fails as `.unknown`; past `alternatives` ways the result is `unknown`, which is
-    /// looser than the exact negation.
+    /// The constraint that holds where this one does not (`TimeFormula.negation()`).
     func negation() -> TimeConstraint {
-        var result: [[TimeAtom]] = [[]]
-        for alternative in alternatives {
-            guard !alternative.contains(where: \.isNever) else { continue }
-            
-            let failures = alternative.flatMap { $0.negation() }
-            result = result.flatMap { prefix in failures.map { prefix + [$0] } }
-            guard ResourceLimits.current.allows(result.count, within: .alternatives) else { return .unknown }
-        }
-        
-        return TimeConstraint(alternatives: result)
+        TimeConstraint(formula: formula.negation())
     }
     
-    /// Where both hold: one alternative for each pair; `unknown` where they number more than `alternatives`.
+    /// Where both hold.
     func and(_ other: TimeConstraint) -> TimeConstraint {
-        let count = alternatives.count.multipliedReportingOverflow(by: other.alternatives.count)
-        let limits = ResourceLimits.current
-        guard !count.overflow, limits.allows(count.partialValue, within: .alternatives) else { return .unknown }
-        
-        return TimeConstraint(alternatives: alternatives.flatMap { first in
-            other.alternatives.map { first + $0 }
-        })
+        TimeConstraint(formula: .all([formula, other.formula]))
     }
     
-    /// Where either holds; `unknown` where the alternatives number more than `alternatives`.
+    /// Where either holds.
     func or(_ other: TimeConstraint) -> TimeConstraint {
-        let count = alternatives.count + other.alternatives.count
-        guard ResourceLimits.current.allows(count, within: .alternatives) else { return .unknown }
-        
-        return TimeConstraint(alternatives: alternatives + other.alternatives)
+        TimeConstraint(formula: .any([formula, other.formula]))
+    }
+    
+    /// The same constraint with each atom replaced by the conjunction of those `replacement` gives, no longer a
+    /// definition; `nil` where it gives `nil` for one.
+    func replacing(_ replacement: (TimeAtom) -> [TimeAtom]?) -> TimeConstraint? {
+        formula.replacing(replacement).map { TimeConstraint(formula: $0) }
     }
     
     /// The same constraint with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
-        TimeConstraint(
-            alternatives: alternatives.map { $0.map { $0.renumbered(numbers) } },
-            defined: defined.map { numbers[$0] ?? $0 }
-        )
+        TimeConstraint(formula: formula.renumbered(numbers), defined: defined.map { numbers[$0] ?? $0 })
     }
     
     // MARK: - Private
