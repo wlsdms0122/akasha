@@ -319,7 +319,7 @@ struct StageWindowTests {
         
         return event(id, #"""
             \#(TimeFixture.year(year)),
-            "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}\#(stop)}]
+            "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}\#(stop)}]
             """#)
     }
     

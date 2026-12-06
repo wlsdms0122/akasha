@@ -55,7 +55,7 @@ struct RecordTimeReaderTests {
         [mara, event("ev_a", ""), statement("st", #"{"not": \#(did("ev_a"))}"#)],
         [
             mara,
-            event("ev_a", #""effects": [{"kind": "says", "entity": "mara", "claim": {"text": "x"}}]"#),
+            event("ev_a", #""effects": [{"kind": "says", "entity": "mara", "that": {"text": "x"}}]"#),
             statement("st", #"{"says": {"entity": "mara", "that": {"text": "x"}, "event": "ev_a"}}"#)
         ],
         traveller + [
@@ -189,7 +189,7 @@ struct RecordTimeReaderTests {
         (
             [
                 mara,
-                event("ev_a", #""effects": [{"kind": "says", "entity": "mara", "claim": {"text": "y"}}]"#),
+                event("ev_a", #""effects": [{"kind": "says", "entity": "mara", "that": {"text": "y"}}]"#),
                 statement("st", #"{"says": {"entity": "mara", "that": {"text": "x"}, "event": "ev_a"}}"#)
             ],
             ["st"]

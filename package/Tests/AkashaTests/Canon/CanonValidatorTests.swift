@@ -93,9 +93,9 @@ struct CanonValidatorTests {
                 "from": {"entity": "mara", "stage": "ev_birth"}},
                {"kind": "learns", "entity": "mara", "that": {"did": {"event": "ev_birth"}}, "ends": true},
                {"kind": "says", "entity": "mara", "to": ["guild"],
-                "claim": {"not": {"located": {"entity": "mara", "place": "city", "at": "ev_birth"}}}},
+                "that": {"not": {"located": {"entity": "mara", "place": "city", "at": "ev_birth"}}}},
                {"kind": "believes", "entity": "mara",
-                "claim": {"exists": {"entity": "guild", "at": {"part": "night"}}}},
+                "that": {"exists": {"entity": "guild", "at": {"part": "night"}}}},
                {"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_birth"}]}
             """#,
             #"""
@@ -174,8 +174,8 @@ struct CanonValidatorTests {
              "effects": [
                {"entity": "x"},
                {"kind": "exists", "entity": "x", "ends": true, "from": "ev"},
-               {"kind": "says", "entity": "x", "claim": {"did": {"event": "ev", "role": "r"}}},
-               {"kind": "believes", "entity": "x", "claim": {"not": {"text": "a"}, "text": "b"}}],
+               {"kind": "says", "entity": "x", "that": {"did": {"event": "ev", "role": "r"}}},
+               {"kind": "believes", "entity": "x", "that": {"not": {"text": "a"}, "text": "b"}}],
              "branches": ["br", "br"]}
             """#
         )
@@ -195,8 +195,8 @@ struct CanonValidatorTests {
             reason("bad", "/time", .form),
             reason("bad", "/effects/0", .form),
             reason("bad", "/effects/1", .form),
-            reason("bad", "/effects/2/claim/did", .form),
-            reason("bad", "/effects/3/claim", .form),
+            reason("bad", "/effects/2/that/did", .form),
+            reason("bad", "/effects/3/that", .form),
             reason("bad", "/branches/1", .form)
         ]))
     }

@@ -17,7 +17,7 @@ struct OpenListQuestionTests {
         #"{"type": "open", "id": "op_heir", "question": "Who is the heir?", "about": ["mara"]}"#,
         TimeFixture.event("ev_later", #""time": {"after": "ev_feast"}"#),
         TimeFixture.event("ev_tale", TimeFixture.year(12) + #"""
-            , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
+            , "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is cursed"}}]
             """#)
     ]
     
@@ -52,7 +52,7 @@ struct OpenListQuestionTests {
             #"{"type": "branch", "id": "br_b"}"#,
             TimeFixture.event("ev_tale", TimeFixture.year(12) + #"""
                 , "branches": ["br_b"],
-                "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
+                "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is cursed"}}]
                 """#)
         ])
         let sut = fixture

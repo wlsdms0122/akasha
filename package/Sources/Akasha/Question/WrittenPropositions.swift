@@ -8,7 +8,7 @@
 struct WrittenPropositions {
     // MARK: - Property
     /// The members whose value is a proposition inside another form.
-    private static let names: Set<String> = ["that", "holds", "claim", "not"]
+    private static let names: Set<String> = ["that", "holds", "not"]
     
     private let written: [(proposition: Proposition, json: JSONValue)]
     

@@ -12,7 +12,7 @@ struct OpenChangeReaderTests {
     private static let orin = #"{"type": "entity", "id": "orin", "kind": "person"}"#
     /// Orin tells a tale nobody can judge in year 12.
     private static let tale = TimeFixture.event("ev_tale", TimeFixture.year(12) + #"""
-        , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
+        , "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is cursed"}}]
         """#)
     private static let later = TimeFixture.event("ev_later", #""time": {"after": "ev_feast"}"#)
     private static let branches = [#"{"type": "branch", "id": "br_a"}"#, #"{"type": "branch", "id": "br_b"}"#]
@@ -52,7 +52,7 @@ struct OpenChangeReaderTests {
         let after = try fixture.world(QuestionFixture.world + [
             Self.orin,
             TimeFixture.event("ev_tale", TimeFixture.year(13) + #"""
-                , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is dry"}}]
+                , "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is dry"}}]
                 """#)
         ])
         let sut = OpenChangeReader(before: before, after: after)
@@ -72,7 +72,7 @@ struct OpenChangeReaderTests {
             Self.orin,
             TimeFixture.event("ev_later", #""time": {"after": "ev_feast"}, "branches": ["br_b"]"#),
             TimeFixture.event("ev_tale", TimeFixture.year(12) + #"""
-                , "effects": [{"kind": "says", "entity": "orin", "claim": {"text": "the well is cursed"}}]
+                , "effects": [{"kind": "says", "entity": "orin", "that": {"text": "the well is cursed"}}]
                 """#)
         ])
         let sut = OpenChangeReader(before: before, after: after)

@@ -531,7 +531,7 @@
      {
       "kind": "believes",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"
@@ -639,7 +639,7 @@
      {
       "kind": "says",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"

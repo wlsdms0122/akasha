@@ -101,7 +101,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "did": {
         "event": "ev-rob-1"
        }
@@ -113,7 +113,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "did": {
         "event": "ev-rob-2"
        }
@@ -125,7 +125,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "did": {
         "event": "ev-rob-3"
        }
@@ -137,7 +137,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "when": {
         "point": "ev-rob-1",
         "time": {
@@ -156,7 +156,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "entity": "mado",
@@ -177,7 +177,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "did": {
         "entity": "kongsae",
         "event": "ev-kongsae-reports"
@@ -190,7 +190,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "located": {
         "entity": "baekho",
         "place": "pl-juhyeong-house",
@@ -204,7 +204,7 @@
      {
       "kind": "says",
       "entity": "mado",
-      "claim": {
+      "that": {
        "not": {
         "did": {
          "entity": "baekho",
