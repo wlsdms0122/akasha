@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// How a point's range differs between the world before a batch and the world after (AKASHA-1, Acceptance).
+/// How a point's range differs between the world before a batch and the world after.
 enum RangeChange: String, Equatable, Sendable {
     // MARK: - Property
     /// The new range lies inside the old.

@@ -3,13 +3,13 @@
 //  Akasha
 //
 
-/// A point a time refusal names (AKASHA-1, Refusals).
+/// A point a time refusal names.
 enum TimePoint: Hashable, Sendable {
     // MARK: - Property
     case event(String, Boundary)
     /// The point an entry of the event's `participants` places, by its index: `from` its start, `to` its end.
     case entry(String, index: Int, Boundary)
-    /// The point of the lapse of the event's effect at `effect`, its index in `effects` (AKASHA-5, Lapses).
+    /// The point of the lapse of the event's effect at `effect`, its index in `effects`.
     case lapse(String, effect: Int)
     /// A calendar's start, or one of its eras' by name.
     case calendar(String, era: String?)

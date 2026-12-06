@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The stays of the world's entities (AKASHA-11, Whereabouts in one history), read once from every event, which
-/// `located` and the `travel` check read. A mover's lasting stay that another `location` effect of its stage may end
-/// ends at a node of its own in each branch, with a truth node where the stage has no end, placed by the constraints
-/// `WhereaboutsReader.cuts(at:)` gives; the lasting stays of a place with no stay of its own are read as they are
-/// needed and make no node.
+/// The stays of the world's entities, read once from every event, which `located` and the `travel` check read. A
+/// mover's lasting stay that another `location` effect of its stage may end ends at a node of its own in each branch,
+/// with a truth node where the stage has no end, placed by the constraints `WhereaboutsReader.cuts(at:)` gives; the
+/// lasting stays of a place with no stay of its own are read as they are needed and make no node.
 struct StayTable {
     // MARK: - Property
     /// The entities with a stay, in ascending code point order.

@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The record types' phases (AKASHA-2, AKASHA-3, AKASHA-4, AKASHA-5, AKASHA-8, AKASHA-9, AKASHA-11): the shape phase
-/// reads each record into its type's form and holds what the forms bound across records, the reference phase holds
-/// every id a record refers to, the time phase places the points, and the checks phase runs the `travel` check over the
-/// histories (AKASHA-11, Checks). It stands apart from the canon and the time modules, as it runs both, and reads the
-/// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
+/// The record types' phases: the shape phase reads each record into its type's form and holds what the forms bound
+/// across records, the reference phase holds every id a record refers to, the time phase places the points, and the
+/// checks phase runs the `travel` check over the histories. It stands apart from the canon and the time modules, as it
+/// runs both, and reads the impact of a batch from the histories of the worlds before and after it.
 struct CanonValidator: RecordValidator {
     // MARK: - Property
     // MARK: - Initializer

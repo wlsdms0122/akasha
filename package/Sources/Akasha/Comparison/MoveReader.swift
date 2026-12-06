@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// Reads an impact's `moved` (AKASHA-1, Acceptance): every event that exists before and after a batch, either of whose
-/// points has a different range. Ranges are of the one world clock, so the part is read once in a world with branches.
+/// Reads an impact's `moved`: every event that exists before and after a batch, either of whose points has a different
+/// range. Ranges are of the one world clock, so the part is read once in a world with branches.
 struct MoveReader {
     // MARK: - Property
     private let before: WorldHistory

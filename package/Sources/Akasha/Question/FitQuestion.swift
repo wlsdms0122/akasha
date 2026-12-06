@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// `fit` (AKASHA-6, Fit): the stretches of world time where the event's point can lie with the constraints its own
-/// `time`, `duration` and `end` put on it left out and every check met (`FitReader`), within the granules `from` and
-/// `to` name, and beside them the stretches it has not decided. A side that may hold infinitely many stretches is not
-/// told from one that holds finitely many, so it is held undecided and `unbounded` is not given.
+/// `fit`: the stretches of world time where the event's point can lie with the constraints its own `time`, `duration`
+/// and `end` put on it left out and every check met (`FitReader`), within the granules `from` and `to` name, and beside
+/// them the stretches it has not decided. A side that may hold infinitely many stretches is not told from one that
+/// holds finitely many, so it is held undecided and `unbounded` is not given.
 struct FitQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
@@ -102,8 +102,8 @@ struct FitQuestion: Question {
         ]))
     }
     
-    /// An end of a stretch as AKASHA-6 writes it: the date of the granule of the reference calendar's last unit that
-    /// starts at the bound's instant, strict where the point cannot lie at that instant; `null` where unbounded.
+    /// An end of a stretch as JSON: the date of the granule of the reference calendar's last unit that starts at the
+    /// bound's instant, strict where the point cannot lie at that instant; `null` where unbounded.
     private func end(_ bound: Bound?, in grid: CalendarGrid?) -> JSONValue {
         guard let bound, let date = try? grid?.date(holding: bound.value) else { return .null }
         

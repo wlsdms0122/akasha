@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// `who` (AKASHA-6, Questions): of an event, its `participants` and `involves` as recorded, and its knowers; of a
-/// proposition, its knowers alone (`KnowerReader`). In a branch the event does not hold in, it has no `participants`
-/// and no `involves` (AKASHA-6, Branches).
+/// `who`: of an event, its `participants` and `involves` as recorded, and its knowers; of a proposition, its knowers
+/// alone (`KnowerReader`). In a branch the event does not hold in, it has no `participants` and no `involves`.
 struct WhoQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

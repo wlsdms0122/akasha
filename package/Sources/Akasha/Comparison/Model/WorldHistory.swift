@@ -24,9 +24,8 @@ struct WorldHistory {
     }
     
     // MARK: - Public
-    /// Whether it is read in `branch` of a comparison with another world (AKASHA-1, Acceptance): a world without
-    /// branches is read as holding each branch of the other, every record in each, and `nil` is the one branch where
-    /// neither has branches.
+    /// Whether it is read in `branch` of a comparison with another world: a world without branches is read as holding
+    /// each branch of the other, every record in each, and `nil` is the one branch where neither has branches.
     func isRead(in branch: String?) -> Bool {
         guard let branch, !canon.branches.isEmpty else { return true }
         

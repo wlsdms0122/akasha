@@ -4,8 +4,7 @@
 //
 
 /// An entry of an impact's `truth`: a claim or statement whose truth differs before and after a batch, that is new, or
-/// that is gone (AKASHA-1, Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on the side that does
-/// not hold it.
+/// that is gone. Each truth is `"true"`, `"false"` or `"open"`, and `nil` on the side that does not hold it.
 struct TruthChange: Equatable, Sendable {
     // MARK: - Property
     let subject: TruthSubject

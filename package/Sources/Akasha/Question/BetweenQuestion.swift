@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// `between` (AKASHA-6, Questions): the length from the point `from` names to the point `to` names (AKASHA-8, Ranges,
-/// lengths and ages).
+/// `between`: the length from the point `from` names to the point `to` names.
 struct BetweenQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

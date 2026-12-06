@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Adds marks to the histories of a world while a question is answered, never to the world (AKASHA-6, Marks). A mark
-/// is the start of an event of its own that holds its time and its `occurrence_of`, and in the branches its recurrence
-/// holds in, so the time phase places it as it places any event: where it may lie at more than one place, the
-/// histories hold every placement.
+/// Adds marks to the histories of a world while a question is answered, never to the world. A mark is the start of an
+/// event of its own that holds its time and its `occurrence_of`, and in the branches its recurrence holds in, so the
+/// time phase places it as it places any event: where it may lie at more than one place, the histories hold every
+/// placement.
 struct MarkPlacer {
     // MARK: - Property
     private let world: WorldHistory

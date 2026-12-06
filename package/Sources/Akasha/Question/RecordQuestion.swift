@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// `record` (AKASHA-6, Questions): a record as the world holds it, with its `branches` where it has them, and for an
-/// event the ranges of its start and of its end.
+/// `record`: a record as the world holds it, with its `branches` where it has them, and for an event the ranges of its
+/// start and of its end.
 struct RecordQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

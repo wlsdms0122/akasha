@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A record read into the form its `type` names (AKASHA-1, Validation).
+/// A record read into the form its `type` names.
 enum RecordForm: Equatable {
     // MARK: - Property
     case entity(Entity)

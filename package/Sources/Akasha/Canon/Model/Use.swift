@@ -4,7 +4,7 @@
 //
 
 /// An entry of an event's `uses`: a stage of the entity acts on knowing the event `of` names or the proposition
-/// `that` gives, exactly one of them (AKASHA-5, Events; AKASHA-4).
+/// `that` gives, exactly one of them.
 struct Use: Equatable {
     // MARK: - Property
     let entity: String

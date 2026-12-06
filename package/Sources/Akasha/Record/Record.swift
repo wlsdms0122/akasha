@@ -8,7 +8,7 @@ struct Record: Equatable {
     let id: String
     let object: JSONObject
     
-    /// Its discriminator (AKASHA-1, Validation), where it is a string.
+    /// Its discriminator, where it is a string.
     var type: String? {
         guard case let .string(type) = object["type"] else { return nil }
         

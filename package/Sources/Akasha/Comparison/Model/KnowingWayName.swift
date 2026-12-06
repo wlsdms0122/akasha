@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The name of a way of knowing (AKASHA-4, Ways of knowing), in the order of its tables.
+/// The name of a way of knowing, in the order of its tables.
 enum KnowingWayName: String, CaseIterable {
     // MARK: - Property
     case participant

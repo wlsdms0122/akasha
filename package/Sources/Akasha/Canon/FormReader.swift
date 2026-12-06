@@ -88,7 +88,7 @@ final class FormReader {
         return value
     }
     
-    /// An integer of AKASHA-1, JSON values.
+    /// A JSON number that is an integer.
     func integer(_ field: Field?) -> Int? {
         guard let field else { return nil }
         guard case let .number(number) = field.value, let integer = number.integer else {
@@ -109,8 +109,7 @@ final class FormReader {
         return integer
     }
     
-    /// Any JSON value but `null`, for a field whose absence already says what `null` would (a relation's `value`,
-    /// AKASHA-5, Effects).
+    /// Any JSON value but `null`, for a field whose absence already says what `null` would (a relation's `value`).
     func value(_ field: Field?) -> JSONValue? {
         guard let field else { return nil }
         guard field.value != .null else {
@@ -133,7 +132,7 @@ final class FormReader {
         return true
     }
     
-    /// An id (AKASHA-1, Records), which the reference phase holds to `requirement`.
+    /// An id, which the reference phase holds to `requirement`.
     func id(_ field: Field?, of requirement: ReferenceRequirement) -> String? {
         guard let field else { return nil }
         guard case let .string(text) = field.value, RecordID(text) != nil else {
@@ -162,7 +161,7 @@ final class FormReader {
         return id(field, of: .start(of: entity))
     }
     
-    /// At least one branch id, each once (AKASHA-5, Fields).
+    /// At least one branch id, each once.
     func branches(_ field: Field?) -> [String]? {
         distinctIds(field, of: .branch)
     }
@@ -192,9 +191,9 @@ final class FormReader {
     }
     
     /// Reports `"form"` at each change that, with an earlier one of the same key and stage, would leave a fluent
-    /// either starts not holding just after their point (AKASHA-5, Fluents): two starts of unequal values, each
-    /// stopping the other, or a start and a stop of one value. A value `nil`, a relation without `value` or the one
-    /// fluent of a key of knowing or believing, is one value among them.
+    /// either starts not holding just after their point: two starts of unequal values, each stopping the other, or a
+    /// start and a stop of one value. A value `nil`, a relation without `value` or the one fluent of a key of knowing
+    /// or believing, is one value among them.
     func consistentChanges<Key: Equatable>(
         _ changes: [(key: Key, stage: String?, value: JSONValue?, isStart: Bool, pointer: JSONPointer)]
     ) {
@@ -212,8 +211,8 @@ final class FormReader {
     }
     
     /// A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
-    /// under `calendar` and, where `era` is allowed, a date's, a string under `era` (AKASHA-1, Validation). Holding
-    /// it to its calendar's units is AKASHA-3's.
+    /// under `calendar` and, where `era` is allowed, a date's, a string under `era`. Holding it to its calendar's units
+    /// is `CalendarConformance`'s.
     func calendarObject(_ field: Field?, era allowsEra: Bool) -> JSONObject? {
         guard let field else { return nil }
         guard case let .object(object) = field.value else {

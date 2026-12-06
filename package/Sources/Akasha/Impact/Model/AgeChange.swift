@@ -4,8 +4,7 @@
 //
 
 /// An entry of an impact's `age`: a participant entry whose ages at the start of its presence differ before and after
-/// a batch, each as AKASHA-8 writes them, `null` where the entity has none there or, before, where the event is new
-/// (AKASHA-1, Acceptance).
+/// a batch, each as `AgeRange` writes them, `null` where the entity has none there or, before, where the event is new.
 struct AgeChange: Equatable, Sendable {
     // MARK: - Property
     let event: String

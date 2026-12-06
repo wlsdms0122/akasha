@@ -5,7 +5,7 @@
 
 /// How far `to` lies after `from`, less how far `baseTo` lies after `baseFrom`, lies within `range`. Personal time
 /// carried from one stage to another, or read in two stages, ties two distances this way, which no single difference
-/// bound states (AKASHA-8, Personal time).
+/// bound states.
 struct DifferenceLink {
     // MARK: - Property
     let from: Int

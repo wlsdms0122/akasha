@@ -6,7 +6,7 @@
 /// An entry of an impact's `records`: an id held on one side only, or whose records before and after are not equal.
 enum RecordChange: Equatable, Sendable {
     // MARK: - Property
-    /// For an added event, with its range as AKASHA-8 writes it.
+    /// For an added event, with its range as JSON.
     case added(String, range: JSONValue? = nil)
     /// With the fields that differ, in ascending code point order of their names.
     case replaced(String, fields: [FieldChange])

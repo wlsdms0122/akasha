@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// What an entry of an impact's `truth` is of (AKASHA-2, Claims; Statements).
+/// What an entry of an impact's `truth` is of.
 enum TruthSubject: Equatable, Sendable {
     // MARK: - Property
     /// By its name, `<event id>/<n>`.

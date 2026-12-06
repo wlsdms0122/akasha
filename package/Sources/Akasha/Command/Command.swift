@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// A command of the command line `akasha` (AKASHA-10, Commands), run from its arguments and standard input.
+/// A command of the command line `akasha`, run from its arguments and standard input.
 public struct Command {
     // MARK: - Property
     private let arguments: [String]
@@ -13,8 +13,8 @@ public struct Command {
     private let empty = JSONValue.object(JSONObject(distinct: []))
     
     // MARK: - Initializer
-    /// `arguments` are the command line's after the program's name; `environment` places the config file
-    /// (AKASHA-10, Resource limits), and without `XDG_CONFIG_HOME` or `HOME` none is read.
+    /// `arguments` are the command line's after the program's name; `environment` places the config file, and without
+    /// `XDG_CONFIG_HOME` or `HOME` none is read.
     public init(arguments: [String], environment: [String: String] = [:]) {
         self.arguments = arguments
         self.environment = environment
@@ -88,7 +88,7 @@ public struct Command {
     }
     
     /// The resource limits of the command of `form`, each at the value the command line gives it, or else the config
-    /// file, or else at its default (AKASHA-10, Resource limits). A command that takes no limits reads no config file.
+    /// file, or else at its default. A command that takes no limits reads no config file.
     private func limits(of form: CommandForm) throws(ConfigFault) -> ResourceLimits {
         guard let set = form.limits else { return ResourceLimits() }
         
@@ -130,7 +130,7 @@ public struct Command {
     }
     
     /// The value as the command writes it: an object made where some of the command's work stopped at a resource limit
-    /// holds `cut` too, the names of the limits it stopped at (AKASHA-10, Resource limits).
+    /// holds `cut` too, the names of the limits it stopped at.
     private func text(_ value: JSONValue) -> String {
         var written = value
         let cut = ResourceLimits.current.cut

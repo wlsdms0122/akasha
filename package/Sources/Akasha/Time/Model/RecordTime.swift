@@ -4,7 +4,7 @@
 //
 
 /// What one record gives the time phase: its time constraints, the values that make them as a time refusal quotes
-/// them, and the points they place (AKASHA-1, Refusals).
+/// them, and the points they place.
 struct RecordTime {
     // MARK: - Property
     let id: String

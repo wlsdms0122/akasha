@@ -3,13 +3,12 @@
 //  Akasha
 //
 
-/// The copy of the world's records a batch is applied to (AKASHA-1, Batches). It knows where each record came from,
-/// the batch's last `put` of it, the world's row or an export's file, which is where a reason about it points
-/// (AKASHA-1, Refusals; AKASHA-7).
+/// The copy of the world's records a batch is applied to. It knows where each record came from, the batch's last `put`
+/// of it, the world's row or an export's file, which is where a reason about it points.
 struct WorldCopy {
     // MARK: - Property
     /// A copy of an empty world for an import's batch, which puts the records of an export: a reason about one of them
-    /// is at its file in the export, not at its `put` (AKASHA-7, Export and import).
+    /// is at its file in the export, not at its `put`.
     static var export: WorldCopy {
         WorldCopy(original: [:], isExport: true)
     }
@@ -35,7 +34,7 @@ struct WorldCopy {
         }
     }
     
-    /// A world has branches when it holds a branch record (AKASHA-9, The branch record).
+    /// A world has branches when it holds a branch record.
     var hasBranches: Bool {
         held.values.contains { $0.type == "branch" }
     }
