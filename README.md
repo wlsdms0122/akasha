@@ -85,8 +85,8 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
 | `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
 | `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` or `"ends": true`, optional `way` without `ends` |
-| `says` | `entity`, optional `to` (entity ids), `claim` (a proposition) |
-| `believes` | `entity`, `claim` (a proposition), optional `"ends": true` |
+| `says` | `entity`, optional `to` (entity ids), `that` (a proposition) |
+| `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
 
 ```json
 {"type": "event", "id": "ev_wedding", "summary": "Ada marries Cole in Saltharbour",
@@ -346,7 +346,7 @@ The rest of it gives `order` `"before"` for each pair of the three events, and i
       "time": {"after": "ev_fire"}, "place": "saltharbour",
       "participants": [{"entity": "bram"}, {"entity": "cole"}],
       "effects": [
-        {"kind": "says", "entity": "bram", "to": ["cole"], "claim": {"did": {"entity": "ada", "event": "ev_fire"}}},
+        {"kind": "says", "entity": "bram", "to": ["cole"], "that": {"did": {"entity": "ada", "event": "ev_fire"}}},
         {"kind": "learns", "entity": "cole", "of": "ev_fire", "from": "bram"}
       ]
     }},
