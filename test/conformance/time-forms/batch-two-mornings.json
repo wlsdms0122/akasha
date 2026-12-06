@@ -1,0 +1,56 @@
+{
+ "rationale": "Two mornings of one day, one preceding the other",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "part": "morning"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "part": "morning"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_order",
+    "holds": {
+     "precedes": {
+      "a": "ev_a",
+      "b": "ev_b"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_same",
+    "holds": {
+     "elapsed": {
+      "from": "ev_a",
+      "to": "ev_b",
+      "value": {
+       "day": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "rationale": "An event of a day's duration from february 28",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 28
+     }
+    },
+    "duration": {
+     "day": 1
+    }
+   }
+  }
+ ]
+}

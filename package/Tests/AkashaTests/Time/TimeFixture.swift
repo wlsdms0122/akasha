@@ -20,19 +20,6 @@ struct TimeFixture {
                    {"name": "morning", "of": "day", "from": 6, "to": 11},
                    {"name": "weekend", "of": "week", "from": 6, "to": 7}]}
         """#
-    /// The same calendar with an era whose first year is year 3.
-    static let eraCalendar = #"""
-        {"type": "calendar", "id": "cal",
-         "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]},
-                   {"name": "hour", "per": 24, "first": 0}],
-         "eras": [{"name": "new", "start": {"at": {"year": 3, "month": 2}}}]}
-        """#
-    /// Another calendar whose watch lasts a day of `cal`, so its day lasts four, from the start of day 3 of `cal`.
-    static let moonCalendar = #"""
-        {"type": "calendar", "id": "cal_moon",
-         "units": [{"name": "year"}, {"name": "day", "per": 30}, {"name": "watch", "per": 4}],
-         "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 1, "day": 3}}
-        """#
     
     private let parser = JSONParser()
     

@@ -1,0 +1,47 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_b",
+  "summary": "s",
+  "time": {
+   "after": "ev_a",
+   "offset": {
+    "least": {
+     "day": 1
+    },
+    "most": {
+     "day": 2
+    }
+   },
+   "part": "morning"
+  }
+ },
+ "start": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 11,
+   "hour": 6
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 12,
+   "hour": 11
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 11,
+   "hour": 6
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 12,
+   "hour": 11
+  }
+ }
+}

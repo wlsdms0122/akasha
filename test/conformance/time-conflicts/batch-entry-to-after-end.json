@@ -1,0 +1,53 @@
+{
+ "rationale": "A presence to the end of an event before its own event",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "to": {
+       "event": "ev_b",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "before": "ev_a"
+     },
+     {
+      "before": "ev_a",
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 1
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "rationale": "Two days before an event that starts on day 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "end": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 9
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "before": "ev_a",
+     "offset": {
+      "day": 2
+     }
+    }
+   }
+  }
+ ]
+}

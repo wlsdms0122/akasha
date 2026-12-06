@@ -1,0 +1,46 @@
+{
+ "rationale": "A participant entry from day 2 to day 3 of an event from day 1 to day 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 2
+       }
+      },
+      "to": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 3
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

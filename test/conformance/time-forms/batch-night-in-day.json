@@ -1,0 +1,25 @@
+{
+ "rationale": "A night that meets day 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "part": "night"
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

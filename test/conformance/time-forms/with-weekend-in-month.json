@@ -1,0 +1,24 @@
+{
+ "rationale": "A weekend in month 1 of year 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "part": "weekend"
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

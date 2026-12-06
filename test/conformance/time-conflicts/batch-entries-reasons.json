@@ -1,0 +1,60 @@
+[
+ {
+  "id": "ev_a",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   },
+   "/participants/0": {
+    "entity": "mara"
+   },
+   "/participants/1": {
+    "entity": "mara",
+    "to": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_a",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_a",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_a",
+     "entry": 1,
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]
