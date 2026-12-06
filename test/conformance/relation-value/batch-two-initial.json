@@ -1,0 +1,41 @@
+{
+ "rationale": "statements that lia calls kain both nunim and by name at the prologue, before the first change",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_prologue_name",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "lia",
+       "relation": "calls",
+       "b": "kain",
+       "value": "name"
+      }
+     },
+     "at": "ev_prologue"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_prologue_nunim",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "lia",
+       "relation": "calls",
+       "b": "kain",
+       "value": "nunim"
+      }
+     },
+     "at": "ev_prologue"
+    }
+   }
+  }
+ ]
+}

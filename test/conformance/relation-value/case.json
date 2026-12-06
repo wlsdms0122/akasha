@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "grounds-prologue.json", "status": 0, "answer": "grounds-prologue-answer.json"},
+  {"ask": "changes", "input": "changes-kain.json", "status": 0, "answer": "changes-kain-answer.json"},
+  {"ask": "changes", "input": "changes-nunim.json", "status": 0, "answer": "changes-nunim-answer.json"},
+  {"batch": "batch-relapse.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["ev_fight", "ev_relapse", "ev_scene_b", "st_calls_name"]},
+  {"batch": "batch-relapse-after.json", "dryRun": true, "status": 0},
+  {"batch": "batch-one-initial.json", "dryRun": true, "status": 0},
+  {"batch": "batch-two-initial.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_prologue_name", "st_prologue_nunim"]},
+  {"batch": "batch-null-effect.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["ev_null"]},
+  {"batch": "batch-null-entry.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["mira"]}
+ ]
+}

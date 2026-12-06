@@ -1,0 +1,225 @@
+{
+ "changes": [
+  {
+   "event": "ev_bet",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "owes",
+     "b": "kain",
+     "value": "coin"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 16
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 16
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null,
+   "lasts": {
+    "day": 3
+   },
+   "lapse": {
+    "range": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 19
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    },
+    "truth": "true"
+   }
+  },
+  {
+   "event": "ev_fight",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "calls",
+     "b": "kain",
+     "value": "name"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 10
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 10
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  },
+  {
+   "event": "ev_meeting",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "calls",
+     "b": "kain",
+     "value": "nunim"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  },
+  {
+   "event": "ev_parting",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "sworn",
+     "b": "kain",
+     "value": "sister"
+    }
+   },
+   "change": "stop",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 20
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 20
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  },
+  {
+   "event": "ev_promotion",
+   "fluent": {
+    "relation": {
+     "a": "oren",
+     "relation": "calls",
+     "b": "kain",
+     "value": "friend"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 6
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 6
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  },
+  {
+   "event": "ev_quarrel",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "sworn",
+     "b": "kain",
+     "value": "brother"
+    }
+   },
+   "change": "stop",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 13
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 13
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  },
+  {
+   "event": "ev_vow",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "sworn",
+     "b": "kain",
+     "value": "sister"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 4
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 4
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  }
+ ]
+}

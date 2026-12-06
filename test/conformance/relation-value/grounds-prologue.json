@@ -1,0 +1,19 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "nunim at the prologue: before the first change",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    },
+    "at": "ev_prologue"
+   }
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "rationale": "lia calls kain nunim again on day 16, after the scene the statement reads",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_relapse",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 16
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calls_name",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "lia",
+       "relation": "calls",
+       "b": "kain",
+       "value": "name"
+      }
+     },
+     "at": "ev_scene_b"
+    }
+   }
+  }
+ ]
+}
