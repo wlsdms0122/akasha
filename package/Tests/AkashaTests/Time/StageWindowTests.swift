@@ -25,7 +25,9 @@ struct StageWindowTests {
         event("ev_poison", #"\#(TimeFixture.year(1)), "participants": [{"entity": "osric"}]"#)
     ]
     /// From the start of year 3 up to the end of year 4.
-    private static let closed = #"{"after": "ev_open", "within": {"year": 1}}"#
+    private static let closed = #"""
+        [{"after": "ev_open"}, {"after": "ev_open", "offset": {"least": {"year": 0}, "most": {"year": 1}}}]
+        """#
     /// From the start of year 3 on, without end.
     private static let open = #"{"after": "ev_open"}"#
     /// At night, in any day: not one interval.
