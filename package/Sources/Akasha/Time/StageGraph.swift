@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The line of each reading of one entity's stages where they may split or merge (AKASHA-8, Stages and personal time;
-/// AKASHA-9, Stages across branches). Each choice of a stage for every stop a start is `from` is read on its own,
-/// leaving out one that gives a reading two stops or makes one continue itself, as no history makes it. A line is
-/// known where every choice left gives the same one; none is past `stage_choices` choices, where no choice
-/// is left, or where the branch a stop is read in is not known.
+/// The line of each reading of one entity's stages where they may split or merge. Each choice of a stage for every stop
+/// a start is `from` is read on its own, leaving out one that gives a reading two stops or makes one continue itself,
+/// as no history makes it. A line is known where every choice left gives the same one; none is past `stage_choices`
+/// choices, where no choice is left, or where the branch a stop is read in is not known.
 struct StageGraph {
     // MARK: - Property
     /// By branch and then stage, the line of the stage's reading there: by branch, the stages whose readings there are

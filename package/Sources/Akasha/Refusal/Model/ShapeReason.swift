@@ -5,7 +5,7 @@
 
 struct ShapeReason: PhaseReason {
     // MARK: - Property
-    /// The fields of a reason at the shape phase (AKASHA-1, Refusals), `op` named in full; `nil` is JSON `null`.
+    /// The fields of a reason at the shape phase, `op` named in full; `nil` is JSON `null`.
     let operation: Int?
     let id: String?
     let file: String?
@@ -49,7 +49,7 @@ struct ShapeReason: PhaseReason {
     }
     
     // MARK: - Public
-    /// The reason as a world with branches writes it, `branch` `null` where it names none (AKASHA-1, Refusals).
+    /// The reason as a world with branches writes it, `branch` `null` where it names none.
     func inBranchedWorld() -> ShapeReason {
         guard case .unwritten = branch else { return self }
         

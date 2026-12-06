@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// Why the config file cannot be taken (AKASHA-10, Resource limits): it cannot be read, or a line of it is not of the
-/// forms the file takes.
+/// Why the config file cannot be taken: it cannot be read, or a line of it is not of the forms the file takes.
 struct ConfigFault: Error, Equatable {
     // MARK: - Property
     /// The file's path.

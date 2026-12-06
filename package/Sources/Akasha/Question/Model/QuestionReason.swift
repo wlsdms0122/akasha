@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// One value of a question's input at fault, and what is at fault with it (AKASHA-6, Answers).
+/// One value of a question's input at fault, and what is at fault with it.
 struct QuestionReason: Equatable {
     // MARK: - Property
     /// A JSON Pointer to the value within the input.

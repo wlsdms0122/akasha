@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// `claims` (AKASHA-6, Questions; AKASHA-2, Claims). A stop of the claim's entity with an equal proposition gives it up
-/// in some history where it may end no earlier than the claim's event and no other such stop surely ends between them,
-/// as far as the bounds between their ends tell in world time.
+/// The `claims` question. A stop of the claim's entity with an equal proposition gives it up in some history where it
+/// may end no earlier than the claim's event and no other such stop surely ends between them, as far as the bounds
+/// between their ends tell in world time.
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

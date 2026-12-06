@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The stages of the world's entities and the nodes of their readings (AKASHA-8, Stages and personal time; AKASHA-9,
-/// Stages across branches), read once from every record's `exists` effects, so the constraints each record makes name
-/// the same nodes. A reading is a stage read in one branch, its stop and origin nodes of its own. Where no stage may
-/// split or merge, the readings that reach one root are one course, each on the line of every other; else `StageGraph`
-/// reads each line. Rank nodes keep a reading out of its own predecessors.
+/// The stages of the world's entities and the nodes of their readings, read once from every record's `exists` effects,
+/// so the constraints each record makes name the same nodes. A reading is a stage read in one branch, its stop and
+/// origin nodes of its own. Where no stage may split or merge, the readings that reach one root are one course, each on
+/// the line of every other; else `StageGraph` reads each line. Rank nodes keep a reading out of its own predecessors.
 struct StageMap {
     // MARK: - Property
     private(set) var branch: String?
@@ -140,7 +139,7 @@ struct StageMap {
         for branch in branches {
             for key in entities.flatMap({ stagesOfEntity[$0] ?? [] }) where isIn(key, branch) {
                 let start = key.start.map { table.node(.event($0, .start)) }
-                // The personal time of a first stage is 0 at its recorded start (AKASHA-8, Personal time).
+                // The personal time of a first stage is 0 at its recorded start.
                 let isFirst = key.start.map { firsts[key.entity]?.contains($0) == true } ?? true
                 readings[branch, default: [:]][key] = StageFrame(
                     start: start,
@@ -215,11 +214,10 @@ struct StageMap {
         readings[branch]?[key]
     }
     
-    /// The stages a reference to `entity` may mean (AKASHA-8, References to an entity): the one `stage` names; in
-    /// `event`, the one its start begins or its stop ends where it holds exactly one start or stop of the entity;
-    /// otherwise any, of which the reference means one that holds it. A reference in an event means one stage in every
-    /// branch the event holds in (AKASHA-9, What holds in a branch), and a reference read at an instant one in
-    /// `branch`.
+    /// The stages a reference to `entity` may mean: the one `stage` names; in `event`, the one its start begins or its
+    /// stop ends where it holds exactly one start or stop of the entity; otherwise any, of which the reference means
+    /// one that holds it. A reference in an event means one stage in every branch the event holds in, and a reference
+    /// read at an instant one in `branch`.
     func stages(meant entity: String, stage: String?, at event: String?) -> [StageKey] {
         if let stage {
             return [StageKey(entity: entity, start: stage)]
@@ -299,7 +297,7 @@ struct StageMap {
     }
     
     /// Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
-    /// time may read the stage's personal time at its stop (AKASHA-9, Personal time across branches).
+    /// time may read the stage's personal time at its stop.
     func isContinued(_ key: StageKey) -> Bool {
         froms.contains { later, from in
             later.entity == key.entity
@@ -328,8 +326,8 @@ struct StageMap {
     }
     
     /// The branch the stop in `event` is read in for a start in `branch`: that branch where the event holds there, and
-    /// otherwise the one branch it holds in (AKASHA-9, Stages across branches). None where the event holds in several
-    /// branches but not in `branch`, which the reference phase refuses.
+    /// otherwise the one branch it holds in. None where the event holds in several branches but not in `branch`, which
+    /// the reference phase refuses.
     func readBranch(ofStop event: String, from branch: String?) -> [String?] {
         let held = holders[event] ?? []
         if held.contains(branch) {

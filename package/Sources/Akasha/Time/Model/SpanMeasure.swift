@@ -4,7 +4,7 @@
 //
 
 /// A span read against its calendar: its unit, and its keys as granules of chain units from its coarsest, a cycle
-/// being coarser than its unit (AKASHA-3, Spans).
+/// being coarser than its unit.
 struct SpanMeasure {
     // MARK: - Property
     let unit: GridUnit
@@ -16,7 +16,7 @@ struct SpanMeasure {
         self.keys = keys
     }
     
-    /// The span's unit and keys, its finest number one less where `isOrdinal` (AKASHA-8, Time forms).
+    /// The span's unit and keys, its finest number one less where `isOrdinal`.
     init(_ span: Span, in grid: CalendarGrid, isOrdinal: Bool) throws(TimeOverflow) {
         var chainKeys: [SpanKey] = []
         var cycle: (unit: GridUnit, count: Int)?

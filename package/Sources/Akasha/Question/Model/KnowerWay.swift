@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// A way a knower of `who` knows (AKASHA-6, Questions): its name, the event that gives it, the event it is a way of
-/// knowing where the question asks of a proposition that is a `did` of it, in a world with branches the branch whose
-/// records give it, and, for a `learns` way whose effect holds `lasts`, its `lasts` and `lapse` members.
+/// A way a knower of `who` knows: its name, the event that gives it, the event it is a way of knowing where the
+/// question asks of a proposition that is a `did` of it, in a world with branches the branch whose records give it,
+/// and, for a `learns` way whose effect holds `lasts`, its `lasts` and `lapse` members.
 struct KnowerWay: Equatable {
     // MARK: - Property
     let name: KnowingWayName

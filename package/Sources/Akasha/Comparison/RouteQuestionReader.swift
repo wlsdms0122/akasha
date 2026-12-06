@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Reads the `route` open questions of a branch (AKASHA-11, Routes, Open questions; AKASHA-6, Open questions): each
-/// entity and two places with the pairs of stays of one stage there whose time between is less, in every history,
-/// than the shortest recorded route time of the trip, read as the `travel` check reads stays and stages. A pair is
-/// left out where that time is not decided, and where, past a mover, either place may contain the other when the trip
-/// leaves or arrives; of pairs with different times the least is written.
+/// Reads the `route` open questions of a branch: each entity and two places with the pairs of stays of one stage there
+/// whose time between is less, in every history, than the shortest recorded route time of the trip, read as the
+/// `travel` check reads stays and stages. A pair is left out where that time is not decided, and where, past a mover,
+/// either place may contain the other when the trip leaves or arrives; of pairs with different times the least is
+/// written.
 struct RouteQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -217,9 +217,9 @@ struct RouteQuestionReader {
         history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
     }
     
-    /// The means the trip between the two may have (AKASHA-11, Routes): where one stay ends by the other's start in
-    /// every history, the later's `means` where no other stay may lie between and none where the later has none;
-    /// otherwise none or the `means` of either.
+    /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
+    /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
+    /// `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {
         func mayPrecede(_ from: Int, _ to: Int) -> Bool {
             history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true

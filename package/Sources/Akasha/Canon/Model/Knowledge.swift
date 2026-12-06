@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// What is known: an event, or a proposition (AKASHA-4), as a `knows` proposition's `event` or `that` and a `uses`
-/// entry's `of` or `that` give it.
+/// What is known: an event, or a proposition, as a `knows` proposition's `event` or `that` and a `uses` entry's `of` or
+/// `that` give it.
 indirect enum Knowledge: Equatable {
     // MARK: - Property
     case event(String)

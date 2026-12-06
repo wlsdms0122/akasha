@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Applies a batch to a world (AKASHA-1; AKASHA-7, `apply`): applies it to a copy of the world's records, holds the
-/// copy to the phases in order, and either refuses at the first that finds anything, writing nothing, or writes the
-/// accepted batch and reports its impact.
+/// Applies a batch to a world: applies it to a copy of the world's records, holds the copy to the phases in order, and
+/// either refuses at the first that finds anything, writing nothing, or writes the accepted batch and reports its
+/// impact.
 struct BatchApplier<Validator: RecordValidator> {
     // MARK: - Property
     let bundle: WorldBundle
@@ -20,9 +20,9 @@ struct BatchApplier<Validator: RecordValidator> {
     }
     
     // MARK: - Public
-    /// Takes the world's write lock before it reads the world, and reads the world before the batch (AKASHA-7, A
-    /// bundle that is not a world); holds the lock until the batch is written. A refusal drops the lock, and closing
-    /// its connection rolls back what it holds, so nothing is written.
+    /// Takes the world's write lock before it reads the world, and reads the world before the batch; holds the lock
+    /// until the batch is written. A refusal drops the lock, and closing its connection rolls back what it holds, so
+    /// nothing is written.
     func apply(_ text: [UInt8]) throws -> Impact {
         let lock = try writeLock()
         let value = try batch(text)
@@ -41,8 +41,8 @@ struct BatchApplier<Validator: RecordValidator> {
         return try accept(value, copy: WorldCopy(records: world.records)).impact
     }
     
-    /// The histories of the copy the batch leaves, for a question asked of it (AKASHA-6, Answers): the batch is
-    /// applied and validated as by `dryRun`, and refuses as it does, but no impact is read where it is accepted.
+    /// The histories of the copy the batch leaves, for a question asked of it: the batch is applied and validated as by
+    /// `dryRun`, and refuses as it does, but no impact is read where it is accepted.
     func asked(_ text: [UInt8]) throws -> Validator.History {
         let world = try world()
         let value = try batch(text)
@@ -53,7 +53,7 @@ struct BatchApplier<Validator: RecordValidator> {
     /// The histories of the world as stored, for a question asked of it. A world whose version is earlier than the
     /// implementation's is held to every phase and refuses with the first it fails, without an impact; any other
     /// passed them when its last batch was accepted and is held to the phases up to the time phase, whose histories
-    /// the question reads (AKASHA-7, Reading and changing the world).
+    /// the question reads.
     func stored() throws -> Validator.History {
         let world = try world()
         let copy = WorldCopy(records: world.records)
@@ -69,11 +69,11 @@ struct BatchApplier<Validator: RecordValidator> {
         return history
     }
     
-    /// Makes the bundle from an export read as a world (AKASHA-7, Export and import): validates its records as one
-    /// batch applied to an empty world, whose `ops` put each record in ascending code point order of their ids, and
-    /// where the phases accept it, makes the world of those records and the export's log. A refused import makes
-    /// nothing. An export without records has no batch to validate, as a batch's `ops` is not empty; it makes the
-    /// empty world `init` makes, with the export's log.
+    /// Makes the bundle from an export read as a world: validates its records as one batch applied to an empty world,
+    /// whose `ops` put each record in ascending code point order of their ids, and where the phases accept it, makes
+    /// the world of those records and the export's log. A refused import makes nothing. An export without records has
+    /// no batch to validate, as a batch's `ops` is not empty; it makes the empty world `init` makes, with the export's
+    /// log.
     func importing(_ export: World) throws {
         guard !export.records.isEmpty else {
             try bundle.create(records: [], log: export.log)
@@ -94,7 +94,7 @@ struct BatchApplier<Validator: RecordValidator> {
     }
     
     // MARK: - Private
-    /// A batch that is not JSON refuses with one reason at the whole batch (AKASHA-7, Commands).
+    /// A batch that is not JSON refuses with one reason at the whole batch.
     private func batch(_ text: [UInt8]) throws(Refusal) -> JSONValue {
         guard let value = try? parser.parse(text) else {
             throw .shape(PhaseRefusal(reasons: [ShapeReason(file: nil, field: "", problem: .form)]))
@@ -186,8 +186,8 @@ struct BatchApplier<Validator: RecordValidator> {
         return reasons.map { $0.inBranchedWorld() }
     }
     
-    /// A record is an object with a string `type`, its discriminator, and an `id` of the id grammar (AKASHA-1,
-    /// Records); a discriminator that is missing or names no form has the one reason `"form"` at the record.
+    /// A record is an object with a string `type`, its discriminator, and an `id` of the id grammar; a discriminator
+    /// that is missing or names no form has the one reason `"form"` at the record.
     private func recordReasons(of record: Record, in copy: WorldCopy) -> [ShapeReason] {
         var reasons: [ShapeReason] = []
         if record.type == nil {

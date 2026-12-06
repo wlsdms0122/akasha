@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// A question's input as it is read (AKASHA-6, Answers): its object, a reader gathering every value not of its form,
-/// with every date, span and time held to its calendar, and every id it names, each looked up in the world it is
-/// asked of. A reader is shared by the question and the asker as they read its fields, so it is a reference.
+/// A question's input as it is read: its object, a reader gathering every value not of its form, with every date, span
+/// and time held to its calendar, and every id it names, each looked up in the world it is asked of. A reader is shared
+/// by the question and the asker as they read its fields, so it is a reference.
 final class QuestionInput {
     // MARK: - Property
     let world: WorldHistory

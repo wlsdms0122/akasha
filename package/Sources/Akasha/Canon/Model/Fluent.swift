@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A fluent (AKASHA-5, Fluents), by which one of `attribute` and `relation` it holds.
+/// A fluent, by which one of `attribute` and `relation` it holds.
 enum Fluent: Equatable {
     // MARK: - Property
     case attribute(entity: String, key: String, value: JSONValue)
@@ -43,7 +43,7 @@ enum Fluent: Equatable {
         }
     }
     
-    /// The fluent as AKASHA-5 writes it.
+    /// The fluent as JSON.
     var json: JSONValue {
         let value = self.value.map { [JSONMember(name: "value", value: $0)] } ?? []
         let fields = JSONValue.object(JSONObject(distinct: key.members + value))

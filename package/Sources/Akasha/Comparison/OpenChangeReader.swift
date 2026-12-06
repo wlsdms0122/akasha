@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads an impact's `open` (AKASHA-1, Acceptance): in each branch, every open question of one world that no question
-/// of the other world, read in the same branch, has the same kind and key as, `"opened"` where it is the world
-/// after's and `"closed"` where it is the world before's. A branch only one world is read in is compared with nothing.
-/// Entries are in the order of AKASHA-6, then by branch.
+/// Reads an impact's `open`: in each branch, every open question of one world that no question of the other world, read
+/// in the same branch, has the same kind and key as, `"opened"` where it is the world after's and `"closed"` where it
+/// is the world before's. A branch only one world is read in is compared with nothing. Entries are in the order open
+/// questions are listed in, then by branch.
 struct OpenChangeReader {
     // MARK: - Property
     private let before: WorldHistory

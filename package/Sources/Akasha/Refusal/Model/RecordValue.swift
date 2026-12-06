@@ -4,7 +4,7 @@
 //
 
 /// A value of a record as the record writes it, by a JSON Pointer within the record: a change of a fluent a time
-/// refusal names (AKASHA-1, Refusals).
+/// refusal names.
 struct RecordValue: Equatable, Sendable {
     // MARK: - Property
     let id: String
