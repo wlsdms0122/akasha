@@ -67,7 +67,7 @@ An **era** counts the first unit from an event rather than from the calendar's o
 | `name` | string |
 | `start` | a time ([AKASHA-8](../AKASHA-8/SPEC.md)): it places the era's start, and the era's first granule of the first unit is the one holding that point |
 
-Every unit, cycle, part and era has a different name, and no unit or cycle is named `era` or `calendar`, the keys a date holds besides units. A calendar that breaks either refuses at the shape stage.
+Every unit, cycle, part and era has a different name, and no unit or cycle is named `era` or `calendar`, the keys a date holds besides units, or `least` or `most`, the keys of a range of spans (Spans). A calendar that breaks either refuses at the shape stage.
 
 ### Other calendars
 
@@ -99,6 +99,10 @@ So where every granule of each key holds the same number of granules of the span
 
 A span **lasts** at least the sum over its keys of the number times the shortest granule of that key, and less than the sum times the longest granule plus the longest granule of the span's unit.
 
+Where a record writes a span, but in a `within` form ([AKASHA-8](../AKASHA-8/SPEC.md)), it may write a **range** instead, `{"least": <span>, "most": <span>}`: any span from `least` to `most`. Its two spans are of one calendar and have one unit, the range's unit, and the range is **ordered**: from every granule of that unit, the granule `least` places after it is not after the one `most` places after it, and the granule `least` places before it is not before the one `most` places before it, and from some granule the two spans place different granules. A range that breaks this refuses at the shape stage: where `least` places past `most` the range is not one stretch, and where the two place the same granule from every granule, as two equal spans do, the range is the span itself.
+
+A range places, after or before a granule, every granule from the one `least` places to the one `most` places, both included. It lasts at least what `least` lasts at least, and less than what `most` lasts less than. So a split "ten to a hundred million years" before a founding is `{"least": {"year": 10000000}, "most": {"year": 100000000}}`, which no unit says: `{"year": 10000000}` lasts less than ten million and one years.
+
 ## Interactions
 
 Times place points with the dates, spans and part lists given here, and a history gives every point and every calendar's and era's start an instant: [AKASHA-8](../AKASHA-8/SPEC.md). A date, a span or a part list is checked against its calendar at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md).
@@ -117,6 +121,12 @@ Times place points with the dates, spans and part lists given here, and a histor
 
 **A span that mixes a cycle with no other key, or with any.** With no other key, "a week and two days after the siege" has to be written `{"day": 9}`, which is the recorder adding it up. With any, a week and a month have no order between them, since neither holds the other, so "a month and a week" has no coarsest key to place first. A cycle holds its `unit` and the units under it, so with those it is placed first, as people count it.
 
+**A range ordered key by key**, each number of `least` no more than the same key's of `most`. Placing coarsest first, that is enough for `least` to be shorter, but a writer who means "forty days to two months after" writes `{"least": {"day": 40}, "most": {"month": 2, "day": 0}}`, whose day keys go the other way, and it would refuse. Ordered from every granule is what makes the range one stretch, and it is decided exactly (Notes).
+
+**`least` before `most` from every granule.** A range of `{"day": 28}` to `{"month": 1, "day": 0}` on a calendar of civil months would refuse, since from February 1 both place March 1, though from every other day it holds more than one span. Where its two spans meet, the range places that one granule, a span from `least` to `most` like any other it places; only a range whose spans meet from every granule says nothing a span does not.
+
+**A range whose two spans have different units**, such as `{"least": {"day": 40}, "most": {"month": 2}}`. An offset form's part list and `ordinal` are read in the form's unit ([AKASHA-8](../AKASHA-8/SPEC.md)), which such a range does not have, and a day and a month have no order where the month holds the day. `{"month": 2, "day": 0}` says the far end in the unit of the near one.
+
 **A month or a day without its year as a recurrence.** "It was the seventh month" could be said as an occurrence of a yearly recurrence whose first lies in some seventh month. The recurrence would be a record the canon has no use for, it would need a first occurrence nobody said, and every month of the year would need one.
 
 ## Notes
@@ -126,3 +136,5 @@ Times place points with the dates, spans and part lists given here, and a histor
 **Note.** The calendar has one length per granule of the first unit, so leap years cannot be said yet. A world that needs them needs `per` that varies with the first unit's number, which this spec does not give. A lunar calendar's leap month needs the same (round 15).
 
 **Note.** People count ages in more than one way. In round 13 a mother said she was 73 on her birthday, with the hour of her birth unknown, and in round 15 a Joseon script counted ages as 세는나이 does, one at birth and one more each new year, so a man of 28 completed years was 29 (round 13 #18, round 15 #6). Both are a granule both ends are taken to and the age the first granule counts as: `{"unit": "day"}` and `{"unit": "year", "first": 1}`. Without `age`, an age is the completed lengths of the first unit since the birth instant.
+
+**Note.** Whether a range is ordered is decided on finitely many granules. Every granule of the first unit holds the same granules, and a key places a granule of the first unit a whole number of them away, so moving the granule placed from by one granule of the first unit moves both granules placed by one as well. Below it, take the coarsest unit from which every unit down to the range's unit has a `per` that is an integer. Every granule of that unit holds the same granules, a number under it is never past its parent's last, and a key of that unit or a coarser one keeps the granule's place inside its granule of that unit, while a key of a finer one moves it by a fixed number of granules. So the granules the two spans place from a granule lie as far apart as those they place from the first granule of the range's unit inside its granule of that unit, and one granule for each granule of that unit inside one granule of the first unit decides it, after and before. A cycle's key moves its unit's granule by `per` times its number, as a key of that unit would.
