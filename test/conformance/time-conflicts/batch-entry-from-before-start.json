@@ -1,0 +1,47 @@
+{
+ "rationale": "A presence from the end of an event that its own event follows",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a"
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "event": "ev_a",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

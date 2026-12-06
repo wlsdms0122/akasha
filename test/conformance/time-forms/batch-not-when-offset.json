@@ -1,0 +1,55 @@
+{
+ "rationale": "An event on day 5 that is not two days after day 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_b",
+       "time": {
+        "after": "ev_a",
+        "offset": {
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_b",
+  "summary": "s",
+  "time": {
+   "after": "ev_a",
+   "offset": {
+    "calendar": "cal_moon",
+    "day": 1
+   }
+  }
+ },
+ "start": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 7,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 10,
+   "hour": 23
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 1,
+   "month": 1,
+   "day": 7,
+   "hour": 0
+  },
+  "latest": {
+   "year": 1,
+   "month": 1,
+   "day": 10,
+   "hour": 23
+  }
+ }
+}

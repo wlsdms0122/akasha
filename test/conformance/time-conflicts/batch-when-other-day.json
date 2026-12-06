@@ -1,0 +1,39 @@
+{
+ "rationale": "An event of day 4 a statement puts on day 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "when": {
+      "point": "ev_a",
+      "time": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 5
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "rationale": "A presence from day 3 to day 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 3
+       }
+      },
+      "to": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 2
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
