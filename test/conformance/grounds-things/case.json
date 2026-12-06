@@ -8,7 +8,8 @@
   {"ask": "truth", "input": "truth-queen.json", "with": "with-crown.json", "status": 0, "answer": "truth-queen-answer.json"},
   {"ask": "truth", "input": "truth-sire-serves.json", "with": "with-court.json", "status": 0, "answer": "truth-sire-serves-answer.json"},
   {"ask": "truth", "input": "truth-orin-at-port.json", "with": "with-census.json", "status": 0, "answer": "truth-orin-at-port-answer.json"},
-  {"ask": "truth", "input": "truth-tom-seen.json", "with": "with-journey.json", "status": 0, "answer": "truth-tom-seen-answer.json"},
+  {"ask": "truth", "input": "truth-journey.json", "with": "with-journey.json", "status": 0, "answer": "truth-journey-answer.json"},
+  {"ask": "truth", "input": "truth-split.json", "with": "with-split.json", "status": 0, "answer": "truth-split-answer.json"},
   {"ask": "truth", "input": "truth-council.json", "with": "with-council.json", "status": 0, "answer": "truth-council-answer.json"}
  ]
 }

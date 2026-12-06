@@ -1,0 +1,396 @@
+{
+ "items": [
+  {
+   "label": "ends first",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_end",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_end",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_end",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_return",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 24,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_return",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "start"
+        },
+        {
+         "event": "ev_return",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 24,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "start"
+        },
+        {
+         "event": "ev_return",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_end",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_end",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 6,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_end",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_return",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "value": 24,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "end"
+        },
+        {
+         "event": "ev_return",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "value": 0,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "start"
+        },
+        {
+         "event": "ev_return",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "value": 24,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_end",
+         "point": "start"
+        },
+        {
+         "event": "ev_return",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": null,
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "seen",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_sighting",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_sighting",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "referent": {
+        "entity": "tom",
+        "at": {
+         "event": "ev_sighting",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "ev_birth",
+       "ev_return"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_sighting",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_sighting",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "referent": {
+        "entity": "tom",
+        "at": {
+         "event": "ev_sighting",
+         "point": "start"
+        }
+       }
+      },
+      "values": []
+     }
+    ]
+   }
+  }
+ ]
+}

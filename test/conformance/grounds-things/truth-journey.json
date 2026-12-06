@@ -2,6 +2,15 @@
  "grounds": true,
  "items": [
   {
+   "label": "ends first",
+   "proposition": {
+    "precedes": {
+     "a": "ev_end",
+     "b": "ev_return"
+    }
+   }
+  },
+  {
    "label": "seen",
    "proposition": {
     "exists": {
