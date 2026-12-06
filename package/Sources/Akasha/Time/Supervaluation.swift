@@ -14,7 +14,6 @@ struct Supervaluation {
     /// Each record that makes a constraint.
     private let records: [RecordTime]
     private let nodeCount: Int
-    private let visitLimit: Int
     
     /// The ids of the records that make a constraint, in ascending code point order.
     var ids: [String] {
@@ -27,12 +26,11 @@ struct Supervaluation {
     }
     
     // MARK: - Initializer
-    init(table: PointTable, reader: RecordTimeReader, records: [RecordTime], visitLimit: Int) {
+    init(table: PointTable, reader: RecordTimeReader, records: [RecordTime]) {
         self.reader = reader
-        self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints), visitLimit: visitLimit)
+        self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints))
         self.records = records
         self.nodeCount = table.count
-        self.visitLimit = visitLimit
     }
     
     // MARK: - Public
@@ -57,7 +55,7 @@ struct Supervaluation {
     /// and the truth is never `open`.
     func truth(of proposition: Proposition, in branch: String?, over part: Set<String>) -> Truth {
         let constraints = records.filter { part.contains($0.id) }.map(\.constraints)
-        let search = RelaxedSearch(nodeCount: nodeCount, records: constraints, visitLimit: visitLimit)
+        let search = RelaxedSearch(nodeCount: nodeCount, records: constraints)
         let truth = truth(of: proposition, in: branch, searching: search)
         
         return truth == .open ? .undecided : truth
@@ -76,8 +74,7 @@ struct Supervaluation {
     func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide? {
         let network = TimeNetwork(
             nodeCount: nodeCount,
-            constraints: records.flatMap(\.constraints),
-            visitLimit: visitLimit
+            constraints: records.flatMap(\.constraints)
         )
         let read = reader.noting(proposition, isNegated: isNegated, in: branch)
         // A bound every placement meets gives each node a choice made a number, those no constraint reads free.

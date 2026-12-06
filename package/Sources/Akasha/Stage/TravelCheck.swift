@@ -10,9 +10,6 @@
 /// the routes and means the trip may have.
 struct TravelCheck {
     // MARK: - Property
-    /// Routes with `period` serving one pair past which its travel time is not read.
-    private static let periodicLimit = 6
-    
     private let history: History
     
     // MARK: - Initializer
@@ -76,7 +73,8 @@ struct TravelCheck {
         
         let serving = travel.serving(first.place, second.place)
         let periodic = serving.filter { travel.routes[$0].period != nil }
-        guard periodic.count <= Self.periodicLimit else { return nil }
+        let budget = WorkBudget.current
+        guard budget.allows(periodic.count, upTo: budget.periodicRoutes) else { return nil }
         
         let routes = TripRoutes(
             atoms: [],

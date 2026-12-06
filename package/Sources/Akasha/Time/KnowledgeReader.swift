@@ -677,12 +677,13 @@ struct KnowledgeReader {
         let exists = hasInstant
             ? choices.truth(of: coming.truth, isNegated: isNegated)
             : (isNegated ? TimeConstraint.always : .never)
+        let budget = WorkBudget.current
         var combinations: [[Int]] = [[]]
         for count in points.map(\.readings.count) + [instants.count] {
             guard count > 0 else { return nil }
             
             combinations = combinations.flatMap { prefix in (0..<count).map { prefix + [$0] } }
-            guard combinations.count <= 64 else { return nil }
+            guard budget.allows(combinations.count, upTo: budget.alternatives) else { return nil }
         }
         
         var result = TimeConstraint.never

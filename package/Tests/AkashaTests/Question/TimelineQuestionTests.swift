@@ -68,17 +68,12 @@ struct TimelineQuestionTests {
     func listsUndecided() throws {
         // Given
         let canon = try TimeFixture().canon(Self.world)
-        let stage = TimeStage(canon: canon, visitLimit: 1)
-        let world = WorldHistory(
-            canon: canon,
-            history: try stage.history(),
-            supervaluation: stage.supervaluation(),
-            visitLimit: 1
-        )
+        let stage = TimeStage(canon: canon)
+        let world = WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
         let sut = TimelineQuestion(try fixture.input(#"{"during": {"at": {"year": 11, "month": 2}}}"#, in: world))
         
         // When
-        let answer = try fixture.answer(of: sut)
+        let answer = try WorkBudget.$current.withValue(WorkBudget(search: 1)) { try fixture.answer(of: sut) }
         
         // Then
         let wander = #"{"id": "ev_wander", "range": \#(Self.wanderRange), "truth": "undecided"}"#

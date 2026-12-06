@@ -22,16 +22,19 @@ public struct Command {
     public func run(input: () throws -> [UInt8]) -> CommandResult {
         guard let form = CommandForm(arguments) else { return CommandResult(.arguments(arguments)) }
         
-        do {
-            return CommandResult(standardOutput: try output(form, input: input), status: 0)
-        } catch let refusal as Refusal {
-            return CommandResult(standardOutput: text(refusal.json), status: 1)
-        } catch let refusal as StageRefusal<ShapeReason> {
-            return CommandResult(standardOutput: text(Refusal.shape(refusal).json), status: 1)
-        } catch let refusal as QuestionRefusal {
-            return CommandResult(standardOutput: text(refusal.json), status: 1)
-        } catch {
-            return CommandResult(failure(error, of: form))
+        // Every bound on the command's work derives from its search limit (AKASHA-10, Search limit).
+        return WorkBudget.$current.withValue(WorkBudget(search: form.search)) {
+            do {
+                return CommandResult(standardOutput: try output(form, input: input), status: 0)
+            } catch let refusal as Refusal {
+                return CommandResult(standardOutput: text(refusal.json), status: 1)
+            } catch let refusal as StageRefusal<ShapeReason> {
+                return CommandResult(standardOutput: text(Refusal.shape(refusal).json), status: 1)
+            } catch let refusal as QuestionRefusal {
+                return CommandResult(standardOutput: text(refusal.json), status: 1)
+            } catch {
+                return CommandResult(failure(error, of: form))
+            }
         }
     }
     
@@ -46,9 +49,9 @@ public struct Command {
             try WorldBundle(url: world).create()
             return text(empty)
             
-        case let .apply(world, isDryRun, visitLimit):
+        case let .apply(world, isDryRun, _):
             let batch = try input()
-            let applier = batchApplier(of: world, visitLimit: visitLimit)
+            let applier = batchApplier(of: world)
             return text(try (isDryRun ? applier.dryRun(batch) : applier.apply(batch)).json)
             
         case let .export(world, folder):
@@ -58,26 +61,25 @@ public struct Command {
             try ExportWriter(url: folder).write(try WorldBundle(url: world).read())
             return text(empty)
             
-        case let .import(folder, world, visitLimit):
+        case let .import(folder, world, _):
             guard !exists(world) else { throw WorldError.exists }
             
             let export = try ExportReader(url: folder).read()
-            try batchApplier(of: world, visitLimit: visitLimit).importing(export)
+            try batchApplier(of: world).importing(export)
             return text(empty)
             
-        case let .ask(world, question, batch, visitLimit):
+        case let .ask(world, question, batch, _):
             // The batch file is read first, so a file that cannot be opened stops the command before the world is.
             let change = try batch.map { try [UInt8](Data(contentsOf: $0)) }
-            let applier = batchApplier(of: world, visitLimit: visitLimit)
+            let applier = batchApplier(of: world)
             let history = try change.map { try applier.asked($0) } ?? applier.stored()
             
             return text(try QuestionAsker(world: history).answer(question, input: try input()))
         }
     }
     
-    /// The applier of the world at `world`, each of whose searches for a history visits at most `visitLimit` branches.
-    private func batchApplier(of world: URL, visitLimit: Int) -> BatchApplier<CanonValidator> {
-        BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator(visitLimit: visitLimit))
+    private func batchApplier(of world: URL) -> BatchApplier<CanonValidator> {
+        BatchApplier(bundle: WorldBundle(url: world), validator: CanonValidator())
     }
     
     /// Why the command of `form` cannot run, from the error that stopped it.
@@ -108,7 +110,14 @@ public struct Command {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
     }
     
+    /// The value as the command writes it: an object made where some of the command's work stopped at a bound holds
+    /// `"cut": true` too (AKASHA-10, Search limit).
     private func text(_ value: JSONValue) -> String {
-        JSONWriter(form: .indented).write(value) + "\n"
+        var written = value
+        if WorkBudget.current.isCut, case let .object(object) = value {
+            written = .object(JSONObject(distinct: object.members + [JSONMember(name: "cut", value: .bool(true))]))
+        }
+        
+        return JSONWriter(form: .indented).write(written) + "\n"
     }
 }

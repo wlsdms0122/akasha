@@ -11,7 +11,6 @@
 struct RelaxedSearch {
     // MARK: - Property
     private let nodeCount: Int
-    private let visitLimit: Int
     /// The constraints of each record.
     private let records: [[TimeConstraint]]
     /// The nodes other than node 0 each record's constraints read.
@@ -22,7 +21,7 @@ struct RelaxedSearch {
     private let network: TimeNetwork
     
     // MARK: - Initializer
-    init(nodeCount: Int, records: [[TimeConstraint]], visitLimit: Int = TimeNetwork.visitLimit) {
+    init(nodeCount: Int, records: [[TimeConstraint]]) {
         let nodes = records.map { constraints in Set(constraints.flatMap(\.nodes)).subtracting([0]) }
         var readers: [Int: [Int]] = [:]
         for (index, read) in nodes.enumerated() {
@@ -32,11 +31,10 @@ struct RelaxedSearch {
         }
         
         self.nodeCount = nodeCount
-        self.visitLimit = visitLimit
         self.records = records
         self.nodes = nodes
         self.readers = readers
-        self.network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap { $0 }, visitLimit: visitLimit)
+        self.network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap { $0 })
     }
     
     // MARK: - Public
@@ -53,7 +51,7 @@ struct RelaxedSearch {
             
             part.formUnion(ring)
             let constraints = part.sorted().flatMap { records[$0] }
-            let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints, visitLimit: visitLimit)
+            let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints)
             guard network.adding(added).outcome != .empty else { return .empty }
             
             reached = Set(ring.flatMap { nodes[$0] })
