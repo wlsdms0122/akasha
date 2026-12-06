@@ -1,0 +1,70 @@
+{
+ "branch": "br_b",
+ "items": [
+  {
+   "label": "mara who came back knows the funeral of the branch she left",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "event": "ev_funeral",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "mara of her first stage knows the funeral in year 40",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_birth",
+     "event": "ev_funeral",
+     "at": "ev_x"
+    }
+   }
+  },
+  {
+   "label": "kael knows the departure in year 40",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_depart",
+     "at": "ev_x"
+    }
+   }
+  },
+  {
+   "label": "mara of the later stage is angry at ev_q",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "stage": "ev_arrive",
+    "at": "ev_q"
+   }
+  },
+  {
+   "label": "mara of the later stage believes x at ev_q",
+   "proposition": {
+    "believes": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "that": {
+      "text": "x"
+     },
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "rain",
+   "proposition": {
+    "text": "rain"
+   }
+  }
+ ]
+}

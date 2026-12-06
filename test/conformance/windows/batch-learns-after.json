@@ -1,0 +1,59 @@
+{
+ "rationale": "kael learns of the poisoning in year 6 and does not know it in the window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_poison"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "kael",
+       "event": "ev_poison",
+       "at": [
+        {
+         "after": "ev_open"
+        },
+        {
+         "after": "ev_open",
+         "offset": {
+          "least": {
+           "year": 0
+          },
+          "most": {
+           "year": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "mara of her first stage takes part in ev_early",
+   "truth": "true"
+  },
+  {
+   "label": "mara of the stage begun on her arrival takes part in ev_early",
+   "truth": "false"
+  },
+  {
+   "label": "mara of the stage begun on her arrival takes part in ev_late",
+   "truth": "open"
+  },
+  {
+   "label": "mara of the stage begun on her arrival does not take part in ev_late",
+   "truth": "open"
+  },
+  {
+   "label": "mara of the later stage is angry at ev_late",
+   "truth": "true"
+  },
+  {
+   "label": "mara of her first stage is angry at ev_early",
+   "truth": "open"
+  },
+  {
+   "label": "mara of the later stage is angry at ev_early, which that stage does not hold",
+   "truth": "false"
+  },
+  {
+   "label": "mara of the later stage is not angry at ev_early",
+   "truth": "true"
+  },
+  {
+   "label": "mara of the later stage believes x at ev_early",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "rationale": "kael comes to believe x in year 4, yet does not believe it in the window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_omen",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "kael",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "kael",
+       "that": {
+        "text": "x"
+       },
+       "at": [
+        {
+         "after": "ev_open"
+        },
+        {
+         "after": "ev_open",
+         "offset": {
+          "least": {
+           "year": 0
+          },
+          "most": {
+           "year": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

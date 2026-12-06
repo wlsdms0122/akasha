@@ -1,0 +1,56 @@
+{
+ "items": [
+  {
+   "label": "kael believes x in year 3",
+   "truth": "true"
+  },
+  {
+   "label": "kael believes x in year 5, after giving it up",
+   "truth": "false"
+  },
+  {
+   "label": "kael does not believe x in year 5",
+   "truth": "true"
+  },
+  {
+   "label": "kael does not believe x in year 3",
+   "truth": "false"
+  },
+  {
+   "label": "kael believes x in year 1, before the omen",
+   "truth": "open"
+  },
+  {
+   "label": "kael believes x at the event of no time",
+   "truth": "open"
+  },
+  {
+   "label": "kael believes y in year 3",
+   "truth": "open"
+  },
+  {
+   "label": "mara believes x in year 3",
+   "truth": "open"
+  },
+  {
+   "label": "somebody believes x in year 3",
+   "truth": "true"
+  },
+  {
+   "label": "somebody believes x in year 5",
+   "truth": "open"
+  },
+  {
+   "label": "somebody but mara believes x in year 5",
+   "truth": "false"
+  },
+  {
+   "label": "nobody but mara believes x in year 5",
+   "truth": "true"
+  },
+  {
+   "label": "somebody but kael believes x in year 3",
+   "truth": "open"
+  }
+ ]
+}

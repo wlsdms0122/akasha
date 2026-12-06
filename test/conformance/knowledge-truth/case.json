@@ -8,6 +8,8 @@
   {"ask": "truth", "input": "truth-believing.json", "with": "with-believing.json", "status": 0,
    "answer": "truth-believing-answer.json"},
   {"ask": "truth", "input": "truth-traveller.json", "with": "with-traveller.json", "status": 0,
-   "answer": "truth-traveller-answer.json"}
+   "answer": "truth-traveller-answer.json"},
+  {"ask": "truth", "input": "truth-believing-readings.json", "with": "with-believing.json", "status": 0, "answer": "truth-believing-readings-answer.json"},
+  {"ask": "truth", "input": "truth-traveller-readings.json", "with": "with-traveller.json", "status": 0, "answer": "truth-traveller-readings-answer.json"}
  ]
 }

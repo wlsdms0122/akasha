@@ -1,0 +1,110 @@
+{
+ "rationale": "lia gives up and then comes to believe twice that kain left the lantern, written with its fields in either order; in another event she learns and forgets of the lantern, and forgets and learns that it was left",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lia",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lantern",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_believing",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern",
+        "entity": "kain"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "believes",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "entity": "kain",
+        "event": "ev_lantern"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "entity": "kain",
+        "event": "ev_lantern"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_knowing",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "of": "ev_lantern"
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "of": "ev_lantern",
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern"
+       }
+      },
+      "ends": true
+     },
+     {
+      "kind": "learns",
+      "entity": "lia",
+      "that": {
+       "did": {
+        "event": "ev_lantern"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

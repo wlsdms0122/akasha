@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "label": "x, which a statement says",
+   "proposition": {
+    "text": "x"
+   }
+  },
+  {
+   "label": "y, which a statement denies",
+   "proposition": {
+    "text": "y"
+   }
+  },
+  {
+   "label": "z, which nothing says",
+   "proposition": {
+    "text": "z"
+   }
+  }
+ ]
+}

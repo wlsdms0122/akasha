@@ -11,11 +11,7 @@ import Testing
 struct SupervaluationTests {
     // MARK: - Property
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
-    private static let calmMara = #"""
-        {"type": "entity", "id": "mara", "kind": "person", "attributes": {"mood": "calm"}}
-        """#
     private static let born = #"{"kind": "exists", "entity": "mara"}"#
-    private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
     private static let saysX = #"{"kind": "says", "entity": "mara", "that": {"text": "x"}}"#
     /// Events on days 1, 3 and 5, Mara born on day 3 and saying x on days 1 and 5, and an event of no time.
     private static let days = [
@@ -27,210 +23,10 @@ struct SupervaluationTests {
         TimeFixture.event("ev_c", #"\#(TimeFixture.day(5)), "effects": [\#(saysX)]"#),
         TimeFixture.event("ev_free", "")
     ]
-    /// Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5; she meets someone in
-    /// year 3, in year 6, and is angry from year 20 of her first stage.
-    private static let traveller = [
-        TimeFixture.calendar,
-        mara,
-        TimeFixture.event(
-            "ev_arrive",
-            #"\#(TimeFixture.year(5)), "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]"#
-        ),
-        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [\#(born)]"#),
-        TimeFixture.event(
-            "ev_depart",
-            #"\#(TimeFixture.year(31)), "effects": [{"kind": "exists", "entity": "mara", "ends": true}]"#
-        ),
-        TimeFixture.event("ev_early", #"\#(TimeFixture.year(3)), "participants": [{"entity": "mara"}]"#),
-        TimeFixture.event("ev_late", #"\#(TimeFixture.year(6)), "participants": [{"entity": "mara"}]"#),
-        TimeFixture.event("ev_x", #"""
-            \#(TimeFixture.year(20)),
-            "effects": [{"kind": "attribute", "entity": "mara", "stage": "ev_birth", "key": "mood", "value": "angry"}],
-            "participants": [{"entity": "mara"}]
-            """#)
-    ]
-    /// Mara is born in year 1 and is angry from year 15. In `br_a` she is at a funeral at the inn in year 20, comes to
-    /// believe x in year 25 and leaves in year 31, arriving in `br_b` in year 5 as old as she left. Kael is in both
-    /// branches. A statement says rain in `br_a`, and another says no rain in `br_b`.
-    private static let lines = [
-        TimeFixture.calendar,
-        #"{"type": "entity", "id": "kael", "kind": "person"}"#,
-        mara,
-        #"{"type": "entity", "id": "inn", "kind": "place"}"#,
-        #"{"type": "branch", "id": "br_a"}"#,
-        #"{"type": "branch", "id": "br_b"}"#,
-        TimeFixture.event("ev_anger", #"\#(TimeFixture.year(15)), "effects": [\#(angry)]"#),
-        TimeFixture.event("ev_arrive", #"""
-            \#(TimeFixture.year(5)), "branches": ["br_b"],
-            "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]
-            """#),
-        TimeFixture.event("ev_birth", #"\#(TimeFixture.year(1)), "effects": [\#(born)]"#),
-        TimeFixture.event("ev_depart", #"""
-            \#(TimeFixture.year(31)), "branches": ["br_a"],
-            "effects": [{"kind": "exists", "entity": "mara", "ends": true}]
-            """#),
-        TimeFixture.event("ev_funeral", #"""
-            \#(TimeFixture.year(20)), "branches": ["br_a"], "place": "inn", "participants": [{"entity": "mara"}]
-            """#),
-        TimeFixture.event("ev_omen", #"""
-            \#(TimeFixture.year(25)), "branches": ["br_a"],
-            "effects": [{"kind": "believes", "entity": "mara", "that": {"text": "x"}}]
-            """#),
-        TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
-        TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#),
-        #"{"type": "statement", "id": "st_a", "branches": ["br_a"], "holds": {"text": "rain"}}"#,
-        #"{"type": "statement", "id": "st_b", "branches": ["br_b"], "holds": {"not": {"text": "rain"}}}"#
-    ]
-    /// Mara, calm until day 3, says x on day 1; a statement says the sky is red.
-    private static let moods = [
-        TimeFixture.calendar,
-        calmMara,
-        TimeFixture.event("ev_a", #"""
-            \#(TimeFixture.day(1)), "participants": [{"entity": "mara", "role": "host"}],
-            "effects": [{"kind": "says", "entity": "mara", "that": {"text": "x"}}]
-            """#),
-        TimeFixture.event("ev_b", #"\#(TimeFixture.day(3)), "effects": [\#(angry)]"#),
-        TimeFixture.event("ev_c", TimeFixture.day(5)),
-        TimeFixture.event("ev_free", ""),
-        TimeFixture.statement("st", #"{"text": "the sky is red"}"#)
-    ]
-    
-    /// A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
-    private static let burned = [
-        TimeFixture.calendar,
-        #"{"type": "entity", "id": "house", "kind": "place"}"#,
-        #"{"type": "entity", "id": "room", "kind": "place", "within": "house"}"#,
-        TimeFixture.event("ev_build", #"\#(TimeFixture.year(1)), "effects": [{"kind": "exists", "entity": "house"}]"#),
-        TimeFixture.event(
-            "ev_fire",
-            #"\#(TimeFixture.year(3)), "effects": [{"kind": "exists", "entity": "house", "ends": true}]"#
-        ),
-        TimeFixture.event("ev_mid", TimeFixture.year(2)),
-        TimeFixture.event("ev_late", TimeFixture.year(5)),
-        TimeFixture.event("ev_free", "")
-    ]
-    
-    /// Kael comes to believe x in year 2 and gives it up in year 4; Mara has no belief recorded. Plain events lie in
-    /// years 1, 3 and 5, and one has no time.
-    private static let believing = [
-        TimeFixture.calendar,
-        #"{"type": "entity", "id": "kael", "kind": "person"}"#,
-        mara,
-        TimeFixture.event("ev_early", TimeFixture.year(1)),
-        TimeFixture.event(
-            "ev_omen",
-            #"\#(TimeFixture.year(2)), "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}}]"#
-        ),
-        TimeFixture.event("ev_mid", TimeFixture.year(3)),
-        TimeFixture.event("ev_doubt", #"""
-            \#(TimeFixture.year(4)),
-            "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}, "ends": true}]
-            """#),
-        TimeFixture.event("ev_after", TimeFixture.year(5)),
-        TimeFixture.event("ev_free", "")
-    ]
-    
-    /// Worlds, a proposition asked of them, and its truth.
+    /// A world, a proposition read in it, and the truth the implementation gives it.
     private static let readings: [([String], String, Truth)] = [
-        (days, #"{"text": "x", "truth": true}"#, .true),
-        (days, #"{"text": "x", "truth": false}"#, .false),
-        (days, #"{"not": {"text": "x", "truth": false}}"#, .true),
-        (days, #"{"text": "x"}"#, .open),
-        (moods, #"{"text": "the sky is red"}"#, .true),
-        (moods, #"{"not": {"text": "the sky is red"}}"#, .false),
-        (days, #"{"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 3}}}}"#, .true),
-        (days, #"{"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#, .false),
-        (days, #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#, .open),
-        (days, #"{"not": {"when": {"point": "ev_b", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}}"#, .true),
-        (days, #"{"elapsed": {"from": "ev_a", "to": "ev_c", "value": {"day": 4}}}"#, .true),
-        (days, #"{"elapsed": {"from": "ev_a", "to": "ev_c", "value": {"day": 3}}}"#, .false),
-        (days, #"{"precedes": {"a": "ev_a", "b": "ev_c"}}"#, .true),
-        (days, #"{"precedes": {"a": "ev_c", "b": "ev_a"}}"#, .false),
-        (days, #"{"precedes": {"a": "ev_a", "b": "ev_free"}}"#, .open),
-        (days, #"{"exists": {"entity": "mara", "at": "ev_c"}}"#, .true),
-        (days, #"{"exists": {"entity": "mara", "at": "ev_a"}}"#, .false),
-        (days, #"{"not": {"exists": {"entity": "mara", "at": "ev_a"}}}"#, .true),
-        (days, #"{"exists": {"entity": "mara", "at": "ev_free"}}"#, .open),
-        (days, #"{"age": {"entity": "mara", "value": 0, "at": "ev_c"}}"#, .true),
-        (days, #"{"age": {"entity": "mara", "value": 1, "at": "ev_c"}}"#, .false),
-        (days, #"{"age": {"entity": "mara", "value": 0, "at": "ev_a"}}"#, .false),
-        (days, #"{"lived": {"entity": "mara", "from": "ev_b", "to": "ev_c", "value": {"day": 2}}}"#, .open),
-        (days, #"{"lived": {"entity": "mara", "from": "ev_b", "to": "ev_c", "value": {"day": 5}}}"#, .false),
-        (days, #"{"in": "br", "holds": {"precedes": {"a": "ev_a", "b": "ev_c"}}}"#, .true),
-        (days, #"{"in": "br", "holds": {"not": {"precedes": {"a": "ev_a", "b": "ev_c"}}}}"#, .false),
-        (moods, #"{"did": {"event": "ev_c"}}"#, .true),
-        (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, .true),
-        (moods, #"{"did": {"entity": "mara", "event": "ev_a", "role": "guest"}}"#, .false),
-        (moods, #"{"not": {"did": {"entity": "mara", "event": "ev_c"}}}"#, .true),
-        (moods, #"{"says": {"entity": "mara", "that": {"text": "x"}, "event": "ev_a"}}"#, .true),
-        (moods, #"{"says": {"entity": "mara", "that": {"text": "y"}, "event": "ev_a"}}"#, .false),
-        (days, #"{"says": {"entity": "mara", "stage": "ev_b", "that": {"text": "x"}, "event": "ev_c"}}"#, .true),
-        (days, #"{"says": {"entity": "mara", "stage": "ev_b", "that": {"text": "x"}, "event": "ev_a"}}"#, .false),
-        (traveller, #"{"did": {"entity": "mara", "stage": "ev_birth", "event": "ev_early"}}"#, .true),
-        (traveller, #"{"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_early"}}"#, .false),
-        (traveller, #"{"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_late"}}"#, .open),
-        (traveller, #"{"not": {"did": {"entity": "mara", "stage": "ev_arrive", "event": "ev_late"}}}"#, .open),
-        (moods, mood("angry", at: #""ev_c""#), .true),
-        (moods, mood("angry", at: #""ev_a""#), .false),
-        (moods, mood("calm", at: #""ev_a""#), .true),
-        (moods, #"{"not": \#(mood("calm", at: #""ev_c""#))}"#, .true),
-        (moods, mood("angry", at: #""ev_free""#), .open),
-        (moods, mood("angry", at: #"{"at": {"year": 1, "month": 1, "day": 2}}"#), .false),
-        (days, mood("angry", at: #""ev_c""#), .open),
         // Failing at every instant of a partial date is not read, so no history is known where it holds.
-        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided),
-        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_late"}"#, .true),
-        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_birth", "at": "ev_early"}"#, .open),
-        // The later stage does not hold year 3, so a fluent read through it is false there.
-        (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}"#, .false),
-        (traveller, #"{"not": {"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}}"#, .true),
-        (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
-        (burned, #"{"exists": {"entity": "room", "at": "ev_late"}}"#, .false),
-        (burned, #"{"not": {"exists": {"entity": "room", "at": "ev_late"}}}"#, .true),
-        (burned, #"{"exists": {"entity": "room", "at": "ev_free"}}"#, .open),
-        (believing, believes("kael", "x", at: "ev_mid"), .true),
-        (believing, believes("kael", "x", at: "ev_after"), .false),
-        (believing, #"{"not": \#(believes("kael", "x", at: "ev_after"))}"#, .true),
-        (believing, #"{"not": \#(believes("kael", "x", at: "ev_mid"))}"#, .false),
-        (believing, believes("kael", "x", at: "ev_early"), .open),
-        (believing, believes("kael", "x", at: "ev_free"), .open),
-        (believing, believes("kael", "y", at: "ev_mid"), .open),
-        (believing, believes("mara", "x", at: "ev_mid"), .open),
-        (
-            traveller,
-            #"{"believes": {"entity": "mara", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_early"}}"#,
-            .false
-        ),
-        (believing, somebody(believes: "x", except: nil, at: "ev_mid"), .true),
-        (believing, somebody(believes: "x", except: nil, at: "ev_after"), .open),
-        (believing, somebody(believes: "x", except: #"["mara"]"#, at: "ev_after"), .false),
-        (believing, #"{"not": \#(somebody(believes: "x", except: #"["mara"]"#, at: "ev_after"))}"#, .true),
-        (believing, somebody(believes: "x", except: #"["kael"]"#, at: "ev_mid"), .open)
-    ]
-    
-    /// Propositions read in one branch of `lines`, or in the one branch of a world without branches.
-    private static let branchReadings: [([String], String, String?, Truth)] = [
-        // The woman who came back knows the funeral of the branch she left, along her predecessor.
-        (lines, knows("mara", stage: "ev_arrive", event: "ev_funeral", at: "ev_q"), "br_b", .true),
-        (lines, knows("mara", stage: "ev_birth", event: "ev_funeral", at: "ev_x"), "br_b", .false),
-        // The friend who stayed has no way to the departure, and no instant of knowing it, in `br_b`.
-        (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_b", .false),
-        (lines, knows("kael", event: "ev_depart", at: "ev_x"), "br_a", .open),
-        (lines, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#, "br_b", .true),
-        // The stage begun on her arrival is not in `br_a`, so nothing holds of it there.
-        (lines, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#, "br_a", .false),
-        (lines, #"{"not": {"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}}"#, "br_a", .true),
-        (lines, knows("mara", stage: "ev_arrive", event: "ev_funeral", at: "ev_q"), "br_a", .false),
-        (
-            lines,
-            #"{"believes": {"entity": "mara", "stage": "ev_arrive", "that": {"text": "x"}, "at": "ev_q"}}"#,
-            "br_b",
-            .true
-        ),
-        (lines, #"{"text": "rain"}"#, "br_a", .true),
-        (lines, #"{"text": "rain"}"#, "br_b", .false),
-        (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
-        (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
+        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided)
     ]
     
     /// The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
@@ -254,7 +50,7 @@ struct SupervaluationTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a proposition is true, false or open across the histories the records allow", arguments: readings)
+    @Test("a proposition the implementation does not read in time is undecided", arguments: readings)
     func readsTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
@@ -264,73 +60,6 @@ struct SupervaluationTests {
         
         // Then
         #expect(read == truth)
-    }
-    
-    @Test("a proposition read in one branch is true, false or open across the histories of that branch",
-          arguments: branchReadings)
-    func readsTruthInBranch(records: [String], proposition: String, branch: String?, truth: Truth) throws {
-        // Given
-        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
-        
-        // When
-        let read = sut.truth(of: try fixture.proposition(proposition), in: branch)
-        
-        // Then
-        #expect(read == truth)
-    }
-    
-    @Test("two text propositions of one string read one choice, which a statement fixes")
-    func sharesTextChoice() throws {
-        // Given
-        let sut = TimePhase(canon: try fixture.canon([
-            Self.mara,
-            TimeFixture.statement("st_a", #"{"text": "x"}"#),
-            TimeFixture.statement("st_b", #"{"not": {"text": "y"}}"#)
-        ])).supervaluation()
-        
-        // When
-        let truths = try [#"{"text": "x"}"#, #"{"text": "y"}"#, #"{"text": "z"}"#].map { text in
-            sut.truth(of: try fixture.proposition(text))
-        }
-        
-        // Then
-        #expect(truths == [.true, .false, .open])
-    }
-    
-    @Test("a side whose search is cut leaves the truth undecided, which visits enough decide")
-    func undecidedWhereCut() throws {
-        // Given
-        let sut = TimePhase(canon: try fixture.canon(Self.days)).supervaluation()
-        let proposition = try fixture.proposition(
-            #"{"when": {"point": "ev_free", "time": {"at": {"year": 1, "month": 1, "day": 4}}}}"#
-        )
-        
-        // When
-        let cut = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.truth(of: proposition) }
-        let truths = [cut, sut.truth(of: proposition)]
-        
-        // Then
-        #expect(truths == [.undecided, .open])
-    }
-    
-    @Test("a subset holding what decides a truth decides it under a tight limit, and one without leaves it undecided")
-    func decidesOverSubset() throws {
-        // Given
-        let sut = TimePhase(canon: try fixture.canon(Self.days)).supervaluation()
-        let proposition = try fixture.proposition(
-            #"{"when": {"point": "ev_a", "time": {"at": {"year": 1, "month": 1, "day": 1}}}}"#
-        )
-        
-        // When
-        let truths = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
-            [
-                sut.truth(of: proposition, in: "br", over: ["ev_a"]),
-                sut.truth(of: proposition, in: "br", over: ["ev_b"])
-            ]
-        }
-        
-        // Then
-        #expect(truths == [.true, .undecided])
     }
     
     @Test("a truth is decided only where a side is left with none or both find a placement",
@@ -348,24 +77,6 @@ struct SupervaluationTests {
     
     // MARK: - Public
     // MARK: - Private
-    private static func knows(_ entity: String, event: String, at anchor: String) -> String {
-        #"{"knows": {"entity": "\#(entity)", "event": "\#(event)", "at": "\#(anchor)"}}"#
-    }
-    
-    private static func knows(_ entity: String, stage: String, event: String, at anchor: String) -> String {
-        #"{"knows": {"entity": "\#(entity)", "stage": "\#(stage)", "event": "\#(event)", "at": "\#(anchor)"}}"#
-    }
-    
-    private static func believes(_ entity: String, _ text: String, at anchor: String) -> String {
-        #"{"believes": {"entity": "\#(entity)", "that": {"text": "\#(text)"}, "at": "\#(anchor)"}}"#
-    }
-    
-    private static func somebody(believes text: String, except: String?, at anchor: String) -> String {
-        let left = except.map { #", "except": \#($0)"# } ?? ""
-        
-        return #"{"believes": {"that": {"text": "\#(text)"}, "at": "\#(anchor)"\#(left)}}"#
-    }
-    
     private static func moodFluent(_ value: String) -> String {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
     }
