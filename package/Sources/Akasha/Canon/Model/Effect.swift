@@ -91,6 +91,22 @@ indirect enum Effect: Equatable {
         }
     }
     
+    /// What it starts or stops at the end of its event, with the value that tells it apart among those of its key, and
+    /// whether it starts it (AKASHA-5, Fluents): the fluent of an `attribute` or `relation` effect, and knowing or
+    /// believing of a `learns` or `believes` effect, the one fluent of its key, so with no value.
+    var keyedChange: (key: ChangeKey, value: JSONValue?, isStart: Bool)? {
+        switch self {
+        case let .learns(entity, _, learning, _, _, ends, _):
+            return (key: .knowing(entity: entity, learning: learning), value: nil, isStart: !ends)
+            
+        case let .believes(entity, _, claim, ends, _):
+            return (key: .believing(entity: entity, claim: claim), value: nil, isStart: !ends)
+            
+        default:
+            return change.map { (key: .fluent($0.fluent.key), value: $0.fluent.value, isStart: $0.isStart) }
+        }
+    }
+    
     // MARK: - Initializer
     /// `branches`, those of its event, which a later start's `from` is held to (AKASHA-9, Stages across branches).
     init?(_ field: Field, branches: [String]?, reader: FormReader) {

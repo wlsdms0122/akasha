@@ -193,8 +193,8 @@ final class FormReader {
     
     /// Reports `"form"` at each change that, with an earlier one of the same key and stage, would leave a fluent
     /// either starts not holding just after their point (AKASHA-5, Fluents): two starts of unequal values, each
-    /// stopping the other, or a start and a stop of one value. A value `nil`, a relation without `value`, is one value
-    /// among them.
+    /// stopping the other, or a start and a stop of one value. A value `nil`, a relation without `value` or the one
+    /// fluent of a key of knowing or believing, is one value among them.
     func consistentChanges<Key: Equatable>(
         _ changes: [(key: Key, stage: String?, value: JSONValue?, isStart: Bool, pointer: JSONPointer)]
     ) {
