@@ -1,0 +1,10 @@
+{
+ "rationale": "Mara is 1 at the start of year 2 and not 5 in year 3, on a calendar without age",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal", "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]}, {"name": "hour", "per": 24, "first": 0}], "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 1}}], "parts": [{"name": "spring", "of": "year", "from": 1, "to": 1}, {"name": "night", "of": "day", "from": 21, "to": 3}, {"name": "morning", "of": "day", "from": 6, "to": 11}, {"name": "weekend", "of": "week", "from": 6, "to": 7}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born on the first day", "time": {"at": {"year": 1, "month": 1, "day": 1}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_q", "summary": "The first hour of year 2", "time": {"at": {"year": 2, "month": 1, "day": 1, "hour": 0}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_a", "holds": {"age": {"entity": "mara", "value": 1, "at": "ev_q"}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_b", "holds": {"not": {"age": {"entity": "mara", "value": 5, "at": {"at": {"year": 3}}}}}}}
+ ]
+}

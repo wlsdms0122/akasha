@@ -1,0 +1,9 @@
+{
+ "rationale": "Two stages each continue the other",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_a", "summary": "A stage begins from the stop of year 8", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_s2"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_s1", "summary": "The stage of year 5 stops", "time": {"at": {"year": 6, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_a"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_b", "summary": "A stage begins from the stop of year 6", "time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_s1"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_s2", "summary": "The stage of year 7 stops", "time": {"at": {"year": 8, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true, "stage": "ev_b"}]}}
+ ]
+}

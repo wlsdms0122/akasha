@@ -1,0 +1,29 @@
+[
+ {
+  "id": "st",
+  "branches": [
+   "br_b"
+  ],
+  "constraints": {
+   "/holds": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_depart",
+     "at": "ev_x"
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_x",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,6 @@
+{
+ "rationale": "Mara, counted on a calendar each batch gives",
+ "ops": [
+  {"op": "put", "record": {"type": "entity", "id": "mara", "kind": "person"}}
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_depart",
+  "summary": "Mara leaves",
+  "time": {
+   "at": {
+    "year": 31,
+    "month": 1,
+    "day": 1,
+    "hour": 0
+   }
+  },
+  "effects": [
+   {
+    "kind": "exists",
+    "entity": "mara",
+    "ends": true
+   }
+  ]
+ },
+ "start": {
+  "earliest": {
+   "year": 31,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 31,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 31,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  },
+  "latest": {
+   "year": 31,
+   "month": 1,
+   "day": 1,
+   "hour": 0
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "rationale": "Mara meets her younger self in year 6",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_arrive", "summary": "Mara arrives, as old as she left", "time": {"at": {"year": 5, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "from": "ev_depart"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_depart", "summary": "Mara leaves", "time": {"at": {"year": 31, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_meet", "summary": "A meeting", "time": {"at": {"year": 6, "month": 1, "day": 1, "hour": 0}}, "participants": [{"entity": "mara", "stage": "ev_birth"}, {"entity": "mara", "stage": "ev_arrive"}]}}
+ ]
+}

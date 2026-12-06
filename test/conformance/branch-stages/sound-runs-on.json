@@ -1,0 +1,10 @@
+{
+ "rationale": "Mara's first stage runs on in br_b past the fire of br_a",
+ "ops": [
+  {"op": "put", "record": {"type": "branch", "id": "br_a"}},
+  {"op": "put", "record": {"type": "branch", "id": "br_b"}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 0}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_fire", "summary": "Mara dies in the fire", "time": {"at": {"year": 10, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_a"], "effects": [{"kind": "exists", "entity": "mara", "ends": true}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_after", "summary": "Mara takes part in br_b after the fire", "time": {"at": {"year": 20, "month": 1, "day": 1, "hour": 0}}, "branches": ["br_b"], "participants": [{"entity": "mara"}]}}
+ ]
+}

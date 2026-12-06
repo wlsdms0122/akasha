@@ -1,0 +1,15 @@
+{
+ "branch": "l1",
+ "items": [
+  {
+   "label": "Ana knows the fall",
+   "proposition": {
+    "knows": {
+     "entity": "ana",
+     "event": "ev_fall",
+     "at": "ev_late"
+    }
+   }
+  }
+ ]
+}

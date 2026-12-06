@@ -1,0 +1,76 @@
+{
+ "branch": "br_b",
+ "items": [
+  {
+   "label": "she left",
+   "proposition": {
+    "did": {
+     "event": "ev_depart"
+    }
+   }
+  },
+  {
+   "label": "she did not leave",
+   "proposition": {
+    "not": {
+     "did": {
+      "event": "ev_depart"
+     }
+    }
+   }
+  },
+  {
+   "label": "she left, as br_a has it",
+   "proposition": {
+    "in": "br_a",
+    "holds": {
+     "did": {
+      "event": "ev_depart"
+     }
+    }
+   }
+  },
+  {
+   "label": "her later stage is 32 in year 7",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "value": 32,
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "her later stage is 33 in year 7",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "value": 33,
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "her first stage is 39 in year 40",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "stage": "ev_birth",
+     "value": 39,
+     "at": "ev_x"
+    }
+   }
+  },
+  {
+   "label": "she exists in year 40",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_x"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "rationale": "A second calendar whose years start in month 2, counting from 1",
+ "ops": [
+  {"op": "put", "record": {"type": "calendar", "id": "cal", "units": [{"name": "year"}, {"name": "month", "per": 3}, {"name": "day", "per": [31, 28, 31]}, {"name": "hour", "per": 24, "first": 0}], "cycles": [{"name": "week", "unit": "day", "per": 7, "start": {"year": 1, "month": 1, "day": 1}}], "parts": [{"name": "spring", "of": "year", "from": 1, "to": 1}, {"name": "night", "of": "day", "from": 21, "to": 3}, {"name": "morning", "of": "day", "from": 6, "to": 11}, {"name": "weekend", "of": "week", "from": 6, "to": 7}]}},
+  {"op": "put", "record": {"type": "calendar", "id": "cal_new", "units": [{"name": "year"}, {"name": "day", "per": 90}], "base": {"calendar": "cal", "unit": "day", "count": 1}, "start": {"year": 1, "month": 2, "day": 1}, "age": {"unit": "year", "first": 1}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_birth", "summary": "Mara is born", "time": {"at": {"year": 2, "month": 1, "day": 20}}, "effects": [{"kind": "exists", "entity": "mara"}]}},
+  {"op": "put", "record": {"type": "event", "id": "ev_last", "summary": "The last hour before year 2 of cal_new", "time": {"at": {"year": 2, "month": 1, "day": 31, "hour": 23}}}},
+  {"op": "put", "record": {"type": "event", "id": "ev_new", "summary": "The first hour of year 2 of cal_new", "time": {"at": {"year": 2, "month": 2, "day": 1, "hour": 0}}}}
+ ]
+}

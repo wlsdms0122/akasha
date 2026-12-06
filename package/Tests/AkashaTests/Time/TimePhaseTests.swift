@@ -83,11 +83,9 @@ struct TimePhaseTests {
         // Then
         // The counts of the records' own constraints, atoms and nodes, which the reading of ages leaves as they are.
         let atoms = sut.constraints.flatMap(\.formula.atoms)
-        let stage = StageKey(entity: "mara", start: "ev_birth")
         #expect(sut.constraints.count == 10)
         #expect(atoms.count == 27)
         #expect(sut.network().nodeCount == 10)
-        #expect(try sut.history().ages(of: stage, at: .event("ev_q", .start)) == AgeRange(least: 1, most: 1))
     }
     
     // MARK: - Public
