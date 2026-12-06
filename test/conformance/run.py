@@ -7,7 +7,7 @@ makes with `akasha init`. A step applies a batch file, or asks a question its in
 to the case's folder read on standard input:
 
     {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>, "ids"?: [<id>],
-     "reasons"?: <path>, "cut"?: [<name>]}
+     "reasons"?: <path>, "impact"?: <path>, "cut"?: [<name>]}
     {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1 | 2,
      "phase"?: <phase>, "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: [<name>]}
 
@@ -15,7 +15,9 @@ to the case's folder read on standard input:
 others, such as `["--limit", "visits=1"]`. `status` is the exit status the step expects. For a refusal, `phase` is the phase
 it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and `reasons` a file holding the whole
 `reasons` array it expects, compared as JSON values, which tells apart reasons with no `id`, such as a check's.
-`answer` is a file holding the answer the question expects, compared as JSON values but for `cut`. `cut` is the names
+`impact` is a file holding the impact a batch step expects, that of the accepted batch or of a refusal at the checks
+phase, compared as JSON values but for `cut`. `answer` is a file holding the answer the question expects, compared as
+JSON values but for `cut`. `cut` is the names
 of the resource limits the output is expected to name as cut, `[]` where it is expected not to be cut; a step without
 it does not compare it, as which work stops at which limit is the implementation's. Every command runs with
 `XDG_CONFIG_HOME` set to an empty folder of the run's own, so no config file of the user's changes a case. Exits 0 when
@@ -40,7 +42,23 @@ def run_step(executable, world, folder, step, environment):
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
     problems += refusal_problems(result, folder, step) + cut_problems(result, step)
+    if "impact" in step and not problems:
+        problems += impact_problems(result, folder, step)
     return problems + summary(result.stdout, problems)
+
+
+def impact_problems(result, folder, step):
+    """The problem of a batch step whose impact is not the one its `impact` file holds: the output but its `cut` where
+    the batch is accepted, and the refusal's `impact` where it refuses.
+    """
+    output = json.loads(result.stdout)
+    impact = output.get("impact") if "refused" in output else output
+    if isinstance(impact, dict):
+        impact = {name: value for name, value in impact.items() if name != "cut"}
+    with open(os.path.join(folder, step["impact"]), encoding="utf-8") as expected:
+        if impact != json.load(expected):
+            return [f"impact differs from {step['impact']}"]
+    return []
 
 
 def cut_problems(result, step):
