@@ -6,6 +6,12 @@
 /// A record of type `statement`: a proposition the canon asserts.
 struct Statement: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""holds": <proposition>, what the canon asserts: only the histories where it is true are left"#,
+        #""branches"?: [<branch id>], as for an event"#
+    ]
+    
     let holds: Proposition
     /// The branches it holds in, every branch where `nil`.
     let branches: [String]?

@@ -6,6 +6,15 @@
 /// A record of type `route`: the least time anyone, or anyone by `means`, takes between two places.
 struct Route: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""a": <place id>, "b": <place id>, the two places it joins, either way"#,
+        #""travel": <span>, the least time anyone takes between them"#,
+        #""means"?: <string>, the means of travel it is for, such as "horse"; without it, it bounds every trip"#,
+        #""period"?: <time>, it can be taken only at the instants the time allows"#,
+        #""branches"?: [<branch id>], as for an event"#
+    ]
+    
     /// The route's `a` and `b`, which it joins either way.
     let places: [String]
     let travel: SpanRange
