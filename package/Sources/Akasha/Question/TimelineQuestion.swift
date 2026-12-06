@@ -116,8 +116,7 @@ struct TimelineQuestion: Question {
         return (event.effects ?? []).contains { named(by: $0).contains(entity) }
     }
     
-    /// The entities an effect names as the value of one of its own fields or an element of one, not inside its claim or
-    /// its `that`.
+    /// The entities an effect names as the value of one of its own fields or an element of one, not inside its `that`.
     private func named(by effect: Effect) -> [String] {
         switch effect {
         case let .exists(entity, _):

@@ -94,13 +94,13 @@ struct FluentTopicReader {
         }
         switch effect {
         case let .says(_, _, _, claim):
-            gather(claim, written: written?["claim"], into: &gathered)
+            gather(claim, written: written?["that"], into: &gathered)
             
         case let .believes(entity, _, claim, _, _):
-            if let value = written?["claim"] {
+            if let value = written?["that"] {
                 add(.believing(claim, written: value), of: entity, into: &gathered)
             }
-            gather(claim, written: written?["claim"], into: &gathered)
+            gather(claim, written: written?["that"], into: &gathered)
             
         case .exists, .attribute, .relation, .location, .learns:
             break
