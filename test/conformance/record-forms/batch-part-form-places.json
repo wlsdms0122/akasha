@@ -1,0 +1,77 @@
+{
+ "rationale": "a part form as a recurrence's first, a calendar's start and an era's start, the points occurrences and dates are counted from",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec_d",
+    "summary": "the watch",
+    "first": {
+     "part": "night"
+    },
+    "every": {
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_start_part",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_era_part",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    },
+    "eras": [
+     {
+      "name": "late",
+      "start": {
+       "part": "night"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

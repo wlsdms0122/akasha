@@ -31,7 +31,7 @@ struct AnchorPointTests {
         let field = Field(value: .object(try fixture.object(text)), pointer: JSONPointer())
         
         // When
-        let sut = TimeForm(field, reader: FormReader(), isPartialDateAllowed: false)
+        let sut = TimeForm(field, reader: FormReader(), isOrigin: true)
         
         // Then
         #expect(anchor(of: sut) == Anchor(event: "ev_a", point: point))

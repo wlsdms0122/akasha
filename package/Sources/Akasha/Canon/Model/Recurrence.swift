@@ -29,8 +29,7 @@ struct Recurrence: Equatable {
     init?(_ object: inout FieldObject, reader: FormReader) {
         let start = reader.problemCount
         let summary = reader.string(object.required("summary", in: reader))
-        // No partial date, as `CalendarValue.date` gives.
-        let first = Time(object.required("first", in: reader), reader: reader, isPartialDateAllowed: false)
+        let first = Time(object.required("first", in: reader), reader: reader, isOrigin: true)
         let every = SpanRange(object.required("every", in: reader), reader: reader)
         let until = Anchor(object.field("until"), bareIdPoint: .start, reader: reader)
         let branches = reader.branches(object.field("branches"))

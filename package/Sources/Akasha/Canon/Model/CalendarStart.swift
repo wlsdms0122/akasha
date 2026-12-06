@@ -4,8 +4,8 @@
 //
 
 /// Another calendar's `start`, the point its first unit's granule numbered `first` begins at: a string or an object
-/// with `event` is an anchor, an array or an object with `at`, `after` or `before` a time, any other object a date,
-/// whose granule's start it is.
+/// with `event` is an anchor, an array or an object with `at`, `after`, `before` or `part` a time, any other object a
+/// date, whose granule's start it is.
 enum CalendarStart: Equatable {
     // MARK: - Property
     case anchor(Anchor)
@@ -13,7 +13,7 @@ enum CalendarStart: Equatable {
     case date(CalendarDate)
     
     // MARK: - Initializer
-    /// No partial date, as `CalendarValue.date` gives.
+    /// No partial date, as `CalendarValue.date` gives, and no part form, as `Time` gives.
     init?(_ field: Field?, reader: FormReader) {
         guard let field else { return nil }
         
@@ -28,13 +28,13 @@ enum CalendarStart: Equatable {
             
             self = .anchor(anchor)
             
-        case let .object(object) where ["at", "after", "before"].contains(where: { object[$0] != nil }):
-            guard let time = Time(field, reader: reader, isPartialDateAllowed: false) else { return nil }
+        case let .object(object) where ["at", "after", "before", "part"].contains(where: { object[$0] != nil }):
+            guard let time = Time(field, reader: reader, isOrigin: true) else { return nil }
             
             self = .time(time)
             
         case .array:
-            guard let time = Time(field, reader: reader, isPartialDateAllowed: false) else { return nil }
+            guard let time = Time(field, reader: reader, isOrigin: true) else { return nil }
             
             self = .time(time)
             
