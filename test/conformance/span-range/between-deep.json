@@ -1,0 +1,10 @@
+{
+ "from": {
+  "event": "ev_split",
+  "point": "start"
+ },
+ "to": {
+  "event": "ev_found",
+  "point": "start"
+ }
+}

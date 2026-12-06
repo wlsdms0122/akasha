@@ -1,0 +1,92 @@
+{
+ "items": [
+  {
+   "label": "ev_m in days 11 to 12",
+   "truth": "true"
+  },
+  {
+   "label": "ev_o on day 13 is not in days 11 to 12",
+   "truth": "false"
+  },
+  {
+   "label": "ev_m at day 11 08:00 is in a morning of days 11 to 12",
+   "truth": "true"
+  },
+  {
+   "label": "ev_n at day 11 14:00 is in no morning",
+   "truth": "false"
+  },
+  {
+   "label": "ev_o at day 13 08:00 is in a morning past the range",
+   "truth": "false"
+  },
+  {
+   "label": "ev_p on day 11 may be in its morning",
+   "truth": "open"
+  },
+  {
+   "label": "ev_q at day 12 02:00 is in day 11's night",
+   "truth": "true"
+  },
+  {
+   "label": "ev_r at day 13 03:00 is in day 12's night",
+   "truth": "true"
+  },
+  {
+   "label": "ev_u at day 12 22:00 is in day 12's night",
+   "truth": "true"
+  },
+  {
+   "label": "ev_s at day 14 02:00 is in day 13's night, past the range",
+   "truth": "false"
+  },
+  {
+   "label": "ev_t at day 11 02:00 is in day 10's night, before the range",
+   "truth": "false"
+  },
+  {
+   "label": "ev_v at day 12 12:00 is between the nights",
+   "truth": "false"
+  },
+  {
+   "label": "not: ev_v is in no night of the range",
+   "truth": "true"
+  },
+  {
+   "label": "elapsed 2 to 4 days",
+   "truth": "true"
+  },
+  {
+   "label": "elapsed 5 to 6 days",
+   "truth": "false"
+  },
+  {
+   "label": "elapsed 3 to 5 days",
+   "truth": "open"
+  },
+  {
+   "label": "ash lives 5 years away",
+   "truth": "false"
+  },
+  {
+   "label": "ash lives 20 years away",
+   "truth": "open"
+  },
+  {
+   "label": "ash lives 5 to 40 years away",
+   "truth": "true"
+  },
+  {
+   "label": "kain angry at month 3 day 1 10:00",
+   "truth": "true"
+  },
+  {
+   "label": "kain angry at month 3 day 1 12:00",
+   "truth": "open"
+  },
+  {
+   "label": "kain angry at month 3 day 1 15:00",
+   "truth": "false"
+  }
+ ]
+}
