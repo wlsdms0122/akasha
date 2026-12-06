@@ -1,0 +1,197 @@
+{
+ "items": [
+  {
+   "label": "nunim at scene a: the meeting started it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    },
+    "at": "ev_scene_a"
+   }
+  },
+  {
+   "label": "nunim at scene b: the fight stopped it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    },
+    "at": "ev_scene_b"
+   }
+  },
+  {
+   "label": "name at scene b: the fight started it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "name"
+     }
+    },
+    "at": "ev_scene_b"
+   }
+  },
+  {
+   "label": "calls without a value at scene b: the meeting stopped it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain"
+     }
+    },
+    "at": "ev_scene_b"
+   }
+  },
+  {
+   "label": "nunim at the prologue: before the first change",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
+     }
+    },
+    "at": "ev_prologue"
+   }
+  },
+  {
+   "label": "sworn sister at scene b: the quarrel ends another value",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain",
+      "value": "sister"
+     }
+    },
+    "at": "ev_scene_b"
+   }
+  },
+  {
+   "label": "sworn without a value at scene b: the vow stopped it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain"
+     }
+    },
+    "at": "ev_scene_b"
+   }
+  },
+  {
+   "label": "sworn sister at scene c: the parting ended it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "sworn",
+      "b": "kain",
+      "value": "sister"
+     }
+    },
+    "at": "ev_scene_c"
+   }
+  },
+  {
+   "label": "oren calls kain boss at dawn: his entry holds before every point",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "boss"
+     }
+    },
+    "at": "ev_dawn"
+   }
+  },
+  {
+   "label": "oren calls kain boss at scene a: the promotion stopped it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "boss"
+     }
+    },
+    "at": "ev_scene_a"
+   }
+  },
+  {
+   "label": "oren calls kain friend at dawn: his entry stopped it before every point",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "friend"
+     }
+    },
+    "at": "ev_dawn"
+   }
+  },
+  {
+   "label": "oren calls kain friend at scene a: the promotion started it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "calls",
+      "b": "kain",
+      "value": "friend"
+     }
+    },
+    "at": "ev_scene_a"
+   }
+  },
+  {
+   "label": "owes a coin at scene c: the lapse stopped it",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "owes",
+      "b": "kain",
+      "value": "coin"
+     }
+    },
+    "at": "ev_scene_c"
+   }
+  },
+  {
+   "label": "owes without a value at scene c: the bet stopped it and the lapse started nothing",
+   "proposition": {
+    "fluent": {
+     "relation": {
+      "a": "lia",
+      "relation": "owes",
+      "b": "kain"
+     }
+    },
+    "at": "ev_scene_c"
+   }
+  }
+ ]
+}

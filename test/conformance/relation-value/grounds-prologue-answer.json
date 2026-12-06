@@ -1,0 +1,48 @@
+{
+ "items": [
+  {
+   "label": "nunim at the prologue: before the first change",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "lia",
+         "relation": "calls",
+         "b": "kain"
+        }
+       }
+      },
+      "values": [
+       {
+        "value": "nunim"
+       }
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "lia",
+         "relation": "calls",
+         "b": "kain"
+        }
+       }
+      },
+      "values": [
+       false,
+       true,
+       {
+        "value": "name"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "label": "nunim at scene a: the meeting started it",
+   "truth": "true"
+  },
+  {
+   "label": "nunim at scene b: the fight stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "name at scene b: the fight started it",
+   "truth": "true"
+  },
+  {
+   "label": "calls without a value at scene b: the meeting stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "nunim at the prologue: before the first change",
+   "truth": "open"
+  },
+  {
+   "label": "sworn sister at scene b: the quarrel ends another value",
+   "truth": "true"
+  },
+  {
+   "label": "sworn without a value at scene b: the vow stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "sworn sister at scene c: the parting ended it",
+   "truth": "false"
+  },
+  {
+   "label": "oren calls kain boss at dawn: his entry holds before every point",
+   "truth": "true"
+  },
+  {
+   "label": "oren calls kain boss at scene a: the promotion stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "oren calls kain friend at dawn: his entry stopped it before every point",
+   "truth": "false"
+  },
+  {
+   "label": "oren calls kain friend at scene a: the promotion started it",
+   "truth": "true"
+  },
+  {
+   "label": "owes a coin at scene c: the lapse stopped it",
+   "truth": "false"
+  },
+  {
+   "label": "owes without a value at scene c: the bet stopped it and the lapse started nothing",
+   "truth": "false"
+  }
+ ]
+}
