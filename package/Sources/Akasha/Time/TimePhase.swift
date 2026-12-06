@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// The time phase (AKASHA-1, Validation; AKASHA-9, Checking): one placement meets the constraints of every branch at
-/// once. Where the search over every record is cut at its limit, the phase refuses only where it proves no history:
-/// with the set the deletion filter leaves within the first of the doubling prefixes of the records that is left with
-/// none, as fewer records allow more histories, never fewer. Where none is, it accepts.
+/// The time phase: one placement meets the constraints of every branch at once. Where the search over every record is
+/// cut at its limit, the phase refuses only where it proves no history: with the set the deletion filter leaves within
+/// the first of the doubling prefixes of the records that is left with none, as fewer records allow more histories,
+/// never fewer. Where none is, it accepts.
 struct TimePhase {
     // MARK: - Property
     private let table: PointTable
@@ -35,8 +35,7 @@ struct TimePhase {
     }
     
     // MARK: - Initializer
-    /// With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out
-    /// (AKASHA-6, Fit).
+    /// With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out.
     init(canon: Canon, released: TimePoint? = nil) {
         let table = PointTable()
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
@@ -206,8 +205,8 @@ struct TimePhase {
         return PhaseRefusal(reasons: reasons)
     }
     
-    /// For a statement, what the records but it give each fluent its proposition reads (AKASHA-1, Refusals); read
-    /// against `rest`, the rest of the set, where those records allow no history. `nil` for any other record.
+    /// For a statement, what the records but it give each fluent its proposition reads; read against `rest`, the rest
+    /// of the set, where those records allow no history. `nil` for any other record.
     private func fluents(of record: RecordTime, rest: [RecordTime]) -> [FluentReading]? {
         guard let (statement, holds) = statements[record.id] else { return nil }
         
@@ -244,10 +243,10 @@ struct TimePhase {
         return nil
     }
     
-    /// The set a deletion filter leaves of `records`, which allow no history (AKASHA-1, Validation). The filter keeps a
-    /// record exactly where the records it kept before it and those after it allow a history, so the next one it keeps
-    /// is found by halving the records left, as the more records, the fewer histories. A search cut at its limit counts
-    /// as a history, so the set always allows none.
+    /// The set a deletion filter leaves of `records`, which allow no history. The filter keeps a record exactly where
+    /// the records it kept before it and those after it allow a history, so the next one it keeps is found by halving
+    /// the records left, as the more records, the fewer histories. A search cut at its limit counts as a history, so
+    /// the set always allows none.
     private func minimalConflict(of records: [RecordTime]) -> [RecordTime] {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.

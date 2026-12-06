@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The order of two events, *a* and *b*, over the histories the records allow (AKASHA-1, Acceptance).
+/// The order of two events, *a* and *b*, over the histories the records allow.
 enum EventOrder: String, Equatable, Sendable {
     // MARK: - Property
     /// *a* ends no later than *b* starts in every history.

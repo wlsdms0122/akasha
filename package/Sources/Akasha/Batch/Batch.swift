@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A batch as read (AKASHA-1, Batches). A batch with any reason is refused whole, so where it is not of its form,
-/// what is not is left out: an operation that cannot be applied, and a rationale that is not a string, read as empty.
+/// A batch as read. A batch with any reason is refused whole, so where it is not of its form, what is not is left out:
+/// an operation that cannot be applied, and a rationale that is not a string, read as empty.
 struct Batch {
     // MARK: - Property
     let rationale: String

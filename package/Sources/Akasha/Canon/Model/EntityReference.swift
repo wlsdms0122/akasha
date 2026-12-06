@@ -3,14 +3,14 @@
 //  Akasha
 //
 
-/// A reference to a stage of an entity (AKASHA-8, References to an entity), `stage` naming the start that begins it.
+/// A reference to a stage of an entity, `stage` naming the start that begins it.
 struct EntityReference: Equatable {
     // MARK: - Property
     let entity: String
     let stage: String?
     
     // MARK: - Initializer
-    /// An entity reference of AKASHA-5, Effects: an entity id, or `{"entity": <id>, "stage": <event id>}`.
+    /// An entity reference: an entity id, or `{"entity": <id>, "stage": <event id>}`.
     init?(_ field: Field, reader: FormReader) {
         guard case .object = field.value else {
             guard let entity = reader.id(field, of: .entity) else { return nil }

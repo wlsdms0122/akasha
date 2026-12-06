@@ -4,8 +4,8 @@
 //
 
 /// An entry of an impact's `fluent`: a proposition read at the start of an event that exists before and after a
-/// batch, a fluent, knowing or believing of one of its participants, whose truth there differs (AKASHA-1,
-/// Acceptance). Each truth is `"true"`, `"false"` or `"open"`, and `nil` on a side that does not read it.
+/// batch, a fluent, knowing or believing of one of its participants, whose truth there differs. Each truth is `"true"`,
+/// `"false"` or `"open"`, and `nil` on a side that does not read it.
 struct FluentEntry: Equatable, Sendable {
     // MARK: - Property
     let event: String

@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// An era: it counts the calendar's first unit from the point its `start` places (AKASHA-3, The calendar record).
+/// An era: it counts the calendar's first unit from the point its `start` places.
 struct CalendarEra: Equatable {
     // MARK: - Property
     let name: String

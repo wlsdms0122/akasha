@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Counts what AKASHA-8, Stages and personal time, bounds across records at the shape phase: an entity has at most
-/// one start of a first stage. A stop may be continued by any number of starts. In a world with branches the starts
-/// are counted in each branch over the events that hold there, and the reasons name the branch (AKASHA-9, Checking).
+/// Counts the bounds on stages across records at the shape phase: an entity has at most one start of a first stage.
+/// A stop may be continued by any number of starts. In a world with branches the starts are counted in each branch
+/// over the events that hold there, and the reasons name the branch.
 struct StageCounter {
     // MARK: - Property
     // MARK: - Initializer

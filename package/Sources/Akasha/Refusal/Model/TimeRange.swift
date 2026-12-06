@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// Where a point lies over the histories the records allow (AKASHA-8): each end a date of the reference calendar to
-/// its last unit, or `nil` where it has none.
+/// Where a point lies over the histories the records allow: each end a date of the reference calendar to its last unit,
+/// or `nil` where it has none.
 struct TimeRange: Sendable {
     // MARK: - Property
     let earliest: JSONObject?

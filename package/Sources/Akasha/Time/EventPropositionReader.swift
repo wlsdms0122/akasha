@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads `did` and `says` in `branch` (AKASHA-2, Propositions; AKASHA-2, Truth). With `stage`, which stage each entry
-/// or effect means is a choice each constraint reads on its own. Of an event with `others`, `did` of an entity none of
-/// its entries has is the history's choice (`ChoiceTable`), which holds only together with an instant of the event at
-/// which the stage is located at the event's place, and fails freely.
+/// Reads `did` and `says` in `branch`. With `stage`, which stage each entry or effect means is a choice each constraint
+/// reads on its own. Of an event with `others`, `did` of an entity none of its entries has is the history's choice
+/// (`ChoiceTable`), which holds only together with an instant of the event at which the stage is located at the event's
+/// place, and fails freely.
 struct EventPropositionReader {
     // MARK: - Property
     private let events: [String: Event]

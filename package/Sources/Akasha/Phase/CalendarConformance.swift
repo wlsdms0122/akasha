@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Holds what AKASHA-3 bounds across records at the shape phase: at most one reference calendar, and one where a
+/// Holds the bounds on calendars across records at the shape phase: at most one reference calendar, and one where a
 /// record needs it; each `base` naming a unit of one length and forming no cycle between calendars; and every date,
-/// span and part list to its calendar where that calendar is in the copy and passes the phase itself (AKASHA-1,
-/// Validation). A calendar passes it itself when it reads into its form and its `base` holds; the dates its own
-/// `start` and eras hold do not decide it, so that two calendars may start from each other's dates.
+/// span and part list to its calendar where that calendar is in the copy and passes the phase itself. A calendar passes
+/// it itself when it reads into its form and its `base` holds; the dates its own `start` and eras hold do not decide
+/// it, so that two calendars may start from each other's dates.
 struct CalendarConformance {
     // MARK: - Property
     private let canon: Canon
@@ -30,7 +30,7 @@ struct CalendarConformance {
         var reasons: [ShapeReason] = []
         if referenceCalendars.isEmpty {
             // One reason for each record that needs the reference calendar, at the first value that needs it in
-            // ascending code point order of pointers (AKASHA-3, The calendar record).
+            // ascending code point order of pointers.
             for record in canon.records {
                 let pointers = record.calendarValues.flatMap(\.calendarPointers).map(\.text)
                 guard let first = pointers.min(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) else { continue }
@@ -55,7 +55,7 @@ struct CalendarConformance {
     }
     
     /// Holds values read outside the copy, as a question's input, to their calendars, reporting into `reader`. In a
-    /// world without a reference calendar, each value that needs one is not of its form (AKASHA-6, Answers).
+    /// world without a reference calendar, each value that needs one is not of its form.
     func hold(_ values: [CalendarValue], reader: FormReader) {
         guard !referenceCalendars.isEmpty else {
             for pointer in values.flatMap(\.calendarPointers) {
@@ -71,7 +71,7 @@ struct CalendarConformance {
     
     // MARK: - Private
     /// `base` forms a cycle between calendars, or names a calendar of the canon and not a unit of it whose granules
-    /// all have one length (AKASHA-3, The calendar record). A `base` naming no calendar is the reference phase's.
+    /// all have one length. A `base` naming no calendar is the reference phase's.
     private func baseProblem(of id: String) -> FieldProblem? {
         guard let base = canon.record(id)?.calendar?.base else { return nil }
         
@@ -108,7 +108,7 @@ struct CalendarConformance {
     }
     
     /// The calendar a value naming `named` is of: the reference calendar where it names none. A value naming the
-    /// reference calendar is not of its form (AKASHA-3, Other calendars).
+    /// reference calendar is not of its form.
     private func calendarID(named: String?, at pointer: JSONPointer, reader: FormReader) -> String? {
         guard let named else { return reference }
         guard named != reference else {
@@ -189,8 +189,7 @@ struct CalendarConformance {
             let id = calendarID(named: range.least.calendar, at: pointer, reader: silent)
             let calendar = id.flatMap { self.calendar($0) }
             let unit = calendar.flatMap { range.least.unit(in: $0, at: pointer, reader: silent) }
-            // With `ordinal` the anchor's granule is the first, so the finest number of each span counts from 1
-            // (AKASHA-8, Time forms).
+            // With `ordinal` the anchor's granule is the first, so the finest number of each span counts from 1.
             let isFinestZero = [range.least, range.most].contains { span in
                 guard
                     let calendar,
@@ -218,9 +217,9 @@ struct CalendarConformance {
         }
     }
     
-    /// A range's spans are of one calendar and one unit, and make an ordered range (`SpanOrder`; AKASHA-3, Spans).
-    /// Where either span is not of its form, that is a reason of its own; where placing them leaves `Int`'s range, the
-    /// time phase holds them.
+    /// A range's spans are of one calendar and one unit, and make an ordered range (`SpanOrder`). Where either span is
+    /// not of its form, that is a reason of its own; where placing them leaves `Int`'s range, the time phase holds
+    /// them.
     private func hold(_ range: SpanRange, at pointer: JSONPointer, reader: FormReader) {
         let silent = FormReader()
         let leastID = calendarID(named: range.least.calendar, at: pointer, reader: silent)
@@ -252,7 +251,7 @@ struct CalendarConformance {
     
     /// A part list without `calendar` is of the form's calendar and has the form's unit; one naming the form's
     /// calendar is not of its form, and one of another calendar has a unit none of whose granules is longer than the
-    /// form's unit's shortest (AKASHA-3, Instants and granules; AKASHA-8, Time forms).
+    /// form's unit's shortest.
     private func hold(
         _ list: PartList,
         at pointer: JSONPointer,

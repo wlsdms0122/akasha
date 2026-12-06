@@ -4,7 +4,7 @@
 //
 
 /// What a span position holds: one span, or a range `{"least": <span>, "most": <span>}` of any span from `least` to
-/// `most` (AKASHA-3, Spans). One span is the range whose `least` and `most` are that span.
+/// `most`. One span is the range whose `least` and `most` are that span.
 struct SpanRange: Equatable {
     // MARK: - Property
     let least: Span

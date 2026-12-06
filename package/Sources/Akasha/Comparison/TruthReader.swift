@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads an impact's `truth` (AKASHA-1, Acceptance): every claim and statement whose truth differs before and after a
-/// batch, that is new, or that is gone, in each branch. A claim is read in each branch its event holds in, and compared
-/// by its name with the claim that holds the name on the other side (AKASHA-2, Claims). A statement is `true` in each
-/// branch it holds in, as every history makes it so (AKASHA-2, Statements).
+/// Reads an impact's `truth`: every claim and statement whose truth differs before and after a batch, that is new, or
+/// that is gone, in each branch. A claim is read in each branch its event holds in, and compared by its name with the
+/// claim that holds the name on the other side. A statement is `true` in each branch it holds in, as every history
+/// makes it so.
 struct TruthReader {
     // MARK: - Property
     private let before: WorldHistory

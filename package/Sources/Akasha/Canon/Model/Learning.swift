@@ -4,7 +4,7 @@
 //
 
 /// What a `learns` effect makes known: the events its `of` names, by id or by a selector, or the proposition its
-/// `that` gives (AKASHA-5, Effects).
+/// `that` gives.
 indirect enum Learning: Equatable {
     // MARK: - Property
     case event(String)

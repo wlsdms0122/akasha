@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// Reads who knows an event or a proposition in a branch (AKASHA-6, Questions: `who`; AKASHA-9, Knowing across
-/// branches). A way or a stop given in another branch counts where its readings of each stage it may mean lie on the
-/// line of a stage of the entity in the branch; where that line is not known, it does not count.
+/// Reads who knows an event or a proposition in a branch. A way or a stop given in another branch counts where its
+/// readings of each stage it may mean lie on the line of a stage of the entity in the branch; where that line is not
+/// known, it does not count.
 struct KnowerReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -146,7 +146,7 @@ struct KnowerReader {
     
     /// Whether the selector of a `learns` effect of the event `learning` picks `known` in every history of `branch`:
     /// the event holds there and starts no later than `learning` ends, and the entity `involves` names is a participant
-    /// of it or involved in it, or the time of `during` allows its start (AKASHA-4, Ways of knowing).
+    /// of it or involved in it, or the time of `during` allows its start.
     private func picks(_ selector: EventSelector, _ known: String, at learning: String, in branch: String?) -> Bool {
         guard let event = world.canon.record(known)?.event, event.holds(in: branch) else { return false }
         

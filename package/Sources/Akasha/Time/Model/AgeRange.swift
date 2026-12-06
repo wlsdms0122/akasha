@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// An entity's ages at a point as AKASHA-8 writes them (Ranges, lengths and ages): the least and the most over the
-/// histories in which it has one, `nil` where unbounded on that side.
+/// An entity's ages at a point: the least and the most over the histories in which it has one, `nil` where unbounded
+/// on that side.
 struct AgeRange: Equatable {
     // MARK: - Property
     let least: Int?
@@ -34,8 +34,7 @@ struct AgeRange: Equatable {
     }
     
     /// Ages at a point whose personal time is `personalTime` in a world without a reference calendar, which counts
-    /// none: unbounded on both sides (AKASHA-8, Time in propositions). `nil` where personal time is below 0 in every
-    /// history.
+    /// none: unbounded on both sides. `nil` where personal time is below 0 in every history.
     init?(uncountedAt personalTime: DistanceRange) {
         guard !Self.isBelowOrigin(personalTime) else { return nil }
         
@@ -43,7 +42,7 @@ struct AgeRange: Equatable {
     }
     
     // MARK: - Public
-    /// As AKASHA-8 writes ages; `nil` is no ages, `null`.
+    /// The ages as JSON; `nil` is no ages, `null`.
     static func json(of ages: AgeRange?) -> JSONValue {
         guard let ages else { return .null }
         

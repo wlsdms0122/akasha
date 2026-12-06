@@ -4,7 +4,7 @@
 //
 
 /// An entry of an entity's `relations`: the entity is `relation` of `counterpart`, the entry's `b`, with `value` where
-/// it has one, before any event changes it (AKASHA-5, Entities).
+/// it has one, before any event changes it.
 struct EntityRelation: Equatable {
     // MARK: - Property
     let relation: String

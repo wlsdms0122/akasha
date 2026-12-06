@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A unit of a calendar's chain (AKASHA-3, The calendar record).
+/// A unit of a calendar's chain.
 struct CalendarUnit: Equatable {
     // MARK: - Property
     let name: String

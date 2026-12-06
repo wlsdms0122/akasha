@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// What differs between the world before a batch and the world after (AKASHA-1, Acceptance). Each part is its own
-/// property, so a part read from histories joins without touching the others. Where the world before does not pass
-/// the stages, every part but `records` is empty.
+/// What differs between the world before a batch and the world after. Each part is its own property, so a part read
+/// from histories joins without touching the others. Where the world before does not pass the stages, every part but
+/// `records` is empty.
 struct Impact: Equatable, Sendable {
     // MARK: - Property
     /// In ascending code point order of their ids.
@@ -20,10 +20,10 @@ struct Impact: Equatable, Sendable {
     let fluent: [FluentEntry]
     /// By the claim's name or the statement's id, then `branch`.
     let truth: [TruthChange]
-    /// In the order of AKASHA-6's open questions, then by `branch`.
+    /// In the order open questions are listed in, then by `branch`.
     let open: [OpenChange]
     
-    /// The parts in the order of AKASHA-1's table.
+    /// The parts in the order they are declared.
     var json: JSONValue {
         .object(JSONObject(distinct: [
             JSONMember(name: "records", value: .array(records.map(\.json))),
