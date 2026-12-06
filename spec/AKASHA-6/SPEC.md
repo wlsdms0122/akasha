@@ -122,6 +122,7 @@ For `"open"`, `{"true": [<projection>], "false": [<projection>]}`: what the hist
 | an anchor, an event's point or a mark's | the point's range ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) |
 | `{"entry": {"event": <id>, "index": <integer>, "point": "from" \| "to"}}`, the point the `from` or the `to` of the event's participant entry at `index`, from 0, places | its range |
 | `{"lapse": {"event": <id>, "index": <integer>}}`, the point of the lapse of the event's effect at `index`, from 0 ([AKASHA-5](../AKASHA-5/SPEC.md#lapses)) | its range, over the histories in which it has one, `null` where in none |
+| `{"calendar": <id>, "era"?: <name>}`, a calendar's or an era's start ([AKASHA-3](../AKASHA-3/SPEC.md#other-calendars)), and `{"recurrence": <id>}`, a recurrence's first point ([AKASHA-5](../AKASHA-5/SPEC.md#recurrences)), each written as a time refusal's `points` writes the point ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)) | its range |
 | `{"length": [<anchor>, <anchor>]}`, the two in ascending order as JSON text in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)) | the length from the first to the second |
 | `{"comes": {"entity": <id>, "knows" \| "believes": <event id or proposition>}}` | `[<boolean>]`: whether the entity came to know or believe it through no recorded way |
 | `{"came": {"entity": <id>, "knows" \| "believes": <event id or proposition>}}` | the range of the instant it came so, over the histories in which it did, `null` where in none |

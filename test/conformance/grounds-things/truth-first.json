@@ -1,0 +1,23 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "landing on day 6",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 6
+      }
+     }
+    }
+   }
+  }
+ ]
+}

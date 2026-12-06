@@ -1,0 +1,30 @@
+{
+ "marks": {
+  "festival": {
+   "time": {
+    "at": {
+     "year": 4,
+     "month": 1
+    }
+   },
+   "occurrence_of": "rc_lantern"
+  }
+ },
+ "items": [
+  {
+   "label": "festival",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "festival"
+     },
+     "time": {
+      "at": {
+       "year": 4
+      }
+     }
+    }
+   }
+  }
+ ]
+}
