@@ -41,5 +41,24 @@ struct Entity: Equatable {
     }
     
     // MARK: - Public
+    /// The fluents its `attributes` and `relations` start before every point of world time, as the entity `id`'s, each
+    /// once.
+    func fluents(of id: String) -> [Fluent] {
+        var fluents = (attributes?.members ?? []).map { Fluent.attribute(entity: id, key: $0.name, value: $0.value) }
+        for entry in relations ?? [] {
+            let fluent = Fluent.relation(
+                entity: id,
+                relation: entry.relation,
+                counterpart: entry.counterpart,
+                value: entry.value
+            )
+            if !fluents.contains(fluent) {
+                fluents.append(fluent)
+            }
+        }
+        
+        return fluents
+    }
+    
     // MARK: - Private
 }

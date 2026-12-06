@@ -8,10 +8,9 @@ enum Choice {
     // MARK: - Property
     /// The value of each `text` proposition with the string and no `truth`.
     case text(String, truth: Int)
-    /// The value of the entity's key before its first change, among `values`, the values the records give it.
-    case attribute(entity: String, key: String, values: [JSONValue], node: Int)
-    /// Whether the relation holds before its first change.
-    case relation(entity: String, relation: String, counterpart: String, truth: Int)
+    /// Which fluent of the key holds before their first change, among `values`, the values its fluents may hold there
+    /// (`FluentKey.values`) and those the records give it.
+    case initial(FluentKey, values: [JSONValue?], node: Int)
     /// The stage's position at the anchor's point.
     case position(StageKey, at: TimePoint, node: Int)
     /// Whether, and at which instant, the entity came to know through no recorded way.
@@ -26,8 +25,7 @@ enum Choice {
     /// The nodes that name the choice.
     var nodes: [Int] {
         switch self {
-        case let .text(_, node), let .attribute(_, _, _, node), let .relation(_, _, _, node),
-             let .position(_, _, node), let .participation(_, _, _, node):
+        case let .text(_, node), let .initial(_, _, node), let .position(_, _, node), let .participation(_, _, _, node):
             return [node]
             
         case let .knowing(_, _, instant, truth), let .believing(_, _, instant, truth):
@@ -46,11 +44,8 @@ enum Choice {
         case let .text(text, truth):
             return .text(text, truth: number(truth))
             
-        case let .attribute(entity, key, values, node):
-            return .attribute(entity: entity, key: key, values: values, node: number(node))
-            
-        case let .relation(entity, relation, counterpart, truth):
-            return .relation(entity: entity, relation: relation, counterpart: counterpart, truth: number(truth))
+        case let .initial(key, values, node):
+            return .initial(key, values: values, node: number(node))
             
         case let .position(key, point, node):
             return .position(key, at: point, node: number(node))

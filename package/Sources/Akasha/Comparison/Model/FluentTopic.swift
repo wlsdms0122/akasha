@@ -41,7 +41,7 @@ enum FluentTopic: Equatable {
         let members: [JSONMember]
         switch self {
         case let .fluent(fluent):
-            return .object(JSONObject(distinct: [JSONMember(name: "fluent", value: FluentTopic.json(of: fluent)), at]))
+            return .object(JSONObject(distinct: [JSONMember(name: "fluent", value: fluent.json), at]))
             
         case let .event(known):
             name = "knows"
@@ -60,28 +60,4 @@ enum FluentTopic: Equatable {
     }
     
     // MARK: - Private
-    /// The fluent's value as AKASHA-5 writes it.
-    private static func json(of fluent: Fluent) -> JSONValue {
-        let members: [JSONMember]
-        let name: String
-        switch fluent {
-        case let .attribute(entity, key, value):
-            name = "attribute"
-            members = [
-                JSONMember(name: "entity", value: .string(entity)),
-                JSONMember(name: "key", value: .string(key)),
-                JSONMember(name: "value", value: value)
-            ]
-            
-        case let .relation(entity, relation, counterpart):
-            name = "relation"
-            members = [
-                JSONMember(name: "a", value: .string(entity)),
-                JSONMember(name: "relation", value: .string(relation)),
-                JSONMember(name: "b", value: .string(counterpart))
-            ]
-        }
-        
-        return .object(JSONObject(distinct: [JSONMember(name: name, value: .object(JSONObject(distinct: members)))]))
-    }
 }

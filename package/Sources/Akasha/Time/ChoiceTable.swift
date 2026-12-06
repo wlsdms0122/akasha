@@ -15,12 +15,10 @@ struct ChoiceTable {
     private let table: PointTable
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
     private let texts: [String?: [[UInt8]: Int]]
-    /// By branch, entity and key, the node; by entity and key, the values the records give the key, in the order the
-    /// records give them.
-    private let attributes: [String?: [String: [String: Int]]]
-    private let values: [String: [String: [JSONValue]]]
-    /// By branch, `a`, relation and `b`.
-    private let relations: [String?: [String: [String: [String: Int]]]]
+    /// By branch and fluent key, the node of its value before its first change; by fluent key, the values its fluents
+    /// may hold there (`FluentKey.values`) and then those the records give it, in the order the records give them.
+    private let keys: [String?: [FluentKey: Int]]
+    private let values: [FluentKey: [JSONValue?]]
     /// By branch, stage and the anchor's point.
     private let positions: [String?: [StageKey: [TimePoint: Int]]]
     /// By branch and entity, then what is known in the order the records name it: the node of the instant before its
@@ -44,17 +42,8 @@ struct ChoiceTable {
         for (text, node) in texts[branch] ?? [:] {
             choices.append(.text(String(decoding: text, as: UTF8.self), truth: node))
         }
-        for (entity, keys) in attributes[branch] ?? [:] {
-            for (key, node) in keys {
-                choices.append(.attribute(entity: entity, key: key, values: values[entity]?[key] ?? [], node: node))
-            }
-        }
-        for (entity, relations) in relations[branch] ?? [:] {
-            for (relation, counterparts) in relations {
-                for (counterpart, node) in counterparts {
-                    choices.append(.relation(entity: entity, relation: relation, counterpart: counterpart, truth: node))
-                }
-            }
+        for (key, node) in keys[branch] ?? [:] {
+            choices.append(.initial(key, values: values[key] ?? key.values, node: node))
         }
         for (key, points) in positions[branch] ?? [:] {
             choices += points.map { .position(key, at: $0.key, node: $0.value) }
@@ -88,9 +77,8 @@ struct ChoiceTable {
     /// anchor a `located` statement is read at, as what contains a place there may go with them.
     init(canon: Canon, map: StageMap, table: PointTable, movers: Set<String> = []) {
         var texts: [String?: [[UInt8]: Int]] = [:]
-        var attributes: [String?: [String: [String: Int]]] = [:]
-        var values: [String: [String: [JSONValue]]] = [:]
-        var relations: [String?: [String: [String: [String: Int]]]] = [:]
+        var keys: [String?: [FluentKey: Int]] = [:]
+        var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
         var knowings: [String?: [String: [(knowledge: Knowledge, node: Int, truth: Int)]]] = [:]
         var beliefs: [String?: [String: [(proposition: Proposition, node: Int, truth: Int)]]] = [:]
@@ -105,9 +93,8 @@ struct ChoiceTable {
                 participations: &participations
             )
             texts[branch] = read.texts
-            attributes[branch] = read.attributes
+            keys[branch] = read.keys
             values = read.values
-            relations[branch] = read.relations
             positions[branch] = read.positions
             knowings[branch] = read.knowings
             beliefs[branch] = read.beliefs
@@ -117,9 +104,8 @@ struct ChoiceTable {
         self.branch = map.branches[0]
         self.table = table
         self.texts = texts
-        self.attributes = attributes
+        self.keys = keys
         self.values = values
-        self.relations = relations
         self.positions = positions
         self.knowings = knowings
         self.beliefs = beliefs
@@ -154,38 +140,26 @@ struct ChoiceTable {
         return truth(of: node, isNegated: isNegated)
     }
     
-    /// Where the fluent holds before its first change, or where it does not.
+    /// Where the fluent holds before its first change, or where it does not: of the fluents of its key, the one whose
+    /// value the key's node names holds (AKASHA-5, Fluents).
     func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint {
-        switch fluent {
-        case let .attribute(entity, key, value):
-            let given = values[entity]?[key] ?? []
-            let node = attributes[branch]?[entity]?[key]
-                ?? made(.attribute(entity: entity, key: key, values: given, node: table.makeNode()))
-            guard let index = given.firstIndex(of: value) else {
-                // Another value lies where none the records give does, among other choices, and may be this one or not,
-                // so the negation holds in every placement.
-                return isNegated ? .always : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
-            }
-            
-            let holding = Self.value(node, at: index, of: given.count)
-            
-            return isNegated ? holding.negation() : holding
-            
-        case let .relation(entity, relation, counterpart):
-            let node = relations[branch]?[entity]?[relation]?[counterpart]
-                ?? made(.relation(
-                    entity: entity,
-                    relation: relation,
-                    counterpart: counterpart,
-                    truth: table.makeNode()
-                ))
-            
-            return truth(of: node, isNegated: isNegated)
+        let key = fluent.key
+        let given = values[key] ?? key.values
+        let node = keys[branch]?[key] ?? made(.initial(key, values: given, node: table.makeNode()))
+        guard let index = given.firstIndex(of: fluent.value) else {
+            // Another value lies where none the records give does, among other choices, and may be this one or not,
+            // so the negation holds in every placement.
+            return isNegated ? .always : TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
         }
+        
+        let holding = Self.value(node, at: index, of: given.count)
+        
+        return isNegated ? holding.negation() : holding
     }
     
-    /// Where an attribute's node names the value at `index` of the `count` values the records give its key: it lies
-    /// after `index` and at most `index + 1`, the last value unbounded above. It names none of them at most 0.
+    /// Where a key's node names the value at `index` of the `count` values its fluents may hold before their first
+    /// change: it lies after `index` and at most `index + 1`, the last value unbounded above. It names none of them at
+    /// most 0, so a key of one value, a relation's in a world without `value`, is `true` after 0, as `truth` reads.
     static func value(_ node: Int, at index: Int, of count: Int) -> TimeConstraint {
         var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
         if index + 1 < count {
@@ -285,7 +259,7 @@ struct ChoiceTable {
     }
     
     /// Where the truth value the node names is `true`, the node lying after node 0, or where it is `false` when
-    /// negated; where an attribute's node names none of the values the records give, as `false`.
+    /// negated; where a key's node names none of the values its fluents may hold, as `false`.
     static func truth(of node: Int, isNegated: Bool) -> TimeConstraint {
         isNegated
             ? TimeConstraint([.difference(from: 0, to: node, most: Bound(0))])
@@ -311,34 +285,28 @@ struct ChoiceTable {
         participations: inout [String: [StageKey: [String?: Int]]]
     ) -> (
         texts: [[UInt8]: Int],
-        attributes: [String: [String: Int]],
-        values: [String: [String: [JSONValue]]],
-        relations: [String: [String: [String: Int]]],
+        keys: [FluentKey: Int],
+        values: [FluentKey: [JSONValue?]],
         positions: [StageKey: [TimePoint: Int]],
         knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]],
         beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]],
         presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
         var texts: [[UInt8]: Int] = [:]
-        var attributes: [String: [String: Int]] = [:]
-        var values: [String: [String: [JSONValue]]] = [:]
-        var relations: [String: [String: [String: Int]]] = [:]
+        var keys: [FluentKey: Int] = [:]
+        var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [StageKey: [TimePoint: Int]] = [:]
         var knowings: [String: [(knowledge: Knowledge, node: Int, truth: Int)]] = [:]
         var beliefs: [String: [(proposition: Proposition, node: Int, truth: Int)]] = [:]
         var presences: [StageKey: [String: (instant: Int, position: Int)]] = [:]
         let entities = canon.records.filter { $0.entity != nil }.map(\.id)
-        func noteAttribute(entity: String, key: String, value: JSONValue) {
-            if attributes[entity]?[key] == nil {
-                attributes[entity, default: [:]][key] = table.makeNode()
+        func noteFluent(_ fluent: Fluent) {
+            let key = fluent.key
+            if keys[key] == nil {
+                keys[key] = table.makeNode()
             }
-            if !(values[entity]?[key] ?? []).contains(value) {
-                values[entity, default: [:]][key, default: []].append(value)
-            }
-        }
-        func noteRelation(entity: String, relation: String, counterpart: String) {
-            if relations[entity]?[relation]?[counterpart] == nil {
-                relations[entity, default: [:]][relation, default: [:]][counterpart] = table.makeNode()
+            if !(values[key] ?? key.values).contains(fluent.value) {
+                values[key, default: key.values].append(fluent.value)
             }
         }
         func noteKnowing(entity: String, knowledge: Knowledge) {
@@ -384,11 +352,8 @@ struct ChoiceTable {
                     texts[Array(text.utf8)] = table.makeNode()
                 }
                 
-            case let .fluent(.attribute(entity, key, value), _, _):
-                noteAttribute(entity: entity, key: key, value: value)
-                
-            case let .fluent(.relation(entity, relation, counterpart), _, _):
-                noteRelation(entity: entity, relation: relation, counterpart: counterpart)
+            case let .fluent(fluent, _, _):
+                noteFluent(fluent)
                 
             case let .did(.some(entity), stage, event, role):
                 noteParticipation(entity: entity, stage: stage, event: event, role: role)
@@ -440,13 +405,10 @@ struct ChoiceTable {
                 }
             }
             for effect in record.event?.effects ?? [] {
+                if let change = effect.change {
+                    noteFluent(change.fluent)
+                }
                 switch effect {
-                case let .attribute(entity, _, key, value, _):
-                    noteAttribute(entity: entity, key: key, value: value)
-                    
-                case let .relation(entity, _, relation, counterpart, _, _):
-                    noteRelation(entity: entity, relation: relation, counterpart: counterpart)
-                    
                 case let .learns(_, _, .event(event), from, _, _, _):
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .event(event))
@@ -466,9 +428,8 @@ struct ChoiceTable {
         
         return (
             texts: texts,
-            attributes: attributes,
+            keys: keys,
             values: values,
-            relations: relations,
             positions: positions,
             knowings: knowings,
             beliefs: beliefs,

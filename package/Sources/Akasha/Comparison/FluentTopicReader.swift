@@ -63,7 +63,7 @@ struct FluentTopicReader {
     /// A fluent is a topic of each entity it names: an attribute's `entity`, a relation's `a` and `b`.
     private func add(_ fluent: Fluent, into gathered: inout [String: [FluentTopic]]) {
         add(.fluent(fluent), of: fluent.entity, into: &gathered)
-        if case let .relation(_, _, counterpart) = fluent {
+        if case let .relation(_, _, counterpart, _) = fluent {
             add(.fluent(fluent), of: counterpart, into: &gathered)
         }
     }
@@ -82,24 +82,17 @@ struct FluentTopicReader {
     
     /// An entity's `attributes` and `relations`, which start their fluents before every point of world time.
     private func gather(_ entity: Entity, id: String, into gathered: inout [String: [FluentTopic]]) {
-        for attribute in entity.attributes?.members ?? [] {
-            add(.attribute(entity: id, key: attribute.name, value: attribute.value), into: &gathered)
-        }
-        for relation in entity.relations ?? [] {
-            let fluent = Fluent.relation(entity: id, relation: relation.relation, counterpart: relation.counterpart)
+        for fluent in entity.fluents(of: id) {
             add(fluent, into: &gathered)
         }
     }
     
     /// An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
     private func gather(_ effect: Effect, written: JSONObject?, into gathered: inout [String: [FluentTopic]]) {
+        if let change = effect.change {
+            add(change.fluent, into: &gathered)
+        }
         switch effect {
-        case let .attribute(entity, _, key, value, _):
-            add(.attribute(entity: entity, key: key, value: value), into: &gathered)
-            
-        case let .relation(entity, _, relation, counterpart, _, _):
-            add(.relation(entity: entity, relation: relation, counterpart: counterpart), into: &gathered)
-            
         case let .says(_, _, _, claim):
             gather(claim, written: written?["claim"], into: &gathered)
             
@@ -109,7 +102,7 @@ struct FluentTopicReader {
             }
             gather(claim, written: written?["claim"], into: &gathered)
             
-        case .exists, .location, .learns:
+        case .exists, .attribute, .relation, .location, .learns:
             break
         }
     }
@@ -228,7 +221,7 @@ struct FluentTopicReader {
         switch topic {
         case let .fluent(fluent):
             var targets = [fluent.entity]
-            if case let .relation(_, _, counterpart) = fluent {
+            if case let .relation(_, _, counterpart, _) = fluent {
                 targets.append(counterpart)
             }
             references = targets.map { Reference(pointer: JSONPointer(), target: $0, requirement: .entity) }

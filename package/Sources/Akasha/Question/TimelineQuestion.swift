@@ -126,7 +126,7 @@ struct TimelineQuestion: Question {
         case let .attribute(entity, _, _, _, _):
             return [entity]
             
-        case let .relation(entity, _, _, counterpart, _, _):
+        case let .relation(entity, _, _, counterpart, _, _, _):
             return [entity, counterpart]
             
         case let .location(entity, _, place, _, _):
