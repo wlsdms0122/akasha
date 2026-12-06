@@ -1,0 +1,32 @@
+{
+ "changes": [
+  {
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "change": "start",
+   "event": "ev_fire",
+   "fluent": {
+    "attribute": {
+     "entity": "mill",
+     "key": "state",
+     "value": "burnt"
+    }
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 10,
+     "month": 6,
+     "year": 320
+    },
+    "latest": {
+     "day": 10,
+     "month": 6,
+     "year": 320
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "end": {
+  "earliest": {
+   "day": 14,
+   "month": 6,
+   "year": 320
+  },
+  "latest": null
+ },
+ "record": {
+  "effects": [
+   {
+    "entity": "bram",
+    "kind": "says",
+    "that": {
+     "did": {
+      "entity": "ada",
+      "event": "ev_fire"
+     }
+    },
+    "to": [
+     "cole"
+    ]
+   },
+   {
+    "entity": "cole",
+    "from": "bram",
+    "kind": "learns",
+    "of": "ev_fire"
+   }
+  ],
+  "id": "ev_bram_tells",
+  "participants": [
+   {
+    "entity": "bram"
+   },
+   {
+    "entity": "cole"
+   }
+  ],
+  "place": "saltharbour",
+  "summary": "Bram tells Cole that Ada started the fire",
+  "time": {
+   "after": "ev_fire"
+  },
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 10,
+   "month": 6,
+   "year": 320
+  },
+  "latest": null
+ }
+}
