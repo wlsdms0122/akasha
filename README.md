@@ -114,6 +114,13 @@ A **statement** is a proposition the canon asserts: `holds`, and optional `branc
  "holds": {"not": {"knows": {"entity": "cole", "event": "ev_fire", "at": "ev_wedding"}}}}
 ```
 
+The canon is an open world: a record not yet written is not evidence. Before a fluent's first change, each history gives it a value of its own ([AKASHA-5](spec/AKASHA-5/SPEC.md#fluents)), so if Teo takes the shard in `ev_take` and nothing else is written, whether he holds it before `ev_take` is `"open"`, and `truth` with `"grounds": true` names `{"initial": ...}` as what decides it. A writer who knows he did not hold it says so with a statement, and the answer becomes `"false"`:
+
+```json
+{"type": "statement", "id": "st_no_shard_before",
+ "holds": {"not": {"fluent": {"relation": {"a": "teo", "relation": "holds", "b": "shard"}}, "at": {"before": "ev_take"}}}}
+```
+
 A **claim** is not a record. It is the proposition of a `says` effect, or of a `believes` effect without `ends`, named `<event id>/<n>` with *n* the effect's index in `effects`. A claim never refuses a batch; Akasha computes its truth. Reordering an event's effects renames its claims.
 
 ### Rule, open question, branch ([AKASHA-5](spec/AKASHA-5/SPEC.md#rules-open-questions-and-branches), [AKASHA-9](spec/AKASHA-9/SPEC.md))
