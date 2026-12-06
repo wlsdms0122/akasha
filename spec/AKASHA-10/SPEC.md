@@ -23,10 +23,10 @@ A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs be
 | `akasha ask <world> <question> --with <batch file>` | the same | the answer, or the refusal, asked of the copy the batch in the file leaves ([AKASHA-6](../AKASHA-6/SPEC.md)) |
 | `akasha export <world> <folder>` | none | `{}`, after writing the export of the world into the folder, which it makes; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `akasha import <folder> <world>` | none | `{}`, after making the world from the export in the folder; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
-| `akasha help`, `akasha --help` | none | text: each command with its arguments, input and output in a line, the names of the questions, the default search limit and the exit statuses |
+| `akasha help`, `akasha --help` | none | text: each command with its arguments, input and output in a line, the names of the questions, each resource limit with its default and what it counts, the config file and the precedence of a limit's values, and the exit statuses |
 | `akasha help <command>`, `akasha <command> ... --help` | none | text: the command's arguments, input and output, and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
 
-`apply`, `ask` and `import` also take `--search <n>`, the search limit (Search limit). A command's options, `--dry-run`, `--with <batch file>` and `--search <n>` where it takes them, follow its other arguments in any order, each at most once.
+`apply`, `ask` and `import` also take `--limit <name>=<value>`, which sets a resource limit (Resource limits). A command's options, `--dry-run`, `--with <batch file>` and `--limit <name>=<value>` where it takes them, follow its other arguments in any order, `--dry-run` and `--with` each at most once.
 
 A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for the caller and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
 
@@ -37,26 +37,43 @@ A command line whose first argument names a command and any later argument is `-
 
 A command that exits 2 leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape phase with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
 
-### Search limit
+### Resource limits
 
-Deciding a truth, or whether the records allow a history, can take work that grows exponentially with the time constraints that have more than one way to hold, so each search an implementation makes for a history stops after a bounded amount of work ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). The **search limit** is that bound, the same for every search one command makes. With `--search <n>` it is `<n>`, a positive integer of at most 2^53 - 1 written in decimal digits without a leading zero, counted in the steps of the implementation's search; without it, it is the implementation's default, which `help` gives. A `<n>` of any other form is a command line not of the forms above.
+Deciding a truth, or whether the records allow a history, can take work that grows exponentially with the time constraints that have more than one way to hold, so an implementation bounds its work ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Each bound is a **resource limit**: a count of one kind of the implementation's work, such as the branches one search for a history visits, the alternatives it reads a time constraint into or the rounds it tightens a network for, past which that work stops. An implementation names each resource limit it puts on its work by what it counts, in lower-case words joined by `_`, and sets each on its own, so that none moves with another. Which limits an implementation has and their defaults are its own, being bounds of the machine and not facts of a world, and `help` lists each with its default and what it counts. A bound on what the input may be, such as how deep JSON nests or how large a number is, is not a resource limit.
 
-Every other bound an implementation puts on its work grows with the search limit too, so that one limit governs all the work a command does: such as the alternatives it reads a time constraint into, the readings of an entity's stages it compares, the solutions it reads ranges from, or the rounds it tightens a network for. Each is the same under the default as without the option, and none is lower under a larger limit. A bound on what the input may be, such as how deep JSON nests or how large a number is, is not a bound on work and does not grow.
+A limit's value is a positive integer of at most 2^53 - 1. From the lowest precedence to the highest, it is:
 
-The search limit changes how much is decided, never what is decided. A search under a larger limit goes at least as far as one under a smaller:
+1. its default;
+2. the value the config file gives it (below);
+3. the value `--limit <name>=<value>` gives it, with `<value>` in decimal digits without a leading zero.
 
-- a truth `"true"`, `"false"` or `"open"` under one limit is the same under every larger one, and a truth `"undecided"` may be decided under a larger one, as may the instants a `fit` holds as undecided and the grounds of an item that holds none as its search is bounded ([AKASHA-6](../AKASHA-6/SPEC.md));
-- the time phase refuses only where it has found that the records allow no history ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), so a larger limit may refuse a batch that a smaller one accepts, and never accepts one that a smaller one refuses;
-- an output that is not cut (below) is the same under every larger limit.
+`apply`, `ask` and `import` take `--limit` any number of times, each name at most once. A `--limit` that names no limit of the implementation, names one a second time or gives a value of any other form is a command line not of the forms above.
 
-An output of `apply`, `ask` or `import` is **cut** where some of the work that made it stopped at a bound: a search for a history, or any reading or search behind the output, that stopped before it was done. A cut output holds `"cut": true` as a member of its top-level object, beside the members its form gives; an output that is not cut does not hold `cut`. In a cut output:
+The **config file** is `akasha/config.toml` in the folder `XDG_CONFIG_HOME` names where that is an absolute path, and otherwise `.config/akasha/config.toml` in the folder `HOME` names. Where there is no file, it gives no limit a value. It is written in a subset of TOML (TOML v1.0.0): each line is blank, a comment from `#` to the end of the line, the table header `[limits]`, or `<name> = <value>` within that table, with `<name>` a limit's name and `<value>` a TOML decimal integer without a sign, such as `1_000_000`; a comment may also follow a header or a value.
 
-- a truth `"undecided"` may be one a larger limit decides, where in an output that is not cut it is one the implementation leaves undecided under any limit;
+```toml
+# Decide more, at the cost of time.
+[limits]
+visits = 2_000_000
+solutions = 256
+```
+
+Only a command that takes `--limit` reads the file. Where the file cannot be read, or a line of it is not of these forms, such as a table other than `[limits]`, a header or a name given twice, a name of no limit of the implementation or a value that is not a positive integer of at most 2^53 - 1, the command exits 2 as for a command line not of the forms above, and its one line on standard error names the file and the line.
+
+Resource limits change how much is decided, never what is decided. Raising any one limit, the others unchanged, goes at least as far, unless another limit stops the work the raised one lets through, and the output then names that limit in `cut`: a reading made exact where a looser one stood may take more of another kind of work, such as the visits of a search over more alternatives. Where it goes at least as far:
+
+- a truth `"true"`, `"false"` or `"open"` under one value is the same under every larger one, and a truth `"undecided"` may be decided under a larger one, as may the instants a `fit` holds as undecided and the grounds of an item that holds none as its search is bounded ([AKASHA-6](../AKASHA-6/SPEC.md));
+- the time phase refuses only where it has found that the records allow no history ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), so a larger value may refuse a batch that a smaller one accepts, and never accepts one that a smaller one refuses;
+- an output that is not cut (below) is the same under every larger value.
+
+An output of `apply`, `ask` or `import` is **cut** where some of the work that made it stopped at a resource limit: a search for a history, or any reading or search behind the output, that stopped before it was done. A cut output holds `cut` as a member of its top-level object, beside the members its form gives: an array of the names of the limits that stopped some of its work, each once, in ascending order as JSON text, such as `"cut": ["solutions", "visits"]`. An output that is not cut does not hold `cut`. In a cut output:
+
+- a truth `"undecided"` may be one that raising the limits `cut` names decides, where in an output that is not cut it is one the implementation leaves undecided under any limits;
 - a range, length or age ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) is an outer bound: every history the records allow lies within it, and it may be wider than the exact one, and so may the entries an impact lists as moved ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance));
 - a list read from where points may lie, such as the `by` of a refusal's `fluents` ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)), may hold more than the exact one;
-- an acceptance may be one a larger limit refuses.
+- an acceptance may be one that larger limits refuse.
 
-The impact of a batch compares the world before and the world after, each read under the command's search limit ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limit. `ask` holds the stored world to the phases up to the time phase again, under its own search limit ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), so a world accepted under one limit may be refused under a larger one that finds its records allow no history.
+The impact of a batch compares the world before and the world after, each read under the command's resource limits ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limits. `ask` holds the stored world to the phases up to the time phase again, under its own resource limits ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), so a world accepted under some limits may be refused under larger ones that find its records allow no history.
 
 ## Interactions
 
@@ -64,17 +81,17 @@ The store each command reads and writes, the transaction it works in and the tex
 
 ## Alternatives considered
 
-**One option for each bound of the implementation.** An implementation bounds its work in several places, and their names and number are its own. The reader, usually an LLM session, wants one thing of them: to answer quickly, or to decide more where an answer is undecided. One limit that every bound grows with says that, whatever the implementation.
+**One limit that every other grows with.** One option, the visits of a search, could set every bound, each grown in proportion to it, so that a reader turns one dial. But the bounds count different work: raising all of them to lift one that stopped a search spends time on the rest, and a reader told only that the output is cut cannot tell which to raise. Rejected: each limit is set on its own and named by what it counts, and `cut` names the ones that stopped work.
 
-**A mark on each item a bound cut.** A truth or a range could say itself that a bound cut it. The reader's choice is the same either way, to raise the limit or to ask narrower, and the parts of one output share the searches behind them, so a bound that stops one reading may loosen several items at once. One member on the output says what the reader acts on, and leaves every answer that is not cut as it is.
+**A mark on each item a limit cut.** A truth or a range could say itself that a limit cut it. The reader's choice is the same either way, to raise a limit or to ask narrower, and the parts of one output share the searches behind them, so a limit that stops one reading may loosen several items at once. One member on the output says what the reader acts on, and leaves every answer that is not cut as it is.
 
-**Growing each bound in proportion to the limit.** A bound on a number of routes each of which doubles the ways read grows so that the ways grow in proportion instead, as its work does; grown in proportion itself, a large limit would let it read more ways than any machine can.
+**Limits as facts of the world.** The limits could be stored with the world, so that every reader of it works under the same ones. They bound the machine's work and not what the world holds: two readers on different machines may want different ones, and a world read under larger limits says nothing other than one read under smaller. They live with the user, in a config file and on the command line.
 
-**A limit in seconds.** It fits how a reader waits, but the same question would be answered differently on a busy machine and an idle one, and two runs could not be compared. A count of steps gives the same answer for the same limit on every machine.
+**A limit in seconds.** It fits how a reader waits, but the same question would be answered differently on a busy machine and an idle one, and two runs could not be compared. A count of work gives the same answer for the same limits on every machine.
 
 **Prose output for people.** The usual reader of a command's output is a program, an LLM session that records and checks. A person reads JSON through a viewer, and prose for people can be made from the JSON; the other way round needs a parser for prose. `help` is the one command written for a reader, since it is read before anything is asked.
 
 ## Notes
 
-**Note.** A caller that gets a truth `"undecided"`, or an output that is cut, can go further two ways: ask again with a larger `--search`, or ask `truth` with `subset` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)). A small limit answers quickly, and what it decides stays decided under a larger one.
+**Note.** A caller that gets a truth `"undecided"`, or an output that is cut, can go further three ways: ask again with the limits `cut` names raised, by `--limit` or in the config file; ask `truth` with `subset` naming the records that bear on it, such as the events `timeline` gives for a person, a place or a period ([AKASHA-6](../AKASHA-6/SPEC.md#items)); or ask a narrower question, such as a `truth` of one item rather than `claims` of the whole world. Small limits answer quickly, and what they decide stays decided under larger ones.
 

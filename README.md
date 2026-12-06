@@ -98,6 +98,25 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 - A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"relation": {"a": "ada", "b": "cole", "relation": "spouse"}}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
 - An event with no end. "Cole knows of the fire on the 20th" is open: under `true` the telling's end is from the 14th, under `false` from the 21st. The telling's end is unbounded, and so is what it changes. A bound on its end decides it.
 
+### When an answer is undecided or cut
+
+`"undecided"` means Akasha did not decide a truth, a solver's `unknown`: the records may make it true or false, and Akasha stopped before it found out. Akasha bounds its work by resource limits, each a count of one kind of work, such as `visits`, the branches one search for a history visits; `akasha help` lists them with their defaults. Where some work stopped at a limit, the output is **cut** and names the limits that stopped it: `"cut": ["visits"]`. A cut output is exact in what it decides, but an `"undecided"` in it may be decided under larger limits, and its ranges may be wider than the exact ones. An `"undecided"` in an output that is not cut stays undecided under any limits. To go further:
+
+- Raise the limits `cut` names, for one command with `--limit`, or for every command in `~/.config/akasha/config.toml`:
+
+  ```
+  echo '{}' | akasha ask rivers.akasha claims --limit visits=2000000
+  ```
+
+  ```toml
+  [limits]
+  visits = 2_000_000
+  ```
+
+  `--limit` is over the config file, and the config file over the defaults. Raising one limit can make Akasha read more exactly, which may then stop at another limit; `cut` names it, and you raise that one too.
+- Narrow with `truth`'s `subset`, naming the records that bear on the item, such as the events `timeline` gives for a person or a period. Akasha then reads the item over those records alone, a smaller search, and a `"true"` or `"false"` it finds there holds in the world.
+- Ask a narrower question: a `truth` of one item rather than `claims` of the whole world.
+
 ### Trying a change
 
 `apply --dry-run` gives the impact of a batch without keeping it, and `ask --with <batch>` asks of the world as the batch would leave it. Read `moved`, `order`, `fluent` and `truth` in the impact: they show what the change reaches beyond the records it touches. A refusal names the records the change contradicts. Section 10 ends with such a try.
