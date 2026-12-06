@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// Reads a batch and its operations (AKASHA-1, Batches), each fault of their forms a reason at the shape phase. An
-/// operation is read as far as it can be applied, so that the rest of the batch is applied and its records held to
-/// their forms as well.
+/// Reads a batch and its operations, each fault of their forms a reason at the shape phase. An operation is read as far
+/// as it can be applied, so that the rest of the batch is applied and its records held to their forms as well.
 struct BatchReader {
     // MARK: - Property
     // MARK: - Initializer

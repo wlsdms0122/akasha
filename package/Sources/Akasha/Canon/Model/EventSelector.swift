@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The events a `learns` effect's `of` picks, by which one of `during` and `involves` it holds (AKASHA-5, Effects).
+/// The events a `learns` effect's `of` picks, by which one of `during` and `involves` it holds.
 enum EventSelector: Equatable {
     // MARK: - Property
     case during(Time)

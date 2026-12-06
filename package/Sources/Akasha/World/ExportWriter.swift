@@ -5,9 +5,9 @@
 
 import Foundation
 
-/// Writes the export of a world (AKASHA-7, Export and import) into a folder it makes: `akasha.json` and each record
-/// file in the indented form, and `log.jsonl` with one line in the compact form for each entry of the log, and
-/// nothing else. Where it cannot finish, it removes the folder.
+/// Writes the export of a world into a folder it makes: `akasha.json` and each record file in the indented form, and
+/// `log.jsonl` with one line in the compact form for each entry of the log, and nothing else. Where it cannot finish,
+/// it removes the folder.
 struct ExportWriter {
     // MARK: - Property
     let url: URL

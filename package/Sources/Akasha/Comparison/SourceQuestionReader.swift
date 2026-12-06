@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// Reads the `source` open questions of a branch (AKASHA-4, Open questions; AKASHA-6, Open questions), over the ways
-/// and stops of the records that hold there. Points are compared in world time, which is the entity's personal order
-/// only where every way and stop read counts in one tracked stage of it; elsewhere no source is taken to come before.
-/// A stop lies between unless it surely lies outside or no history places it between. A `learns` of an event selector
-/// gives neither a way nor a stop here.
+/// Reads the `source` open questions of a branch, over the ways and stops of the records that hold there. Points are
+/// compared in world time, which is the entity's personal order only where every way and stop read counts in one
+/// tracked stage of it; elsewhere no source is taken to come before. A stop lies between unless it surely lies outside
+/// or no history places it between. A `learns` of an event selector gives neither a way nor a stop here.
 struct SourceQuestionReader {
     // MARK: - Property
     private let world: WorldHistory

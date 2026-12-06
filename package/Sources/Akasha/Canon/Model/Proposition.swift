@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// A proposition (AKASHA-2, Propositions), by which one of its keys it holds. AKASHA-1's table of discriminators
-/// leaves out `says`, `believes` and `exists`, which AKASHA-2 gives as forms, so they are keys here as well.
+/// A proposition, by which one of its keys it holds, `says`, `believes` and `exists` among them.
 indirect enum Proposition: Equatable {
     // MARK: - Property
     private static let keys = [
@@ -141,7 +140,7 @@ indirect enum Proposition: Equatable {
         let stage = reader.stage(object.field("stage"), of: entity)
         let event = reader.id(object.required("event", in: reader), of: .event)
         let role = reader.string(object.field("role"))
-        // AKASHA-2: a `did` with `stage` or `role` and no `entity`.
+        // Not of its form: a `did` with `stage` or `role` and no `entity`.
         if !object.holds("entity"), object.holds("stage") || object.holds("role") {
             reader.report(.form, at: object.pointer)
         }
@@ -168,7 +167,7 @@ indirect enum Proposition: Equatable {
         let that = key == "believes" ? Proposition(object.required("that", in: reader), reader: reader) : nil
         let at = Moment(object.required("at", in: reader), reader: reader)
         let except = reader.ids(object.field("except"), of: .entity)
-        // AKASHA-2: one with `entity` and `except`, or with `stage` and no `entity`.
+        // Not of its form: one with `entity` and `except`, or with `stage` and no `entity`.
         let hasEntity = object.holds("entity")
         if hasEntity && object.holds("except") || !hasEntity && object.holds("stage") {
             reader.report(.form, at: object.pointer)

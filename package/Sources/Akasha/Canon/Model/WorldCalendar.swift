@@ -4,7 +4,7 @@
 //
 
 /// A record of type `calendar`: a chain of units from the biggest, the cycles beside it, the parts of its units and
-/// cycles, and its eras (AKASHA-3, The calendar record). Named apart from Foundation's `Calendar`.
+/// cycles, and its eras. Named apart from Foundation's `Calendar`.
 struct WorldCalendar: Equatable {
     // MARK: - Property
     /// At least one.
@@ -13,8 +13,7 @@ struct WorldCalendar: Equatable {
     let parts: [CalendarPart]
     let eras: [CalendarEra]
     let age: CalendarAge?
-    /// Another calendar's alone; the calendar without it is the world's reference calendar (AKASHA-3, Other
-    /// calendars).
+    /// Another calendar's alone; the calendar without it is the world's reference calendar.
     let base: CalendarBase?
     let start: CalendarStart?
     
@@ -75,7 +74,7 @@ struct WorldCalendar: Equatable {
     }
     
     /// The numbers of the unit at `index` inside its parent numbered `parentNumber`, inside any parent where that is
-    /// `nil`; `nil` for the first unit, whose granules are numbered by every integer (AKASHA-3, Instants and granules).
+    /// `nil`; `nil` for the first unit, whose granules are numbered by every integer.
     func numbers(of index: Int, inParentNumbered parentNumber: Int?) -> ClosedRange<Int>? {
         let unit = units[index]
         guard let per = unit.per else { return nil }
@@ -85,7 +84,7 @@ struct WorldCalendar: Equatable {
         return unit.first...(unit.first + per.count(at: position) - 1)
     }
     
-    /// The unit after a chain unit, or a cycle's unit; a chain's last unit has none (AKASHA-3, The calendar record).
+    /// The unit after a chain unit, or a cycle's unit; a chain's last unit has none.
     func subUnit(of name: String) -> String? {
         if let cycle = cycle(named: name) {
             return cycle.unit
@@ -97,7 +96,7 @@ struct WorldCalendar: Equatable {
     
     /// The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
     /// cycle's are `per` times its unit's, which bound it where its unit's granules differ in length. `nil` where a
-    /// length leaves `Int`'s range, which no placement reaches (AKASHA-8).
+    /// length leaves `Int`'s range, which no placement reaches.
     func lengths(of name: String) -> ClosedRange<Int>? {
         if let cycle = cycle(named: name) {
             guard let lengths = lengths(of: cycle.unit) else { return nil }

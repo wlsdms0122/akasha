@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A stage of an entity (AKASHA-8, Stages and personal time), by the event that holds the start beginning it; `nil`
-/// for a first stage whose start is not recorded.
+/// A stage of an entity, by the event that holds the start beginning it; `nil` for a first stage whose start is not
+/// recorded.
 struct StageKey: Hashable {
     // MARK: - Property
     let entity: String

@@ -4,8 +4,8 @@
 //
 
 /// An entity read at an anchor's point or at a time, in the stage `stage` names or else in one a reference to it
-/// without `stage` may mean there (AKASHA-8, References to an entity), as `age` and `where` take it. A time is read
-/// over every instant it allows, as a mark placed by it (AKASHA-6, Marks).
+/// without `stage` may mean there, as `age` and `where` take it. A time is read over every instant it allows, as a mark
+/// placed by it.
 struct EntityReading {
     // MARK: - Property
     let entity: String

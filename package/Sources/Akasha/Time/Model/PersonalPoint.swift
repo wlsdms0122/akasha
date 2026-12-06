@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// An instant read in a stage: its personal time there is `node` less `origin` (AKASHA-8, Personal time), so two
-/// of them compare in the entity's personal order as two distances.
+/// An instant read in a stage: its personal time there is `node` less `origin`, so two of them compare in the entity's
+/// personal order as two distances.
 struct PersonalPoint: Equatable {
     // MARK: - Property
     let node: Int

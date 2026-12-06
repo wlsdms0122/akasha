@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// The histories the records allow (AKASHA-8), as the bounds they leave between points: a solved network for each
-/// choice of the alternatives the records leave, or one holding in them all where they are too many to visit (see
+/// The histories the records allow, as the bounds they leave between points: a solved network for each choice of the
+/// alternatives the records leave, or one holding in them all where they are too many to visit (see
 /// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
 /// lies after another, and the checks phase reads the stages, stays and routes the time phase read, on its nodes.
 struct History {
@@ -122,9 +122,9 @@ struct History {
         return distance(fromNode: 0, toNode: node)
     }
     
-    /// Its range as AKASHA-8 writes it: `earliest` the granule of the last unit holding the greatest instant no
-    /// history places it before, `latest` the one holding the least instant none places it after, or the one ending
-    /// there where none places it at that instant.
+    /// Its range: `earliest` the granule of the last unit holding the greatest instant no history places it before,
+    /// `latest` the one holding the least instant none places it after, or the one ending there where none places it
+    /// at that instant.
     func timeRange(of point: TimePoint) -> TimeRange {
         timeRange(ofNode: nodes[point])
     }
@@ -147,8 +147,8 @@ struct History {
         return distance(fromNode: origin, toNode: node)
     }
     
-    /// The stage's ages at the point (AKASHA-8, Ranges, lengths and ages), counted as the reference calendar counts
-    /// them, read as `personalTime(of:at:)` is. In a world without a reference calendar, unbounded on both sides.
+    /// The stage's ages at the point, counted as the reference calendar counts them, read as `personalTime(of:at:)` is.
+    /// In a world without a reference calendar, unbounded on both sides.
     func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
         guard
             let origin = map.frames[stage]?.origin,
@@ -174,9 +174,9 @@ struct History {
         return most.value > 0 || most.value == 0 && !most.isStrict
     }
     
-    /// Where the lapse of the effect at `index` of the event lies (AKASHA-5, Lapses), over the histories in which it
-    /// has a point: in which a stage the effect's reference to `entity` may mean holds both the event's end and it.
-    /// `nil` where it has one in none.
+    /// Where the lapse of the effect at `index` of the event lies, over the histories in which it has a point: in which
+    /// a stage the effect's reference to `entity` may mean holds both the event's end and it. `nil` where it has one in
+    /// none.
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         

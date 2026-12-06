@@ -174,7 +174,7 @@ struct JSONParserTests {
         #expect((try? result.get()) != nil)
     }
     
-    @Test("a number keeps whether it was written as an integer in the range of AKASHA-1", arguments: [
+    @Test("a number keeps whether it was written as an integer, up to 2^53 - 1 in size", arguments: [
         ("12", 12),
         ("-0", 0),
         ("0", 0),

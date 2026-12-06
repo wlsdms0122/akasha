@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Asks a question of a world (AKASHA-6): reads its input, refuses with every value at fault, and otherwise answers
-/// it, in a world with branches in the branch the input names or else in each branch (AKASHA-6, Branches).
+/// Asks a question of a world: reads its input, refuses with every value at fault, and otherwise answers it, in a world
+/// with branches in the branch the input names or else in each branch.
 struct QuestionAsker {
     // MARK: - Property
-    /// The questions this implementation answers, by name, in the order of their rows (AKASHA-6, Questions).
+    /// The questions this implementation answers, by name, in the order of their rows.
     static var questions: [(name: String, type: any Question.Type)] {
         [
             ("record", RecordQuestion.self),

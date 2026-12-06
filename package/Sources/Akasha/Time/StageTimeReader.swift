@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// Reads the time constraints of stages and personal time (AKASHA-8, Stages and personal time, References to an entity,
-/// Personal time), the places an event names among the references (AKASHA-11, Event fields read here). A reference that
-/// may mean more than one stage is one alternative for each. A time `at` on its failing side is read over its instants
-/// where they form one interval (`StageWindow`), and adds nothing where not. An event's constraints hold in every
-/// branch it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
+/// Reads the time constraints of stages and personal time, the places an event names among the references. A reference
+/// that may mean more than one stage is one alternative for each. A time `at` on its failing side is read over its
+/// instants where they form one interval (`StageWindow`), and adds nothing where not. An event's constraints hold in
+/// every branch it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
@@ -85,9 +84,9 @@ struct StageTimeReader {
     }
     
     /// The constraints that a place the event names exists where the places that contain it there do, in the branch
-    /// of the map, past the first mover on its chain (AKASHA-11, Event fields read here): its `place`, each `location`
-    /// effect's `place` over the event, and each participant entry's `place` over the entry's presence. None where no
-    /// mover lies on the chain, as `constraints(of:id:)` reads those places.
+    /// of the map, past the first mover on its chain: its `place`, each `location` effect's `place` over the event, and
+    /// each participant entry's `place` over the entry's presence. None where no mover lies on the chain, as
+    /// `constraints(of:id:)` reads those places.
     func containing(_ event: Event, id: String) -> [TimeConstraint] {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
@@ -184,10 +183,10 @@ struct StageTimeReader {
         }
     }
     
-    /// The personal times a reference to `entity` may read at `node` (AKASHA-8, Personal time): in the stage `stage`
-    /// names, in the one an event's single start or stop of it gives, or in any of its stages. Where the entity has
-    /// more than one stage, a reference out of world time may also read a stage's personal time at its stop, where a
-    /// start in the branch is `from` that stop (AKASHA-9, Personal time across branches).
+    /// The personal times a reference to `entity` may read at `node`: in the stage `stage` names, in the one an event's
+    /// single start or stop of it gives, or in any of its stages. Where the entity has more than one stage, a reference
+    /// out of world time may also read a stage's personal time at its stop, where a start in the branch is `from` that
+    /// stop.
     func readings(of entity: String, stage: String?, at node: Int, event: String?) -> [PersonalPoint] {
         lines(of: entity, stage: stage, at: node, event: event).map(\.point)
     }
@@ -216,9 +215,9 @@ struct StageTimeReader {
     }
     
     /// The personal times a reference to `entity` in `event` may read at `node` in the readings of `line` it counts
-    /// in (AKASHA-9, Personal time across branches): each a stage it may mean, read in a branch the event holds in.
-    /// None where it counts in no reading of the line, and `nil` where that is not known: a stage it may mean is on
-    /// the line in more than one branch, one is on it and another is not, or it may mean none.
+    /// in: each a stage it may mean, read in a branch the event holds in. None where it counts in no reading of the
+    /// line, and `nil` where that is not known: a stage it may mean is on the line in more than one branch, one is on
+    /// it and another is not, or it may mean none.
     func readings(
         of entity: String,
         stage: String?,
@@ -326,8 +325,8 @@ struct StageTimeReader {
     }
     
     /// Each stage a reference to `entity` may mean at an instant of `window`, with the window read in it, and where
-    /// another of those stages holds an instant of that, which the reference may mean there instead (AKASHA-8,
-    /// References to an entity). Never where `stage` names the stage.
+    /// another of those stages holds an instant of that, which the reference may mean there instead. Never where
+    /// `stage` names the stage.
     func readings(
         of entity: String,
         stage: String?,
@@ -367,9 +366,9 @@ struct StageTimeReader {
         ])
     }
     
-    /// Where `exists` or `age` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions); `nil` for any other proposition or `at`, which `reading` reads. A place exists only where the
-    /// places that contain it do, so its failing is `.unknown` where one of them may not exist somewhere.
+    /// Where `exists` or `age` fails at every instant of a window whose instants are one interval; `nil` for any other
+    /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so its
+    /// failing is `.unknown` where one of them may not exist somewhere.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -658,9 +657,9 @@ struct StageTimeReader {
         return containment.possibleContainers(of: place).filter { !chain.contains($0) }.allSatisfy { isTimeless($0) }
     }
     
-    /// No history puts a place inside a place it contains (AKASHA-11, Whereabouts in one history): a stay of `entity`
-    /// at `place` where `entity` is a place that contains `place` in every history and is not it leaves none. Where a
-    /// mover lies between, `WhereaboutsReader.cycles(at:)` reads it.
+    /// No history puts a place inside a place it contains: a stay of `entity` at `place` where `entity` is a place that
+    /// contains `place` in every history and is not it leaves none. Where a mover lies between,
+    /// `WhereaboutsReader.cycles(at:)` reads it.
     private func cycling(_ entity: String, at place: String) -> [TimeConstraint] {
         guard entity != place, case .reached = containment.climb(from: place, to: entity) else { return [] }
         
@@ -675,9 +674,9 @@ struct StageTimeReader {
     }
     
     /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
-    /// grown by as long as `lived` lasts (AKASHA-9, Stages across branches); `unknown` where it is not read. With
-    /// `lived` lasting from l to m, each stop gets a link of at least l and one alternative for each stop a link of at
-    /// most m, so the constraint holds exactly where the greatest stop's personal time, so grown, is the start's.
+    /// grown by as long as `lived` lasts; `unknown` where it is not read. With `lived` lasting from l to m, each stop
+    /// gets a link of at least l and one alternative for each stop a link of at most m, so the constraint holds exactly
+    /// where the greatest stop's personal time, so grown, is the start's.
     private func continuing(
         _ entity: String,
         at event: String,
@@ -747,9 +746,9 @@ struct StageTimeReader {
     }
     
     /// A reference without `stage` means one of the stages that hold the point, as the history picks, and the entity
-    /// out of world time where none does (AKASHA-8, References to an entity). So the proposition holds where some
-    /// stage holds the point and the proposition holds in it, and fails where no stage holds it or one does and the
-    /// proposition fails in it. `age` and `lived` fail out of world time. `unknown` where this stage cannot state it.
+    /// out of world time where none does. So the proposition holds where some stage holds the point and the proposition
+    /// holds in it, and fails where no stage holds it or one does and the proposition fails in it. `age` and `lived`
+    /// fail out of world time. `unknown` where this stage cannot state it.
     private func reading(_ proposition: Proposition, isNegated: Bool) -> TimeConstraint {
         switch proposition {
         case let .age(entity, stage, value, at, calendar):

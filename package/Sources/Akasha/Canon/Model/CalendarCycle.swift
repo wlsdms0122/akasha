@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A cycle: a unit that repeats beside the chain, such as a week (AKASHA-3, The calendar record).
+/// A cycle: a unit that repeats beside the chain, such as a week.
 struct CalendarCycle: Equatable {
     // MARK: - Property
     let name: String

@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// `stages` (AKASHA-6, Questions; AKASHA-9, Stages across branches). A stop belongs in some history to a stage that may
-/// mean it and may hold its event, and a lived stretch to one its entry may mean and that may hold its presence, as far
-/// as the bounds between their points tell.
+/// The `stages` question. A stop belongs in some history to a stage that may mean it and may hold its event, and a
+/// lived stretch to one its entry may mean and that may hold its presence, as far as the bounds between their points
+/// tell.
 struct StagesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

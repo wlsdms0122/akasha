@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// An item of a `truth` question (AKASHA-6, Items): its label, its proposition, the JSON the proposition is read from,
-/// with marks rewritten as their events, and the JSON it is written as.
+/// An item of a `truth` question: its label, its proposition, the JSON the proposition is read from, with marks
+/// rewritten as their events, and the JSON it is written as.
 struct TruthItem {
     // MARK: - Property
     let label: String

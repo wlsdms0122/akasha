@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// What the records but a statement of a minimal conflicting set give a fluent its proposition reads (AKASHA-1,
-/// Refusals): the changes that can be the fluent's last at or before the instant it is read at, and whether no change
-/// can be.
+/// What the records but a statement of a minimal conflicting set give a fluent its proposition reads: the changes that
+/// can be the fluent's last at or before the instant it is read at, and whether no change can be.
 struct FluentReading: Equatable, Sendable {
     // MARK: - Property
     /// The fluent without its `value`.
@@ -15,7 +14,7 @@ struct FluentReading: Equatable, Sendable {
     let at: JSONValue
     /// In a world with branches, the branch it is read in; `nil` elsewhere, where it is not written.
     let branch: String?
-    /// In the order of AKASHA-1, Refusals.
+    /// In the order refusals are written in.
     let changes: [RecordValue]
     let isInitial: Bool
     

@@ -8,8 +8,7 @@ struct Canon {
     // MARK: - Property
     /// In ascending code point order of their ids.
     let records: [CanonRecord]
-    /// The ids of the world's branches, in ascending code point order; a world without them has one course
-    /// (AKASHA-9).
+    /// The ids of the world's branches, in ascending code point order; a world without them has one course.
     let branches: [String]
     
     /// Keyed by the UTF-8 of the id, as `WorldCopy` keys its records.

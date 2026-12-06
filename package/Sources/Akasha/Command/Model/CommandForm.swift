@@ -5,13 +5,12 @@
 
 import Foundation
 
-/// A command line of one of the forms of AKASHA-10, Commands, its paths read against the current folder.
+/// A command line of one of the commands' forms, its paths read against the current folder.
 enum CommandForm: Equatable {
     // MARK: - Property
     /// `akasha init <world>`.
     case initialize(world: URL)
-    /// `akasha apply <world>`, with `--dry-run` a dry run; `limits` are the resource limits each `--limit` sets
-    /// (AKASHA-10, Resource limits).
+    /// `akasha apply <world>`, with `--dry-run` a dry run; `limits` are the resource limits each `--limit` sets.
     case apply(world: URL, isDryRun: Bool, limits: [ResourceLimit: Int])
     case export(world: URL, folder: URL)
     case `import`(folder: URL, world: URL, limits: [ResourceLimit: Int])
@@ -21,7 +20,7 @@ enum CommandForm: Equatable {
     /// `akasha <command> ... --help`.
     case help(command: String?)
     
-    /// The resource limits the command line sets (AKASHA-10, Resource limits); `nil` for a command that takes none.
+    /// The resource limits the command line sets; `nil` for a command that takes none.
     var limits: [ResourceLimit: Int]? {
         switch self {
         case let .apply(_, _, limits), let .import(_, _, limits), let .ask(_, _, _, limits):
@@ -126,9 +125,9 @@ enum CommandForm: Equatable {
         return options
     }
     
-    /// The resource limits the values of `--limit` set (AKASHA-10, Resource limits), each `<name>=<value>` with the
-    /// name of a limit, at most once, and a positive integer of at most 2^53 - 1 in decimal digits without a leading
-    /// zero; `nil` where one is of no such form.
+    /// The resource limits the values of `--limit` set, each `<name>=<value>` with the name of a limit, at most once,
+    /// and a positive integer of at most 2^53 - 1 in decimal digits without a leading zero; `nil` where one is of no
+    /// such form.
     private static func limits(_ arguments: [String]?) -> [ResourceLimit: Int]? {
         var limits: [ResourceLimit: Int] = [:]
         for argument in arguments ?? [] {

@@ -4,7 +4,7 @@
 //
 
 /// The nodes of one stage. Outside a lived stretch its personal time at an instant is the instant less `origin`, so
-/// personal time is a distance like any other (AKASHA-8, Personal time).
+/// personal time is a distance like any other.
 struct StageFrame {
     // MARK: - Property
     /// The start of its event; `nil` where the start is not recorded and the stage reaches back without end.

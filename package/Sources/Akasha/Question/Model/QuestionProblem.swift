@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// What is at fault with a value of a question's input (AKASHA-6, Answers).
+/// What is at fault with a value of a question's input.
 enum QuestionProblem: String {
     // MARK: - Property
     case missing

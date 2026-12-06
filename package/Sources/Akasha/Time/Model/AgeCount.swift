@@ -3,10 +3,9 @@
 //  Akasha
 //
 
-/// How a calendar counts ages (AKASHA-8, Time in propositions; AKASHA-3, The calendar record), from a base: the
-/// stage's personal origin, or with `age` the start of the granule of `granularity` that holds it. As every granule of
-/// that unit is alike, a point a whole number of lengths after the base starts one, so a point lies at or after it
-/// exactly where the start of the granule holding the point does.
+/// How a calendar counts ages, from a base: the stage's personal origin, or with `age` the start of the granule of
+/// `granularity` that holds it. As every granule of that unit is alike, a point a whole number of lengths after the
+/// base starts one, so a point lies at or after it exactly where the start of the granule holding the point does.
 struct AgeCount {
     // MARK: - Property
     /// L: the length of every granule of the calendar's first unit.

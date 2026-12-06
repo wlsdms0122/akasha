@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// `find` (AKASHA-6, Questions): every record whose id, `name`, an alias, `summary` or `question` contains the text,
-/// with `branch` only those that hold in it.
+/// `find`: every record whose id, `name`, an alias, `summary` or `question` contains the text, with `branch` only those
+/// that hold in it.
 struct FindQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true

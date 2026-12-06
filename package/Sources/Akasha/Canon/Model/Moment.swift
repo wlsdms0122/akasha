@@ -4,7 +4,7 @@
 //
 
 /// An anchor or a time, where a proposition is read or a presence begins or ends: a string or an object holding
-/// `event` or `mark` is an anchor, an array or any other object a time (AKASHA-8; AKASHA-1, Validation).
+/// `event` or `mark` is an anchor, an array or any other object a time.
 enum Moment: Equatable {
     // MARK: - Property
     case anchor(Anchor)

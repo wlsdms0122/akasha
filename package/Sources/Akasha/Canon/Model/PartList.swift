@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// A part list (AKASHA-3): a part's name, an array of them, or `{"calendar": <id>, "part": <either>}`.
+/// A part list: a part's name, an array of them, or `{"calendar": <id>, "part": <either>}`.
 struct PartList: Equatable {
     // MARK: - Property
-    /// Of the form's calendar where `nil` (AKASHA-8, Time forms).
+    /// Of the form's calendar where `nil`.
     let calendar: String?
     let parts: [String]
     
@@ -34,8 +34,8 @@ struct PartList: Equatable {
     
     // MARK: - Public
     /// Its unit, its first part's `of`, where it is of `calendar`'s form: each name names a part, and each part after
-    /// the first is of the sub-unit of the one before, which has `from` equal to `to` (AKASHA-3, Instants and
-    /// granules). One reason at the list for any of these.
+    /// the first is of the sub-unit of the one before, which has `from` equal to `to`. One reason at the list for any
+    /// of these.
     func unit(in calendar: WorldCalendar, at pointer: JSONPointer, reader: FormReader) -> String? {
         let found = parts.compactMap { calendar.part(named: $0) }
         let isChained = zip(found, found.dropFirst()).allSatisfy { outer, inner in

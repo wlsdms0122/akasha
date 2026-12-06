@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// The histories of one side of an `open` item (AKASHA-6, Grounds), those in which the proposition is true or those
-/// in which it is false: the records' constraints with the side's, every solution of them, and the choices the
-/// histories make with their nodes in those solutions.
+/// The histories of one side of an `open` item, those in which the proposition is true or those in which it is false:
+/// the records' constraints with the side's, every solution of them, and the choices the histories make with their
+/// nodes in those solutions.
 struct HistorySide {
     // MARK: - Property
     let solutions: [DistanceMatrix]

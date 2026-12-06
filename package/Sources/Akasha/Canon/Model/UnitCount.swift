@@ -4,7 +4,7 @@
 //
 
 /// A unit's `per`: how many of it one granule of the unit before it holds, one count for every parent or one for each
-/// parent by its number inside its own parent (AKASHA-3, The calendar record).
+/// parent by its number inside its own parent.
 enum UnitCount: Equatable {
     // MARK: - Property
     case constant(Int)

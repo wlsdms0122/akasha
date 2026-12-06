@@ -4,7 +4,7 @@
 //
 
 /// The propositions the records and an item write inside others, each with the JSON it is written as, by which a
-/// thing of grounds names a proposition known or believed (AKASHA-6, Grounds).
+/// thing of grounds names a proposition known or believed.
 struct WrittenPropositions {
     // MARK: - Property
     /// The members whose value is a proposition inside another form.

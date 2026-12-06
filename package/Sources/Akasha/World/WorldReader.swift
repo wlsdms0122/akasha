@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// Reads the world's tables within the transaction its caller holds, and refuses a bundle that is not a world
-/// (AKASHA-7) with every fault it finds.
+/// Reads the world's tables within the transaction its caller holds, and refuses a bundle that is not a world with
+/// every fault it finds.
 struct WorldReader {
     // MARK: - Property
     private let database: Database
