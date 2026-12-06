@@ -7,6 +7,33 @@
 /// cycles, and its eras. Named apart from Foundation's `Calendar`.
 struct WorldCalendar: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""units": [<unit>], at least one, the biggest first"#,
+        #""epoch"?: <string>, what the first unit counts from, for people; Akasha does not read it"#,
+        #""cycles"?: [{"name": <string>, "unit": <unit name>, "per": <positive integer>, "start": <date>}], units "#
+            + "that repeat beside the chain, each per granules of unit long, such as a week; start, a date of this "
+            + "calendar down to unit, is the first granule of unit of one cycle",
+        #""parts"?: [{"name": <string>, "of": <unit or cycle name>, "from": <integer>, "to": <integer>}], named "#
+            + "stretches of every granule of of, such as a night or a season; from and to number the unit after of, "
+            + "or a cycle's unit",
+        #""eras"?: [{"name": <string>, "start": <time>}], each counting the first unit from the point its start "#
+            + "places",
+        #""age"?: {"unit": <unit name>, "first"?: <integer>}, ages counted from the start of the granule of unit "#
+            + "that holds the birth, the first granule counting as first, 0 without it",
+        #""base"?: {"calendar": <calendar id>, "unit": <unit name>, "count": <positive integer>}, for another "#
+            + "calendar than the reference one: one granule of its last unit lasts count granules of unit of that "
+            + "calendar",
+        #""start": <anchor, date or time>, given with "base" and only with it: where its first unit's granule "#
+            + "numbered first begins",
+        #"A unit is {"name": <string>, "per": <positive integer> or [<positive integer>], "first"?: <integer>}. per, "#
+            + "how many of it one granule of the unit before holds, is left out on the first unit and given on "
+            + "every other; an array gives one count for each granule of the unit before, which is not the first "
+            + "and has an integer per. first is the number of the first of it inside its parent, 1 without it.",
+        "Every unit, cycle, part and era has its own name, and no unit or cycle is named era, calendar, least or "
+            + "most."
+    ]
+    
     /// At least one.
     let units: [CalendarUnit]
     let cycles: [CalendarCycle]

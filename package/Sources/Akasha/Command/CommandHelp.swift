@@ -3,8 +3,9 @@
 //  Akasha
 //
 
-/// The text `help` writes: every command, the questions and the exit statuses, or one command and, for `ask`, each
-/// question with the form of its input.
+/// The text `help` writes: every command, the questions and the exit statuses, or one command and, for `apply`, each
+/// record type with its fields, the forms of their values and example batches, and for `ask`, each question with the
+/// form of its input.
 struct CommandHelp {
     // MARK: - Property
     /// The commands, in the order help lists them.
@@ -43,6 +44,8 @@ struct CommandHelp {
                 output: "the answer, or the refusal",
                 details: [
                     "<question> is one of the questions below, and its input is a JSON object.",
+                    "The forms the inputs use, such as <id>, <time>, <anchor>, <date>, <proposition>, <fluent pattern> "
+                        + "and <mark>, are those akasha help apply gives.",
                     "With --with, the question is asked of the copy of the world the batch in the file leaves, as a "
                         + "dry run would leave it, and the world is left as it was.",
                     #"In a world with branches an input may also hold "branch": <branch id>. Without it, a question "#
@@ -182,7 +185,8 @@ struct CommandHelp {
             "Exit statuses of every command but help:"
         ] + exitStatuses + [
             "",
-            "Run akasha help <command> for one command, and akasha help ask for the input of each question."
+            "Run akasha help <command> for one command, akasha help apply for the records and the forms of their "
+                + "values, and akasha help ask for the input of each question."
         ]
         
         return lines.joined(separator: "\n") + "\n"
@@ -197,6 +201,9 @@ struct CommandHelp {
             ""
         ] + usage.details
         
+        if usage.name == "apply" {
+            lines += RecordHelp.lines
+        }
         if usage.name == "ask" {
             lines += ["", "Questions, each with its input and what its answer holds:"]
             for (name, type) in QuestionAsker.questions {

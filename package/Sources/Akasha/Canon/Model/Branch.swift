@@ -6,6 +6,13 @@
 /// A record of type `branch`: a course the world's history takes.
 struct Branch: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""summary"?: <string>, the course the world's history takes in it"#,
+        #"An event, statement, route or recurrence with "branches" holds in those alone, and every other record in "#
+            + "every branch."
+    ]
+    
     let summary: String?
     
     // MARK: - Initializer

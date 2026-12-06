@@ -150,6 +150,59 @@ struct CommandHelpTests {
         #expect(lines.contains(#"    input: {"event": <event id>} or {"that": <proposition>}"#))
     }
     
+    @Test("help of apply lists each record type the reader knows with its fields, and the forms of their values")
+    func helpOfApply() {
+        // Given
+        let sut = Command(arguments: ["help", "apply"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        for type in RecordType.allCases {
+            let index = lines.firstIndex(of: "  \(type.rawValue)")
+            #expect(index != nil, "\(type.rawValue)")
+            let fields = RecordHelp.fields(of: type)
+            #expect(index.map { Array(lines[($0 + 1)...].prefix(fields.count)) } == fields.map { "    \($0)" })
+        }
+        for form in ["<id>", "<time>", "<anchor>", "<date>", "<span>", "<proposition>", "<fluent pattern>", "<mark>"] {
+            #expect(lines.contains { $0.hasPrefix("  \(form) is ") }, "\(form)")
+        }
+    }
+    
+    @Test("help of ask points to help of apply for the forms its inputs use")
+    func helpOfAskPointsToForms() {
+        // Given
+        let sut = Command(arguments: ["help", "ask"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        #expect(text.contains("are those akasha help apply gives."))
+    }
+    
+    @Test("each example batch of help of apply is accepted, applied in order to a fresh world")
+    func helpOfApplyExamples() throws {
+        // Given
+        let folder = try TemporaryFolder()
+        let world = folder.url.appending(path: "examples.akasha").path(percentEncoded: false)
+        _ = Command(arguments: ["init", world]).run { [] }
+        let sut = Command(arguments: ["apply", world])
+        
+        // When
+        let text = Command(arguments: ["help", "apply"]).run(input: unread).standardOutput
+        let batches = examples(in: text)
+        let results = batches.map { batch in sut.run { Array(batch.utf8) } }
+        
+        // Then
+        #expect(batches.count == 2)
+        for (batch, result) in zip(batches, results) {
+            #expect(result.status == 0, "\(batch)\n\(result.standardOutput)")
+        }
+    }
+    
     @Test("a command that cannot run writes one line on standard error that names the case it met")
     func failureLines() throws {
         // Given
@@ -178,6 +231,24 @@ struct CommandHelpTests {
     
     // MARK: - Public
     // MARK: - Private
+    /// The example batches of `text`, each the lines from one that starts `{"rationale"` to the line `]}`.
+    private func examples(in text: String) -> [String] {
+        var batches: [String] = []
+        var batch: [Substring]?
+        for line in text.split(separator: "\n") {
+            if line.hasPrefix(#"{"rationale""#) {
+                batch = []
+            }
+            batch?.append(line)
+            if line == "]}", let lines = batch {
+                batches.append(lines.joined(separator: "\n"))
+                batch = nil
+            }
+        }
+        
+        return batches
+    }
+    
     /// Standard input, which help never reads.
     private func unread() -> [UInt8] {
         Issue.record("standard input is read")

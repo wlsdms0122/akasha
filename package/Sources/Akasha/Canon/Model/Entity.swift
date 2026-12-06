@@ -6,6 +6,17 @@
 /// A record of type `entity`.
 struct Entity: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""kind": <string>, what sort of entity it is; "place" is the one kind Akasha reads"#,
+        #""name"?: <string>"#,
+        #""aliases"?: [<string>]"#,
+        #""within"?: <place id>, a place only: the place that holds it until an event moves it"#,
+        #""attributes"?: {<string>: <value>}, its values before any event changes them"#,
+        #""relations"?: [{"relation": <string>, "b": <entity id>, "value"?: <value but null>}], it is relation of b "#
+            + "before any event changes it"
+    ]
+    
     static let placeKind = "place"
     
     let kind: String

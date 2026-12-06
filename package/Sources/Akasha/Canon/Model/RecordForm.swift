@@ -25,38 +25,39 @@ enum RecordForm: Equatable {
         _ = object.field("type")
         _ = object.field("id")
         let start = reader.problemCount
-        let form: RecordForm?
-        switch type {
-        case "entity":
-            form = Entity(&object, reader: reader).map { .entity($0) }
-            
-        case "event":
-            form = Event(&object, reader: reader).map { .event($0) }
-            
-        case "statement":
-            form = Statement(&object, reader: reader).map { .statement($0) }
-            
-        case "route":
-            form = Route(&object, reader: reader).map { .route($0) }
-            
-        case "rule":
-            form = Rule(&object, reader: reader).map { .rule($0) }
-            
-        case "open":
-            form = OpenQuestion(&object, reader: reader).map { .open($0) }
-            
-        case "branch":
-            form = Branch(&object, reader: reader).map { .branch($0) }
-            
-        case "calendar":
-            form = WorldCalendar(&object, reader: reader).map { .calendar($0) }
-            
-        case "recurrence":
-            form = Recurrence(&object, reader: reader).map { .recurrence($0) }
-            
-        default:
+        guard let recordType = RecordType(rawValue: type) else {
             reader.report(.form, at: JSONPointer())
             return nil
+        }
+        
+        let form: RecordForm?
+        switch recordType {
+        case .entity:
+            form = Entity(&object, reader: reader).map { .entity($0) }
+            
+        case .event:
+            form = Event(&object, reader: reader).map { .event($0) }
+            
+        case .statement:
+            form = Statement(&object, reader: reader).map { .statement($0) }
+            
+        case .route:
+            form = Route(&object, reader: reader).map { .route($0) }
+            
+        case .rule:
+            form = Rule(&object, reader: reader).map { .rule($0) }
+            
+        case .open:
+            form = OpenQuestion(&object, reader: reader).map { .open($0) }
+            
+        case .branch:
+            form = Branch(&object, reader: reader).map { .branch($0) }
+            
+        case .calendar:
+            form = WorldCalendar(&object, reader: reader).map { .calendar($0) }
+            
+        case .recurrence:
+            form = Recurrence(&object, reader: reader).map { .recurrence($0) }
         }
         object.close(in: reader)
         guard reader.problemCount == start, let form else { return nil }

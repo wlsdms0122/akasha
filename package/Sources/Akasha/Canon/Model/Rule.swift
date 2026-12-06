@@ -6,6 +6,11 @@
 /// A record of type `rule`: a rule of the world in the author's words, which Akasha does not read.
 struct Rule: Equatable {
     // MARK: - Property
+    /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
+    static let fields = [
+        #""text": <string>, a rule of the world in the author's words; Akasha does not read it"#
+    ]
+    
     let text: String
     
     // MARK: - Initializer
