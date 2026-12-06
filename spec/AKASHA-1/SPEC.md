@@ -95,10 +95,10 @@ A refused batch changes nothing.
 A refusal is a JSON object:
 
 ```
-{"refused": {"stage": <stage>, "reasons": [<reason>, ...]}, "impact"?: <impact>}
+{"refused": {"stage": <stage>, "reasons": [<reason>, ...]}, "impact"?: <impact>, "cut"?: true}
 ```
 
-`stage` is `"shape"`, `"reference"`, `"time"` or `"checks"`, and `impact` is written at the checks stage only. A refusal lists every reason its stage finds, and a reason is an object whose fields depend on the stage:
+`stage` is `"shape"`, `"reference"`, `"time"` or `"checks"`, and `impact` is written at the checks stage only. `cut` is written where the refusal is cut: some of the work that made it stopped at a bound ([AKASHA-10](../AKASHA-10/SPEC.md#search-limit)); a reason's `allows` is then an outer bound, and its `by` may list more changes than the exact one. A refusal lists every reason its stage finds, and a reason is an object whose fields depend on the stage:
 
 | stage | field | value |
 |---|---|---|
@@ -130,7 +130,7 @@ Reasons are ordered by their fields in the order the table gives them, and at th
 
 ### Acceptance
 
-An accepted batch replaces the world with the copy and reports its **impact**: what differs between the world before and the world after. The impact is a JSON object with the seven parts below, each an array of entries. Where the world before does not pass the stages (a world written under an earlier version of this specification, [AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), it has no histories to compare with: the impact lists `records` only, and its other parts are empty.
+An accepted batch replaces the world with the copy and reports its **impact**: what differs between the world before and the world after. The impact is a JSON object with the seven parts below, each an array of entries, and with `"cut": true` where it is cut: some of the work that made it stopped at a bound ([AKASHA-10](../AKASHA-10/SPEC.md#search-limit)). A cut impact's ranges are outer bounds, a truth `"undecided"` in it may be one a larger search limit decides, and the batch it accepts may be one a larger limit refuses. Where the world before does not pass the stages (a world written under an earlier version of this specification, [AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), it has no histories to compare with: the impact lists `records` only, and its other parts are empty.
 
 | part | lists | entry |
 |---|---|---|
