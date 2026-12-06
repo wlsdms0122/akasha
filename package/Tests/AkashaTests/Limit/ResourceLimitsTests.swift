@@ -21,10 +21,10 @@ struct ResourceLimitsTests {
         
         // Then
         #expect(ResourceLimit.allCases.map(\.name) == [
-            "visits", "solutions", "alternatives", "stage_choices", "fit_searches", "periodic_routes",
-            "tightening_rounds", "granule_steps"
+            "visits", "solutions", "stage_choices", "fit_searches", "periodic_routes", "tightening_rounds",
+            "granule_steps"
         ])
-        #expect(values == [200_000, 64, 64, 256, 64, 6, 2_000, 4_096])
+        #expect(values == [200_000, 64, 256, 64, 6, 2_000, 4_096])
     }
     
     @Test("a limit set on its own moves no other")
@@ -36,7 +36,7 @@ struct ResourceLimitsTests {
         let values = ResourceLimit.allCases.map { sut[$0] }
         
         // Then
-        #expect(values == [1, 64, 64, 256, 64, 6, 2_000, 9_007_199_254_740_991])
+        #expect(values == [1, 64, 256, 64, 6, 2_000, 9_007_199_254_740_991])
     }
     
     @Test("a count past its limit is refused and names the limit as cut, and one within it does not")
@@ -50,7 +50,7 @@ struct ResourceLimitsTests {
             sut.allows(2, within: .visits),
             sut.allows(2, within: .solutions),
             sut.allows(2, within: .visits),
-            sut.allows(64, within: .alternatives)
+            sut.allows(64, within: .fitSearches)
         ]
         
         // Then
