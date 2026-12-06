@@ -63,7 +63,7 @@ A **date** names units from the first, without a gap: `{"year": 320, "month": 6,
 
 ### Entity and place ([AKASHA-5](spec/AKASHA-5/SPEC.md#entities))
 
-Fields: `kind` (a string; `"place"` is the one kind Akasha reads), and optional `name`, `aliases`, `within` (places only: the place that holds it), `attributes` (key to any JSON value, before any event changes it), `relations` (`[{"relation", "b"}]`).
+Fields: `kind` (a string; `"place"` is the one kind Akasha reads), and optional `name`, `aliases`, `within` (places only: the place that holds it), `attributes` (key to any JSON value, before any event changes it), `relations` (`[{"relation", "b", "value"?}]`).
 
 ```json
 {"type": "entity", "id": "mill", "kind": "place", "name": "the mill", "within": "millford", "attributes": {"state": "working"}}
@@ -82,7 +82,7 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
 |---|---|
 | `exists` | `entity` alone: the start of its first stage, a birth; with `"ends": true` and optional `stage`: a stop, a death; with `"from": <event id or ids>` and optional `lived`: a later stage ([AKASHA-8](spec/AKASHA-8/SPEC.md#stages-and-personal-time)) |
 | `attribute` | `entity`, `key`, `value` (`null` for none) |
-| `relation` | `a`, `relation`, `b`, optional `"ends": true` |
+| `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
 | `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` or `"ends": true`, optional `way` without `ends` |
 | `says` | `entity`, optional `to` (entity ids), `claim` (a proposition) |
@@ -94,6 +94,8 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
  "participants": [{"entity": "ada", "role": "bride"}, {"entity": "cole", "role": "groom"}, {"entity": "bram"}],
  "effects": [{"kind": "relation", "a": "ada", "relation": "spouse", "b": "cole"}]}
 ```
+
+A relation with a `value` keeps one value per `a`, `relation` and `b`, as an attribute keeps one per key: after `{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "name"}`, Lia no longer calls Kain `"nunim"`.
 
 Leave out what the author has not decided. An event without `time` lies wherever the other records allow, and Akasha lists it as an open `time` question.
 
@@ -162,7 +164,7 @@ A **proposition** ([AKASHA-2](spec/AKASHA-2/SPEC.md#propositions)) is one of the
 | `{"elapsed": {"from", "to", "value"}}` | anchor `to` lies the span `value` after anchor `from` |
 | `{"precedes": {"a", "b"}}` | event `a` ends no later than event `b` starts |
 | `{"when": {"point", "time"}}` | the anchor lies where the time places it |
-| `{"fluent": <fluent>, "stage"?, "at"}` | the fluent holds; a fluent is `{"attribute": {"entity", "key", "value"}}` or `{"relation": {"a", "relation", "b"}}` |
+| `{"fluent": <fluent>, "stage"?, "at"}` | the fluent holds; a fluent is `{"attribute": {"entity", "key", "value"}}` or `{"relation": {"a", "relation", "b", "value"?}}` |
 | `{"not": <proposition>}` | the inner one does not hold |
 | `{"in": <branch id>, "holds": <proposition>}` | the inner one holds in that branch |
 | `{"text": <string>, "truth"?: true or false}` | the recorder says so; not evaluated |
