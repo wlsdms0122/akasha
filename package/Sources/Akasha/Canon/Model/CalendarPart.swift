@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// A part: a named stretch inside every granule of a unit or a cycle, such as a season or a time of day (AKASHA-3,
-/// The calendar record).
+/// A part: a named stretch inside every granule of a unit or a cycle, such as a season or a time of day.
 struct CalendarPart: Equatable {
     // MARK: - Property
     let name: String

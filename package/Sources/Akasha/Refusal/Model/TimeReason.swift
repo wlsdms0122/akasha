@@ -13,10 +13,10 @@ struct TimeReason: PhaseReason {
     /// From a JSON Pointer within the record to the value there, as the record writes it, for each value of the
     /// record that makes a time constraint.
     let constraints: JSONObject
-    /// One for each point those constraints place, in the order of AKASHA-1, Refusals.
+    /// One for each point those constraints place, in the order refusals are written in.
     let points: [PointRange]
     /// For a statement whose proposition reads an `attribute` or `relation` fluent, what the records but the statement
-    /// give each fluent it reads, in the order of AKASHA-1, Refusals; `nil` elsewhere, where it is not written.
+    /// give each fluent it reads, in the order refusals are written in; `nil` elsewhere, where it is not written.
     let fluents: [FluentReading]?
     
     var members: [JSONMember] {

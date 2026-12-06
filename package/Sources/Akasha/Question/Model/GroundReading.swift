@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A reading of an `open` item's grounds (AKASHA-6, Grounds): a thing and its values over the histories of one side.
+/// A reading of an `open` item's grounds: a thing and its values over the histories of one side.
 struct GroundReading: Equatable {
     // MARK: - Property
     let thing: JSONValue

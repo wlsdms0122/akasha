@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// The `travel` check (AKASHA-11, Checks), run in each branch (AKASHA-9, Checking). A pair is reported where it fails
-/// in every history. The bounds `History` gives may be looser than the histories, so each condition is read the way
-/// that refuses no world with a history in which the pair is fine: a pair is compared only where what contains each
-/// place is the same in every history and each stay may mean its stage alone, and its travel time is the weakest over
-/// the routes and means the trip may have.
+/// The `travel` check, run in each branch. A pair is reported where it fails in every history. The bounds `History`
+/// gives may be looser than the histories, so each condition is read the way that refuses no world with a history in
+/// which the pair is fine: a pair is compared only where what contains each place is the same in every history and each
+/// stay may mean its stage alone, and its travel time is the weakest over the routes and means the trip may have.
 struct TravelCheck {
     // MARK: - Property
     private let history: History
@@ -179,9 +178,9 @@ struct TravelCheck {
         return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
     }
     
-    /// The means the trip between the two may have (AKASHA-11, Routes): where one stay ends by the other's start in
-    /// every history, the later's `means` where no other stay may lie between and none where the later has none;
-    /// otherwise none or the `means` of either.
+    /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
+    /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
+    /// `means` of either.
     private func means(_ pair: (first: Whereabout, second: Whereabout), others: [Whereabout]) -> [String?] {
         var order: (earlier: Whereabout, later: Whereabout)?
         if isEnded(pair.first) && mustPrecede(pair.first.to, pair.second.from) {

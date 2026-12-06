@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// Gathers the open questions of a world in a branch (AKASHA-6, Open questions; AKASHA-4, Open questions; AKASHA-11,
-/// Open questions; AKASHA-2, Claims), over the records that hold there and the histories of that branch, in the order
-/// of the kinds and then by key. An `"undecided"` claim is listed as an open one is (AKASHA-6, Answers). Both the
+/// Gathers the open questions of a world in a branch, over the records that hold there and the histories of that
+/// branch, in the order of the kinds and then by key. An `"undecided"` claim is listed as an open one is. Both the
 /// `open` question and an impact's `open` read them here.
 struct OpenQuestionReader {
     // MARK: - Property

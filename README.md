@@ -10,8 +10,6 @@ Akasha keeps the records of one fictional world, the **canon**, and answers ques
 - The records allow one or more histories, each a model of the records (a solution of their constraints); branching-time logic's "history" is what Akasha calls a branch. A proposition is `"true"` when it holds in every history, `"false"` when it holds in none, and `"open"` otherwise, supervaluation's indeterminate value.
 - Akasha does the arithmetic: dates, ages, elapsed time, travel, who knows what and when. You state what was said and compute nothing.
 
-The model, its terms and the list of specs are in [spec/README.md](spec/README.md). Each section below links the spec that decides the details.
-
 ## 2. Build and run
 
 ```
@@ -28,7 +26,7 @@ akasha help ask        # every question with the form of its input
 akasha apply --help    # --help after a command is that command's help
 ```
 
-Every command but `help` writes one JSON value to standard output. The exit status is 0 when it answered or accepted, 1 when it refused (the refusal is on standard output), and 2 when it could not run (standard output is empty and one line on standard error says why: arguments not of a form, a path that exists, a path that is not a folder, or a file that cannot be opened or made). The commands are [AKASHA-10](spec/AKASHA-10/SPEC.md). The bundle, the export and import are [AKASHA-7](spec/AKASHA-7/SPEC.md).
+Every command but `help` writes one JSON value to standard output. The exit status is 0 when it answered or accepted, 1 when it refused (the refusal is on standard output), and 2 when it could not run (standard output is empty and one line on standard error says why: arguments not of a form, a path that exists, a path that is not a folder, or a file that cannot be opened or made).
 
 ## 3. The working loop
 
@@ -89,7 +87,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### What is still undecided
 
-`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `open` records the author wrote, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
+`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `open` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
 
 ### Why an answer is open
 
@@ -140,11 +138,11 @@ Akasha answers from what is written and nothing more. These rules explain most s
 
 ## 6. Batches and records
 
-A batch ([AKASHA-1](spec/AKASHA-1/SPEC.md#batches)) is `{"rationale": <string>, "ops": [<op>]}` with at least one op. An op is `{"op": "put", "record": <record>}`, which inserts the record or replaces the record with the same id whole, or `{"op": "delete", "id": <id>}`. A put never merges fields: to change one field, put the whole record again.
+A batch is `{"rationale": <string>, "ops": [<op>]}` with at least one op. An op is `{"op": "put", "record": <record>}`, which inserts the record or replaces the record with the same id whole, or `{"op": "delete", "id": <id>}`. A put never merges fields: to change one field, put the whole record again.
 
 Every record has a `type` and an `id`. An id is unique across all types and matches `[a-z][a-z0-9_-]*`, at most 200 characters. A field its type does not give refuses at the shape phase. Leave an optional field out rather than writing `null`: `"name": null` refuses with `form`.
 
-### Calendar ([AKASHA-3](spec/AKASHA-3/SPEC.md))
+### Calendar
 
 A world that holds any time, date or span holds exactly one calendar without `base`, the reference calendar. Fields: `units` (biggest first; each `{"name", "per"?, "first"?}`, `per` required on every unit but the first, `first` default 1; `per` may be an array with one count for each granule of the unit before it, such as the days of each month, where that unit has an integer `per`), and optional `epoch`, `cycles` (`{"name", "unit", "per", "start"}`), `parts` (`{"name", "of", "from", "to"}`), `eras` (`{"name", "start"}`), `age` (`{"unit", "first"?}`). Other calendars add `base` and `start`. Without `age`, an age counts whole granules of the first unit, years here, from the birth instant. With `age`, it counts them from the start of the granule of `unit` that holds the birth to the start of the one that holds the instant, the first granule counting as `first` (default 0): `{"unit": "day"}` makes someone 73 on her birthday even when the hour of her birth is unknown, and `{"unit": "year", "first": 1}` makes a child 1 at birth and one more each new year.
 
@@ -157,7 +155,7 @@ A world that holds any time, date or span holds exactly one calendar without `ba
 
 A **date** names units from the first, without a gap: `{"year": 320, "month": 6, "day": 14}`. A **span** is a length in units: `{"day": 3}`, `{"month": 1, "day": 3}`. Wherever a span goes, a range of spans may go instead, for a length known only within bounds: `{"least": {"year": 10000000}, "most": {"year": 100000000}}` is ten to a hundred million years. `least` may place no farther than `most` from any granule, and nearer from some; ends that place alike from every granule are the span itself and refuse.
 
-### Entity and place ([AKASHA-5](spec/AKASHA-5/SPEC.md#entities))
+### Entity and place
 
 Fields: `kind` (a string; `"place"` is the one kind Akasha reads), and optional `name`, `aliases`, `within` (places only: the place that holds it), `attributes` (key to any JSON value, before any event changes it), `relations` (`[{"relation", "b", "value"?}]`).
 
@@ -166,17 +164,17 @@ Fields: `kind` (a string; `"place"` is the one kind Akasha reads), and optional 
 {"type": "entity", "id": "bram", "kind": "person", "name": "Bram", "aliases": ["the miller"]}
 ```
 
-### Event ([AKASHA-5](spec/AKASHA-5/SPEC.md#events), [AKASHA-8](spec/AKASHA-8/SPEC.md#events-in-time))
+### Event
 
 Fields: `summary`, and optional `place`, `participants`, `involves` (`[{"entity", "stage"?}]`, concerned but not present), `time`, `duration` (a span), `end` (a time), `public` (`true`: everyone comes to know it), `others` (`true`: more were present than listed), `uses`, `effects`, `occurrence_of` (a recurrence id), `branches`.
 
 A **participant entry** is `{"entity", "stage"?, "role"?, "place"?, "from"?, "to"?, "lived"?, "knows"?}`. `from` and `to` are anchors or times that bound this entity's presence inside the event; `"knows": false` means taking part is not a way of knowing the event.
 
-An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
+An **effect** has a `kind`:
 
 | kind | fields |
 |---|---|
-| `exists` | `entity` alone: the start of its first stage, a birth; with `"ends": true` and optional `stage`: a stop, a death; with `"from": <event id or ids>` and optional `lived`: a later stage ([AKASHA-8](spec/AKASHA-8/SPEC.md#stages-and-personal-time)) |
+| `exists` | `entity` alone: the start of its first stage, a birth; with `"ends": true` and optional `stage`: a stop, a death; with `"from": <event id or ids>` and optional `lived`: a later stage |
 | `attribute` | `entity`, `key`, `value` (`null` for none) |
 | `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
@@ -184,7 +182,7 @@ An **effect** has a `kind` ([AKASHA-5](spec/AKASHA-5/SPEC.md#effects)):
 | `says` | `entity`, optional `to` (entity ids), `that` (a proposition) |
 | `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
 
-An `attribute` effect, and a `relation`, `learns` or `believes` effect without `ends`, may hold `lasts`, a span: how long what it starts holds when no other change stops it ([AKASHA-5](spec/AKASHA-5/SPEC.md#lapses)).
+An `attribute` effect, and a `relation`, `learns` or `believes` effect without `ends`, may hold `lasts`, a span: how long what it starts holds when no other change stops it.
 
 ```json
 {"type": "event", "id": "ev_wedding", "summary": "Ada marries Cole in Saltharbour",
@@ -197,7 +195,7 @@ A relation with a `value` keeps one value per `a`, `relation` and `b`, as an att
 
 Leave out what the author has not decided. An event without `time` lies wherever the other records allow, and Akasha lists it as an open `time` question.
 
-### Route ([AKASHA-11](spec/AKASHA-11/SPEC.md#routes))
+### Route
 
 Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
 
@@ -205,7 +203,7 @@ Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), an
 {"type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}}
 ```
 
-### Statement and claims ([AKASHA-2](spec/AKASHA-2/SPEC.md#statements))
+### Statement and claims
 
 A **statement** is a proposition the canon asserts: `holds`, and optional `branches`. It narrows the histories to those where it is true, so it can refuse a later batch at the time phase.
 
@@ -214,7 +212,7 @@ A **statement** is a proposition the canon asserts: `holds`, and optional `branc
  "holds": {"not": {"knows": {"entity": "cole", "event": "ev_fire", "at": "ev_wedding"}}}}
 ```
 
-The canon is an open world: a record not yet written is not evidence. Before a fluent's first change, each history gives it a value of its own ([AKASHA-5](spec/AKASHA-5/SPEC.md#fluents)), so if Teo takes the shard in `ev_take` and nothing else is written, whether he holds it before `ev_take` is `"open"`, and `truth` with `"grounds": true` names `{"initial": ...}` as what decides it. A writer who knows he did not hold it says so with a statement, and the answer becomes `"false"`:
+The canon is an open world: a record not yet written is not evidence. Before a fluent's first change, each history gives it a value of its own, so if Teo takes the shard in `ev_take` and nothing else is written, whether he holds it before `ev_take` is `"open"`, and `truth` with `"grounds": true` names `{"initial": ...}` as what decides it. A writer who knows he did not hold it says so with a statement, and the answer becomes `"false"`:
 
 ```json
 {"type": "statement", "id": "st_no_shard_before",
@@ -223,7 +221,7 @@ The canon is an open world: a record not yet written is not evidence. Before a f
 
 A **claim** is not a record. It is the proposition of a `says` effect, or of a `believes` effect without `ends`, named `<event id>/<n>` with *n* the effect's index in `effects`. A claim never refuses a batch; Akasha computes its truth. Reordering an event's effects renames its claims.
 
-### Rule, open question, branch ([AKASHA-5](spec/AKASHA-5/SPEC.md#rules-open-questions-and-branches), [AKASHA-9](spec/AKASHA-9/SPEC.md))
+### Rule, open question, branch
 
 ```json
 {"type": "rule", "id": "rl_millers", "text": "Only a guild miller may grind grain inside Millford."}
@@ -240,7 +238,7 @@ Akasha does not read a rule's text. A world with branch records has branches: an
  "participants": [{"entity": "bram"}], "effects": [{"kind": "location", "entity": "bram", "place": "millford", "means": "horse"}]}
 ```
 
-### Recurrence ([AKASHA-5](spec/AKASHA-5/SPEC.md#recurrences))
+### Recurrence
 
 Fields: `summary`, `first` (a time), `every` (a span), and optional `until` (an anchor), `branches`. An occurrence is recorded as an event with `occurrence_of` only when something is said about it.
 
@@ -255,7 +253,7 @@ Every example in this section was put together in one batch and accepted by a dr
 
 ## 7. Propositions and time
 
-A **proposition** ([AKASHA-2](spec/AKASHA-2/SPEC.md#propositions)) is one of these objects. Fields with `?` are optional.
+A **proposition** is one of these objects. Fields with `?` are optional.
 
 | form | holds when |
 |---|---|
@@ -275,9 +273,9 @@ A **proposition** ([AKASHA-2](spec/AKASHA-2/SPEC.md#propositions)) is one of the
 | `{"in": <branch id>, "holds": <proposition>}` | the inner one holds in that branch |
 | `{"text": <string>, "truth"?: true or false}` | the recorder says so; not evaluated |
 
-An **anchor** ([AKASHA-8](spec/AKASHA-8/SPEC.md#points)) names a point of an event: `{"event": "ev_fire", "point": "start"}` or `"end"` names either point, and `"ev_fire"` alone is its end as the anchor of an `after` form and its start everywhere else. Every `at` is an anchor or a time; at a time, a proposition is true when it holds at some instant the time allows.
+An **anchor** names a point of an event: `{"event": "ev_fire", "point": "start"}` or `"end"` names either point, and `"ev_fire"` alone is its end as the anchor of an `after` form and its start everywhere else. Every `at` is an anchor or a time; at a time, a proposition is true when it holds at some instant the time allows.
 
-A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an array of forms that all hold:
+A **time** is one form, or an array of forms that all hold:
 
 | form | the point lies in |
 |---|---|
@@ -286,11 +284,11 @@ A **time** ([AKASHA-8](spec/AKASHA-8/SPEC.md#time-forms)) is one form, or an arr
 | `{"after": <anchor>}` | after the anchor's point, not at it, without end; `before` likewise |
 | `{"part": <part>}` | that part of any granule: at night, in summer |
 
-`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. A `time` places the start, and the end too unless `duration` or `end` is given: ten days that end before the fire are `"duration": {"day": 10}, "end": {"before": "ev_fire"}`, while `"time": {"before": "ev_fire"}` with that `duration` only begins before it. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written as [AKASHA-8](spec/AKASHA-8/SPEC.md#ranges-lengths-and-ages) gives: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
+`{"after": "ev_fire"}` is after the fire was over, wholly outside it, and `{"before": "ev_fire"}` before it began. A `time` places the start, and the end too unless `duration` or `end` is given: ten days that end before the fire are `"duration": {"day": 10}, "end": {"before": "ev_fire"}`, while `"time": {"before": "ev_fire"}` with that `duration` only begins before it. Within five days after it is the array `[{"after": "ev_fire"}, {"after": "ev_fire", "offset": {"least": {"day": 0}, "most": {"day": 5}}}]`. `{"after": {"event": "ev_fire", "point": "start"}, "offset": {"day": 0}, "part": "night"}` is the night of the day the fire began. Offsets count calendar granules, not lengths. Ranges, lengths and ages in answers are written this way: a range is `{"earliest": <date or null>, "latest": <date or null>}`, a length is `{"least": <bound or null>, "most": <bound or null>}` with a bound `{"value", "strict"}` in the last unit, and ages are `{"least", "most"}` or `null`.
 
 ## 8. Questions
 
-Every question takes a JSON object on standard input and answers a JSON object ([AKASHA-6](spec/AKASHA-6/SPEC.md#questions)). `akasha help ask` lists the same inputs.
+Every question takes a JSON object on standard input and answers a JSON object. `akasha help ask` lists the same inputs.
 
 | question | input | answer |
 |---|---|---|
@@ -307,14 +305,14 @@ Every question takes a JSON object on standard input and answers a JSON object (
 | `truth` | `{"items": [{"label", "proposition"}], "marks"?, "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
-| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `open` records, events with no settled time, and the other kinds [AKASHA-6](spec/AKASHA-6/SPEC.md#open-questions) lists |
+| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `open` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
-A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case the implementation did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item ([AKASHA-6](spec/AKASHA-6/SPEC.md#grounds)). An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
+A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case Akasha did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item. An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
 ## 9. Reading a refusal and an impact
 
-A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"phase", "reasons"}, "impact"?}`. The phases run in order, and the first that finds anything refuses:
+A refusal is `{"refused": {"phase", "reasons"}, "impact"?}`. The phases run in order, and the first that finds anything refuses:
 
 1. `shape`: the batch and the records have their forms. A reason has `op` (index in `ops`), `id`, `file`, `field` (a JSON Pointer into the record) and `problem` (`missing`, `extra`, `form`, `absent`, `count`, `cycle`, `locked` or `version`). A misspelt field is `extra`, and so is `within` on a person:
    `{"refused": {"phase": "shape", "reasons": [{"field": "/nmae", "file": null, "id": "dara", "op": 0, "problem": "extra"}, {"field": "/within", "file": null, "id": "dara", "op": 0, "problem": "extra"}]}}`
@@ -323,7 +321,7 @@ A refusal ([AKASHA-1](spec/AKASHA-1/SPEC.md#refusals)) is `{"refused": {"phase",
 3. `time`: the records allow at least one history. The reasons are a minimal conflicting set of records, each with `constraints` (the values of the record that constrain time) and `points` (the range the rest of the set allows each point). Change or drop one of them.
 4. `checks`: each check holds in some history. The only check is `travel`: a reason gives `entity`, `stays` (the two events), `gap` (the most time between them), `needed` and `route`. A checks refusal also carries the `impact` the batch would have had.
 
-An accepted batch writes its **impact** ([AKASHA-1](spec/AKASHA-1/SPEC.md#acceptance)), seven arrays: `records` (added, replaced or deleted, with an added event's range and a replaced record's changed fields), `moved` (events whose range changed), `order` (pairs of events whose order changed), `age` (participants' ages at their events), `fluent` (fluents and knowing that changed at an event), `truth` (claims and statements whose truth changed), and `open` (open questions opened or closed). Read it after every batch: a change you did not expect in `moved`, `truth` or `fluent` means the batch says more than you meant.
+An accepted batch writes its **impact**, seven arrays: `records` (added, replaced or deleted, with an added event's range and a replaced record's changed fields), `moved` (events whose range changed), `order` (pairs of events whose order changed), `age` (participants' ages at their events), `fluent` (fluents and knowing that changed at an event), `truth` (claims and statements whose truth changed), and `open` (open questions opened or closed). Read it after every batch: a change you did not expect in `moved`, `truth` or `fluent` means the batch says more than you meant.
 
 ## 10. A worked example
 

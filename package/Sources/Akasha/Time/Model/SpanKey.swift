@@ -3,8 +3,7 @@
 //  Akasha
 //
 
-/// One key of a span as granules of a chain unit: a cycle's key counts `per` granules of its unit for each cycle
-/// (AKASHA-3, Spans).
+/// One key of a span as granules of a chain unit: a cycle's key counts `per` granules of its unit for each cycle.
 struct SpanKey: Equatable {
     // MARK: - Property
     let level: Int

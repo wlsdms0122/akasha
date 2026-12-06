@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// An id a record refers to, where, and what the record it names must be (AKASHA-1, Validation, the reference phase).
+/// An id a record refers to, where, and what the record it names must be.
 struct Reference: Equatable {
     // MARK: - Property
     let pointer: JSONPointer

@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// What an entry of an impact's `fluent` reads of a participant (AKASHA-1, Acceptance): a fluent, knowing an event or
-/// a proposition, or believing a proposition. A proposition is held with its value as a record writes it, which
-/// `holds` repeats.
+/// What an entry of an impact's `fluent` reads of a participant: a fluent, knowing an event or a proposition, or
+/// believing a proposition. A proposition is held with its value as a record writes it, which `holds` repeats.
 enum FluentTopic: Equatable {
     // MARK: - Property
     case fluent(Fluent)

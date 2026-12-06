@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// Reads an impact's `age` in one branch (AKASHA-1, Acceptance).
+/// Reads an impact's `age` in one branch.
 ///
 /// An entry before is the one of the event before with the same entity and `stage`, matched in their order, or, where
 /// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start. A

@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-/// How far one point lies after another over the histories the records allow, as a length is written (AKASHA-8,
-/// Ranges, lengths and ages): `least` the greatest number no distance is below and `most` the least none is above,
-/// each strict where no history reaches it, `nil` where unbounded on that side.
+/// How far one point lies after another over the histories the records allow, as a length is written: `least` the
+/// greatest number no distance is below and `most` the least none is above, each strict where no history reaches it,
+/// `nil` where unbounded on that side.
 struct DistanceRange: Equatable {
     // MARK: - Property
     let least: Bound?
     let most: Bound?
     
-    /// The members of a length as AKASHA-8 writes it.
+    /// The members of a length as JSON.
     var members: [JSONMember] {
         [JSONMember(name: "least", value: Self.json(of: least)), JSONMember(name: "most", value: Self.json(of: most))]
     }

@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A record of type `rule`: a rule of the world in the author's words, which Akasha does not read (AKASHA-5).
+/// A record of type `rule`: a rule of the world in the author's words, which Akasha does not read.
 struct Rule: Equatable {
     // MARK: - Property
     let text: String

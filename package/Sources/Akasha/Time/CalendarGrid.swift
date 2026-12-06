@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// A calendar's granules on world time (AKASHA-3, Instants and granules). A granule of a chain unit is named by its
-/// position: the index of its granule of the first unit, which is numbered by every integer from 0 at the first
-/// unit's `first`, and below it each granule's number inside its parent less that unit's `first`. Instants are counted
-/// from the calendar's start in granules of the reference calendar's last unit, `tick` of them to one of its own last
-/// unit. Every number is exact: one past `Int`'s range throws.
+/// A calendar's granules on world time. A granule of a chain unit is named by its position: the index of its granule of
+/// the first unit, which is numbered by every integer from 0 at the first unit's `first`, and below it each granule's
+/// number inside its parent less that unit's `first`. Instants are counted from the calendar's start in granules of the
+/// reference calendar's last unit, `tick` of them to one of its own last unit. Every number is exact: one past `Int`'s
+/// range throws.
 struct CalendarGrid {
     // MARK: - Property
     let calendar: WorldCalendar
@@ -165,7 +165,7 @@ struct CalendarGrid {
     }
     
     /// The positions a date names by level, `nil` for a unit it leaves out: each number less its unit's `first`, and
-    /// in a date with an era the first unit's from the era's first granule, as 0 (AKASHA-3, Instants and granules).
+    /// in a date with an era the first unit's from the era's first granule, as 0.
     func positions(of date: CalendarDate) throws(TimeOverflow) -> [Int?] {
         var positions: [Int?] = []
         for (level, unit) in calendar.units.enumerated() {

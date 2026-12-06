@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A shape reason's `branch`, written only in a world with branches (AKASHA-1, Refusals; AKASHA-9, Checking).
+/// A shape reason's `branch`, written only in a world with branches.
 enum ReasonBranch: Equatable {
     // MARK: - Property
     case unwritten

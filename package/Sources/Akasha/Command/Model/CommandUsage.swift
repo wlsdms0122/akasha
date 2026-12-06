@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// How one command is used, as `help` writes it (AKASHA-10, Commands).
+/// How one command is used, as `help` writes it.
 struct CommandUsage: Equatable {
     // MARK: - Property
     /// The command's name, its first argument.

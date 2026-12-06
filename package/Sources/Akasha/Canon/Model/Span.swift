@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A span (AKASHA-3), held in its JSON form until its calendar reads it.
+/// A span, held in its JSON form until its calendar reads it.
 struct Span: Equatable {
     // MARK: - Property
     let object: JSONObject
@@ -26,7 +26,7 @@ struct Span: Equatable {
     // MARK: - Public
     /// Its unit, the finest of its keys, a cycle being coarser than its unit, where it is of `calendar`'s form: its
     /// keys besides `calendar` name units or cycles, at least one, each holding a non-negative integer, and with one
-    /// cycle at most only the cycle's unit and the chain units after it (AKASHA-3, Spans).
+    /// cycle at most only the cycle's unit and the chain units after it.
     func unit(in calendar: WorldCalendar, at pointer: JSONPointer, reader: FormReader) -> String? {
         let start = reader.problemCount
         var indices: [Int] = []

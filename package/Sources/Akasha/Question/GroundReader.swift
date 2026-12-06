@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads the things of an `open` item's grounds over the histories of one side (AKASHA-6, Grounds): the range of each
-/// point of an event, of a mark and of a participant entry, the length between each two points of the anchors and
-/// events the proposition names, and each thing a history fixes that has a node the side's histories hold. A thing
-/// with no node is free in every history of both sides, so its values do not differ and it is not read.
+/// Reads the things of an `open` item's grounds over the histories of one side: the range of each point of an event, of
+/// a mark and of a participant entry, the length between each two points of the anchors and events the proposition
+/// names, and each thing a history fixes that has a node the side's histories hold. A thing with no node is free in
+/// every history of both sides, so its values do not differ and it is not read.
 struct GroundReader {
     // MARK: - Property
     /// The names of the marks, by the ids of their events.

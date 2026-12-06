@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// The truth of a proposition across the histories the records allow (AKASHA-2, Truth), from a search of the records'
-/// constraints with the proposition's and one with its negation's. A search left with no history proves that no history
-/// has that side, so `true` and `false` are never wrong; a search cut at its limit proves nothing, and `RelaxedSearch`
-/// retries it over subsets of the records, which can only prove that none is left.
+/// The truth of a proposition across the histories the records allow, from a search of the records' constraints with
+/// the proposition's and one with its negation's. A search left with no history proves that no history has that side,
+/// so `true` and `false` are never wrong; a search cut at its limit proves nothing, and `RelaxedSearch` retries it over
+/// subsets of the records, which can only prove that none is left.
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -44,15 +44,15 @@ struct Supervaluation {
         return truths.contains(.undecided) ? .undecided : .open
     }
     
-    /// The truth across the histories of `branch` (AKASHA-9, Histories): the proposition is read there, over the
-    /// readings there. `nil` is the one branch of a world without branches.
+    /// The truth across the histories of `branch`: the proposition is read there, over the readings there. `nil` is the
+    /// one branch of a world without branches.
     func truth(of proposition: Proposition, in branch: String?) -> Truth {
         truth(of: proposition, in: branch, searching: search)
     }
     
-    /// The truth across the histories of `branch` taken over the constraints of the records in `subset` alone
-    /// (AKASHA-6, Items). A subset allows every history of the world and more, so a history found over it is not one
-    /// of the world, and the truth is never `open`.
+    /// The truth across the histories of `branch` taken over the constraints of the records in `subset` alone. A subset
+    /// allows every history of the world and more, so a history found over it is not one of the world, and the truth is
+    /// never `open`.
     func truth(of proposition: Proposition, in branch: String?, over subset: Set<String>) -> Truth {
         let constraints = records.filter { subset.contains($0.id) }.map(\.constraints)
         let search = RelaxedSearch(nodeCount: nodeCount, records: constraints)
@@ -67,10 +67,10 @@ struct Supervaluation {
         search.outcome(adding: added) != .empty
     }
     
-    /// The histories in which the proposition is true, or false where negated, in `branch` (AKASHA-6, Grounds): every
-    /// solution of every record's constraints with those the proposition or its negation makes, and the choices they
-    /// make, those read for what no record reads numbered as the solutions number them. `nil` where the search leaves
-    /// choices unvisited, as a side read without them may lack the proposition's constraint.
+    /// The histories in which the proposition is true, or false where negated, in `branch`: every solution of every
+    /// record's constraints with those the proposition or its negation makes, and the choices they make, those read for
+    /// what no record reads numbered as the solutions number them. `nil` where the search leaves choices unvisited, as
+    /// a side read without them may lack the proposition's constraint.
     func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide? {
         let network = TimeNetwork(
             nodeCount: nodeCount,
@@ -109,7 +109,7 @@ struct Supervaluation {
     }
     
     /// The truth across the histories of `branch` that the lapse of `effect`, at `index` of the event, happens for
-    /// what it stops (AKASHA-6, Answers; AKASHA-5, Lapses), knowing `knowing` for a `learns` effect.
+    /// what it stops, knowing `knowing` for a `learns` effect.
     func truth(ofLapse effect: Effect, at event: String, index: Int, knowing: Knowledge?, in branch: String?) -> Truth {
         let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
         

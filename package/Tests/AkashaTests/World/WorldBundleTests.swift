@@ -72,7 +72,7 @@ struct WorldBundleTests {
     }
     
     // MARK: - Test
-    @Test("create makes an empty world of the implementation's version, its tables declared as AKASHA-7 gives")
+    @Test("create makes an empty world of Akasha's version, its tables declared")
     func createsEmptyWorld() throws {
         // Given
         let declarations = [

@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// What a fluent is of, its fields but `value` (AKASHA-5, Fluents): of the fluents of one key, told apart by their
-/// value, at most one holds at a time, and an effect that starts one stops the others.
+/// What a fluent is of, its fields but `value`: of the fluents of one key, told apart by their value, at most one holds
+/// at a time, and an effect that starts one stops the others.
 enum FluentKey: Hashable {
     // MARK: - Property
     case attribute(entity: String, key: String)
@@ -24,7 +24,7 @@ enum FluentKey: Hashable {
         }
     }
     
-    /// The key as a fluent written without `value`, as AKASHA-6 writes `initial`.
+    /// The key as JSON: a fluent written without `value`.
     var json: JSONValue {
         .object(JSONObject(distinct: [JSONMember(name: name, value: .object(JSONObject(distinct: members)))]))
     }

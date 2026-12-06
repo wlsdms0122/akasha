@@ -4,7 +4,7 @@
 //
 
 /// An entry of an impact's `moved`: an event that exists before and after a batch, either of whose points has a
-/// different range (AKASHA-1, Acceptance).
+/// different range.
 struct MovedEvent: Equatable, Sendable {
     // MARK: - Property
     let id: String

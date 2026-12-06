@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// The text `help` writes (AKASHA-10, Commands): every command, the questions and the exit statuses, or one command
-/// and, for `ask`, each question with the form of its input (AKASHA-6, Questions).
+/// The text `help` writes: every command, the questions and the exit statuses, or one command and, for `ask`, each
+/// question with the form of its input.
 struct CommandHelp {
     // MARK: - Property
     /// The commands, in the order help lists them.
@@ -25,7 +25,7 @@ struct CommandHelp {
                 input: "a batch",
                 output: "the impact of the accepted batch, or the refusal",
                 details: [
-                    #"A batch is {"rationale": <string>, "ops": [<op>]}, with at least one op (AKASHA-1)."#,
+                    #"A batch is {"rationale": <string>, "ops": [<op>]}, with at least one op."#,
                     #"An op is {"op": "put", "record": <record>} or {"op": "delete", "id": <id>}."#,
                     "A put inserts the record, or replaces the record with the same id whole.",
                     "The batch is checked in four phases, shape, reference, time and checks.",
@@ -42,7 +42,7 @@ struct CommandHelp {
                 input: "the question's input",
                 output: "the answer, or the refusal",
                 details: [
-                    "<question> is one of the questions below, and its input is a JSON object (AKASHA-6).",
+                    "<question> is one of the questions below, and its input is a JSON object.",
                     "With --with, the question is asked of the copy of the world the batch in the file leaves, as a "
                         + "dry run would leave it, and the world is left as it was.",
                     #"In a world with branches an input may also hold "branch": <branch id>. Without it, a question "#
@@ -88,7 +88,7 @@ struct CommandHelp {
         ]
     }
     
-    /// What `--limit <name>=<n>` does (AKASHA-10, Resource limits).
+    /// What `--limit <name>=<n>` does.
     private static var limitDetails: [String] {
         [
             "With --limit <name>=<n>, the resource limit <name> is n, over the config file's value; akasha help "

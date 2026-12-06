@@ -3,11 +3,10 @@
 //  Akasha
 //
 
-/// `timeline` (AKASHA-6, Questions, Timeline): every event of the branch that each given field picks, with its range,
-/// `true` where it is picked in every history, `open` where in some and not others, or `undecided`, listed as `open`,
-/// in the order of their starts. `place` picks a reference whose `within` chain reaches it before any mover in every
-/// history; past a mover, where the reference's `located` there holds at some instant of its span, read with `during`
-/// as one proposition.
+/// `timeline`: every event of the branch that each given field picks, with its range, `true` where it is picked in
+/// every history, `open` where in some and not others, or `undecided`, listed as `open`, in the order of their starts.
+/// `place` picks a reference whose `within` chain reaches it before any mover in every history; past a mover, where the
+/// reference's `located` there holds at some instant of its span, read with `during` as one proposition.
 struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -74,7 +73,7 @@ struct TimelineQuestion: Question {
     
     // MARK: - Private
     /// The events in a topological order of the order of their starts (`History.startsBefore`), the least id in
-    /// ascending code point order first where more than one may come next (AKASHA-6, Timeline).
+    /// ascending code point order first where more than one may come next.
     private func ordered(_ events: [String]) -> [String] {
         let sorted = events.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         var successors = Array(repeating: [Int](), count: sorted.count)
@@ -173,9 +172,8 @@ struct TimelineQuestion: Question {
         required.first.map { world.supervaluation.truth(of: $0, in: branch) } ?? .true
     }
     
-    /// Its place references (AKASHA-11, Event fields read here), each with the instants it holds: its `place` over the
-    /// event, the `place` of each entry of its `participants` over the entry's presence, and the `place` of each
-    /// `location` effect at the event's end.
+    /// Its place references, each with the instants it holds: its `place` over the event, the `place` of each entry of
+    /// its `participants` over the entry's presence, and the `place` of each `location` effect at the event's end.
     private func references(of event: Event, id: String) -> [(place: String, span: Moment)] {
         let start = TimePoint.event(id, .start)
         let end = TimePoint.event(id, .end)
@@ -196,7 +194,7 @@ struct TimelineQuestion: Question {
         return references
     }
     
-    /// The event's range: `earliest` its start's, `latest` its end's (AKASHA-8, Ranges, lengths and ages).
+    /// The event's range: `earliest` its start's, `latest` its end's.
     private func entry(of event: String, truth: Truth) -> JSONValue {
         let start = world.history.timeRange(of: .event(event, .start))
         let end = world.history.timeRange(of: .event(event, .end))

@@ -10,7 +10,7 @@ enum GranuleStep {
     /// The start of the next granule.
     case next(Granularity)
     /// The start of the granule a span places after or before the one starting at the argument, key by key from its
-    /// coarsest, each finer number kept but past its parent's last, which it then is (AKASHA-3, Spans).
+    /// coarsest, each finer number kept but past its parent's last, which it then is.
     case placement(Granularity, keys: [SpanKey], direction: TimeDirection)
     
     var source: Granularity {

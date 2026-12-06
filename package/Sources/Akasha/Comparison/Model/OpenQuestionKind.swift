@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The kind of an open question (AKASHA-6, Open questions), in the order of its table.
+/// The kind of an open question, in the order of its table.
 enum OpenQuestionKind: String, CaseIterable {
     // MARK: - Property
     case open

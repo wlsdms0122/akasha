@@ -3,17 +3,17 @@
 //  Akasha
 //
 
-/// A batch refused at the first phase that finds anything (AKASHA-1, Validation), with every reason that phase finds.
+/// A batch refused at the first phase that finds anything, with every reason that phase finds.
 enum Refusal: Error, Equatable {
     // MARK: - Property
     case shape(PhaseRefusal<ShapeReason>)
     case reference(PhaseRefusal<ReferenceReason>)
     case time(PhaseRefusal<TimeReason>)
     /// Histories exist at the checks phase, so a batch's refusal reports the impact the batch would have had; a world
-    /// as stored that `ask` holds to the phases has none (AKASHA-7, Reading and changing the world).
+    /// as stored that `ask` holds to the phases has none.
     case checks(PhaseRefusal<CheckReason>, impact: Impact?)
     
-    /// As AKASHA-1, Refusals, writes it.
+    /// The refusal as JSON.
     var json: JSONValue {
         switch self {
         case let .shape(refusal):

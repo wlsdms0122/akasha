@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A top-level field whose values in two versions of a record are not equal (AKASHA-1, Acceptance).
+/// A top-level field whose values in two versions of a record are not equal.
 enum FieldChange: Equatable, Sendable {
     // MARK: - Property
     case added(String)

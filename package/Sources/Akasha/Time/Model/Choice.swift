@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// One finite choice a history makes (AKASHA-2, Truth) and the nodes that name it, as `ChoiceTable` reads them.
+/// One finite choice a history makes and the nodes that name it, as `ChoiceTable` reads them.
 enum Choice {
     // MARK: - Property
     /// The value of each `text` proposition with the string and no `truth`.

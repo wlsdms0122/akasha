@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// The lapse of a start whose effect holds `lasts` (AKASHA-5, Lapses), read in the start's stage: `start` and `point`
-/// are the start's reading and the lapse's.
+/// The lapse of a start whose effect holds `lasts`, read in the start's stage: `start` and `point` are the start's
+/// reading and the lapse's.
 struct Lapse {
     // MARK: - Property
     let start: PersonalPoint

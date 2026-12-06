@@ -3,9 +3,8 @@
 //  Akasha
 //
 
-/// One form of a time (AKASHA-8, Time forms), named by the first of `at`, `after`, `before` it holds, an `after` or
-/// a `before` an offset form with `offset` and a bound at the anchor's point without, and by `part` where it holds none
-/// of them.
+/// One form of a time, named by the first of `at`, `after`, `before` it holds, an `after` or a `before` an offset form
+/// with `offset` and a bound at the anchor's point without, and by `part` where it holds none of them.
 enum TimeForm: Equatable {
     // MARK: - Property
     case at(CalendarDate, part: PartList?)

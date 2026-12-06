@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// Why a command cannot run and exits 2 (AKASHA-10, Commands), as the one line it writes to standard error.
+/// Why a command cannot run and exits 2, as the one line it writes to standard error.
 enum CommandFailure: Equatable {
     // MARK: - Property
     /// The command-line arguments are not of a command's form.
@@ -16,7 +16,7 @@ enum CommandFailure: Equatable {
     case notFolder(URL)
     /// A file the command must read cannot be opened, or a file or folder it must make cannot be made.
     case file(String)
-    /// The config file cannot be read, or a line of it is not of its forms (AKASHA-10, Resource limits).
+    /// The config file cannot be read, or a line of it is not of its forms.
     case config(ConfigFault)
     
     /// The line written to standard error, with its line break.

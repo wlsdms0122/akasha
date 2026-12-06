@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// The truth of a proposition across the histories the records allow (AKASHA-2, Truth): its supervaluation, or
-/// `undecided` where the search bounded to decide it stops first or finds no placement it can confirm.
+/// The truth of a proposition across the histories the records allow: its supervaluation, or `undecided` where the
+/// search bounded to decide it stops first or finds no placement it can confirm.
 enum Truth: String, Equatable {
     // MARK: - Property
     /// True in every history.

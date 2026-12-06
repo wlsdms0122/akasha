@@ -5,8 +5,8 @@
 
 import Synchronization
 
-/// The resource limits one command works under (AKASHA-10, Resource limits): the value of each limit, and the limits
-/// some work stopped at, which the command's output names as `cut`.
+/// The resource limits one command works under: the value of each limit, and the limits some work stopped at, which the
+/// command's output names as `cut`.
 final class ResourceLimits: Sendable {
     // MARK: - Property
     // The limits of the work running now. A command sets its own for all the work it does.

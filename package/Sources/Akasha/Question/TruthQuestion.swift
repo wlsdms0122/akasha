@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// `truth` (AKASHA-6, Questions, Marks, Items): each item's truth in the order asked, over the histories with the marks
-/// placed in them, or `not-in-canon` where its proposition names an id the world does not hold or a record not of the
-/// type or kind its field requires. With `subset`, a truth is taken over the constraints of the records it names and of
-/// the marks alone. Marks no history can place refuse, with one reason at `/marks`. With `"grounds": true`, an item
-/// `true`, `false` or `open` holds what decides it (Grounds).
+/// `truth`: each item's truth in the order asked, over the histories with the marks placed in them, or `not-in-canon`
+/// where its proposition names an id the world does not hold or a record not of the type or kind its field requires.
+/// With `subset`, a truth is taken over the constraints of the records it names and of the marks alone. Marks no
+/// history can place refuse, with one reason at `/marks`. With `"grounds": true`, an item `true`, `false` or `open`
+/// holds what decides it.
 struct TruthQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false

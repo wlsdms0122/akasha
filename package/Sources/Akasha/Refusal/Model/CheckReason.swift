@@ -11,7 +11,7 @@ struct CheckReason: PhaseReason {
     let branch: String?
     let fields: [JSONMember]
     
-    /// The branch before the check's fields, which orders reasons by it first (AKASHA-1, Refusals).
+    /// The branch before the check's fields, which orders reasons by it first.
     var members: [JSONMember] {
         let branch = branch.map { [JSONMember(name: "branch", value: .string($0))] } ?? []
         
