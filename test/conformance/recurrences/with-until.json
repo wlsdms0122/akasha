@@ -1,0 +1,54 @@
+{
+ "rationale": "A yearly council until a last event at hour 5 of January 1 of year 3, held in year 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_last",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_c2",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "every": {
+     "year": 1
+    },
+    "until": "ev_last"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_u3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3
+     }
+    },
+    "occurrence_of": "rc_c2"
+   }
+  }
+ ]
+}

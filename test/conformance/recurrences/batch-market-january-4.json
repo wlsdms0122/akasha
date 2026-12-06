@@ -1,0 +1,40 @@
+{
+ "rationale": "A weekly market from January 3 of year 1, held on January 4 of year 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_market",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "every": {
+     "week": 1,
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_m4",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "occurrence_of": "rc_market"
+   }
+  }
+ ]
+}

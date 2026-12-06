@@ -1,0 +1,19 @@
+{
+ "rationale": "An occurrence of the council in year 0, before the first window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c0",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 0
+     }
+    },
+    "occurrence_of": "rc_council"
+   }
+  }
+ ]
+}

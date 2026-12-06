@@ -1,0 +1,43 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_t9",
+  "summary": "s",
+  "time": {
+   "at": {
+    "year": 1,
+    "month": 2,
+    "day": 9
+   }
+  },
+  "occurrence_of": "rc_tide"
+ },
+ "start": {
+  "earliest": {
+   "year": 1,
+   "month": 2,
+   "day": 9,
+   "hour": 12
+  },
+  "latest": {
+   "year": 1,
+   "month": 2,
+   "day": 9,
+   "hour": 23
+  }
+ },
+ "end": {
+  "earliest": {
+   "year": 1,
+   "month": 2,
+   "day": 9,
+   "hour": 12
+  },
+  "latest": {
+   "year": 1,
+   "month": 2,
+   "day": 9,
+   "hour": 23
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "rationale": "A recurrence of one branch and an occurrence in it where no window lies",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "b1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "b2"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_b",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "every": {
+     "year": 1
+    },
+    "branches": [
+     "b1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 2
+     }
+    },
+    "occurrence_of": "rc_b",
+    "branches": [
+     "b1"
+    ]
+   }
+  }
+ ]
+}

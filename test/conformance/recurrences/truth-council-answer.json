@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "council in year 5",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "ev_c5",
+     "rc_council"
+    ]
+   }
+  }
+ ]
+}

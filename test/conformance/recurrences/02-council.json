@@ -1,0 +1,37 @@
+{
+ "rationale": "A council on the first day of every year, and its occurrence in year 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_council",
+    "summary": "s",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "every": {
+     "year": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5
+     }
+    },
+    "occurrence_of": "rc_council"
+   }
+  }
+ ]
+}

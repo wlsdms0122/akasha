@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ev_b",
+  "branches": [
+   "b1"
+  ],
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 2,
+     "month": 2
+    }
+   },
+   "/occurrence_of": "rc_b"
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_b",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_b",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "rc_b",
+  "branches": [
+   "b1"
+  ],
+  "constraints": {
+   "/first": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   },
+   "/every": {
+    "year": 1
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "recurrence": "rc_b"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]
