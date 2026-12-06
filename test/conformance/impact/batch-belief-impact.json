@@ -1,0 +1,70 @@
+{
+ "records": [
+  {
+   "id": "ev_e",
+   "change": "added",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 3,
+     "hour": 0
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 3,
+     "hour": 23
+    }
+   }
+  }
+ ],
+ "moved": [],
+ "order": [
+  {
+   "a": "ev_e",
+   "b": "ev_s",
+   "old": null,
+   "new": "after"
+  },
+  {
+   "a": "ev_e",
+   "b": "ev_x",
+   "old": null,
+   "new": "before"
+  }
+ ],
+ "age": [],
+ "fluent": [
+  {
+   "event": "ev_x",
+   "holds": {
+    "believes": {
+     "entity": "mara",
+     "that": {
+      "text": "the well is dry"
+     },
+     "at": "ev_x"
+    }
+   },
+   "old": "open",
+   "new": "false"
+  }
+ ],
+ "truth": [
+  {
+   "claim": "ev_s/0",
+   "old": "open",
+   "new": "false"
+  }
+ ],
+ "open": [
+  {
+   "question": {
+    "kind": "claim",
+    "claim": "ev_s/0"
+   },
+   "change": "closed"
+  }
+ ]
+}

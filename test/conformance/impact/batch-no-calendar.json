@@ -1,0 +1,17 @@
+{
+ "rationale": "the calendar goes, and the event loses its day",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "cal"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s"
+   }
+  }
+ ]
+}

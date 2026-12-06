@@ -1,0 +1,3 @@
+{"rationale": "", "ops": [1, {"op": "move"}, {"id": "a"}, {"op": "put"}, {"op": "put", "record": []},
+ {"op": "put", "record": {"type": "x"}}, {"op": "put", "record": {"id": 1}}, {"op": "delete"},
+ {"op": "delete", "id": 2}, {"op": "delete", "id": "a", "why": ""}, {"op": ["put"]}]}

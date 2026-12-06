@@ -1,0 +1,72 @@
+{
+ "records": [
+  {
+   "id": "ev_later",
+   "change": "added",
+   "range": {
+    "earliest": {
+     "year": 11,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": null
+   }
+  },
+  {
+   "id": "ev_tale",
+   "change": "deleted"
+  },
+  {
+   "id": "op_heir",
+   "change": "added"
+  }
+ ],
+ "moved": [],
+ "order": [
+  {
+   "a": "ev_birth",
+   "b": "ev_later",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_feast",
+   "b": "ev_later",
+   "old": null,
+   "new": "before"
+  }
+ ],
+ "age": [],
+ "fluent": [],
+ "truth": [
+  {
+   "claim": "ev_tale/0",
+   "old": "open",
+   "new": null
+  }
+ ],
+ "open": [
+  {
+   "question": {
+    "kind": "open",
+    "id": "op_heir"
+   },
+   "change": "opened"
+  },
+  {
+   "question": {
+    "kind": "time",
+    "event": "ev_later"
+   },
+   "change": "opened"
+  },
+  {
+   "question": {
+    "kind": "claim",
+    "claim": "ev_tale/0"
+   },
+   "change": "closed"
+  }
+ ]
+}

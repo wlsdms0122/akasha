@@ -1,0 +1,134 @@
+{
+ "rationale": "fields change in each event and the inn",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e1",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "involves": [
+     {
+      "entity": "c"
+     },
+     {
+      "entity": "a"
+     },
+     {
+      "entity": "c"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e2",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "involves": [
+     {
+      "entity": "a"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "participants": [
+     {
+      "entity": "d",
+      "knows": false,
+      "role": "guest"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e4",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "b",
+      "key": "k",
+      "value": 1
+     },
+     {
+      "kind": "relation",
+      "a": "b",
+      "relation": "r",
+      "b": "c"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "e5",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place",
+    "aliases": [
+     "the inn",
+     "the tavern"
+    ],
+    "attributes": {
+     "sign": "a boar"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "rationale": "two branches, an event after the feast in br_b, and Orin's tale in year 12",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "s",
+    "time": {
+     "after": "ev_feast"
+    },
+    "branches": [
+     "br_b"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tale",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "orin",
+      "that": {
+       "text": "the well is cursed"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

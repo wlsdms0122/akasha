@@ -1,0 +1,119 @@
+{
+ "records": [
+  {
+   "id": "ev_b",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "time",
+     "change": "added"
+    }
+   ]
+  },
+  {
+   "id": "st_new",
+   "change": "added"
+  },
+  {
+   "id": "st_old",
+   "change": "deleted"
+  }
+ ],
+ "moved": [
+  {
+   "id": "ev_b",
+   "put": true,
+   "start": {
+    "old": {
+     "earliest": null,
+     "latest": null
+    },
+    "new": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 23
+     }
+    },
+    "change": "narrowed"
+   },
+   "end": {
+    "old": {
+     "earliest": null,
+     "latest": null
+    },
+    "new": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 23
+     }
+    },
+    "change": "narrowed"
+   }
+  }
+ ],
+ "order": [
+  {
+   "a": "ev_a",
+   "b": "ev_b",
+   "old": "open",
+   "new": "before"
+  },
+  {
+   "a": "ev_b",
+   "b": "ev_q",
+   "old": "open",
+   "new": "before"
+  }
+ ],
+ "age": [],
+ "fluent": [],
+ "truth": [
+  {
+   "claim": "ev_q/0",
+   "old": "open",
+   "new": "false"
+  },
+  {
+   "statement": "st_new",
+   "old": null,
+   "new": "true"
+  },
+  {
+   "statement": "st_old",
+   "old": "true",
+   "new": null
+  }
+ ],
+ "open": [
+  {
+   "question": {
+    "kind": "time",
+    "event": "ev_b"
+   },
+   "change": "closed"
+  },
+  {
+   "question": {
+    "kind": "claim",
+    "claim": "ev_q/0"
+   },
+   "change": "closed"
+  }
+ ]
+}

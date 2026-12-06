@@ -1,0 +1,18 @@
+{
+ "records": [
+  {
+   "id": "f",
+   "change": "added"
+  },
+  {
+   "id": "x",
+   "change": "deleted"
+  }
+ ],
+ "moved": [],
+ "order": [],
+ "age": [],
+ "fluent": [],
+ "truth": [],
+ "open": []
+}

@@ -1,0 +1,142 @@
+{
+ "records": [
+  {
+   "id": "ev_x",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "time",
+     "change": "changed"
+    }
+   ]
+  },
+  {
+   "id": "ev_y",
+   "change": "added",
+   "range": {
+    "earliest": {
+     "year": 3,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 3,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  }
+ ],
+ "moved": [
+  {
+   "id": "ev_x",
+   "put": true,
+   "start": {
+    "old": {
+     "earliest": {
+      "year": 5,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 5,
+      "month": 2,
+      "day": 28,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": {
+      "year": 7,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 7,
+      "month": 2,
+      "day": 28,
+      "hour": 23
+     }
+    },
+    "change": "shifted"
+   },
+   "end": {
+    "old": {
+     "earliest": {
+      "year": 5,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 5,
+      "month": 2,
+      "day": 28,
+      "hour": 23
+     }
+    },
+    "new": {
+     "earliest": {
+      "year": 7,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 7,
+      "month": 2,
+      "day": 28,
+      "hour": 23
+     }
+    },
+    "change": "shifted"
+   }
+  }
+ ],
+ "order": [
+  {
+   "a": "ev_birth",
+   "b": "ev_y",
+   "old": null,
+   "new": "before"
+  },
+  {
+   "a": "ev_x",
+   "b": "ev_y",
+   "old": null,
+   "new": "after"
+  }
+ ],
+ "age": [
+  {
+   "event": "ev_x",
+   "entity": "mara",
+   "stage": null,
+   "old": {
+    "least": 4,
+    "most": 4
+   },
+   "new": {
+    "least": 6,
+    "most": 6
+   }
+  },
+  {
+   "event": "ev_y",
+   "entity": "mara",
+   "stage": null,
+   "old": null,
+   "new": {
+    "least": 1,
+    "most": 2
+   }
+  }
+ ],
+ "fluent": [],
+ "truth": [],
+ "open": []
+}
