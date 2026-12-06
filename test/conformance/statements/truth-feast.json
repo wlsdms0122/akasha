@@ -1,0 +1,90 @@
+{
+ "items": [
+  {
+   "label": "mara may have been at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "as a guest too",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast",
+     "role": "guest"
+    }
+   }
+  },
+  {
+   "label": "so her absence is open",
+   "proposition": {
+    "not": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_feast"
+     }
+    }
+   }
+  },
+  {
+   "label": "osric is not yet born at the feast",
+   "proposition": {
+    "did": {
+     "entity": "osric",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "nor in the stage his birth starts",
+   "proposition": {
+    "did": {
+     "entity": "osric",
+     "stage": "ev_birth",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "orin is three days from the inn at the hour of the feast",
+   "proposition": {
+    "did": {
+     "entity": "orin",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "kael is listed",
+   "proposition": {
+    "did": {
+     "entity": "kael",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "kael's entry holds no role host",
+   "proposition": {
+    "did": {
+     "entity": "kael",
+     "event": "ev_feast",
+     "role": "host"
+    }
+   }
+  },
+  {
+   "label": "the dinner lists all those present",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_dinner"
+    }
+   }
+  }
+ ]
+}

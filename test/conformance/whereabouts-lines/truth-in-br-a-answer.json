@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "kael knows the departure in year 40",
+   "truth": "open"
+  },
+  {
+   "label": "mara of the stage begun on her arrival, not in br_a, is angry at ev_q",
+   "truth": "false"
+  },
+  {
+   "label": "mara of that stage is not angry at ev_q",
+   "truth": "true"
+  },
+  {
+   "label": "mara of that stage knows the funeral at ev_q",
+   "truth": "false"
+  },
+  {
+   "label": "rain",
+   "truth": "true"
+  }
+ ]
+}

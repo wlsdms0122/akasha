@@ -1,0 +1,110 @@
+{
+ "rationale": "An event in the first moon day, which an event of day 10 starts, on day 20",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_moon",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "watch",
+      "per": 4
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": "ev_a",
+    "eras": [
+     {
+      "name": "reign",
+      "start": {
+       "after": "ev_a"
+      }
+     },
+     {
+      "name": "flood",
+      "start": {
+       "at": {
+        "year": 2,
+        "month": 1,
+        "day": 1
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "to": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 10
+       }
+      }
+     },
+     {
+      "entity": "mara",
+      "from": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 10
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "calendar": "cal_moon",
+       "year": 1,
+       "day": 1
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 20
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

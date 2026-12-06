@@ -1,0 +1,94 @@
+{
+ "rationale": "each of the three events placed elsewhere could leave her a novice at ev_q",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "novice"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "elder"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 7
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild",
+       "value": "novice"
+      }
+     },
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

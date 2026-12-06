@@ -1,0 +1,86 @@
+{
+ "rationale": "an end of another value stops nothing she is",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "member",
+      "b": "guild",
+      "value": "novice"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "elder",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild",
+       "value": "novice"
+      }
+     },
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

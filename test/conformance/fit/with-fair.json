@@ -1,0 +1,7 @@
+{
+ "rationale": "the fair is kept in day 3 of month 2 of year 1, and starts in month 2 of some year",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_fair", "summary": "s", "time": {"at": {"year": 1, "month": 2, "day": 3}}}},
+  {"op": "put", "record": {"type": "statement", "id": "st_month", "holds": {"when": {"point": "ev_fair", "time": {"at": {"month": 2}}}}}}
+ ]
+}

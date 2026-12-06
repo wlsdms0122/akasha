@@ -1,0 +1,18 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "queen",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "title",
+      "value": "queen"
+     }
+    },
+    "at": "ev_audit"
+   }
+  }
+ ]
+}

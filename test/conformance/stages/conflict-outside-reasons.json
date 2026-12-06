@@ -1,0 +1,82 @@
+[
+ {
+  "id": "ev_birth",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 5
+    }
+   },
+   "/effects/0": {
+    "kind": "exists",
+    "entity": "mara"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_birth",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 23
+     }
+    }
+   },
+   {
+    "point": {
+     "event": "ev_birth",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_meet",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 2
+    }
+   },
+   "/participants/0": {
+    "entity": "mara"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_meet",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_meet",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]

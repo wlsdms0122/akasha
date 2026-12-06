@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "she left",
+   "truth": "false"
+  },
+  {
+   "label": "she did not leave",
+   "truth": "true"
+  },
+  {
+   "label": "she left, as br_a has it",
+   "truth": "true"
+  },
+  {
+   "label": "her later stage is 32 in year 7",
+   "truth": "true"
+  },
+  {
+   "label": "her later stage is 33 in year 7",
+   "truth": "false"
+  },
+  {
+   "label": "her first stage is 39 in year 40",
+   "truth": "true"
+  },
+  {
+   "label": "she exists in year 40",
+   "truth": "true"
+  }
+ ]
+}

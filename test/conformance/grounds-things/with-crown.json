@@ -1,0 +1,43 @@
+{
+ "rationale": "Mara is crowned queen in day 5; the audit is in day 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_audit",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_crown",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "title",
+      "value": "queen"
+     }
+    ]
+   }
+  }
+ ]
+}

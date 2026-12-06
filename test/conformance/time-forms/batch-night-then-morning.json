@@ -1,0 +1,43 @@
+{
+ "rationale": "A morning after a night, within a day of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "part": "morning"
+     },
+     {
+      "after": "ev_a"
+     },
+     {
+      "after": "ev_a",
+      "offset": {
+       "least": {
+        "day": 0
+       },
+       "most": {
+        "day": 1
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

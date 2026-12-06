@@ -1,0 +1,33 @@
+{
+ "rationale": "a guest at the event she hosts",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "participants": [
+     {
+      "entity": "mara",
+      "role": "host"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_a",
+      "role": "guest"
+     }
+    }
+   }
+  }
+ ]
+}

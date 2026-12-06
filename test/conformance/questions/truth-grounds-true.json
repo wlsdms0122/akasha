@@ -1,0 +1,32 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "alive",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "after birth",
+   "proposition": {
+    "precedes": {
+     "a": "ev_birth",
+     "b": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "nobody",
+   "proposition": {
+    "exists": {
+     "entity": "nobody",
+     "at": "ev_feast"
+    }
+   }
+  }
+ ]
+}

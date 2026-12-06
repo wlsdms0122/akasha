@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "label": "1 in the last hour of year 1",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": "ev_last"
+    }
+   }
+  },
+  {
+   "label": "0 in the last hour of year 1",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 0,
+     "at": "ev_last"
+    }
+   }
+  },
+  {
+   "label": "2 in the first hour of year 2",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 2,
+     "at": "ev_new"
+    }
+   }
+  },
+  {
+   "label": "1 in the first hour of year 2",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": "ev_new"
+    }
+   }
+  },
+  {
+   "label": "2 in some instant of year 2",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 2,
+     "at": {
+      "at": {
+       "year": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "1 in some instant of year 2",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": {
+      "at": {
+       "year": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "1 the day before her birth",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 3,
+       "day": 29
+      }
+     }
+    }
+   }
+  }
+ ]
+}

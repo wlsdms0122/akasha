@@ -1,0 +1,65 @@
+{
+ "rationale": "A moon day after day 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_moon",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "watch",
+      "per": 4
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "calendar": "cal_moon",
+      "day": 1
+     }
+    }
+   }
+  }
+ ]
+}

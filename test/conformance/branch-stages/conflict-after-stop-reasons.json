@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ev_after",
+  "branches": [
+   "br_a"
+  ],
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 20,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "/participants/0": {
+    "entity": "mara"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_after",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_after",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_fire",
+  "branches": [
+   "br_a"
+  ],
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 10,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "/effects/0": {
+    "kind": "exists",
+    "entity": "mara",
+    "ends": true
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_fire",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_fire",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ }
+]

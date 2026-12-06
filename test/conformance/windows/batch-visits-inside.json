@@ -1,0 +1,58 @@
+{
+ "rationale": "mara is at the inn in year 4, yet not in the town in the window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_visit",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "mara",
+       "place": "town",
+       "at": [
+        {
+         "after": "ev_open"
+        },
+        {
+         "after": "ev_open",
+         "offset": {
+          "least": {
+           "year": 0
+          },
+          "most": {
+           "year": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

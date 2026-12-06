@@ -1,6 +1,8 @@
 {
  "steps": [
   {"batch": "01-world.json", "status": 0},
-  {"ask": "truth", "input": "truth-funeral.json", "status": 0, "answer": "truth-funeral-answer.json"}
+  {"ask": "truth", "input": "truth-funeral.json", "status": 0, "answer": "truth-funeral-answer.json"},
+  {"ask": "truth", "input": "truth-in-br-a.json", "status": 0, "answer": "truth-in-br-a-answer.json"},
+  {"ask": "truth", "input": "truth-in-br-b.json", "status": 0, "answer": "truth-in-br-b-answer.json"}
  ]
 }

@@ -1,0 +1,10 @@
+[
+ {
+  "field": "/a",
+  "problem": "mismatch"
+ },
+ {
+  "field": "/b",
+  "problem": "absent"
+ }
+]

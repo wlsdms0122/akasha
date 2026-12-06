@@ -1,0 +1,1 @@
+{"stages": [{"start": "ev_arrive", "from": ["ev_depart"], "from_branches": ["h0"], "stops": [], "lived": []}, {"start": "ev_birth", "from": [], "from_branches": [], "stops": [], "lived": []}]}

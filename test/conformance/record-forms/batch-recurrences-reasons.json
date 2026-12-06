@@ -1,0 +1,44 @@
+[
+ {
+  "op": 0,
+  "id": "rec_a",
+  "file": null,
+  "field": "/first",
+  "problem": "missing"
+ },
+ {
+  "op": 0,
+  "id": "rec_a",
+  "file": null,
+  "field": "/note",
+  "problem": "extra"
+ },
+ {
+  "op": 0,
+  "id": "rec_a",
+  "file": null,
+  "field": "/summary",
+  "problem": "missing"
+ },
+ {
+  "op": 0,
+  "id": "rec_a",
+  "file": null,
+  "field": "/until",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "rec_b",
+  "file": null,
+  "field": "/branches",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "rec_c",
+  "file": null,
+  "field": "/first/at",
+  "problem": "form"
+ }
+]

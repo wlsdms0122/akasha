@@ -1,0 +1,31 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-end-before-start.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"]},
+  {"batch": "batch-duration-past-end.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "st"]},
+  {"batch": "batch-entry-after-end.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"]},
+  {"batch": "batch-entry-reversed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"]},
+  {"batch": "batch-after-on-earlier-day.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-before-on-later-day.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-offset-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-range-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-month-after-31-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-partial-day-not-in-month.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"]},
+  {"batch": "batch-when-other-day.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "st"]},
+  {"batch": "batch-precedes-reversed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st"]},
+  {"batch": "batch-elapsed-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st"]},
+  {"batch": "batch-not-when-month.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "st"]},
+  {"batch": "batch-not-precedes.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st"]},
+  {"batch": "batch-precedes-in-branch.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st"]},
+  {"batch": "batch-era-year-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal", "ev_a"]},
+  {"batch": "batch-moon-day-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a"]},
+  {"batch": "batch-after-each-other.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-not-when-partial-day.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "st"]},
+  {"batch": "batch-entry-from-before-start.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_b"]},
+  {"batch": "batch-entry-to-after-end.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b"]},
+  {"batch": "batch-minimal-set.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st_order"], "reasons": "batch-minimal-set-reasons.json"},
+  {"batch": "batch-through-calendar.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_b", "ev_c", "st"], "reasons": "batch-through-calendar-reasons.json"},
+  {"batch": "batch-entries.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"], "reasons": "batch-entries-reasons.json"},
+  {"batch": "batch-eras-entries.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_b"], "reasons": "batch-eras-entries-reasons.json"}
+ ]
+}

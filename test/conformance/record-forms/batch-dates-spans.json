@@ -1,0 +1,155 @@
+{
+ "rationale": "dates and spans held to the units, counts, cycles and eras of their calendar",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_sun",
+    "units": [
+     {
+      "name": "year"
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "year",
+     "count": 1
+    },
+    "start": {
+     "month": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 30
+     }
+    },
+    "duration": {
+     "week": 1,
+     "month": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "b",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 3
+     }
+    },
+    "duration": {
+     "weekday": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "c",
+    "time": {
+     "at": {
+      "month": 3
+     }
+    },
+    "duration": {
+     "day": -1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "d",
+    "time": {
+     "at": {
+      "era": "old",
+      "year": 1
+     }
+    },
+    "end": {
+     "at": {
+      "era": "new",
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "e",
+    "time": {
+     "at": {
+      "calendar": "cal",
+      "year": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ok",
+    "summary": "ok",
+    "time": [
+     {
+      "at": {
+       "era": "new",
+       "year": 2,
+       "month": 2,
+       "day": 29
+      }
+     },
+     {
+      "at": {
+       "day": 30
+      }
+     }
+    ],
+    "duration": {
+     "week": 1,
+     "day": 2
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "elapsed": {
+      "from": "ev_ok",
+      "to": "ev_ok",
+      "value": {
+       "calendar": "cal_moon",
+       "week": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "sound-runs-on.json", "dryRun": true, "status": 0},
+  {"batch": "sound-exists-in-b.json", "dryRun": true, "status": 0},
+  {"batch": "sound-younger-self.json", "dryRun": true, "status": 0},
+  {"batch": "sound-crossed.json", "dryRun": true, "status": 0},
+  {"batch": "sound-newcomer.json", "dryRun": true, "status": 0},
+  {"batch": "sound-own-choices.json", "dryRun": true, "status": 0},
+  {"batch": "conflict-crossed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_die", "ev_meet", "ev_vanish"]},
+  {"batch": "conflict-after-stop.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_after", "ev_fire"], "reasons": "conflict-after-stop-reasons.json"},
+  {"batch": "conflict-newcomer.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrive", "ev_early"]},
+  {"batch": "conflict-did-elsewhere.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},
+  {"batch": "conflict-exists-in-a.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fire", "ev_late", "st"]},
+  {"batch": "conflict-friend.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"], "reasons": "conflict-friend-reasons.json"},
+  {"batch": "conflict-forgets.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrive", "ev_depart", "ev_funeral", "ev_q", "st"]},
+  {"batch": "conflict-text.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_a", "st_c"]},
+  {"ask": "truth", "input": "truth-crossing-br_a.json", "with": "with-crossing.json", "status": 0, "answer": "truth-crossing-br_a-answer.json"},
+  {"ask": "truth", "input": "truth-crossing-br_b.json", "with": "with-crossing.json", "status": 0, "answer": "truth-crossing-br_b-answer.json"},
+  {"ask": "truth", "input": "truth-loops-l1.json", "with": "with-loops.json", "status": 0, "answer": "truth-loops-l1-answer.json"},
+  {"ask": "truth", "input": "truth-loops-l2.json", "with": "with-loops.json", "status": 0, "answer": "truth-loops-l2-answer.json"}
+ ]
+}

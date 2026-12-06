@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-sad-early.json", "dryRun": true, "status": 0, "impact": "batch-sad-early-impact.json"},
+  {"batch": "02-world.json", "status": 0},
+  {"batch": "batch-ages.json", "dryRun": true, "status": 0, "impact": "batch-ages-impact.json"},
+  {"batch": "03-world.json", "status": 0},
+  {"batch": "batch-branches.json", "dryRun": true, "status": 0, "impact": "batch-branches-impact.json"}
+ ]
+}

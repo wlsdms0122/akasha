@@ -1,0 +1,38 @@
+{
+ "rationale": "mara says x at the event whose effect says it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mara",
+      "that": {
+       "text": "x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "says": {
+      "entity": "mara",
+      "that": {
+       "text": "x"
+      },
+      "event": "ev_a"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "rationale": "An event of month 1 that is not on day 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 1
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

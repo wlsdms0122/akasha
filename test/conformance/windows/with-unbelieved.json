@@ -1,0 +1,40 @@
+{
+ "rationale": "nobody believes x from year 3 on; ev_late lies in year 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "believes": {
+       "that": {
+        "text": "x"
+       },
+       "at": {
+        "after": "ev_open"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

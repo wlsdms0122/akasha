@@ -1,0 +1,82 @@
+{
+ "rationale": "a range on a calendar of months of 31, 28 and 31 days and a week: from a day of January a month is 31 days, farther than 30",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_week",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "hour",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "ev_x",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "least": {
+       "calendar": "cal_week",
+       "month": 1,
+       "hour": 0
+      },
+      "most": {
+       "calendar": "cal_week",
+       "day": 30,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

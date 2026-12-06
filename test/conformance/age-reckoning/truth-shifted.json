@@ -1,0 +1,47 @@
+{
+ "items": [
+  {
+   "label": "1 in the last hour of a year of cal_new",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": "ev_last",
+     "calendar": "cal_new"
+    }
+   }
+  },
+  {
+   "label": "2 in the first hour of the next year of cal_new",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 2,
+     "at": "ev_new",
+     "calendar": "cal_new"
+    }
+   }
+  },
+  {
+   "label": "2 in the last hour of a year of cal_new",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 2,
+     "at": "ev_last",
+     "calendar": "cal_new"
+    }
+   }
+  },
+  {
+   "label": "0 in the first hour of that year, by cal",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 0,
+     "at": "ev_new"
+    }
+   }
+  }
+ ]
+}

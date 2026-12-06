@@ -1,0 +1,2 @@
+{"rationale": "the twins", "ops": [{"op": "put", "record": {"type": "entity", "id": "a", "kind": "person"}, "x": 1},
+ {"op": "move"}, {"op": "delete", "id": "c"}]}

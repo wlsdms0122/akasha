@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "label": "after birth",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "ev_birth",
+     "ev_feast"
+    ]
+   }
+  },
+  {
+   "label": "scene",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "ev_birth"
+    ]
+   }
+  },
+  {
+   "label": "before death",
+   "truth": "undecided"
+  }
+ ]
+}

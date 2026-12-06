@@ -1,0 +1,83 @@
+{
+ "items": [
+  {
+   "label": "sire",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "mara",
+         "relation": "calls",
+         "b": "king"
+        }
+       }
+      },
+      "values": [
+       {
+        "value": "sire"
+       }
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "mara",
+         "relation": "calls",
+         "b": "king"
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "serves",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "mara",
+         "relation": "serves",
+         "b": "king"
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "initial": {
+        "relation": {
+         "a": "mara",
+         "relation": "serves",
+         "b": "king"
+        }
+       }
+      },
+      "values": [
+       false
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

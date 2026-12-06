@@ -1,0 +1,62 @@
+{
+ "branch": "br_a",
+ "items": [
+  {
+   "label": "kael knows the departure in year 40",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_depart",
+     "at": "ev_x"
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun on her arrival, not in br_a, is angry at ev_q",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "stage": "ev_arrive",
+    "at": "ev_q"
+   }
+  },
+  {
+   "label": "mara of that stage is not angry at ev_q",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
+      }
+     },
+     "stage": "ev_arrive",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "mara of that stage knows the funeral at ev_q",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_arrive",
+     "event": "ev_funeral",
+     "at": "ev_q"
+    }
+   }
+  },
+  {
+   "label": "rain",
+   "proposition": {
+    "text": "rain"
+   }
+  }
+ ]
+}

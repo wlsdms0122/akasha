@@ -1,0 +1,57 @@
+{
+ "rationale": "a member and not a member at one point with no change",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild"
+      }
+     },
+     "at": "ev_p"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "fluent": {
+       "relation": {
+        "a": "mara",
+        "relation": "member",
+        "b": "guild"
+       }
+      },
+      "at": "ev_p"
+     }
+    }
+   }
+  }
+ ]
+}

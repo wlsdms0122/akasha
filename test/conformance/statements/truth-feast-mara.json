@@ -1,0 +1,30 @@
+{
+ "items": [
+  {
+   "label": "so she was",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "so she was at the inn at the hour of the feast",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5,
+       "hour": 12
+      }
+     }
+    }
+   }
+  }
+ ]
+}

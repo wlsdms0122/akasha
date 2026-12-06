@@ -1,0 +1,47 @@
+{
+ "rationale": "a text's value is fixed in each branch, so two branches may read it apart",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "in": "br_a",
+     "holds": {
+      "text": "x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "in": "br_b",
+     "holds": {
+      "not": {
+       "text": "x"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

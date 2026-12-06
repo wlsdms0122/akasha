@@ -1,0 +1,285 @@
+{
+ "rationale": "eight events in month 1, each not on day 2: more choices than a small search visits",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_b",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_c",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_d",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_d",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_e",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_e",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_f",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_f",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_f",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_g",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_g",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_g",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_h",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_h",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_h",
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "rationale": "the meeting does not end in day 7",
+ "ops": [
+  {"op": "put", "record": {"type": "statement", "id": "st_not", "holds": {"not": {"when": {"point": {"event": "ev_meet", "point": "end"}, "time": {"at": {"year": 1, "month": 1, "day": 7}}}}}}}
+ ]
+}

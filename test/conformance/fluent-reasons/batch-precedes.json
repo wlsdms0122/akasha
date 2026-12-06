@@ -1,0 +1,48 @@
+{
+ "rationale": "ev_a of day 5 ends no later than ev_b of day 3 starts",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_order",
+    "holds": {
+     "precedes": {
+      "a": "ev_a",
+      "b": "ev_b"
+     }
+    }
+   }
+  }
+ ]
+}
