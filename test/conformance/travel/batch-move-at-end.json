@@ -1,0 +1,34 @@
+{
+ "rationale": "a move to the smithy at the end of an event at the inn, without way: both hold its end",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 12
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "smithy"
+     }
+    ]
+   }
+  }
+ ]
+}

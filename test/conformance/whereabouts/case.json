@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-world.json", "status": 0, "answer": "truth-world-answer.json"},
+  {"ask": "truth", "input": "truth-riding.json", "with": "with-riding.json", "status": 0, "answer": "truth-riding-answer.json"},
+  {"ask": "truth", "input": "truth-warping.json", "with": "with-warping.json", "status": 0, "answer": "truth-warping-answer.json"},
+  {"ask": "truth", "input": "truth-position.json", "with": "with-position.json", "status": 0, "answer": "truth-position-answer.json"}
+ ]
+}

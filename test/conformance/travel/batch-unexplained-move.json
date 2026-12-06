@@ -1,0 +1,81 @@
+{
+ "rationale": "a move without way explains nothing, so each stay at the keep is held to the route",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_move",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "place": "keep",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

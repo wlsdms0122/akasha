@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "at the inn at the funeral of br_a, which br_b does not have",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_funeral"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "rationale": "Mara at the inn at hour 12 of day 1, a route of three days to the keep, and a statement that she is at the keep at an event after the inn in month 1 of year 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 12
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_p"
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "keep",
+      "at": "ev_q"
+     }
+    }
+   }
+  }
+ ]
+}

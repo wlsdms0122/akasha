@@ -1,0 +1,15 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "in kingdom a",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_kingdom_a",
+     "at": "ev_dinner"
+    }
+   }
+  }
+ ]
+}

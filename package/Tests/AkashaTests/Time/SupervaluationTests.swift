@@ -137,58 +137,6 @@ struct SupervaluationTests {
         TimeFixture.statement("st", #"{"text": "the sky is red"}"#)
     ]
     
-    /// Mara is at the inn, in the town, at hour 12 of day 1 and at the keep on day 20; a route between them takes
-    /// three days. Events lie on days 2 and 10, and one has no time.
-    private static let whereabouts = [
-        TimeFixture.calendar,
-        mara,
-        #"{"type": "entity", "id": "town", "kind": "place"}"#,
-        #"{"type": "entity", "id": "inn", "kind": "place", "within": "town"}"#,
-        #"{"type": "entity", "id": "keep", "kind": "place"}"#,
-        #"{"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}}"#,
-        TimeFixture.event("ev_p", #"""
-            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 12}}, "place": "inn",
-            "participants": [{"entity": "mara"}]
-            """#),
-        TimeFixture.event("ev_r", #"\#(TimeFixture.day(20)), "place": "keep", "participants": [{"entity": "mara"}]"#),
-        TimeFixture.event("ev_q", TimeFixture.day(2)),
-        TimeFixture.event("ev_far", TimeFixture.day(10)),
-        TimeFixture.event("ev_free", "")
-    ]
-    /// Mara is at the inn at hour 12 of day 1, and a route of three days between the inn and the keep holds in `br_b`
-    /// alone. An event lies on day 2.
-    private static let bridged = [
-        TimeFixture.calendar,
-        mara,
-        #"{"type": "entity", "id": "inn", "kind": "place"}"#,
-        #"{"type": "entity", "id": "keep", "kind": "place"}"#,
-        #"{"type": "branch", "id": "br_a"}"#,
-        #"{"type": "branch", "id": "br_b"}"#,
-        #"{"type": "route", "id": "rt", "a": "inn", "b": "keep", "travel": {"day": 3}, "branches": ["br_b"]}"#,
-        TimeFixture.event("ev_p", #"""
-            "time": {"at": {"year": 1, "month": 1, "day": 1, "hour": 12}}, "place": "inn",
-            "participants": [{"entity": "mara"}]
-            """#),
-        TimeFixture.event("ev_q", TimeFixture.day(2))
-    ]
-    /// Beside `whereabouts`, a carriage takes five days between the inn and the keep, and Mara comes to the keep by
-    /// carriage on day 28. An event lies on day 25.
-    private static let riding = whereabouts + [
-        #"{"type": "route", "id": "rt_carriage", "a": "inn", "b": "keep", "travel": {"day": 5}, "means": "carriage"}"#,
-        TimeFixture.event("ev_ride", #"""
-            \#(TimeFixture.day(28)),
-            "effects": [{"kind": "location", "entity": "mara", "place": "keep", "means": "carriage"}]
-            """#),
-        TimeFixture.event("ev_s", TimeFixture.day(25))
-    ]
-    /// Beside `whereabouts`, Mara is taken to the keep by a spell on day 2. An event lies on day 3.
-    private static let warping = whereabouts + [
-        TimeFixture.event("ev_warp", #"""
-            \#(TimeFixture.day(2)),
-            "effects": [{"kind": "location", "entity": "mara", "place": "keep", "way": "a spell"}]
-            """#),
-        TimeFixture.event("ev_after", TimeFixture.day(3))
-    ]
     /// A house built in year 1 and burned in year 3, a room in it, and events in years 2 and 5 and of no time.
     private static let burned = [
         TimeFixture.calendar,
@@ -278,27 +226,6 @@ struct SupervaluationTests {
         // The later stage does not hold year 3, so a fluent read through it is false there.
         (traveller, #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}"#, .false),
         (traveller, #"{"not": {"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_early"}}"#, .true),
-        (whereabouts, located("inn", at: #""ev_p""#), .true),
-        (whereabouts, located("town", at: #""ev_p""#), .true),
-        (whereabouts, located("keep", at: #""ev_p""#), .false),
-        (whereabouts, #"{"not": \#(located("keep", at: #""ev_p""#))}"#, .true),
-        (whereabouts, #"{"not": \#(located("town", at: #""ev_p""#))}"#, .false),
-        (whereabouts, located("keep", at: #""ev_q""#), .false),
-        (whereabouts, located("town", at: #""ev_r""#), .false),
-        (whereabouts, located("keep", at: #""ev_far""#), .open),
-        (whereabouts, located("inn", at: #""ev_far""#), .open),
-        (whereabouts, located("inn", at: #""ev_free""#), .open),
-        // Whether the trip to the ride has the carriage's five days or the route's three is not read, so day 25, four
-        // days before it, is undecided.
-        (riding, located("inn", at: #""ev_s""#), .undecided),
-        (riding, located("inn", at: #""ev_far""#), .open),
-        // The spell explains how she left the inn, so the inn bounds nothing after it, while the keep it put her in
-        // does.
-        (warping, located("keep", at: #""ev_after""#), .open),
-        (warping, #"{"not": \#(located("keep", at: #""ev_after""#))}"#, .open),
-        (warping, located("inn", at: #""ev_after""#), .false),
-        (whereabouts, located("keep", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .false),
-        (whereabouts, located("inn", at: #"{"at": {"year": 1, "month": 1, "day": 1}}"#), .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_mid"}}"#, .true),
         (burned, #"{"exists": {"entity": "room", "at": "ev_late"}}"#, .false),
         (burned, #"{"not": {"exists": {"entity": "room", "at": "ev_late"}}}"#, .true),
@@ -361,11 +288,6 @@ struct SupervaluationTests {
         ),
         (lines, #"{"text": "rain"}"#, "br_a", .true),
         (lines, #"{"text": "rain"}"#, "br_b", .false),
-        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_a", .true),
-        (lines, #"{"located": {"entity": "mara", "place": "inn", "at": "ev_funeral"}}"#, "br_b", .open),
-        // Only in `br_b` does a route keep her from the keep a day after the inn.
-        (bridged, located("keep", at: #""ev_q""#), "br_a", .open),
-        (bridged, located("keep", at: #""ev_q""#), "br_b", .false),
         (moods, #"{"did": {"entity": "mara", "event": "ev_a"}}"#, nil, .true),
         (moods, #"{"did": {"entity": "mara", "event": "ev_b"}}"#, nil, .false)
     ]
@@ -432,22 +354,6 @@ struct SupervaluationTests {
         
         // Then
         #expect(truths == [.true, .false, .open])
-    }
-    
-    @Test("two located propositions at one anchor read one position, which a statement fixes")
-    func sharesPosition() throws {
-        // Given
-        let sut = TimeStage(canon: try fixture.canon(Self.whereabouts + [
-            TimeFixture.statement("st", Self.located("keep", at: #""ev_far""#))
-        ])).supervaluation()
-        
-        // When
-        let truths = try ["keep", "inn", "town"].map { place in
-            sut.truth(of: try fixture.proposition(Self.located(place, at: #""ev_far""#)))
-        }
-        
-        // Then
-        #expect(truths == [.true, .false, .false])
     }
     
     @Test("a side whose search is cut leaves the truth undecided, which visits enough decide")
@@ -524,10 +430,6 @@ struct SupervaluationTests {
     
     private static func moodFluent(_ value: String) -> String {
         #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
-    }
-    
-    private static func located(_ place: String, at moment: String) -> String {
-        #"{"located": {"entity": "mara", "place": "\#(place)", "at": \#(moment)}}"#
     }
     
     private static func mood(_ value: String, at moment: String) -> String {

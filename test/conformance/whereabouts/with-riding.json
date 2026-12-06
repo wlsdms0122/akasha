@@ -1,0 +1,56 @@
+{
+ "rationale": "a carriage takes five days between the inn and the keep, and Mara comes to the keep by carriage on day 28; an event lies on day 25",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_carriage",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 5
+    },
+    "means": "carriage"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ride",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 28
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep",
+      "means": "carriage"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_s",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 25
+     }
+    }
+   }
+  }
+ ]
+}

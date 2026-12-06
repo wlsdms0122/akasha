@@ -1,0 +1,55 @@
+{
+ "rationale": "siblings with no route, whose stays overlap in every history",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 12
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "duration": {
+     "hour": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 13
+     }
+    },
+    "place": "smithy",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "duration": {
+     "hour": 1
+    }
+   }
+  }
+ ]
+}

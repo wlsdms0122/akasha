@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "the statement fixes her at the keep",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": "ev_far"
+    }
+   }
+  },
+  {
+   "label": "so not at the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "inn",
+     "at": "ev_far"
+    }
+   }
+  },
+  {
+   "label": "nor in the town",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "town",
+     "at": "ev_far"
+    }
+   }
+  }
+ ]
+}

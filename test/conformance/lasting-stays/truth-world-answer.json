@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "a place with no within lies in no other place",
+   "truth": "false"
+  },
+  {
+   "label": "riverton lies in kingdom A, its within's within",
+   "truth": "true"
+  }
+ ]
+}

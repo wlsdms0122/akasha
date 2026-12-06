@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "the ship lies in harbor A, its within, until the voyage starts",
+   "truth": "true"
+  },
+  {
+   "label": "and in kingdom A, which contains harbor A",
+   "truth": "true"
+  },
+  {
+   "label": "in harbor A it lies in no place inside it",
+   "truth": "false"
+  },
+  {
+   "label": "two days out of harbor A, the strait's four days keep it from harbor B",
+   "truth": "false"
+  },
+  {
+   "label": "after the voyage it lies in harbor B",
+   "truth": "true"
+  }
+ ]
+}

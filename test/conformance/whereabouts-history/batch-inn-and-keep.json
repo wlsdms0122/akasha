@@ -1,0 +1,41 @@
+{
+ "rationale": "statements that Mara is at the inn and at the keep at an event of no time",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "inn",
+      "at": "ev_q"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "keep",
+      "at": "ev_q"
+     }
+    }
+   }
+  }
+ ]
+}

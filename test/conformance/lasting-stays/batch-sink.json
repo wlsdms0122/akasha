@@ -1,0 +1,28 @@
+{
+ "rationale": "the ship is moved into its own cabin",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sink",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_cabin"
+     }
+    ]
+   }
+  }
+ ]
+}

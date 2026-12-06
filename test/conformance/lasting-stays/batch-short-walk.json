@@ -1,0 +1,31 @@
+{
+ "rationale": "less than eleven days of walking against the trail's twenty",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_walk",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_tree",
+      "place": "pl_plains"
+     }
+    ]
+   }
+  }
+ ]
+}

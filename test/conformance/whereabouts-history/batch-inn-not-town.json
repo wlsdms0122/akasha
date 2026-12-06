@@ -1,0 +1,35 @@
+{
+ "rationale": "Mara at the inn at an event of no time, and a statement that she is not in the town then",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_p",
+    "summary": "s",
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "mara",
+       "place": "town",
+       "at": "ev_p"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

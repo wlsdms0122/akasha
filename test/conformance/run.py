@@ -6,13 +6,15 @@ Each case is a folder holding `case.json`: `{"steps": [<step>]}`. The steps run 
 makes with `akasha init`. A step applies a batch file, or asks a question its input file gives, each a path relative
 to the case's folder read on standard input:
 
-    {"batch": <path>, "dryRun"?: true, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>]}
+    {"batch": <path>, "dryRun"?: true, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>], "reasons"?: <path>}
     {"ask": <question>, "input": <path>, "with"?: <path>, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>],
-     "answer"?: <path>}
+     "reasons"?: <path>, "answer"?: <path>}
 
 `with` is a batch file the question is asked with (`ask --with`). `status` is the exit status the step expects. For a
-refusal, `stage` is the stage it expects to refuse at, and `ids` the `id` of each of its reasons, in their order.
-`answer` is a file holding the answer the question expects, compared as JSON values. Exits 0 when every step of every case gives what it expects.
+refusal, `stage` is the stage it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and
+`reasons` a file holding the whole `reasons` array it expects, compared as JSON values, which tells apart reasons with
+no `id`, such as a check's. `answer` is a file holding the answer the question expects, compared as JSON values. Exits
+0 when every step of every case gives what it expects.
 """
 
 import json
@@ -32,12 +34,14 @@ def run_step(executable, world, folder, step):
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, step)
+    problems += refusal_problems(result, folder, step)
     return problems + summary(result.stdout, problems)
 
 
-def refusal_problems(result, step):
-    """The problems of a refusal with the `stage` and `ids` the step expects; none where the command did not refuse."""
+def refusal_problems(result, folder, step):
+    """The problems of a refusal with the `stage`, `ids` and `reasons` the step expects; none where the command did not
+    refuse.
+    """
     if result.returncode != 1:
         return []
     problems = []
@@ -47,6 +51,10 @@ def refusal_problems(result, step):
     ids = [reason.get("id") for reason in refused["reasons"]]
     if "ids" in step and ids != step["ids"]:
         problems.append(f"ids {ids}, expected {step['ids']}")
+    if "reasons" in step:
+        with open(os.path.join(folder, step["reasons"]), encoding="utf-8") as reasons:
+            if refused["reasons"] != json.load(reasons):
+                problems.append(f"reasons differ from {step['reasons']}")
     return problems
 
 
@@ -60,7 +68,7 @@ def run_question(executable, world, folder, step):
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, step)
+    problems += refusal_problems(result, folder, step)
     if "answer" in step and not problems:
         with open(os.path.join(folder, step["answer"]), encoding="utf-8") as answer:
             if json.loads(result.stdout) != json.load(answer):

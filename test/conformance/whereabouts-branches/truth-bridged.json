@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "only in br_b does a route keep her from the keep a day after the inn",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "keep",
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

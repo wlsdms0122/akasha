@@ -1,0 +1,57 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_dinner",
+         "point": "start"
+        },
+        "entity": "pl_ship",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_cabin",
+       "pl_harbor_b",
+       "pl_kingdom_b",
+       "pl_plains",
+       "pl_sea",
+       "pl_ship",
+       "pl_world",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_dinner",
+         "point": "start"
+        },
+        "entity": "pl_ship",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_dock",
+       "pl_forest",
+       "pl_harbor_a",
+       "pl_hollow",
+       "pl_kingdom_a",
+       "pl_riverton",
+       "pl_tree"
+      ]
+     }
+    ]
+   },
+   "label": "in kingdom a",
+   "truth": "open"
+  }
+ ]
+}
