@@ -3,11 +3,9 @@
 //  Akasha
 //
 
-/// The placements a set of time constraints allows: a simple temporal network, tightened by alignments, steps, lattices
-/// and links until nothing changes, and searched over the disjunctions of the rest, branching on one child of a
-/// disjunction at a time, as a disjunctive temporal problem is searched. Each tightening holds in every
-/// placement, but only the differences are decided exactly: rounding to granules of unequal length, and links read one
-/// distance at a time, may leave bounds no placement meets. Other constraints read a definition's node true or not at
+/// The placements a set of time constraints allows: a simple temporal network, tightened until nothing changes and
+/// searched over the disjunctions of the rest one child at a time. Each tightening holds in every placement, but only
+/// differences are decided exactly, so the bounds may admit no placement. A definition's node is read true or not at
 /// all, so a search for solutions branches on it only where the bounds make it true.
 struct TimeNetwork {
     // MARK: - Property
@@ -250,13 +248,10 @@ struct TimeNetwork {
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
-    /// next; the network is left changed where the search returns, for its caller to undo. A branch settles the atoms
-    /// of its child outside every disjunction and adds the child's disjunctions as choices. The choice of fewest
-    /// children left is branched on first, and its children in the order written but those whose every way reads
-    /// `.unknown` last, so that a larger `visits` visits the same branches first. Without `isWitness`, the definitions
-    /// whose nodes may be false are settled with them false where nothing else is left, and branched on where that
-    /// leaves no placement.
+    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone; the network
+    /// is left changed where the search returns, for its caller to undo. Children whose every way reads `.unknown` go
+    /// last, so that a larger `visits` visits the same branches first. Without `isWitness`, definitions are settled
+    /// false where nothing else is left, and branched on only where that leaves no placement.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],

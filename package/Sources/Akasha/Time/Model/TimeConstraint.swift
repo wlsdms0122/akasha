@@ -11,82 +11,82 @@ struct TimeConstraint {
     /// The truth node it defines, where it is a definition (`TruthDefinitions`): a disjunction whose first child is the
     /// node's being false, and every other constraint reads the node true or not at all.
     let defined: Int?
-
+    
     /// Holds in every placement.
     static var always: TimeConstraint {
         TimeConstraint(formula: .always)
     }
-
+    
     /// Holds in no placement.
     static var never: TimeConstraint {
         TimeConstraint(formula: .never)
     }
-
+    
     /// A condition the atoms cannot state: met by every placement the search tries, known of none.
     static var unknown: TimeConstraint {
         TimeConstraint([.unknown])
     }
-
+    
     var isAlways: Bool {
         formula.isAlways
     }
-
+    
     var isNever: Bool {
         formula.isNever
     }
-
+    
     /// Whether the search makes a choice to meet it.
     var hasChoice: Bool {
         formula.hasChoice
     }
-
+    
     /// The nodes its atoms read.
     var nodes: [Int] {
         formula.atoms.flatMap(\.nodes)
     }
-
+    
     // MARK: - Initializer
     /// Where every atom holds.
     init(_ atoms: [TimeAtom]) {
         self.init(formula: .all(atoms.map { .atom($0) }))
     }
-
+    
     /// Where every atom of some alternative holds.
     init(alternatives: [[TimeAtom]]) {
         self.init(formula: .any(alternatives.map { atoms in .all(atoms.map { .atom($0) }) }))
     }
-
+    
     init(formula: TimeFormula, defined: Int? = nil) {
         self.formula = formula
         self.defined = defined
     }
-
+    
     // MARK: - Public
     /// The constraint that holds where this one does not (`TimeFormula.negation()`).
     func negation() -> TimeConstraint {
         TimeConstraint(formula: formula.negation())
     }
-
+    
     /// Where both hold.
     func and(_ other: TimeConstraint) -> TimeConstraint {
         TimeConstraint(formula: .all([formula, other.formula]))
     }
-
+    
     /// Where either holds.
     func or(_ other: TimeConstraint) -> TimeConstraint {
         TimeConstraint(formula: .any([formula, other.formula]))
     }
-
+    
     /// The same constraint with each atom replaced by the conjunction of those `replacement` gives, no longer a
     /// definition; `nil` where it gives `nil` for one.
     func replacing(_ replacement: (TimeAtom) -> [TimeAtom]?) -> TimeConstraint? {
         formula.replacing(replacement).map { TimeConstraint(formula: $0) }
     }
-
+    
     /// The same constraint with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
         TimeConstraint(formula: formula.renumbered(numbers), defined: defined.map { numbers[$0] ?? $0 })
     }
-
+    
     // MARK: - Private
 }

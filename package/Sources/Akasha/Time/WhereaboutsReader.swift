@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// Reads `located` (AKASHA-11, Whereabouts in one history) in the stage the reference means: `false` where none holds
-/// the instant, `true` where a stay at a place `place` contains holds it, `false` where a stay elsewhere lies nearer
-/// than the travel time, and otherwise the stage's position (`ChoiceTable`). Each polarity is written on its own; the
-/// holding side reads the weakest travel time a trip may have, the failing side the strongest. A mover's stays, and a
-/// stay at a place that may move, are read through truth nodes (`TruthDefinitions`).
+/// Reads `located` in the stage the reference means: `false` where none holds the instant, `true` where a stay at a
+/// place `place` contains holds it, `false` where a stay elsewhere lies nearer than the travel time, and otherwise the
+/// stage's position (`ChoiceTable`). Each polarity is written on its own; the holding side reads the weakest travel
+/// time a trip may have, the failing side the strongest. A mover's stays, and a stay at a place that may move, are read
+/// through truth nodes (`TruthDefinitions`).
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable
@@ -93,10 +93,10 @@ struct WhereaboutsReader {
     }
     
     /// Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
-    /// place, any instant of it, as a stage may take part in an event with `others` (AKASHA-2, Truth): the instant and
-    /// the position then are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a
-    /// window reads too. `.unknown` where the place is not read. The definitions of the truth nodes the reading makes
-    /// are conjoined into the one constraint.
+    /// place, any instant of it, as a stage may take part in an event with `others`: the instant and the position then
+    /// are the event's presence of the stage (`ChoiceTable`), which a `located` failing over a window reads too.
+    /// `.unknown` where the place is not read. The definitions of the truth nodes the reading makes are conjoined into
+    /// the one constraint.
     func present(_ key: StageKey, at event: String, place: String?) -> TimeConstraint {
         let from = table.node(.event(event, .start))
         let to = table.node(.event(event, .end))
@@ -141,10 +141,10 @@ struct WhereaboutsReader {
         return result
     }
     
-    /// The constraints that no history puts a place inside a place it contains (AKASHA-11, Whereabouts in one history),
-    /// for each stay of a place the event gives in the branch read: where the stay is of a stage of the place, at its
-    /// first instant the place does not contain the stay's place. A cycle at an instant has a latest-starting stay
-    /// among its links, and the others hold at its start, so the starts are enough.
+    /// The constraints that no history puts a place inside a place it contains, for each stay of a place the event
+    /// gives in the branch read: where the stay is of a stage of the place, at its first instant the place does not
+    /// contain the stay's place. A cycle at an instant has a latest-starting stay among its links, and the others hold
+    /// at its start, so the starts are enough.
     func cycles(at event: String) -> [TimeConstraint] {
         var constraints: [TimeConstraint] = []
         for entity in stays.entities where containment.movers.contains(entity) {
@@ -187,10 +187,10 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
-    /// Where `located` fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions), in each stage the reference may mean there or where another stage holds them: each stay at a
-    /// place `place` may contain misses the window, and the stage's position fails at each anchor and presence in it.
-    /// A stay whose place lies in a mover is read through the mover's chain of stays (`chained`).
+    /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
+    /// may mean there or where another stage holds them: each stay at a place `place` may contain misses the window,
+    /// and the stage's position fails at each anchor and presence in it. A stay whose place lies in a mover is read
+    /// through the mover's chain of stays (`chained`).
     private func failing(
         _ entity: String,
         stage: String?,
@@ -421,9 +421,9 @@ struct WhereaboutsReader {
         return reader.definitions.truth(of: put)
     }
     
-    /// Where the stay rules `located` out at the reader's instant (AKASHA-11, Whereabouts in one history): it is of the
-    /// stage, `place` does not contain its place there, the instant is nearer to it than the travel time, and no
-    /// explained move lies between; negated, where one of those fails. Read through a truth node.
+    /// Where the stay rules `located` out at the reader's instant: it is of the stage, `place` does not contain its
+    /// place there, the instant is nearer to it than the travel time, and no explained move lies between; negated,
+    /// where one of those fails. Read through a truth node.
     private func refuting(
         _ stay: Whereabout,
         _ key: StageKey,
@@ -543,9 +543,8 @@ struct WhereaboutsReader {
         )
     }
     
-    /// Where an explained move of the stage lies between the stay and `node` (AKASHA-11, Whereabouts in one history):
-    /// the stay is before the move and `node` no earlier than its end, or the stay is after it and `node` no later
-    /// than its start. Negated, where none does.
+    /// Where an explained move of the stage lies between the stay and `node`: the stay is before the move and `node` no
+    /// earlier than its end, or the stay is after it and `node` no later than its start. Negated, where none does.
     private func crossing(_ stay: Whereabout, _ key: StageKey, at node: Int, isNegated: Bool) -> TimeConstraint {
         var result = isNegated ? TimeConstraint.always : .never
         for move in stays(of: key) where move.isExplained {

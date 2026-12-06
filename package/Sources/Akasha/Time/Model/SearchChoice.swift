@@ -11,23 +11,23 @@ struct SearchChoice {
     /// Whether it defines a truth node (`TimeConstraint.defined`) and its first child, the node's being false, is
     /// left.
     let isDefinition: Bool
-
+    
     // MARK: - Initializer
     init(_ disjuncts: [TimeFormula], isDefinition: Bool) {
         self.disjuncts = disjuncts
         self.isDefinition = isDefinition
     }
-
+    
     // MARK: - Public
     /// The choice of the children `isIncluded` keeps; a definition whose first child it drops is an ordinary choice.
     func filter(_ isIncluded: (TimeFormula) -> Bool) -> SearchChoice {
         SearchChoice(disjuncts.filter(isIncluded), isDefinition: isDefinition && isIncluded(disjuncts[0]))
     }
-
+    
     /// The same children as an ordinary choice.
     func branched() -> SearchChoice {
         SearchChoice(disjuncts, isDefinition: false)
     }
-
+    
     // MARK: - Private
 }
