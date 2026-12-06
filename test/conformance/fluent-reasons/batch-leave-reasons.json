@@ -1,0 +1,177 @@
+[
+ {
+  "id": "ev_feast",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 10
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_feast",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   },
+   {
+    "point": {
+     "event": "ev_feast",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_join",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_join",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_join",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_leave",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1,
+     "month": 1,
+     "day": 5
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_leave",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_leave",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "st_member",
+  "constraints": {
+   "/holds": {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "member",
+      "b": "guild"
+     }
+    },
+    "at": "ev_feast"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_feast",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     },
+     "latest": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    }
+   }
+  ],
+  "fluents": [
+   {
+    "fluent": {
+     "relation": {
+      "a": "oren",
+      "relation": "member",
+      "b": "guild"
+     }
+    },
+    "at": "ev_feast",
+    "by": [
+     {
+      "id": "ev_leave",
+      "field": "/effects/0",
+      "value": {
+       "kind": "relation",
+       "a": "oren",
+       "relation": "member",
+       "b": "guild",
+       "ends": true
+      }
+     }
+    ],
+    "initial": false
+   }
+  ]
+ }
+]

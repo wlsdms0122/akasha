@@ -1,0 +1,42 @@
+{
+ "rationale": "a rumor at no set time frightens mara, who is not not calm at the meal's start",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rumor",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "afraid"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calm",
+    "holds": {
+     "not": {
+      "not": {
+       "fluent": {
+        "attribute": {
+         "entity": "mara",
+         "key": "mood",
+         "value": "calm"
+        }
+       },
+       "at": "ev_meal"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

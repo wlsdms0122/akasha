@@ -1,0 +1,18 @@
+{
+ "rationale": "orin was at the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "orin",
+      "event": "ev_feast"
+     }
+    }
+   }
+  }
+ ]
+}

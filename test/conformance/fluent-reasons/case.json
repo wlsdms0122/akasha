@@ -4,6 +4,10 @@
   {"batch": "batch-trial.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-trial-reasons.json"},
   {"batch": "batch-meal.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-meal-reasons.json"},
   {"batch": "batch-rumor.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-rumor-reasons.json"},
-  {"batch": "batch-initial.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_dawn", "st_never"], "reasons": "batch-initial-reasons.json"}
+  {"batch": "batch-initial.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_dawn", "st_never"], "reasons": "batch-initial-reasons.json"},
+  {"batch": "batch-rumor-start.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_calm"], "reasons": "batch-rumor-start-reasons.json"},
+  {"batch": "batch-lapse.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_feast", "ev_join", "st_member"], "reasons": "batch-lapse-reasons.json"},
+  {"batch": "batch-leave.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_feast", "ev_join", "ev_leave", "st_member"], "reasons": "batch-leave-reasons.json"},
+  {"batch": "batch-precedes.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st_order"], "reasons": "batch-precedes-reasons.json"}
  ]
 }

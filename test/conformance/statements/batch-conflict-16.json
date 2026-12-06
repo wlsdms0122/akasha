@@ -1,0 +1,61 @@
+{
+ "rationale": "her entry stops every other value before every point, so wherever ev_q lies she is no elder",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "member",
+      "b": "guild",
+      "value": "novice"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild",
+       "value": "elder"
+      }
+     },
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}
