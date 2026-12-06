@@ -28,7 +28,7 @@ public struct Command {
                 return CommandResult(standardOutput: try output(form, input: input), status: 0)
             } catch let refusal as Refusal {
                 return CommandResult(standardOutput: text(refusal.json), status: 1)
-            } catch let refusal as StageRefusal<ShapeReason> {
+            } catch let refusal as PhaseRefusal<ShapeReason> {
                 return CommandResult(standardOutput: text(Refusal.shape(refusal).json), status: 1)
             } catch let refusal as QuestionRefusal {
                 return CommandResult(standardOutput: text(refusal.json), status: 1)

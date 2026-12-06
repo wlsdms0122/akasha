@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// The copy's records read into the forms of their types, which the stages after the shape stage read.
+/// The copy's records read into the forms of their types, which the phases after the shape phase read.
 struct Canon {
     // MARK: - Property
     /// In ascending code point order of their ids.

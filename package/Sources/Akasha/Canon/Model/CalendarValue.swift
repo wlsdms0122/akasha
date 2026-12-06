@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A value of a record that its calendar holds at the shape stage once every record is read, where that calendar is
-/// in the copy and passes the stage itself (AKASHA-1, Validation), and where the record holds it, or that needs the
+/// A value of a record that its calendar holds at the shape phase once every record is read, where that calendar is
+/// in the copy and passes the phase itself (AKASHA-1, Validation), and where the record holds it, or that needs the
 /// reference calendar.
 enum CalendarValue: Equatable {
     // MARK: - Property

@@ -329,7 +329,7 @@ struct StageMap {
     
     /// The branch the stop in `event` is read in for a start in `branch`: that branch where the event holds there, and
     /// otherwise the one branch it holds in (AKASHA-9, Stages across branches). None where the event holds in several
-    /// branches but not in `branch`, which the reference stage refuses.
+    /// branches but not in `branch`, which the reference phase refuses.
     func readBranch(ofStop event: String, from branch: String?) -> [String?] {
         let held = holders[event] ?? []
         if held.contains(branch) {

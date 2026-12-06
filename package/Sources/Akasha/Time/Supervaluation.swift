@@ -6,7 +6,7 @@
 /// The truth of a proposition across the histories the records allow (AKASHA-2, Truth), from a search of the records'
 /// constraints with the proposition's and one with its negation's. A search left with no history proves that no history
 /// has that side, so `true` and `false` are never wrong; a search cut at its limit proves nothing, and `RelaxedSearch`
-/// retries it over parts of the records, which can only prove that none is left.
+/// retries it over subsets of the records, which can only prove that none is left.
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -50,11 +50,11 @@ struct Supervaluation {
         truth(of: proposition, in: branch, searching: search)
     }
     
-    /// The truth across the histories of `branch` taken over the constraints of the records in `part` alone (AKASHA-6,
-    /// Items). A part allows every history of the world and more, so a history found over it is not one of the world,
-    /// and the truth is never `open`.
-    func truth(of proposition: Proposition, in branch: String?, over part: Set<String>) -> Truth {
-        let constraints = records.filter { part.contains($0.id) }.map(\.constraints)
+    /// The truth across the histories of `branch` taken over the constraints of the records in `subset` alone
+    /// (AKASHA-6, Items). A subset allows every history of the world and more, so a history found over it is not one
+    /// of the world, and the truth is never `open`.
+    func truth(of proposition: Proposition, in branch: String?, over subset: Set<String>) -> Truth {
+        let constraints = records.filter { subset.contains($0.id) }.map(\.constraints)
         let search = RelaxedSearch(nodeCount: nodeCount, records: constraints)
         let truth = truth(of: proposition, in: branch, searching: search)
         
@@ -62,7 +62,7 @@ struct Supervaluation {
     }
     
     /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search cut at its
-    /// limit that no part of the records decides counts as having one.
+    /// limit that no subset of the records decides counts as having one.
     func hasHistory(adding added: [TimeConstraint]) -> Bool {
         search.outcome(adding: added) != .empty
     }

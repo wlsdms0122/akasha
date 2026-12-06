@@ -364,7 +364,10 @@ struct RecordTimeReader {
         
         return RecordTime(
             id: record.id,
-            says: says(record, fields: ["time", "duration", "end", "occurrence_of", "place"]),
+            constrainingValues: constrainingValues(
+                record,
+                fields: ["time", "duration", "end", "occurrence_of", "place"]
+            ),
             points: points,
             constraints: constraints
         )
@@ -397,7 +400,7 @@ struct RecordTimeReader {
         
         return RecordTime(
             id: record.id,
-            says: says(record, fields: ["start"]),
+            constrainingValues: constrainingValues(record, fields: ["start"]),
             points: points,
             constraints: constraints
         )
@@ -407,7 +410,7 @@ struct RecordTimeReader {
     private func read(_ statement: Statement, of record: CanonRecord) -> RecordTime {
         RecordTime(
             id: record.id,
-            says: says(record, fields: ["holds"]),
+            constrainingValues: constrainingValues(record, fields: ["holds"]),
             points: points(of: statement.holds),
             constraints: branches.filter { statement.holds(in: $0) }.flatMap { branch in
                 constraints(of: statement.holds, isNegated: false, in: branch)
@@ -515,7 +518,7 @@ struct RecordTimeReader {
     /// From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the
     /// `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect and
     /// each effect with `lasts`, and each era's `start` (AKASHA-1, Refusals).
-    private func says(_ record: CanonRecord, fields: [String]) -> JSONObject {
+    private func constrainingValues(_ record: CanonRecord, fields: [String]) -> JSONObject {
         var members: [JSONMember] = []
         for field in fields {
             if let value = record.object[field] {

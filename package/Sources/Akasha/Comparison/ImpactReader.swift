@@ -6,7 +6,7 @@
 /// Reads the impact of an accepted batch (AKASHA-1, Acceptance) from the world before and the world after. `records`,
 /// `moved` and `order` are of the records and the one world clock, and are read once; `age`, `fluent`, `truth` and
 /// `open` are read in each branch of either world, or in the one branch, `nil`, where neither has branches. Where the
-/// world before does not pass the stages, there is nothing to compare with, and the impact is its `records` alone.
+/// world before does not pass the phases, there is nothing to compare with, and the impact is its `records` alone.
 struct ImpactReader {
     // MARK: - Property
     private let before: WorldHistory?

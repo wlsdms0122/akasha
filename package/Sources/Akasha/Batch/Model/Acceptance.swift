@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// A batch the stages accept: what the world keeps of it, and its impact.
+/// A batch the phases accept: what the world keeps of it, and its impact.
 struct Acceptance {
     // MARK: - Property
     let batch: AcceptedBatch

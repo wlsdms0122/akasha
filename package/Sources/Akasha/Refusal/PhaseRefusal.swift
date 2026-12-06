@@ -1,10 +1,10 @@
 //
-//  StageRefusal.swift
+//  PhaseRefusal.swift
 //  Akasha
 //
 
-/// What one stage finds: every reason, which a refusal at that stage lists.
-struct StageRefusal<Reason: StageReason>: Error, Equatable {
+/// What one phase finds: every reason, which a refusal at that phase lists.
+struct PhaseRefusal<Reason: PhaseReason>: Error, Equatable {
     // MARK: - Property
     /// In the order of AKASHA-1, Refusals, no two equal.
     let reasons: [Reason]

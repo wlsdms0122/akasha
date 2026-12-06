@@ -10,7 +10,7 @@ struct QuestionRefusal: Error, Equatable {
     
     var json: JSONValue {
         let refused = JSONObject(distinct: [
-            JSONMember(name: "stage", value: .string("question")),
+            JSONMember(name: "phase", value: .string("question")),
             JSONMember(name: "reasons", value: .array(reasons.map(\.json)))
         ])
         
