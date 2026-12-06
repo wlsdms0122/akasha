@@ -43,9 +43,19 @@ struct Event: Equatable {
         let hasOthers = reader.flag(object.field("others"), holding: true)
         let uses = reader.array(object.field("uses"))?.compactMap { Use($0, reader: reader) }
         let branches = reader.branches(object.field("branches"))
-        let effects = reader.array(object.field("effects"))?.compactMap {
-            Effect($0, branches: branches, reader: reader)
+        let effectEntries = reader.array(object.field("effects"))?.compactMap { field in
+            Effect(field, branches: branches, reader: reader).map { (effect: $0, pointer: field.pointer) }
         }
+        let starts: [(key: FluentKey, stage: String?, value: JSONValue?, pointer: JSONPointer)]
+        starts = (effectEntries ?? []).compactMap { entry in
+            guard let change = entry.effect.change, change.isStart else { return nil }
+            
+            let fluent = change.fluent
+            
+            return (key: fluent.key, stage: entry.effect.stage, value: fluent.value, pointer: entry.pointer)
+        }
+        reader.oneValuePerKey(starts)
+        let effects = effectEntries?.map(\.effect)
         let occurrenceOf = reader.id(object.field("occurrence_of"), of: .recurrence(branches: branches))
         guard reader.problemCount == start, let summary else { return nil }
         

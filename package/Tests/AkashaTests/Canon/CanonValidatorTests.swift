@@ -769,6 +769,130 @@ struct CanonValidatorTests {
         ]))
     }
     
+    @Test("a relation's value is read on an effect, an entity's relations entry and a fluent, and null refuses at each")
+    func readsRelationValues() throws {
+        // Given
+        let sut = CanonValidator()
+        let valued = try world(
+            #"{"type": "entity", "id": "kain", "kind": "person"}"#,
+            #"""
+            {"type": "entity", "id": "lia", "kind": "person",
+             "relations": [{"relation": "calls", "b": "kain", "value": "nunim"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev", "summary": "s",
+             "effects": [{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": {"form": "name"}}]}
+            """#,
+            #"""
+            {"type": "statement", "id": "st",
+             "holds": {"fluent": {"relation": {"a": "lia", "relation": "calls", "b": "kain", "value": false}},
+                       "at": "ev"}}
+            """#
+        )
+        let nulls = try world(
+            #"""
+            {"type": "entity", "id": "mira", "kind": "person",
+             "relations": [{"relation": "r", "b": "x", "value": null}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_null", "summary": "s",
+             "effects": [{"kind": "relation", "a": "x", "relation": "r", "b": "y", "value": null}]}
+            """#,
+            #"""
+            {"type": "statement", "id": "st_null",
+             "holds": {"fluent": {"relation": {"a": "x", "relation": "r", "b": "y", "value": null}}, "at": "ev"}}
+            """#
+        )
+        
+        // When
+        let canon = try sut.shape(valued)
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(nulls) }
+        
+        // Then
+        let name = JSONValue.object(JSONObject(distinct: [JSONMember(name: "form", value: .string("name"))]))
+        #expect(canon.record("lia")?.entity?.fluents(of: "lia") == [
+            .relation(entity: "lia", relation: "calls", counterpart: "kain", value: .string("nunim"))
+        ])
+        #expect(canon.record("ev")?.event?.effects == [
+            .relation(
+                entity: "lia",
+                stage: nil,
+                relation: "calls",
+                counterpart: "kain",
+                value: name,
+                ends: false,
+                lasts: nil
+            )
+        ])
+        #expect(fluent(of: canon.record("st")?.statement?.holds) == .relation(
+            entity: "lia",
+            relation: "calls",
+            counterpart: "kain",
+            value: .bool(false)
+        ))
+        #expect(refusal == StageRefusal(reasons: [
+            reason("mira", "/relations/0/value", .form),
+            reason("ev_null", "/effects/0/value", .form),
+            reason("st_null", "/holds/fluent/relation/value", .form)
+        ]))
+    }
+    
+    @Test("an event's effects and an entity's relations give a key one value at one point, each later one at fault")
+    func refusesTwoValuesOfOneKey() throws {
+        // Given
+        let sut = CanonValidator()
+        let accepted = try world(
+            #"""
+            {"type": "entity", "id": "lia", "kind": "person",
+             "relations": [{"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "oren", "value": "boss"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev", "summary": "s",
+             "effects": [{"kind": "attribute", "entity": "lia", "key": "coins", "value": 1},
+                         {"kind": "attribute", "entity": "lia", "key": "coins", "value": 1.0},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"},
+                         {"kind": "attribute", "entity": "lia", "stage": "ev_a", "key": "mood", "value": "angry"},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim",
+                          "ends": true},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain"}]}
+            """#
+        )
+        let conflicting = try world(
+            #"""
+            {"type": "entity", "id": "mira", "kind": "person",
+             "relations": [{"relation": "calls", "b": "kain", "value": "nunim"},
+                           {"relation": "calls", "b": "kain", "value": "oppa"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_moods", "summary": "s",
+             "effects": [{"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "angry"},
+                         {"kind": "attribute", "entity": "lia", "key": "mood", "value": "calm"}]}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_calls", "summary": "s",
+             "effects": [{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"},
+                         {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain"}]}
+            """#
+        )
+        
+        // When
+        let canon = try sut.shape(accepted)
+        let refusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(conflicting) }
+        
+        // Then
+        #expect(canon.record("ev")?.event?.effects?.count == 6)
+        #expect(canon.record("lia")?.entity?.relations?.count == 3)
+        #expect(refusal == StageRefusal(reasons: [
+            reason("mira", "/relations/1", .form),
+            reason("ev_moods", "/effects/1", .form),
+            reason("ev_moods", "/effects/2", .form),
+            reason("ev_calls", "/effects/1", .form)
+        ]))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func world(_ texts: String...) throws -> WorldCopy {
@@ -785,6 +909,13 @@ struct CanonValidatorTests {
         }
         
         return WorldCopy(records: records)
+    }
+    
+    /// The fluent of a `fluent` proposition.
+    private func fluent(of proposition: Proposition?) -> Fluent? {
+        guard case let .fluent(fluent, _, _) = proposition else { return nil }
+        
+        return fluent
     }
     
     private func span(_ text: String) throws -> Span? {

@@ -109,6 +109,18 @@ final class FormReader {
         return integer
     }
     
+    /// Any JSON value but `null`, for a field whose absence already says what `null` would (a relation's `value`,
+    /// AKASHA-5, Effects).
+    func value(_ field: Field?) -> JSONValue? {
+        guard let field else { return nil }
+        guard field.value != .null else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return field.value
+    }
+    
     /// Whether the field holds `value`, for a field that may hold that value and no other (`"public": true`,
     /// `"ends": true`, `"knows": false`); absent, it does not.
     func flag(_ field: Field?, holding value: Bool) -> Bool {
@@ -177,6 +189,22 @@ final class FormReader {
         guard problemCount == start else { return nil }
         
         return ids
+    }
+    
+    /// Reports `"form"` at each value an earlier one of the same key and stage holds unequal to it: values given at
+    /// one point, where each would stop the other and the key would hold neither (AKASHA-5, Fluents). A value `nil`, a
+    /// relation without `value`, is one value among them.
+    func oneValuePerKey<Key: Equatable>(
+        _ values: [(key: Key, stage: String?, value: JSONValue?, pointer: JSONPointer)]
+    ) {
+        for (index, given) in values.enumerated() {
+            let conflicts = values[..<index].contains {
+                $0.key == given.key && $0.stage == given.stage && $0.value != given.value
+            }
+            if conflicts {
+                report(.form, at: given.pointer)
+            }
+        }
     }
     
     /// A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id

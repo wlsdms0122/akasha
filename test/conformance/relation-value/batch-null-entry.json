@@ -1,0 +1,20 @@
+{
+ "rationale": "an entity's relations entry whose value is null",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "relations": [
+     {
+      "relation": "calls",
+      "b": "kain",
+      "value": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "changes": [
+  {
+   "event": "ev_meeting",
+   "fluent": {
+    "relation": {
+     "a": "lia",
+     "relation": "calls",
+     "b": "kain",
+     "value": "nunim"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 3
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null
+  }
+ ]
+}

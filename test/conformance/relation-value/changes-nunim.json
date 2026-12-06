@@ -1,0 +1,10 @@
+{
+ "fluent": {
+  "relation": {
+   "a": "lia",
+   "relation": "calls",
+   "b": "kain",
+   "value": "nunim"
+  }
+ }
+}

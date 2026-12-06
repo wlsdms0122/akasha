@@ -27,7 +27,7 @@ Some states end by themselves. A man who is insulted is angry for a week unless 
 | `aliases` | optional array of strings |
 | `within` | a place only: optional place id, the place that holds it until an event moves it ([AKASHA-11](../AKASHA-11/SPEC.md)) |
 | `attributes` | optional object from a key (string) to a value (any JSON value): values the entity has before any event changes them |
-| `relations` | optional array of `{"relation": <string>, "b": <id>}`: the entity is `relation` of `b`, the fluent `{"relation": {"a": <the entity>, "relation", "b"}}`, before any event changes it |
+| `relations` | optional array of `{"relation": <string>, "b": <id>, "value"?: <any JSON value but null>}`: the entity is `relation` of `b`, with `value` where the entry gives one, the fluent `{"relation": {"a": <the entity>, "relation", "b", "value"?}}`, before any event changes it |
 
 `name` and `aliases` are for finding the entity and Akasha computes nothing from them.
 
@@ -74,13 +74,13 @@ An effect is an object with a `kind`:
 |---|---|---|
 | `exists` | `entity`, `ends` (optional `true`), `stage` (optional event id), `from` (optional event id), `lived` (optional span), in the three forms [AKASHA-8](../AKASHA-8/SPEC.md) gives | [AKASHA-8](../AKASHA-8/SPEC.md) |
 | `attribute` | `entity`, `key` (string), `value` (any JSON value, `null` for none), `lasts` (an optional span, [AKASHA-3](../AKASHA-3/SPEC.md#spans)) | this spec |
-| `relation` | `a`, `relation` (string), `b`, `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | this spec |
+| `relation` | `a`, `relation` (string), `b`, `value` (optional, any JSON value but `null`), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | this spec |
 | `location` | `entity`, `place` (a place id), at most one of `way` and `means` (each an optional string) | [AKASHA-11](../AKASHA-11/SPEC.md) |
 | `learns` | `entity`, exactly one of `of` (an event id or an event selector) and `that` (a proposition, [AKASHA-2](../AKASHA-2/SPEC.md)), at most one of `from` (an entity reference) and `ends` (`true`), each optional, and `way` (an optional string) and `lasts` (an optional span) only without `ends` | [AKASHA-4](../AKASHA-4/SPEC.md) |
 | `says` | `entity`, `to` (optional array of entity references), `claim` (a proposition) | [AKASHA-2](../AKASHA-2/SPEC.md) |
 | `believes` | `entity`, `claim` (a proposition), `ends` (optional `true`), and `lasts` (an optional span) only without `ends` | [AKASHA-2](../AKASHA-2/SPEC.md) |
 
-An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage of it ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and an effect may name the stage with `stage` (an event id) beside it, an `exists` effect only in the form that allows it. A group an entity belongs to is a `relation` named `"member"` whose `b` is the group.
+An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage of it ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), and an effect may name the stage with `stage` (an event id) beside it, an `exists` effect only in the form that allows it. A group an entity belongs to is a `relation` named `"member"` whose `b` is the group. A relation's `value`, on an effect, an entity's `relations` entry or a fluent, says how `a` is `relation` of `b`, as an attribute's `value` says what its key is; a `value` that is `null` refuses at the shape stage, since a relation that stops holding is written with `ends`.
 
 An **entity reference**, the `from` of a `learns` effect and each entry of a `says` effect's `to`, is an entity id, or `{"entity": <id>, "stage": <event id>}` to name the stage as every other reference to an entity may ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)).
 
@@ -123,20 +123,24 @@ A **fluent** is one of:
 | form | holds when |
 |---|---|
 | `{"attribute": {"entity", "key", "value"}}` | the entity's attribute `key` has `value` |
-| `{"relation": {"a", "relation", "b"}}` | `a` is `relation` of `b` |
+| `{"relation": {"a", "relation", "b", "value"?}}` | `a` is `relation` of `b`, with `value` where it gives one |
+
+The `relation` fluents of one `a`, `relation` and `b` are told apart by their value, and the one without `value` is one more of them, as the `attribute` fluents of one entity and key are told apart by theirs. Of the fluents of one entity and key, or of one `a`, `relation` and `b`, at most one holds at a time, by the changes below.
 
 A fluent of an entity is read in the entity's personal order ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)): an `attribute` fluent in its `entity`'s and a `relation` fluent in its `a`'s. A fluent's **changes** are points at which it starts or stops holding, each at the end of its event in the stage the effect's reference means, or, where it means the entity out of world time, at the personal time [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) gives there:
 
 - An `attribute` effect of an entity and key starts, at the end of its event, the fluent with that value, and stops every fluent of that entity and key with a value not equal to it ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)).
-- A `relation` effect starts the fluent it names at the end of its event, or with `ends`, stops it there.
+- A `relation` effect starts the fluent it names at the end of its event, and stops every fluent of the same `a`, `relation` and `b` with a value not equal to it, the fluent without `value` among them where it has one; with `ends`, it stops the fluent it names there and no other. A world that never writes a relation's `value` has one fluent of each `a`, `relation` and `b`, which its `relation` effects alone start and stop.
 - The lapse of an `attribute` or `relation` effect with `lasts` stops the fluent the effect starts, where the lapse happens (Lapses).
-- An entity's `attributes` start their fluents, and stop every fluent of that entity and key with a value not equal to theirs, before every point of world time. Its `relations` start their fluents before every point of world time. These come before every point in its personal order too.
+- An entity's `attributes` start their fluents, and stop every fluent of that entity and key with a value not equal to theirs, before every point of world time. Its `relations` start their fluents, and stop every fluent of the same `a`, `relation` and `b` with another value, before every point of world time. These come before every point in its personal order too.
+
+A record gives a key at most one value at one point. An `attribute` effect, or a `relation` effect without `ends`, where an earlier effect of its event with the same `stage`, or neither holding one, names a fluent of the same entity and key, or of the same `a`, `relation` and `b`, with a value not equal to its own, the fluent without `value` among them, refuses at the shape stage of [AKASHA-1](../AKASHA-1/SPEC.md); so does an entry of an entity's `relations` where an earlier entry has the same `relation` and `b` and another value. Its reason is one, `"form"`, at the effect or the entry: the two would stop each other at one point and the key would hold neither value there. Equal values do not conflict.
 
 In one history, a fluent at an instant *t* is read at the personal time there of the stage the reference to its entity means, and *at or before t* and *after* below compare personal times. It is:
 
 - `true` when it has a start at or before *t*, and no stop after that start and at or before *t*;
 - `false` when it has a stop at or before *t*, and no start after that stop and at or before *t*;
-- otherwise, where it has no change at or before *t*, the value the history gives it before its first change ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Of the `attribute` fluents of one entity and key, a history makes at most one `true` before their first change, so a key has at most one value there as everywhere.
+- otherwise, where it has no change at or before *t*, the value the history gives it before its first change ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Of the `attribute` fluents of one entity and key, and of the `relation` fluents of one `a`, `relation` and `b`, a history makes at most one `true` before their first change, so a key has at most one value there as everywhere, and a relation holds with at most one value.
 
 A start and a stop of one fluent at the same personal time leave it stopped.
 
@@ -148,7 +152,7 @@ An `attribute` effect, and a `relation`, `believes` or `learns` effect without `
 
 An effect with `lasts` has a **lapse**, a stop of what the effect starts: the fluent of an `attribute` or `relation` effect (Fluents), believing the claim of a `believes` effect ([AKASHA-2](../AKASHA-2/SPEC.md#claims)), and knowing each event or the proposition a `learns` effect is of ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)). In one history the lapse lies at a personal time: that of the effect's start, in the stage the start counts in, grown by a length the span lasts ([AKASHA-3](../AKASHA-3/SPEC.md#spans)), the history fixing which ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). It counts in that stage, and is read in the same personal order as the start ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)). Its **point** is the first instant at which that stage has that personal time. Where the stage holds no such instant, as when it stops first, the lapse has no point, and is read in personal order alone.
 
-For each fluent it stops, knowing and believing among them, a lapse **happens** when no change of that fluent other than a lapse lies after the effect's start and at or before the lapse, and it is then a stop of that fluent there. Otherwise it changes nothing for that fluent. So a stop before the lapse ends what the effect started at that stop, and another start before the lapse keeps the fluent past it, for as long as that start gives. A lapse of an `attribute` effect stops the fluent with the effect's value and starts none, so after it the key has no value unless a change gives one.
+For each fluent it stops, knowing and believing among them, a lapse **happens** when no change of that fluent other than a lapse lies after the effect's start and at or before the lapse, and it is then a stop of that fluent there. Otherwise it changes nothing for that fluent. So a stop before the lapse ends what the effect started at that stop, and another start before the lapse keeps the fluent past it, for as long as that start gives. A lapse of an `attribute` effect stops the fluent with the effect's value and starts none, so after it the key has no value unless a change gives one; a lapse of a `relation` effect with `value` stops the fluent with that value, and the relation holds with no value after it unless a change gives one.
 
 ## Interactions
 
@@ -163,6 +167,10 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 **Relations as static fields only.** That is what the records had before this spec. It cannot say when a relation ended, so a steward dismissed in one chapter stays steward in every answer after it.
 
 **A period on the fluent (`from` and `until` anchors) instead of effects that start and stop it.** It says the same for one period, but a fluent that holds, stops and holds again needs a list of periods, and a period's end would be a second way to say what an event's effect already says. Starting and stopping by events is the event calculus's way, and it lets the event that ends a fluent carry everything else that happened then.
+
+**A relation's value in its name.** Lia calling Kain "nunim" and then by name could be two relations, `calls_nunim` and `calls_name`. Then both may hold at once: starting `calls_name` stops nothing, the old name holds on until an `ends` the author must remember, and a statement that she calls him by name refuses at no record that starts "nunim" again. One relation with a value stops the old value by the rule an attribute has.
+
+**The pair in an attribute's key.** `{"kind": "attribute", "entity": "lia", "key": "calls_kain", "value": "nunim"}` gives the one value per pair, but the other entity is then text in a key, not a reference: the reference stage does not check that Kain exists, a question about Kain does not find it, and an impact report does not list it as Kain's. A relation's `b` is an entity id.
 
 **An attribute that holds several values at once.** Then a new value could not stop the old one, and "his trade became wanderer" would leave him a steward as well. A key with several values at once is said as relations instead.
 
@@ -191,6 +199,8 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 **Note.** A character's inner life is said with the forms there are. A thought that can be put as a proposition is a `believes` claim ([AKASHA-2](../AKASHA-2/SPEC.md)). A feeling or a state of mind that later scenes depend on, such as guilt or a grudge, is an `attribute` fluent, started and stopped by events. Akasha does not judge whether a feeling is plausible or what it caused. The words of a monologue stay in the work.
 
 **Note.** Kain, insulted on day 1 at 09:00 by an event that sets his `mood` to `"angry"` with `"lasts": {"day": 7}`, is angry on day 2. `{"day": 7}` lasts at least seven days and less than eight, so the lapse lies from day 8 at 09:00 to before day 9 at 09:01. An apology on day 3 that sets `mood` to `"calm"` stops the anger there, and the lapse does not happen; `changes` shows the insult's start with its `lasts` and a lapse whose truth is `"false"` ([AKASHA-6](../AKASHA-6/SPEC.md#changes)). Without the apology, a second insult on day 5 at 09:00 with the same `lasts` is a start before the first lapse, so he is angry until the second lapse, from day 12 at 09:00 to before day 13 at 09:01. Without either, he is not angry from day 9 at 09:01 on, and `mood` has no value there. Whether an apology is enough to calm him is the author's to say.
+
+**Note.** Lia calls Kain "nunim", and after a fight calls him by name: an event before the fight has the effect `{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}`, and the fight the same with `"value": "name"`. After the fight `{"relation": {"a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}}` is `false` and the fluent with `"name"` is `true`. A statement that she calls him by name at a later scene leaves only the histories in which no start of "nunim" lies between the fight and the scene, so a record that starts it there refuses at the time stage with the statement and the events that place it. Two relations named apart, `calls_nunim` and `calls_name`, would both hold there and nothing would refuse.
 
 **Note.** A lapse does not bring back the period on the fluent set aside above: the start is still an event's effect and every other change is still an effect, and `lasts` adds only a stop that a change can come before.
 

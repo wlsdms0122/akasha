@@ -262,33 +262,25 @@ struct FluentTimeReader {
     }
     
     /// Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
-    /// `attributes` or `relations`; `nil` where whether one counts on the line is not known.
+    /// `attributes` or `relations`, where each start of a fluent of its key stops it unless it is the fluent itself
+    /// (AKASHA-5, Fluents); `nil` where whether one counts on the line is not known.
     private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
         for (id, event) in events {
             for (index, effect) in (event.effects ?? []).enumerated() {
-                let isStart: Bool
-                let stage: String?
-                switch (effect, fluent) {
-                case let (.attribute(entity, named, key, value, _), .attribute(subject, subjectKey, subjectValue)):
-                    guard entity == subject, key == subjectKey else { continue }
-                    
-                    isStart = value == subjectValue
-                    stage = named
-                    
-                case let (.relation(entity, named, relation, counterpart, ends, _), .relation(subject, kind, other)):
-                    guard entity == subject, relation == kind, counterpart == other else { continue }
-                    
-                    isStart = !ends
-                    stage = named
-                    
-                default:
+                guard
+                    let change = effect.change,
+                    change.fluent.key == fluent.key,
+                    change.isStart || change.fluent == fluent
+                else {
                     continue
                 }
+                
+                let isStart = change.isStart && change.fluent == fluent
                 guard
                     let readings = stageReader.readings(
                         of: fluent.entity,
-                        stage: stage,
+                        stage: effect.stage,
                         at: table.node(.event(id, .end)),
                         event: id,
                         on: line
@@ -303,18 +295,8 @@ struct FluentTimeReader {
                 }
             }
         }
-        let entity = entities[fluent.entity]
-        switch fluent {
-        case let .attribute(_, key, value):
-            if let given = entity?.attributes?[key] {
-                changes.append(FluentChange(isStart: given == value, readings: [nil]))
-            }
-            
-        case let .relation(_, relation, counterpart):
-            let given = entity?.relations ?? []
-            if given.contains(where: { $0.relation == relation && $0.counterpart == counterpart }) {
-                changes.append(FluentChange(isStart: true, readings: [nil]))
-            }
+        for given in entities[fluent.entity]?.fluents(of: fluent.entity) ?? [] where given.key == fluent.key {
+            changes.append(FluentChange(isStart: given == fluent, readings: [nil]))
         }
         
         return changes

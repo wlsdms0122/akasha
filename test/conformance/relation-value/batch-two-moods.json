@@ -1,0 +1,34 @@
+{
+ "rationale": "one event gives lia's mood two values",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_moods",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "calm"
+     },
+     {
+      "kind": "attribute",
+      "entity": "lia",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  }
+ ]
+}
