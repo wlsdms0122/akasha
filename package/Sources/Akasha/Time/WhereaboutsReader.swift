@@ -655,7 +655,8 @@ struct WhereaboutsReader {
         let serving = travel.serving(stay.place, place)
         let fixed = serving.filter { travel.routes[$0].period == nil }
         let periodic = serving.filter { travel.routes[$0].period != nil }
-        guard periodic.count <= 6 else { return .unknown }
+        let budget = WorkBudget.current
+        guard budget.allows(periodic.count, upTo: budget.periodicRoutes) else { return .unknown }
         
         let byMeans: [String?] = stay.means.map { stays(of: key).count == 1 ? [$0] : [nil, $0] } ?? [nil]
         var alternatives: [[TimeAtom]] = []
@@ -698,7 +699,7 @@ struct WhereaboutsReader {
         } catch {
             return .unknown
         }
-        guard alternatives.count <= 64 else { return .unknown }
+        guard budget.allows(alternatives.count, upTo: budget.alternatives) else { return .unknown }
         
         return TimeConstraint(alternatives: alternatives)
     }
@@ -758,6 +759,7 @@ struct WhereaboutsReader {
     /// For each periodic route, either an instant its period allows lies inside the trip, and the trip may take it, or
     /// none does, and it may not, or that is not known, and it may or may not: one way for each choice.
     private func tripRoutes(_ periodic: [Int], leave: Int, arrive: Int) throws(TimeOverflow) -> [TripRoutes]? {
+        let budget = WorkBudget.current
         var ways = [TripRoutes(atoms: [], taken: [], undecided: [])]
         for index in periodic {
             guard let period = travel.routes[index].period else { continue }
@@ -770,7 +772,7 @@ struct WhereaboutsReader {
                         TripRoutes(atoms: way.atoms + atoms, taken: way.taken, undecided: way.undecided + [index])
                     }
             }
-            guard ways.count <= 64 else { return nil }
+            guard budget.allows(ways.count, upTo: budget.alternatives) else { return nil }
         }
         
         return ways

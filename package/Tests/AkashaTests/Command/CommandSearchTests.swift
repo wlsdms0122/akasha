@@ -56,15 +56,15 @@ struct CommandSearchTests {
         
         // Then
         #expect(forms == [
-            .apply(world: url("w.akasha"), isDryRun: true, visitLimit: 5),
-            .apply(world: url("w.akasha"), isDryRun: true, visitLimit: TimeNetwork.visitLimit),
-            .ask(world: url("w.akasha"), question: "truth", batch: url("b.json"), visitLimit: 1),
-            .ask(world: url("w.akasha"), question: "truth", batch: url("b.json"), visitLimit: 9_007_199_254_740_991),
-            .import(folder: url("export"), world: url("w.akasha"), visitLimit: 200)
+            .apply(world: url("w.akasha"), isDryRun: true, search: 5),
+            .apply(world: url("w.akasha"), isDryRun: true, search: WorkBudget.defaultSearch),
+            .ask(world: url("w.akasha"), question: "truth", batch: url("b.json"), search: 1),
+            .ask(world: url("w.akasha"), question: "truth", batch: url("b.json"), search: 9_007_199_254_740_991),
+            .import(folder: url("export"), world: url("w.akasha"), search: 200)
         ])
     }
     
-    @Test("a truth a small --search leaves undecided is decided under the default, and a decided one stays as it is")
+    @Test("a truth a small --search leaves undecided, saying it is cut, is decided under the default and not cut")
     func decidesUnderLargerLimit() throws {
         // Given
         try WorldBundle(url: world).create()
@@ -80,8 +80,8 @@ struct CommandSearchTests {
         
         // Then
         #expect(applied.status == 0)
-        #expect(small == CommandResult(standardOutput: try answer("undecided"), status: 0))
-        #expect(large == CommandResult(standardOutput: try answer("open"), status: 0))
+        #expect(small == CommandResult(standardOutput: try answer("undecided", isCut: true), status: 0))
+        #expect(large == CommandResult(standardOutput: try answer("open", isCut: false), status: 0))
     }
     
     @Test("apply reads the world before and after under one --search, so the impact lists no truth the limit changes")
@@ -113,9 +113,10 @@ struct CommandSearchTests {
         return Array(#"{"rationale": "r", "ops": [\#(operations)]}"#.utf8)
     }
     
-    /// The answer of `truth` to `dayFour` in the one branch, with `truth`, as a command writes it.
-    private func answer(_ truth: String) throws -> String {
-        let answer = #"{"branches": [{"branch": "br", "items": [{"label": "day 4", "truth": "\#(truth)"}]}]}"#
+    /// The answer of `truth` to `dayFour` in the one branch, with `truth`, as a command writes it, cut or not.
+    private func answer(_ truth: String, isCut: Bool) throws -> String {
+        let items = #"[{"label": "day 4", "truth": "\#(truth)"}]"#
+        let answer = #"{"branches": [{"branch": "br", "items": \#(items)}]\#(isCut ? #", "cut": true"# : "")}"#
         
         return JSONWriter(form: .indented).write(try parser.parse(Array(answer.utf8))) + "\n"
     }

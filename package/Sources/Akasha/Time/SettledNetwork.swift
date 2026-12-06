@@ -7,10 +7,6 @@
 /// link and lattice of starts it holds until nothing changes. Changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
-    /// Rounds of tightening before the network is taken as settled, and starts a step's bound is carried over.
-    private static let roundLimit = 2_000
-    private static let searchLimit = 4_096
-    
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
@@ -91,8 +87,13 @@ struct SettledNetwork {
         // A settled network that no atom changed is settled still.
         guard isChanged else { return true }
         
-        for _ in 0..<SettledNetwork.roundLimit {
-            var isTightened = false
+        // Past `WorkBudget.rounds` rounds the network is taken as settled, its bounds still holding in every placement.
+        let budget = WorkBudget.current
+        var rounds = 0
+        var isTightened = true
+        while isTightened, budget.allows(rounds + 1, upTo: budget.rounds) {
+            rounds += 1
+            isTightened = false
             for atom in rounded {
                 switch SettledNetwork.tighten(&matrix, by: atom) {
                 case .emptied:
@@ -117,7 +118,6 @@ struct SettledNetwork {
                     break
                 }
             }
-            guard isTightened else { break }
         }
         
         return true
@@ -239,6 +239,8 @@ struct SettledNetwork {
         through step: GranuleStep
     ) -> Tightening {
         let source = step.source
+        // Past `WorkBudget.steps` starts the bound is carried to the last start reached, which every placement keeps.
+        let budget = WorkBudget.current
         var result = Tightening.unchanged
         if
             let least = earliest(of: from, from: origin, in: matrix),
@@ -248,15 +250,14 @@ struct SettledNetwork {
             result = combine(result, raise(&matrix, node: to, origin: origin, to: first))
             if let bound = earliest(of: to, from: origin, in: matrix) {
                 var candidate: Int? = start
-                for _ in 0..<SettledNetwork.searchLimit {
-                    guard
-                        let current = candidate,
-                        let image = try? step.apply(current),
-                        image < bound.value || bound.isStrict && image == bound.value
-                    else {
-                        break
-                    }
-                    
+                var steps = 0
+                while
+                    let current = candidate,
+                    let image = try? step.apply(current),
+                    image < bound.value || bound.isStrict && image == bound.value,
+                    budget.allows(steps + 1, upTo: budget.steps)
+                {
+                    steps += 1
                     candidate = try? source.next(current)
                 }
                 if let candidate {
@@ -272,15 +273,14 @@ struct SettledNetwork {
             result = combine(result, matrix.tighten(from: origin, to: to, Bound(last)))
             if let bound = matrix.most(from: origin, to: to) {
                 var candidate: Int? = start
-                for _ in 0..<SettledNetwork.searchLimit {
-                    guard
-                        let current = candidate,
-                        let image = try? step.apply(current),
-                        image > bound.value || bound.isStrict && image == bound.value
-                    else {
-                        break
-                    }
-                    
+                var steps = 0
+                while
+                    let current = candidate,
+                    let image = try? step.apply(current),
+                    image > bound.value || bound.isStrict && image == bound.value,
+                    budget.allows(steps + 1, upTo: budget.steps)
+                {
+                    steps += 1
                     candidate = try? source.previous(current)
                 }
                 if let candidate {

@@ -10,13 +10,8 @@
 /// impact of a batch from the histories of the worlds before and after it (AKASHA-1, Acceptance).
 struct CanonValidator: RecordValidator {
     // MARK: - Property
-    /// The branches each search for a history visits before it stops (AKASHA-10, Search limit).
-    private let visitLimit: Int
-    
     // MARK: - Initializer
-    init(visitLimit: Int = TimeNetwork.visitLimit) {
-        self.visitLimit = visitLimit
-    }
+    init() {}
     
     // MARK: - Lifecycle
     func shape(_ copy: WorldCopy) throws(StageRefusal<ShapeReason>) -> Canon {
@@ -56,14 +51,9 @@ struct CanonValidator: RecordValidator {
     }
     
     func time(_ canon: Canon) throws(StageRefusal<TimeReason>) -> WorldHistory {
-        let stage = TimeStage(canon: canon, visitLimit: visitLimit)
+        let stage = TimeStage(canon: canon)
         
-        return WorldHistory(
-            canon: canon,
-            history: try stage.history(),
-            supervaluation: stage.supervaluation(),
-            visitLimit: visitLimit
-        )
+        return WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
     }
     
     func check(_ history: WorldHistory) throws(StageRefusal<CheckReason>) {

@@ -6,15 +6,18 @@ Each case is a folder holding `case.json`: `{"steps": [<step>]}`. The steps run 
 makes with `akasha init`. A step applies a batch file, or asks a question its input file gives, each a path relative
 to the case's folder read on standard input:
 
-    {"batch": <path>, "dryRun"?: true, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>], "reasons"?: <path>}
-    {"ask": <question>, "input": <path>, "with"?: <path>, "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>],
-     "reasons"?: <path>, "answer"?: <path>}
+    {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "stage"?: <stage>, "ids"?: [<id>],
+     "reasons"?: <path>, "cut"?: <boolean>}
+    {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1, "stage"?: <stage>,
+     "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: <boolean>}
 
-`with` is a batch file the question is asked with (`ask --with`). `status` is the exit status the step expects. For a
-refusal, `stage` is the stage it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and
-`reasons` a file holding the whole `reasons` array it expects, compared as JSON values, which tells apart reasons with
-no `id`, such as a check's. `answer` is a file holding the answer the question expects, compared as JSON values. Exits
-0 when every step of every case gives what it expects.
+`with` is a batch file the question is asked with (`ask --with`). `options` are arguments added after the command's
+others, such as `["--search", "1"]`. `status` is the exit status the step expects. For a refusal, `stage` is the stage
+it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and `reasons` a file holding the whole
+`reasons` array it expects, compared as JSON values, which tells apart reasons with no `id`, such as a check's.
+`answer` is a file holding the answer the question expects, compared as JSON values but for `cut`. `cut` is whether
+the output is expected to hold `"cut": true`; a step without it does not compare it, as which work stops at a bound
+under a search limit is the implementation's. Exits 0 when every step of every case gives what it expects.
 """
 
 import json
@@ -28,14 +31,32 @@ def run_step(executable, world, folder, step):
     """The problems of one step, empty when it gives what it expects."""
     if "ask" in step:
         return run_question(executable, world, folder, step)
-    arguments = [executable, "apply", world] + (["--dry-run"] if step.get("dryRun") else [])
+    arguments = [executable, "apply", world] + (["--dry-run"] if step.get("dryRun") else []) + step.get("options", [])
     with open(os.path.join(folder, step["batch"]), "rb") as batch:
         result = subprocess.run(arguments, stdin=batch, capture_output=True)
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, folder, step)
+    problems += refusal_problems(result, folder, step) + cut_problems(result, step)
     return problems + summary(result.stdout, problems)
+
+
+def cut_problems(result, step):
+    """The problem of an output whose `cut` is not the one the step expects; none where the step does not give `cut`
+    or the output is not an object.
+    """
+    if "cut" not in step:
+        return []
+    try:
+        output = json.loads(result.stdout)
+    except ValueError:
+        return []
+    if not isinstance(output, dict):
+        return []
+    cut = output.get("cut", False)
+    if cut != step["cut"]:
+        return [f"cut {json.dumps(cut)}, expected {json.dumps(step['cut'])}"]
+    return []
 
 
 def refusal_problems(result, folder, step):
@@ -63,15 +84,18 @@ def run_question(executable, world, folder, step):
     arguments = [executable, "ask", world, step["ask"]]
     if "with" in step:
         arguments += ["--with", os.path.join(folder, step["with"])]
+    arguments += step.get("options", [])
     with open(os.path.join(folder, step["input"]), "rb") as question:
         result = subprocess.run(arguments, stdin=question, capture_output=True)
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, folder, step)
+    problems += refusal_problems(result, folder, step) + cut_problems(result, step)
     if "answer" in step and not problems:
         with open(os.path.join(folder, step["answer"]), encoding="utf-8") as answer:
-            if json.loads(result.stdout) != json.load(answer):
+            # `cut` is compared on its own, so an answer file holds the answer's other members.
+            answered = {name: value for name, value in json.loads(result.stdout).items() if name != "cut"}
+            if answered != json.load(answer):
                 problems.append(f"answer differs from {step['answer']}")
     return problems + summary(result.stdout, problems)
 
@@ -86,9 +110,10 @@ def summary(output, problems):
 
 def name(step):
     """How a step is named in the runner's output."""
+    options = "".join(f" {option}" for option in step.get("options", []))
     if "ask" in step:
-        return f"ask {step['ask']} {step['input']}" + (f" with {step['with']}" if "with" in step else "")
-    return step["batch"] + (" (dry run)" if step.get("dryRun") else "")
+        return f"ask {step['ask']} {step['input']}" + (f" with {step['with']}" if "with" in step else "") + options
+    return step["batch"] + (" (dry run)" if step.get("dryRun") else "") + options
 
 
 def run_case(executable, folder):

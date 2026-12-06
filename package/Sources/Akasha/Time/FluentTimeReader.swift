@@ -5,7 +5,7 @@
 
 /// Reads a `fluent` proposition (AKASHA-5, Fluents, Lapses; AKASHA-9, Personal time across branches) as one alternative
 /// for each choice of stages for the point and each change; failing at every instant of a time `at` is read over a
-/// `StageWindow`. It is not read past 64 choices or `TimeConstraint`'s limit of alternatives, where the entity has a
+/// `StageWindow`. It is not read past `WorkBudget.alternatives` choices or alternatives, where the entity has a
 /// lived stretch, or where the line, or whether a change counts on it, is not known
 /// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
@@ -61,10 +61,11 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
             
+            let budget = WorkBudget.current
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard choicesOfStage.count <= 64 else { return [.unknown] }
+                guard budget.allows(choicesOfStage.count, upTo: budget.alternatives) else { return [.unknown] }
             }
             for choice in choicesOfStage {
                 let value = value(
@@ -127,10 +128,11 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return nil }
             
+            let budget = WorkBudget.current
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard choicesOfStage.count <= 64 else { return nil }
+                guard budget.allows(choicesOfStage.count, upTo: budget.alternatives) else { return nil }
             }
             for choice in choicesOfStage {
                 let lapses = zip(changes, choice).map { change, at in change.lapse(at: at) }

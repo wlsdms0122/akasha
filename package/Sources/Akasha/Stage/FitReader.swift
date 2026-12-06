@@ -6,16 +6,12 @@
 /// Where a point can lie with the constraints its own event's `time`, `duration` and `end` put on it left out
 /// (AKASHA-6, Fit). Under differences alone the checks change outcome only at finitely many instants, so they are run
 /// once at each and once over each stretch between. Beyond differences the solver's range is an outer bound, whose
-/// intervals are decided by searching for a placement within them, an unproved one halved until `searchLimit`
-/// searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
+/// intervals are decided by searching for a placement within them, an unproved one halved until
+/// `WorkBudget.fitSearches` searches are spent; what is left, and a side the bound leaves unbounded, is undecided.
 struct FitReader {
     // MARK: - Property
-    /// Searches with the point held within an interval that decide the instants of a network beyond differences.
-    static let searchLimit = 64
-    
     private let stage: TimeStage
     private let point: TimePoint
-    private let searchLimit: Int
     
     /// The reference calendar, in which stretches are written.
     var reference: CalendarGrid? {
@@ -23,15 +19,9 @@ struct FitReader {
     }
     
     // MARK: - Initializer
-    init(
-        canon: Canon,
-        point: TimePoint,
-        visitLimit: Int = TimeNetwork.visitLimit,
-        searchLimit: Int = FitReader.searchLimit
-    ) {
-        self.stage = TimeStage(canon: canon, visitLimit: visitLimit, released: point)
+    init(canon: Canon, point: TimePoint) {
+        self.stage = TimeStage(canon: canon, released: point)
         self.point = point
-        self.searchLimit = searchLimit
     }
     
     // MARK: - Public
@@ -97,8 +87,8 @@ struct FitReader {
         return FitAnswer(stretches: stretches, undecided: merged(undecided))
     }
     
-    /// The instants of the outer bound decided by witnesses within `searchLimit` searches. Intervals are kept as cells,
-    /// each bound held.
+    /// The instants of the outer bound decided by witnesses within `WorkBudget.fitSearches` searches. Intervals are
+    /// kept as cells, each bound held.
     private func witnessed(
         _ node: Int,
         in network: TimeNetwork,
@@ -109,7 +99,8 @@ struct FitReader {
         var undecided: [DistanceRange] = []
         var sure: [DistanceRange] = []
         var searches = 0
-        while !open.isEmpty, searches < searchLimit {
+        let budget = WorkBudget.current
+        while !open.isEmpty, budget.allows(searches + 1, upTo: budget.fitSearches) {
             let interval = open.removeFirst()
             searches += 1
             let search = network.adding([TimeConstraint(bounds(holding: node, within: written(interval)))]).witness()
