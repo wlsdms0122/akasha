@@ -1,0 +1,58 @@
+{
+ "events": [
+  {
+   "id": "ev_market",
+   "range": {
+    "earliest": {
+     "day": 20,
+     "hour": 0,
+     "month": 1,
+     "year": 3
+    },
+    "latest": {
+     "day": 9,
+     "hour": 2,
+     "month": 2,
+     "year": 5
+    }
+   },
+   "truth": "open"
+  },
+  {
+   "id": "ev_treaty",
+   "range": {
+    "earliest": {
+     "day": 30,
+     "hour": 0,
+     "month": 1,
+     "year": 4
+    },
+    "latest": {
+     "day": 1,
+     "hour": 0,
+     "month": 2,
+     "year": 4
+    }
+   },
+   "truth": "true"
+  },
+  {
+   "id": "ev_census",
+   "range": {
+    "earliest": {
+     "day": 9,
+     "hour": 0,
+     "month": 2,
+     "year": 5
+    },
+    "latest": {
+     "day": 9,
+     "hour": 0,
+     "month": 2,
+     "year": 5
+    }
+   },
+   "truth": "true"
+  }
+ ]
+}

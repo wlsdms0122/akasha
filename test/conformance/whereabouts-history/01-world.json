@@ -1,0 +1,105 @@
+{
+ "rationale": "the inn lies in the town, the keep in no place; Mara is a person (AKASHA-11, Whereabouts in one history)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "spring",
+      "of": "year",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 6,
+      "to": 11
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 7
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "keep",
+    "kind": "place"
+   }
+  }
+ ]
+}

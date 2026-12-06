@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "pl_riverton",
+  "gap": {
+   "strict": false,
+   "value": 0
+  },
+  "needed": 0,
+  "route": null,
+  "stays": [
+   "ev_treaty",
+   "pl_riverton"
+  ]
+ }
+]

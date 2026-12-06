@@ -1,0 +1,41 @@
+{
+ "end": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 3
+  }
+ },
+ "record": {
+  "id": "ev_stay",
+  "participants": [
+   {
+    "entity": "mara",
+    "place": "room"
+   }
+  ],
+  "summary": "s",
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 3
+  }
+ }
+}

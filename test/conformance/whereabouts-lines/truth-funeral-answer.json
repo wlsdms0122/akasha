@@ -1,0 +1,22 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "at the inn at the funeral of br_a, which br_b does not have",
+     "truth": "true"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "at the inn at the funeral of br_a, which br_b does not have",
+     "truth": "open"
+    }
+   ]
+  }
+ ]
+}

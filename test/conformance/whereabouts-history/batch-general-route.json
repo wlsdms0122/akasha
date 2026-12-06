@@ -1,0 +1,69 @@
+{
+ "rationale": "a general route of a day between the inn and the keep: with no means, the hours from day 8 to day 10 are long enough for Mara, at the inn on day 8, to come to the keep by carriage on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep",
+      "means": "carriage"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "inn",
+      "at": "ev_q"
+     }
+    }
+   }
+  }
+ ]
+}

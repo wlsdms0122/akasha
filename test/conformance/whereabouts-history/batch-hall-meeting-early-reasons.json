@@ -1,0 +1,85 @@
+[
+ {
+  "id": "ev_found",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+     }
+    },
+    "point": {
+     "event": "ev_found",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_found",
+     "point": "end"
+    }
+   }
+  ],
+  "says": {
+   "/effects/0": {
+    "entity": "hall",
+    "kind": "exists"
+   },
+   "/time": {
+    "at": {
+     "day": 1,
+     "hour": 0,
+     "month": 1,
+     "year": 5
+    }
+   }
+  }
+ },
+ {
+  "id": "ev_meet",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_meet",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_meet",
+     "point": "end"
+    }
+   }
+  ],
+  "says": {
+   "/participants/0": {
+    "entity": "mara"
+   },
+   "/place": "hall",
+   "/time": {
+    "at": {
+     "day": 1,
+     "hour": 0,
+     "month": 1,
+     "year": 3
+    }
+   }
+  }
+ }
+]

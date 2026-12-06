@@ -1,0 +1,82 @@
+{
+ "rationale": "a general route of a day and a carriage route of five days between the inn and the keep; by carriage the trip takes five days, the greater, so Mara at the inn on day 8 cannot come to the keep by carriage on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_carriage",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 5
+    },
+    "means": "carriage"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep",
+      "means": "carriage"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 8
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "inn",
+      "at": "ev_q"
+     }
+    }
+   }
+  }
+ ]
+}

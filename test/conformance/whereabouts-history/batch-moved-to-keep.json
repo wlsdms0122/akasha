@@ -1,0 +1,44 @@
+{
+ "rationale": "Mara moves to the keep on day 5, and a statement that she is at the keep at its end",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_move",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "keep",
+      "at": {
+       "event": "ev_move",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "before it is moved, the isle lies in no other place",
+   "truth": "false"
+  },
+  {
+   "label": "a place lies in itself",
+   "truth": "true"
+  },
+  {
+   "label": "moved into the sea, the isle lies in the world",
+   "truth": "true"
+  }
+ ]
+}

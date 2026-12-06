@@ -1,0 +1,24 @@
+{
+ "rationale": "Mara visits the inn some time in year 12",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_visit",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

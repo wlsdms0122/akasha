@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "at the inn at the event she is at there",
+   "truth": "true"
+  },
+  {
+   "label": "and in the town that contains the inn",
+   "truth": "true"
+  },
+  {
+   "label": "not at the keep then",
+   "truth": "false"
+  },
+  {
+   "label": "so not at the keep is true",
+   "truth": "true"
+  },
+  {
+   "label": "and not in the town is false",
+   "truth": "false"
+  },
+  {
+   "label": "a day after the inn, the route's three days keep her from the keep",
+   "truth": "false"
+  },
+  {
+   "label": "at the keep on day 20 she is not in the town",
+   "truth": "false"
+  },
+  {
+   "label": "on day 10 she may be at the keep",
+   "truth": "open"
+  },
+  {
+   "label": "on day 10 she may be at the inn",
+   "truth": "open"
+  },
+  {
+   "label": "an event of no time may find her at the inn or not",
+   "truth": "open"
+  },
+  {
+   "label": "on day 1 she is not at the keep",
+   "truth": "false"
+  },
+  {
+   "label": "on day 1 she is at the inn at some instant",
+   "truth": "true"
+  }
+ ]
+}

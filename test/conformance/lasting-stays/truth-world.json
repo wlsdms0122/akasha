@@ -1,0 +1,36 @@
+{
+ "items": [
+  {
+   "label": "a place with no within lies in no other place",
+   "proposition": {
+    "located": {
+     "entity": "pl_isle",
+     "place": "pl_world",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "riverton lies in kingdom A, its within's within",
+   "proposition": {
+    "located": {
+     "entity": "pl_riverton",
+     "place": "pl_kingdom_a",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  }
+ ]
+}

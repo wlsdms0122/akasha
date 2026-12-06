@@ -1,0 +1,19 @@
+{
+ "rationale": "a statement puts Mara at the keep on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "located": {
+      "entity": "mara",
+      "place": "keep",
+      "at": "ev_far"
+     }
+    }
+   }
+  }
+ ]
+}

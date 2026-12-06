@@ -1,0 +1,32 @@
+{
+ "rationale": "riverton ceded by treaty at one instant",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_treaty",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "end": {
+     "before": "ev_treaty"
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_riverton",
+      "place": "pl_kingdom_b",
+      "way": "ceded by treaty"
+     }
+    ]
+   }
+  }
+ ]
+}

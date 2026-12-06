@@ -1,0 +1,27 @@
+{
+ "rationale": "the ship at sea while it lies in harbor A, with no route between them",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_battle",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_sea",
+    "participants": [
+     {
+      "entity": "pl_ship"
+     }
+    ]
+   }
+  }
+ ]
+}
