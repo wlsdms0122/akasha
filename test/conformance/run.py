@@ -7,17 +7,19 @@ makes with `akasha init`. A step applies a batch file, or asks a question its in
 to the case's folder read on standard input:
 
     {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>, "ids"?: [<id>],
-     "reasons"?: <path>, "cut"?: <boolean>}
-    {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>,
-     "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: <boolean>}
+     "reasons"?: <path>, "cut"?: [<name>]}
+    {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1 | 2,
+     "phase"?: <phase>, "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: [<name>]}
 
 `with` is a batch file the question is asked with (`ask --with`). `options` are arguments added after the command's
-others, such as `["--search", "1"]`. `status` is the exit status the step expects. For a refusal, `phase` is the phase
+others, such as `["--limit", "visits=1"]`. `status` is the exit status the step expects. For a refusal, `phase` is the phase
 it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and `reasons` a file holding the whole
 `reasons` array it expects, compared as JSON values, which tells apart reasons with no `id`, such as a check's.
-`answer` is a file holding the answer the question expects, compared as JSON values but for `cut`. `cut` is whether
-the output is expected to hold `"cut": true`; a step without it does not compare it, as which work stops at a bound
-under a search limit is the implementation's. Exits 0 when every step of every case gives what it expects.
+`answer` is a file holding the answer the question expects, compared as JSON values but for `cut`. `cut` is the names
+of the resource limits the output is expected to name as cut, `[]` where it is expected not to be cut; a step without
+it does not compare it, as which work stops at which limit is the implementation's. Every command runs with
+`XDG_CONFIG_HOME` set to an empty folder of the run's own, so no config file of the user's changes a case. Exits 0 when
+every step of every case gives what it expects.
 """
 
 import json
@@ -27,13 +29,13 @@ import sys
 import tempfile
 
 
-def run_step(executable, world, folder, step):
+def run_step(executable, world, folder, step, environment):
     """The problems of one step, empty when it gives what it expects."""
     if "ask" in step:
-        return run_question(executable, world, folder, step)
+        return run_question(executable, world, folder, step, environment)
     arguments = [executable, "apply", world] + (["--dry-run"] if step.get("dryRun") else []) + step.get("options", [])
     with open(os.path.join(folder, step["batch"]), "rb") as batch:
-        result = subprocess.run(arguments, stdin=batch, capture_output=True)
+        result = subprocess.run(arguments, stdin=batch, capture_output=True, env=environment)
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
@@ -53,7 +55,7 @@ def cut_problems(result, step):
         return []
     if not isinstance(output, dict):
         return []
-    cut = output.get("cut", False)
+    cut = output.get("cut", [])
     if cut != step["cut"]:
         return [f"cut {json.dumps(cut)}, expected {json.dumps(step['cut'])}"]
     return []
@@ -79,14 +81,14 @@ def refusal_problems(result, folder, step):
     return problems
 
 
-def run_question(executable, world, folder, step):
+def run_question(executable, world, folder, step, environment):
     """The problems of one question step, empty when it gives what it expects."""
     arguments = [executable, "ask", world, step["ask"]]
     if "with" in step:
         arguments += ["--with", os.path.join(folder, step["with"])]
     arguments += step.get("options", [])
     with open(os.path.join(folder, step["input"]), "rb") as question:
-        result = subprocess.run(arguments, stdin=question, capture_output=True)
+        result = subprocess.run(arguments, stdin=question, capture_output=True, env=environment)
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
@@ -123,9 +125,12 @@ def run_case(executable, folder):
     failed = 0
     with tempfile.TemporaryDirectory() as scratch:
         world = os.path.join(scratch, "world.akasha")
-        subprocess.run([executable, "init", world], capture_output=True, check=True)
+        config = os.path.join(scratch, "config")
+        os.mkdir(config)
+        environment = dict(os.environ, XDG_CONFIG_HOME=config)
+        subprocess.run([executable, "init", world], capture_output=True, check=True, env=environment)
         for step in steps:
-            problems = run_step(executable, world, folder, step)
+            problems = run_step(executable, world, folder, step, environment)
             mark = "ok  " if not problems else "FAIL"
             print(f"{mark} {os.path.basename(folder)}: {name(step)}")
             for problem in problems:

@@ -16,6 +16,8 @@ enum CommandFailure: Equatable {
     case notFolder(URL)
     /// A file the command must read cannot be opened, or a file or folder it must make cannot be made.
     case file(String)
+    /// The config file cannot be read, or a line of it is not of its forms (AKASHA-10, Resource limits).
+    case config(ConfigFault)
     
     /// The line written to standard error, with its line break.
     var line: String {
@@ -32,6 +34,10 @@ enum CommandFailure: Equatable {
             
         case let .file(description):
             return "akasha: file cannot be opened or made: \(oneLine(description))\n"
+            
+        case let .config(fault):
+            let line = fault.line.map { " line \($0)" } ?? ""
+            return "akasha: config file \(fault.path)\(line): \(fault.problem)\n"
         }
     }
     

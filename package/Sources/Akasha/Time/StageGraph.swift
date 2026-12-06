@@ -6,7 +6,7 @@
 /// The line of each reading of one entity's stages where they may split or merge (AKASHA-8, Stages and personal time;
 /// AKASHA-9, Stages across branches). Each choice of a stage for every stop a start is `from` is read on its own,
 /// leaving out one that gives a reading two stops or makes one continue itself, as no history makes it. A line is
-/// known where every choice left gives the same one; none is past `WorkBudget.stageChoices` choices, where no choice
+/// known where every choice left gives the same one; none is past `stage_choices` choices, where no choice
 /// is left, or where the branch a stop is read in is not known.
 struct StageGraph {
     // MARK: - Property
@@ -51,11 +51,11 @@ struct StageGraph {
         
         let named = Set(froms.values.flatMap { $0 })
         let open = candidates.filter { named.contains($0.key) && $0.value.count > 1 }.sorted { $0.key < $1.key }
-        let budget = WorkBudget.current
+        let limits = ResourceLimits.current
         var count = 1
         for (_, stages) in open {
             count *= stages.count
-            guard budget.allows(count, upTo: budget.stageChoices) else {
+            guard limits.allows(count, within: .stageChoices) else {
                 self.lines = [:]
                 return
             }
