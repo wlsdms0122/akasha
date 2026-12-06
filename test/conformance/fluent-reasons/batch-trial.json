@@ -1,0 +1,48 @@
+{
+ "rationale": "mara calm at the end of the trial that angers her",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_trial",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calm",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": {
+      "event": "ev_trial",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

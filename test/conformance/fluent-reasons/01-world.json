@@ -1,0 +1,143 @@
+{
+ "rationale": "a calendar to the day, mara and kain, and their days",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "attributes": {
+     "mood": "content"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "sleepy"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_scold",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meal",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dawn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sulk",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "sulky"
+     }
+    ]
+   }
+  }
+ ]
+}

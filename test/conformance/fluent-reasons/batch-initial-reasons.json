@@ -1,0 +1,77 @@
+[
+ {
+  "id": "st_dawn",
+  "says": {
+   "/holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": "ev_dawn"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_dawn",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ],
+  "fluents": [
+   {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood"
+     }
+    },
+    "at": "ev_dawn",
+    "by": [],
+    "initial": true
+   }
+  ]
+ },
+ {
+  "id": "st_never",
+  "says": {
+   "/holds": {
+    "not": {
+     "fluent": {
+      "attribute": {
+       "entity": "kain",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": {
+      "before": "ev_sulk"
+     }
+    }
+   }
+  },
+  "points": [],
+  "fluents": [
+   {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood"
+     }
+    },
+    "at": {
+     "before": "ev_sulk"
+    },
+    "by": [],
+    "initial": true
+   }
+  ]
+ }
+]
