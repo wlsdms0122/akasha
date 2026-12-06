@@ -504,7 +504,7 @@ struct GroundReader {
     private static func points(of time: Time) -> [TimePoint] {
         time.forms.compactMap { form in
             switch form {
-            case let .offset(_, anchor, _, _, _), let .within(_, anchor, _):
+            case let .offset(_, anchor, _, _, _), let .bound(_, anchor):
                 return point(of: anchor)
                 
             case .at, .part:
