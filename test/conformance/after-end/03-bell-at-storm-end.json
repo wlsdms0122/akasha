@@ -1,0 +1,25 @@
+{
+ "rationale": "a bell after the storm, with Mara ringing it from the instant the storm ends",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "Mara rings the bell",
+    "time": {
+     "after": "ev_storm"
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "event": "ev_storm",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

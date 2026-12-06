@@ -165,7 +165,10 @@
     "id": "ev_battle",
     "summary": "The battle at the ford",
     "time": {
-     "after": "ev_war",
+     "after": {
+      "event": "ev_war",
+      "point": "start"
+     },
      "within": {
       "year": 1
      }
