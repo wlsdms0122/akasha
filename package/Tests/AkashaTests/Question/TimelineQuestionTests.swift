@@ -69,7 +69,12 @@ struct TimelineQuestionTests {
         // Given
         let canon = try TimeFixture().canon(Self.world)
         let stage = TimeStage(canon: canon, visitLimit: 1)
-        let world = WorldHistory(canon: canon, history: try stage.history(), supervaluation: stage.supervaluation())
+        let world = WorldHistory(
+            canon: canon,
+            history: try stage.history(),
+            supervaluation: stage.supervaluation(),
+            visitLimit: 1
+        )
         let sut = TimelineQuestion(try fixture.input(#"{"during": {"at": {"year": 11, "month": 2}}}"#, in: world))
         
         // When
