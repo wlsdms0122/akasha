@@ -13,10 +13,10 @@ struct AnchorPointTests {
     /// Time forms, each with the point its anchor names.
     private static let timeForms: [(String, EventPoint)] = [
         (#"{"after": "ev_a"}"#, .end),
-        (#"{"after": "ev_a", "within": {"day": 1}}"#, .end),
+        (#"{"after": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}"#, .end),
         (#"{"after": "ev_a", "offset": {"day": 1}}"#, .end),
         (#"{"before": "ev_a"}"#, .start),
-        (#"{"before": "ev_a", "within": {"day": 1}}"#, .start),
+        (#"{"before": "ev_a", "offset": {"least": {"day": 0}, "most": {"day": 1}}}"#, .start),
         (#"{"before": "ev_a", "offset": {"day": 1}}"#, .start),
         (#"{"after": {"event": "ev_a", "point": "start"}}"#, .start),
         (#"{"before": {"event": "ev_a", "point": "end"}, "offset": {"day": 1}}"#, .end)
@@ -53,7 +53,7 @@ struct AnchorPointTests {
     // MARK: - Private
     private func anchor(of form: TimeForm?) -> Anchor? {
         switch form {
-        case let .offset(_, anchor, _, _, _), let .within(_, anchor, _):
+        case let .offset(_, anchor, _, _, _), let .bound(_, anchor):
             return anchor
             
         default:
