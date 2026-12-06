@@ -35,9 +35,9 @@ struct ChangesQuestion: Question {
                 guard let event = record.event, event.holds(in: branch) else { continue }
                 
                 for (index, effect) in (event.effects ?? []).enumerated() {
-                    guard let change = change(of: effect), pattern.matches(change.fluent) else { continue }
+                    guard let change = effect.change, pattern.matches(change.fluent) else { continue }
                     
-                    let fluent = json(of: change.fluent)
+                    let fluent = change.fluent.json
                     let text = writer.write(fluent)
                     guard !entries.contains(where: { $0.event == record.id && $0.fluent == text }) else { continue }
                     
@@ -45,7 +45,7 @@ struct ChangesQuestion: Question {
                         at: record.id,
                         fluent: fluent,
                         isStart: change.isStart,
-                        stage: change.stage,
+                        stage: effect.stage,
                         of: change.fluent.entity,
                         in: history,
                         lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : []
@@ -66,46 +66,6 @@ struct ChangesQuestion: Question {
     }
     
     // MARK: - Private
-    /// The fluent an `attribute` or `relation` effect names, whether it starts it, and the stage its reference names.
-    private func change(of effect: Effect) -> (fluent: Fluent, isStart: Bool, stage: String?)? {
-        switch effect {
-        case let .attribute(entity, stage, key, value, _):
-            return (fluent: .attribute(entity: entity, key: key, value: value), isStart: true, stage: stage)
-            
-        case let .relation(entity, stage, relation, counterpart, ends, _):
-            let fluent = Fluent.relation(entity: entity, relation: relation, counterpart: counterpart)
-            
-            return (fluent: fluent, isStart: !ends, stage: stage)
-            
-        default:
-            return nil
-        }
-    }
-    
-    private func json(of fluent: Fluent) -> JSONValue {
-        let name: String
-        let members: [JSONMember]
-        switch fluent {
-        case let .attribute(entity, key, value):
-            name = "attribute"
-            members = [
-                JSONMember(name: "entity", value: .string(entity)),
-                JSONMember(name: "key", value: .string(key)),
-                JSONMember(name: "value", value: value)
-            ]
-            
-        case let .relation(entity, relation, counterpart):
-            name = "relation"
-            members = [
-                JSONMember(name: "a", value: .string(entity)),
-                JSONMember(name: "relation", value: .string(relation)),
-                JSONMember(name: "b", value: .string(counterpart))
-            ]
-        }
-        
-        return .object(JSONObject(distinct: [JSONMember(name: name, value: .object(JSONObject(distinct: members)))]))
-    }
-    
     private func entry(
         at event: String,
         fluent: JSONValue,

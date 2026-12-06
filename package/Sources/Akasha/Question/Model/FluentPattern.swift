@@ -8,7 +8,7 @@
 enum FluentPattern: Equatable {
     // MARK: - Property
     case attribute(entity: String?, key: String?, value: JSONValue?)
-    case relation(entity: String?, relation: String?, counterpart: String?)
+    case relation(entity: String?, relation: String?, counterpart: String?, value: JSONValue?)
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
@@ -53,16 +53,19 @@ enum FluentPattern: Equatable {
         let relation = reader.string(relationField)
         let counterpartField = object.field("b")
         let counterpart = reader.id(counterpartField, of: .entity)
+        let valueField = object.field("value")
+        let value = reader.value(valueField)
         object.close(in: reader)
         guard
             entityField == nil || entity != nil,
             relationField == nil || relation != nil,
-            counterpartField == nil || counterpart != nil
+            counterpartField == nil || counterpart != nil,
+            valueField == nil || value != nil
         else {
             return nil
         }
         
-        self = .relation(entity: entity, relation: relation, counterpart: counterpart)
+        self = .relation(entity: entity, relation: relation, counterpart: counterpart, value: value)
     }
     
     // MARK: - Public
@@ -71,10 +74,14 @@ enum FluentPattern: Equatable {
         case let (.attribute(entity, key, value), .attribute(other, otherKey, otherValue)):
             return (key ?? otherKey) == otherKey && (entity ?? other) == other && (value ?? otherValue) == otherValue
             
-        case let (.relation(entity, relation, counterpart), .relation(other, otherRelation, otherCounterpart)):
+        case let (
+            .relation(entity, relation, counterpart, value),
+            .relation(other, otherRelation, otherCounterpart, otherValue)
+        ):
             return (relation ?? otherRelation) == otherRelation
                 && (entity ?? other) == other
                 && (counterpart ?? otherCounterpart) == otherCounterpart
+                && (value == nil || value == otherValue)
             
         default:
             return false

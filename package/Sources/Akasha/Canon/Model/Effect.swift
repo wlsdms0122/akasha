@@ -13,8 +13,17 @@ indirect enum Effect: Equatable {
     /// `lasts`, the span until its lapse (AKASHA-5, Lapses), here and on `relation`, `learns` and `believes` only
     /// without `ends`.
     case attribute(entity: String, stage: String?, key: String, value: JSONValue, lasts: Span?)
-    /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`; with `ends` it stops being so.
-    case relation(entity: String, stage: String?, relation: String, counterpart: String, ends: Bool, lasts: Span?)
+    /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`, with `value` where it has one; with `ends` it
+    /// stops being so.
+    case relation(
+        entity: String,
+        stage: String?,
+        relation: String,
+        counterpart: String,
+        value: JSONValue?,
+        ends: Bool,
+        lasts: Span?
+    )
     /// `way` and `means`, at most one of them.
     case location(entity: String, stage: String?, place: String, way: String?, means: String?)
     /// `from` and `ends`, at most one of them; `way` only without `ends`.
@@ -33,7 +42,7 @@ indirect enum Effect: Equatable {
     /// Its `entity`, a `relation` effect's `a`.
     var entity: String {
         switch self {
-        case let .exists(entity, _), let .attribute(entity, _, _, _, _), let .relation(entity, _, _, _, _, _),
+        case let .exists(entity, _), let .attribute(entity, _, _, _, _), let .relation(entity, _, _, _, _, _, _),
             let .location(entity, _, _, _, _), let .learns(entity, _, _, _, _, _, _), let .says(entity, _, _, _),
             let .believes(entity, _, _, _, _):
             return entity
@@ -43,8 +52,9 @@ indirect enum Effect: Equatable {
     /// The stage named beside its `entity`; `nil` where none is, and for `exists`, whose change names its stage.
     var stage: String? {
         switch self {
-        case let .attribute(_, stage, _, _, _), let .relation(_, stage, _, _, _, _), let .location(_, stage, _, _, _),
-            let .learns(_, stage, _, _, _, _, _), let .says(_, stage, _, _), let .believes(_, stage, _, _, _):
+        case let .attribute(_, stage, _, _, _), let .relation(_, stage, _, _, _, _, _),
+            let .location(_, stage, _, _, _), let .learns(_, stage, _, _, _, _, _), let .says(_, stage, _, _),
+            let .believes(_, stage, _, _, _):
             return stage
             
         case .exists:
@@ -55,9 +65,26 @@ indirect enum Effect: Equatable {
     /// The span until its lapse, where it holds `lasts` (AKASHA-5, Lapses).
     var lasts: Span? {
         switch self {
-        case let .attribute(_, _, _, _, lasts), let .relation(_, _, _, _, _, lasts),
+        case let .attribute(_, _, _, _, lasts), let .relation(_, _, _, _, _, _, lasts),
             let .learns(_, _, _, _, _, _, lasts), let .believes(_, _, _, _, lasts):
             return lasts
+            
+        default:
+            return nil
+        }
+    }
+    
+    /// The fluent an `attribute` or `relation` effect names, and whether it starts it: without `ends` it starts it and
+    /// stops every other fluent of its key, and with `ends` it stops it alone (AKASHA-5, Fluents).
+    var change: (fluent: Fluent, isStart: Bool)? {
+        switch self {
+        case let .attribute(entity, _, key, value, _):
+            return (fluent: .attribute(entity: entity, key: key, value: value), isStart: true)
+            
+        case let .relation(entity, _, relation, counterpart, value, ends, _):
+            let fluent = Fluent.relation(entity: entity, relation: relation, counterpart: counterpart, value: value)
+            
+            return (fluent: fluent, isStart: !ends)
             
         default:
             return nil
@@ -103,6 +130,7 @@ indirect enum Effect: Equatable {
         case "relation":
             let relation = reader.string(object.required("relation", in: reader))
             let counterpart = reader.id(object.required("b", in: reader), of: .entity)
+            let value = reader.value(object.field("value"))
             let ends = reader.flag(object.field("ends"), holding: true)
             let lasts = Effect.lasts(of: &object, reader: reader)
             guard let entity, let relation, let counterpart else { return nil }
@@ -112,6 +140,7 @@ indirect enum Effect: Equatable {
                 stage: stage,
                 relation: relation,
                 counterpart: counterpart,
+                value: value,
                 ends: ends,
                 lasts: lasts
             )

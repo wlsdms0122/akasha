@@ -109,6 +109,18 @@ final class FormReader {
         return integer
     }
     
+    /// Any JSON value but `null`, for a field whose absence already says what `null` would (a relation's `value`,
+    /// AKASHA-5, Effects).
+    func value(_ field: Field?) -> JSONValue? {
+        guard let field else { return nil }
+        guard field.value != .null else {
+            report(.form, at: field.pointer)
+            return nil
+        }
+        
+        return field.value
+    }
+    
     /// Whether the field holds `value`, for a field that may hold that value and no other (`"public": true`,
     /// `"ends": true`, `"knows": false`); absent, it does not.
     func flag(_ field: Field?, holding value: Bool) -> Bool {
