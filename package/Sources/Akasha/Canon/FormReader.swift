@@ -191,6 +191,22 @@ final class FormReader {
         return ids
     }
     
+    /// Reports `"form"` at each value an earlier one of the same key and stage holds unequal to it: values given at
+    /// one point, where each would stop the other and the key would hold neither (AKASHA-5, Fluents). A value `nil`, a
+    /// relation without `value`, is one value among them.
+    func oneValuePerKey<Key: Equatable>(
+        _ values: [(key: Key, stage: String?, value: JSONValue?, pointer: JSONPointer)]
+    ) {
+        for (index, given) in values.enumerated() {
+            let conflicts = values[..<index].contains {
+                $0.key == given.key && $0.stage == given.stage && $0.value != given.value
+            }
+            if conflicts {
+                report(.form, at: given.pointer)
+            }
+        }
+    }
+    
     /// A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
     /// under `calendar` and, where `era` is allowed, a date's, a string under `era` (AKASHA-1, Validation). Holding
     /// it to its calendar's units is AKASHA-3's.
