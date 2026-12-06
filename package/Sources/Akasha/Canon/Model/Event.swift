@@ -42,16 +42,14 @@ struct Event: Equatable {
         let effectEntries = reader.array(object.field("effects"))?.compactMap { field in
             Effect(field, branches: branches, reader: reader).map { (effect: $0, pointer: field.pointer) }
         }
-        let changes: [(key: FluentKey, stage: String?, value: JSONValue?, isStart: Bool, pointer: JSONPointer)]
+        let changes: [(key: ChangeKey, stage: String?, value: JSONValue?, isStart: Bool, pointer: JSONPointer)]
         changes = (effectEntries ?? []).compactMap { entry in
-            guard let change = entry.effect.change else { return nil }
-            
-            let fluent = change.fluent
+            guard let change = entry.effect.keyedChange else { return nil }
             
             return (
-                key: fluent.key,
+                key: change.key,
                 stage: entry.effect.stage,
-                value: fluent.value,
+                value: change.value,
                 isStart: change.isStart,
                 pointer: entry.pointer
             )
