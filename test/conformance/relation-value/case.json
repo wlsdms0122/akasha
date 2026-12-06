@@ -10,6 +10,10 @@
   {"batch": "batch-one-initial.json", "dryRun": true, "status": 0},
   {"batch": "batch-two-initial.json", "dryRun": true, "status": 1, "stage": "time", "ids": ["st_prologue_name", "st_prologue_nunim"]},
   {"batch": "batch-null-effect.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["ev_null"]},
-  {"batch": "batch-null-entry.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["mira"]}
+  {"batch": "batch-null-entry.json", "dryRun": true, "status": 1, "stage": "shape", "ids": ["mira"]},
+  {"batch": "batch-two-moods.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-moods-reasons.json"},
+  {"batch": "batch-two-calls.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-calls-reasons.json"},
+  {"batch": "batch-two-entries.json", "dryRun": true, "status": 1, "stage": "shape", "reasons": "batch-two-entries-reasons.json"},
+  {"batch": "batch-one-value.json", "dryRun": true, "status": 0}
  ]
 }
