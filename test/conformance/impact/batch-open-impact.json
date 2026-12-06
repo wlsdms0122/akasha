@@ -49,7 +49,7 @@
  "open": [
   {
    "question": {
-    "kind": "open",
+    "kind": "question",
     "id": "op_heir"
    },
    "change": "opened"

@@ -1,7 +1,7 @@
 {
  "questions": [
   {
-   "kind": "open",
+   "kind": "question",
    "id": "op_heir"
   },
   {
