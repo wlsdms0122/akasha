@@ -4,9 +4,10 @@
 //
 
 /// Reads the things of an `open` item's grounds over the histories of one side: the range of each point of an event, of
-/// a mark and of a participant entry, the length between each two points of the anchors and events the proposition
-/// names, and each thing a history fixes that has a node the side's histories hold. A thing with no node is free in
-/// every history of both sides, so its values do not differ and it is not read.
+/// a mark, of a participant entry, of a lapse, of a calendar's or an era's start and of a recurrence's first point, the
+/// length between each two points of the anchors and events the proposition names, and each thing a history fixes that
+/// has a node the side's histories hold. A thing with no node is free in every history of both sides, so its values do
+/// not differ and it is not read.
 struct GroundReader {
     // MARK: - Property
     /// The names of the marks, by the ids of their events.
@@ -140,7 +141,8 @@ struct GroundReader {
     }
     
     /// The point as a thing: an event's as an anchor, a mark's as `{"mark": <name>}`, an entry's as `entry`, a lapse's
-    /// as `lapse`; `nil` for a point no anchor, entry or lapse names.
+    /// as `lapse`, and a calendar's or an era's start and a recurrence's first point as a time refusal's `points`
+    /// writes them; `nil` for a mark's end, which is no point of the question.
     private func thing(of point: TimePoint) -> JSONValue? {
         switch point {
         case let .event(id, boundary):
@@ -167,7 +169,7 @@ struct GroundReader {
             ]))])
             
         case .calendar, .recurrence:
-            return nil
+            return point.json
         }
     }
     
