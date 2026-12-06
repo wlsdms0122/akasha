@@ -1,0 +1,113 @@
+{
+ "items": [
+  {
+   "label": "kael angry from year 3 to the end of year 4",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kael",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": [
+     {
+      "after": "ev_open"
+     },
+     {
+      "after": "ev_open",
+      "offset": {
+       "least": {
+        "year": 0
+       },
+       "most": {
+        "year": 1
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "kael not angry in that window",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "attribute": {
+       "entity": "kael",
+       "key": "mood",
+       "value": "angry"
+      }
+     },
+     "at": [
+      {
+       "after": "ev_open"
+      },
+      {
+       "after": "ev_open",
+       "offset": {
+        "least": {
+         "year": 0
+        },
+        "most": {
+         "year": 1
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "ida exists in that window",
+   "proposition": {
+    "exists": {
+     "entity": "ida",
+     "at": [
+      {
+       "after": "ev_open"
+      },
+      {
+       "after": "ev_open",
+       "offset": {
+        "least": {
+         "year": 0
+        },
+        "most": {
+         "year": 1
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "kael does not know of the poisoning in that window, though he may come to know it through no recorded way",
+   "proposition": {
+    "not": {
+     "knows": {
+      "entity": "kael",
+      "event": "ev_poison",
+      "at": [
+       {
+        "after": "ev_open"
+       },
+       {
+        "after": "ev_open",
+        "offset": {
+         "least": {
+          "year": 0
+         },
+         "most": {
+          "year": 1
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

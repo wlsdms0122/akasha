@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "label": "x with truth true",
+   "proposition": {
+    "text": "x",
+    "truth": true
+   }
+  },
+  {
+   "label": "x with truth false",
+   "proposition": {
+    "text": "x",
+    "truth": false
+   }
+  },
+  {
+   "label": "not x with truth false",
+   "proposition": {
+    "not": {
+     "text": "x",
+     "truth": false
+    }
+   }
+  },
+  {
+   "label": "x, which no statement fixes",
+   "proposition": {
+    "text": "x"
+   }
+  },
+  {
+   "label": "ev_b on day 3",
+   "proposition": {
+    "when": {
+     "point": "ev_b",
+     "time": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_b on day 4",
+   "proposition": {
+    "when": {
+     "point": "ev_b",
+     "time": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_free on day 4",
+   "proposition": {
+    "when": {
+     "point": "ev_free",
+     "time": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "not ev_b on day 4",
+   "proposition": {
+    "not": {
+     "when": {
+      "point": "ev_b",
+      "time": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 4
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "4 days from ev_a to ev_c",
+   "proposition": {
+    "elapsed": {
+     "from": "ev_a",
+     "to": "ev_c",
+     "value": {
+      "day": 4
+     }
+    }
+   }
+  },
+  {
+   "label": "3 days from ev_a to ev_c",
+   "proposition": {
+    "elapsed": {
+     "from": "ev_a",
+     "to": "ev_c",
+     "value": {
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_a precedes ev_c",
+   "proposition": {
+    "precedes": {
+     "a": "ev_a",
+     "b": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "ev_c precedes ev_a",
+   "proposition": {
+    "precedes": {
+     "a": "ev_c",
+     "b": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "ev_a precedes ev_free",
+   "proposition": {
+    "precedes": {
+     "a": "ev_a",
+     "b": "ev_free"
+    }
+   }
+  },
+  {
+   "label": "mara exists at ev_c",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara exists at ev_a",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara does not exist at ev_a",
+   "proposition": {
+    "not": {
+     "exists": {
+      "entity": "mara",
+      "at": "ev_a"
+     }
+    }
+   }
+  },
+  {
+   "label": "mara exists at ev_free",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_free"
+    }
+   }
+  },
+  {
+   "label": "mara is 0 at ev_c",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 0,
+     "at": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara is 1 at ev_c",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 1,
+     "at": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara is 0 at ev_a, before her birth",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 0,
+     "at": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara lives 2 days from ev_b to ev_c",
+   "proposition": {
+    "lived": {
+     "entity": "mara",
+     "from": "ev_b",
+     "to": "ev_c",
+     "value": {
+      "day": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "mara lives 5 days from ev_b to ev_c",
+   "proposition": {
+    "lived": {
+     "entity": "mara",
+     "from": "ev_b",
+     "to": "ev_c",
+     "value": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "in br, ev_a precedes ev_c",
+   "proposition": {
+    "in": "br",
+    "holds": {
+     "precedes": {
+      "a": "ev_a",
+      "b": "ev_c"
+     }
+    }
+   }
+  },
+  {
+   "label": "in br, ev_a does not precede ev_c",
+   "proposition": {
+    "in": "br",
+    "holds": {
+     "not": {
+      "precedes": {
+       "a": "ev_a",
+       "b": "ev_c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun at ev_b says x at ev_c",
+   "proposition": {
+    "says": {
+     "entity": "mara",
+     "stage": "ev_b",
+     "that": {
+      "text": "x"
+     },
+     "event": "ev_c"
+    }
+   }
+  },
+  {
+   "label": "mara of the stage begun at ev_b says x at ev_a",
+   "proposition": {
+    "says": {
+     "entity": "mara",
+     "stage": "ev_b",
+     "that": {
+      "text": "x"
+     },
+     "event": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "mara angry at ev_c, her mood never recorded",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": "ev_c"
+   }
+  }
+ ]
+}

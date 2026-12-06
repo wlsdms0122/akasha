@@ -1,0 +1,23 @@
+{
+ "branch": "br",
+ "subset": [
+  "ev_b"
+ ],
+ "items": [
+  {
+   "label": "ev_a on day 1",
+   "proposition": {
+    "when": {
+     "point": "ev_a",
+     "time": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+[
+ {
+  "id": "ev_funeral",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 4,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_funeral",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   },
+   {
+    "point": {
+     "event": "ev_funeral",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "ev_learn",
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 3,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "/effects/0": {
+    "kind": "learns",
+    "entity": "kael",
+    "of": "ev_poison"
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_learn",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   },
+   {
+    "point": {
+     "event": "ev_learn",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "st",
+  "constraints": {
+   "/holds": {
+    "not": {
+     "knows": {
+      "entity": "kael",
+      "event": "ev_poison",
+      "at": "ev_funeral"
+     }
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_funeral",
+     "point": "start"
+    },
+    "allows": {
+     "earliest": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     },
+     "latest": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  ]
+ }
+]

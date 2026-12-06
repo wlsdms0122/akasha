@@ -1,0 +1,57 @@
+{
+ "rationale": "ida is born in year 4, yet does not exist in the window",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "ida",
+       "at": [
+        {
+         "after": "ev_open"
+        },
+        {
+         "after": "ev_open",
+         "offset": {
+          "least": {
+           "year": 0
+          },
+          "most": {
+           "year": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}
