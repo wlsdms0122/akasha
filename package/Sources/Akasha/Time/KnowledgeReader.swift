@@ -6,8 +6,8 @@
 /// Reads knowing (AKASHA-4, Ways of knowing, Knowledge in one history) and believing (AKASHA-2, Claims) as fluents of
 /// the entity in its personal order, as `FluentTimeReader` reads fluents, over the line of the point's reading
 /// (AKASHA-9, Knowing across branches). Failing at every instant of a time is read over a window whose instants are one
-/// interval (`StageWindow`). It is not read past `TimeConstraint`'s limit of alternatives, where the entity has a lived
-/// stretch, or where the line, or whether a way or a stop counts on it, is not known.
+/// interval (`StageWindow`). It is not read past `stage_choices` combinations of the readings of its points, where the
+/// entity has a lived stretch, or where the line, or whether a way or a stop counts on it, is not known.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -362,7 +362,7 @@ struct KnowledgeReader {
             value = value.or(read)
         }
         var result = truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
-        guard !result.alternatives.contains(where: \.isEmpty) else { return [] }
+        guard !result.isAlways else { return [] }
         
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -402,7 +402,7 @@ struct KnowledgeReader {
                 if isNegated {
                     let outside = holding.negation().or(read ?? .unknown)
                     let failed = truth.map { $0.or(outside) } ?? outside
-                    if !failed.alternatives.contains(where: \.isEmpty) {
+                    if !failed.isAlways {
                         failing.append(failed)
                     }
                 } else {
@@ -414,7 +414,7 @@ struct KnowledgeReader {
         
         let value = truth.map { $0.and(held) } ?? held
         let placed = TimeConstraint(point.atoms).and(value)
-        guard !placed.alternatives.contains(where: \.isEmpty) else { return [] }
+        guard !placed.isAlways else { return [] }
         
         return [placed]
     }
@@ -456,7 +456,7 @@ struct KnowledgeReader {
             for constraint in missed ?? [.unknown] {
                 let outside = constraint.or(reading.others)
                 let failed = truth.map { $0.or(outside) } ?? outside
-                if !failed.alternatives.contains(where: \.isEmpty) {
+                if !failed.isAlways {
                     constraints.append(failed)
                 }
             }
@@ -543,7 +543,7 @@ struct KnowledgeReader {
         guard hasInstant else { return result }
         
         let instants = instants(of: entity, at: coming.node, on: line)
-        let held = TimeConstraint(alternatives: instants.flatMap(\.holding.alternatives))
+        let held = instants.map(\.holding).reduce(TimeConstraint.never) { $0.or($1) }
         let bounds = TimeConstraint(named.map { event in
             .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
         })
@@ -683,7 +683,7 @@ struct KnowledgeReader {
             guard count > 0 else { return nil }
             
             combinations = combinations.flatMap { prefix in (0..<count).map { prefix + [$0] } }
-            guard limits.allows(combinations.count, within: .alternatives) else { return nil }
+            guard limits.allows(combinations.count, within: .stageChoices) else { return nil }
         }
         
         var result = TimeConstraint.never

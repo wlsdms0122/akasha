@@ -78,7 +78,7 @@ struct ContainmentReader {
             if let mover = piece.mover {
                 condition = moving(mover, in: place, isNegated: isNegated)
             }
-            guard !condition.alternatives.isEmpty else { continue }
+            guard !condition.isNever else { continue }
             
             let within = ChoiceTable.position(position, in: piece.run, isNegated: false)
             result = result.or(within.and(condition))
