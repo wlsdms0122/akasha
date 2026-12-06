@@ -4,12 +4,13 @@
 //
 
 /// One form of a time (AKASHA-8, Time forms), named by the first of `at`, `after`, `before` it holds, an `after` or
-/// a `before` an offset form with `offset` and a `within` form without, and by `part` where it holds none of them.
+/// a `before` an offset form with `offset` and a bound at the anchor's point without, and by `part` where it holds none
+/// of them.
 enum TimeForm: Equatable {
     // MARK: - Property
     case at(CalendarDate, part: PartList?)
     case offset(TimeDirection, anchor: Anchor, offset: SpanRange, isOrdinal: Bool, part: PartList?)
-    case within(TimeDirection, anchor: Anchor, within: Span?)
+    case bound(TimeDirection, anchor: Anchor)
     case part(PartList)
     
     // MARK: - Initializer
@@ -29,7 +30,7 @@ enum TimeForm: Equatable {
             let anchor = Anchor(object.field(name), bareIdPoint: direction.anchorPoint, reader: reader)
             form = object.holds("offset")
                 ? TimeForm(offsetFrom: anchor, direction, in: &object, reader: reader)
-                : anchor.map { .within(direction, anchor: $0, within: Span(object.field("within"), reader: reader)) }
+                : anchor.map { .bound(direction, anchor: $0) }
             
         case .none:
             guard object.holds("part") else {
