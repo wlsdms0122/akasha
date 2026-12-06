@@ -10,7 +10,7 @@ import Testing
 struct ChangesQuestionTests {
     // MARK: - Property
     /// Mara is made a general at the start of year 21, becomes Orin's ward at the start of year 22 and stops being it
-    /// at the start of year 25.
+    /// at the start of year 25; she calls him "uncle" from the start of year 23 and "father" from the start of year 24.
     private static let world = QuestionFixture.world + [
         #"{"type": "entity", "id": "orin", "kind": "person"}"#,
         TimeFixture.event("ev_crown", TimeFixture.year(21) + #"""
@@ -21,6 +21,12 @@ struct ChangesQuestionTests {
             """#),
         TimeFixture.event("ev_unward", TimeFixture.year(25) + #"""
             , "effects": [{"kind": "relation", "a": "mara", "relation": "ward", "b": "orin", "ends": true}]
+            """#),
+        TimeFixture.event("ev_uncle", TimeFixture.year(23) + #"""
+            , "effects": [{"kind": "relation", "a": "mara", "relation": "calls", "b": "orin", "value": "uncle"}]
+            """#),
+        TimeFixture.event("ev_father", TimeFixture.year(24) + #"""
+            , "effects": [{"kind": "relation", "a": "mara", "relation": "calls", "b": "orin", "value": "father"}]
             """#)
     ]
     
@@ -68,7 +74,27 @@ struct ChangesQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("a pattern with both forms, or naming an event, refuses")
+    @Test("a relation pattern with value lists the starts of that value alone, each fluent written with its value")
+    func answersRelationValue() throws {
+        // Given
+        let world = try fixture.world(Self.world)
+        let input = #"{"fluent": {"relation": {"relation": "calls", "value": "uncle"}}}"#
+        let sut = ChangesQuestion(try fixture.input(input, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        // The start of "father" stops "uncle", and a stop of another value is no entry.
+        let fluent = #"{"relation": {"a": "mara", "relation": "calls", "b": "orin", "value": "uncle"}}"#
+        let expected = try fixture.expected(#"""
+            {"changes": [{"event": "ev_uncle", "fluent": \#(fluent), "change": "start", "range": \#(Self.range(23)),
+                          "ages": {"least": 21, "most": 22}, "lived": \#(Self.length(22 * 2160))}]}
+            """#)
+        #expect(answer == expected)
+    }
+    
+    @Test("a pattern with both forms, naming an event, or with a relation value of null, refuses")
     func refusesPattern() throws {
         // Given
         let world = try fixture.world(Self.world)
@@ -81,10 +107,12 @@ struct ChangesQuestionTests {
             in: world
         )
         let event = sut.asked("changes", #"{"fluent": {"relation": {"relation": "ward", "b": "ev_ward"}}}"#, in: world)
+        let null = sut.asked("changes", #"{"fluent": {"relation": {"relation": "calls", "value": null}}}"#, in: world)
         
         // Then
         #expect(both == fixture.refusal([("/fluent", .form)]))
         #expect(event == fixture.refusal([("/fluent/relation/b", .mismatch)]))
+        #expect(null == fixture.refusal([("/fluent/relation/value", .form)]))
     }
     
     // MARK: - Public

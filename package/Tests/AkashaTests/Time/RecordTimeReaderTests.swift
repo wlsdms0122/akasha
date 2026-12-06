@@ -19,6 +19,11 @@ struct RecordTimeReaderTests {
     private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
     private static let calm = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "calm"}"#
     private static let leaves = #"{"kind": "relation", "a": "mara", "relation": "member", "b": "guild", "ends": true}"#
+    /// Mara is a member of the guild as a novice from her entry, before every point.
+    private static let noviceMara = #"""
+        {"type": "entity", "id": "mara", "kind": "person",
+         "relations": [{"relation": "member", "b": "guild", "value": "novice"}]}
+        """#
     /// Mara is born in year 1, leaves in year 31 and arrives, as old as she left, in year 5.
     private static let traveller = [
         TimeFixture.calendar,
@@ -101,6 +106,26 @@ struct RecordTimeReaderTests {
             event("ev_q", TimeFixture.year(6)),
             event("ev_x", #"\#(TimeFixture.year(20)), "effects": [\#(angryIn("ev_birth"))]"#),
             statement("st", #"{"fluent": \#(moodFluent("angry")), "stage": "ev_arrive", "at": "ev_q"}"#)
+        ],
+        // Made an elder on day 5, she is a novice no more on day 7.
+        [
+            TimeFixture.calendar,
+            mara,
+            guild,
+            event("ev_a", #"\#(TimeFixture.day(1)), "effects": [\#(joins("novice"))]"#),
+            event("ev_b", #"\#(TimeFixture.day(5)), "effects": [\#(joins("elder"))]"#),
+            event("ev_q", TimeFixture.day(7)),
+            statement("st_a", #"{"not": \#(member("novice", at: "ev_q"))}"#),
+            statement("st_b", member("elder", at: "ev_q"))
+        ],
+        // An end of another value stops nothing she is.
+        [
+            TimeFixture.calendar,
+            noviceMara,
+            guild,
+            event("ev_a", #"\#(TimeFixture.day(1)), "effects": [\#(joins("elder", ends: true))]"#),
+            event("ev_q", TimeFixture.day(3)),
+            statement("st", member("novice", at: "ev_q"))
         ]
     ]
     
@@ -249,6 +274,54 @@ struct RecordTimeReaderTests {
                 )
             ],
             ["ev_arrive", "ev_depart", "ev_q", "ev_x", "st"]
+        ),
+        // Each of the three events placed elsewhere could leave her a novice at ev_q.
+        (
+            [
+                TimeFixture.calendar,
+                mara,
+                guild,
+                event("ev_a", #"\#(TimeFixture.day(1)), "effects": [\#(joins("novice"))]"#),
+                event("ev_b", #"\#(TimeFixture.day(5)), "effects": [\#(joins("elder"))]"#),
+                event("ev_q", TimeFixture.day(7)),
+                statement("st", member("novice", at: "ev_q"))
+            ],
+            ["ev_a", "ev_b", "ev_q", "st"]
+        ),
+        // Her entry stops every other value before every point, so wherever ev_q lies she is no elder.
+        (
+            [
+                TimeFixture.calendar,
+                noviceMara,
+                guild,
+                event("ev_q", TimeFixture.day(3)),
+                statement("st", member("elder", at: "ev_q"))
+            ],
+            ["st"]
+        ),
+        // Before the first change she has at most one value, and without one is a value too.
+        (
+            [
+                TimeFixture.calendar,
+                mara,
+                guild,
+                event("ev_p", ""),
+                statement("st_a", member("novice", at: "ev_p")),
+                statement("st_b", member(at: "ev_p"))
+            ],
+            ["st_a", "st_b"]
+        ),
+        // The start of an elder stops a member without a value.
+        (
+            [
+                TimeFixture.calendar,
+                calmMara,
+                guild,
+                event("ev_a", #"\#(TimeFixture.day(1)), "effects": [\#(joins("elder"))]"#),
+                event("ev_q", TimeFixture.day(3)),
+                statement("st", member(at: "ev_q"))
+            ],
+            ["ev_a", "ev_q", "st"]
         )
     ]
     
@@ -353,6 +426,20 @@ struct RecordTimeReaderTests {
     
     private static func member(at event: String) -> String {
         #"{"fluent": {"relation": {"a": "mara", "relation": "member", "b": "guild"}}, "at": "\#(event)"}"#
+    }
+    
+    /// Mara is a member of the guild as `value` at the event.
+    private static func member(_ value: String, at event: String) -> String {
+        let fluent = #"{"relation": {"a": "mara", "relation": "member", "b": "guild", "value": "\#(value)"}}"#
+        
+        return #"{"fluent": \#(fluent), "at": "\#(event)"}"#
+    }
+    
+    /// A `relation` effect making Mara a member of the guild as `value`, or with `ends` stopping it.
+    private static func joins(_ value: String, ends: Bool = false) -> String {
+        let end = ends ? #", "ends": true"# : ""
+        
+        return #"{"kind": "relation", "a": "mara", "relation": "member", "b": "guild", "value": "\#(value)"\#(end)}"#
     }
     
     private static func angryIn(_ stage: String) -> String {
