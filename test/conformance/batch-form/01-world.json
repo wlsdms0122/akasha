@@ -1,0 +1,2 @@
+{"rationale": "Ada and Bo", "ops": [{"op": "put", "record": {"type": "entity", "id": "a", "kind": "person"}},
+ {"op": "put", "record": {"type": "entity", "id": "b", "kind": "person"}}]}

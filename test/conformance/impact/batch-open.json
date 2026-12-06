@@ -1,0 +1,31 @@
+{
+ "rationale": "the tale goes, the heir is asked, and an event follows the feast",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "ev_tale"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "open",
+    "id": "op_heir",
+    "question": "Who is the heir?",
+    "about": [
+     "mara"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "s",
+    "time": {
+     "after": "ev_feast"
+    }
+   }
+  }
+ ]
+}

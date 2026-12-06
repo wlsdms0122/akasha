@@ -1,0 +1,90 @@
+{
+ "records": [
+  {
+   "id": "e1",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "involves",
+     "change": "changed",
+     "gains": [
+      "c"
+     ],
+     "loses": [
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "involves",
+     "change": "changed",
+     "gains": [
+      "a"
+     ],
+     "loses": []
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "participants",
+     "change": "changed",
+     "gains": [],
+     "loses": []
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "effects",
+     "change": "changed"
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "time",
+     "change": "changed"
+    }
+   ]
+  },
+  {
+   "id": "inn",
+   "change": "replaced",
+   "fields": [
+    {
+     "field": "aliases",
+     "change": "changed"
+    },
+    {
+     "field": "attributes",
+     "change": "added"
+    },
+    {
+     "field": "name",
+     "change": "removed"
+    }
+   ]
+  }
+ ],
+ "moved": [],
+ "order": [],
+ "age": [],
+ "fluent": [],
+ "truth": [],
+ "open": []
+}
