@@ -1,0 +1,43 @@
+{
+ "rationale": "kain calm at dawn, and never calm before he sulks",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dawn",
+    "holds": {
+     "fluent": {
+      "attribute": {
+       "entity": "kain",
+       "key": "mood",
+       "value": "calm"
+      }
+     },
+     "at": "ev_dawn"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_never",
+    "holds": {
+     "not": {
+      "fluent": {
+       "attribute": {
+        "entity": "kain",
+        "key": "mood",
+        "value": "calm"
+       }
+      },
+      "at": {
+       "before": "ev_sulk"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

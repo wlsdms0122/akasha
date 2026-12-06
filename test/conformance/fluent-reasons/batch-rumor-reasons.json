@@ -1,0 +1,69 @@
+[
+ {
+  "id": "st_calm",
+  "says": {
+   "/holds": {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     }
+    },
+    "at": {
+     "event": "ev_meal",
+     "point": "end"
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_meal",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ],
+  "fluents": [
+   {
+    "fluent": {
+     "attribute": {
+      "entity": "mara",
+      "key": "mood"
+     }
+    },
+    "at": {
+     "event": "ev_meal",
+     "point": "end"
+    },
+    "by": [
+     {
+      "id": "ev_rumor",
+      "field": "/effects/0",
+      "value": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "afraid"
+      }
+     },
+     {
+      "id": "ev_scold",
+      "field": "/effects/0",
+      "value": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
+      }
+     }
+    ],
+    "initial": false
+   }
+  ]
+ }
+]
