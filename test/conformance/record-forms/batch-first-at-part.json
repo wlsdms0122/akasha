@@ -1,0 +1,24 @@
+{
+ "rationale": "a recurrence's first of a full date with a part list",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec_d",
+    "summary": "the watch",
+    "first": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     },
+     "part": "night"
+    },
+    "every": {
+     "day": 1
+    }
+   }
+  }
+ ]
+}
