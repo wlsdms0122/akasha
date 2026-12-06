@@ -365,7 +365,7 @@ struct SupervaluationTests {
         )
         
         // When
-        let cut = WorkBudget.$current.withValue(WorkBudget(search: 1)) { sut.truth(of: proposition) }
+        let cut = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.truth(of: proposition) }
         let truths = [cut, sut.truth(of: proposition)]
         
         // Then
@@ -381,7 +381,7 @@ struct SupervaluationTests {
         )
         
         // When
-        let truths = WorkBudget.$current.withValue(WorkBudget(search: 1)) {
+        let truths = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
             [
                 sut.truth(of: proposition, in: "br", over: ["ev_a"]),
                 sut.truth(of: proposition, in: "br", over: ["ev_b"])
