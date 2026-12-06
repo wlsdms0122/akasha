@@ -1,0 +1,28 @@
+{
+ "rationale": "unordered duration",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "ev_x",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 4,
+      "day": 1
+     }
+    },
+    "duration": {
+     "least": {
+      "hour": 5
+     },
+     "most": {
+      "hour": 2
+     }
+    }
+   }
+  }
+ ]
+}

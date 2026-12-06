@@ -1,0 +1,59 @@
+{
+ "changes": [
+  {
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "change": "start",
+   "event": "ev_insult",
+   "fluent": {
+    "attribute": {
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
+    }
+   },
+   "lapse": {
+    "range": {
+     "earliest": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 11
+     },
+     "latest": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 14
+     }
+    },
+    "truth": "true"
+   },
+   "lasts": {
+    "least": {
+     "hour": 2
+    },
+    "most": {
+     "hour": 4
+    }
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 3,
+     "day": 1,
+     "hour": 9
+    },
+    "latest": {
+     "year": 1,
+     "month": 3,
+     "day": 1,
+     "hour": 9
+    }
+   }
+  }
+ ]
+}

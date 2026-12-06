@@ -1,0 +1,533 @@
+{
+ "items": [
+  {
+   "label": "ev_m in days 11 to 12",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_m",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_o on day 13 is not in days 11 to 12",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_o",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_m at day 11 08:00 is in a morning of days 11 to 12",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_m",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "morning"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_n at day 11 14:00 is in no morning",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_n",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "morning"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_o at day 13 08:00 is in a morning past the range",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_o",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "morning"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_p on day 11 may be in its morning",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_p",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "morning"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_q at day 12 02:00 is in day 11's night",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_q",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_r at day 13 03:00 is in day 12's night",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_r",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_u at day 12 22:00 is in day 12's night",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_u",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_s at day 14 02:00 is in day 13's night, past the range",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_s",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_t at day 11 02:00 is in day 10's night, before the range",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_t",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "ev_v at day 12 12:00 is between the nights",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_v",
+      "point": "start"
+     },
+     "time": {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "least": {
+        "day": 1
+       },
+       "most": {
+        "day": 2
+       }
+      },
+      "part": "night"
+     }
+    }
+   }
+  },
+  {
+   "label": "not: ev_v is in no night of the range",
+   "proposition": {
+    "not": {
+     "when": {
+      "point": {
+       "event": "ev_v",
+       "point": "start"
+      },
+      "time": {
+       "after": {
+        "event": "ev_a",
+        "point": "start"
+       },
+       "offset": {
+        "least": {
+         "day": 1
+        },
+        "most": {
+         "day": 2
+        }
+       },
+       "part": "night"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "elapsed 2 to 4 days",
+   "proposition": {
+    "elapsed": {
+     "from": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "to": {
+      "event": "ev_after",
+      "point": "start"
+     },
+     "value": {
+      "least": {
+       "day": 2
+      },
+      "most": {
+       "day": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "elapsed 5 to 6 days",
+   "proposition": {
+    "elapsed": {
+     "from": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "to": {
+      "event": "ev_after",
+      "point": "start"
+     },
+     "value": {
+      "least": {
+       "day": 5
+      },
+      "most": {
+       "day": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "elapsed 3 to 5 days",
+   "proposition": {
+    "elapsed": {
+     "from": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "to": {
+      "event": "ev_after",
+      "point": "start"
+     },
+     "value": {
+      "least": {
+       "day": 3
+      },
+      "most": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ash lives 5 years away",
+   "proposition": {
+    "lived": {
+     "entity": "ash",
+     "from": {
+      "event": "ev_vanish",
+      "point": "end"
+     },
+     "to": {
+      "event": "ev_return",
+      "point": "start"
+     },
+     "value": {
+      "year": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "ash lives 20 years away",
+   "proposition": {
+    "lived": {
+     "entity": "ash",
+     "from": {
+      "event": "ev_vanish",
+      "point": "end"
+     },
+     "to": {
+      "event": "ev_return",
+      "point": "start"
+     },
+     "value": {
+      "year": 20
+     }
+    }
+   }
+  },
+  {
+   "label": "ash lives 5 to 40 years away",
+   "proposition": {
+    "lived": {
+     "entity": "ash",
+     "from": {
+      "event": "ev_vanish",
+      "point": "end"
+     },
+     "to": {
+      "event": "ev_return",
+      "point": "start"
+     },
+     "value": {
+      "least": {
+       "year": 5
+      },
+      "most": {
+       "year": 40
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "kain angry at month 3 day 1 10:00",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 10
+     }
+    }
+   }
+  },
+  {
+   "label": "kain angry at month 3 day 1 12:00",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 12
+     }
+    }
+   }
+  },
+  {
+   "label": "kain angry at month 3 day 1 15:00",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
+     }
+    },
+    "at": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 15
+     }
+    }
+   }
+  }
+ ]
+}

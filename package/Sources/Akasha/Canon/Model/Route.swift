@@ -9,7 +9,7 @@ struct Route: Equatable {
     // MARK: - Property
     /// The route's `a` and `b`, which it joins either way.
     let places: [String]
-    let travel: Span
+    let travel: SpanRange
     let means: String?
     let period: Time?
     /// The branches it holds in, every branch where `nil` (AKASHA-9).
@@ -20,7 +20,7 @@ struct Route: Equatable {
         let start = reader.problemCount
         let first = reader.id(object.required("a", in: reader), of: .place)
         let second = reader.id(object.required("b", in: reader), of: .place)
-        let travel = Span(object.required("travel", in: reader), reader: reader)
+        let travel = SpanRange(object.required("travel", in: reader), reader: reader)
         let means = reader.string(object.field("means"))
         let period = Time(object.field("period"), reader: reader)
         let branches = reader.branches(object.field("branches"))
