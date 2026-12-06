@@ -16,7 +16,7 @@ struct SupervaluationTests {
         """#
     private static let born = #"{"kind": "exists", "entity": "mara"}"#
     private static let angry = #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "angry"}"#
-    private static let saysX = #"{"kind": "says", "entity": "mara", "claim": {"text": "x"}}"#
+    private static let saysX = #"{"kind": "says", "entity": "mara", "that": {"text": "x"}}"#
     /// Events on days 1, 3 and 5, Mara born on day 3 and saying x on days 1 and 5, and an event of no time.
     private static let days = [
         TimeFixture.calendar,
@@ -95,7 +95,7 @@ struct SupervaluationTests {
             """#),
         TimeFixture.event("ev_omen", #"""
             \#(TimeFixture.year(25)), "branches": ["br_a"],
-            "effects": [{"kind": "believes", "entity": "mara", "claim": {"text": "x"}}]
+            "effects": [{"kind": "believes", "entity": "mara", "that": {"text": "x"}}]
             """#),
         TimeFixture.event("ev_q", #""time": {"at": {"year": 7, "month": 1, "day": 1, "hour": 12}}"#),
         TimeFixture.event("ev_x", #""time": {"at": {"year": 40, "month": 1, "day": 1, "hour": 12}}"#),
@@ -129,7 +129,7 @@ struct SupervaluationTests {
         calmMara,
         TimeFixture.event("ev_a", #"""
             \#(TimeFixture.day(1)), "participants": [{"entity": "mara", "role": "host"}],
-            "effects": [{"kind": "says", "entity": "mara", "claim": {"text": "x"}}]
+            "effects": [{"kind": "says", "entity": "mara", "that": {"text": "x"}}]
             """#),
         TimeFixture.event("ev_b", #"\#(TimeFixture.day(3)), "effects": [\#(angry)]"#),
         TimeFixture.event("ev_c", TimeFixture.day(5)),
@@ -161,12 +161,12 @@ struct SupervaluationTests {
         TimeFixture.event("ev_early", TimeFixture.year(1)),
         TimeFixture.event(
             "ev_omen",
-            #"\#(TimeFixture.year(2)), "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}}]"#
+            #"\#(TimeFixture.year(2)), "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}}]"#
         ),
         TimeFixture.event("ev_mid", TimeFixture.year(3)),
         TimeFixture.event("ev_doubt", #"""
             \#(TimeFixture.year(4)),
-            "effects": [{"kind": "believes", "entity": "kael", "claim": {"text": "x"}, "ends": true}]
+            "effects": [{"kind": "believes", "entity": "kael", "that": {"text": "x"}, "ends": true}]
             """#),
         TimeFixture.event("ev_after", TimeFixture.year(5)),
         TimeFixture.event("ev_free", "")
