@@ -1,0 +1,37 @@
+{
+ "rationale": "A month and three days after an event without time, met on february 3",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_a",
+      "offset": {
+       "month": 1,
+       "day": 3
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 2,
+       "day": 3
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

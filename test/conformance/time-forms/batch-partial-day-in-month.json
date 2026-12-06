@@ -1,0 +1,26 @@
+{
+ "rationale": "Day 31 of a month in month 3 of year 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "day": 31
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 3
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

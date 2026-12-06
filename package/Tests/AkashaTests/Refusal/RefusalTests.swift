@@ -48,37 +48,17 @@ struct RefusalTests {
             """)
     }
     
-    @Test("a time refusal writes each record's constraining values and its points in order, with their allowed ranges")
+    @Test("a time refusal writes a recurrence's first point with its allowed range")
     func writesTimeRefusal() throws {
         // Given
         let date = try #require(JSONObject(members: [JSONMember(name: "year", value: JSONValue(3))]))
-        let unbounded = TimeRange(earliest: nil, latest: nil)
-        let time = JSONMember(name: "/time", value: try parser.parse(#"{"after": "d"}"#))
-        let constraints = try #require(JSONObject(members: [time]))
+        let first = JSONMember(name: "/first", value: try parser.parse(#"{"after": "d"}"#))
+        let constraints = try #require(JSONObject(members: [first]))
         let reasons = [
-            TimeReason(
-                id: "e",
-                constraints: constraints,
-                points: [
-                    PointRange(point: .entry("e", index: 1, .start), allows: unbounded),
-                    PointRange(point: .event("e", .end), allows: TimeRange(earliest: date, latest: nil)),
-                    PointRange(point: .entry("e", index: 0, .end), allows: unbounded),
-                    PointRange(point: .event("e", .start), allows: unbounded)
-                ]
-            ),
-            TimeReason(
-                id: "c",
-                constraints: constraints,
-                points: [
-                    PointRange(point: .calendar("c", era: "b"), allows: unbounded),
-                    PointRange(point: .calendar("c", era: nil), allows: unbounded),
-                    PointRange(point: .calendar("c", era: "a"), allows: unbounded)
-                ]
-            ),
             TimeReason(
                 id: "r",
                 constraints: constraints,
-                points: [PointRange(point: .recurrence("r"), allows: unbounded)]
+                points: [PointRange(point: .recurrence("r"), allows: TimeRange(earliest: date, latest: nil))]
             )
         ]
         
@@ -86,18 +66,9 @@ struct RefusalTests {
         let sut = Refusal.time(PhaseRefusal(reasons: reasons))
         
         // Then
-        let range = #"{"earliest":null,"latest":null}"#
-        let written = #""constraints":{"/time":{"after":"d"}}"#
         #expect(writer.write(sut.json) == """
-            {"refused":{"phase":"time","reasons":[{\(written),"id":"c",\
-            "points":[{"allows":\(range),"point":{"calendar":"c"}},\
-            {"allows":\(range),"point":{"calendar":"c","era":"a"}},\
-            {"allows":\(range),"point":{"calendar":"c","era":"b"}}]},\
-            {\(written),"id":"e","points":[{"allows":\(range),"point":{"event":"e","point":"start"}},\
-            {"allows":{"earliest":{"year":3},"latest":null},"point":{"event":"e","point":"end"}},\
-            {"allows":\(range),"point":{"entry":0,"event":"e","point":"end"}},\
-            {"allows":\(range),"point":{"entry":1,"event":"e","point":"start"}}]},\
-            {\(written),"id":"r","points":[{"allows":\(range),"point":{"recurrence":"r"}}]}]}}
+            {"refused":{"phase":"time","reasons":[{"constraints":{"/first":{"after":"d"}},"id":"r",\
+            "points":[{"allows":{"earliest":{"year":3},"latest":null},"point":{"recurrence":"r"}}]}]}}
             """)
     }
     

@@ -1,0 +1,34 @@
+{
+ "rationale": "A day after march 31 of year 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 31
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "day": 1
+     }
+    }
+   }
+  }
+ ]
+}

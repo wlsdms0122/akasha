@@ -1,0 +1,26 @@
+{
+ "rationale": "A day 30 in february",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "day": 30
+      }
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

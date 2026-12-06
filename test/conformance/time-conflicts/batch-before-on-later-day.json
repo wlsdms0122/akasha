@@ -1,0 +1,40 @@
+{
+ "rationale": "An event before one of day 1, on day 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "before": "ev_a"
+     },
+     {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

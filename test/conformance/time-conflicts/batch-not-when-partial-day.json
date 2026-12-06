@@ -1,0 +1,39 @@
+{
+ "rationale": "An event of february 28 that is not on a day 28",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 28
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "at": {
+         "day": 28
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "rationale": "A month elapsed from january 31 to february 15",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 31
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 15
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "elapsed": {
+      "from": "ev_a",
+      "to": "ev_b",
+      "value": {
+       "month": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}

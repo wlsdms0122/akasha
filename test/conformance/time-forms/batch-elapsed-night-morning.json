@@ -1,0 +1,43 @@
+{
+ "rationale": "No day elapsed from a night to a morning",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "part": "night"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "part": "morning"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "elapsed": {
+      "from": "ev_a",
+      "to": "ev_b",
+      "value": {
+       "day": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

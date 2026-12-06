@@ -1,0 +1,42 @@
+{
+ "rationale": "A thousand years after day 1 met in month 1 of year 1001",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_a",
+      "offset": {
+       "year": 1000
+      }
+     },
+     {
+      "at": {
+       "year": 1001,
+       "month": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
