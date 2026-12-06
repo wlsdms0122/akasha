@@ -51,6 +51,11 @@ struct StageTimeReader {
                 
             case let .laterStart(from, lived):
                 constraints += continuing(entity, at: id, from: from, lived: lived)
+                let key = StageKey(entity: entity, start: id)
+                let ordering = map.branches(of: id).flatMap { map.ordering(ofStartOf: key, in: $0) }
+                if !ordering.isEmpty {
+                    constraints.append(TimeConstraint(ordering))
+                }
             }
         }
         for (index, participant) in (event.participants ?? []).enumerated() {
@@ -164,8 +169,8 @@ struct StageTimeReader {
     }
     
     /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
-    /// event holds in, the stop of its reading there is the event's end, the origin there is the stop's, and the
-    /// reading ranks before those that continue the stop (`StageMap`).
+    /// event holds in, the stop of its reading there is the event's end, and the origin and the rank there are the
+    /// stop's (`StageMap`).
     func stopping(_ entity: String, at event: String, as key: StageKey) -> [TimeAtom] {
         let start = table.node(.event(event, .start))
         let end = table.node(.event(event, .end))
