@@ -32,10 +32,10 @@ struct Entity: Equatable {
         let relationEntries = reader.array(object.field("relations"))?.compactMap { field in
             EntityRelation(field, reader: reader).map { (relation: $0, pointer: field.pointer) }
         }
-        reader.oneValuePerKey((relationEntries ?? []).map { entry in
+        reader.consistentChanges((relationEntries ?? []).map { entry in
             let key = [entry.relation.relation, entry.relation.counterpart]
             
-            return (key: key, stage: nil, value: entry.relation.value, pointer: entry.pointer)
+            return (key: key, stage: nil, value: entry.relation.value, isStart: true, pointer: entry.pointer)
         })
         let relations = relationEntries?.map(\.relation)
         guard reader.problemCount == start, let kind else { return nil }
