@@ -46,11 +46,6 @@ struct WorldCopyTests {
             field: "/id",
             problem: .form
         ))
-        #expect(sut.reason(about: nil, field: nil, problem: .count) == ShapeReason(
-            file: nil,
-            field: nil,
-            problem: .count
-        ))
     }
     
     @Test("a delete removes a record the copy holds at that point and no other")

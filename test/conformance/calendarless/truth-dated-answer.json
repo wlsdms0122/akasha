@@ -1,0 +1,19 @@
+{
+ "refused": {
+  "stage": "question",
+  "reasons": [
+   {
+    "field": "/items/0/proposition",
+    "problem": "form"
+   },
+   {
+    "field": "/items/1/proposition/elapsed/value",
+    "problem": "form"
+   },
+   {
+    "field": "/items/2/proposition/when/time/part",
+    "problem": "form"
+   }
+  ]
+ }
+}

@@ -616,24 +616,53 @@ struct CanonValidatorTests {
         ]))
     }
     
-    @Test("a world holding a time holds one calendar without base, and a count no record takes part in has no id")
+    @Test("a world holds at most one calendar without base, and one where a record needs it, named at its first value")
     func countsReferenceCalendars() throws {
         // Given
         let sut = CanonValidator()
-        let event = #"{"type": "event", "id": "ev", "summary": "s", "duration": {"day": 1}}"#
-        let bare = try world(event)
-        let doubled = try world(
-            event,
+        let anchored = [
+            #"{"type": "event", "id": "ev_a", "summary": "s"}"#,
+            #"{"type": "event", "id": "ev_b", "summary": "s", "time": {"after": {"event": "ev_a", "point": "end"}}}"#,
+            #"{"type": "statement", "id": "st_a", "holds": {"when": {"point": "ev_b", "time": {"before": "ev_a"}}}}"#
+        ]
+        let needing = [
+            #"{"type": "event", "id": "ev_c", "summary": "s", "time": {"at": {"day": 1}, "part": "night"}}"#,
+            #"""
+            {"type": "event", "id": "ev_d", "summary": "s", "duration": {"day": 1},
+             "time": {"after": "ev_a", "within": {"day": 2}}}
+            """#,
+            #"""
+            {"type": "event", "id": "ev_e", "summary": "s",
+             "time": [{"after": "ev_a"}, {"before": "ev_b", "offset": {"day": 1}, "part": "night"}]}
+            """#,
+            #"{"type": "event", "id": "ev_f", "summary": "s", "time": {"part": "night"}}"#,
+            #"""
+            {"type": "statement", "id": "st_b", "holds": {"not": {"age": {"entity": "en", "value": 5, "at": "ev_a"}}}}
+            """#
+        ]
+        let calendars = [
             #"{"type": "calendar", "id": "cal_a", "units": [{"name": "day"}]}"#,
             #"{"type": "calendar", "id": "cal_b", "units": [{"name": "day"}]}"#
-        )
+        ]
         
         // When
-        let bareRefusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(bare) }
-        let doubledRefusal = #expect(throws: StageRefusal<ShapeReason>.self) { try sut.shape(doubled) }
+        let accepted = try sut.shape(try world(anchored))
+        let neededRefusal = #expect(throws: StageRefusal<ShapeReason>.self) {
+            try sut.shape(try world(anchored + needing))
+        }
+        let doubledRefusal = #expect(throws: StageRefusal<ShapeReason>.self) {
+            try sut.shape(try world(anchored + calendars))
+        }
         
         // Then
-        #expect(bareRefusal == StageRefusal(reasons: [ShapeReason(file: nil, field: nil, problem: .count)]))
+        #expect(accepted.records.count == 3)
+        #expect(neededRefusal == StageRefusal(reasons: [
+            reason("ev_c", "/time/at", .count),
+            reason("ev_d", "/duration", .count),
+            reason("ev_e", "/time/1/offset", .count),
+            reason("ev_f", "/time/part", .count),
+            reason("st_b", "/holds/not", .count)
+        ]))
         #expect(doubledRefusal == StageRefusal(reasons: [
             reason("cal_a", "", .count),
             reason("cal_b", "", .count)
@@ -743,6 +772,10 @@ struct CanonValidatorTests {
     // MARK: - Public
     // MARK: - Private
     private func world(_ texts: String...) throws -> WorldCopy {
+        try world(texts)
+    }
+    
+    private func world(_ texts: [String]) throws -> WorldCopy {
         let records = try texts.map { text in
             guard case let .object(object) = try parser.parse(text), let record = Record(object) else {
                 throw JSONParseError.syntax(offset: 0)

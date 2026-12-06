@@ -78,7 +78,8 @@ final class QuestionInput {
         }
     }
     
-    /// A date, span or time not of its calendar is not of its form.
+    /// A date, span or time not of its calendar is not of its form, and in a world without a reference calendar
+    /// neither is any date, span, part list or `age` proposition.
     private func calendarReasons(of other: FormReader) -> [QuestionReason] {
         let calendarReader = FormReader()
         CalendarConformance(canon: world.canon).hold(other.calendarValues, reader: calendarReader)

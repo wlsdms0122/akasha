@@ -21,6 +21,7 @@ struct TimeStage {
     private let reader: RecordTimeReader
     /// How the reference calendar counts ages, which `History` counts them as.
     private let ageCount: AgeCount?
+    private let hasReferenceCalendar: Bool
     /// By personal origin, the node of the base ages are counted from in the reference calendar, where it has `age`.
     private let ageBases: [Int: Int]
     /// The atoms that place `ageBases`, which hold in every placement of the records.
@@ -105,6 +106,7 @@ struct TimeStage {
         let ageCount = try? formReader.ageCount(in: nil)
         let bases = ageCount.map { Self.ageBases(of: stages, counted: $0, reader: formReader) } ?? [:]
         self.ageCount = ageCount
+        self.hasReferenceCalendar = referenceID != nil
         self.ageBases = bases.mapValues(\.start)
         self.ageDefinitions = bases.keys.sorted().flatMap { bases[$0]?.atoms ?? [] }
         self.visitLimit = visitLimit
@@ -156,6 +158,7 @@ struct TimeStage {
             stays: stays,
             travel: travel,
             ageCount: ageCount,
+            hasReferenceCalendar: hasReferenceCalendar,
             ageBases: ageBases
         )
     }

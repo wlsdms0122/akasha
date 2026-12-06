@@ -1,0 +1,7 @@
+{
+ "event": "ev_impact",
+ "point": "start",
+ "from": {
+  "year": 1
+ }
+}

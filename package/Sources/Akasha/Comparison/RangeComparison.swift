@@ -5,25 +5,29 @@
 
 /// Compares a point's range before a batch with its range after (AKASHA-1, Acceptance). An end is compared as the
 /// positions of its granule, coarsest first, which order granules as time does: on one calendar the granule of the
-/// last unit alone, and across calendars its positions in the units they share.
+/// last unit alone, and across calendars its positions in the units they share. A world without a reference calendar
+/// is compared as if on the calendar of the other.
 struct RangeComparison {
     // MARK: - Property
     private let old: History
     private let new: History
-    /// How many units the reference calendars share from the first where they are not equal; `nil` where they are.
+    /// How many units the reference calendars share from the first where they are not equal; `nil` where they are or
+    /// either world holds none.
     private let sharedCount: Int?
     
     // MARK: - Initializer
     init(old: History, new: History) {
         self.old = old
         self.new = new
-        let oldCalendar = old.reference?.calendar
-        let newCalendar = new.reference?.calendar
-        if oldCalendar == newCalendar {
-            self.sharedCount = nil
-        } else {
-            let pairs = zip(oldCalendar?.units ?? [], newCalendar?.units ?? [])
+        if
+            let oldCalendar = old.reference?.calendar,
+            let newCalendar = new.reference?.calendar,
+            oldCalendar != newCalendar
+        {
+            let pairs = zip(oldCalendar.units, newCalendar.units)
             self.sharedCount = pairs.prefix { $0.name.utf8.elementsEqual($1.name.utf8) }.count
+        } else {
+            self.sharedCount = nil
         }
     }
     
