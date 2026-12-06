@@ -35,7 +35,7 @@
      {
       "kind": "believes",
       "entity": "kael",
-      "claim": {
+      "that": {
        "text": "x"
       }
      }
@@ -76,7 +76,7 @@
      {
       "kind": "believes",
       "entity": "kael",
-      "claim": {
+      "that": {
        "text": "x"
       },
       "ends": true

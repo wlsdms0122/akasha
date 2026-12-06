@@ -24,7 +24,7 @@
      {
       "kind": "believes",
       "entity": "seori",
-      "claim": {
+      "that": {
        "text": "범이 소를 물어 갔다"
       }
      }

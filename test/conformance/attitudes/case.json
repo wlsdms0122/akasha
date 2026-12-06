@@ -28,6 +28,13 @@
    "ids": [
     "ev-misheard"
    ]
+  },
+  {
+   "batch": "batch-claim.json",
+   "dryRun": true,
+   "status": 1,
+   "stage": "shape",
+   "reasons": "batch-claim-reasons.json"
   }
  ]
 }

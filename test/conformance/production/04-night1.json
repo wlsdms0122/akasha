@@ -51,7 +51,7 @@
      {
       "kind": "says",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "event": "ev-rob-1"
        }
@@ -63,7 +63,7 @@
      {
       "kind": "says",
       "entity": "kongsae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "baekho",
         "event": "ev-rob-1"
@@ -118,7 +118,7 @@
      {
       "kind": "says",
       "entity": "darae",
-      "claim": {
+      "that": {
        "did": {
         "entity": "yeon",
         "event": "ev-guild-meeting"
@@ -131,7 +131,7 @@
      {
       "kind": "says",
       "entity": "darae",
-      "claim": {
+      "that": {
        "located": {
         "entity": "yeon",
         "place": "pl-inn",
@@ -145,7 +145,7 @@
      {
       "kind": "says",
       "entity": "darae",
-      "claim": {
+      "that": {
        "not": {
         "did": {
          "entity": "yeon",
@@ -197,7 +197,7 @@
      {
       "kind": "says",
       "entity": "baekho",
-      "claim": {
+      "that": {
        "located": {
         "entity": "baekho",
         "place": "pl-juhyeong-house",
@@ -211,7 +211,7 @@
      {
       "kind": "says",
       "entity": "baekho",
-      "claim": {
+      "that": {
        "not": {
         "did": {
          "entity": "baekho",
@@ -226,7 +226,7 @@
      {
       "kind": "says",
       "entity": "baekho",
-      "claim": {
+      "that": {
        "not": {
         "knows": {
          "entity": "baekho",
@@ -319,7 +319,7 @@
      {
       "kind": "says",
       "entity": "yeon",
-      "claim": {
+      "that": {
        "located": {
         "entity": "yeon",
         "place": "pl-archive",
@@ -334,7 +334,7 @@
      {
       "kind": "believes",
       "entity": "juhyeong",
-      "claim": {
+      "that": {
        "located": {
         "entity": "yeon",
         "place": "pl-archive",
@@ -422,7 +422,7 @@
      {
       "kind": "says",
       "entity": "juhyeong",
-      "claim": {
+      "that": {
        "fluent": {
         "attribute": {
          "entity": "baekho",
@@ -439,7 +439,7 @@
      {
       "kind": "says",
       "entity": "juhyeong",
-      "claim": {
+      "that": {
        "located": {
         "entity": "yeon",
         "place": "pl-archive",
@@ -524,7 +524,7 @@
      {
       "kind": "says",
       "entity": "juhyeong",
-      "claim": {
+      "that": {
        "did": {
         "event": "ev-rob-4"
        }
@@ -538,7 +538,7 @@
      {
       "kind": "says",
       "entity": "yeon",
-      "claim": {
+      "that": {
        "located": {
         "entity": "yeon",
         "place": "pl-archive",
@@ -553,7 +553,7 @@
      {
       "kind": "says",
       "entity": "yeon",
-      "claim": {
+      "that": {
        "not": {
         "did": {
          "entity": "yeon",

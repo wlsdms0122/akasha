@@ -1,0 +1,38 @@
+{
+ "rationale": "kongsae says it was yeon, the proposition written as claim, which a says effect does not give",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev-claim",
+    "summary": "ev-claim",
+    "time": {
+     "at": {
+      "year": 2024,
+      "month": 9,
+      "day": 4,
+      "hour": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "kongsae"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "kongsae",
+      "claim": {
+       "did": {
+        "entity": "yeon",
+        "event": "ev-rob-1"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -6,7 +6,7 @@
       "time": {"after": "ev_fire", "offset": {"day": 1}}, "place": "saltharbour",
       "participants": [{"entity": "bram"}, {"entity": "cole"}],
       "effects": [
-        {"kind": "says", "entity": "bram", "to": ["cole"], "claim": {"did": {"entity": "ada", "event": "ev_fire"}}},
+        {"kind": "says", "entity": "bram", "to": ["cole"], "that": {"did": {"entity": "ada", "event": "ev_fire"}}},
         {"kind": "learns", "entity": "cole", "of": "ev_fire", "from": "bram"}
       ]
     }}
