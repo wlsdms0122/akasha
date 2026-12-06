@@ -1,0 +1,35 @@
+{
+ "rationale": "mara was at the feast in br_a, the feast holds in both branches",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "mara",
+      "event": "ev_feast"
+     }
+    },
+    "branches": [
+     "br_a"
+    ]
+   }
+  }
+ ]
+}

@@ -45,6 +45,7 @@
   {"ask": "truth", "input": "truth-grounds-ship.json", "with": "with-ship.json", "status": 0,
    "answer": "truth-grounds-ship-answer.json"},
   {"ask": "open", "input": "open-ceded.json", "with": "with-ceded.json", "status": 0,
-   "answer": "open-ceded-answer.json"}
+   "answer": "open-ceded-answer.json"},
+  {"ask": "open", "input": "open-kept.json", "with": "with-kept.json", "status": 0, "answer": "open-kept-answer.json"}
  ]
 }

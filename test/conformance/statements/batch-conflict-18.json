@@ -1,0 +1,86 @@
+{
+ "rationale": "the start of an elder stops a member without a value",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "attributes": {
+     "mood": "calm"
+    },
+    "relations": [
+     {
+      "relation": "member",
+      "b": "guild"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guild",
+    "kind": "group"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "elder"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "fluent": {
+      "relation": {
+       "a": "mara",
+       "relation": "member",
+       "b": "guild"
+      }
+     },
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

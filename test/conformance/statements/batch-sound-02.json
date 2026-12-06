@@ -1,0 +1,25 @@
+{
+ "rationale": "one text read twice",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "text": "x"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "text": "x"
+    }
+   }
+  }
+ ]
+}
