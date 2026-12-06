@@ -24,7 +24,7 @@ A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs be
 | `akasha export <world> <folder>` | none | `{}`, after writing the export of the world into the folder, which it makes; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `akasha import <folder> <world>` | none | `{}`, after making the world from the export in the folder; or the refusal ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `akasha help`, `akasha --help` | none | text: each command with its arguments, input and output in a line, the names of the questions, each resource limit with its default and what it counts, the config file and the precedence of a limit's values, and the exit statuses |
-| `akasha help <command>`, `akasha <command> ... --help` | none | text: the command's arguments, input and output, and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
+| `akasha help <command>`, `akasha <command> ... --help` | none | text: the command's arguments, input and output, for `apply` each record type with its fields and the forms of their values ([AKASHA-1](../AKASHA-1/SPEC.md#records)), and for `ask` each question with the form of its input ([AKASHA-6](../AKASHA-6/SPEC.md)) |
 
 `apply`, `ask` and `import` also take `--limit <name>=<value>`, which sets a resource limit (Resource limits). A command's options, `--dry-run`, `--with <batch file>` and `--limit <name>=<value>` where it takes them, follow its other arguments in any order, `--dry-run` and `--with` each at most once.
 
