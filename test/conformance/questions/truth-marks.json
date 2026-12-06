@@ -1,0 +1,56 @@
+{
+ "marks": {
+  "scene": {
+   "time": {
+    "at": {
+     "year": 11
+    }
+   }
+  },
+  "later": {
+   "time": {
+    "after": {
+     "mark": "scene"
+    },
+    "offset": {
+     "year": 1
+    }
+   }
+  }
+ },
+ "items": [
+  {
+   "label": "after birth",
+   "proposition": {
+    "precedes": {
+     "a": "ev_birth",
+     "b": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "alive",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": {
+      "mark": "later"
+     }
+    }
+   }
+  },
+  {
+   "label": "at the feast",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "scene"
+     },
+     "time": {
+      "after": "ev_feast"
+     }
+    }
+   }
+  }
+ ]
+}

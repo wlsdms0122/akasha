@@ -1,0 +1,82 @@
+{
+ "changes": [
+  {
+   "event": "ev_unward",
+   "fluent": {
+    "relation": {
+     "a": "mara",
+     "relation": "ward",
+     "b": "orin"
+    }
+   },
+   "change": "stop",
+   "range": {
+    "earliest": {
+     "year": 25,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 25,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 23,
+    "most": 24
+   },
+   "lived": {
+    "least": {
+     "value": 51839,
+     "strict": true
+    },
+    "most": {
+     "value": 51841,
+     "strict": true
+    }
+   }
+  },
+  {
+   "event": "ev_ward",
+   "fluent": {
+    "relation": {
+     "a": "mara",
+     "relation": "ward",
+     "b": "orin"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 22,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 22,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 20,
+    "most": 21
+   },
+   "lived": {
+    "least": {
+     "value": 45359,
+     "strict": true
+    },
+    "most": {
+     "value": 45361,
+     "strict": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "rationale": "Orin keeps watch at the port at hour 12 of day 14, three days of road from the capital, where Kael feasts with others a day later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "port",
+    "b": "capital",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15,
+      "hour": 12
+     }
+    },
+    "place": "capital",
+    "others": true,
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_watch",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14,
+      "hour": 12
+     }
+    },
+    "place": "port",
+    "participants": [
+     {
+      "entity": "orin"
+     }
+    ]
+   }
+  }
+ ]
+}

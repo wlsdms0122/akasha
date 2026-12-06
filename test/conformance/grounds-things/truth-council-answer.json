@@ -1,0 +1,334 @@
+{
+ "items": [
+  {
+   "label": "ends first",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_council",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 8
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_council",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 8
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_council",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -9,
+        "strict": true
+       },
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_vote",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_vote",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "start"
+        },
+        {
+         "event": "ev_vote",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "start"
+        },
+        {
+         "event": "ev_vote",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": 0,
+        "strict": false
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_council",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 8
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_council",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 0
+       },
+       "latest": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 23
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_council",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -24,
+        "strict": true
+       },
+       "most": {
+        "value": 0,
+        "strict": false
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_vote",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -16,
+        "strict": true
+       },
+       "most": {
+        "value": 1,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "end"
+        },
+        {
+         "event": "ev_vote",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -16,
+        "strict": true
+       },
+       "most": {
+        "value": 0,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "start"
+        },
+        {
+         "event": "ev_vote",
+         "point": "end"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -16,
+        "strict": true
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     },
+     {
+      "of": {
+       "length": [
+        {
+         "event": "ev_council",
+         "point": "start"
+        },
+        {
+         "event": "ev_vote",
+         "point": "start"
+        }
+       ]
+      },
+      "values": {
+       "least": {
+        "value": -16,
+        "strict": true
+       },
+       "most": {
+        "value": 9,
+        "strict": true
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

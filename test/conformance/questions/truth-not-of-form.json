@@ -1,0 +1,39 @@
+{
+ "marks": {
+  "Scene": {
+   "time": {
+    "at": {
+     "year": 2
+    }
+   }
+  },
+  "dawn": {
+   "time": {
+    "at": {
+     "year": 2
+    }
+   },
+   "occurrence_of": "mara"
+  }
+ },
+ "items": [
+  {
+   "proposition": {
+    "exists": {
+     "entity": "nobody",
+     "at": {
+      "mark": "dusk"
+     }
+    }
+   }
+  },
+  {
+   "label": "b",
+   "proposition": {
+    "exists": {
+     "entity": "mara"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "alive",
+   "truth": "true"
+  },
+  {
+   "label": "ten",
+   "truth": "true"
+  },
+  {
+   "label": "nobody",
+   "truth": "not-in-canon"
+  },
+  {
+   "label": "kind",
+   "truth": "not-in-canon"
+  },
+  {
+   "label": "late",
+   "truth": "false"
+  }
+ ]
+}

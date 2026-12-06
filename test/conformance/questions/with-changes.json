@@ -1,0 +1,136 @@
+{
+ "rationale": "Mara is made a general in year 21, is Orin's ward from year 22 to year 25, and calls him uncle from year 23 and father from year 24",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "orin",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_crown",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 21,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "rank",
+      "value": "general"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ward",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 22,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "ward",
+      "b": "orin"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_unward",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 25,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "ward",
+      "b": "orin",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_uncle",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 23,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "calls",
+      "b": "orin",
+      "value": "uncle"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_father",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 24,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "mara",
+      "relation": "calls",
+      "b": "orin",
+      "value": "father"
+     }
+    ]
+   }
+  }
+ ]
+}

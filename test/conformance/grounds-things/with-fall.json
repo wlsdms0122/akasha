@@ -1,0 +1,36 @@
+{
+ "rationale": "the city falls in day 5 and the king dies at hour 12 of day 10; no record gives Oren a way of knowing either",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 12
+     }
+    }
+   }
+  }
+ ]
+}

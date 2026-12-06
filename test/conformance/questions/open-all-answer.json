@@ -1,0 +1,16 @@
+{
+ "questions": [
+  {
+   "kind": "open",
+   "id": "op_heir"
+  },
+  {
+   "kind": "time",
+   "event": "ev_later"
+  },
+  {
+   "kind": "claim",
+   "claim": "ev_tale/0"
+  }
+ ]
+}

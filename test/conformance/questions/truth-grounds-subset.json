@@ -1,0 +1,49 @@
+{
+ "marks": {
+  "scene": {
+   "time": {
+    "at": {
+     "year": 11
+    }
+   }
+  }
+ },
+ "subset": [
+  "ev_birth",
+  "ev_feast"
+ ],
+ "grounds": true,
+ "items": [
+  {
+   "label": "after birth",
+   "proposition": {
+    "precedes": {
+     "a": "ev_birth",
+     "b": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "scene",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "scene"
+     },
+     "time": {
+      "after": "ev_birth"
+     }
+    }
+   }
+  },
+  {
+   "label": "before death",
+   "proposition": {
+    "precedes": {
+     "a": "ev_feast",
+     "b": "ev_death"
+    }
+   }
+  }
+ ]
+}

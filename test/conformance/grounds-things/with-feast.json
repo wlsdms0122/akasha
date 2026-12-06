@@ -1,0 +1,28 @@
+{
+ "rationale": "Kael feasts at the capital with others at hour 12 of day 15; Mara is no entry of the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15,
+      "hour": 12
+     }
+    },
+    "place": "capital",
+    "others": true,
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ]
+   }
+  }
+ ]
+}

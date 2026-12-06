@@ -1,0 +1,14 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mara",
+     "event": "ev_feast"
+    }
+   }
+  }
+ ]
+}
