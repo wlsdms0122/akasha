@@ -26,6 +26,7 @@
   {"batch": "batch-minimal-set.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "st_order"], "reasons": "batch-minimal-set-reasons.json"},
   {"batch": "batch-through-calendar.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_b", "ev_c", "st"], "reasons": "batch-through-calendar-reasons.json"},
   {"batch": "batch-entries.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a"], "reasons": "batch-entries-reasons.json"},
-  {"batch": "batch-eras-entries.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_b"], "reasons": "batch-eras-entries-reasons.json"}
+  {"batch": "batch-eras-entries.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_b"], "reasons": "batch-eras-entries-reasons.json"},
+  {"batch": "batch-occurrence-before-first-window.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["cal_moon", "ev_a", "ev_o", "rc"]}
  ]
 }
