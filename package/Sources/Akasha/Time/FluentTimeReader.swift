@@ -3,10 +3,9 @@
 //  Akasha
 //
 
-/// Reads a `fluent` proposition (AKASHA-5, Fluents, Lapses; AKASHA-9, Personal time across branches) as one alternative
-/// for each choice of stages for the point and each change; failing at every instant of a time `at` is read over a
-/// `StageWindow`. It is not read past `alternatives` choices or alternatives, where the entity has a
-/// lived stretch, or where the line, or whether a change counts on it, is not known
+/// Reads a `fluent` proposition as one alternative for each choice of stages for the point and each change; failing at
+/// every instant of a time `at` is read over a `StageWindow`. It is not read past `stage_choices` choices of stages for
+/// the changes, where the entity has a lived stretch, or where the line, or whether a change counts on it, is not known
 /// (`StageTimeReader.readings(of:stage:at:event:on:)`).
 struct FluentTimeReader {
     // MARK: - Property
@@ -65,7 +64,7 @@ struct FluentTimeReader {
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .alternatives) else { return [.unknown] }
+                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return [.unknown] }
             }
             for choice in choicesOfStage {
                 let value = value(
@@ -93,8 +92,8 @@ struct FluentTimeReader {
     }
     
     /// Each change of the fluent, each lapse, and no change, with where it is the fluent's last change at the instant
-    /// the proposition reads it at (AKASHA-1, Refusals), in a stage the reference may mean there; `nil` where it is
-    /// not read. A start is not last where a lapse that happens lies at or before the instant (AKASHA-5, Lapses).
+    /// the proposition reads it at, in a stage the reference may mean there; `nil` where it is not read. A start is not
+    /// last where a lapse that happens lies at or before the instant.
     func lastChanges(of fluent: Fluent, stage: String?, at moment: Moment) -> [LastChange]? {
         guard
             map.tracksPersonalTime(of: fluent.entity),
@@ -116,7 +115,7 @@ struct FluentTimeReader {
         }
         var found: [LastChange] = []
         func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
-            guard !constraints.contains(where: \.alternatives.isEmpty) else { return }
+            guard !constraints.contains(where: \.isNever) else { return }
             
             let cases = [base + constraints]
             if let index = found.firstIndex(where: { $0.change == change }) {
@@ -132,7 +131,7 @@ struct FluentTimeReader {
             var choicesOfStage: [[PersonalPoint?]] = [[]]
             for candidates in changes.map(\.readings) {
                 choicesOfStage = choicesOfStage.flatMap { prefix in candidates.map { prefix + [$0] } }
-                guard limits.allows(choicesOfStage.count, within: .alternatives) else { return nil }
+                guard limits.allows(choicesOfStage.count, within: .stageChoices) else { return nil }
             }
             for choice in choicesOfStage {
                 let lapses = zip(changes, choice).map { change, at in change.lapse(at: at) }
@@ -165,9 +164,8 @@ struct FluentTimeReader {
         return found
     }
     
-    /// Where the lapse of the effect at `index` of the event, which starts the fluent, happens for it (AKASHA-5,
-    /// Lapses), and where it does not, in each stage `stage` and the effect's reference may mean; `.unknown` where it
-    /// is not read.
+    /// Where the lapse of the effect at `index` of the event, which starts the fluent, happens for it, and where it
+    /// does not, in each stage `stage` and the effect's reference may mean; `.unknown` where it is not read.
     func lapse(
         of fluent: Fluent,
         stage: String?,
@@ -194,11 +192,11 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    /// Where the fluent fails at every instant of a window whose instants are one interval (AKASHA-8, Time in
-    /// propositions), in each stage the reference may mean there: before its first change it does not hold, or a
-    /// change is given at or before the window, and each start lies after the window, or a stop at or after it is
-    /// given at or before the window; or another stage holds the instants. A start or stop with more than one reading
-    /// may have any of them, each a choice the constraint reads on its own.
+    /// Where the fluent fails at every instant of a window whose instants are one interval, in each stage the reference
+    /// may mean there: before its first change it does not hold, or a change is given at or before the window, and each
+    /// start lies after the window, or a stop at or after it is given at or before the window; or another stage holds
+    /// the instants. A start or stop with more than one reading may have any of them, each a choice the constraint
+    /// reads on its own.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         guard map.tracksPersonalTime(of: fluent.entity) else { return [.unknown] }
         
@@ -246,9 +244,9 @@ struct FluentTimeReader {
         return constraints
     }
     
-    /// The lapses that end the stretch from the start at `index` of `changes`, read as `reading`: its own, and that
-    /// of each start not before it, which a lapse of an earlier start never does (AKASHA-5, Lapses). Each start
-    /// pre-empts the lapses of those before it, so this holds where the lapse happens.
+    /// The lapses that end the stretch from the start at `index` of `changes`, read as `reading`: its own, and that of
+    /// each start not before it, which a lapse of an earlier start never does. Each start pre-empts the lapses of those
+    /// before it, so this holds where the lapse happens.
     private func lapses(
         cutting index: Int,
         at reading: PersonalPoint?,
@@ -268,9 +266,9 @@ struct FluentTimeReader {
     }
     
     /// Where the fluent holds at `point` under one choice of stages, or, negated, where it fails. Over the latest start
-    /// at or before the point, a lapse is a stop where it happens (AKASHA-5, Lapses): the lapse of that start, or of a
-    /// start at the same instant, where it lies at or before the point, since a later start pre-empts the lapses of
-    /// those before it and a stop before a lapse ends the stretch first.
+    /// at or before the point, a lapse is a stop where it happens: the lapse of that start, or of a start at the same
+    /// instant, where it lies at or before the point, since a later start pre-empts the lapses of those before it and a
+    /// stop before a lapse ends the stretch first.
     private func value(
         at point: PersonalPoint,
         changes: [(isStart: Bool, reading: PersonalPoint?, lapse: PersonalPoint?)],
@@ -338,8 +336,8 @@ struct FluentTimeReader {
     }
     
     /// Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
-    /// `attributes` or `relations`, where each start of a fluent of its key stops it unless it is the fluent itself
-    /// (AKASHA-5, Fluents); `nil` where whether one counts on the line is not known.
+    /// `attributes` or `relations`, where each start of a fluent of its key stops it unless it is the fluent itself;
+    /// `nil` where whether one counts on the line is not known.
     private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
         var changes: [FluentChange] = []
         for (id, event, written) in events {

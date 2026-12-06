@@ -3,23 +3,22 @@
 //  Akasha
 //
 
-/// The placements a set of time constraints allows: a simple temporal network, tightened by alignments, steps, lattices
-/// and links until nothing changes, and searched over the alternatives of the rest. Each tightening holds in every
-/// placement, but only the differences are decided exactly: rounding to granules of unequal length, and links read one
-/// distance at a time, may leave bounds no placement meets. Other constraints read a definition's node true or not at
+/// The placements a set of time constraints allows: a simple temporal network, tightened until nothing changes and
+/// searched over the disjunctions of the rest one child at a time. Each tightening holds in every placement, but only
+/// differences are decided exactly, so the bounds may admit no placement. A definition's node is read true or not at
 /// all, so a search for solutions branches on it only where the bounds make it true.
 struct TimeNetwork {
     // MARK: - Property
     let nodeCount: Int
-    /// The network settled under the constraints of one alternative but those `added` holds; `nil` where they leave no
+    /// The network settled under the atoms outside every disjunction but those `added` holds; `nil` where they leave no
     /// placement.
     private let base: SettledNetwork?
-    /// The nodes past `base`'s and the atoms of one alternative that added constraints bring, settled onto a grown copy
-    /// of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
+    /// The nodes past `base`'s and the atoms outside every disjunction that added constraints bring, settled onto a
+    /// grown copy of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
     private let added: (nodes: Int, atoms: [TimeAtom])
-    /// The atoms of each constraint of one alternative.
+    /// The atoms outside every disjunction.
     private let fixed: [TimeAtom]
-    /// Each constraint of more than one alternative.
+    /// Each disjunction outside every other.
     private let choices: [SearchChoice]
     /// The truth nodes the constraints define.
     private let defined: [Int]
@@ -40,7 +39,7 @@ struct TimeNetwork {
         return !isComplete || !found.isEmpty
     }
     
-    /// The network settled under the constraints of one alternative; `nil` where they leave no placement.
+    /// The network settled under the atoms outside every disjunction; `nil` where they leave no placement.
     private var root: SettledNetwork? {
         guard var root = base?.grown(by: added.nodes) else { return nil }
         
@@ -49,13 +48,13 @@ struct TimeNetwork {
     
     // MARK: - Initializer
     init(nodeCount: Int, constraints: [TimeConstraint]) {
-        let fixed = constraints.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
+        let (fixed, choices) = Self.split(constraints)
         self.init(
             nodeCount: nodeCount,
             base: SettledNetwork(count: nodeCount).settled(fixed),
             added: (nodes: 0, atoms: []),
             fixed: fixed,
-            choices: constraints.filter { $0.alternatives.count != 1 }.map(SearchChoice.init),
+            choices: choices,
             defined: constraints.compactMap(\.defined)
         )
     }
@@ -77,7 +76,7 @@ struct TimeNetwork {
     }
     
     // MARK: - Public
-    /// The network under each choice of alternatives that leaves a placement. A search that finds more than
+    /// The network under each choice of children that leaves a placement. A search that finds more than
     /// `solutions` of them, or is cut, leaves choices unvisited whose placements may lie outside every one found, so
     /// the network without the choices, which holds in every placement, then stands for them all.
     func solutions() -> [DistanceMatrix] {
@@ -94,7 +93,7 @@ struct TimeNetwork {
         return (solutions: solutions(of: found, isComplete: isComplete), outcome: outcome)
     }
     
-    /// Every solution, each the network under one choice of alternatives that leaves a placement, whose placements
+    /// Every solution, each the network under one choice of children that leaves a placement, whose placements
     /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
     /// `nil` where the search finds more than `solutions` of them or is cut, as it then leaves choices unvisited.
     func exhaustiveSolutions() -> [DistanceMatrix]? {
@@ -137,14 +136,14 @@ struct TimeNetwork {
     func adding(_ constraints: [TimeConstraint]) -> TimeNetwork {
         let numbers = numbers(of: constraints)
         let added = numbers.isEmpty ? constraints : constraints.map { $0.renumbered(numbers) }
-        let fixed = added.filter { $0.alternatives.count == 1 }.flatMap { $0.alternatives[0] }
+        let (fixed, choices) = Self.split(added)
         
         return TimeNetwork(
             nodeCount: nodeCount + numbers.count,
             base: root,
             added: (nodes: numbers.count, atoms: fixed),
             fixed: fixed + self.fixed,
-            choices: added.filter { $0.alternatives.count != 1 }.map(SearchChoice.init) + choices,
+            choices: choices + self.choices,
             defined: added.compactMap(\.defined) + defined
         )
     }
@@ -161,9 +160,35 @@ struct TimeNetwork {
     }
     
     // MARK: - Private
+    /// The atoms outside every disjunction of the constraints, and each disjunction outside every other as a choice; a
+    /// definition's disjunction is a definition's choice.
+    private static func split(_ constraints: [TimeConstraint]) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
+        var atoms: [TimeAtom] = []
+        var choices: [SearchChoice] = []
+        for constraint in constraints {
+            if constraint.defined != nil, case let .disjunction(disjuncts) = constraint.formula {
+                choices.append(SearchChoice(disjuncts, isDefinition: true))
+                continue
+            }
+            
+            let split = split(constraint.formula)
+            atoms += split.atoms
+            choices += split.choices
+        }
+        
+        return (atoms: atoms, choices: choices)
+    }
+    
+    /// The atoms outside every disjunction of the formula, and each disjunction outside every other as a choice.
+    private static func split(_ formula: TimeFormula) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
+        let conjuncts = formula.conjuncts()
+        
+        return (atoms: conjuncts.atoms, choices: conjuncts.disjunctions.map { SearchChoice($0, isDefinition: false) })
+    }
+    
     /// The networks the search settles, and whether it visits every choice. With `isWitness`, the search stops at the
-    /// first, and a choice one of whose alternatives the bounds already meet is not branched on: a placement under any
-    /// of its alternatives is one under that alternative too, as tightening by it changes nothing. The networks found
+    /// first, and a choice one of whose children the bounds already meet is not branched on: a placement under any of
+    /// its children is one under that child too, as tightening by it changes nothing. The networks found
     /// then only witness that a placement may be left.
     private func searched(isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
         guard var network = root else { return (found: [], isComplete: true) }
@@ -219,14 +244,14 @@ struct TimeNetwork {
     }
     
     private func isMet(by placement: Placement) -> Bool {
-        placement.meets(fixed) && choices.allSatisfy { $0.alternatives.contains(where: placement.meets) }
+        placement.meets(fixed) && choices.allSatisfy { $0.disjuncts.contains(where: placement.meets) }
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Each branch is settled onto `network` in place and undone before the
-    /// next; the network is left changed where the search returns, for its caller to undo. Without `isWitness`, the
-    /// definitions whose nodes may be false are settled with them false where nothing else is left, and branched on
-    /// where that leaves no placement.
+    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone; the network
+    /// is left changed where the search returns, for its caller to undo. Children whose every way reads `.unknown` go
+    /// last, so that a larger `visits` visits the same branches first. Without `isWitness`, definitions are settled
+    /// false where nothing else is left, and branched on only where that leaves no placement.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -242,10 +267,11 @@ struct TimeNetwork {
         var open = choices
         guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
         let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
-        guard let index = branching.min(by: { open[$0].alternatives.count < open[$1].alternatives.count }) else {
+        guard let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) else {
             if !open.isEmpty {
                 let mark = network.mark
-                guard network.settle(open.flatMap { $0.alternatives[0] }) else {
+                let falsity = Self.split(.conjunction(open.map { $0.disjuncts[0] }))
+                guard falsity.choices.isEmpty, network.settle(falsity.atoms) else {
                     network.undo(to: mark)
                     
                     return search(
@@ -270,15 +296,15 @@ struct TimeNetwork {
         
         var rest = open
         rest.remove(at: index)
-        // An alternative that holds `.unknown` places no proof, so the exact ones are tried first.
-        let exact = open[index].alternatives.filter { !$0.contains(where: \.isUnknown) }
-        let loose = open[index].alternatives.filter { $0.contains(where: \.isUnknown) }
-        for alternative in exact + loose {
+        // A child that holds `.unknown` in every way places no proof, so the others are tried first.
+        let disjuncts = open[index].disjuncts
+        for disjunct in disjuncts.filter({ !$0.isLoose }) + disjuncts.filter(\.isLoose) {
+            let branch = Self.split(disjunct)
             let mark = network.mark
-            if network.settle(alternative) {
+            if network.settle(branch.atoms) {
                 let isVisited = search(
                     &network,
-                    choices: rest,
+                    choices: branch.choices + rest,
                     compared: compared,
                     isWitness: isWitness,
                     found: &found,
@@ -292,9 +318,10 @@ struct TimeNetwork {
         return true
     }
     
-    /// Drops the alternatives the bounds rule out, and settles each choice left with one alternative onto the network,
-    /// until none is; with `isWitness`, also drops each choice one of whose alternatives the bounds meet. `false` where
-    /// a choice is left with no alternative or settling leaves no placement, with the network then part settled.
+    /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
+    /// disjunctions added as choices, until none is; with `isWitness`, also drops each choice one of whose children the
+    /// bounds meet. `false` where a choice is left with no child or settling leaves no placement, with the network then
+    /// part settled.
     private func propagate(
         _ network: inout SettledNetwork,
         choices: inout [SearchChoice],
@@ -303,62 +330,87 @@ struct TimeNetwork {
         while true {
             var open: [SearchChoice] = []
             var forced: [TimeAtom] = []
+            var opened: [SearchChoice] = []
             for choice in choices {
-                if isWitness, choice.alternatives.contains(where: { isMet($0, in: network.matrix) }) {
+                if isWitness, choice.disjuncts.contains(where: { isMet($0, in: network.matrix) }) {
                     continue
                 }
                 
-                // A choice whose every alternative is allowed is kept as it is, as most are.
-                let kept = choice.alternatives.allSatisfy { isAllowed($0, in: network.matrix) }
+                // A choice whose every child is allowed is kept as it is, as most are.
+                let kept = choice.disjuncts.allSatisfy { isAllowed($0, in: network.matrix) }
                     ? choice
                     : choice.filter { isAllowed($0, in: network.matrix) }
-                let left = kept.alternatives
+                let left = kept.disjuncts
                 switch left.count {
                 case 0:
                     return false
                     
                 case 1:
-                    forced += left[0]
+                    let branch = Self.split(left[0])
+                    forced += branch.atoms
+                    opened += branch.choices
                     
                 default:
                     open.append(kept)
                 }
             }
-            choices = open
-            guard !forced.isEmpty else { return true }
+            choices = opened + open
+            guard !forced.isEmpty || !opened.isEmpty else { return true }
             guard network.settle(forced) else { return false }
         }
     }
     
-    /// Whether no atom of the alternative is ruled out by the bounds on its own: a difference that closes a cycle no
-    /// placement meets, a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to
-    /// settling, and a condition the atoms cannot state is taken as met.
-    private func isAllowed(_ alternative: [TimeAtom], in matrix: DistanceMatrix) -> Bool {
-        alternative.allSatisfy { atom in
-            switch atom {
-            case let .difference(from, to, most):
-                return matrix.allows(from: from, to: to, most)
-                
-            case let .link(link):
-                return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
-                    link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
-                }
-                
-            case .alignment, .step, .unknown:
-                return true
-                
-            case .never:
-                return false
-            }
+    /// Whether the formula is not ruled out by the bounds atom by atom: every child of a conjunction allowed and some
+    /// child of a disjunction.
+    private func isAllowed(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
+        switch formula {
+        case let .atom(atom):
+            return isAllowed(atom, in: matrix)
+            
+        case let .conjunction(children):
+            return children.allSatisfy { isAllowed($0, in: matrix) }
+            
+        case let .disjunction(children):
+            return children.contains { isAllowed($0, in: matrix) }
         }
     }
     
-    /// Whether the bounds already meet every atom of the alternative: each a difference they hold.
-    private func isMet(_ alternative: [TimeAtom], in matrix: DistanceMatrix) -> Bool {
-        alternative.allSatisfy { atom in
-            guard case let .difference(from, to, most) = atom else { return false }
+    /// Whether the atom is not ruled out by the bounds on its own: a difference that closes a cycle no placement meets,
+    /// a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to settling, and a
+    /// condition the atoms cannot state is taken as met.
+    private func isAllowed(_ atom: TimeAtom, in matrix: DistanceMatrix) -> Bool {
+        switch atom {
+        case let .difference(from, to, most):
+            return matrix.allows(from: from, to: to, most)
             
+        case let .link(link):
+            return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
+                link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
+            }
+            
+        case .alignment, .step, .unknown:
+            return true
+            
+        case .never:
+            return false
+        }
+    }
+    
+    /// Whether the bounds already meet the formula: each atom a difference they hold, every child of a conjunction met
+    /// and some child of a disjunction.
+    private func isMet(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
+        switch formula {
+        case let .atom(.difference(from, to, most)):
             return matrix.entails(from: from, to: to, most)
+            
+        case .atom:
+            return false
+            
+        case let .conjunction(children):
+            return children.allSatisfy { isMet($0, in: matrix) }
+            
+        case let .disjunction(children):
+            return children.contains { isMet($0, in: matrix) }
         }
     }
 }

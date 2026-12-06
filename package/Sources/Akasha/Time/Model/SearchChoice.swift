@@ -3,37 +3,30 @@
 //  Akasha
 //
 
-/// A constraint of more than one alternative, as `TimeNetwork`'s search holds it while it drops alternatives.
+/// A disjunction of a time constraint, as `TimeNetwork`'s search holds it while it drops the children the bounds rule
+/// out: a choice point, one branch for each child left.
 struct SearchChoice {
     // MARK: - Property
-    let alternatives: [[TimeAtom]]
-    /// Whether it defines a truth node (`TimeConstraint.defined`) and its first alternative, the node's being false,
-    /// is left.
+    let disjuncts: [TimeFormula]
+    /// Whether it defines a truth node (`TimeConstraint.defined`) and its first child, the node's being false, is
+    /// left.
     let isDefinition: Bool
     
     // MARK: - Initializer
-    init(_ constraint: TimeConstraint) {
-        self.init(alternatives: constraint.alternatives, isDefinition: constraint.defined != nil)
-    }
-    
-    private init(alternatives: [[TimeAtom]], isDefinition: Bool) {
-        self.alternatives = alternatives
+    init(_ disjuncts: [TimeFormula], isDefinition: Bool) {
+        self.disjuncts = disjuncts
         self.isDefinition = isDefinition
     }
     
     // MARK: - Public
-    /// The choice of the alternatives `isIncluded` keeps; a definition whose first alternative it drops is an
-    /// ordinary choice.
-    func filter(_ isIncluded: ([TimeAtom]) -> Bool) -> SearchChoice {
-        SearchChoice(
-            alternatives: alternatives.filter(isIncluded),
-            isDefinition: isDefinition && isIncluded(alternatives[0])
-        )
+    /// The choice of the children `isIncluded` keeps; a definition whose first child it drops is an ordinary choice.
+    func filter(_ isIncluded: (TimeFormula) -> Bool) -> SearchChoice {
+        SearchChoice(disjuncts.filter(isIncluded), isDefinition: isDefinition && isIncluded(disjuncts[0]))
     }
     
-    /// The same alternatives as an ordinary choice.
+    /// The same children as an ordinary choice.
     func branched() -> SearchChoice {
-        SearchChoice(alternatives: alternatives, isDefinition: false)
+        SearchChoice(disjuncts, isDefinition: false)
     }
     
     // MARK: - Private

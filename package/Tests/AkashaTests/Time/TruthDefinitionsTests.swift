@@ -74,8 +74,8 @@ struct TruthDefinitionsTests {
     
     // MARK: - Public
     // MARK: - Private
-    /// The atoms of each alternative, as text: atoms have no equality of their own.
+    /// The formula, as text: atoms have no equality of their own.
     private func described(_ constraint: TimeConstraint) -> String {
-        "\(constraint.alternatives)"
+        "\(constraint.formula)"
     }
 }
