@@ -179,13 +179,13 @@ indirect enum Effect: Equatable {
             
         case "says":
             let to = reader.array(object.field("to"))?.compactMap { EntityReference($0, reader: reader) }
-            let claim = Proposition(object.required("claim", in: reader), reader: reader)
+            let claim = Proposition(object.required("that", in: reader), reader: reader)
             guard let entity, let claim else { return nil }
             
             self = .says(entity: entity, stage: stage, to: to, claim: claim)
             
         default:
-            let claim = Proposition(object.required("claim", in: reader), reader: reader)
+            let claim = Proposition(object.required("that", in: reader), reader: reader)
             let ends = reader.flag(object.field("ends"), holding: true)
             let lasts = Effect.lasts(of: &object, reader: reader)
             guard let entity, let claim else { return nil }
