@@ -11,8 +11,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     case visits
     /// Solutions one search collects before it stops, and the solutions stand for no more.
     case solutions
-    /// Choices of a stage for each stop past which an entity's lines of stages are not read, and choices of a reading
-    /// for each change past which a fluent, knowing or believing is not read on a line.
+    /// Choices of a stage for each stop past which an entity's lines of stages are not read.
     case stageChoices = "stage_choices"
     /// Searches with a point held within an interval that one `fit` makes.
     case fitSearches = "fit_searches"

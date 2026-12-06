@@ -75,6 +75,27 @@ struct DistanceMatrix {
         return cycle.isSatisfiable
     }
     
+    /// Whether bounding both differences, each `to` at most `most` after `from`, leaves a placement as far as the cycle
+    /// through both shows: the cycle of the two bounds and the tightest paths joining the end of each to the start of
+    /// the other is satisfiable. Where each is allowed alone, this is whether the second is allowed after tightening by
+    /// the first.
+    func allows(
+        _ first: (from: Int, to: Int, most: Bound),
+        and second: (from: Int, to: Int, most: Bound)
+    ) -> Bool {
+        guard
+            let join = bounds[first.to * count + second.from],
+            let back = bounds[second.to * count + first.from],
+            let head = DistanceMatrix.sum(first.most, join),
+            let through = DistanceMatrix.sum(head, second.most),
+            let cycle = DistanceMatrix.sum(through, back)
+        else {
+            return true
+        }
+        
+        return cycle.isSatisfiable
+    }
+    
     /// Whether every placement within the bounds already lies within `bound`, so that tightening by it changes nothing.
     func entails(from: Int, to: Int, _ bound: Bound) -> Bool {
         guard let most = bounds[from * count + to] else { return false }
