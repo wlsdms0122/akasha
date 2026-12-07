@@ -6,7 +6,7 @@
 /// What the record an id names must be.
 enum ReferenceRequirement: Equatable {
     // MARK: - Property
-    /// Any record, as an open question's `about` names.
+    /// Any record, as a `question` record's `about` names.
     case record
     case entity
     /// An entity of kind `place`.

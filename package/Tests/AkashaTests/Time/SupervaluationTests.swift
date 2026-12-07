@@ -32,13 +32,13 @@ struct SupervaluationTests {
     /// The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
     private static let outcomes: [(SearchOutcome, SearchOutcome, Truth)] = [
         (.found, .empty, .true),
-        (.cut, .empty, .true),
+        (.stopped, .empty, .true),
         (.empty, .found, .false),
-        (.empty, .cut, .false),
+        (.empty, .stopped, .false),
         (.found, .found, .open),
-        (.found, .cut, .undecided),
-        (.cut, .found, .undecided),
-        (.cut, .cut, .undecided),
+        (.found, .stopped, .undecided),
+        (.stopped, .found, .undecided),
+        (.stopped, .stopped, .undecided),
         (.unconfirmed, .empty, .true),
         (.empty, .unconfirmed, .false),
         (.found, .unconfirmed, .undecided),

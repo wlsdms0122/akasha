@@ -11,7 +11,7 @@ enum RecordForm: Equatable {
     case statement(Statement)
     case route(Route)
     case rule(Rule)
-    case open(OpenQuestion)
+    case question(QuestionRecord)
     case branch(Branch)
     case calendar(WorldCalendar)
     case recurrence(Recurrence)
@@ -47,8 +47,8 @@ enum RecordForm: Equatable {
         case .rule:
             form = Rule(&object, reader: reader).map { .rule($0) }
             
-        case .open:
-            form = OpenQuestion(&object, reader: reader).map { .open($0) }
+        case .question:
+            form = QuestionRecord(&object, reader: reader).map { .question($0) }
             
         case .branch:
             form = Branch(&object, reader: reader).map { .branch($0) }

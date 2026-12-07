@@ -26,7 +26,7 @@ struct TimelineQuestionTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("an event whose truth a search cut at its limit leaves undecided is listed with that truth")
+    @Test("an event whose truth a search stopped at its limit leaves undecided is listed with that truth")
     func listsUndecided() throws {
         // Given
         let canon = try TimeFixture().canon(Self.world)

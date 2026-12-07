@@ -6,7 +6,7 @@
 /// The kind of an open question, in the order of its table.
 enum OpenQuestionKind: String, CaseIterable {
     // MARK: - Property
-    case open
+    case question
     case time
     case source
     case route

@@ -132,7 +132,7 @@ struct CanonValidatorTests {
              "period": [{"part": "daytime"}]}
             """#,
             #"{"type": "rule", "id": "rl", "text": "magic is rare"}"#,
-            #"{"type": "open", "id": "op", "question": "who?", "about": ["mara", "ev_birth"]}"#
+            #"{"type": "question", "id": "op", "question": "who?", "about": ["mara", "ev_birth"]}"#
         )
         
         // When

@@ -54,7 +54,7 @@ struct SearchQuestion: Question {
             }
             
             return [
-                JSONMember(name: "reference", value: .bool(true)),
+                JSONMember(name: "exact", value: .bool(false)),
                 JSONMember(name: "hits", value: .array(values))
             ]
         }

@@ -40,7 +40,7 @@ struct FitReader {
             return answer
         }
         
-        // Where the search is cut or finds too many, the network under the constraints of one alternative stands for
+        // Where the search stops or finds too many, the network under the constraints of one alternative stands for
         // the solutions, and dropping a choice only loosens it.
         let outer = network.solutions().compactMap { clipped($0.distance(from: 0, to: node), to: window) }
         
@@ -48,8 +48,8 @@ struct FitReader {
     }
     
     // MARK: - Private
-    /// The stretches of a network of differences alone, and the pieces whose search is cut, undecided; `nil` where its
-    /// search is cut or finds too many, or a cut leaves `Int`'s range.
+    /// The stretches of a network of differences alone, and the pieces whose search stops, undecided; `nil` where its
+    /// search stops or finds too many, or a cut leaves `Int`'s range.
     private func exact(_ node: Int, in network: TimeNetwork, within window: DistanceRange) -> FitAnswer? {
         guard let solutions = network.exhaustiveSolutions() else { return nil }
         // Every tightening holds in every placement, so a search that visits every choice and finds none proves none.
@@ -145,7 +145,7 @@ struct FitReader {
         }
         let nodes = Set(rounded).subtracting([0, node])
         let every = Set(1..<max(network.nodeCount, 1)).subtracting([node])
-        // Holding no node leaves the network as it is, whose search was already cut.
+        // Holding no node leaves the network as it is, whose search had already stopped.
         for held in nodes.isEmpty || nodes == every ? [every] : [nodes, every] {
             guard
                 let pinned = pinned(constraints, holding: held, except: node, by: placement, count: network.nodeCount),
@@ -349,7 +349,7 @@ struct FitReader {
     }
     
     /// Whether the world passes the time and checks phases with the point held within `piece`; `nil` where the
-    /// search for its solutions is cut or finds too many.
+    /// search for its solutions stops or finds too many.
     private func isFit(_ node: Int, in piece: DistanceRange, network: TimeNetwork) -> Bool? {
         guard piece.least.map({ (try? $0.value.negated()) != nil }) ?? true else { return nil }
         

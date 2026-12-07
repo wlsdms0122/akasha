@@ -69,7 +69,7 @@ struct TruthGrounds {
         return kept
     }
     
-    /// Whether the records with the marks give the truth; a search cut at its limit gives none.
+    /// Whether the records with the marks give the truth; a search stopped at its limit gives none.
     private func gives(_ truth: Truth, of proposition: Proposition, over ids: [String], in branch: String?) -> Bool {
         let subset = Set(ids).union(marks.keys)
         

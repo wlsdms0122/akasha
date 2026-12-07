@@ -6,7 +6,7 @@
 import Synchronization
 
 /// The resource limits one command works under: the value of each limit, and the limits some work stopped at, which the
-/// command's output names as `cut`.
+/// command's output names as `limits_reached`.
 final class ResourceLimits: Sendable {
     // MARK: - Property
     // The limits of the work running now. A command sets its own for all the work it does.
@@ -16,7 +16,7 @@ final class ResourceLimits: Sendable {
     private let hits = Mutex<Set<ResourceLimit>>([])
     
     /// The limits some work stopped at, in ascending order of their names; empty where no work stopped.
-    var cut: [ResourceLimit] {
+    var reached: [ResourceLimit] {
         hits.withLock { $0.sorted() }
     }
     
