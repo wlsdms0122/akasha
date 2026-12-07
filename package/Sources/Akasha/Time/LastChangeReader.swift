@@ -21,7 +21,7 @@ struct LastChangeReader {
     // MARK: - Public
     /// One reading for each fluent the proposition `holds`, as the statement writes it, reads in each branch of
     /// `branches`, `nil` alone in a world without branches; `nil` where it reads none. A fluent whose last changes
-    /// are not read has no reading.
+    /// are not read, or that no history the records allow reads, has no reading.
     func readings(of holds: Proposition, written: JSONValue, in branches: [String?]) -> [FluentReading]? {
         var readings: [FluentReading] = []
         var readsFluent = false
@@ -65,6 +65,7 @@ struct LastChangeReader {
                 isInitial = true
             }
         }
+        guard !changes.isEmpty || isInitial else { return nil }
         
         return FluentReading(
             fluent: fluent.key.json,
