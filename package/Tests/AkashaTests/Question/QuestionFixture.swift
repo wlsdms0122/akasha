@@ -40,7 +40,10 @@ struct QuestionFixture {
     }
     
     func input(_ text: String, in world: WorldHistory) throws -> QuestionInput {
-        QuestionInput(object: try time.object(text), world: world)
+        QuestionInput(
+            object: FieldObject(object: try time.object(text), pointer: JSONPointer()),
+            view: QuestionView(world: world)
+        )
     }
     
     /// The answer in one branch, `nil` in a world without branches.
