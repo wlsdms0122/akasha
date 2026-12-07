@@ -9,7 +9,7 @@
 /// reads, not the choice. What no record reads gets fresh nodes, which `noting(_:)` gives.
 struct ChoiceTable {
     // MARK: - Property
-    // The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
+    /// The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
     private(set) var branch: String?
     private let table: PointTable
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.

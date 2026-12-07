@@ -27,8 +27,8 @@ Tests/FixtureTests/CheckerSuite.swift:8 tests CheckerSuite holds tests and is no
 Tests/FixtureTests/UngivenTests.swift:15 tests `startsAtWhen` has no `// Given`
 Sources/Fixture/Commentary.swift:9 comment-long a comment of 6 lines; a comment says why, what the code does is in its names and structure, and what a spec states is not restated
 Sources/Fixture/Commentary.swift:17 doc-comment documents a declaration with `//`; write `///`
-Sources/Fixture/Commentary.swift:20 comment-history a date or what the code was; history belongs to the commit
-Sources/Fixture/Commentary.swift:25 comment-history a date or what the code was; history belongs to the commit
-Sources/Fixture/Commentary.swift:30 doc-comment a `///` that documents no declaration; write `//`
-Sources/Fixture/Commentary.swift:28 spec-cite names a spec; say what the code does in its own terms
-Sources/Fixture/Commentary.swift:21 spec-cite names a spec; say what the code does in its own terms
+Sources/Fixture/Commentary.swift:22 comment-history a date or what the code was; history belongs to the commit
+Sources/Fixture/Commentary.swift:27 comment-history a date or what the code was; history belongs to the commit
+Sources/Fixture/Commentary.swift:32 doc-comment a `///` that documents no declaration; write `//`
+Sources/Fixture/Commentary.swift:30 spec-cite names a spec; say what the code does in its own terms
+Sources/Fixture/Commentary.swift:23 spec-cite names a spec; say what the code does in its own terms
