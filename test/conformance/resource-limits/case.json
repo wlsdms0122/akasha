@@ -13,7 +13,9 @@
    "impact": "batch-inn-impact.json"},
   {"batch": "02-either.json", "status": 0},
   {"ask": "record", "input": "record-walk.json", "options": ["--limit", "solutions=1"], "status": 0,
-   "answer": "record-walk-answer.json", "limits_reached": ["solutions"]},
+   "answer": "record-walk-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-walk.json", "options": ["--limit", "visits=2"], "status": 0,
+   "answer": "record-walk-answer.json", "limits_reached": ["visits"]},
   {"ask": "record", "input": "record-walk.json", "status": 0, "answer": "record-walk-answer.json", "limits_reached": []},
   {"ask": "record", "input": "record-a.json", "options": ["--limit", "solutions=1"], "status": 0,
    "answer": "record-a-answer.json", "limits_reached": []}
