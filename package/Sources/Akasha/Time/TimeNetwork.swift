@@ -99,7 +99,7 @@ struct TimeNetwork {
     func exhaustiveSolutions() -> [DistanceMatrix]? {
         let (found, isComplete) = searched(isWitness: false)
         
-        return isComplete ? found.map(\.matrix) : nil
+        return isComplete ? found.all.map(\.matrix) : nil
     }
     
     /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint. Each
@@ -111,7 +111,7 @@ struct TimeNetwork {
         guard !found.isEmpty else { return (outcome: isComplete ? .empty : .stopped, placement: nil) }
         
         var first: Placement?
-        for network in found {
+        for network in found.all {
             for isPinned in [false, true] {
                 guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
                 
@@ -189,15 +189,16 @@ struct TimeNetwork {
     /// The networks the search settles, and whether it visits every choice. With `isWitness`, the search stops at the
     /// first, and a choice one of whose children the bounds already meet is not branched on: a placement under any of
     /// its children is one under that child too, as tightening by it changes nothing. The networks found
-    /// then only witness that a placement may be left.
-    private func searched(isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
+    /// then only witness that a placement may be left. Without `isWitness`, each network found is held as its changes
+    /// over the root, as many may be.
+    private func searched(isWitness: Bool) -> (found: FoundNetworks, isComplete: Bool) {
         guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
-            return (found: [], isComplete: true)
+            return (found: FoundNetworks(start: nil), isComplete: true)
         }
         defer { network.release() }
         
         network.record()
-        var found: [SettledNetwork] = []
+        var found = FoundNetworks(start: isWitness ? nil : network.matrix.unrecorded)
         var visits = 0
         let defined = Set(defined)
         let isComplete = search(
@@ -215,17 +216,17 @@ struct TimeNetwork {
     /// A search that visits every choice and settles no network leaves no placement, and one that stops before and has
     /// settled none stopped at the `visits` limit. A placement is found where one built within a network settled meets
     /// every constraint.
-    private func outcome(of found: [SettledNetwork], isComplete: Bool) -> SearchOutcome {
+    private func outcome(of found: FoundNetworks, isComplete: Bool) -> SearchOutcome {
         guard !found.isEmpty else { return isComplete ? .empty : .stopped }
         
         return found.contains(where: isPlaced) ? .found : .unconfirmed
     }
     
     /// A search that stops before visiting every choice leaves choices unvisited, so the root stands for them all.
-    private func solutions(of found: [SettledNetwork], isComplete: Bool) -> [DistanceMatrix] {
+    private func solutions(of found: FoundNetworks, isComplete: Bool) -> [DistanceMatrix] {
         guard isComplete else { return root.map { [$0.matrix] } ?? [] }
         
-        return found.map(\.matrix)
+        return found.all.map(\.matrix)
     }
     
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
@@ -260,7 +261,7 @@ struct TimeNetwork {
         choices: [SearchChoice],
         compared: [Int]?,
         isWitness: Bool,
-        found: inout [SettledNetwork],
+        found: inout FoundNetworks,
         visits: inout Int
     ) -> Bool {
         let limits = ResourceLimits.current
@@ -287,12 +288,12 @@ struct TimeNetwork {
                     )
                 }
             }
-            if let compared, found.contains(where: { $0.matrix.isBounding(compared, as: network.matrix) }) {
+            if let compared, found.contains(bounding: compared, as: network) {
                 return true
             }
             guard isWitness || limits.allows(found.count + 1, within: .solutions) else { return false }
             
-            found.append(network.unrecorded)
+            found.append(network)
             
             return !isWitness
         }

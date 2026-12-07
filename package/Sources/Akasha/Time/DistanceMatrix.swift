@@ -44,6 +44,15 @@ struct DistanceMatrix {
         return matrix
     }
     
+    /// The cells changed since recording began, each with its bound now; `nil` where changes are not recorded.
+    var changedCells: MatrixChanges? {
+        guard let changes else { return nil }
+        
+        let indices = Set(changes.map(\.index)).sorted()
+        
+        return MatrixChanges(indices: indices, bounds: indices.map(cell(at:)))
+    }
+    
     // MARK: - Initializer
     init(count: Int) {
         var kinds = [UInt8](repeating: DistanceMatrix.unbounded, count: count * count)
@@ -68,6 +77,39 @@ struct DistanceMatrix {
         nodes.allSatisfy { from in
             nodes.allSatisfy { to in most(from: from, to: to) == other.most(from: from, to: to) }
         }
+    }
+    
+    /// Whether it bounds the distance between every two of `nodes`, in ascending order, as `start` with `changes` made
+    /// does.
+    func isBounding(_ nodes: [Int], as changes: MatrixChanges, over start: DistanceMatrix) -> Bool {
+        var position = 0
+        for from in nodes {
+            for to in nodes {
+                let index = from * count + to
+                while position < changes.indices.count, changes.indices[position] < index {
+                    position += 1
+                }
+                let isChanged = position < changes.indices.count && changes.indices[position] == index
+                guard cell(at: index) == (isChanged ? changes.bounds[position] : start.cell(at: index)) else {
+                    return false
+                }
+            }
+        }
+        
+        return true
+    }
+    
+    /// The same bounds with `changes` made, recording none.
+    func applying(_ changes: MatrixChanges) -> DistanceMatrix {
+        var matrix = unrecorded
+        for (index, bound) in zip(changes.indices, changes.bounds) {
+            matrix.store(bound, at: index)
+            if let bound, !DistanceMatrix.isExact(bound) {
+                matrix.isExact = false
+            }
+        }
+        
+        return matrix
     }
     
     /// The distance `to` lies after `from`, as a range.
