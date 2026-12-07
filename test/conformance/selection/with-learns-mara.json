@@ -1,0 +1,30 @@
+{
+ "rationale": "kael learns in year 8 of every event that names mara",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn1",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 8,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": {
+       "entity": "mara"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

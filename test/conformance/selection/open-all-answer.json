@@ -1,0 +1,20 @@
+{
+ "questions": [
+  {
+   "kind": "question",
+   "id": "q_ship"
+  },
+  {
+   "kind": "time",
+   "event": "ev_rumour"
+  },
+  {
+   "kind": "source",
+   "entity": "teo",
+   "event": "ev_feast",
+   "by": [
+    "ev_gossip"
+   ]
+  }
+ ]
+}

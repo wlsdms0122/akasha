@@ -1,0 +1,24 @@
+{
+ "ids": [
+  {
+   "id": "ev_dinner",
+   "picked": "open"
+  },
+  {
+   "id": "ev_feast",
+   "picked": "true"
+  },
+  {
+   "id": "ev_gossip",
+   "picked": "true"
+  },
+  {
+   "id": "ev_rumour",
+   "picked": "true"
+  },
+  {
+   "id": "ev_wander",
+   "picked": "true"
+  }
+ ]
+}

@@ -1,1 +1,5 @@
-{"entity": "bram"}
+{
+ "select": {
+  "entity": "bram"
+ }
+}

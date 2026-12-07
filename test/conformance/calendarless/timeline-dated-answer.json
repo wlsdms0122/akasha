@@ -3,7 +3,7 @@
   "phase": "question",
   "reasons": [
    {
-    "field": "/during/at",
+    "field": "/select/during/at",
     "problem": "form"
    }
   ]

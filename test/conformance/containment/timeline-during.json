@@ -1,10 +1,12 @@
 {
- "place": "pl_kingdom_b",
- "during": {
-  "at": {
-   "year": 1,
-   "month": 9,
-   "day": 10
+ "select": {
+  "place": "pl_kingdom_b",
+  "during": {
+   "at": {
+    "year": 1,
+    "month": 9,
+    "day": 10
+   }
   }
  }
 }

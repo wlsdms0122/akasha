@@ -1,0 +1,8 @@
+{
+ "questions": [
+  {
+   "kind": "time",
+   "event": "ev_rumour"
+  }
+ ]
+}

@@ -322,7 +322,8 @@
       "kind": "learns",
       "entity": "mara",
       "of": {
-       "involves": "guild"
+       "entity": "guild",
+       "place": "inn"
       },
       "from": {
        "entity": "mara",

@@ -1,9 +1,11 @@
 {
- "entity": "bram",
- "during": {
-  "at": {
-   "year": 320,
-   "month": 6
+ "select": {
+  "entity": "bram",
+  "during": {
+   "at": {
+    "year": 320,
+    "month": 6
+   }
   }
  }
 }

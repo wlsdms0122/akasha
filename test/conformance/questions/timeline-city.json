@@ -1,3 +1,5 @@
 {
- "place": "city"
+ "select": {
+  "place": "city"
+ }
 }
