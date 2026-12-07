@@ -18,6 +18,11 @@ struct RecordQuestion: Question {
     private let world: WorldHistory
     private let id: String
     
+    /// Only an event's answer holds ranges.
+    var readsHistories: Bool {
+        world.canon.record(id)?.event != nil
+    }
+    
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
         guard let id = input.reader.id(input.required("id"), of: .record) else { return nil }

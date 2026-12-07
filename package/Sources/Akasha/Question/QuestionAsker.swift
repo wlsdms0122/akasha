@@ -45,6 +45,15 @@ struct QuestionAsker {
     // MARK: - Public
     /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
     func answer(_ name: String, input text: [UInt8]) throws(QuestionRefusal) -> JSONValue {
+        try asked(name, input: text).answer
+    }
+    
+    /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`, and whether it reads
+    /// the histories the records allow.
+    func asked(
+        _ name: String,
+        input text: [UInt8]
+    ) throws(QuestionRefusal) -> (answer: JSONValue, readsHistories: Bool) {
         guard let type = Self.questions.first(where: { $0.name == name })?.type else {
             throw QuestionRefusal(reasons: [whole])
         }
@@ -62,7 +71,7 @@ struct QuestionAsker {
         guard !branches.isEmpty, branch == nil, !type.isAnsweredOnce else {
             let answers = try question.answers(in: [branch])
             
-            return .object(JSONObject(distinct: answers.first ?? []))
+            return (answer: .object(JSONObject(distinct: answers.first ?? [])), readsHistories: question.readsHistories)
         }
         
         let answers = try question.answers(in: branches)
@@ -70,7 +79,10 @@ struct QuestionAsker {
             JSONValue.object(JSONObject(distinct: [JSONMember(name: "branch", value: .string(branch))] + members))
         }
         
-        return .object(JSONObject(distinct: [JSONMember(name: "branches", value: .array(entries))]))
+        return (
+            answer: .object(JSONObject(distinct: [JSONMember(name: "branches", value: .array(entries))])),
+            readsHistories: question.readsHistories
+        )
     }
     
     // MARK: - Private
