@@ -170,20 +170,8 @@ struct History {
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
-        let held = Solutions(joining: map.stages(meant: entity, stage: stage, at: event).map { key in
-            let atoms = map.holding(key, from: end, to: node)
-            
-            return solutions.compactMap { solution in
-                var bounded = solution
-                let isHeld = atoms.allSatisfy { atom in
-                    guard case let .difference(from, to, most) = atom else { return false }
-                    
-                    return bounded.tighten(from: from, to: to, most) != .emptied
-                }
-                
-                return isHeld ? bounded : nil
-            }
-        })
+        let stages = map.stages(meant: entity, stage: stage, at: event)
+        let held = solutions.holding(SolutionRestriction(stages.map { map.holding($0, from: end, to: node) }))
         guard !held.isEmpty else { return nil }
         
         return holding(held).timeRange(ofNode: node)
