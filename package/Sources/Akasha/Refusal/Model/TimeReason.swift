@@ -18,7 +18,8 @@ struct TimeReason: PhaseReason {
             + "<point> is one of:"
     ] + TimePoint.forms.map { "  \($0)" } + [
         "fluents: written only for a statement whose proposition reads a fluent: for each fluent proposition, what "
-            + "the records but the statement give the fluent where it is read, a <fluent reading> \(FluentReading.form)"
+            + "the records but the statement give the fluent where it is read, none where they allow no history, a "
+            + "<fluent reading> \(FluentReading.form)"
     ] + FluentReading.fields.map { "  \($0)" }
     
     /// A record of the minimal conflicting set.
