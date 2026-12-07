@@ -3,17 +3,24 @@
 //  Akasha
 //
 
-/// The solutions of a network, each the network under one choice of children that leaves a placement: every one, or,
-/// where the search for them stopped at a resource limit, those it found and networks that hold every solution. Each
-/// network that holds a solution bounds it from outside, so a distance is read from the found ones where they already
-/// bound it as those networks do, as every solution then bounds it so too.
+/// The solutions of a network, each the network under one choice of children that leaves a placement, as a restriction
+/// gives it: every one, or, where the search for them stopped at a resource limit, those it found and networks that
+/// hold every solution. A distance the found ones do not bound as those networks do is read by a branch and bound
+/// search over the network, which passes over every branch the found ones already cover.
 struct Solutions {
     // MARK: - Property
     /// The solutions found: every one where `cut` is `nil`.
     let found: [DistanceMatrix]
-    /// Where the search stopped before visiting every choice: networks each solution lies within, and the limit it
-    /// stopped at.
-    let cut: (outer: [DistanceMatrix], limit: ResourceLimit)?
+    /// Where the search stopped before visiting every choice: networks each solution lies within, the network searched
+    /// and the restriction each of its solutions is given, and the limit the search stopped at.
+    let cut: (
+        outer: [DistanceMatrix],
+        network: TimeNetwork,
+        restriction: SolutionRestriction,
+        limit: ResourceLimit
+    )?
+    
+    private let cache = DistanceCache()
     
     /// Whether no solution is held: none found where every one is, or none within the outer networks.
     var isEmpty: Bool {
@@ -31,44 +38,52 @@ struct Solutions {
     }
     
     // MARK: - Initializer
-    init(found: [DistanceMatrix], cut: (outer: [DistanceMatrix], limit: ResourceLimit)? = nil) {
+    init(
+        found: [DistanceMatrix],
+        cut: (
+            outer: [DistanceMatrix],
+            network: TimeNetwork,
+            restriction: SolutionRestriction,
+            limit: ResourceLimit
+        )? = nil
+    ) {
         self.found = found
         self.cut = cut
     }
     
-    /// The solutions of each, held together.
-    init(joining parts: [Solutions]) {
-        let found = parts.flatMap(\.found)
-        guard let limit = parts.lazy.compactMap(\.cut?.limit).first else {
-            self.init(found: found)
-            
-            return
-        }
-        
-        self.init(found: found, cut: (outer: parts.flatMap { $0.cut?.outer ?? $0.found }, limit: limit))
-    }
-    
     // MARK: - Public
     /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. Where the found
-    /// ones do not bound it as the outer networks do, it is their bound, and the limit the search stopped at is
-    /// recorded.
+    /// ones do not bound it as the outer networks do and the search for the rest stops, it is the outer networks'
+    /// bound, and the limit that search stopped at is recorded.
     func distance(from: Int, to: Int) -> DistanceRange? {
         let inner = Self.joined(found.map { $0.distance(from: from, to: to) })
         guard let cut else { return inner }
         
         let outer = Self.joined(cut.outer.map { $0.distance(from: from, to: to) })
-        if inner != outer {
-            ResourceLimits.current.record([cut.limit])
+        guard inner != outer else { return inner }
+        
+        let searched = cache.distance(from: from, to: to) {
+            cut.network.distance(from: from, to: to, restricted: cut.restriction, joining: inner)
         }
+        guard let stop = searched.stop else { return searched.range }
+        
+        ResourceLimits.current.record([stop])
         
         return outer
     }
     
-    /// The solutions and outer networks each as `transform` gives them, without those it gives none for.
-    func compactMap(_ transform: (DistanceMatrix) -> DistanceMatrix?) -> Solutions {
+    /// The solutions, and the outer networks, each under the restriction too.
+    func holding(_ restriction: SolutionRestriction) -> Solutions {
         Solutions(
-            found: found.compactMap(transform),
-            cut: cut.map { (outer: $0.outer.compactMap(transform), limit: $0.limit) }
+            found: found.flatMap(restriction.restricting),
+            cut: cut.map { cut in
+                (
+                    outer: cut.outer.flatMap(restriction.restricting),
+                    network: cut.network,
+                    restriction: cut.restriction.adding(restriction),
+                    limit: cut.limit
+                )
+            }
         )
     }
     
