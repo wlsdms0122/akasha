@@ -4,8 +4,8 @@
 //
 
 /// The histories the records allow, as the bounds they leave between points: a solved network for each choice of the
-/// alternatives the records leave, or one holding in them all where they are too many to visit (see
-/// `TimeNetwork.solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
+/// alternatives the records leave, or those found and one holding in them all where they are too many to visit
+/// (`Solutions`), over which a range is taken whole. Later stages read where a point lies and how far one
 /// lies after another, and the checks phase reads the stages, stays and routes the time phase read, on its nodes.
 struct History {
     // MARK: - Property
@@ -17,7 +17,7 @@ struct History {
     /// The reference calendar, in which ranges are written; a world without one has no bounded range.
     let reference: CalendarGrid?
     
-    private let solutions: [DistanceMatrix]
+    private let solutions: Solutions
     private let nodes: [TimePoint: Int]
     /// How the reference calendar counts ages; `nil` where they are not counted (see `TimeFormReader.ageCount`).
     private let ageCount: AgeCount?
@@ -33,7 +33,7 @@ struct History {
     
     // MARK: - Initializer
     init(
-        solutions: [DistanceMatrix],
+        solutions: Solutions,
         nodes: [TimePoint: Int],
         reference: CalendarGrid?,
         map: StageMap,
@@ -73,17 +73,7 @@ struct History {
     /// The histories `solutions` hold, of the same records and read the same way: a subset of these, where each is
     /// solved with constraints added to the records'.
     func holding(_ solutions: [DistanceMatrix]) -> History {
-        History(
-            solutions: solutions,
-            nodes: nodes,
-            reference: reference,
-            map: map,
-            stays: stays,
-            travel: travel,
-            ageCount: ageCount,
-            hasReferenceCalendar: hasReferenceCalendar,
-            ageBases: ageBases
-        )
+        holding(Solutions(found: solutions))
     }
     
     /// How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
@@ -180,21 +170,20 @@ struct History {
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
-        var held: [DistanceMatrix] = []
-        for key in map.stages(meant: entity, stage: stage, at: event) {
+        let held = Solutions(joining: map.stages(meant: entity, stage: stage, at: event).map { key in
             let atoms = map.holding(key, from: end, to: node)
-            for solution in solutions {
+            
+            return solutions.compactMap { solution in
                 var bounded = solution
                 let isHeld = atoms.allSatisfy { atom in
                     guard case let .difference(from, to, most) = atom else { return false }
                     
                     return bounded.tighten(from: from, to: to, most) != .emptied
                 }
-                if isHeld {
-                    held.append(bounded)
-                }
+                
+                return isHeld ? bounded : nil
             }
-        }
+        })
         guard !held.isEmpty else { return nil }
         
         return holding(held).timeRange(ofNode: node)
@@ -223,10 +212,7 @@ struct History {
     
     /// How far the node `end` lies after the node `start`.
     func distance(fromNode start: Int, toNode end: Int) -> DistanceRange? {
-        let ranges = solutions.map { $0.distance(from: start, to: end) }
-        guard let first = ranges.first else { return nil }
-        
-        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
+        solutions.distance(from: start, to: end)
     }
     
     /// Where the node lies, as `timeRange(of:)` writes a point's range.
@@ -241,6 +227,20 @@ struct History {
     }
     
     // MARK: - Private
+    private func holding(_ solutions: Solutions) -> History {
+        History(
+            solutions: solutions,
+            nodes: nodes,
+            reference: reference,
+            map: map,
+            stays: stays,
+            travel: travel,
+            ageCount: ageCount,
+            hasReferenceCalendar: hasReferenceCalendar,
+            ageBases: ageBases
+        )
+    }
+    
     private func date(holding instant: Int) -> JSONObject? {
         try? reference?.date(holding: instant)
     }

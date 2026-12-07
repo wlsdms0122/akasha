@@ -156,7 +156,7 @@ struct TimePhase {
     
     /// The histories `solutions` hold. Its ages, where the reference calendar has `age`, are read from bases that only
     /// `history()`'s solutions place.
-    func history(of solutions: [DistanceMatrix]) -> History {
+    func history(of solutions: Solutions) -> History {
         History(
             solutions: solutions,
             nodes: table.nodes,
