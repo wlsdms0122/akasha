@@ -27,7 +27,7 @@ Some states end by themselves. A man who is insulted is angry for a week unless 
 | `aliases` | optional array of strings |
 | `within` | a place only: optional place id, the place that holds it until an event moves it ([AKASHA-11](../AKASHA-11/SPEC.md)) |
 | `attributes` | optional object from a key (string) to a value (any JSON value): values the entity has before any event changes them |
-| `relations` | optional array of `{"relation": <string>, "b": <id>, "value"?: <any JSON value but null>}`: the entity is `relation` of `b`, with `value` where the entry gives one, the fluent `{"relation": {"a": <the entity>, "relation", "b", "value"?}}`, before any event changes it |
+| `relations` | optional array of `{"relation": <string>, "b": <id>, "value"?: <any JSON value but null>}`: the entity is `relation` of `b`, with `value` where the entry gives one, the fluent `{"kind": "relation", "a": <the entity>, "relation", "b", "value"?}`, before any event changes it |
 
 `name` and `aliases` are for finding the entity and Akasha computes nothing from them.
 
@@ -128,8 +128,8 @@ A **fluent** is one of:
 
 | form | holds when |
 |---|---|
-| `{"attribute": {"entity", "key", "value"}}` | the entity's attribute `key` has `value` |
-| `{"relation": {"a", "relation", "b", "value"?}}` | `a` is `relation` of `b`, with `value` where it gives one |
+| `{"kind": "attribute", "entity", "key", "value"}` | the entity's attribute `key` has `value` |
+| `{"kind": "relation", "a", "relation", "b", "value"?}` | `a` is `relation` of `b`, with `value` where it gives one |
 
 The `relation` fluents of one `a`, `relation` and `b` are told apart by their value, and the one without `value` is one more of them, as the `attribute` fluents of one entity and key are told apart by theirs. Of the fluents of one entity and key, or of one `a`, `relation` and `b`, at most one holds at a time, by the changes below.
 
@@ -192,6 +192,8 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 
 **How long a kind of state lasts, held once for the world**, such as anger fading after a week. It is a rule over a class of effects, set aside as laws are (A law: a rule over a class of events that Akasha checks, above). `lasts` is said effect by effect.
 
+**A fluent named by its key**, `{"attribute": {"entity", "key", "value"}}` and `{"relation": {"a", "relation", "b", "value"?}}`, as a proposition is named by its operator. Earlier drafts had this form. A fluent is the state an `attribute` or `relation` effect starts, and the effect already names that form with `kind`, so the one value had two shapes: an effect's and a fluent's. Propositions keep their keys, since they nest and the key is the operator; a fluent nests nothing.
+
 **Closed world for fluents: a fluent with no start before *t* is false.** A missing record is not evidence ([AKASHA-4](../AKASHA-4/SPEC.md)). Before its first recorded start, a fluent may have held under a record not yet written.
 
 **`claim` for what a `says` or `believes` effect holds.** The proposition is `that` in the `says` and `believes` propositions that read it ([AKASHA-2](../AKASHA-2/SPEC.md#propositions)) and in a `learns` effect, so a name of its own would give one thing two names. Whether a proposition is asserted is said by the effect's kind, a `learns` asserting it and a `says` or `believes` not, never by the field's name.
@@ -210,7 +212,7 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 
 **Note.** Kain, insulted on day 1 at 09:00 by an event that sets his `mood` to `"angry"` with `"lasts": {"day": 7}`, is angry on day 2. `{"day": 7}` lasts at least seven days and less than eight, so the lapse lies from day 8 at 09:00 to before day 9 at 09:01. An apology on day 3 that sets `mood` to `"calm"` stops the anger there, and the lapse does not happen; `changes` shows the insult's start with its `lasts` and a lapse whose truth is `"false"` ([AKASHA-6](../AKASHA-6/SPEC.md#changes)). Without the apology, a second insult on day 5 at 09:00 with the same `lasts` is a start before the first lapse, so he is angry until the second lapse, from day 12 at 09:00 to before day 13 at 09:01. Without either, he is not angry from day 9 at 09:01 on, and `mood` has no value there. Whether an apology is enough to calm him is the author's to say.
 
-**Note.** Lia calls Kain "nunim", and after a fight calls him by name: an event before the fight has the effect `{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}`, and the fight the same with `"value": "name"`. After the fight `{"relation": {"a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}}` is `false` and the fluent with `"name"` is `true`. A statement that she calls him by name at a later scene leaves only the histories in which no start of "nunim" lies between the fight and the scene, so a record that starts it there refuses at the time phase with the statement and the events that place it. Two relations named apart, `calls_nunim` and `calls_name`, would both hold there and nothing would refuse.
+**Note.** Lia calls Kain "nunim", and after a fight calls him by name: an event before the fight has the effect `{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}`, and the fight the same with `"value": "name"`. After the fight `{"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": "nunim"}` is `false` and the fluent with `"name"` is `true`. A statement that she calls him by name at a later scene leaves only the histories in which no start of "nunim" lies between the fight and the scene, so a record that starts it there refuses at the time phase with the statement and the events that place it. Two relations named apart, `calls_nunim` and `calls_name`, would both hold there and nothing would refuse.
 
 **Note.** A lapse does not bring back the period on the fluent set aside above: the start is still an event's effect and every other change is still an effect, and `lasts` adds only a stop that a change can come before.
 
