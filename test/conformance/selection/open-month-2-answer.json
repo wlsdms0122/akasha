@@ -1,0 +1,18 @@
+{
+ "questions": [
+  {
+   "kind": "time",
+   "event": "ev_rumour",
+   "picked": "open"
+  },
+  {
+   "kind": "source",
+   "entity": "teo",
+   "event": "ev_feast",
+   "by": [
+    "ev_gossip"
+   ],
+   "picked": "true"
+  }
+ ]
+}

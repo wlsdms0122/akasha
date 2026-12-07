@@ -16,7 +16,7 @@
      "hour": 0
     }
    },
-   "truth": "true"
+   "picked": "true"
   },
   {
    "id": "ev_wander",
@@ -34,7 +34,7 @@
      "hour": 23
     }
    },
-   "truth": "open"
+   "picked": "open"
   }
  ]
 }

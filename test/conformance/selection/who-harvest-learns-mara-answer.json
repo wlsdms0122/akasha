@@ -1,0 +1,30 @@
+{
+ "participants": [
+  {
+   "entity": "teo"
+  }
+ ],
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "kael",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_learn1"
+    }
+   ],
+   "stops": []
+  },
+  {
+   "entity": "teo",
+   "ways": [
+    {
+     "way": "participant",
+     "event": "ev_harvest"
+    }
+   ],
+   "stops": []
+  }
+ ]
+}

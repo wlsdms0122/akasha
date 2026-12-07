@@ -1,0 +1,10 @@
+{
+ "fluent": {
+  "attribute": {
+   "key": "mood"
+  }
+ },
+ "select": {
+  "place": "pl_city"
+ }
+}

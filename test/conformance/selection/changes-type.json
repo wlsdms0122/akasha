@@ -1,0 +1,10 @@
+{
+ "fluent": {
+  "attribute": {
+   "key": "mood"
+  }
+ },
+ "select": {
+  "type": "event"
+ }
+}
