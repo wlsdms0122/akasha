@@ -9,6 +9,7 @@
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "claims"
     static let input = #"{"entity"?: <id>, "select"?: <select>}, select without type"#
     static let answer = #"{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "#
         + #""lasts"?: <span>, "lapse"?: <lapse>}]}"#

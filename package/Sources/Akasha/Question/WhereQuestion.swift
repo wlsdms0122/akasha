@@ -9,6 +9,7 @@
 struct WhereQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "places"
     static let input = #"{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}"#
     static let answer = #"{"places": [{"place": <id>, "truth": "true" | "open", "stays": [<id>]}]}"#
     static let answerFields = [

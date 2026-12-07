@@ -9,6 +9,7 @@
 struct StagesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "stages"
     static let input = #"{"entity": <id>}"#
     static let answer = #"{"stages": [{"start": <id> | null, "from": [<id>], "stops": [<id>], "lived": [<id>], "#
         + #""from_branches"?: [<branch id>]}]}"#

@@ -9,11 +9,12 @@
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
-    static let input = #"{"text": <string>, "limit"?: <positive integer>, "select"?: <select>}"#
+    static let list: String? = "hits"
+    static let input = #"{"text": <string>, "select"?: <select>}"#
     static let answer = #"{"exact": false, "hits": [{"id": <id>, "score": <number>}]}"#
     static let answerFields = [
         "exact: always false: which records match, their order and their scores are this implementation's choice",
-        "hits: the records whose text matches the text, of those select picks, best first, at most limit of them",
+        "hits: the records whose text matches the text, of those select picks, best first",
         "  id: the record",
         "  score: how well it matches, which orders the hits of this answer alone"
     ]
@@ -28,22 +29,18 @@ struct SearchQuestion: Question {
     
     private let world: WorldHistory
     private let text: String
-    private let limit: Int?
     private let selection: SelectionReader
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
         let text = input.reader.string(input.required("text"))
-        let limitField = input.field("limit")
-        let limit = input.reader.positiveInteger(limitField)
         let selectField = input.field("select")
         let types = RecordType.allCases.map(\.rawValue)
         let selection = Selection(selectField, types: types, reader: input.reader)
-        guard let text, limitField == nil || limit != nil, selectField == nil || selection != nil else { return nil }
+        guard let text, selectField == nil || selection != nil else { return nil }
         
         self.world = input.world
         self.text = text.lowercased()
-        self.limit = limit
         self.selection = SelectionReader(selection, world: input.world)
     }
     
@@ -68,8 +65,7 @@ struct SearchQuestion: Question {
                 
                 return first.id.utf8.lexicographicallyPrecedes(second.id.utf8)
             }
-            let kept = limit.map { Array(sorted.prefix($0)) } ?? sorted
-            let values = kept.map { hit in
+            let values = sorted.map { hit in
                 selection.entry(
                     [
                         JSONMember(name: "id", value: .string(hit.id)),

@@ -10,6 +10,7 @@
 struct FitQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let list: String? = "stretches"
     static let input = #"{"event": <event id>, "point": "start" | "end", "from"?: <date>, "to"?: <date>}"#
     static let answer = #"{"stretches": [<stretch>], "undecided": [<stretch>]}"#
     static let answerFields = [

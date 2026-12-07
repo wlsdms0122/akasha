@@ -9,6 +9,7 @@
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "changes"
     static let input = #"{"fluent": <fluent pattern>, "select"?: <select>}, select without type"#
     static let answer = #"{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" | "stop", "#
         + #""range": <range>, "ages": <ages> | null, "lived": <length> | null, "lasts"?: <span>, "lapse"?: <lapse>}]}"#

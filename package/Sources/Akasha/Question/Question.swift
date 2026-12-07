@@ -14,6 +14,9 @@ protocol Question {
     /// For help, a line for each field of its answer that Akasha writes: its name and what it holds, a field inside
     /// another indented by two more spaces than it. A value the author gives is described by its form alone.
     static var answerFields: [String] { get }
+    /// The member of its answer that lists the world's entries, which `page` cuts; `nil` where it has none, and for
+    /// `truth`, whose items the asker gives.
+    static var list: String? { get }
     
     /// Whether its answer reads the histories the records allow, so that work stopped in finding them bears on it.
     var readsHistories: Bool { get }
@@ -30,6 +33,10 @@ protocol Question {
 }
 
 extension Question {
+    static var list: String? {
+        nil
+    }
+    
     var readsHistories: Bool {
         true
     }

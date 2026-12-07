@@ -7,6 +7,7 @@
 struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "events"
     static let input = #"{"select": <select>}, select without type"#
     static let answer = #"{"events": [{"id": <id>, "range": <range>}]}"#
     static let answerFields = [
