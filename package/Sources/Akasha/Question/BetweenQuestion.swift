@@ -8,7 +8,10 @@ struct BetweenQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
     static let input = #"{"from": <anchor>, "to": <anchor>}"#
-    static let answer = "the length from the point from names to the point to names"
+    static let answer = #"{"least": <bound> | null, "most": <bound> | null}"#
+    static let answerFields = [
+        "least, most: the bounds of the length from the point from names to the point to names"
+    ]
     
     private let world: WorldHistory
     private let from: Anchor

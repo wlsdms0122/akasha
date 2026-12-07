@@ -9,7 +9,11 @@ struct RecordQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
     static let input = #"{"id": <id>}"#
-    static let answer = "the record, and for an event the ranges of its start and of its end"
+    static let answer = #"{"record": <record>, "start"?: <range>, "end"?: <range>}"#
+    static let answerFields = [
+        "record: the record, as it was put",
+        "start, end: for an event, the ranges of its start and of its end"
+    ]
     
     private let world: WorldHistory
     private let id: String

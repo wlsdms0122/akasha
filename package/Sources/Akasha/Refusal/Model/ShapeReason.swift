@@ -5,6 +5,24 @@
 
 struct ShapeReason: PhaseReason {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"op": <integer> | null, "id": <id> | null, "file": <string> | null, "#
+        + #""field": <JSON Pointer> | null, "problem": <problem>, "branch"?: <branch id> | null}"#
+    static let fields = [
+        "op: the index in ops, from 0, of the operation the reason is about, or, for a record the batch put, of its "
+            + "last put; otherwise null",
+        #"id: the id of the record the reason is about, or, for "absent", the delete's id; otherwise null"#,
+        "file: for a world's database, an export's file or a record read from either, where in the world or the "
+            + "export it is; otherwise null",
+        "field: a JSON Pointer to the value at fault, within the record where id is given, else within the "
+            + #"operation, else within file, else within the batch; "" for a batch that is not a JSON object; null "#
+            + #"for "locked""#,
+        "problem: what is at fault, one of:"
+    ] + ShapeProblem.allCases.map { #"  "\#($0.rawValue)": \#($0.meaning)"# } + [
+        "branch: written only in a world with branches: for a count of what is counted in each branch, the branch "
+            + "it fails in; otherwise null"
+    ]
+    
     /// The fields of a reason at the shape phase, `op` named in full; `nil` is JSON `null`.
     let operation: Int?
     let id: String?

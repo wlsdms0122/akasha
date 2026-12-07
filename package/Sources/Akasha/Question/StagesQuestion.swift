@@ -10,7 +10,16 @@ struct StagesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"entity": <id>}"#
-    static let answer = "each stage of the entity, with its start, its stops and its lived stretches"
+    static let answer = #"{"stages": [{"start": <id> | null, "from": [<id>], "stops": [<id>], "lived": [<id>], "#
+        + #""from_branches"?: [<branch id>]}]}"#
+    static let answerFields = [
+        "stages: each stage of the entity, ordered by start with null first",
+        "  start: the event of the stage's start, null for a first stage whose start is not recorded",
+        "  from: the events of the stops its start goes on from, none for a first stage",
+        "  stops: the events of the stops that belong to the stage in some history",
+        "  lived: the events of its lived stretches in some history",
+        "  from_branches: in a world with branches, for each event of from in order, the branch its stop is read in"
+    ]
     
     private let world: WorldHistory
     private let entity: String

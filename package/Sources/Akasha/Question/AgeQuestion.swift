@@ -12,7 +12,10 @@ struct AgeQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}"#
-    static let answer = "the entity's ages at the point, or null where it has none"
+    static let answer = #"{"ages": <ages> | null}"#
+    static let answerFields = [
+        "ages: the entity's ages at the point, in the stage given or else the one meant there, null where it has none"
+    ]
     
     private let reading: EntityReading
     

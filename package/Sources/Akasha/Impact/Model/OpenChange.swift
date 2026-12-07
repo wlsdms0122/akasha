@@ -6,6 +6,13 @@
 /// An entry of an impact's `open`: an open question that appears or goes away, with `"opened"` or `"closed"`.
 struct OpenChange: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"question": <open question>, "change": "opened" | "closed"}"#
+    static let fields = [
+        "question: the open question, of a form akasha help ask gives under open",
+        #"change: "opened" where it appears, "closed" where it goes away"#
+    ]
+    
     let question: JSONValue
     let change: String
     /// The branch it is read in, in a world with branches.

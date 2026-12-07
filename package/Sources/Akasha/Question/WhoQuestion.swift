@@ -9,7 +9,24 @@ struct WhoQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"event": <event id>} or {"that": <proposition>}"#
-    static let answer = "the participants of the event, and who knows it or the proposition and by which way"
+    static let answer = #"{"participants": [<participant>], "involves": [{"entity": <id>, "stage"?: <id>}], "#
+        + #""knowers": [{"entity": <id>, "ways": [{"way": <way>, "event": <id>, "of"?: <id>, "branch"?: <branch id>, "#
+        + #""lasts"?: <span>, "lapse"?: <lapse>}], "stops": [<id>]}]}, or with that {"knowers": [...]} alone"#
+    static let answerFields = [
+        "participants, involves: the event's own, as recorded and in its order, empty where it has none",
+        "knowers: each entity with a way of knowing it, or a stop of knowing it, in every history",
+        "  entity: the knower",
+        "  ways: each way it knows it by, in the order of the ways below and then by event",
+        #"    way: "participant": an entry of it in the event's participants; "learns": a learns effect of it; "#
+            + #""tells": a learns effect of another whose from names it; "uses": a uses entry of it; "public": the "#
+            + "event is public",
+        "    event: the event whose record gives the way",
+        "    of: with that, for a way of knowing the event a did proposition names, that event",
+        "    branch: in a world with branches, the branch whose records give the way",
+        "    lasts: the learns effect's lasts, as written",
+        "    lapse: the lapse of that effect, for knowing what the way is a way of knowing",
+        "  stops: the events that give each stop of its knowing"
+    ]
     
     private let world: WorldHistory
     private let knowledge: Knowledge

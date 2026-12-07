@@ -7,6 +7,14 @@
 /// `nil` where they do not.
 struct PointMove: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"old": <range>, "new": <range>, "change": "narrowed" | "widened" | "shifted" | null}"#
+    static let fields = [
+        "old, new: the point's range before, on the calendar before, and after",
+        #"change: "narrowed" where the new range lies inside the old, "widened" where the old lies inside the new, "#
+            + #""shifted" otherwise, null where they do not differ"#
+    ]
+    
     let old: JSONValue
     let new: JSONValue
     let change: RangeChange?

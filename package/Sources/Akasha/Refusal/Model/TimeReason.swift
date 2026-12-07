@@ -5,6 +5,22 @@
 
 struct TimeReason: PhaseReason {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"id": <id>, "branches"?: [<branch id>], "constraints": {<JSON Pointer>: <value>}, "#
+        + #""points": [{"point": <point>, "allows": <range>}], "fluents"?: [<fluent reading>]}"#
+    static let fields = [
+        "id: a record of the minimal conflicting set, records the time constraints of which no history meets "
+            + "together, one reason each",
+        "branches: written only in a world with branches: the branches the record holds in",
+        "constraints: each value of the record that makes a time constraint, by a JSON Pointer to it within the "
+            + "record, as the record writes it",
+        "points: each point those constraints place, with allows, the range the rest of the set allows it; a "
+            + "<point> is one of:"
+    ] + TimePoint.forms.map { "  \($0)" } + [
+        "fluents: written only for a statement whose proposition reads a fluent: for each fluent proposition, what "
+            + "the records but the statement give the fluent where it is read, a <fluent reading> \(FluentReading.form)"
+    ] + FluentReading.fields.map { "  \($0)" }
+    
     /// A record of the minimal conflicting set.
     let id: String
     /// In a world with branches, the branches the record holds in, in ascending code point order; `nil` elsewhere,
