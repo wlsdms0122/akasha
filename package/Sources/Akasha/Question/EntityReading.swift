@@ -13,6 +13,8 @@ struct EntityReading {
     let moment: Moment
     
     private let world: WorldHistory
+    /// The marks of the view, already placed in the histories of `world`.
+    private let marks: [Mark]
     /// The time as written, where `at` is one.
     private let time: JSONValue?
     
@@ -28,6 +30,7 @@ struct EntityReading {
         self.stage = stage
         self.moment = moment
         self.world = input.world
+        self.marks = input.view.marks
         if case .time = moment {
             self.time = field.value
         } else {
@@ -44,9 +47,11 @@ struct EntityReading {
         }
         guard let time else { return nil }
         
-        let placer = MarkPlacer(world: world)
+        let placer = MarkPlacer(world: world, placed: marks)
         let id = placer.ids(for: [""])[""] ?? ""
-        guard let marked = placer.history(with: [Mark(id: id, time: time, occurrenceOf: nil)]) else { return nil }
+        guard let marked = placer.history(with: [Mark(name: "", id: id, time: time, occurrenceOf: nil)]) else {
+            return nil
+        }
         
         return (world: marked, point: .event(id, .start))
     }
