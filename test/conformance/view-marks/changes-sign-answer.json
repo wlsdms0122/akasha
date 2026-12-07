@@ -3,12 +3,11 @@
   {
    "event": "ev_sign",
    "fluent": {
-    "attribute": {
-     "entity": "ana",
-     "key": "sign",
-     "value": {
-      "mark": "x"
-     }
+    "kind": "attribute",
+    "entity": "ana",
+    "key": "sign",
+    "value": {
+     "mark": "x"
     }
    },
    "change": "start",

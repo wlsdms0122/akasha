@@ -9,11 +9,10 @@
     "holds": {
      "not": {
       "fluent": {
-       "attribute": {
-        "entity": "kael",
-        "key": "mood",
-        "value": "calm"
-       }
+       "kind": "attribute",
+       "entity": "kael",
+       "key": "mood",
+       "value": "calm"
       },
       "at": [
        {

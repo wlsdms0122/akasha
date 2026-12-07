@@ -1,7 +1,6 @@
 {
  "fluent": {
-  "attribute": {
-   "entity": "teo"
-  }
+  "kind": "attribute",
+  "entity": "teo"
  }
 }

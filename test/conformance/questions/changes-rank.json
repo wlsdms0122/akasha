@@ -1,7 +1,6 @@
 {
  "fluent": {
-  "attribute": {
-   "key": "rank"
-  }
+  "kind": "attribute",
+  "key": "rank"
  }
 }

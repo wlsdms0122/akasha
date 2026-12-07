@@ -75,11 +75,10 @@
         "knows": {
          "that": {
           "fluent": {
-           "attribute": {
-            "entity": "yeon",
-            "key": "가명",
-            "value": "이율"
-           }
+           "kind": "attribute",
+           "entity": "yeon",
+           "key": "가명",
+           "value": "이율"
           },
           "at": {
            "event": "ev-forge-papers",

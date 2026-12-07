@@ -17,7 +17,7 @@
   "op": 2,
   "id": "st_null",
   "file": null,
-  "field": "/holds/fluent/relation/value",
+  "field": "/holds/fluent/value",
   "problem": "form"
  }
 ]

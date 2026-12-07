@@ -24,11 +24,10 @@
     "id": "st_calm",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "calm"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
      },
      "at": {
       "event": "ev_meal",

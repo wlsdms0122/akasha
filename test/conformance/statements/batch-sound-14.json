@@ -56,11 +56,10 @@
     "id": "st",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
      },
      "at": {
       "at": {

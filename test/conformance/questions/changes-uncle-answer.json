@@ -3,12 +3,11 @@
   {
    "event": "ev_uncle",
    "fluent": {
-    "relation": {
-     "a": "mara",
-     "relation": "calls",
-     "b": "orin",
-     "value": "uncle"
-    }
+    "kind": "relation",
+    "a": "mara",
+    "relation": "calls",
+    "b": "orin",
+    "value": "uncle"
    },
    "change": "start",
    "range": {
