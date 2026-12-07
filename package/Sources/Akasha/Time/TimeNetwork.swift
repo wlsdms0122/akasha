@@ -380,15 +380,19 @@ struct TimeNetwork {
     /// settling closes the matrix. A cycle through three differences or more, or through an alignment, step or link,
     /// is left to settling.
     private func areAllowedInPairs(_ children: [TimeFormula], in matrix: DistanceMatrix) -> Bool {
-        var differences: [(from: Int, to: Int, most: Bound)] = []
-        for child in children {
+        for (index, child) in children.enumerated() {
             guard case let .atom(.difference(from, to, most)) = child else { continue }
             
-            differences.append((from: from, to: to, most: most))
-        }
-        for second in differences.indices {
-            for first in differences.indices where first < second {
-                guard matrix.allows(differences[first], and: differences[second]) else { return false }
+            for earlier in children[..<index] {
+                guard case let .atom(.difference(earlierFrom, earlierTo, earlierMost)) = earlier else { continue }
+                guard
+                    matrix.allows(
+                        (from: earlierFrom, to: earlierTo, most: earlierMost),
+                        and: (from: from, to: to, most: most)
+                    )
+                else {
+                    return false
+                }
             }
         }
         
