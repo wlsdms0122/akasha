@@ -15,6 +15,10 @@ struct TimeNetworkTests {
         [.difference(from: 1, to: 2, most: Bound(-1))],
         [.difference(from: 2, to: 1, most: Bound(-1))]
     ])
+    /// Node 1 lies one to two after node 0, or five to six.
+    private static let apart = TimeConstraint(alternatives: [(1, 2), (5, 6)].map { least, most in
+        [.difference(from: 1, to: 0, most: Bound(-least)), .difference(from: 0, to: 1, most: Bound(most))]
+    })
     /// Node 1 lies at most 0, or node 2 does, both of which a placement under either alternative of `free` meets.
     private static let either = TimeConstraint(alternatives: [
         [.difference(from: 0, to: 1, most: Bound(0))],
@@ -123,10 +127,11 @@ struct TimeNetworkTests {
         
         // Then
         #expect(searched.outcome == .found)
-        #expect(searched.solutions.count == 2)
+        #expect(searched.solutions.found.count == 2)
+        #expect(searched.solutions.cut == nil)
     }
     
-    @Test("a stopped solution search stands for its placements with the network without its choices")
+    @Test("a stopped solution search holds its placements within the network without its choices")
     func cutSolutionSearch() {
         // Given
         let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
@@ -136,7 +141,82 @@ struct TimeNetworkTests {
         
         // Then
         #expect(searched.outcome == .stopped)
-        #expect(searched.solutions.count == 1)
+        #expect(searched.solutions.found.isEmpty)
+        #expect(searched.solutions.cut?.outer.count == 1)
+        #expect(searched.solutions.cut?.limit == .visits)
+    }
+    
+    @Test("a distance the solutions found bound as the network without its choices does is read without the limit")
+    func provenDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let limits = ResourceLimits([.solutions: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: 3) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: nil, most: nil))
+        #expect(limits.reached.isEmpty)
+    }
+    
+    @Test("a distance the solutions found bound more tightly is searched for the rest")
+    func searchedDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let limits = ResourceLimits([.solutions: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 1, to: 2) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: nil, most: nil))
+        #expect(limits.reached.isEmpty)
+    }
+    
+    @Test("a distance searched for the rest is the one every solution gives, within the network without its choices")
+    func narrowedDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 2, constraints: [Self.apart])
+        let limits = ResourceLimits([.solutions: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: 1) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: Bound(1), most: Bound(6)))
+        #expect(limits.reached.isEmpty)
+    }
+    
+    @Test("a distance searched for the rest is read over the solutions as a restriction gives them")
+    func restrictedDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 2, constraints: [Self.apart])
+        let limits = ResourceLimits([.solutions: 1])
+        let restriction = SolutionRestriction([[.difference(from: 0, to: 1, most: Bound(5))]])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) {
+            sut.solutions().holding(restriction).distance(from: 0, to: 1)
+        }
+        
+        // Then
+        #expect(distance == DistanceRange(least: Bound(1), most: Bound(5)))
+        #expect(limits.reached.isEmpty)
+    }
+    
+    @Test("a distance whose search for the rest stops is read from the network without its choices")
+    func stoppedDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let limits = ResourceLimits([.visits: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 1, to: 2) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: nil, most: nil))
+        #expect(limits.reached == [.visits])
     }
     
     @Test("a placement within one granule is found among real instants")

@@ -42,7 +42,7 @@ struct FitReader {
         
         // Where the search stops or finds too many, the network under the constraints of one alternative stands for
         // the solutions, and dropping a choice only loosens it.
-        let outer = network.solutions().compactMap { clipped($0.distance(from: 0, to: node), to: window) }
+        let outer = network.solutions().bounding.compactMap { clipped($0.distance(from: 0, to: node), to: window) }
         
         return witnessed(node, in: network, outer: merged(outer), within: window)
     }
@@ -270,7 +270,7 @@ struct FitReader {
     /// The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
     /// range.
     private func cuts(of node: Int, in solutions: [DistanceMatrix], window: DistanceRange) -> [Int]? {
-        let history = phase.history(of: solutions)
+        let history = phase.history(of: Solutions(found: solutions))
         let nodes = checkedNodes(of: history).union([node])
         let travel = history.travel
         let thresholds = Set([0] + travel.routes.indices.compactMap { travel.least(ofRoute: $0)?.value })
@@ -357,7 +357,7 @@ struct FitReader {
         guard let solutions = held.exhaustiveSolutions() else { return nil }
         guard !solutions.isEmpty else { return false }
         
-        return TravelCheck(history: phase.history(of: solutions)).reasons().isEmpty
+        return TravelCheck(history: phase.history(of: Solutions(found: solutions))).reasons().isEmpty
     }
     
     /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.

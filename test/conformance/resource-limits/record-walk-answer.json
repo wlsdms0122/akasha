@@ -1,0 +1,43 @@
+{
+ "end": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 1
+  },
+  "latest": {
+   "day": 5,
+   "hour": 23,
+   "month": 1,
+   "year": 1
+  }
+ },
+ "record": {
+  "id": "ev_walk",
+  "summary": "Mara walks.",
+  "time": [
+   {
+    "after": "ev_a"
+   },
+   {
+    "before": "ev_c"
+   }
+  ],
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 1,
+   "year": 1
+  },
+  "latest": {
+   "day": 5,
+   "hour": 23,
+   "month": 1,
+   "year": 1
+  }
+ }
+}

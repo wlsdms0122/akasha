@@ -7,7 +7,7 @@
 /// holds in every placement and an empty disjunction in none. Built through `all(_:)` and `any(_:)`, no conjunction
 /// holds a conjunction or an empty disjunction, no disjunction holds a disjunction or an empty conjunction, and neither
 /// holds one child alone.
-enum TimeFormula {
+enum TimeFormula: Sendable {
     // MARK: - Property
     case atom(TimeAtom)
     /// Every child holds.
