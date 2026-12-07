@@ -1,0 +1,13 @@
+{
+ "claims": [
+  {
+   "claim": "ev_doubt/0",
+   "entity": "mara",
+   "truth": "true",
+   "stops": [
+    "ev_give"
+   ]
+  }
+ ],
+ "more": 2
+}

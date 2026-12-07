@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "label": "alive",
+   "proposition": {
+    "exists": {
+     "entity": "mara",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "ten",
+   "proposition": {
+    "age": {
+     "entity": "mara",
+     "value": 10,
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "nobody",
+   "proposition": {
+    "exists": {
+     "entity": "nobody",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "kind",
+   "proposition": {
+    "exists": {
+     "entity": "ev_birth",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "late",
+   "proposition": {
+    "precedes": {
+     "a": "ev_feast",
+     "b": "ev_birth"
+    }
+   }
+  }
+ ],
+ "page": {
+  "size": 1
+ }
+}

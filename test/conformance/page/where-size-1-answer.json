@@ -1,0 +1,12 @@
+{
+ "places": [
+  {
+   "place": "city",
+   "truth": "true",
+   "stays": [
+    "ev_feast"
+   ]
+  }
+ ],
+ "more": 1
+}

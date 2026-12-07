@@ -1,0 +1,14 @@
+{
+ "stages": [
+  {
+   "start": "ev_return",
+   "from": [
+    "ev_death"
+   ],
+   "stops": [],
+   "lived": [
+    "ev_sleep"
+   ]
+  }
+ ]
+}
