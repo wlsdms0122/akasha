@@ -5,7 +5,7 @@
 
 /// Asks a question of a world: reads its input, refuses with every value at fault, and otherwise answers it, in a world
 /// with branches in the branch the input names or else in each branch, with the list of each answer cut to the page
-/// the input gives.
+/// the input gives. The view, `branch` and `marks`, is read here for every question, before the question's own members.
 struct QuestionAsker {
     // MARK: - Property
     /// The questions this implementation answers, by name, in the order of their rows.
@@ -62,18 +62,23 @@ struct QuestionAsker {
             throw QuestionRefusal(reasons: [whole])
         }
         
-        let input = QuestionInput(object: object, world: world)
+        var fields = FieldObject(object: object, pointer: JSONPointer())
+        let view = QuestionView(&fields, world: world)
+        let input = QuestionInput(object: fields, view: view)
         let question = type.init(input)
         let branches = world.canon.branches
-        let branch = branches.isEmpty ? nil : input.reader.id(input.field("branch"), of: .branch)
         let page = type.list == nil ? nil : Page(input.field("page"), reader: input.reader)
         let reasons = input.closedReasons()
         guard reasons.isEmpty, let question else { throw QuestionRefusal(reasons: reasons.isEmpty ? [whole] : reasons) }
+        guard !view.isUnplaced else {
+            throw QuestionRefusal(reasons: [QuestionReason(field: "/marks", problem: .time)])
+        }
         
-        guard !branches.isEmpty, branch == nil, !question.isAnsweredOnceAsAsked else {
-            let answers = try paged(question.answers(in: [branch]), by: page, list: type.list)
+        let readsHistories = question.readsHistories || !view.marks.isEmpty
+        guard !branches.isEmpty, view.branch == nil, !question.isAnsweredOnceAsAsked else {
+            let answers = try paged(question.answers(in: [view.branch]), by: page, list: type.list)
             
-            return (answer: .object(JSONObject(distinct: answers.first ?? [])), readsHistories: question.readsHistories)
+            return (answer: .object(JSONObject(distinct: answers.first ?? [])), readsHistories: readsHistories)
         }
         
         let answers = try paged(question.answers(in: branches), by: page, list: type.list)
@@ -83,7 +88,7 @@ struct QuestionAsker {
         
         return (
             answer: .object(JSONObject(distinct: [JSONMember(name: "branches", value: .array(entries))])),
-            readsHistories: question.readsHistories
+            readsHistories: readsHistories
         )
     }
     

@@ -13,13 +13,13 @@ struct WrittenPropositions {
     private let written: [(proposition: Proposition, json: JSONValue)]
     
     // MARK: - Initializer
-    /// From each record of `canon`, and from an item read from `read` and written as `written`, which differ where
-    /// marks are rewritten as their events.
-    init(canon: Canon, read: JSONValue, written: JSONValue) {
+    /// From each record of `canon`, and from an item written as `item`, whose anchors may name the marks `marks` gives,
+    /// the id of each mark's event by its name.
+    init(canon: Canon, item: JSONValue, marks: [String: String]) {
         var pairs: [(proposition: Proposition, json: JSONValue)] = []
-        Self.gather(read: read, written: written, into: &pairs)
+        Self.gather(item, marks: marks, into: &pairs)
         for record in canon.records {
-            Self.gather(read: .object(record.object), written: .object(record.object), into: &pairs)
+            Self.gather(.object(record.object), marks: [:], into: &pairs)
         }
         
         self.written = pairs
@@ -33,26 +33,25 @@ struct WrittenPropositions {
     
     // MARK: - Private
     private static func gather(
-        read: JSONValue,
-        written: JSONValue,
+        _ value: JSONValue,
+        marks: [String: String],
         into pairs: inout [(proposition: Proposition, json: JSONValue)]
     ) {
-        switch (read, written) {
-        case let (.object(read), .object(written)):
-            for member in read.members {
-                let counterpart = written[member.name] ?? member.value
+        switch value {
+        case let .object(object):
+            for member in object.members {
                 if names.contains(member.name) {
                     let field = Field(value: member.value, pointer: JSONPointer())
-                    if let proposition = Proposition(field, reader: FormReader()) {
-                        pairs.append((proposition: proposition, json: counterpart))
+                    if let proposition = Proposition(field, reader: FormReader(marks: marks)) {
+                        pairs.append((proposition: proposition, json: member.value))
                     }
                 }
-                gather(read: member.value, written: counterpart, into: &pairs)
+                gather(member.value, marks: marks, into: &pairs)
             }
             
-        case let (.array(read), .array(written)) where read.count == written.count:
-            for (element, counterpart) in zip(read, written) {
-                gather(read: element, written: counterpart, into: &pairs)
+        case let .array(elements):
+            for element in elements {
+                gather(element, marks: marks, into: &pairs)
             }
             
         default:

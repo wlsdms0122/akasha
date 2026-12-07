@@ -129,7 +129,11 @@ struct TruthGrounds {
             marks: marks,
             world: world,
             branch: branch,
-            written: WrittenPropositions(canon: world.canon, read: item.read, written: item.written)
+            written: WrittenPropositions(
+                canon: world.canon,
+                item: item.written,
+                marks: Dictionary(marks.map { ($0.value, $0.key) }) { first, _ in first }
+            )
         )
         guard
             let holding = try? reader.readings(over: trueSide),
