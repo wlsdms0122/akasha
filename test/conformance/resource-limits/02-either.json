@@ -1,0 +1,9 @@
+{
+ "rationale": "The walk lies between days 1 and 5 but not on day 3, so it lies before day 3 or after it.",
+ "ops": [
+  {"op": "put", "record": {"type": "event", "id": "ev_walk", "summary": "Mara walks.",
+   "time": [{"after": "ev_a"}, {"before": "ev_c"}]}},
+  {"op": "put", "record": {"type": "statement", "id": "st_walk",
+   "holds": {"not": {"when": {"point": "ev_walk", "time": {"at": {"year": 1, "month": 1, "day": 3}}}}}}}
+ ]
+}

@@ -46,9 +46,7 @@
    "ask": "record",
    "input": "record-joins.json",
    "status": 0,
-   "limits_reached": [
-    "solutions"
-   ]
+   "limits_reached": []
   },
   {
    "ask": "find",
