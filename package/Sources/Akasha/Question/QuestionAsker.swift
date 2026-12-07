@@ -68,7 +68,7 @@ struct QuestionAsker {
         let reasons = input.closedReasons()
         guard reasons.isEmpty, let question else { throw QuestionRefusal(reasons: reasons.isEmpty ? [whole] : reasons) }
         
-        guard !branches.isEmpty, branch == nil, !type.isAnsweredOnce else {
+        guard !branches.isEmpty, branch == nil, !question.isAnsweredOnceAsAsked else {
             let answers = try question.answers(in: [branch])
             
             return (answer: .object(JSONObject(distinct: answers.first ?? [])), readsHistories: question.readsHistories)

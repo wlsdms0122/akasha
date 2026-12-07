@@ -95,7 +95,9 @@ struct RecordTimeReader {
                 map: branchMap,
                 choices: branchChoices,
                 table: table,
-                reader: reader
+                reader: reader,
+                whereabouts: whereaboutsReader,
+                containment: containment
             )
         }
         

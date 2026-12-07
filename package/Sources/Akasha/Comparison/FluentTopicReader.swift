@@ -187,17 +187,15 @@ struct FluentTopicReader {
         }
     }
     
-    /// The events of the branch a selector may pick in some history: every one `involves` names a participant of or
-    /// involves, and every one for `during`, whose times the histories place.
+    /// The events of the branch a selector may pick in some history: each its records leave it free to pick
+    /// (`EventPicker`), whose times and places the histories decide.
     private func events(picked selector: EventSelector, in branch: String?) -> [String] {
-        world.canon.records.compactMap { record in
+        let picker = EventPicker(selector: selector, containment: PlaceContainment(canon: world.canon))
+        
+        return world.canon.records.compactMap { record in
             guard let event = record.event, event.holds(in: branch) else { return nil }
-            guard case let .involves(entity) = selector else { return record.id }
             
-            let isParticipant = (event.participants ?? []).contains { $0.entity == entity }
-            let isInvolved = (event.involves ?? []).contains { $0.entity == entity }
-            
-            return isParticipant || isInvolved ? record.id : nil
+            return picker.pick(event, id: record.id) == nil ? nil : record.id
         }
     }
     

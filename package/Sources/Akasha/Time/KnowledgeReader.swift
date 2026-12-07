@@ -17,6 +17,8 @@ struct KnowledgeReader {
     private let choices: ChoiceTable
     private let table: PointTable
     private let reader: TimeFormReader
+    private let whereabouts: WhereaboutsReader
+    private let containment: PlaceContainment
     
     // MARK: - Initializer
     init(
@@ -25,7 +27,9 @@ struct KnowledgeReader {
         map: StageMap,
         choices: ChoiceTable,
         table: PointTable,
-        reader: TimeFormReader
+        reader: TimeFormReader,
+        whereabouts: WhereaboutsReader,
+        containment: PlaceContainment
     ) {
         var events: [(id: String, event: Event)] = []
         for record in canon.records {
@@ -42,6 +46,8 @@ struct KnowledgeReader {
         self.choices = choices
         self.table = table
         self.reader = reader
+        self.whereabouts = whereabouts
+        self.containment = containment
     }
     
     // MARK: - Public
@@ -973,33 +979,56 @@ struct KnowledgeReader {
         }
     }
     
-    /// Where the selector of a `learns` effect at `id` picks the event, and where it does not: among the events that
-    /// start no later than the effect's event ends, `during` picks each whose start the time allows, and `involves`
-    /// each the entity is a participant of or involved in.
+    /// Where the selector of a `learns` effect at `id` picks the event, and where it does not, each field's given side
+    /// joined with `and` and its absent side with `or`: among the events that start no later than the effect's event
+    /// ends, `entity` and, where the records decide it, `place` (`EventPicker`), each whose start `during` allows, and,
+    /// past a mover, each with a place reference whose `located` in `place` holds.
     private func selection(
         _ selector: EventSelector,
         picks known: String,
         at id: String
     ) -> (given: TimeConstraint, absent: TimeConstraint)? {
-        guard let event = records[known] else { return nil }
+        guard
+            let event = records[known],
+            let pick = EventPicker(selector: selector, containment: containment).pick(event, id: known)
+        else {
+            return nil
+        }
         
         let start = table.node(.event(known, .start))
         let end = table.node(.event(id, .end))
-        let early = TimeAtom.difference(from: end, to: start, most: Bound(0))
-        let late = [TimeAtom.difference(from: start, to: end, most: Bound(0, isStrict: true))]
-        switch selector {
-        case let .involves(entity):
-            let isInvolved = (event.participants ?? []).contains { $0.entity == entity }
-                || (event.involves ?? []).contains { $0.entity == entity }
-            
-            return isInvolved ? (TimeConstraint([early]), TimeConstraint(late)) : nil
-            
-        case let .during(time):
+        var holding = [TimeAtom.difference(from: end, to: start, most: Bound(0))]
+        var failing = [[TimeAtom.difference(from: start, to: end, most: Bound(0, isStrict: true))]]
+        if let time = pick.during {
             let windows = reader.windows(of: time, for: start)
-            let given = TimeConstraint(windows.flatMap { $0.membership(of: start) } + [early])
-            let outside = [late] + windows.flatMap { $0.complement(of: start) }
-            
-            return (given, TimeConstraint(alternatives: outside))
+            holding += windows.flatMap { $0.membership(of: start) }
+            failing += windows.flatMap { $0.complement(of: start) }
         }
+        var given = TimeConstraint(holding)
+        var absent = TimeConstraint(alternatives: failing)
+        if let place = pick.place {
+            let lying = pick.movers.map { reference in
+                located(reference, in: place, isNegated: false)
+            }
+            given = given.and(TimeConstraint(formula: .any(lying.map(\.formula))))
+            absent = absent.or(pick.movers.reduce(TimeConstraint.always) { absent, reference in
+                absent.and(located(reference, in: place, isNegated: true))
+            })
+        }
+        
+        return (given, absent)
+    }
+    
+    /// Where the place reference lies in `place` at an instant it holds, or, negated, at none.
+    private func located(_ reference: PlaceReference, in place: String, isNegated: Bool) -> TimeConstraint {
+        let read = whereabouts.constraints(
+            of: reference.place,
+            stage: nil,
+            place: place,
+            at: reference.span,
+            isNegated: isNegated
+        )
+        
+        return read.reduce(TimeConstraint.always) { constraint, next in constraint.and(next) }
     }
 }

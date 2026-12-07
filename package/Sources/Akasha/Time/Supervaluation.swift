@@ -108,6 +108,34 @@ struct Supervaluation {
         return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
     }
     
+    /// The truth across the histories of `branch` that one of `picks` holds, each where one of its `alternatives`, or
+    /// none where it has none, and each of its `required` hold, as `truth(ofAny:with:)` reads one: a history has it
+    /// where some pick holds in it, and lacks it where every pick fails in it.
+    func truth(
+        ofAnyOf picks: [(alternatives: [Proposition], required: [Proposition])],
+        in branch: String?
+    ) -> Truth {
+        var holds: [SearchOutcome] = []
+        var failing: [TimeConstraint] = []
+        for pick in picks {
+            let held = pick.required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
+            let alternatives = pick.alternatives.map { reader.constraints(of: $0, isNegated: false, in: branch) }
+            for alternative in alternatives.isEmpty ? [[]] : alternatives {
+                holds.append(search.outcome(adding: alternative + held))
+            }
+            
+            let fails = pick.required.map { proposition in
+                all(reader.constraints(of: proposition, isNegated: true, in: branch))
+            }
+            let missed = pick.alternatives.isEmpty ? [] : [all(pick.alternatives.flatMap { proposition in
+                reader.constraints(of: proposition, isNegated: true, in: branch)
+            })]
+            failing.append(TimeConstraint(formula: .any((missed + fails).map(\.formula))))
+        }
+        
+        return Truth(holds: SearchOutcome(anyOf: holds), fails: search.outcome(adding: failing))
+    }
+    
     /// The truth across the histories of `branch` that the lapse of `effect`, at `index` of the event, happens for
     /// what it stops, knowing `knowing` for a `learns` effect.
     func truth(ofLapse effect: Effect, at event: String, index: Int, knowing: Knowledge?, in branch: String?) -> Truth {
@@ -122,6 +150,11 @@ struct Supervaluation {
     }
     
     // MARK: - Private
+    /// Where every one of `constraints` holds.
+    private func all(_ constraints: [TimeConstraint]) -> TimeConstraint {
+        constraints.reduce(TimeConstraint.always) { all, constraint in all.and(constraint) }
+    }
+    
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
     /// with no history, `false` where the first is, and `open` where both find one.
     private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {

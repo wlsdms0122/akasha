@@ -9,11 +9,13 @@
 struct KnowerReader {
     // MARK: - Property
     private let world: WorldHistory
+    private let containment: PlaceContainment
     private let wayReader = KnowingWayReader()
     
     // MARK: - Initializer
     init(world: WorldHistory) {
         self.world = world
+        self.containment = PlaceContainment(canon: world.canon)
     }
     
     // MARK: - Public
@@ -145,24 +147,14 @@ struct KnowerReader {
     }
     
     /// Whether the selector of a `learns` effect of the event `learning` picks `known` in every history of `branch`:
-    /// the event holds there and starts no later than `learning` ends, and the entity `involves` names is a participant
-    /// of it or involved in it, or the time of `during` allows its start.
+    /// it starts no later than `learning` ends, and the selector picks it there (`PickReader`).
     private func picks(_ selector: EventSelector, _ known: String, at learning: String, in branch: String?) -> Bool {
-        guard let event = world.canon.record(known)?.event, event.holds(in: branch) else { return false }
-        
         let distance = world.history.distance(from: .event(known, .start), to: .event(learning, .end))
         guard let least = distance?.least, least.value >= 0 else { return false }
         
-        switch selector {
-        case let .involves(entity):
-            return (event.participants ?? []).contains { $0.entity == entity }
-                || (event.involves ?? []).contains { $0.entity == entity }
-            
-        case let .during(time):
-            let start = Anchor(event: known, point: .start)
-            
-            return world.supervaluation.truth(of: .when(point: start, time: time), in: branch) == .true
-        }
+        let reader = PickReader(selector: selector, world: world, containment: containment)
+        
+        return reader.truth(of: [known], in: branch) == .true
     }
     
     /// The `public` way of each entity knowing a `public` event: in each branch the event holds in where the entity is

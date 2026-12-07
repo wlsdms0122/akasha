@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-/// `open`: the open questions of the branch, of `kind` alone where it is given, in the order of their kinds and then by
-/// key.
+/// `open`: the open questions of the branch `select` picks, in the order of their kinds and then by key.
 struct OpenListQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
-    static let input = #"{"kind"?: "question" | "time" | "source" | "route" | "claim"}"#
+    static let input = #"{"select"?: <select>}, a type in select one of "question", "time", "source", "route", "#
+        + #""claim""#
     static let answer = #"{"questions": [<open question>]}"#
     static let answerFields = [
-        "questions: the open questions, of each kind in the order below and within a kind by its first fields; an "
-            + "open question is one of:",
+        "questions: the open questions select picks, of each kind in the order below and within a kind by its first "
+            + "fields, by the events each names; an open question is one of:",
         #"  {"kind": "question", "id": <id>}: a question record"#,
         #"  {"kind": "time", "event": <id>}: an event whose start is unbounded on either side"#,
         #"  {"kind": "source", "entity": <id>, "event": <id> or "that": <proposition>, "by": [<id>]}: what the "#
@@ -28,16 +28,19 @@ struct OpenListQuestion: Question {
     
     private let world: WorldHistory
     private let kinds: [OpenQuestionKind]
+    private let selection: SelectionReader
     
     // MARK: - Initializer
-    /// A `kind` that is not an `OpenQuestionKind` is `"form"` at `/kind`.
     init?(_ input: QuestionInput) {
-        let kindField = input.field("kind")
-        let kind = OpenQuestionKind(kindField, reader: input.reader)
-        guard kindField == nil || kind != nil else { return nil }
+        let selectField = input.field("select")
+        let types = OpenQuestionKind.allCases.map(\.rawValue)
+        let selection = Selection(selectField, types: types, reader: input.reader)
+        guard selectField == nil || selection != nil else { return nil }
         
         self.world = input.world
+        let kind = selection?.type.flatMap { OpenQuestionKind(rawValue: $0) }
         self.kinds = kind.map { [$0] } ?? OpenQuestionKind.allCases
+        self.selection = SelectionReader(selection, world: input.world)
     }
     
     // MARK: - Public
@@ -45,7 +48,14 @@ struct OpenListQuestion: Question {
         let reader = OpenQuestionReader(world: world)
         
         return branches.map { branch in
-            [JSONMember(name: "questions", value: .array(reader.questions(in: branch, of: kinds).map(\.json)))]
+            let questions = reader.questions(in: branch, of: kinds).compactMap { question -> JSONValue? in
+                let picked = selection.truth(of: question.kind.rawValue, resting: question.events, in: branch)
+                guard picked != .false, case let .object(object) = question.json else { return nil }
+                
+                return selection.entry(object.members, picked: picked)
+            }
+            
+            return [JSONMember(name: "questions", value: .array(questions))]
         }
     }
     
