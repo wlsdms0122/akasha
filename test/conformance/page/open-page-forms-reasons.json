@@ -1,0 +1,10 @@
+[
+ {
+  "field": "/page/size",
+  "problem": "form"
+ },
+ {
+  "field": "/page/skip",
+  "problem": "form"
+ }
+]

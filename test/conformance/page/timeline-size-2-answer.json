@@ -1,0 +1,39 @@
+{
+ "events": [
+  {
+   "id": "ev_birth",
+   "range": {
+    "earliest": {
+     "year": 1,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 1,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  },
+  {
+   "id": "ev_feast",
+   "range": {
+    "earliest": {
+     "year": 11,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 11,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    }
+   }
+  }
+ ],
+ "more": 1
+}

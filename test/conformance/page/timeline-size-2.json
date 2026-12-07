@@ -1,0 +1,8 @@
+{
+ "select": {
+  "entity": "mara"
+ },
+ "page": {
+  "size": 2
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "rationale": "a meeting on day 5 of year 1, whose end comes before the parting on day 10 and not on day 7",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meet",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "duration": {
+     "hour": 2
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_part",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_order",
+    "holds": {
+     "precedes": {
+      "a": "ev_meet",
+      "b": "ev_part"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_not",
+    "holds": {
+     "not": {
+      "when": {
+       "point": {
+        "event": "ev_meet",
+        "point": "end"
+       },
+       "time": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 7
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

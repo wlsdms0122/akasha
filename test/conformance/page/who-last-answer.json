@@ -1,0 +1,22 @@
+{
+ "participants": [
+  {
+   "entity": "mara"
+  }
+ ],
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "orin",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_tell"
+    }
+   ],
+   "stops": [
+    "ev_forget"
+   ]
+  }
+ ]
+}

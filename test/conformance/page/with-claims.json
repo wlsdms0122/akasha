@@ -1,0 +1,105 @@
+{
+ "rationale": "Orin says in year 12 that the feast happened and that Mara died before she was born; Mara believes the feast happened from year 13 and gives it up in year 14",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "orin",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_say",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "orin",
+      "that": {
+       "did": {
+        "event": "ev_feast"
+       }
+      }
+     },
+     {
+      "kind": "says",
+      "entity": "orin",
+      "that": {
+       "precedes": {
+        "a": "ev_death",
+        "b": "ev_birth"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_doubt",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 13,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_give",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 14,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_feast"
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}
