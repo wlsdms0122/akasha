@@ -51,6 +51,14 @@
    ]
   },
   {
+   "ask": "find",
+   "input": "find-no-text.json",
+   "status": 1,
+   "phase": "question",
+   "reasons": "find-no-text-reasons.json",
+   "limits_reached": []
+  },
+  {
    "batch": "../production/06-retcon-one.json",
    "dryRun": true,
    "status": 1,
