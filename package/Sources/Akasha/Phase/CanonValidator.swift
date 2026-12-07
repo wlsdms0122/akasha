@@ -50,9 +50,14 @@ struct CanonValidator: RecordValidator {
     }
     
     func time(_ canon: Canon) throws(PhaseRefusal<TimeReason>) -> WorldHistory {
-        let phase = TimePhase(canon: canon)
+        let world = WorldHistory(canon: canon)
+        try world.find()
         
-        return WorldHistory(canon: canon, history: try phase.history(), supervaluation: phase.supervaluation())
+        return world
+    }
+    
+    func stored(_ canon: Canon) -> WorldHistory {
+        WorldHistory(canon: canon)
     }
     
     func check(_ history: WorldHistory) throws(PhaseRefusal<CheckReason>) {
