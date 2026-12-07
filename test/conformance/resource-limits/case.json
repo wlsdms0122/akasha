@@ -10,6 +10,12 @@
    "status": 2},
   {"ask": "truth", "input": "fair-day-four.json", "options": ["--search", "1"], "status": 2},
   {"batch": "batch-inn.json", "dryRun": true, "options": ["--limit", "visits=1"], "status": 0,
-   "impact": "batch-inn-impact.json"}
+   "impact": "batch-inn-impact.json"},
+  {"batch": "02-either.json", "status": 0},
+  {"ask": "record", "input": "record-walk.json", "options": ["--limit", "solutions=1"], "status": 0,
+   "answer": "record-walk-answer.json", "limits_reached": ["solutions"]},
+  {"ask": "record", "input": "record-walk.json", "status": 0, "answer": "record-walk-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-a.json", "options": ["--limit", "solutions=1"], "status": 0,
+   "answer": "record-a-answer.json", "limits_reached": []}
  ]
 }
