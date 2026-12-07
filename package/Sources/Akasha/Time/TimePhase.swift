@@ -199,25 +199,20 @@ struct TimePhase {
                 branches: branches[record.id],
                 constraints: record.constrainingValues,
                 points: points,
-                fluents: fluents(of: record, rest: rest)
+                fluents: fluents(of: record)
             )
         }
         
         return PhaseRefusal(reasons: reasons)
     }
     
-    /// For a statement, what the records but it give each fluent its proposition reads; read against `rest`, the rest
-    /// of the set, where those records allow no history. `nil` for any other record.
-    private func fluents(of record: RecordTime, rest: [RecordTime]) -> [FluentReading]? {
+    /// For a statement, what the records but it give each fluent its proposition reads. `nil` for any other record.
+    private func fluents(of record: RecordTime) -> [FluentReading]? {
         guard let (statement, holds) = statements[record.id] else { return nil }
         
         var context: [TimeConstraint]?
         let lastChanges = LastChangeReader(reader: reader) { added in
-            let read = context ?? {
-                let others = records.filter { $0.id != record.id }
-                
-                return (network(of: others).hasHistory ? others : rest).flatMap(\.constraints)
-            }()
+            let read = context ?? records.filter { $0.id != record.id }.flatMap(\.constraints)
             context = read
             
             return TimeNetwork(nodeCount: table.count, constraints: read + added).hasHistory
