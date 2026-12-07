@@ -78,7 +78,7 @@ struct SupervaluationTests {
     // MARK: - Public
     // MARK: - Private
     private static func moodFluent(_ value: String) -> String {
-        #"{"attribute": {"entity": "mara", "key": "mood", "value": "\#(value)"}}"#
+        #"{"kind": "attribute", "entity": "mara", "key": "mood", "value": "\#(value)"}"#
     }
     
     private static func mood(_ value: String, at moment: String) -> String {
