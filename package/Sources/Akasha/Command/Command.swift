@@ -81,9 +81,23 @@ public struct Command {
             // The batch file is read first, so a file that cannot be opened stops the command before the world is.
             let change = try batch.map { try [UInt8](Data(contentsOf: $0)) }
             let applier = batchApplier(of: world)
-            let history = try change.map { try applier.asked($0) } ?? applier.stored()
-            
-            return text(try QuestionAsker(world: history).answer(question, input: try input()))
+            // The work of finding the world's histories bears on an answer only where the answer reads them.
+            let limits = ResourceLimits.current
+            let reading = limits.renewed
+            do {
+                let history = try ResourceLimits.$current.withValue(reading) {
+                    try change.map { try applier.asked($0) } ?? applier.stored()
+                }
+                let asked = try QuestionAsker(world: history).asked(question, input: try input())
+                if asked.readsHistories {
+                    limits.record(reading.reached)
+                }
+                
+                return text(asked.answer)
+            } catch {
+                limits.record(reading.reached)
+                throw error
+            }
         }
     }
     

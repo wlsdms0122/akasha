@@ -25,6 +25,32 @@
    "status": 0
   },
   {
+   "ask": "find",
+   "input": "find-seori.json",
+   "status": 0,
+   "limits_reached": []
+  },
+  {
+   "ask": "search",
+   "input": "find-seori.json",
+   "status": 0,
+   "limits_reached": []
+  },
+  {
+   "ask": "record",
+   "input": "record-seori.json",
+   "status": 0,
+   "limits_reached": []
+  },
+  {
+   "ask": "record",
+   "input": "record-joins.json",
+   "status": 0,
+   "limits_reached": [
+    "solutions"
+   ]
+  },
+  {
    "batch": "../production/06-retcon-one.json",
    "dryRun": true,
    "status": 1,
