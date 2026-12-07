@@ -123,10 +123,11 @@ struct TimeNetworkTests {
         
         // Then
         #expect(searched.outcome == .found)
-        #expect(searched.solutions.count == 2)
+        #expect(searched.solutions.found.count == 2)
+        #expect(searched.solutions.cut == nil)
     }
     
-    @Test("a stopped solution search stands for its placements with the network without its choices")
+    @Test("a stopped solution search holds its placements within the network without its choices")
     func cutSolutionSearch() {
         // Given
         let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
@@ -136,7 +137,37 @@ struct TimeNetworkTests {
         
         // Then
         #expect(searched.outcome == .stopped)
-        #expect(searched.solutions.count == 1)
+        #expect(searched.solutions.found.isEmpty)
+        #expect(searched.solutions.cut?.outer.count == 1)
+        #expect(searched.solutions.cut?.limit == .visits)
+    }
+    
+    @Test("a distance the solutions found bound as the network without its choices does is read without the limit")
+    func provenDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let limits = ResourceLimits([.solutions: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: 3) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: nil, most: nil))
+        #expect(limits.reached.isEmpty)
+    }
+    
+    @Test("a distance the solutions found bound more tightly is read from the network without its choices")
+    func unprovenDistance() {
+        // Given
+        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let limits = ResourceLimits([.solutions: 1])
+        
+        // When
+        let distance = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 1, to: 2) }
+        
+        // Then
+        #expect(distance == DistanceRange(least: nil, most: nil))
+        #expect(limits.reached == [.solutions])
     }
     
     @Test("a placement within one granule is found among real instants")
