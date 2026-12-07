@@ -61,6 +61,8 @@ Writing records is half the work. The other half is asking. Each use below says 
 
 Every question that answers a list takes the same `select`: `find`, `search`, `changes`, `claims` and `open` as well. Its `entity`, `place` and `during` keep the entries that rest on an event they pick, such as a change's event or a claim's, and `type` keeps a record type for `find` and `search` or an open question's kind for `open`. So the claims Bram made in month 6 are `claims` with `{"select": {"entity": "bram", "during": {"at": {"year": 320, "month": 6}}}}`.
 
+A long list can be read a part at a time. `"page": {"size": 20}` gives its first twenty entries and, where more follow, `"more"`, how many; `{"size": 20, "skip": 20}` gives the next twenty.
+
 ### Where someone was
 
 `where`, `{"entity": "bram", "at": "ev_wedding"}`: `{"places": [{"place": "saltharbour", "stays": ["ev_bram_tells", "ev_wedding"], "truth": "true"}]}`. `stays` are the events that put him there.
@@ -296,7 +298,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 |---|---|---|
 | `record` | `{"id"}` | `{"record", "start"?, "end"?}`: the record, with an event's ranges |
 | `find` | `{"text", "select"?}` | `{"ids"}`: records whose id, name, alias, summary or question contains the text |
-| `search` | `{"text", "limit"?, "select"?}` | `{"exact": false, "hits": [{"id", "score"}]}`, best first |
+| `search` | `{"text", "select"?}` | `{"exact": false, "hits": [{"id", "score"}]}`, best first |
 | `timeline` | `{"select"}` | `{"events": [{"id", "range"}]}`, in the order of their starts |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length |
 | `order` | `{"a", "b"}` (event ids) | `{"order": "before" or "after" or "open"}` |
@@ -311,6 +313,8 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
 `select` is `{"type"?, "entity"?, "place"?, "during"?}` with at least one: the entries every field picks, `type` by a record's type for `find` and `search` or an open question's kind for `open`, and the others by the events an entry rests on, as a `learns` effect's event selector picks events. With `place` or `during`, each entry holds `"picked": "true"` or `"open"`, and an id of `find` becomes `{"id", "picked"}`.
+
+`page` is `{"size", "skip"?}`, taken by every question that answers a list of the world's entries: the `ids` of `find`, the `hits` of `search`, the `events` of `timeline`, the `stages` of `stages`, the `knowers` of `who`, the `places` of `where`, the `changes` of `changes`, the `claims` of `claims`, the `questions` of `open` and the `stretches` of `fit`. The list then holds its entries after the first `skip`, 0 where not given, and of those the first `size`, after `select`; where entries follow them, the answer holds `"more"`, how many, beside the list. Without `page` the whole list is given. In a world with branches each branch's list is cut on its own. `truth` takes no `page`.
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case Akasha did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item. An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
