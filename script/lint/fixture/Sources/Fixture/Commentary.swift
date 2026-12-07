@@ -16,6 +16,8 @@ struct Commentary {
     
     // A count documented with the wrong slashes.
     let five = 5
+    /// A count only the type sets.
+    private(set) var six = 6
     
     let link = "https://example.com//path" // Previously a number.
     let cited = "AKASHA-1"
