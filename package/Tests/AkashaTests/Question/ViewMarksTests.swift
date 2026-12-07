@@ -120,8 +120,10 @@ struct ViewMarksTests {
     private func asked(_ sut: QuestionAsker, _ name: String, _ input: String) -> String {
         do {
             return writer.write(try sut.answer(name, input: Array(input.utf8)))
+        } catch let refusal as QuestionRefusal {
+            return writer.write(refusal.json)
         } catch {
-            return writer.write(error.json)
+            return error.localizedDescription
         }
     }
 }
