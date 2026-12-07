@@ -34,7 +34,7 @@ Every command but `help` writes one JSON value to standard output. The exit stat
 2. Write a batch and apply it on standard input: `akasha apply rivers.akasha < batch.json`.
 3. Read the output. Exit 0 gives the **impact**: what the batch changed in dates, order, ages, fluents, truths and open questions. Exit 1 gives the **refusal**: the phase that refused and every reason. Fix the batch and apply it again. A refused batch changes nothing.
 4. To see what a batch would do without keeping it, add `--dry-run`: `akasha apply rivers.akasha --dry-run < batch.json`.
-5. Ask a question with its input on standard input: `echo '{"entity": "bram"}' | akasha ask rivers.akasha timeline`.
+5. Ask a question with its input on standard input: `echo '{"select": {"entity": "bram"}}' | akasha ask rivers.akasha timeline`.
 6. To ask of the world as a batch would leave it, without applying it: `akasha ask rivers.akasha claims --with try.json < input.json`. A batch that refuses makes the question refuse with the batch's refusal.
 7. To read or edit the world as text: `akasha export rivers.akasha rivers-export` writes `akasha.json`, `records/<id>.json` and `log.jsonl`. `akasha import rivers-export rivers2.akasha` makes a new world from such a folder and holds every record to the same phases.
 
@@ -57,7 +57,9 @@ Writing records is half the work. The other half is asking. Each use below says 
 
 ### What happened to someone, or at a place
 
-`timeline`, with `entity`, `place` or `during` (a time), or several of them: the events in the order of their starts, each with its range and `truth`, whether it is one of them. With `{"entity": "bram", "during": {"at": {"year": 320, "month": 6}}}`, the fire and the wedding are `"true"` and the telling `"open"`: it may begin after month 6.
+`timeline`, with a `select` of `entity`, `place` or `during` (a time), or several of them: the events in the order of their starts, each with its range. With `place` or `during`, each also holds `picked`, whether it is one of them. With `{"select": {"entity": "bram", "during": {"at": {"year": 320, "month": 6}}}}`, the fire and the wedding are `"true"` and the telling `"open"`: it may begin after month 6.
+
+Every question that answers a list takes the same `select`: `find`, `search`, `changes`, `claims` and `open` as well. Its `entity`, `place` and `during` keep the entries that rest on an event they pick, such as a change's event or a claim's, and `type` keeps a record type for `find` and `search` or an open question's kind for `open`. So the claims Bram made in month 6 are `claims` with `{"select": {"entity": "bram", "during": {"at": {"year": 320, "month": 6}}}}`.
 
 ### Where someone was
 
@@ -87,7 +89,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### What is still undecided
 
-`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `question` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
+`open`, `{}` or `{"select": {"type": "time"}}`: the questions the records leave open, the `question` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
 
 ### Why an answer is open
 
@@ -178,7 +180,7 @@ An **effect** has a `kind`:
 | `attribute` | `entity`, `key`, `value` (`null` for none) |
 | `relation` | `a`, `relation`, `b`, optional `value` (any JSON value but `null`), optional `"ends": true` |
 | `location` | `entity`, `place`, at most one of `way` and `means` |
-| `learns` | `entity`, one of `of` (event id or `{"during": <time>}` or `{"involves": <id>}`) and `that` (a proposition), optional `from` (an entity id, or `{"entity", "stage"}`) or `"ends": true`, optional `way` without `ends` |
+| `learns` | `entity`, one of `of` (event id or an event selector, `{"entity"?, "place"?, "during"?}` with at least one, the events every field picks: those that name the entity, those at a place within the place, those whose start the time allows) and `that` (a proposition), optional `from` (an entity id, or `{"entity", "stage"}`) or `"ends": true`, optional `way` without `ends` |
 | `says` | `entity`, optional `to` (entity ids, each alone or as `{"entity", "stage"}`), `that` (a proposition) |
 | `believes` | `entity`, `that` (a proposition), optional `"ends": true` |
 
@@ -293,9 +295,9 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | question | input | answer |
 |---|---|---|
 | `record` | `{"id"}` | `{"record", "start"?, "end"?}`: the record, with an event's ranges |
-| `find` | `{"text"}` | `{"ids"}`: records whose id, name, alias, summary or question contains the text |
-| `search` | `{"text", "limit"?}` | `{"exact": false, "hits": [{"id", "score"}]}`, best first |
-| `timeline` | `{"entity"?, "place"?, "during"?}`, at least one | `{"events": [{"id", "range", "truth"}]}`, in the order of their starts |
+| `find` | `{"text", "select"?}` | `{"ids"}`: records whose id, name, alias, summary or question contains the text |
+| `search` | `{"text", "limit"?, "select"?}` | `{"exact": false, "hits": [{"id", "score"}]}`, best first |
+| `timeline` | `{"select"}` | `{"events": [{"id", "range"}]}`, in the order of their starts |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length |
 | `order` | `{"a", "b"}` (event ids) | `{"order": "before" or "after" or "open"}` |
 | `age` | `{"entity", "stage"?, "at"}` | `{"ages": <ages> or null}` |
@@ -303,10 +305,12 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `who` | `{"event"}` or `{"that": <proposition>}` | `{"participants", "involves", "knowers": [{"entity", "ways", "stops"}]}` |
 | `where` | `{"entity", "stage"?, "at"}` | `{"places": [{"place", "truth", "stays"}]}` |
 | `truth` | `{"items": [{"label", "proposition"}], "marks"?, "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
-| `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
-| `claims` | `{"entity"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
-| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `question` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
+| `changes` | `{"fluent": <fluent pattern>, "select"?}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
+| `claims` | `{"entity"?, "select"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
+| `open` | `{"select"?}` | `{"questions": [{"kind", ...}]}`, of `select`'s `type` alone where given: `question` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
+
+`select` is `{"type"?, "entity"?, "place"?, "during"?}` with at least one: the entries every field picks, `type` by a record's type for `find` and `search` or an open question's kind for `open`, and the others by the events an entry rests on, as a `learns` effect's event selector picks events. With `place` or `during`, each entry holds `"picked": "true"` or `"open"`, and an id of `find` becomes `{"id", "picked"}`.
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case Akasha did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item. An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
@@ -488,25 +492,22 @@ Accepted. The impact shows the claim `ev_bram_tells/0` is false (Ada took no par
 }
 ```
 
-**Questions.** What Bram was part of (`timeline`, input `{"entity": "bram"}`), in the order of their starts. The telling can start on the 10th, and it has no latest date:
+**Questions.** What Bram was part of (`timeline`, input `{"select": {"entity": "bram"}}`), in the order of their starts. The telling can start on the 10th, and it has no latest date:
 
 ```json
 {
   "events": [
     {
       "id": "ev_fire",
-      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": {"day": 10, "month": 6, "year": 320}},
-      "truth": "true"
+      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": {"day": 10, "month": 6, "year": 320}}
     },
     {
       "id": "ev_bram_tells",
-      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": null},
-      "truth": "true"
+      "range": {"earliest": {"day": 10, "month": 6, "year": 320}, "latest": null}
     },
     {
       "id": "ev_wedding",
-      "range": {"earliest": {"day": 14, "month": 6, "year": 320}, "latest": {"day": 14, "month": 6, "year": 320}},
-      "truth": "true"
+      "range": {"earliest": {"day": 14, "month": 6, "year": 320}, "latest": {"day": 14, "month": 6, "year": 320}}
     }
   ]
 }
