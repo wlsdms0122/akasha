@@ -20,6 +20,9 @@ protocol RecordValidator {
     func shape(_ copy: WorldCopy) throws(PhaseRefusal<ShapeReason>) -> Canon
     func reference(_ canon: Canon) throws(PhaseRefusal<ReferenceReason>)
     func time(_ canon: Canon) throws(PhaseRefusal<TimeReason>) -> History
+    /// The histories of `canon`, whose records passed every phase when they were accepted, found only where they are
+    /// read.
+    func stored(_ canon: Canon) -> History
     func check(_ history: History) throws(PhaseRefusal<CheckReason>)
     /// The histories of a world as stored, held to every phase; `nil` where it does not pass one.
     func history(of world: WorldCopy) -> History?

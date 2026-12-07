@@ -6,6 +6,7 @@
 /// Asks a question of a world: reads its input, refuses with every value at fault, and otherwise answers it, in a world
 /// with branches in the branch the input names or else in each branch, with the list of each answer cut to the page
 /// the input gives. The view, `branch` and `marks`, is read here for every question, before the question's own members.
+/// The histories of the world are found only for a question that reads them, before it is answered.
 struct QuestionAsker {
     // MARK: - Property
     /// The questions this implementation answers, by name, in the order of their rows.
@@ -44,17 +45,19 @@ struct QuestionAsker {
     }
     
     // MARK: - Public
-    /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`.
-    func answer(_ name: String, input text: [UInt8]) throws(QuestionRefusal) -> JSONValue {
+    /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`. It refuses with a
+    /// `QuestionRefusal`, or with the time phase's refusal where the question reads histories and the records allow
+    /// none.
+    func answer(_ name: String, input text: [UInt8]) throws -> JSONValue {
         try asked(name, input: text).answer
     }
     
     /// The answer to the question `name`, one of `names`, whose input is the JSON text `input`, and whether it reads
-    /// the histories the records allow.
+    /// the histories the records allow. It refuses as `answer` does.
     func asked(
         _ name: String,
         input text: [UInt8]
-    ) throws(QuestionRefusal) -> (answer: JSONValue, readsHistories: Bool) {
+    ) throws -> (answer: JSONValue, readsHistories: Bool) {
         guard let type = Self.questions.first(where: { $0.name == name })?.type else {
             throw QuestionRefusal(reasons: [whole])
         }
@@ -75,6 +78,9 @@ struct QuestionAsker {
         }
         
         let readsHistories = question.readsHistories || !view.marks.isEmpty
+        if readsHistories {
+            try view.world.find()
+        }
         guard !branches.isEmpty, view.branch == nil, !question.isAnsweredOnceAsAsked else {
             let answers = try paged(question.answers(in: [view.branch]), by: page, list: type.list)
             

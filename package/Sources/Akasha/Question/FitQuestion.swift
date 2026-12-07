@@ -21,6 +21,11 @@ struct FitQuestion: Question {
             + "reference calendar's last unit, strict where the point cannot lie at that instant itself"
     ]
     
+    /// It places the point by the records alone, with every other record kept, and reads no history they allow.
+    var readsHistories: Bool {
+        false
+    }
+    
     private let world: WorldHistory
     private let point: TimePoint
     private let from: CalendarDate?

@@ -39,6 +39,8 @@ public struct Command {
                 return CommandResult(standardOutput: text(refusal.json), status: 1)
             } catch let refusal as PhaseRefusal<ShapeReason> {
                 return CommandResult(standardOutput: text(Refusal.shape(refusal).json), status: 1)
+            } catch let refusal as PhaseRefusal<TimeReason> {
+                return CommandResult(standardOutput: text(Refusal.time(refusal).json), status: 1)
             } catch let refusal as QuestionRefusal {
                 return CommandResult(standardOutput: text(refusal.json), status: 1)
             } catch {
@@ -81,23 +83,25 @@ public struct Command {
             // The batch file is read first, so a file that cannot be opened stops the command before the world is.
             let change = try batch.map { try [UInt8](Data(contentsOf: $0)) }
             let applier = batchApplier(of: world)
-            // The work of finding the world's histories bears on an answer only where the answer reads them.
+            // The work of holding the copy a batch leaves to the phases bears on an answer only where the answer reads
+            // its histories; the histories of a stored world are found only where the question reads them.
             let limits = ResourceLimits.current
             let reading = limits.renewed
+            let history: WorldHistory
             do {
-                let history = try ResourceLimits.$current.withValue(reading) {
+                history = try ResourceLimits.$current.withValue(reading) {
                     try change.map { try applier.asked($0) } ?? applier.stored()
                 }
-                let asked = try QuestionAsker(world: history).asked(question, input: try input())
-                if asked.readsHistories {
-                    limits.record(reading.reached)
-                }
-                
-                return text(asked.answer)
             } catch {
                 limits.record(reading.reached)
                 throw error
             }
+            let asked = try QuestionAsker(world: history).asked(question, input: try input())
+            if asked.readsHistories {
+                limits.record(reading.reached)
+            }
+            
+            return text(asked.answer)
         }
     }
     

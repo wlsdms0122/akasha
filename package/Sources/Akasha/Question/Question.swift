@@ -18,7 +18,8 @@ protocol Question {
     /// `truth`, whose items the asker gives.
     static var list: String? { get }
     
-    /// Whether its answer reads the histories the records allow, so that work stopped in finding them bears on it.
+    /// Whether its answer reads the histories the records allow: the asker finds them only for a question that reads
+    /// them, and work stopped in finding them bears only on its answer.
     var readsHistories: Bool { get }
     /// Whether this one, as its input asks it, answers once in a world with branches: where its type does, unless its
     /// input reads the histories of a branch.
