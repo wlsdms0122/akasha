@@ -1,0 +1,25 @@
+{
+ "branches": [
+  {
+   "branch": "h0",
+   "claims": [
+    {
+     "claim": "ev_rumor/0",
+     "entity": "mara",
+     "truth": "true"
+    }
+   ],
+   "more": 1
+  },
+  {
+   "branch": "h1",
+   "claims": [
+    {
+     "claim": "ev_rumor/0",
+     "entity": "mara",
+     "truth": "false"
+    }
+   ]
+  }
+ ]
+}

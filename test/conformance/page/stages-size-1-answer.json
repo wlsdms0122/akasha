@@ -1,0 +1,13 @@
+{
+ "stages": [
+  {
+   "start": "ev_birth",
+   "from": [],
+   "stops": [
+    "ev_death"
+   ],
+   "lived": []
+  }
+ ],
+ "more": 1
+}

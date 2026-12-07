@@ -8,6 +8,7 @@
 struct WhoQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "knowers"
     static let input = #"{"event": <event id>} or {"that": <proposition>}"#
     static let answer = #"{"participants": [<participant>], "involves": [{"entity": <id>, "stage"?: <id>}], "#
         + #""knowers": [{"entity": <id>, "ways": [{"way": <way>, "event": <id>, "of"?: <id>, "branch"?: <branch id>, "#

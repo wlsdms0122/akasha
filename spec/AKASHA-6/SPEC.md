@@ -34,7 +34,7 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 |---|---|---|
 | `record` | `{"id": <id>}` | `{"record": <record>, "start"?: <range>, "end"?: <range>}`: the record, and for an event the ranges of its start and of its end |
 | `find` | `{"text": <string>, "select"?: <select>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text, of those `select` picks ([Selection](#selection)) |
-| `search` | `{"text": <string>, "limit"?: <positive integer>, "select"?: <select>}` | `{"exact": false, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, of those `select` picks, best first, at most `limit` of them (below) |
+| `search` | `{"text": <string>, "select"?: <select>}` | `{"exact": false, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, of those `select` picks, best first (below) |
 | `timeline` | `{"select": <select>}` | `{"events": [{"id": <id>, "range": <range>}]}`: every event `select` picks, each with the event's range, in the order of their starts ([Timeline](#timeline)) |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length: from the point `from` names to the point `to` names |
 | `order` | `{"a": <event id>, "b": <event id>}` | `{"order": "before" \| "after" \| "open"}`: the order of `a` and `b` ([AKASHA-1](../AKASHA-1/SPEC.md)) |
@@ -86,6 +86,42 @@ A `select` holds at least one of its fields, and one that holds none is not of i
 
 So "what happened with her", "what happened at the old house" and "what happened in 1996" are one `timeline` with `entity`, `place` or `during`, "who passed the back corridor that night" is `place` and `during` together, and "what she said that year" is `claims` with the same `select`.
 
+### Page
+
+A question whose answer holds a list of the world's entries takes `page`, which gives part of that list. The input of each question the table names may hold `"page": <page>` beside the fields its row gives:
+
+```
+page = {"size": <positive integer>, "skip"?: <non-negative integer>}
+```
+
+| question | the list `page` cuts |
+|---|---|
+| `find` | `ids` |
+| `search` | `hits` |
+| `timeline` | `events` |
+| `stages` | `stages` |
+| `who` | `knowers` |
+| `where` | `places` |
+| `changes` | `changes` |
+| `claims` | `claims` |
+| `open` | `questions` |
+| `fit` | `stretches` |
+
+A `page` holds `size`, may hold `skip`, and holds no other member, and `skip` is 0 where it is not given. With `page`, the list holds the entries that follow the first `skip` of it, in its own order, and of those the first `size`, or every one where fewer follow. The list it cuts holds the entries `select` picks (Selection), so a page is a part of what `select` keeps. Where entries of the list follow the page, the answer holds `"more": <integer>` beside the list, the count of those entries, and where none follows it holds no `more`. A `skip` that leaves no entry gives an empty list. Without `page` the list holds every entry, and the answer holds no `more`. The other lists of an answer, `who`'s `participants` and `involves` and `fit`'s `undecided`, are given whole.
+
+`truth` takes no `page`: its items are the asker's, and its answer holds each of them. A question not in the table takes none either. A `page` in the input of either is a member its row does not give, and refuses with problem `"extra"` at `/page`.
+
+Of five events that `timeline` with `{"select": {"entity": "mara"}}` lists, `"page": {"size": 2}` gives the first two and `"more": 3`, `{"size": 2, "skip": 4}` the fifth alone and no `more`, and `{"size": 2, "skip": 5}` an empty list.
+
+A question answered in each branch (Branches) cuts the list of each branch's entry on its own, and each entry holds its own `more`. Asked in each branch of a world where three of the events hold in `b1` and all five in `b2`, `{"size": 2}` answers
+
+```
+{"branches": [{"branch": "b1", "events": [<event>, <event>], "more": 1},
+              {"branch": "b2", "events": [<event>, <event>], "more": 3}]}
+```
+
+So a list that is cut always says so, and `skip` is how its rest is read.
+
 ### Timeline
 
 `timeline` lists the events its `select` picks.
@@ -94,7 +130,7 @@ The events are listed in a **topological order** of the order of their starts, o
 
 ### Search
 
-A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, by similarity of meaning, or by both, as the implementation chooses. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. Without `limit` an implementation returns as many as it chooses.
+A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, by similarity of meaning, or by both, as the implementation chooses. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. The answer holds every record the implementation finds to match, and a `page` gives part of them (Page).
 
 `search` is for finding the records a person may mean by a word. What holds of them is asked of the exact questions, with the ids it finds.
 
@@ -229,6 +265,8 @@ Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and
 **Fields of its own for each list question.** An earlier draft gave `timeline` `entity`, `place` and `during`, `claims` an `entity` and `open` a `kind`, each written for its question's first use, and `find` and `changes` none. A narrowing one list had, another lacked, and `timeline`'s `entity` picked a wider set than the event selector's `involves`. One `select`, read by one rule for every list, gives each list every narrowing, and a field added to it reaches them all. `claims` keeps `entity`, the claim's holder, as what it is asked of: a claim rests on its event, which may also name those it is told to or about.
 
 **The pick's truth under `truth`.** `timeline`'s entries held whether each was picked as `truth` in that draft. A claim's entry holds the claim's own truth under that name, and `find`'s entries are ids, so one name for the pick in every list could not be `truth`. `picked` is that name, and it is written only where a pick can differ between histories, so an answer without `place` and `during` is as it was.
+
+**A cut of its own for `search`.** An earlier draft gave `search` a `limit`, the most hits it returned, and no other list a cut, and `search` without it returned as many hits as the implementation chose. A list cut that way did not say it was cut, nor how to read the rest, and every list long enough to want a cut would have grown its own field. `limit` is also the word for a resource limit ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)), a bound on an implementation's work, not on what an answer holds. One `page`, read the same way for every list, says where it cut by `more`, reaches the rest by `skip`, and leaves `search` without it every hit.
 
 **`find` matching by relevance.** `find` answers exactly, so two implementations agree on it. A ranking cannot be fixed without fixing an index and a scoring method every implementation must reproduce, so it is a question of its own whose answer says it is not exact.
 

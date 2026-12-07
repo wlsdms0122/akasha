@@ -1,0 +1,25 @@
+{
+ "participants": [
+  {
+   "entity": "mara"
+  }
+ ],
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "mara",
+   "ways": [
+    {
+     "way": "participant",
+     "event": "ev_feast"
+    },
+    {
+     "way": "tells",
+     "event": "ev_tell"
+    }
+   ],
+   "stops": []
+  }
+ ],
+ "more": 1
+}

@@ -7,6 +7,7 @@
 struct OpenListQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
+    static let list: String? = "questions"
     static let input = #"{"select"?: <select>}, a type in select one of "question", "time", "source", "route", "#
         + #""claim""#
     static let answer = #"{"questions": [<open question>]}"#

@@ -27,18 +27,51 @@ struct SearchQuestionTests {
         #expect(answer == expected)
     }
     
-    @Test("hits of one score are ordered by id and cut at the limit")
-    func answersLimit() throws {
+    @Test("hits of one score are ordered by id, every one of them without a page")
+    func answersEveryHit() throws {
         // Given
         let world = try fixture.world()
-        let sut = SearchQuestion(try fixture.input(#"{"text": "ev", "limit": 2}"#, in: world))
+        let sut = SearchQuestion(try fixture.input(#"{"text": "ev"}"#, in: world))
         
         // When
         let answer = try fixture.answer(of: sut)
         
         // Then
         let expected = try fixture.expected(#"""
-            {"exact": false, "hits": [{"id": "ev_birth", "score": 3}, {"id": "ev_death", "score": 3}]}
+            {"exact": false, "hits": [{"id": "ev_birth", "score": 3}, {"id": "ev_death", "score": 3},
+             {"id": "ev_feast", "score": 3}]}
+            """#)
+        #expect(answer == expected)
+    }
+    
+    @Test("a page cuts the hits and says how many follow")
+    func answersPage() throws {
+        // Given
+        let world = try fixture.world()
+        let sut = fixture
+        
+        // When
+        let answer = sut.asked("search", #"{"text": "ev", "page": {"size": 2}}"#, in: world)
+        
+        // Then
+        let expected = try fixture.expected(#"""
+            {"exact": false, "hits": [{"id": "ev_birth", "score": 3}, {"id": "ev_death", "score": 3}], "more": 1}
+            """#)
+        #expect(answer == expected)
+    }
+    
+    @Test("limit is a member search does not take")
+    func refusesLimit() throws {
+        // Given
+        let world = try fixture.world()
+        let sut = fixture
+        
+        // When
+        let answer = sut.asked("search", #"{"text": "ev", "limit": 2}"#, in: world)
+        
+        // Then
+        let expected = try fixture.expected(#"""
+            {"refused": {"phase": "question", "reasons": [{"field": "/limit", "problem": "extra"}]}}
             """#)
         #expect(answer == expected)
     }
