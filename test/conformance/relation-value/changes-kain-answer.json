@@ -3,12 +3,11 @@
   {
    "event": "ev_bet",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "owes",
-     "b": "kain",
-     "value": "coin"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "owes",
+    "b": "kain",
+    "value": "coin"
    },
    "change": "start",
    "range": {
@@ -50,12 +49,11 @@
   {
    "event": "ev_fight",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "calls",
-     "b": "kain",
-     "value": "name"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "calls",
+    "b": "kain",
+    "value": "name"
    },
    "change": "start",
    "range": {
@@ -79,12 +77,11 @@
   {
    "event": "ev_meeting",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "calls",
-     "b": "kain",
-     "value": "nunim"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "calls",
+    "b": "kain",
+    "value": "nunim"
    },
    "change": "start",
    "range": {
@@ -108,12 +105,11 @@
   {
    "event": "ev_parting",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "sworn",
-     "b": "kain",
-     "value": "sister"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "sworn",
+    "b": "kain",
+    "value": "sister"
    },
    "change": "stop",
    "range": {
@@ -137,12 +133,11 @@
   {
    "event": "ev_promotion",
    "fluent": {
-    "relation": {
-     "a": "oren",
-     "relation": "calls",
-     "b": "kain",
-     "value": "friend"
-    }
+    "kind": "relation",
+    "a": "oren",
+    "relation": "calls",
+    "b": "kain",
+    "value": "friend"
    },
    "change": "start",
    "range": {
@@ -166,12 +161,11 @@
   {
    "event": "ev_quarrel",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "sworn",
-     "b": "kain",
-     "value": "brother"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "sworn",
+    "b": "kain",
+    "value": "brother"
    },
    "change": "stop",
    "range": {
@@ -195,12 +189,11 @@
   {
    "event": "ev_vow",
    "fluent": {
-    "relation": {
-     "a": "lia",
-     "relation": "sworn",
-     "b": "kain",
-     "value": "sister"
-    }
+    "kind": "relation",
+    "a": "lia",
+    "relation": "sworn",
+    "b": "kain",
+    "value": "sister"
    },
    "change": "start",
    "range": {

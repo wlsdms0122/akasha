@@ -70,11 +70,10 @@
     "holds": {
      "not": {
       "fluent": {
-       "attribute": {
-        "entity": "mara",
-        "key": "mood",
-        "value": "angry"
-       }
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
       },
       "at": "ev_q"
      }

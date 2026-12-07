@@ -79,7 +79,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### How something changed
 
-`changes`, `{"fluent": {"attribute": {"entity": "mill"}}}`: one entry, the fire starting `"state": "burnt"`, with the range of the fire's end, where the change takes place. An entry is an effect that starts a fluent the pattern matches, or a `relation` effect with `ends` that stops one. The value a change replaces has no entry of its own (`"working"` stops at the fire too), and neither does a value the entity record gives before any event. Leave a field out of the pattern to match every value of it: `{"relation": {"a": "ada"}}` matches every relation of Ada's.
+`changes`, `{"fluent": {"kind": "attribute", "entity": "mill"}}`: one entry, the fire starting `"state": "burnt"`, with the range of the fire's end, where the change takes place. An entry is an effect that starts a fluent the pattern matches, or a `relation` effect with `ends` that stops one. The value a change replaces has no entry of its own (`"working"` stops at the fire too), and neither does a value the entity record gives before any event. Leave a field out of the pattern to match every value of it: `{"kind": "relation", "a": "ada"}` matches every relation of Ada's.
 
 ### Who knows what, and since when
 
@@ -97,7 +97,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 `truth` with `"grounds": true` says what decides each item. For an `"open"` item it lists what the histories in which it is true hold apart from those in which it is false, under `true` and `false`. Two common cases:
 
-- A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"relation": {"a": "ada", "b": "cole", "relation": "spouse"}}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
+- A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"kind": "relation", "a": "ada", "b": "cole", "relation": "spouse"}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
 - An event with no end. "Cole knows of the fire on the 20th" is open: under `true` the telling's end is from the 14th, under `false` from the 21st. The telling's end is unbounded, and so is what it changes. A bound on its end decides it.
 
 ### When an answer is undecided or reaches a limit
@@ -220,7 +220,7 @@ The canon is an open world: a record not yet written is not evidence. Before a f
 
 ```json
 {"type": "statement", "id": "st_no_shard_before",
- "holds": {"not": {"fluent": {"relation": {"a": "teo", "relation": "holds", "b": "shard"}}, "at": {"before": "ev_take"}}}}
+ "holds": {"not": {"fluent": {"kind": "relation", "a": "teo", "relation": "holds", "b": "shard"}, "at": {"before": "ev_take"}}}}
 ```
 
 A **claim** is not a record. It is the proposition of a `says` effect, or of a `believes` effect without `ends`, named `<event id>/<n>` with *n* the effect's index in `effects`. A claim never refuses a batch; Akasha computes its truth. Reordering an event's effects renames its claims.
@@ -272,7 +272,7 @@ A **proposition** is one of these objects. Fields with `?` are optional.
 | `{"elapsed": {"from", "to", "value"}}` | anchor `to` lies the span `value` after anchor `from` |
 | `{"precedes": {"a", "b"}}` | event `a` ends no later than event `b` starts |
 | `{"when": {"point", "time"}}` | the anchor lies where the time places it |
-| `{"fluent": <fluent>, "stage"?, "at"}` | the fluent holds; a fluent is `{"attribute": {"entity", "key", "value"}}` or `{"relation": {"a", "relation", "b", "value"?}}` |
+| `{"fluent": <fluent>, "stage"?, "at"}` | the fluent holds; a fluent is `{"kind": "attribute", "entity", "key", "value"}` or `{"kind": "relation", "a", "relation", "b", "value"?}` |
 | `{"not": <proposition>}` | the inner one does not hold |
 | `{"in": <branch id>, "holds": <proposition>}` | the inner one holds in that branch |
 | `{"text": <string>, "truth"?: true or false}` | the recorder says so; not evaluated |
@@ -545,7 +545,7 @@ Four propositions at once (`truth`):
   {"label": "Cole knows of it once Bram has told him",
    "proposition": {"knows": {"entity": "cole", "event": "ev_fire", "at": {"event": "ev_bram_tells", "point": "end"}}}},
   {"label": "the mill is burnt at the wedding",
-   "proposition": {"fluent": {"attribute": {"entity": "mill", "key": "state", "value": "burnt"}}, "at": "ev_wedding"}},
+   "proposition": {"fluent": {"kind": "attribute", "entity": "mill", "key": "state", "value": "burnt"}, "at": "ev_wedding"}},
   {"label": "Bram tells Cole before the wedding",
    "proposition": {"precedes": {"a": "ev_bram_tells", "b": "ev_wedding"}}}
 ]}

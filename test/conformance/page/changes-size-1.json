@@ -1,9 +1,8 @@
 {
  "fluent": {
-  "relation": {
-   "a": "mara",
-   "relation": "ward"
-  }
+  "kind": "relation",
+  "a": "mara",
+  "relation": "ward"
  },
  "page": {
   "size": 1

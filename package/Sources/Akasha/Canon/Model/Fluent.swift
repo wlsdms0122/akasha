@@ -46,51 +46,42 @@ enum Fluent: Equatable {
     /// The fluent as JSON.
     var json: JSONValue {
         let value = self.value.map { [JSONMember(name: "value", value: $0)] } ?? []
-        let fields = JSONValue.object(JSONObject(distinct: key.members + value))
         
-        return .object(JSONObject(distinct: [JSONMember(name: key.name, value: fields)]))
+        return .object(JSONObject(distinct: [JSONMember(name: "kind", value: .string(key.kind))] + key.members + value))
     }
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
         guard let field, var object = reader.object(field) else { return nil }
-        
-        let held = object.held(among: ["attribute", "relation"])
-        guard held.count == 1 else {
+        guard case let .string(kind) = object.field("kind")?.value, ["attribute", "relation"].contains(kind) else {
             reader.report(.form, at: field.pointer)
             return nil
         }
         
         let start = reader.problemCount
-        let fluent = held == ["attribute"]
-            ? Fluent(attributeOf: reader.object(object.field("attribute")), reader: reader)
-            : Fluent(relationOf: reader.object(object.field("relation")), reader: reader)
+        let fluent = kind == "attribute"
+            ? Fluent(attributeOf: &object, reader: reader)
+            : Fluent(relationOf: &object, reader: reader)
         object.close(in: reader)
         guard reader.problemCount == start, let fluent else { return nil }
         
         self = fluent
     }
     
-    private init?(attributeOf object: FieldObject?, reader: FormReader) {
-        guard var object else { return nil }
-        
+    private init?(attributeOf object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.required("entity", in: reader), of: .entity)
         let key = reader.string(object.required("key", in: reader))
         let value = object.required("value", in: reader)?.value
-        object.close(in: reader)
         guard let entity, let key, let value else { return nil }
         
         self = .attribute(entity: entity, key: key, value: value)
     }
     
-    private init?(relationOf object: FieldObject?, reader: FormReader) {
-        guard var object else { return nil }
-        
+    private init?(relationOf object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.required("a", in: reader), of: .entity)
         let relation = reader.string(object.required("relation", in: reader))
         let counterpart = reader.id(object.required("b", in: reader), of: .entity)
         let value = reader.value(object.field("value"))
-        object.close(in: reader)
         guard let entity, let relation, let counterpart else { return nil }
         
         self = .relation(entity: entity, relation: relation, counterpart: counterpart, value: value)

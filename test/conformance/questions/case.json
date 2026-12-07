@@ -47,7 +47,7 @@
   {"ask": "changes", "input": "changes-rank.json", "with": "with-changes.json", "status": 0, "answer": "changes-rank-answer.json"},
   {"ask": "changes", "input": "changes-ward.json", "with": "with-changes.json", "status": 0, "answer": "changes-ward-answer.json"},
   {"ask": "changes", "input": "changes-uncle.json", "with": "with-changes.json", "status": 0, "answer": "changes-uncle-answer.json"},
-  {"ask": "changes", "input": "changes-both-forms.json", "with": "with-changes.json", "status": 1, "phase": "question", "reasons": "changes-both-forms-reasons.json"},
+  {"ask": "changes", "input": "changes-no-kind.json", "with": "with-changes.json", "status": 1, "phase": "question", "reasons": "changes-no-kind-reasons.json"},
   {"ask": "changes", "input": "changes-event-as-b.json", "with": "with-changes.json", "status": 1, "phase": "question", "reasons": "changes-event-as-b-reasons.json"},
   {"ask": "changes", "input": "changes-null-value.json", "with": "with-changes.json", "status": 1, "phase": "question", "reasons": "changes-null-value-reasons.json"},
   {"ask": "claims", "input": "claims-all.json", "with": "with-claims.json", "status": 0, "answer": "claims-all-answer.json"},

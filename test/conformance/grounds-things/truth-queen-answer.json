@@ -8,10 +8,9 @@
      {
       "of": {
        "initial": {
-        "attribute": {
-         "entity": "mara",
-         "key": "title"
-        }
+        "kind": "attribute",
+        "entity": "mara",
+        "key": "title"
        }
       },
       "values": [
@@ -23,10 +22,9 @@
      {
       "of": {
        "initial": {
-        "attribute": {
-         "entity": "mara",
-         "key": "title"
-        }
+        "kind": "attribute",
+        "entity": "mara",
+        "key": "title"
        }
       },
       "values": [

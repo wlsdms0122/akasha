@@ -4,11 +4,10 @@
    "label": "the mill is burnt when the fire is over",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mill",
-      "key": "state",
-      "value": "burnt"
-     }
+     "kind": "attribute",
+     "entity": "mill",
+     "key": "state",
+     "value": "burnt"
     },
     "at": {
      "event": "ev_fire",
@@ -20,11 +19,10 @@
    "label": "the mill works as the fire begins",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mill",
-      "key": "state",
-      "value": "working"
-     }
+     "kind": "attribute",
+     "entity": "mill",
+     "key": "state",
+     "value": "working"
     },
     "at": {
      "event": "ev_fire",
@@ -48,11 +46,10 @@
    "label": "the mill works at some time before the wedding",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mill",
-      "key": "state",
-      "value": "working"
-     }
+     "kind": "attribute",
+     "entity": "mill",
+     "key": "state",
+     "value": "working"
     },
     "at": {
      "before": "ev_wedding"

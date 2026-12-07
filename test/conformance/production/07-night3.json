@@ -69,11 +69,10 @@
         "entity": "seori",
         "that": {
          "fluent": {
-          "attribute": {
-           "entity": "yeon",
-           "key": "가명",
-           "value": "이율"
-          }
+          "kind": "attribute",
+          "entity": "yeon",
+          "key": "가명",
+          "value": "이율"
          },
          "at": {
           "event": "ev-forge-papers",
@@ -144,11 +143,10 @@
       "entity": "yeon",
       "that": {
        "fluent": {
-        "relation": {
-         "a": "yeon",
-         "relation": "아들",
-         "b": "juhyeong"
-        }
+        "kind": "relation",
+        "a": "yeon",
+        "relation": "아들",
+        "b": "juhyeong"
        },
        "at": {
         "event": "ev-born-yeon",
@@ -229,11 +227,10 @@
       "entity": "seori",
       "that": {
        "fluent": {
-        "relation": {
-         "a": "yeon",
-         "relation": "아들",
-         "b": "juhyeong"
-        }
+        "kind": "relation",
+        "a": "yeon",
+        "relation": "아들",
+        "b": "juhyeong"
        },
        "at": {
         "event": "ev-born-yeon",

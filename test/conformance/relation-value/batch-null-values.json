@@ -47,12 +47,11 @@
     "id": "st_null",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "lia",
-       "relation": "calls",
-       "b": "kain",
-       "value": null
-      }
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": null
      },
      "at": "ev_meeting"
     }

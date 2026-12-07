@@ -4,11 +4,10 @@
   "constraints": {
    "/holds": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "calm"
     },
     "at": "ev_dawn"
    }
@@ -28,10 +27,9 @@
   "fluents": [
    {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood"
     },
     "at": "ev_dawn",
     "by": [],
@@ -45,11 +43,10 @@
    "/holds": {
     "not": {
      "fluent": {
-      "attribute": {
-       "entity": "kain",
-       "key": "mood",
-       "value": "calm"
-      }
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "calm"
      },
      "at": {
       "before": "ev_sulk"
@@ -61,10 +58,9 @@
   "fluents": [
    {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood"
     },
     "at": {
      "before": "ev_sulk"

@@ -46,11 +46,10 @@
    "label": "mara of the later stage is angry at ev_late",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "stage": "ev_arrive",
     "at": "ev_late"
@@ -60,11 +59,10 @@
    "label": "mara of her first stage is angry at ev_early",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "stage": "ev_birth",
     "at": "ev_early"
@@ -74,11 +72,10 @@
    "label": "mara of the later stage is angry at ev_early, which that stage does not hold",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "stage": "ev_arrive",
     "at": "ev_early"
@@ -89,11 +86,10 @@
    "proposition": {
     "not": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
      },
      "stage": "ev_arrive",
      "at": "ev_early"

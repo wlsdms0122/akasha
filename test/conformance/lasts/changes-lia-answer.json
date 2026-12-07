@@ -8,11 +8,10 @@
    "change": "start",
    "event": "ev_gift",
    "fluent": {
-    "attribute": {
-     "entity": "lia",
-     "key": "mood",
-     "value": "glad"
-    }
+    "kind": "attribute",
+    "entity": "lia",
+    "key": "mood",
+    "value": "glad"
    },
    "lapse": {
     "range": null,
@@ -56,11 +55,10 @@
    "change": "start",
    "event": "ev_praise",
    "fluent": {
-    "attribute": {
-     "entity": "lia",
-     "key": "mood",
-     "value": "glad"
-    }
+    "kind": "attribute",
+    "entity": "lia",
+    "key": "mood",
+    "value": "glad"
    },
    "lapse": {
     "range": {

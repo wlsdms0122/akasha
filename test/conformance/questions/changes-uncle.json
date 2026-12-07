@@ -1,8 +1,7 @@
 {
  "fluent": {
-  "relation": {
-   "relation": "calls",
-   "value": "uncle"
-  }
+  "kind": "relation",
+  "relation": "calls",
+  "value": "uncle"
  }
 }

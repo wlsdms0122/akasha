@@ -115,11 +115,10 @@
       "entity": "gal",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "yeon",
-         "key": "alias",
-         "value": "이율"
-        }
+        "kind": "attribute",
+        "entity": "yeon",
+        "key": "alias",
+        "value": "이율"
        },
        "at": {
         "event": "ev-forge",
@@ -132,11 +131,10 @@
       "entity": "yeon",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "yeon",
-         "key": "alias",
-         "value": "이율"
-        }
+        "kind": "attribute",
+        "entity": "yeon",
+        "key": "alias",
+        "value": "이율"
        },
        "at": {
         "event": "ev-forge",
@@ -303,11 +301,10 @@
         "knows": {
          "that": {
           "fluent": {
-           "attribute": {
-            "entity": "yeon",
-            "key": "alias",
-            "value": "이율"
-           }
+           "kind": "attribute",
+           "entity": "yeon",
+           "key": "alias",
+           "value": "이율"
           },
           "at": {
            "event": "ev-forge",
@@ -329,11 +326,10 @@
       "entity": "seori",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "yeon",
-         "key": "alias",
-         "value": "이율"
-        }
+        "kind": "attribute",
+        "entity": "yeon",
+        "key": "alias",
+        "value": "이율"
        },
        "at": {
         "event": "ev-forge",
@@ -491,11 +487,10 @@
       "knows": {
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "alias",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "alias",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge",
