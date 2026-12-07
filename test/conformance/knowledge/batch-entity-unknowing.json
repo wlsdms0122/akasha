@@ -1,5 +1,5 @@
 {
- "rationale": "kael learns in year 3 of every event mara takes part in, and a statement says he does not know of the poisoning",
+ "rationale": "kael learns in year 3 of every event that names mara, and a statement says he does not know of the poisoning",
  "ops": [
   {
    "op": "put",
@@ -41,7 +41,7 @@
       "kind": "learns",
       "entity": "kael",
       "of": {
-       "involves": "mara"
+       "entity": "mara"
       }
      }
     ]

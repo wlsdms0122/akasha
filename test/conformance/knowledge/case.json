@@ -32,7 +32,7 @@
    "ids": ["ev_arrive", "ev_depart", "ev_late", "ev_x", "st"]},
   {"batch": "batch-during-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_late", "ev_learn", "ev_poison", "st"]},
-  {"batch": "batch-involves-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
+  {"batch": "batch-entity-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_late", "ev_poison", "ev_spy", "st"]},
   {"batch": "batch-nobody-knows.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_funeral", "ev_learn", "st"]},

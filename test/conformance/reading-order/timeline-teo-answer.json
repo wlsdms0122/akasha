@@ -1,68 +1,62 @@
 {
-  "events": [
-    {
-      "id": "ev_dream",
-      "range": {
-        "earliest": null,
-        "latest": null
-      },
-      "truth": "true"
+ "events": [
+  {
+   "id": "ev_dream",
+   "range": {
+    "earliest": null,
+    "latest": null
+   }
+  },
+  {
+   "id": "ev_impact",
+   "range": {
+    "earliest": null,
+    "latest": null
+   }
+  },
+  {
+   "id": "ev_extinction",
+   "range": {
+    "earliest": null,
+    "latest": null
+   }
+  },
+  {
+   "id": "ev_exodus",
+   "range": {
+    "earliest": null,
+    "latest": null
+   }
+  },
+  {
+   "id": "ev_war",
+   "range": {
+    "earliest": {
+     "day": 1,
+     "month": 1,
+     "year": 5
     },
-    {
-      "id": "ev_impact",
-      "range": {
-        "earliest": null,
-        "latest": null
-      },
-      "truth": "true"
-    },
-    {
-      "id": "ev_extinction",
-      "range": {
-        "earliest": null,
-        "latest": null
-      },
-      "truth": "true"
-    },
-    {
-      "id": "ev_exodus",
-      "range": {
-        "earliest": null,
-        "latest": null
-      },
-      "truth": "true"
-    },
-    {
-      "id": "ev_war",
-      "range": {
-        "earliest": {
-          "day": 1,
-          "month": 1,
-          "year": 5
-        },
-        "latest": {
-          "day": 30,
-          "month": 12,
-          "year": 8
-        }
-      },
-      "truth": "true"
-    },
-    {
-      "id": "ev_battle",
-      "range": {
-        "earliest": {
-          "day": 1,
-          "month": 1,
-          "year": 5
-        },
-        "latest": {
-          "day": 30,
-          "month": 12,
-          "year": 6
-        }
-      },
-      "truth": "true"
+    "latest": {
+     "day": 30,
+     "month": 12,
+     "year": 8
     }
-  ]
+   }
+  },
+  {
+   "id": "ev_battle",
+   "range": {
+    "earliest": {
+     "day": 1,
+     "month": 1,
+     "year": 5
+    },
+    "latest": {
+     "day": 30,
+     "month": 12,
+     "year": 6
+    }
+   }
+  }
+ ]
 }

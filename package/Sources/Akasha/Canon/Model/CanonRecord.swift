@@ -14,6 +14,13 @@ struct CanonRecord: Equatable {
     let calendarValues: [CalendarValue]
     let object: JSONObject
     
+    /// Its `type`, as written.
+    var type: String? {
+        guard case let .string(type)? = object["type"] else { return nil }
+        
+        return type
+    }
+    
     var event: Event? {
         guard case let .event(event) = form else { return nil }
         

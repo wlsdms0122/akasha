@@ -17,6 +17,9 @@ protocol Question {
     
     /// Whether its answer reads the histories the records allow, so that work stopped in finding them bears on it.
     var readsHistories: Bool { get }
+    /// Whether this one, as its input asks it, answers once in a world with branches: where its type does, unless its
+    /// input reads the histories of a branch.
+    var isAnsweredOnceAsAsked: Bool { get }
     
     /// Reads the fields its row gives from `input`, reporting each value at fault there; `nil` where one is.
     init?(_ input: QuestionInput)
@@ -29,5 +32,9 @@ protocol Question {
 extension Question {
     var readsHistories: Bool {
         true
+    }
+    
+    var isAnsweredOnceAsAsked: Bool {
+        Self.isAnsweredOnce
     }
 }

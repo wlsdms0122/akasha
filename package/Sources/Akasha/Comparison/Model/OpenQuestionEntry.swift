@@ -3,19 +3,22 @@
 //  Akasha
 //
 
-/// An open question: its kind, its key as the strings compared in turn, the elements of an array each one of them, and
-/// the entry as JSON.
+/// An open question: its kind, its key as the strings compared in turn, the elements of an array each one of them, the
+/// entry as JSON, and the events it names: a `time` question's event, a `source` question's event and the events of
+/// its tellings and actings, and the events of a `route` question's stays.
 struct OpenQuestionEntry: Equatable {
     // MARK: - Property
     let kind: OpenQuestionKind
     let key: [String]
     let json: JSONValue
+    let events: [String]
     
     // MARK: - Initializer
-    init(kind: OpenQuestionKind, key: [String], json: JSONValue) {
+    init(kind: OpenQuestionKind, key: [String], json: JSONValue, events: [String] = []) {
         self.kind = kind
         self.key = key
         self.json = json
+        self.events = events
     }
     
     // MARK: - Public

@@ -16,7 +16,7 @@
      "year": 5
     }
    },
-   "truth": "open"
+   "picked": "open"
   },
   {
    "id": "ev_treaty",
@@ -34,7 +34,7 @@
      "year": 4
     }
    },
-   "truth": "true"
+   "picked": "true"
   },
   {
    "id": "ev_census",
@@ -52,7 +52,7 @@
      "year": 5
     }
    },
-   "truth": "true"
+   "picked": "true"
   }
  ]
 }

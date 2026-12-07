@@ -42,9 +42,11 @@ struct SourceQuestionReader {
             let by = needing.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }.map { JSONValue.string($0) }
             let topic: JSONMember
             let key: String
+            var events = needing.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
             if case let .event(event) = group.learning {
                 topic = JSONMember(name: "event", value: .string(event))
                 key = event
+                events.append(event)
             } else {
                 let written = group.written ?? .null
                 topic = JSONMember(name: "that", value: written)
@@ -57,7 +59,7 @@ struct SourceQuestionReader {
                 JSONMember(name: "by", value: .array(by))
             ]))
             
-            return OpenQuestionEntry(kind: .source, key: [group.entity, key], json: json)
+            return OpenQuestionEntry(kind: .source, key: [group.entity, key], json: json, events: events)
         }
     }
     

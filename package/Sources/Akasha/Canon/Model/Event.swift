@@ -100,6 +100,37 @@ struct Event: Equatable {
         return branches?.contains(branch) ?? true
     }
     
+    /// Whether the entity is a participant of it, is involved in it, or is named by one of its effects
+    /// (`Effect.named`).
+    func names(_ entity: String) -> Bool {
+        (participants ?? []).contains { $0.entity == entity }
+            || (involves ?? []).contains { $0.entity == entity }
+            || (effects ?? []).contains { $0.named.contains(entity) }
+    }
+    
+    /// Its place references, the event being `id`, each with the instants it holds: its `place` over the event, the
+    /// `place` of each entry of its `participants` over the entry's presence, and the `place` of each `location` effect
+    /// at the event's end.
+    func placeReferences(id: String) -> [PlaceReference] {
+        let start = TimePoint.event(id, .start)
+        let end = TimePoint.event(id, .end)
+        var references = place.map { [PlaceReference(place: $0, span: .span(start, end))] } ?? []
+        for (index, participant) in (participants ?? []).enumerated() {
+            guard let place = participant.place else { continue }
+            
+            let from = participant.from == nil ? start : .entry(id, index: index, .start)
+            let to = participant.to == nil ? end : .entry(id, index: index, .end)
+            references.append(PlaceReference(place: place, span: .span(from, to)))
+        }
+        for effect in effects ?? [] {
+            if case let .location(_, _, place, _, _) = effect {
+                references.append(PlaceReference(place: place, span: .span(end, end)))
+            }
+        }
+        
+        return references
+    }
+    
     /// The changes its `exists` effects make to `entity`, in the order of its effects.
     func stageChanges(of entity: String) -> [StageChange] {
         (effects ?? []).compactMap { effect in

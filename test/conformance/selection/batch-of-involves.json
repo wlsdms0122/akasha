@@ -1,0 +1,30 @@
+{
+ "rationale": "an event selector of a field it does not have",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 8,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": {
+       "involves": "kael"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

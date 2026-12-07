@@ -1,3 +1,5 @@
 {
- "entity": "mara"
+ "select": {
+  "entity": "mara"
+ }
 }

@@ -1,0 +1,21 @@
+{
+ "events": [
+  {
+   "id": "ev_voyage",
+   "range": {
+    "earliest": {
+     "year": 7,
+     "month": 1,
+     "day": 10,
+     "hour": 0
+    },
+    "latest": {
+     "year": 7,
+     "month": 1,
+     "day": 21,
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

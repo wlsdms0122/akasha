@@ -1,0 +1,403 @@
+{
+ "rationale": "a feast at the inn in the city, a harvest in the field, a wandering at the inn some time in year 5 and a rumour some time after the feast; teo tells kael of the feast at the inn in year 6; in year 7 the ship sails from the harbor in the city to the isle from day 10 to day 20, and kael dines in its cabin on day 12 and toasts there on day 22",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "spring",
+      "of": "year",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 6,
+      "to": 11
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 7
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_world",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_city",
+    "kind": "place",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_inn",
+    "kind": "place",
+    "within": "pl_city"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor",
+    "kind": "place",
+    "within": "pl_city"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_ship",
+    "kind": "place",
+    "within": "pl_harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_cabin",
+    "kind": "place",
+    "within": "pl_ship"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_isle",
+    "kind": "place",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_field",
+    "kind": "place",
+    "within": "pl_world"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_sea",
+    "a": "pl_harbor",
+    "b": "pl_isle",
+    "travel": {
+     "day": 4
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "teo",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kael",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "question",
+    "id": "q_ship",
+    "question": "Where did the ship go?",
+    "about": [
+     "pl_ship"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "place": "pl_inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "glad"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_harvest",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 2,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_field",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "teo",
+      "to": [
+       "mara"
+      ],
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wander",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5
+     }
+    },
+    "place": "pl_inn",
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rumour",
+    "summary": "s",
+    "time": {
+     "after": "ev_feast"
+    },
+    "place": "pl_inn"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_gossip",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "place": "pl_inn",
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_feast",
+      "from": "teo"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_isle"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 1,
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "sick"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_toast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 1,
+      "day": 22,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "kael"
+     }
+    ]
+   }
+  }
+ ]
+}

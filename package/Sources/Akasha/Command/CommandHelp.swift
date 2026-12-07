@@ -49,6 +49,16 @@ struct CommandHelp {
                         + "dry run would leave it, and the world is left as it was.",
                     #"In a world with branches an input may also hold "branch": <branch id>, and is then answered "#
                         + "in that branch alone.",
+                    #"<select> is {"type"?: <kind>, "entity"?: <entity id>, "place"?: <place id>, "during"?: "#
+                        + "<time>}, at least one: it keeps the entries of a list every field it holds picks. type "
+                        + "picks a record's type for find and search and an open question's kind for open, and the "
+                        + "other questions take none. entity, place and during are an <event selector>'s fields, and "
+                        + "pick an entry where they pick an event it rests on: for find and search the record where "
+                        + "it is an event, for timeline the event, for changes the change's event, for claims the "
+                        + "claim's event, and for open the events the open question names; one that rests on none is "
+                        + #"not picked. With place or during each entry holds "picked": "true" or "open", where it is "#
+                        + #"picked in every history or in some, and an id of find is then {"id": <id>, "picked": "#
+                        + "<truth>}.",
                     #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}: field points to a value at fault within the input, and problem "#
                         + #"is "missing", "extra", "form", "absent" or "mismatch", as at the shape and reference "#
@@ -116,7 +126,8 @@ struct CommandHelp {
         
         return #"  branches: in a world with branches, for a question asked without "branch", its answer in each "#
             + #"branch, as {"branches": [{"branch": <branch id>, ...}]}, each entry the answer's fields in that "#
-            + "branch beside branch; \(once.joined(separator: ", ")) answer once, whether branch is given or not"
+            + "branch beside branch; \(once.joined(separator: ", ")) answer once, whether branch is given or not, but "
+            + "find and search with a select that holds place or during"
     }
     
     /// Each resource limit with its default and what it counts, and where its value comes from.

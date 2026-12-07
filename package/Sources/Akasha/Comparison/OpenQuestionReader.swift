@@ -61,7 +61,7 @@ struct OpenQuestionReader {
             let range = world.history.timeRange(of: .event(record.id, .start))
             guard range.earliest == nil || range.latest == nil else { return nil }
             
-            return entry(.time, JSONMember(name: "event", value: .string(record.id)))
+            return entry(.time, JSONMember(name: "event", value: .string(record.id)), events: [record.id])
         }
     }
     
@@ -95,7 +95,7 @@ struct OpenQuestionReader {
     }
     
     /// The entry of a kind whose key is its one field beside `kind`.
-    private func entry(_ kind: OpenQuestionKind, _ member: JSONMember) -> OpenQuestionEntry {
+    private func entry(_ kind: OpenQuestionKind, _ member: JSONMember, events: [String] = []) -> OpenQuestionEntry {
         let key: String
         if case let .string(text) = member.value {
             key = text
@@ -107,6 +107,6 @@ struct OpenQuestionReader {
             member
         ]))
         
-        return OpenQuestionEntry(kind: kind, key: [key], json: json)
+        return OpenQuestionEntry(kind: kind, key: [key], json: json, events: events)
     }
 }

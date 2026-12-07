@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "ev_harvest/0",
+   "entity": "teo",
+   "truth": "true",
+   "picked": "true"
+  },
+  {
+   "claim": "ev_wander/0",
+   "entity": "kael",
+   "truth": "true",
+   "picked": "open"
+  }
+ ]
+}

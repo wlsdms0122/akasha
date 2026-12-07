@@ -1,3 +1,5 @@
 {
- "place": "pl_kingdom_b"
+ "select": {
+  "place": "pl_kingdom_b"
+ }
 }

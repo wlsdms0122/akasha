@@ -82,7 +82,7 @@ struct CanonValidatorTests {
                {"kind": "attribute", "entity": "mara", "stage": "ev_birth", "key": "eyes", "value": null},
                {"kind": "relation", "a": "mara", "relation": "member", "b": "guild", "ends": true},
                {"kind": "location", "entity": "mara", "place": "inn", "way": "walked"},
-               {"kind": "learns", "entity": "mara", "of": {"involves": "guild"},
+               {"kind": "learns", "entity": "mara", "of": {"entity": "guild"},
                 "from": {"entity": "mara", "stage": "ev_birth"}},
                {"kind": "learns", "entity": "mara", "that": {"did": {"event": "ev_birth"}}, "ends": true},
                {"kind": "says", "entity": "mara", "to": ["guild"],
