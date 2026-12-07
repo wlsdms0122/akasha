@@ -1,0 +1,47 @@
+{
+ "marks": {
+  "x": {
+   "time": {
+    "at": {
+     "year": 13
+    }
+   }
+  }
+ },
+ "items": [
+  {
+   "label": "sign at x",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "ana",
+      "key": "sign",
+      "value": {
+       "mark": "x"
+      }
+     }
+    },
+    "at": {
+     "mark": "x"
+    }
+   }
+  },
+  {
+   "label": "other sign at x",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "ana",
+      "key": "sign",
+      "value": {
+       "mark": "y"
+      }
+     }
+    },
+    "at": {
+     "mark": "x"
+    }
+   }
+  }
+ ]
+}
