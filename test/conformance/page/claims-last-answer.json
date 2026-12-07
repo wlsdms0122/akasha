@@ -1,0 +1,14 @@
+{
+ "claims": [
+  {
+   "claim": "ev_say/0",
+   "entity": "orin",
+   "truth": "true"
+  },
+  {
+   "claim": "ev_say/1",
+   "entity": "orin",
+   "truth": "false"
+  }
+ ]
+}

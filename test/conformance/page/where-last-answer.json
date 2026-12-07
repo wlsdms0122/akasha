@@ -1,0 +1,11 @@
+{
+ "places": [
+  {
+   "place": "inn",
+   "truth": "true",
+   "stays": [
+    "ev_feast"
+   ]
+  }
+ ]
+}

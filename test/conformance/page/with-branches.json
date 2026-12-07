@@ -1,0 +1,95 @@
+{
+ "rationale": "two branches, a fall in h0 alone, which Mara says happened in h0 and in both branches",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 25,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_say",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_fall"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rumor",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 20,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "mara",
+      "that": {
+       "did": {
+        "event": "ev_fall"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

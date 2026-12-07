@@ -1,0 +1,60 @@
+{
+ "rationale": "the heir is left undecided, an event lies some time after the feast, and Orin tells a tale nobody can judge",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "orin",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "question",
+    "id": "op_heir",
+    "question": "Who is the heir?",
+    "about": [
+     "mara"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "s",
+    "time": {
+     "after": "ev_feast"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tale",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "orin",
+      "that": {
+       "text": "the well is cursed"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
