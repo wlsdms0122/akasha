@@ -1,0 +1,21 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "age", "input": "age-scene.json", "status": 0, "answer": "age-scene-answer.json"},
+  {"ask": "where", "input": "where-scene.json", "status": 0, "answer": "where-scene-answer.json"},
+  {"ask": "between", "input": "between-scene-feast-end.json", "status": 0, "answer": "between-scene-feast-end-answer.json"},
+  {"ask": "timeline", "input": "timeline-after-scene.json", "status": 0, "answer": "timeline-after-scene-answer.json"},
+  {"ask": "find", "input": "find-all.json", "status": 0, "answer": "find-all-answer.json"},
+  {"ask": "open", "input": "open-time-after-fair.json", "status": 0, "answer": "open-time-after-fair-answer.json"},
+  {"ask": "find", "input": "find-never.json", "status": 1, "phase": "question", "reasons": "find-never-reasons.json"},
+  {"ask": "find", "input": "find-never-no-text.json", "status": 1, "phase": "question", "reasons": "find-never-no-text-reasons.json"},
+  {"ask": "between", "input": "between-nowhere.json", "status": 1, "phase": "question", "reasons": "between-nowhere-reasons.json"},
+  {"ask": "age", "input": "age-unmarked.json", "status": 1, "phase": "question", "reasons": "age-unmarked-reasons.json"},
+  {"ask": "order", "input": "order-scene.json", "status": 1, "phase": "question", "reasons": "order-scene-reasons.json"},
+  {"batch": "02-sign.json", "status": 0},
+  {"ask": "changes", "input": "changes-sign.json", "status": 0, "answer": "changes-sign-answer.json"},
+  {"ask": "changes", "input": "changes-sign-marked.json", "status": 0, "answer": "changes-sign-answer.json"},
+  {"ask": "truth", "input": "truth-sign.json", "status": 0, "answer": "truth-sign-answer.json"},
+  {"ask": "truth", "input": "truth-sign-marked.json", "status": 0, "answer": "truth-sign-marked-answer.json"}
+ ]
+}

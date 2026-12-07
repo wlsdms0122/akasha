@@ -1,0 +1,36 @@
+{
+ "events": [
+  {
+   "id": "ev_fair",
+   "range": {
+    "earliest": {
+     "year": 11,
+     "month": 2,
+     "day": 1
+    },
+    "latest": {
+     "year": 11,
+     "month": 2,
+     "day": 1
+    }
+   },
+   "picked": "true"
+  },
+  {
+   "id": "ev_rumor",
+   "range": {
+    "earliest": {
+     "year": 11,
+     "month": 1,
+     "day": 1
+    },
+    "latest": {
+     "year": 11,
+     "month": 12,
+     "day": 30
+    }
+   },
+   "picked": "open"
+  }
+ ]
+}

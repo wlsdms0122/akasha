@@ -1,0 +1,11 @@
+{
+ "fluent": {
+  "attribute": {
+   "entity": "ana",
+   "key": "sign",
+   "value": {
+    "mark": "x"
+   }
+  }
+ }
+}
