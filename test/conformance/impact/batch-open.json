@@ -8,7 +8,7 @@
   {
    "op": "put",
    "record": {
-    "type": "open",
+    "type": "question",
     "id": "op_heir",
     "question": "Who is the heir?",
     "about": [

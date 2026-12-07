@@ -87,7 +87,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### What is still undecided
 
-`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `open` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
+`open`, `{}` or `{"kind": "time"}`: the questions the records leave open, the `question` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
 
 ### Why an answer is open
 
@@ -96,11 +96,11 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 - A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"relation": {"a": "ada", "b": "cole", "relation": "spouse"}}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
 - An event with no end. "Cole knows of the fire on the 20th" is open: under `true` the telling's end is from the 14th, under `false` from the 21st. The telling's end is unbounded, and so is what it changes. A bound on its end decides it.
 
-### When an answer is undecided or cut
+### When an answer is undecided or reaches a limit
 
-`"undecided"` means Akasha did not decide a truth, a solver's `unknown`: the records may make it true or false, and Akasha stopped before it found out. Akasha bounds its work by resource limits, each a count of one kind of work, such as `visits`, the branches one search for a history visits; `akasha help` lists them with their defaults. Where some work stopped at a limit, the output is **cut** and names the limits that stopped it: `"cut": ["visits"]`. A cut output is exact in what it decides, but an `"undecided"` in it may be decided under larger limits, and its ranges may be wider than the exact ones. An `"undecided"` in an output that is not cut stays undecided under any limits. To go further:
+`"undecided"` means Akasha did not decide a truth, a solver's `unknown`: the records may make it true or false, and Akasha stopped before it found out. Akasha bounds its work by resource limits, each a count of one kind of work, such as `visits`, the branches one search for a history visits; `akasha help` lists them with their defaults. Where some work stopped at a limit, the output names the limits that stopped it in `limits_reached`: `"limits_reached": ["visits"]`. An output that reached a limit is exact in what it decides, but an `"undecided"` in it may be decided under larger limits, and its ranges may be wider than the exact ones. An `"undecided"` in an output that reached no limit stays undecided under any limits. To go further:
 
-- Raise the limits `cut` names, for one command with `--limit`, or for every command in `~/.config/akasha/config.toml`:
+- Raise the limits `limits_reached` names, for one command with `--limit`, or for every command in `~/.config/akasha/config.toml`:
 
   ```
   echo '{}' | akasha ask rivers.akasha claims --limit visits=2000000
@@ -111,7 +111,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
   visits = 2_000_000
   ```
 
-  `--limit` is over the config file, and the config file over the defaults. Raising one limit can make Akasha read more exactly, which may then stop at another limit; `cut` names it, and you raise that one too.
+  `--limit` is over the config file, and the config file over the defaults. Raising one limit can make Akasha read more exactly, which may then stop at another limit; `limits_reached` names it, and you raise that one too.
 - Narrow with `truth`'s `subset`, naming the records that bear on the item, such as the events `timeline` gives for a person or a period. Akasha then reads the item over those records alone, a smaller search, and a `"true"` or `"false"` it finds there holds in the world.
 - Ask a narrower question: a `truth` of one item rather than `claims` of the whole world.
 
@@ -221,11 +221,11 @@ The canon is an open world: a record not yet written is not evidence. Before a f
 
 A **claim** is not a record. It is the proposition of a `says` effect, or of a `believes` effect without `ends`, named `<event id>/<n>` with *n* the effect's index in `effects`. A claim never refuses a batch; Akasha computes its truth. Reordering an event's effects renames its claims.
 
-### Rule, open question, branch
+### Rule, question, branch
 
 ```json
 {"type": "rule", "id": "rl_millers", "text": "Only a guild miller may grind grain inside Millford."}
-{"type": "open", "id": "op_fire_cause", "question": "Who started the fire?", "about": ["ev_fire"]}
+{"type": "question", "id": "op_fire_cause", "question": "Who started the fire?", "about": ["ev_fire"]}
 {"type": "branch", "id": "br_leaves", "summary": "Bram goes back to Millford"}
 ```
 
@@ -294,7 +294,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 |---|---|---|
 | `record` | `{"id"}` | `{"record", "start"?, "end"?}`: the record, with an event's ranges |
 | `find` | `{"text"}` | `{"ids"}`: records whose id, name, alias, summary or question contains the text |
-| `search` | `{"text", "limit"?}` | `{"reference": true, "hits": [{"id", "score"}]}`, best first |
+| `search` | `{"text", "limit"?}` | `{"exact": false, "hits": [{"id", "score"}]}`, best first |
 | `timeline` | `{"entity"?, "place"?, "during"?}`, at least one | `{"events": [{"id", "range", "truth"}]}`, in the order of their starts |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length |
 | `order` | `{"a", "b"}` (event ids) | `{"order": "before" or "after" or "open"}` |
@@ -305,7 +305,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `truth` | `{"items": [{"label", "proposition"}], "marks"?, "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
-| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `open` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
+| `open` | `{"kind"?}` | `{"questions": [{"kind", ...}]}`, of `kind` alone where given: `question` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case Akasha did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item. An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.

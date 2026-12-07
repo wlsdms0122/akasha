@@ -23,7 +23,7 @@ struct TimeNetwork {
     /// The truth nodes the constraints define.
     private let defined: [Int]
     
-    /// Whether a placement is found, none is left, the search is cut before either, or the network it settles leaves
+    /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
     /// no placement found.
     var outcome: SearchOutcome {
         let (found, isComplete) = searched(isWitness: true)
@@ -31,7 +31,7 @@ struct TimeNetwork {
         return outcome(of: found, isComplete: isComplete)
     }
     
-    /// Whether a placement may be left: a search cut at the `visits` limit, or a network settled, counts as leaving
+    /// Whether a placement may be left: a search stopped at the `visits` limit, or a network settled, counts as leaving
     /// one.
     var hasHistory: Bool {
         let (found, isComplete) = searched(isWitness: true)
@@ -77,7 +77,7 @@ struct TimeNetwork {
     
     // MARK: - Public
     /// The network under each choice of children that leaves a placement. A search that finds more than
-    /// `solutions` of them, or is cut, leaves choices unvisited whose placements may lie outside every one found, so
+    /// `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one found, so
     /// the network without the choices, which holds in every placement, then stands for them all.
     func solutions() -> [DistanceMatrix] {
         let (found, isComplete) = searched(isWitness: false)
@@ -95,7 +95,7 @@ struct TimeNetwork {
     
     /// Every solution, each the network under one choice of children that leaves a placement, whose placements
     /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
-    /// `nil` where the search finds more than `solutions` of them or is cut, as it then leaves choices unvisited.
+    /// `nil` where the search finds more than `solutions` of them or stops, as it then leaves choices unvisited.
     func exhaustiveSolutions() -> [DistanceMatrix]? {
         let (found, isComplete) = searched(isWitness: false)
         
@@ -108,7 +108,7 @@ struct TimeNetwork {
     /// the first that meets every constraint.
     func witness() -> (outcome: SearchOutcome, placement: Placement?) {
         let (found, isComplete) = searched(isWitness: true)
-        guard !found.isEmpty else { return (outcome: isComplete ? .empty : .cut, placement: nil) }
+        guard !found.isEmpty else { return (outcome: isComplete ? .empty : .stopped, placement: nil) }
         
         var first: Placement?
         for network in found {
@@ -210,10 +210,10 @@ struct TimeNetwork {
     }
     
     /// A search that visits every choice and settles no network leaves no placement, and one that stops before and has
-    /// settled none was cut at the `visits` limit. A placement is found where one built within a network settled meets
+    /// settled none stopped at the `visits` limit. A placement is found where one built within a network settled meets
     /// every constraint.
     private func outcome(of found: [SettledNetwork], isComplete: Bool) -> SearchOutcome {
-        guard !found.isEmpty else { return isComplete ? .empty : .cut }
+        guard !found.isEmpty else { return isComplete ? .empty : .stopped }
         
         return found.contains(where: isPlaced) ? .found : .unconfirmed
     }

@@ -53,7 +53,7 @@ struct CommandHelp {
                     #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}."#
                 ] + limitDetails + [
-                    "Where a truth comes back undecided, ask again with the limits cut names raised, "
+                    "Where a truth comes back undecided, ask again with the limits in limits_reached raised, "
                         + #"or ask truth with "subset" naming the records that bear on it, "#
                         + "which decides it where they do."
                 ]
@@ -99,9 +99,9 @@ struct CommandHelp {
             "Work that stops at a limit leaves a truth undecided, and the time phase refuses only a conflict it has "
                 + "found.",
             "A larger limit decides more, and never changes what is decided.",
-            #"Where some work stopped at a limit, the output's top-level object also holds "cut", the names of the "#
-                + "limits it stopped at; a range is then an outer bound and a list of fluents may hold more than "
-                + "are in force."
+            #"Where some work stopped at a limit, the output's top-level object also holds "limits_reached", "#
+                + "the names of the limits it stopped at; a range is then an outer bound and a list of fluents "
+                + "may hold more than are in force."
         ]
     }
     
@@ -129,8 +129,8 @@ struct CommandHelp {
                 + "table [limits] of lines <name> = <n>, such as visits = 1_000_000, and # comments.",
             "",
             "A small limit answers quickly, and a larger one decides what a small one leaves undecided. "
-                + #"An output made where some work stopped at a limit holds "cut", the names of the limits it "#
-                + #"stopped at, such as "cut": ["visits"]."#
+                + #"An output made where some work stopped at a limit holds "limits_reached", the names of the "#
+                + #"limits it stopped at, such as "limits_reached": ["visits"]."#
         ]
     }
     

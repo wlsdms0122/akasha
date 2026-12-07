@@ -7,21 +7,21 @@ makes with `akasha init`. A step applies a batch file, or asks a question its in
 to the case's folder read on standard input:
 
     {"batch": <path>, "dryRun"?: true, "options"?: [<string>], "status": 0 | 1, "phase"?: <phase>, "ids"?: [<id>],
-     "reasons"?: <path>, "impact"?: <path>, "cut"?: [<name>]}
+     "reasons"?: <path>, "impact"?: <path>, "limits_reached"?: [<name>]}
     {"ask": <question>, "input": <path>, "with"?: <path>, "options"?: [<string>], "status": 0 | 1 | 2,
-     "phase"?: <phase>, "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>, "cut"?: [<name>]}
+     "phase"?: <phase>, "ids"?: [<id>], "reasons"?: <path>, "answer"?: <path>,
+     "limits_reached"?: [<name>]}
 
 `with` is a batch file the question is asked with (`ask --with`). `options` are arguments added after the command's
 others, such as `["--limit", "visits=1"]`. `status` is the exit status the step expects. For a refusal, `phase` is the phase
 it expects to refuse at, `ids` the `id` of each of its reasons, in their order, and `reasons` a file holding the whole
 `reasons` array it expects, compared as JSON values, which tells apart reasons with no `id`, such as a check's.
 `impact` is a file holding the impact a batch step expects, that of the accepted batch or of a refusal at the checks
-phase, compared as JSON values but for `cut`. `answer` is a file holding the answer the question expects, compared as
-JSON values but for `cut`. `cut` is the names
-of the resource limits the output is expected to name as cut, `[]` where it is expected not to be cut; a step without
-it does not compare it, as which work stops at which limit is the implementation's. Every command runs with
-`XDG_CONFIG_HOME` set to an empty folder of the run's own, so no config file of the user's changes a case. Exits 0 when
-every step of every case gives what it expects.
+phase, compared as JSON values but for `limits_reached`. `answer` is a file holding the answer the question expects,
+compared as JSON values but for `limits_reached`. `limits_reached` is the names of the resource limits some work is
+expected to stop at, `[]` where none is expected to be reached; a step without it does not compare it, as which work
+stops at which limit is the implementation's. Every command runs with `XDG_CONFIG_HOME` set to an empty folder of the
+run's own, so no config file of the user's changes a case. Exits 0 when every step of every case gives what it expects.
 """
 
 import json
@@ -41,31 +41,31 @@ def run_step(executable, world, folder, step, environment):
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, folder, step) + cut_problems(result, step)
+    problems += refusal_problems(result, folder, step) + limits_problems(result, step)
     if "impact" in step and not problems:
         problems += impact_problems(result, folder, step)
     return problems + summary(result.stdout, problems)
 
 
 def impact_problems(result, folder, step):
-    """The problem of a batch step whose impact is not the one its `impact` file holds: the output but its `cut` where
-    the batch is accepted, and the refusal's `impact` where it refuses.
+    """The problem of a batch step whose impact is not the one its `impact` file holds: the output but its
+    `limits_reached` where the batch is accepted, and the refusal's `impact` where it refuses.
     """
     output = json.loads(result.stdout)
     impact = output.get("impact") if "refused" in output else output
     if isinstance(impact, dict):
-        impact = {name: value for name, value in impact.items() if name != "cut"}
+        impact = {name: value for name, value in impact.items() if name != "limits_reached"}
     with open(os.path.join(folder, step["impact"]), encoding="utf-8") as expected:
         if impact != json.load(expected):
             return [f"impact differs from {step['impact']}"]
     return []
 
 
-def cut_problems(result, step):
-    """The problem of an output whose `cut` is not the one the step expects; none where the step does not give `cut`
-    or the output is not an object.
+def limits_problems(result, step):
+    """The problem of an output whose `limits_reached` is not the one the step expects; none where the step does not
+    give `limits_reached` or the output is not an object.
     """
-    if "cut" not in step:
+    if "limits_reached" not in step:
         return []
     try:
         output = json.loads(result.stdout)
@@ -73,9 +73,9 @@ def cut_problems(result, step):
         return []
     if not isinstance(output, dict):
         return []
-    cut = output.get("cut", [])
-    if cut != step["cut"]:
-        return [f"cut {json.dumps(cut)}, expected {json.dumps(step['cut'])}"]
+    reached = output.get("limits_reached", [])
+    if reached != step["limits_reached"]:
+        return [f"limits_reached {json.dumps(reached)}, expected {json.dumps(step['limits_reached'])}"]
     return []
 
 
@@ -110,11 +110,11 @@ def run_question(executable, world, folder, step, environment):
     problems = []
     if result.returncode != step["status"]:
         problems.append(f"exit {result.returncode}, expected {step['status']}")
-    problems += refusal_problems(result, folder, step) + cut_problems(result, step)
+    problems += refusal_problems(result, folder, step) + limits_problems(result, step)
     if "answer" in step and not problems:
         with open(os.path.join(folder, step["answer"]), encoding="utf-8") as answer:
-            # `cut` is compared on its own, so an answer file holds the answer's other members.
-            answered = {name: value for name, value in json.loads(result.stdout).items() if name != "cut"}
+            # `limits_reached` is compared on its own, so an answer file holds the answer's other members.
+            answered = {name: value for name, value in json.loads(result.stdout).items() if name != "limits_reached"}
             if answered != json.load(answer):
                 problems.append(f"answer differs from {step['answer']}")
     return problems + summary(result.stdout, problems)

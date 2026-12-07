@@ -29,8 +29,8 @@ struct OpenQuestionReader {
     // MARK: - Private
     private func questions(of kind: OpenQuestionKind, in branch: String?) -> [OpenQuestionEntry] {
         switch kind {
-        case .open:
-            return openRecords(in: branch)
+        case .question:
+            return questionRecords(in: branch)
             
         case .time:
             return times(in: branch)
@@ -46,11 +46,11 @@ struct OpenQuestionReader {
         }
     }
     
-    private func openRecords(in branch: String?) -> [OpenQuestionEntry] {
+    private func questionRecords(in branch: String?) -> [OpenQuestionEntry] {
         world.canon.records.compactMap { record in
-            guard case .open = record.form, record.holds(in: branch) else { return nil }
+            guard case .question = record.form, record.holds(in: branch) else { return nil }
             
-            return entry(.open, JSONMember(name: "id", value: .string(record.id)))
+            return entry(.question, JSONMember(name: "id", value: .string(record.id)))
         }
     }
     

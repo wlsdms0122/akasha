@@ -13,7 +13,7 @@ enum RecordType: String, CaseIterable {
     case statement
     case recurrence
     case rule
-    case open
+    case question
     case branch
     
     // MARK: - Initializer
