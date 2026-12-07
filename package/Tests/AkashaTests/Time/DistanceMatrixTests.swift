@@ -71,6 +71,53 @@ struct DistanceMatrixTests {
         #expect(Self.bounds(of: sut) == before)
     }
     
+    @Test("the cells changed since recording began, made over the start, give the same bounds")
+    func appliesChangedCells() {
+        // Given
+        var sut = DistanceMatrix(count: 4)
+        _ = sut.tighten(from: 0, to: 1, Bound(5))
+        sut.record()
+        let start = sut.unrecorded
+        _ = sut.tighten(from: 1, to: 2, Bound(3, isStrict: true))
+        _ = sut.tighten(from: 2, to: 3, Bound(-1))
+        _ = sut.tighten(from: 1, to: 2, Bound(2))
+        
+        // When
+        let changes = sut.changedCells
+        let applied = changes.map { start.applying($0) }
+        
+        // Then
+        #expect(changes.map { $0.indices == $0.indices.sorted() && Set($0.indices).count == $0.indices.count } == true)
+        #expect(applied.map(Self.bounds(of:)) == Self.bounds(of: sut))
+        #expect(applied.map(Self.bounds(of:)) != Self.bounds(of: start))
+        #expect(changes.map { sut.isBounding(Array(0..<4), as: $0, over: start) } == true)
+        #expect(changes.map { start.isBounding(Array(0..<4), as: $0, over: start) } == false)
+        #expect(changes.map { start.isBounding([0, 1], as: $0, over: start) } == true)
+    }
+    
+    @Test("an owned copy holds the same bounds in released storage, each added node bounded from no other")
+    func ownsReleasedStorage() {
+        // Given
+        var released = DistanceMatrix(count: 6)
+        _ = released.tighten(from: 0, to: 5, Bound(-3))
+        released.release()
+        var sut = DistanceMatrix(count: 3)
+        _ = sut.tighten(from: 0, to: 1, Bound(2, isStrict: true))
+        _ = sut.tighten(from: 1, to: 2, Bound(4))
+        
+        // When
+        let owned = sut.owned(growingBy: 2)
+        
+        // Then
+        #expect(owned.count == 5)
+        for from in 0..<5 {
+            for to in 0..<5 {
+                let expected = from < 3 && to < 3 ? sut.most(from: from, to: to) : from == to ? Bound(0) : nil
+                #expect(owned.most(from: from, to: to) == expected)
+            }
+        }
+    }
+    
     @Test("bounds too large to add exactly are closed over every path")
     func closesLargeBounds() {
         // Given
