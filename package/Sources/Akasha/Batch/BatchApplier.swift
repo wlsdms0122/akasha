@@ -51,19 +51,20 @@ struct BatchApplier<Validator: RecordValidator> {
     }
     
     /// The histories of the world as stored, for a question asked of it. A world whose version is earlier than the
-    /// implementation's is held to every phase and refuses with the first it fails, without an impact; any other
-    /// passed them when its last batch was accepted and is held to the phases up to the time phase, whose histories
-    /// the question reads.
+    /// implementation's is held to every phase and refuses with the first it fails, without an impact. Any other
+    /// passed them when its last batch was accepted: its records are read into their forms, and its histories are
+    /// found only where the question reads them.
     func stored() throws -> Validator.History {
         let world = try world()
         let copy = WorldCopy(records: world.records)
-        let history = try histories(of: copy, reasons: copy.records.flatMap { recordReasons(of: $0, in: copy) })
-        if world.version < .implementation {
-            do throws(PhaseRefusal<CheckReason>) {
-                try validator.check(history)
-            } catch {
-                throw Refusal.checks(error, impact: nil)
-            }
+        let reasons = copy.records.flatMap { recordReasons(of: $0, in: copy) }
+        guard world.version < .implementation else { return validator.stored(try canon(of: copy, reasons: reasons)) }
+        
+        let history = try histories(of: copy, reasons: reasons)
+        do throws(PhaseRefusal<CheckReason>) {
+            try validator.check(history)
+        } catch {
+            throw Refusal.checks(error, impact: nil)
         }
         
         return history
@@ -159,14 +160,7 @@ struct BatchApplier<Validator: RecordValidator> {
     
     /// Holds `copy` to the phases up to the time phase, `reasons` those the shape phase has found already.
     private func histories(of copy: WorldCopy, reasons: [ShapeReason]) throws(Refusal) -> Validator.History {
-        let canon: Validator.Canon
-        do throws(PhaseRefusal<ShapeReason>) {
-            canon = try validator.shape(copy)
-        } catch {
-            throw .shape(PhaseRefusal(reasons: written(reasons + error.reasons, in: copy)))
-        }
-        guard reasons.isEmpty else { throw .shape(PhaseRefusal(reasons: written(reasons, in: copy))) }
-        
+        let canon = try canon(of: copy, reasons: reasons)
         do throws(PhaseRefusal<ReferenceReason>) {
             try validator.reference(canon)
         } catch {
@@ -178,6 +172,19 @@ struct BatchApplier<Validator: RecordValidator> {
         } catch {
             throw .time(error)
         }
+    }
+    
+    /// Holds `copy` to the shape phase, `reasons` those it has found already.
+    private func canon(of copy: WorldCopy, reasons: [ShapeReason]) throws(Refusal) -> Validator.Canon {
+        let canon: Validator.Canon
+        do throws(PhaseRefusal<ShapeReason>) {
+            canon = try validator.shape(copy)
+        } catch {
+            throw .shape(PhaseRefusal(reasons: written(reasons + error.reasons, in: copy)))
+        }
+        guard reasons.isEmpty else { throw .shape(PhaseRefusal(reasons: written(reasons, in: copy))) }
+        
+        return canon
     }
     
     private func written(_ reasons: [ShapeReason], in copy: WorldCopy) -> [ShapeReason] {
