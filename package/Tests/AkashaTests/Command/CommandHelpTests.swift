@@ -152,6 +152,26 @@ struct CommandHelpTests {
         #expect(lines.contains(#"    input: {"event": <event id>} or {"that": <proposition>}"#))
     }
     
+    @Test("help of ask writes page once, with the list it cuts of each question that takes it and of no other")
+    func helpOfAskPage() {
+        // Given
+        let sut = Command(arguments: ["help", "ask"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        let lines = text.split(separator: "\n").filter { $0.hasPrefix("<page> is ") }
+        #expect(lines.count == 1)
+        for (name, type) in QuestionAsker.questions {
+            let named = lines.first?.contains(" of \(name)") ?? false
+            #expect(named == (type.list != nil), "\(name)")
+            if let list = type.list {
+                #expect(lines.first?.contains("\(list) of \(name)") == true, "\(name)")
+            }
+        }
+    }
+    
     @Test("help of apply lists each record type the reader knows with its fields, and the forms of their values")
     func helpOfApply() {
         // Given
