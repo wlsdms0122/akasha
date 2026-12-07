@@ -24,11 +24,10 @@
     "id": "st_a",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "calm"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
      },
      "at": "ev_p"
     }
@@ -41,11 +40,10 @@
     "id": "st_b",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
      },
      "at": "ev_q"
     }

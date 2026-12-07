@@ -79,12 +79,11 @@
     "id": "st",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "mara",
-       "relation": "member",
-       "b": "guild",
-       "value": "novice"
-      }
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "novice"
      },
      "at": "ev_q"
     }

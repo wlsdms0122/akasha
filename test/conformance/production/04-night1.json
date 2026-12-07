@@ -424,11 +424,10 @@
       "entity": "juhyeong",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "baekho",
-         "key": "자물쇠",
-         "value": "못 다룸"
-        }
+        "kind": "attribute",
+        "entity": "baekho",
+        "key": "자물쇠",
+        "value": "못 다룸"
        },
        "at": "ev-n1-guildhall"
       },

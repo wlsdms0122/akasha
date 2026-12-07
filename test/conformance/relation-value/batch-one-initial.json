@@ -8,12 +8,11 @@
     "id": "st_prologue_nunim",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "lia",
-       "relation": "calls",
-       "b": "kain",
-       "value": "nunim"
-      }
+      "kind": "relation",
+      "a": "lia",
+      "relation": "calls",
+      "b": "kain",
+      "value": "nunim"
      },
      "at": "ev_prologue"
     }

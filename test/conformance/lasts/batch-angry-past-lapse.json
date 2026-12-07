@@ -136,11 +136,10 @@
     "id": "st_angry",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "kain",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry"
      },
      "at": {
       "at": {

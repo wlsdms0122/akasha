@@ -93,10 +93,11 @@ enum RecordHelp {
             + "in, or is named by an effect's own field in, not inside its that; place those with a place, a "
             + "participant's place or a location effect's place within the place; during those whose start the time "
             + "allows. place and during may pick an event in some histories and not in others.",
-        #"  <fluent> is {"attribute": {"entity": <entity id>, "key": <string>, "value": <value>}} or {"relation": "#
-            + #"{"a": <entity id>, "relation": <string>, "b": <entity id>, "value"?: <value but null>}}."#,
-        "  <fluent pattern> is a fluent with any of its fields left out, which matches every fluent that has the "
-            + "values it gives.",
+        #"  <fluent> is {"kind": "attribute", "entity": <entity id>, "key": <string>, "value": <value>} or "#
+            + #"{"kind": "relation", "a": <entity id>, "relation": <string>, "b": <entity id>, "value"?: <value but "#
+            + "null>}.",
+        "  <fluent pattern> is a fluent with any of its fields but kind left out, which matches every fluent of its "
+            + "kind that has the values it gives.",
         #"  <proposition> is one of these; an object below that names an entity may hold "stage"?: <event id> beside "#
             + "it:",
         #"    {"did": {"entity"?: <entity id>, "event": <event id>, "role"?: <string>}}: the entity took part in the "#

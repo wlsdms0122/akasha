@@ -8,11 +8,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "mara",
-         "relation": "calls",
-         "b": "king"
-        }
+        "kind": "relation",
+        "a": "mara",
+        "relation": "calls",
+        "b": "king"
        }
       },
       "values": [
@@ -26,11 +25,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "mara",
-         "relation": "calls",
-         "b": "king"
-        }
+        "kind": "relation",
+        "a": "mara",
+        "relation": "calls",
+        "b": "king"
        }
       },
       "values": [
@@ -49,11 +47,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "mara",
-         "relation": "serves",
-         "b": "king"
-        }
+        "kind": "relation",
+        "a": "mara",
+        "relation": "serves",
+        "b": "king"
        }
       },
       "values": [
@@ -65,11 +62,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "mara",
-         "relation": "serves",
-         "b": "king"
-        }
+        "kind": "relation",
+        "a": "mara",
+        "relation": "serves",
+        "b": "king"
        }
       },
       "values": [

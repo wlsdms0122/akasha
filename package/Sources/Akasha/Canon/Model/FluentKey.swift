@@ -26,11 +26,11 @@ enum FluentKey: Hashable {
     
     /// The key as JSON: a fluent written without `value`.
     var json: JSONValue {
-        .object(JSONObject(distinct: [JSONMember(name: name, value: .object(JSONObject(distinct: members)))]))
+        .object(JSONObject(distinct: [JSONMember(name: "kind", value: .string(kind))] + members))
     }
     
-    /// The member that names its form.
-    var name: String {
+    /// Its `kind`, which names its form.
+    var kind: String {
         switch self {
         case .attribute:
             return "attribute"

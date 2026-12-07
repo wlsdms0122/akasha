@@ -8,11 +8,10 @@
    "change": "start",
    "event": "ev_apology",
    "fluent": {
-    "attribute": {
-     "entity": "kain",
-     "key": "mood",
-     "value": "calm"
-    }
+    "kind": "attribute",
+    "entity": "kain",
+    "key": "mood",
+    "value": "calm"
    },
    "lived": null,
    "range": {
@@ -40,11 +39,10 @@
    "change": "start",
    "event": "ev_insult",
    "fluent": {
-    "attribute": {
-     "entity": "kain",
-     "key": "mood",
-     "value": "angry"
-    }
+    "kind": "attribute",
+    "entity": "kain",
+    "key": "mood",
+    "value": "angry"
    },
    "lapse": {
     "range": {
@@ -94,11 +92,10 @@
    "change": "start",
    "event": "ev_slap",
    "fluent": {
-    "attribute": {
-     "entity": "kain",
-     "key": "mood",
-     "value": "angry"
-    }
+    "kind": "attribute",
+    "entity": "kain",
+    "key": "mood",
+    "value": "angry"
    },
    "lapse": {
     "range": {

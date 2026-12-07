@@ -4,11 +4,10 @@
    "label": "guards at the watch: a start and a stop at one instant leave it stopped",
    "proposition": {
     "fluent": {
-     "relation": {
-      "a": "lia",
-      "relation": "guards",
-      "b": "kain"
-     }
+     "kind": "relation",
+     "a": "lia",
+     "relation": "guards",
+     "b": "kain"
     },
     "at": "ev_watch"
    }

@@ -441,11 +441,10 @@
      "in": "br_a",
      "holds": {
       "fluent": {
-       "relation": {
-        "a": "mara",
-        "relation": "member",
-        "b": "guild"
-       }
+       "kind": "relation",
+       "a": "mara",
+       "relation": "member",
+       "b": "guild"
       },
       "stage": "ev_birth",
       "at": "ev_meeting"

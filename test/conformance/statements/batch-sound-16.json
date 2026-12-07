@@ -117,11 +117,10 @@
     "id": "st",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "angry"
      },
      "stage": "ev_arrive",
      "at": "ev_q"

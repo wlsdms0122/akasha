@@ -4,11 +4,10 @@
    "label": "kael angry from year 3 to the end of year 4",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kael",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kael",
+     "key": "mood",
+     "value": "angry"
     },
     "at": [
      {
@@ -33,11 +32,10 @@
    "proposition": {
     "not": {
      "fluent": {
-      "attribute": {
-       "entity": "kael",
-       "key": "mood",
-       "value": "angry"
-      }
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "angry"
      },
      "at": [
       {

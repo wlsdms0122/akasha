@@ -6,11 +6,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "ada",
-         "b": "cole",
-         "relation": "spouse"
-        }
+        "kind": "relation",
+        "a": "ada",
+        "b": "cole",
+        "relation": "spouse"
        }
       },
       "values": [
@@ -22,11 +21,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "ada",
-         "b": "cole",
-         "relation": "spouse"
-        }
+        "kind": "relation",
+        "a": "ada",
+        "b": "cole",
+        "relation": "spouse"
        }
       },
       "values": [

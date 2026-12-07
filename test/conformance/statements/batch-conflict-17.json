@@ -24,12 +24,11 @@
     "id": "st_a",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "mara",
-       "relation": "member",
-       "b": "guild",
-       "value": "novice"
-      }
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "novice"
      },
      "at": "ev_p"
     }
@@ -42,11 +41,10 @@
     "id": "st_b",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "mara",
-       "relation": "member",
-       "b": "guild"
-      }
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild"
      },
      "at": "ev_p"
     }

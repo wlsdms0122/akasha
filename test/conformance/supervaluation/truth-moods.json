@@ -89,11 +89,10 @@
    "label": "mara angry at ev_c",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "at": "ev_c"
    }
@@ -102,11 +101,10 @@
    "label": "mara angry at ev_a",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "at": "ev_a"
    }
@@ -115,11 +113,10 @@
    "label": "mara calm at ev_a",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
     },
     "at": "ev_a"
    }
@@ -129,11 +126,10 @@
    "proposition": {
     "not": {
      "fluent": {
-      "attribute": {
-       "entity": "mara",
-       "key": "mood",
-       "value": "calm"
-      }
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
      },
      "at": "ev_c"
     }
@@ -143,11 +139,10 @@
    "label": "mara angry at ev_free",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "at": "ev_free"
    }
@@ -156,11 +151,10 @@
    "label": "mara angry on day 2",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {

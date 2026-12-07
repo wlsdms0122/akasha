@@ -95,11 +95,10 @@
   "constraints": {
    "/holds": {
     "fluent": {
-     "relation": {
-      "a": "oren",
-      "relation": "member",
-      "b": "guild"
-     }
+     "kind": "relation",
+     "a": "oren",
+     "relation": "member",
+     "b": "guild"
     },
     "at": "ev_feast"
    }
@@ -127,11 +126,10 @@
   "fluents": [
    {
     "fluent": {
-     "relation": {
-      "a": "oren",
-      "relation": "member",
-      "b": "guild"
-     }
+     "kind": "relation",
+     "a": "oren",
+     "relation": "member",
+     "b": "guild"
     },
     "at": "ev_feast",
     "by": [

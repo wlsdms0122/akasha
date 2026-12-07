@@ -85,6 +85,6 @@ struct StageWindowTests {
     }
     
     private static func fluent(_ value: String, at moment: String) -> String {
-        #"{"fluent": {"attribute": {"entity": "kael", "key": "mood", "value": "\#(value)"}}, "at": \#(moment)}"#
+        #"{"fluent": {"kind": "attribute", "entity": "kael", "key": "mood", "value": "\#(value)"}, "at": \#(moment)}"#
     }
 }

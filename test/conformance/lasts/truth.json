@@ -4,11 +4,10 @@
    "label": "angry on day 2: the week has not run out",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {
@@ -25,11 +24,10 @@
    "label": "angry on day 4: the apology stopped it",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {
@@ -46,11 +44,10 @@
    "label": "calm on day 4: the apology started it",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "calm"
     },
     "at": {
      "at": {
@@ -67,11 +64,10 @@
    "label": "angry on day 10 at 13:00, an hour after the slap",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {
@@ -88,11 +84,10 @@
    "label": "angry on day 10 at 14:30, where the slap's lapse may lie",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {
@@ -109,11 +104,10 @@
    "label": "angry on day 10 at 15:30, past the slap's lapse",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "angry"
     },
     "at": {
      "at": {
@@ -130,11 +124,10 @@
    "label": "calm on day 10 at 15:30: the lapse starts no value",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "kain",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "kain",
+     "key": "mood",
+     "value": "calm"
     },
     "at": {
      "at": {
@@ -211,11 +204,10 @@
    "label": "lia trusts kain on day 14 at 12:00",
    "proposition": {
     "fluent": {
-     "relation": {
-      "a": "lia",
-      "relation": "trusts",
-      "b": "kain"
-     }
+     "kind": "relation",
+     "a": "lia",
+     "relation": "trusts",
+     "b": "kain"
     },
     "at": {
      "at": {

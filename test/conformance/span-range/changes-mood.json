@@ -1,8 +1,7 @@
 {
  "fluent": {
-  "attribute": {
-   "entity": "kain",
-   "key": "mood"
-  }
+  "kind": "attribute",
+  "entity": "kain",
+  "key": "mood"
  }
 }

@@ -8,11 +8,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "lia",
-         "relation": "calls",
-         "b": "kain"
-        }
+        "kind": "relation",
+        "a": "lia",
+        "relation": "calls",
+        "b": "kain"
        }
       },
       "values": [
@@ -26,11 +25,10 @@
      {
       "of": {
        "initial": {
-        "relation": {
-         "a": "lia",
-         "relation": "calls",
-         "b": "kain"
-        }
+        "kind": "relation",
+        "a": "lia",
+        "relation": "calls",
+        "b": "kain"
        }
       },
       "values": [

@@ -103,7 +103,7 @@ struct CanonValidatorTests {
             """#,
             #"""
             {"type": "statement", "id": "st_b", "holds": {"in": "br_a", "holds": {
-              "fluent": {"relation": {"a": "mara", "relation": "member", "b": "guild"}}, "stage": "ev_birth",
+              "fluent": {"kind": "relation", "a": "mara", "relation": "member", "b": "guild"}, "stage": "ev_birth",
               "at": "ev_meeting"}}}
             """#,
             #"""
@@ -204,7 +204,7 @@ struct CanonValidatorTests {
             """#,
             #"""
             {"type": "statement", "id": "st",
-             "holds": {"fluent": {"relation": {"a": "lia", "relation": "calls", "b": "kain", "value": false}},
+             "holds": {"fluent": {"kind": "relation", "a": "lia", "relation": "calls", "b": "kain", "value": false},
                        "at": "ev"}}
             """#
         )

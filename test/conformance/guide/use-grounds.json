@@ -4,11 +4,10 @@
    "label": "Ada and Cole are married in year 319",
    "proposition": {
     "fluent": {
-     "relation": {
-      "a": "ada",
-      "relation": "spouse",
-      "b": "cole"
-     }
+     "kind": "relation",
+     "a": "ada",
+     "relation": "spouse",
+     "b": "cole"
     },
     "at": {
      "at": {
