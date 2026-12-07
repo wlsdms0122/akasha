@@ -179,6 +179,7 @@ struct TimeFormReaderTests {
     private func distance(to node: Int, table: PointTable, atoms: [TimeAtom]) -> DistanceRange? {
         TimeNetwork(nodeCount: table.count, constraints: [TimeConstraint(atoms)])
             .solutions()
+            .found
             .first?
             .distance(from: 0, to: node)
     }

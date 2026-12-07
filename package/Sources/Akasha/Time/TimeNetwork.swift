@@ -28,17 +28,17 @@ struct TimeNetwork {
     /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
     /// no placement found.
     var outcome: SearchOutcome {
-        let (found, isComplete) = searched(isWitness: true)
+        let (found, stop) = searched(isWitness: true)
         
-        return outcome(of: found, isComplete: isComplete)
+        return outcome(of: found, isComplete: stop == nil)
     }
     
     /// Whether a placement may be left: a search stopped at the `visits` limit, or a network settled, counts as leaving
     /// one.
     var hasHistory: Bool {
-        let (found, isComplete) = searched(isWitness: true)
+        let (found, stop) = searched(isWitness: true)
         
-        return !isComplete || !found.isEmpty
+        return stop != nil || !found.isEmpty
     }
     
     /// The network settled under the atoms outside every disjunction; `nil` where they leave no placement.
@@ -83,28 +83,54 @@ struct TimeNetwork {
     // MARK: - Public
     /// The network under each choice of children that leaves a placement. A search that finds more than
     /// `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one found, so
-    /// the network without the choices, which holds in every placement, then stands for them all.
-    func solutions() -> [DistanceMatrix] {
-        let (found, isComplete) = searched(isWitness: false)
+    /// the network without the choices, which holds in every placement, then holds them all with those found.
+    func solutions() -> Solutions {
+        let (found, stop) = searched(isWitness: false)
         
-        return solutions(of: found, isComplete: isComplete)
+        return solutions(of: found, stop: stop)
     }
     
     /// The solutions, and the outcome of the search for them.
-    func searched() -> (solutions: [DistanceMatrix], outcome: SearchOutcome) {
-        let (found, isComplete) = searched(isWitness: false)
-        let outcome = outcome(of: found, isComplete: isComplete)
+    func searched() -> (solutions: Solutions, outcome: SearchOutcome) {
+        let (found, stop) = searched(isWitness: false)
+        let outcome = outcome(of: found, isComplete: stop == nil)
         
-        return (solutions: solutions(of: found, isComplete: isComplete), outcome: outcome)
+        return (solutions: solutions(of: found, stop: stop), outcome: outcome)
     }
     
     /// Every solution, each the network under one choice of children that leaves a placement, whose placements
     /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
     /// `nil` where the search finds more than `solutions` of them or stops, as it then leaves choices unvisited.
     func exhaustiveSolutions() -> [DistanceMatrix]? {
-        let (found, isComplete) = searched(isWitness: false)
+        let (found, stop) = searched(isWitness: false)
+        if let stop {
+            ResourceLimits.current.record([stop])
+            
+            return nil
+        }
         
-        return isComplete ? found.all.map(\.matrix) : nil
+        return found.all.map(\.matrix)
+    }
+    
+    /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, joined
+    /// with `known`, a range within the one over every solution: a branch and bound search, which passes over every
+    /// branch whose bounds the range so far covers. With the limit the search stopped at, where it stops before
+    /// visiting every branch it does not pass over.
+    func distance(
+        from: Int,
+        to: Int,
+        restricted restriction: SolutionRestriction,
+        joining known: DistanceRange?
+    ) -> (range: DistanceRange?, stop: ResourceLimit?) {
+        var incumbent: DistanceIncumbent? = DistanceIncumbent(
+            from: from,
+            to: to,
+            restriction: restriction,
+            range: known
+        )
+        let stop = searched(isWitness: false, incumbent: &incumbent).stop
+        
+        return (range: incumbent?.range, stop: stop)
     }
     
     /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint. Each
@@ -112,8 +138,8 @@ struct TimeNetwork {
     /// placement read finely and one read in whole granules; the first that lies on whole instants is given, or else
     /// the first that meets every constraint.
     func witness() -> (outcome: SearchOutcome, placement: Placement?) {
-        let (found, isComplete) = searched(isWitness: true)
-        guard !found.isEmpty else { return (outcome: isComplete ? .empty : .stopped, placement: nil) }
+        let (found, stop) = searched(isWitness: true)
+        guard !found.isEmpty else { return (outcome: stop == nil ? .empty : .stopped, placement: nil) }
         
         var first: Placement?
         for network in found.all {
@@ -204,31 +230,50 @@ struct TimeNetwork {
         return (atoms: conjuncts.atoms, choices: conjuncts.disjunctions.map { SearchChoice($0, isDefinition: false) })
     }
     
-    /// The networks the search settles, and whether it visits every choice. With `isWitness`, the search stops at the
-    /// first, and a choice one of whose children the bounds already meet is not branched on: a placement under any of
-    /// its children is one under that child too, as tightening by it changes nothing. The networks found
-    /// then only witness that a placement may be left. Without `isWitness`, each network found is held as its changes
-    /// over the root, as many may be.
-    private func searched(isWitness: Bool) -> (found: FoundNetworks, isComplete: Bool) {
+    /// The networks the search settles, and the limit it stopped at before visiting every choice. With `isWitness`, it
+    /// stops at the first and does not branch on a choice one of whose children the bounds already meet, as a placement
+    /// under any child is one under that child too; the networks found then only witness that a placement may be left,
+    /// and the limit is recorded. Without, each is held as its changes over the root, as many may be, and the limit is
+    /// left to what reads them.
+    private func searched(isWitness: Bool) -> (found: FoundNetworks, stop: ResourceLimit?) {
+        var incumbent: DistanceIncumbent?
+        let (found, stop) = searched(isWitness: isWitness, incumbent: &incumbent)
+        if isWitness, let stop {
+            ResourceLimits.current.record([stop])
+        }
+        
+        return (found: found, stop: stop)
+    }
+    
+    /// The search `searched(isWitness:)` runs, or, given an incumbent, one that joins each solution into it in place of
+    /// finding it.
+    private func searched(
+        isWitness: Bool,
+        incumbent: inout DistanceIncumbent?
+    ) -> (found: FoundNetworks, stop: ResourceLimit?) {
         guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
-            return (found: FoundNetworks(start: nil), isComplete: true)
+            return (found: FoundNetworks(start: nil), stop: nil)
         }
         defer { network.release() }
         
         network.record()
-        var found = FoundNetworks(start: isWitness ? nil : network.matrix.unrecorded)
+        let isFinding = !isWitness && incumbent == nil
+        var found = FoundNetworks(start: isFinding ? network.matrix.unrecorded : nil)
         var visits = 0
         let defined = Set(defined)
-        let isComplete = search(
+        var stop: ResourceLimit?
+        _ = search(
             &network,
             choices: choices,
-            compared: defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
+            compared: !isFinding || defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
             isWitness: isWitness,
             found: &found,
-            visits: &visits
+            incumbent: &incumbent,
+            visits: &visits,
+            stop: &stop
         )
         
-        return (found: found, isComplete: isComplete)
+        return (found: found, stop: stop)
     }
     
     /// A search that visits every choice and settles no network leaves no placement, and one that stops before and has
@@ -240,11 +285,16 @@ struct TimeNetwork {
         return found.contains(where: isPlaced) ? .found : .unconfirmed
     }
     
-    /// A search that stops before visiting every choice leaves choices unvisited, so the root stands for them all.
-    private func solutions(of found: FoundNetworks, isComplete: Bool) -> [DistanceMatrix] {
-        guard isComplete else { return root.map { [$0.matrix] } ?? [] }
+    /// A search that stops before visiting every choice leaves choices unvisited, so the root holds them all with those
+    /// found.
+    private func solutions(of found: FoundNetworks, stop: ResourceLimit?) -> Solutions {
+        let solutions = found.all.map(\.matrix)
+        guard let stop else { return Solutions(found: solutions) }
         
-        return found.all.map(\.matrix)
+        return Solutions(
+            found: solutions,
+            cut: (outer: root.map { [$0.matrix] } ?? [], network: self, restriction: .none, limit: stop)
+        )
     }
     
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
@@ -274,24 +324,34 @@ struct TimeNetwork {
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone; the network
-    /// is left changed where the search returns, for its caller to undo. Children whose every way reads `.unknown` go
-    /// last, so that a larger `visits` visits the same branches first. Without `isWitness`, definitions are settled
-    /// false where nothing else is left, and branched on only where that leaves no placement.
+    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, the network
+    /// left changed where the search returns. Children whose every way reads `.unknown` go last, so that a larger
+    /// `visits` visits the same branches first. Without `isWitness`, definitions are settled false where nothing else
+    /// is left, and branched on where that leaves none; given an incumbent, a branch it covers is passed over.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
         compared: [Int]?,
         isWitness: Bool,
         found: inout FoundNetworks,
-        visits: inout Int
+        incumbent: inout DistanceIncumbent?,
+        visits: inout Int,
+        stop: inout ResourceLimit?
     ) -> Bool {
         let limits = ResourceLimits.current
-        guard limits.allows(visits + 1, within: .visits) else { return false }
+        guard visits + 1 <= limits[.visits] else {
+            stop = .visits
+            
+            return false
+        }
         
         visits += 1
         var open = choices
         guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
+        if let incumbent, incumbent.covers(network.matrix) {
+            return true
+        }
+        
         let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
         guard let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) else {
             if !open.isEmpty {
@@ -306,14 +366,25 @@ struct TimeNetwork {
                         compared: compared,
                         isWitness: isWitness,
                         found: &found,
-                        visits: &visits
+                        incumbent: &incumbent,
+                        visits: &visits,
+                        stop: &stop
                     )
                 }
+            }
+            if incumbent != nil {
+                incumbent?.include(network.matrix)
+                
+                return true
             }
             if let compared, found.contains(bounding: compared, as: network) {
                 return true
             }
-            guard isWitness || limits.allows(found.count + 1, within: .solutions) else { return false }
+            guard isWitness || found.count + 1 <= limits[.solutions] else {
+                stop = .solutions
+                
+                return false
+            }
             
             found.append(network)
             
@@ -334,7 +405,9 @@ struct TimeNetwork {
                     compared: compared,
                     isWitness: isWitness,
                     found: &found,
-                    visits: &visits
+                    incumbent: &incumbent,
+                    visits: &visits,
+                    stop: &stop
                 )
                 guard isVisited else { return false }
             }
