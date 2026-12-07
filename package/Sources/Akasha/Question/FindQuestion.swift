@@ -8,6 +8,7 @@
 struct FindQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
+    static let list: String? = "ids"
     static let input = #"{"text": <string>, "select"?: <select>}"#
     static let answer = #"{"ids": [<id>]}"#
     static let answerFields = [

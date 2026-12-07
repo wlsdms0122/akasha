@@ -59,6 +59,7 @@ struct CommandHelp {
                         + #"not picked. With place or during each entry holds "picked": "true" or "open", where it is "#
                         + #"picked in every history or in some, and an id of find is then {"id": <id>, "picked": "#
                         + "<truth>}.",
+                    pageDetail,
                     #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
                         + #""problem": <problem>}]}}: field points to a value at fault within the input, and problem "#
                         + #"is "missing", "extra", "form", "absent" or "mismatch", as at the shape and reference "#
@@ -128,6 +129,18 @@ struct CommandHelp {
             + #"branch, as {"branches": [{"branch": <branch id>, ...}]}, each entry the answer's fields in that "#
             + "branch beside branch; \(once.joined(separator: ", ")) answer once, whether branch is given or not, but "
             + "find and search with a select that holds place or during"
+    }
+    
+    /// What `page` is and does, with the list it cuts of each question that takes it.
+    private static var pageDetail: String {
+        let lists = QuestionAsker.questions.compactMap { name, type in type.list.map { "\($0) of \(name)" } }
+        
+        return #"<page> is {"size": <positive integer>, "skip"?: <non-negative integer>}, skip 0 where not given. "#
+            + #"An input may hold "page": <page> where its answer lists the world's entries, which are the "#
+            + "\(lists.joined(separator: ", ")). The list then holds only its entries at positions skip to skip + "
+            + "size - 1, counted from 0 in its own order after select, and where entries follow them the answer "
+            + #"holds "more": <integer> beside it, how many follow; a skip past the end gives an empty list. In a "#
+            + "world with branches each branch's list is cut on its own. Without page the whole list is given."
     }
     
     /// Each resource limit with its default and what it counts, and where its value comes from.

@@ -4,7 +4,8 @@
 //
 
 /// Asks a question of a world: reads its input, refuses with every value at fault, and otherwise answers it, in a world
-/// with branches in the branch the input names or else in each branch.
+/// with branches in the branch the input names or else in each branch, with the list of each answer cut to the page
+/// the input gives.
 struct QuestionAsker {
     // MARK: - Property
     /// The questions this implementation answers, by name, in the order of their rows.
@@ -65,16 +66,17 @@ struct QuestionAsker {
         let question = type.init(input)
         let branches = world.canon.branches
         let branch = branches.isEmpty ? nil : input.reader.id(input.field("branch"), of: .branch)
+        let page = type.list == nil ? nil : Page(input.field("page"), reader: input.reader)
         let reasons = input.closedReasons()
         guard reasons.isEmpty, let question else { throw QuestionRefusal(reasons: reasons.isEmpty ? [whole] : reasons) }
         
         guard !branches.isEmpty, branch == nil, !question.isAnsweredOnceAsAsked else {
-            let answers = try question.answers(in: [branch])
+            let answers = try paged(question.answers(in: [branch]), by: page, list: type.list)
             
             return (answer: .object(JSONObject(distinct: answers.first ?? [])), readsHistories: question.readsHistories)
         }
         
-        let answers = try question.answers(in: branches)
+        let answers = try paged(question.answers(in: branches), by: page, list: type.list)
         let entries = zip(branches, answers).map { branch, members in
             JSONValue.object(JSONObject(distinct: [JSONMember(name: "branch", value: .string(branch))] + members))
         }
@@ -86,4 +88,10 @@ struct QuestionAsker {
     }
     
     // MARK: - Private
+    /// Each answer with its list `list` cut to `page`, where both are given.
+    private func paged(_ answers: [[JSONMember]], by page: Page?, list: String?) -> [[JSONMember]] {
+        guard let page, let list else { return answers }
+        
+        return answers.map { page.cut($0, list: list) }
+    }
 }
