@@ -1,0 +1,30 @@
+{
+ "rationale": "In the sixth month of year 12 Ana takes a sign whose value is the object {\"mark\": \"x\"}, a value of the author's",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sign",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 6,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ana",
+      "key": "sign",
+      "value": {
+       "mark": "x"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

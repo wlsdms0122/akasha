@@ -1,0 +1,23 @@
+{
+ "items": [
+  {
+   "label": "sign",
+   "proposition": {
+    "fluent": {
+     "attribute": {
+      "entity": "ana",
+      "key": "sign",
+      "value": {
+       "mark": "x"
+      }
+     }
+    },
+    "at": {
+     "at": {
+      "year": 13
+     }
+    }
+   }
+  }
+ ]
+}

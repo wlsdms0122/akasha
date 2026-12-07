@@ -22,7 +22,7 @@ A question whose input is not of its form, or that names an id the world does no
 {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "problem": <problem>}, ...]}}
 ```
 
-with one reason for each value at fault: `field` points to it within the input ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)), and `problem` is `"missing"`, `"extra"` or `"form"`, as at the shape phase of [AKASHA-1](../AKASHA-1/SPEC.md), `"absent"` or `"mismatch"`, as at its reference phase, `"time"`, for marks no history can place (below), or `"unbounded"`, for a `fit` whose answer would hold stretches without end (below). `"time"` and `"unbounded"` are found only where the input has no other reason. Reasons are ordered by `field` and then `problem`, in ascending code point order. The ids inside a `truth` item are the exception: they are not looked up (Items).
+with one reason for each value at fault: `field` points to it within the input ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)), and `problem` is `"missing"`, `"extra"` or `"form"`, as at the shape phase of [AKASHA-1](../AKASHA-1/SPEC.md), `"absent"` or `"mismatch"`, as at its reference phase, `"time"`, for marks no history can place (Marks), or `"unbounded"`, for a `fit` whose answer would hold stretches without end (below). `"time"` and `"unbounded"` are found only where the input has no other reason. Reasons are ordered by `field` and then `problem`, in ascending code point order. The ids inside a `truth` item are the exception: they are not looked up (Items).
 
 Every answer but one is **exact**: it follows from the records by the rules of these specs, and two implementations give equal answers, but for a truth one of them gives as `"undecided"` ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), and the instants a `fit` holds as undecided (Fit), which the other may have decided. Where an answer holds what is `"open"`, it holds what is `"undecided"` as well, with that truth. The answer of `search` is not exact: it ranks candidates by a method each implementation chooses, and it says so by holding `"exact": false` (Search). An answer, or a refusal, made where some of the work that made it stopped at a resource limit says so by holding `limits_reached`, the names of the limits that stopped it ([AKASHA-10](../AKASHA-10/SPEC.md#resource-limits)): it is exact in what it decides, but a truth `"undecided"` in it may be one that raising those limits decides, its ranges, lengths and ages are outer bounds, and a list read from where points may lie, such as the events `timeline` gives for a period, may hold more.
 
@@ -42,15 +42,25 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 | `stages` | `{"entity": <id>}` | `{"stages": [{"start": <id> \| null, "from": [<id>], "stops": [<id>], "lived": [<id>]}]}`: each stage of the entity ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)): the event of its start, `null` for a first stage whose start is not recorded, the events its start's `from` names in ascending code point order, none for a first stage, the events of the stops that belong to it in some history, and the events of its lived stretches in some history, ordered by `start` with `null` first. In a world with branches each entry also holds `from_branches`, for each event of its `from` in order the branch that event's stop is read in ([AKASHA-9](../AKASHA-9/SPEC.md#stages-across-branches)) |
 | `who` | `{"event": <event id>}` or `{"that": <proposition>}` | with `event`, `{"participants": [...], "involves": [...], "knowers": [{"entity": <id>, "ways": [{"way": <way>, "event": <id>, "lasts"?: <span>, "lapse"?: <lapse>}], "stops": [<id>]}]}`: its `participants` and `involves` as recorded and in the record's order, empty where it has none, and each entity with a way of knowing it or a stop of knowing it in every history, with each way's name ([AKASHA-4](../AKASHA-4/SPEC.md)) and the event that gives it, ordered as that table and then by event, and the events that give each stop. A `learns` way whose effect holds `lasts` holds that span or range of spans, as written, and the effect's lapse for knowing what the way is a way of knowing. With `that`, `{"knowers": [...]}` alone, of the same form: each entity with a way of knowing the proposition or a stop of knowing it in every history ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)), and, where the proposition is a `did` of an event and is not `"false"`, with a way of knowing that event or a stop of knowing it in every history. A way of knowing that event is listed under its own name with `"of": <event id>` beside `event`, after the ways of the same name and event without it, and the stops are those of the proposition and of that event |
 | `where` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"places": [{"place": <id>, "truth": "true" \| "open", "stays": [<id>]}]}`: each place where the `located` proposition of the entity, with `stage` where given, is `"true"`, and each where it is `"open"` and a stay makes it `true` in some history, with the events of the stays that make it so |
-| `truth` | `{"marks"?: {<name>: <mark>}, "subset"?: [<id>], "grounds"?: <boolean>, "items": [{"label": <string>, "proposition": <proposition>}]}` | `{"items": [{"label": <string>, "truth": <truth> \| "not-in-canon", "grounds"?: <grounds>}]}`: each item's truth (below), in the order asked, over the records `subset` names where it is given, and, with `"grounds": true`, what decides it ([Grounds](#grounds)) |
+| `truth` | `{"subset"?: [<id>], "grounds"?: <boolean>, "items": [{"label": <string>, "proposition": <proposition>}]}` | `{"items": [{"label": <string>, "truth": <truth> \| "not-in-canon", "grounds"?: <grounds>}]}`: each item's truth (below), in the order asked, over the records `subset` names where it is given, and, with `"grounds": true`, what decides it ([Grounds](#grounds)) |
 | `changes` | `{"fluent": <fluent pattern>, "select"?: <select>}` | `{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" \| "stop", "range": <range>, "ages": <ages> \| null, "lived": <length> \| null, "lasts"?: <span>, "lapse"?: <lapse>}]}`: every effect that starts or stops a fluent the pattern matches, of those `select` picks (below) |
 | `claims` | `{"entity"?: <id>, "select"?: <select>}` | `{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "lasts"?: <span>, "lapse"?: <lapse>}]}`: every claim ([AKASHA-2](../AKASHA-2/SPEC.md)), or, given an entity, every claim whose `says` or `believes` effect has it as `entity`, of those `select` picks, each with that effect's `entity` and its truth, and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, and, where its effect holds `lasts`, that span or range of spans, as written, and the effect's lapse for believing the claim |
 | `open` | `{"select"?: <select>}` | `{"questions": [<open question>]}`: the open questions `select` picks (below) |
 | `fit` | `{"event": <event id>, "point": "start" \| "end", "from"?: <date>, "to"?: <date>}` | `{"stretches": [<stretch>], "undecided": [<stretch>]}`: the stretches of world time where that point can lie with every other record kept and every check met, within `from` and `to`, and those not decided (below) |
 
-### Branches
+### View
 
-In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the input of every question may hold `"branch": <branch id>` beside the fields its row gives, and the question is then answered in that branch: over the records that hold there and the histories of that branch. A question without it is asked in each branch, and its answer is
+Every question is asked of a **view** of the world: the branch it is answered in and the marks added to the histories it reads. The input of every question may hold the view beside the fields its row gives:
+
+```
+"branch"?: <branch id>, "marks"?: {<name>: <mark>}
+```
+
+The view is read the same way for every question, and a row gives only what its question asks of the world so viewed. Each of its fields is read whole whatever the question, so a question whose answer reads no point of the histories still refuses for marks that leave none (Marks).
+
+#### Branches
+
+In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the input of every question may hold `"branch": <branch id>`, and the question is then answered in that branch: over the records that hold there and the histories of that branch. A question without it is asked in each branch, and its answer is
 
 ```
 {"branches": [{"branch": <branch id>, ...}]}
@@ -59,6 +69,43 @@ In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the input of every q
 each entry holding the fields of the answer in that branch beside `branch`, ordered by `branch`. `record`, `between`, `order` and `fit` read only the records and the one world clock, which every branch shares, and answer once whether `branch` is given or not; `record` gives the record with its `branches`. `find` and `search` answer once, and with `branch` hold only the records that hold in it; with a `select` that holds `place` or `during`, which read the histories of a branch, they are answered as `timeline` is.
 
 In a branch, `timeline`, `changes` and `claims` read the events that hold there. `who` of an event that does not hold in the branch has no `participants` and no `involves`, and its `knowers` are the entities that know it there along predecessors or by a way the records of that branch give ([AKASHA-9](../AKASHA-9/SPEC.md#knowing-across-branches)). A knower's ways and stops are those that count for its readings in the branch and for their predecessors, and each way also holds `branch`, the branch whose records give it. `stages` lists the stages in the branch, and `stage` in `age` or `where` that names a start whose event does not hold in the branch means no stage there.
+
+#### Marks
+
+A work shows its history from moments that are often no event of the canon: a part of a work set in some winter, a moment three days after a man arrived, the year's festival an entity says is already past. The input of every question may hold **marks**, points of the question's own, each under a name of the id grammar ([AKASHA-1](../AKASHA-1/SPEC.md#records)):
+
+```
+mark = {"time": <time>, "occurrence_of"?: <recurrence id>}
+```
+
+A mark lies where its time places a point ([AKASHA-8](../AKASHA-8/SPEC.md)), and with `occurrence_of` it is an occurrence of that recurrence as an event with `occurrence_of` is ([AKASHA-5](../AKASHA-5/SPEC.md)). Any anchor of the input, the time of a mark's included, may be `{"mark": <name>}` for the mark's point:
+
+| question | where a mark's point may stand |
+|---|---|
+| `between` | `from`, `to` |
+| `age`, `where` | `at`, as an anchor or inside a time |
+| `who` | the anchors of `that` |
+| `truth` | the anchors of an item's proposition |
+| a list question | the anchors of `select`'s `during` (Selection) |
+
+A field that takes an event id, such as `order`'s `a` and `b`, a `stage` or a `precedes`, takes no mark, as a mark is a point and not an event.
+
+Marks are added to the histories only while the question is answered, and never to the world. A mark is a point of the histories and no record, so no list of the world's entries holds it, and an answer, its grounds included, names a mark only by its name. Where the marks may lie at more than one place, the question is answered over every placement: a truth is `true` only when it holds wherever the marks may be, a range, a length or ages hold every placement, and a pick or a place is `"open"` where it holds at some placements and not at others. A question asked with marks reads the histories with them placed whatever its row, so its answer holds `limits_reached` where placing them stopped at a limit (Answers). `fit` reads the records alone, and its answer is the same with marks or without.
+
+The moment a part of a work takes place, in the seventh month of the people's calendar, and that year's festival, are:
+
+```
+{"moment": {"time": {"at": {"calendar": "cal_lunar", "month": 7}}},
+ "festival": {"time": {"after": {"mark": "moment"}, "offset": {"calendar": "cal_lunar", "year": 0}}, "occurrence_of": "rec_lantern"}}
+```
+
+and "this year's festival is already past" is the `truth` item `{"when": {"point": {"mark": "moment"}, "time": {"after": {"mark": "festival"}}}}`. With the same marks, "how old is she then" is `age` with `"at": {"mark": "moment"}`, and "what happened in the month after" is `timeline` with `"select": {"during": {"after": {"mark": "moment"}, "offset": {"calendar": "cal_lunar", "month": 1}}}`.
+
+Marks that leave no history refuse the question, with one reason at `/marks` whose problem is `"time"`. An anchor `{"mark": <name>}` whose name is not among the marks is not of its form.
+
+A mark is named by the anchor `{"mark": <name>}` and by nothing else. An object of that form where the input holds a value that is not an anchor, such as a relation's or an attribute's value in a fluent pattern or a proposition, is that value as written, with marks or without.
+
+So a scene's moment is named once in each question asked of it, and every question reads the world as the scene sees it.
 
 ### Selection
 
@@ -142,32 +189,11 @@ A **fluent pattern** is a fluent ([AKASHA-5](../AKASHA-5/SPEC.md)) with any of i
 
 The answer lays out what the records give, and judges nothing of it: the ages and the time lived at which each recorded general was made one, from which the asker sees whether one was the youngest. In round 11 whole years could not tell 16..17 from 17, and the asker needed `between` for each general to separate them. That is a fact of the records, not of the world, which may hold generals no record names.
 
-### Marks
-
-A work shows its history from moments that are often no event of the canon: a part of a work set in some winter, a moment three days after a man arrived, the year's festival an entity says is already past. `truth` may take **marks**, points of the question's own, each under a name of the id grammar ([AKASHA-1](../AKASHA-1/SPEC.md#records)):
-
-```
-mark = {"time": <time>, "occurrence_of"?: <recurrence id>}
-```
-
-A mark lies where its time places a point ([AKASHA-8](../AKASHA-8/SPEC.md)), and with `occurrence_of` it is an occurrence of that recurrence as an event with `occurrence_of` is ([AKASHA-5](../AKASHA-5/SPEC.md)). An item, and the time of a mark, may use the anchor `{"mark": <name>}` for the mark's point. Marks are added to the histories only while the items are answered, and never to the world. Where the marks may lie at more than one place, each item is answered over every placement, so an item is `true` only when it holds wherever the marks may be.
-
-The moment a part of a work takes place, in the seventh month of the people's calendar, and that year's festival, are:
-
-```
-{"moment": {"time": {"at": {"calendar": "cal_lunar", "month": 7}}},
- "festival": {"time": {"after": {"mark": "moment"}, "offset": {"calendar": "cal_lunar", "year": 0}}, "occurrence_of": "rec_lantern"}}
-```
-
-and "this year's festival is already past" is the item `{"when": {"point": {"mark": "moment"}, "time": {"after": {"mark": "festival"}}}}`.
-
-Marks that leave no history refuse the question, with one reason at `/marks` whose problem is `"time"`. An item or a mark's time that uses `{"mark": <name>}` for a name not among the marks is not of its form.
-
 ### Items
 
 An item of `truth` is answered with its proposition's truth ([AKASHA-2](../AKASHA-2/SPEC.md)). An item whose proposition names an id the world does not hold, or one whose record is not of the type or kind its field requires ([AKASHA-5](../AKASHA-5/SPEC.md#fields)), is answered `"not-in-canon"`, and the question does not refuse for it. An item's `label` is the asker's name for it, returned as given and not looked up.
 
-With `subset`, the ids of a **subset** of the records, each item's truth is taken over the time constraints of those records and of the marks alone, as the Note of [AKASHA-2](../AKASHA-2/SPEC.md#truth) gives: `"true"` where they allow no history with the proposition false, `"false"` where they allow none with it true, and `"undecided"` otherwise, as a history a subset allows may not be one the world allows. An item `"undecided"` over the whole world may be decided over a subset, such as the events `timeline` gives for a person, a place or a period, and a truth decided over a subset is the truth in the world.
+With `subset`, the ids of a **subset** of the records, each item's truth is taken over the time constraints of those records and of the view's marks alone (Marks), as the Note of [AKASHA-2](../AKASHA-2/SPEC.md#truth) gives: `"true"` where they allow no history with the proposition false, `"false"` where they allow none with it true, and `"undecided"` otherwise, as a history a subset allows may not be one the world allows. An item `"undecided"` over the whole world may be decided over a subset, such as the events `timeline` gives for a person, a place or a period, and a truth decided over a subset is the truth in the world.
 
 ### Grounds
 
@@ -175,7 +201,7 @@ With `"grounds": true`, an item whose truth is `"true"`, `"false"` or `"open"` h
 
 For `"true"` or `"false"`, `{"records": [<id>]}`: a subset over which the item has the same truth, its justification, found by a deletion filter as the time phase's minimal conflicting set is ([AKASHA-1](../AKASHA-1/SPEC.md#validation)): start from every record that adds a time constraint, or from those of `subset` where it is given, take them in ascending code point order of their ids, and drop each one where the remaining set still gives the truth. The ids are in ascending code point order. A subset's truth is the world's (Items), so these records alone decide the item, whatever else the world holds.
 
-For `"open"`, `{"true": [<projection>], "false": [<projection>]}`: what the histories in which the proposition is true hold apart from those in which it is false. A **projection** is `{"of": <thing>, "values": <values>}`, a thing and its values over the histories the records allow in which the proposition is true, under `true`, or false, under `false`. A thing is listed, on both sides, exactly where its values on the two sides differ. The things are each point of the world and of the marks, each length between two points of the anchors and events the proposition names, its inner propositions' included, and each thing a history fixes ([AKASHA-2](../AKASHA-2/SPEC.md#truth)) that the records or the proposition read, as the table gives. A thing nothing reads is free in every history, so its values are the same on both sides:
+For `"open"`, `{"true": [<projection>], "false": [<projection>]}`: what the histories in which the proposition is true hold apart from those in which it is false. A **projection** is `{"of": <thing>, "values": <values>}`, a thing and its values over the histories the records allow in which the proposition is true, under `true`, or false, under `false`. A thing is listed, on both sides, exactly where its values on the two sides differ. The things are each point of the world and of the view's marks, each length between two points of the anchors and events the proposition names, its inner propositions' included, and each thing a history fixes ([AKASHA-2](../AKASHA-2/SPEC.md#truth)) that the records or the proposition read, as the table gives. A thing nothing reads is free in every history, so its values are the same on both sides:
 
 | thing | values |
 |---|---|
@@ -237,6 +263,10 @@ Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and
 **Scene times as events of the canon.** In rounds 7 to 9 recorders had to put a quest's or an episode's moment into a copy of the world as an event, because propositions could anchor only on events. A work's moment is not the history's, and an event made for it would sit in the canon for every other work.
 
 **A verdict by the line's voice.** Each item could say how the work presents it, as narration, a thought or speech, and be answered `ok`, `contradicts` or `pov` (a character wrong or lying) from its truth. How a work reads a false line, a narrator's contradiction or a character's lie, is the work's: those voices belong to a narrative medium, and Akasha is not weighted toward any kind of work (A3 of [the criteria](../review/CRITERIA.md)). Such a verdict is a fixed function of the truth and a voice the asker supplies, so the asker derives it from the truth (A1).
+
+**Marks of `truth` alone.** An earlier draft gave marks to `truth` only, as the points its items are read at. A scene's moment is a property of the world read, not of one question: "how old is she in this scene", "where is he then" and "what happened in the month after it" are `age`, `where` and `timeline` at the same moment, and each would have needed marks of its own, or the moment an event of the canon. As part of the view, marks are read once for every question, as `branch` is, and any anchor of an input may name one. They stay points of the histories, so a list of the world's entries never holds one.
+
+**Any object `{"mark": <name>}` as a mark.** The input could be read with every object of that form, wherever it stands, taken for the mark's point. But a relation's or an attribute's value is any JSON value the author chooses, and an author's value of that form would then be read as a point, or refused where it names no mark. A mark is a point, so only a field that takes a point may name one.
 
 **A scene as an event in a batch given with `--with`.** It answers the same items, but the asker must invent an id and a record the canon will never hold for each point, and points placed from one another, such as a scene and that year's festival, become records of a batch that refer to one another by those ids. Marks are named within the one question that holds them and refer to one another there. A mark adds a point and nothing else.
 

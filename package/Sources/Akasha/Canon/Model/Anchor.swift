@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// An event's point a record names. A `mark` names one in a `truth` question only, so a record holding it is not of the
-/// form.
+/// An event's point a record or a question's input names. In an input, `{"mark": <name>}` names the start of the event
+/// of a mark of its view; a record's reader holds no marks, so a record naming one is not of the form.
 struct Anchor: Equatable {
     // MARK: - Property
     let event: String
@@ -25,8 +25,21 @@ struct Anchor: Equatable {
             self.init(event: event, point: bareIdPoint)
             return
         }
+        if case let .object(written) = field.value, written["mark"] != nil {
+            guard
+                written.members.count == 1,
+                case let .string(name)? = written["mark"],
+                let event = reader.marks[name]
+            else {
+                reader.report(.form, at: field.pointer)
+                return nil
+            }
+            
+            self.init(event: event, point: .start)
+            return
+        }
         guard var object = reader.object(field) else { return nil }
-        guard object.held(among: ["event", "mark"]) == ["event"] else {
+        guard object.holds("event") else {
             reader.report(.form, at: field.pointer)
             return nil
         }

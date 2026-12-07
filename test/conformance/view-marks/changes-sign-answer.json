@@ -1,0 +1,43 @@
+{
+ "changes": [
+  {
+   "event": "ev_sign",
+   "fluent": {
+    "attribute": {
+     "entity": "ana",
+     "key": "sign",
+     "value": {
+      "mark": "x"
+     }
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 12,
+     "month": 6,
+     "day": 1
+    },
+    "latest": {
+     "year": 12,
+     "month": 6,
+     "day": 1
+    }
+   },
+   "ages": {
+    "least": 11,
+    "most": 11
+   },
+   "lived": {
+    "least": {
+     "value": 4109,
+     "strict": true
+    },
+    "most": {
+     "value": 4111,
+     "strict": true
+    }
+   }
+  }
+ ]
+}

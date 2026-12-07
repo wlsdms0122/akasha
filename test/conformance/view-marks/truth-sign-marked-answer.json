@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "sign at x",
+   "truth": "true"
+  },
+  {
+   "label": "other sign at x",
+   "truth": "false"
+  }
+ ]
+}

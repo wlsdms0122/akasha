@@ -1,0 +1,19 @@
+{
+ "marks": {
+  "scene": {
+   "time": {
+    "after": {
+     "event": "ev_feast",
+     "point": "start"
+    },
+    "offset": {
+     "day": 2
+    }
+   }
+  }
+ },
+ "entity": "ana",
+ "at": {
+  "mark": "scene"
+ }
+}

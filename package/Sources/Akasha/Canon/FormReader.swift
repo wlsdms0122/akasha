@@ -10,13 +10,17 @@ final class FormReader {
     private(set) var problems: [FieldProblem] = []
     private(set) var references: [Reference] = []
     private(set) var calendarValues: [CalendarValue] = []
+    /// The id of each mark's event by the mark's name, for the marks of a question's view; a record's reader has none.
+    let marks: [String: String]
     
     var problemCount: Int {
         problems.count
     }
     
     // MARK: - Initializer
-    init() {}
+    init(marks: [String: String] = [:]) {
+        self.marks = marks
+    }
     
     // MARK: - Public
     func report(_ problem: ShapeProblem, at pointer: JSONPointer) {
