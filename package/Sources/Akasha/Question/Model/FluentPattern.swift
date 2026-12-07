@@ -3,8 +3,8 @@
 //  Akasha
 //
 
-/// A fluent pattern: a fluent with any of its fields left out, which matches every fluent of its form that has the
-/// values it gives.
+/// A fluent pattern: a fluent with any of its fields but `kind` left out, which matches every fluent of its kind that
+/// has the values it gives.
 enum FluentPattern: Equatable {
     // MARK: - Property
     case attribute(entity: String?, key: String?, value: JSONValue?)
@@ -14,39 +14,33 @@ enum FluentPattern: Equatable {
     init?(_ field: Field?, reader: FormReader) {
         guard let field, var object = reader.object(field) else { return nil }
         
-        let held = object.held(among: ["attribute", "relation"])
-        guard held.count == 1 else {
+        guard case let .string(kind) = object.field("kind")?.value, ["attribute", "relation"].contains(kind) else {
             reader.report(.form, at: field.pointer)
             return nil
         }
         
         let start = reader.problemCount
-        let pattern = held == ["attribute"]
-            ? FluentPattern(attributeOf: reader.object(object.field("attribute")), reader: reader)
-            : FluentPattern(relationOf: reader.object(object.field("relation")), reader: reader)
+        let pattern = kind == "attribute"
+            ? FluentPattern(attributeOf: &object, reader: reader)
+            : FluentPattern(relationOf: &object, reader: reader)
         object.close(in: reader)
         guard reader.problemCount == start, let pattern else { return nil }
         
         self = pattern
     }
     
-    private init?(attributeOf object: FieldObject?, reader: FormReader) {
-        guard var object else { return nil }
-        
+    private init?(attributeOf object: inout FieldObject, reader: FormReader) {
         let entityField = object.field("entity")
         let entity = reader.id(entityField, of: .entity)
         let keyField = object.field("key")
         let key = reader.string(keyField)
         let value = object.field("value")?.value
-        object.close(in: reader)
         guard entityField == nil || entity != nil, keyField == nil || key != nil else { return nil }
         
         self = .attribute(entity: entity, key: key, value: value)
     }
     
-    private init?(relationOf object: FieldObject?, reader: FormReader) {
-        guard var object else { return nil }
-        
+    private init?(relationOf object: inout FieldObject, reader: FormReader) {
         let entityField = object.field("a")
         let entity = reader.id(entityField, of: .entity)
         let relationField = object.field("relation")
@@ -55,7 +49,6 @@ enum FluentPattern: Equatable {
         let counterpart = reader.id(counterpartField, of: .entity)
         let valueField = object.field("value")
         let value = reader.value(valueField)
-        object.close(in: reader)
         guard
             entityField == nil || entity != nil,
             relationField == nil || relation != nil,
