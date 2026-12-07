@@ -73,7 +73,7 @@ An output of `apply`, `ask` or `import` **reached a limit** where some of the wo
 - a list read from where points may lie, such as the `by` of a refusal's `fluents` ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)), may hold more than the exact one;
 - an acceptance may be one that larger limits refuse.
 
-The impact of a batch compares the world before and the world after, each read under the command's resource limits ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limits. `ask` holds the stored world to the phases up to the time phase again, under its own resource limits ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)), so a world accepted under some limits may be refused under larger ones that find its records allow no history.
+The impact of a batch compares the world before and the world after, each read under the command's resource limits ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limits. `ask` does not hold a stored world to the phases again ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)). It finds the histories the world's records allow, under its own resource limits, only where the question reads them. A question without marks that reads none finds none, so no work stops in finding them: `record` of a record that is no event, `find` and `search` whose `select` holds neither `place` nor `during`, and `fit`, which places its point by the records alone. A world accepted under some limits may have no history under larger ones, and a question that reads its histories then refuses with the time phase's refusal.
 
 ## Interactions
 
