@@ -33,9 +33,9 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 | question | input | answer |
 |---|---|---|
 | `record` | `{"id": <id>}` | `{"record": <record>, "start"?: <range>, "end"?: <range>}`: the record, and for an event the ranges of its start and of its end |
-| `find` | `{"text": <string>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text |
-| `search` | `{"text": <string>, "limit"?: <positive integer>}` | `{"exact": false, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, best first, at most `limit` of them (below) |
-| `timeline` | `{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}`, at least one of the three | `{"events": [{"id": <id>, "range": <range>, "truth": "true" \| "open"}]}`: every event that each given field picks, each with the event's range, in the order of their starts ([Timeline](#timeline)) |
+| `find` | `{"text": <string>, "select"?: <select>}` | `{"ids": [<id>]}`: every record whose id, `name`, an alias, `summary` or `question` contains the text, of those `select` picks ([Selection](#selection)) |
+| `search` | `{"text": <string>, "limit"?: <positive integer>, "select"?: <select>}` | `{"exact": false, "hits": [{"id": <id>, "score": <number>}]}`: records ranked by how well their text matches the input's, of those `select` picks, best first, at most `limit` of them (below) |
+| `timeline` | `{"select": <select>}` | `{"events": [{"id": <id>, "range": <range>}]}`: every event `select` picks, each with the event's range, in the order of their starts ([Timeline](#timeline)) |
 | `between` | `{"from": <anchor>, "to": <anchor>}` | a length: from the point `from` names to the point `to` names |
 | `order` | `{"a": <event id>, "b": <event id>}` | `{"order": "before" \| "after" \| "open"}`: the order of `a` and `b` ([AKASHA-1](../AKASHA-1/SPEC.md)) |
 | `age` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"ages": <ages> \| null}`: the entity's ages at `at`, in the stage `stage` names or else in the stage a reference without it means there ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)), `null` where it has none there |
@@ -43,9 +43,9 @@ Ranges, lengths and ages are written as [AKASHA-8](../AKASHA-8/SPEC.md#ranges-le
 | `who` | `{"event": <event id>}` or `{"that": <proposition>}` | with `event`, `{"participants": [...], "involves": [...], "knowers": [{"entity": <id>, "ways": [{"way": <way>, "event": <id>, "lasts"?: <span>, "lapse"?: <lapse>}], "stops": [<id>]}]}`: its `participants` and `involves` as recorded and in the record's order, empty where it has none, and each entity with a way of knowing it or a stop of knowing it in every history, with each way's name ([AKASHA-4](../AKASHA-4/SPEC.md)) and the event that gives it, ordered as that table and then by event, and the events that give each stop. A `learns` way whose effect holds `lasts` holds that span or range of spans, as written, and the effect's lapse for knowing what the way is a way of knowing. With `that`, `{"knowers": [...]}` alone, of the same form: each entity with a way of knowing the proposition or a stop of knowing it in every history ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)), and, where the proposition is a `did` of an event and is not `"false"`, with a way of knowing that event or a stop of knowing it in every history. A way of knowing that event is listed under its own name with `"of": <event id>` beside `event`, after the ways of the same name and event without it, and the stops are those of the proposition and of that event |
 | `where` | `{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}` | `{"places": [{"place": <id>, "truth": "true" \| "open", "stays": [<id>]}]}`: each place where the `located` proposition of the entity, with `stage` where given, is `"true"`, and each where it is `"open"` and a stay makes it `true` in some history, with the events of the stays that make it so |
 | `truth` | `{"marks"?: {<name>: <mark>}, "subset"?: [<id>], "grounds"?: <boolean>, "items": [{"label": <string>, "proposition": <proposition>}]}` | `{"items": [{"label": <string>, "truth": <truth> \| "not-in-canon", "grounds"?: <grounds>}]}`: each item's truth (below), in the order asked, over the records `subset` names where it is given, and, with `"grounds": true`, what decides it ([Grounds](#grounds)) |
-| `changes` | `{"fluent": <fluent pattern>}` | `{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" \| "stop", "range": <range>, "ages": <ages> \| null, "lived": <length> \| null, "lasts"?: <span>, "lapse"?: <lapse>}]}`: every effect that starts or stops a fluent the pattern matches (below) |
-| `claims` | `{"entity"?: <id>}` | `{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "lasts"?: <span>, "lapse"?: <lapse>}]}`: every claim ([AKASHA-2](../AKASHA-2/SPEC.md)), or, given an entity, every claim whose `says` or `believes` effect has it as `entity`, each with that effect's `entity` and its truth, and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, and, where its effect holds `lasts`, that span or range of spans, as written, and the effect's lapse for believing the claim |
-| `open` | `{"kind"?: <kind>}` | `{"questions": [<open question>]}`: the open questions, or with `kind` those of that kind alone (below) |
+| `changes` | `{"fluent": <fluent pattern>, "select"?: <select>}` | `{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" \| "stop", "range": <range>, "ages": <ages> \| null, "lived": <length> \| null, "lasts"?: <span>, "lapse"?: <lapse>}]}`: every effect that starts or stops a fluent the pattern matches, of those `select` picks (below) |
+| `claims` | `{"entity"?: <id>, "select"?: <select>}` | `{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "lasts"?: <span>, "lapse"?: <lapse>}]}`: every claim ([AKASHA-2](../AKASHA-2/SPEC.md)), or, given an entity, every claim whose `says` or `believes` effect has it as `entity`, of those `select` picks, each with that effect's `entity` and its truth, and, for a `believes` claim, the events whose `believes` effect with `ends` gives it up in some history, and, where its effect holds `lasts`, that span or range of spans, as written, and the effect's lapse for believing the claim |
+| `open` | `{"select"?: <select>}` | `{"questions": [<open question>]}`: the open questions `select` picks (below) |
 | `fit` | `{"event": <event id>, "point": "start" \| "end", "from"?: <date>, "to"?: <date>}` | `{"stretches": [<stretch>], "undecided": [<stretch>]}`: the stretches of world time where that point can lie with every other record kept and every check met, within `from` and `to`, and those not decided (below) |
 
 ### Branches
@@ -56,15 +56,39 @@ In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the input of every q
 {"branches": [{"branch": <branch id>, ...}]}
 ```
 
-each entry holding the fields of the answer in that branch beside `branch`, ordered by `branch`. `record`, `between`, `order` and `fit` read only the records and the one world clock, which every branch shares, and answer once whether `branch` is given or not; `record` gives the record with its `branches`. `find` and `search` answer once, and with `branch` hold only the records that hold in it.
+each entry holding the fields of the answer in that branch beside `branch`, ordered by `branch`. `record`, `between`, `order` and `fit` read only the records and the one world clock, which every branch shares, and answer once whether `branch` is given or not; `record` gives the record with its `branches`. `find` and `search` answer once, and with `branch` hold only the records that hold in it; with a `select` that holds `place` or `during`, which read the histories of a branch, they are answered as `timeline` is.
 
 In a branch, `timeline`, `changes` and `claims` read the events that hold there. `who` of an event that does not hold in the branch has no `participants` and no `involves`, and its `knowers` are the entities that know it there along predecessors or by a way the records of that branch give ([AKASHA-9](../AKASHA-9/SPEC.md#knowing-across-branches)). A knower's ways and stops are those that count for its readings in the branch and for their predecessors, and each way also holds `branch`, the branch whose records give it. `stages` lists the stages in the branch, and `stage` in `age` or `where` that names a start whose event does not hold in the branch means no stage there.
 
+### Selection
+
+A question whose answer is a list of the world's entries, `find`, `search`, `timeline`, `changes`, `claims` or `open`, takes `select`, which picks the entries the list holds:
+
+```
+select = {"type"?: <kind>, "entity"?: <id>, "place"?: <place id>, "during"?: <time>}
+```
+
+A `select` holds at least one of its fields, and one that holds none is not of its form. An entry is in the answer where every field `select` holds picks it, and without `select` every entry is.
+
+`entity`, `place` and `during` are the fields of an event selector ([AKASHA-5](../AKASHA-5/SPEC.md#effects)), read in the branch the question is answered in. They pick an entry where the event selector they make picks an event the entry rests on, and an entry that rests on no event is not picked by them:
+
+| question | the events an entry rests on |
+|---|---|
+| `find`, `search` | the record, where it is an event |
+| `timeline` | the event |
+| `changes` | the event whose effect makes the change |
+| `claims` | the event whose `says` or `believes` effect gives the claim to its holder |
+| `open` | the events the open question names: a `time` question's `event`; a `source` question's `event`, where it has one, and each of its `by`; each event of the `stays` of a `route` question's `trips`. A `question` or `claim` question names none |
+
+`type` picks by the entry's kind: for `find` and `search` the records of that `type`, and for `open` the open questions of that kind (Open questions). A `type` that is none of them, or any `type` in the `select` of `timeline`, `changes` or `claims`, is not of its form, and refuses with problem `"form"` at `/select/type`.
+
+`place` and `during` pick an event by where it lies, so they may pick an entry in some histories and not in others ([AKASHA-5](../AKASHA-5/SPEC.md#effects)). An entry is in the answer where it is picked in some history. Where `select` holds `place` or `during`, every entry of the list holds `"picked"`: `"true"` where it is picked in every history, and `"open"` where in some and not in others. An entry that is an id, of `find`, is then written `{"id": <id>, "picked": <truth>}`. Without them an entry is picked in every history or in none, and no entry holds `picked`.
+
+So "what happened with her", "what happened at the old house" and "what happened in 1996" are one `timeline` with `entity`, `place` or `during`, "who passed the back corridor that night" is `place` and `during` together, and "what she said that year" is `claims` with the same `select`.
+
 ### Timeline
 
-`timeline` picks events by what they are about. `entity` picks every event the entity is a participant of, is involved in, or is named in an effect of, as the value of one of the effect's own fields or an element of one, and not inside its `that`. `place` picks every event with a place reference to a place the given place contains at an instant the reference holds: its `place` over the event, the `place` of an entry of its `participants` over the entry's presence, or the `place` of a `location` effect at the event's end ([AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here)). `during` picks the events that the event selector `{"during": <time>}` picks ([AKASHA-4](../AKASHA-4/SPEC.md)). An event is in the answer when every given field picks it. Its `truth` is `"true"` where it is picked in every history, and `"open"` where it is picked in some histories and not in others: its start may lie in the time or outside it, or the place it names may lie in the given place then or not.
-
-So "what happened with her", "what happened at the old house" and "what happened in 1996" are one question, and "who passed the back corridor that night" is `place` and `during` together.
+`timeline` lists the events its `select` picks.
 
 The events are listed in a **topological order** of the order of their starts, over the one world clock: an event comes before another when its start is no later than the other's start in every history and earlier in some, and an event that comes before another is listed before it. Where more than one event may come next, the one with the least id, in ascending code point order, comes first, so the order is the same in every implementation. So an event is listed after an event `order` answers it is `"after"`, unless their two starts are the same in every history, and after the event its `time` names in `{"after": <id>}`, since it starts after that event's end.
 
@@ -151,7 +175,7 @@ The open questions are, in this order of kinds and within a kind by its key, com
 | `route` | `{"kind": "route", "entity": <id>, "places": [<id>, <id>], "trips": [{"stays": [<id>, <id>], "gap": <bound>}], "known": <integer>}`: an entity and two places in ascending code point order; for each pair of its stays between them that raises the question, the events that give the two stays, in ascending code point order, and the most time between them, a bound ([AKASHA-8](../AKASHA-8/SPEC.md)); and the shortest recorded route time in granules of the reference calendar's last unit ([AKASHA-11](../AKASHA-11/SPEC.md#routes)). `trips` is ordered by `stays` | `entity`, `places` |
 | `claim` | `{"kind": "claim", "claim": <name>}`: a claim whose truth is `"open"` | `claim` |
 
-With `kind`, one of the kinds of the table, the answer holds the open questions of that kind alone, in the same order. A `kind` that is none of them is not of its form, and refuses with problem `"form"` at `/kind`.
+`open` answers those its `select` picks, in the same order, so a `type` there keeps the open questions of that kind alone (Selection).
 
 ### Fit
 
@@ -200,7 +224,11 @@ Ranges, anchors and times are [AKASHA-8](../AKASHA-8/SPEC.md). Truth, claims and
 
 **A question that answers "the youngest" or "the usual".** Such a question judges a whole class, and the canon is an open world: a record not yet written may hold a younger general. Laid out as `changes` lays it out, the same facts let the asker judge, and say "of the generals recorded".
 
-**A question per selector.** `at` for a place and `during` for a period could each be a question of its own. Each would answer the same list of events in the same shape, and a question that needs a place and a period together would need a third. One question whose fields each pick events, and which keeps the events they all pick, gives every combination.
+**A question per selector.** `at` for a place and `during` for a period could each be a question of its own. Each would answer the same list of events in the same shape, and a question that needs a place and a period together would need a third. One selector whose fields each pick events, and which keeps the events they all pick, gives every combination.
+
+**Fields of its own for each list question.** An earlier draft gave `timeline` `entity`, `place` and `during`, `claims` an `entity` and `open` a `kind`, each written for its question's first use, and `find` and `changes` none. A narrowing one list had, another lacked, and `timeline`'s `entity` picked a wider set than the event selector's `involves`. One `select`, read by one rule for every list, gives each list every narrowing, and a field added to it reaches them all. `claims` keeps `entity`, the claim's holder, as what it is asked of: a claim rests on its event, which may also name those it is told to or about.
+
+**The pick's truth under `truth`.** `timeline`'s entries held whether each was picked as `truth` in that draft. A claim's entry holds the claim's own truth under that name, and `find`'s entries are ids, so one name for the pick in every list could not be `truth`. `picked` is that name, and it is written only where a pick can differ between histories, so an answer without `place` and `during` is as it was.
 
 **`find` matching by relevance.** `find` answers exactly, so two implementations agree on it. A ranking cannot be fixed without fixing an index and a scoring method every implementation must reproduce, so it is a question of its own whose answer says it is not exact.
 

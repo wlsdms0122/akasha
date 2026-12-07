@@ -77,12 +77,12 @@ A value that may take one of several forms is held to the one its **discriminato
 | a time ([AKASHA-8](../AKASHA-8/SPEC.md)) | an array: an array of time forms; an object: one time form |
 | a time form ([AKASHA-8](../AKASHA-8/SPEC.md)) | the first of `at`, `after`, `before` it holds; with `after` or `before`, an offset form when it holds `offset` and `{"after": <anchor>}` or `{"before": <anchor>}` when it does not; holding none of them, a part form when it holds `part` |
 | an anchor ([AKASHA-8](../AKASHA-8/SPEC.md)) | a string: an event id; an object: `event`, or, in a `truth` question only, `mark` ([AKASHA-6](../AKASHA-6/SPEC.md)) |
-| a `learns` effect's `of` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an event id; an object: an event selector, by which one of `during`, `involves` it holds |
+| a `learns` effect's `of` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an event id; an object: an event selector |
 | a `learns` effect's `from`, an entry of a `says` effect's `to` ([AKASHA-5](../AKASHA-5/SPEC.md)) | a string: an entity id; an object: `{"entity", "stage"}` |
 | a calendar's `start` ([AKASHA-3](../AKASHA-3/SPEC.md)) | a string or an object with `event`: an anchor; an array, or an object with `at`, `after` or `before`: a time; any other object: a date |
 | a part list ([AKASHA-3](../AKASHA-3/SPEC.md)) | a string: a part's name; an array: an array of them; or `{"calendar": <id>, "part": <string or array of strings>}` |
 
-A value whose discriminator is missing, names no form, or, for a fluent, a proposition, an anchor object or an event selector, is more than one of the keys its row names, has one reason, `"form"`, at the value. Otherwise its fields are held to the form named, as a record's are to its type. A form that allows a field only with another, or not with it, refuses a value that breaks this with one reason, `"form"`, at the value.
+A value whose discriminator is missing, names no form, or, for a fluent, a proposition or an anchor object, is more than one of the keys its row names, has one reason, `"form"`, at the value. Otherwise its fields are held to the form named, as a record's are to its type. A form that allows a field only with another, or not with it, refuses a value that breaks this with one reason, `"form"`, at the value.
 
 A date, a span, a range of spans or a part list is held to its calendar's units, cycles, parts and eras ([AKASHA-3](../AKASHA-3/SPEC.md)) only where that calendar is in the copy and passes the shape phase itself. Otherwise only its JSON form is checked at this phase: for a date or a span an object whose values are integers, but for an id under `calendar` and, in a date, a string under `era`; for a range of spans an object of `least` and `most`, each a span; for a part list a string, an array of strings, or an object of `calendar`, an id, and `part`, one of those. A calendar that is absent refuses at the reference phase.
 
