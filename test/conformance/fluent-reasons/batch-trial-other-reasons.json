@@ -1,0 +1,32 @@
+[
+ {
+  "id": "st_calm",
+  "constraints": {
+   "/holds": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "event": "ev_trial",
+     "point": "end"
+    }
+   }
+  },
+  "points": [
+   {
+    "point": {
+     "event": "ev_trial",
+     "point": "end"
+    },
+    "allows": {
+     "earliest": null,
+     "latest": null
+    }
+   }
+  ],
+  "fluents": []
+ }
+]
