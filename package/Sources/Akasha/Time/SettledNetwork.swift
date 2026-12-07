@@ -175,6 +175,14 @@ struct SettledNetwork {
         lattices = mark.lattices
     }
     
+    /// The network with the bounds `matrix` holds, settled under the same atoms.
+    func holding(_ matrix: DistanceMatrix) -> SettledNetwork {
+        var network = self
+        network.matrix = matrix
+        
+        return network
+    }
+    
     /// The network with `count` nodes more, which no atom reads.
     func grown(by count: Int) -> SettledNetwork {
         var network = self
