@@ -3,6 +3,8 @@
 //  Akasha
 //
 
+import Synchronization
+
 /// The tightest bound between every two nodes that a set of bounds gives over every path (a minimal simple temporal
 /// network). A path whose bound falls below `Int`'s range is held at its least value, strict, which no placement of two
 /// points within world time crosses. While every bound lies within `exactLimit` of zero, three bounds add up within
@@ -15,6 +17,8 @@ struct DistanceMatrix {
     private static let unbounded: UInt8 = 0
     private static let bounded: UInt8 = 1
     private static let strict: UInt8 = 2
+    /// The storage of the matrix last released, whose pages are in memory already, for the next owned copy to fill.
+    private static let released = Mutex<(values: [Int], kinds: [UInt8])?>(nil)
     
     private(set) var count: Int
     /// At `from * count + to`, the value of the most `to` lies after `from`, where `kinds` holds it bounded.
@@ -147,27 +151,51 @@ struct DistanceMatrix {
     func grown(by added: Int) -> DistanceMatrix {
         guard added > 0 else { return self }
         
+        return owned(growingBy: added)
+    }
+    
+    /// The same bounds with `added` nodes more, each bounded from no other, in storage no other matrix shares: the
+    /// storage last released where there is some.
+    func owned(growingBy added: Int) -> DistanceMatrix {
         let grown = count + added
-        var matrix = self
-        matrix.values = []
-        matrix.values.reserveCapacity(grown * grown)
-        matrix.kinds = []
-        matrix.kinds.reserveCapacity(grown * grown)
+        var storage: (values: [Int], kinds: [UInt8]) = DistanceMatrix.released.withLock { released in
+            defer { released = nil }
+            
+            return released
+        } ?? (values: [], kinds: [])
+        storage.values.removeAll(keepingCapacity: true)
+        storage.values.reserveCapacity(grown * grown)
+        storage.kinds.removeAll(keepingCapacity: true)
+        storage.kinds.reserveCapacity(grown * grown)
         for row in 0..<count {
-            matrix.values.append(contentsOf: values[row * count..<(row + 1) * count])
-            matrix.values.append(contentsOf: repeatElement(0, count: added))
-            matrix.kinds.append(contentsOf: kinds[row * count..<(row + 1) * count])
-            matrix.kinds.append(contentsOf: repeatElement(DistanceMatrix.unbounded, count: added))
+            storage.values.append(contentsOf: values[row * count..<(row + 1) * count])
+            storage.values.append(contentsOf: repeatElement(0, count: added))
+            storage.kinds.append(contentsOf: kinds[row * count..<(row + 1) * count])
+            storage.kinds.append(contentsOf: repeatElement(DistanceMatrix.unbounded, count: added))
         }
-        matrix.values.append(contentsOf: repeatElement(0, count: added * grown))
-        matrix.kinds.append(contentsOf: repeatElement(DistanceMatrix.unbounded, count: added * grown))
+        storage.values.append(contentsOf: repeatElement(0, count: added * grown))
+        storage.kinds.append(contentsOf: repeatElement(DistanceMatrix.unbounded, count: added * grown))
         for row in count..<grown {
-            matrix.kinds[row * grown + row] = DistanceMatrix.bounded
+            storage.kinds[row * grown + row] = DistanceMatrix.bounded
         }
+        
+        var matrix = self
+        matrix.values = storage.values
+        matrix.kinds = storage.kinds
         matrix.count = grown
         matrix.changes = nil
         
         return matrix
+    }
+    
+    // Gives up the storage for the next owned copy to fill, leaving the matrix with none.
+    mutating func release() {
+        let storage = (values: values, kinds: kinds)
+        values = []
+        kinds = []
+        count = 0
+        changes = nil
+        DistanceMatrix.released.withLock { $0 = storage }
     }
     
     // MARK: - Private
