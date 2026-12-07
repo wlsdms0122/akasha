@@ -9,11 +9,12 @@
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
-    static let input = #"{"fluent": <fluent pattern>}"#
+    static let input = #"{"fluent": <fluent pattern>, "select"?: <select>}, select without type"#
     static let answer = #"{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" | "stop", "#
         + #""range": <range>, "ages": <ages> | null, "lived": <length> | null, "lasts"?: <span>, "lapse"?: <lapse>}]}"#
     static let answerFields = [
-        "changes: every effect that starts or stops a fluent the pattern matches, ordered by event and then fluent",
+        "changes: every effect that starts or stops a fluent the pattern matches, of those select picks by their "
+            + "events, ordered by event and then fluent",
         "  event: the event whose effect it is",
         "  fluent: the fluent the effect names",
         #"  change: "start" where the effect starts the fluent, "stop" where a relation effect with ends stops it"#,
@@ -27,14 +28,19 @@ struct ChangesQuestion: Question {
     
     private let world: WorldHistory
     private let pattern: FluentPattern
+    private let selection: SelectionReader
     private let writer = JSONWriter(form: .compact)
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
-        guard let pattern = FluentPattern(input.required("fluent"), reader: input.reader) else { return nil }
+        let pattern = FluentPattern(input.required("fluent"), reader: input.reader)
+        let selectField = input.field("select")
+        let selection = Selection(selectField, types: [], reader: input.reader)
+        guard let pattern, selectField == nil || selection != nil else { return nil }
         
         self.world = input.world
         self.pattern = pattern
+        self.selection = SelectionReader(selection, world: input.world)
     }
     
     // MARK: - Public
@@ -46,9 +52,15 @@ struct ChangesQuestion: Question {
             for record in world.canon.records {
                 guard let event = record.event, event.holds(in: branch) else { continue }
                 
-                for (index, effect) in (event.effects ?? []).enumerated() {
-                    guard let change = effect.change, pattern.matches(change.fluent) else { continue }
-                    
+                let matching = (event.effects ?? []).enumerated().compactMap { index, effect in
+                    effect.change.flatMap { pattern.matches($0.fluent) ? (index, effect, $0) : nil }
+                }
+                guard !matching.isEmpty else { continue }
+                
+                let picked = selection.truth(of: nil, resting: [record.id], in: branch)
+                guard picked != .false else { continue }
+                
+                for (index, effect, change) in matching {
                     let fluent = change.fluent.json
                     let text = writer.write(fluent)
                     guard !entries.contains(where: { $0.event == record.id && $0.fluent == text }) else { continue }
@@ -60,7 +72,8 @@ struct ChangesQuestion: Question {
                         stage: effect.stage,
                         of: change.fluent.entity,
                         in: history,
-                        lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : []
+                        lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : [],
+                        picked: picked
                     )
                     entries.append((event: record.id, fluent: text, value: value))
                 }
@@ -85,7 +98,8 @@ struct ChangesQuestion: Question {
         stage: String?,
         of entity: String,
         in history: History,
-        lapse: [JSONMember]
+        lapse: [JSONMember],
+        picked: Truth
     ) -> JSONValue {
         let point = TimePoint.event(event, .end)
         let stages = history.node(of: point).map { node in
@@ -96,14 +110,14 @@ struct ChangesQuestion: Question {
         let ages = stages.compactMap { history.ages(of: $0, at: point) }
         let joined = ages.first.map { first in ages.dropFirst().reduce(first) { $0.joined(with: $1) } }
         
-        return .object(JSONObject(distinct: [
+        return selection.entry([
             JSONMember(name: "event", value: .string(event)),
             JSONMember(name: "fluent", value: fluent),
             JSONMember(name: "change", value: .string(isStart ? "start" : "stop")),
             JSONMember(name: "range", value: history.timeRange(of: point).json),
             JSONMember(name: "ages", value: AgeRange.json(of: joined)),
             JSONMember(name: "lived", value: lived(of: entity, in: stages, at: point, history: history))
-        ] + lapse))
+        ] + lapse, picked: picked)
     }
     
     /// The time lived at the point in any of the stages, as a length; `null` where there is none or a stage reaches

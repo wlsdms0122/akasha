@@ -60,7 +60,12 @@ struct RouteQuestionReader {
         }
         
         return found.map { key, entry in
-            OpenQuestionEntry(kind: .route, key: key, json: json(of: key, trips: entry.trips, known: entry.known))
+            OpenQuestionEntry(
+                kind: .route,
+                key: key,
+                json: json(of: key, trips: entry.trips, known: entry.known),
+                events: entry.trips.flatMap(\.stays)
+            )
         }
     }
     
