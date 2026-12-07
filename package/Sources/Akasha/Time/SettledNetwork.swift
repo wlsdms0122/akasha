@@ -183,6 +183,19 @@ struct SettledNetwork {
         return network
     }
     
+    /// The network with `count` nodes more, which no atom reads, its bounds in storage no other network shares.
+    func owned(growingBy count: Int) -> SettledNetwork {
+        var network = self
+        network.matrix = matrix.owned(growingBy: count)
+        
+        return network
+    }
+    
+    // Gives up the storage of the bounds for the next owned network to fill, leaving the network with none.
+    mutating func release() {
+        matrix.release()
+    }
+    
     // MARK: - Private
     private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
         switch atom {

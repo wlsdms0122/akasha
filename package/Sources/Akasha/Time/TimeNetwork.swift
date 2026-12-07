@@ -191,7 +191,10 @@ struct TimeNetwork {
     /// its children is one under that child too, as tightening by it changes nothing. The networks found
     /// then only witness that a placement may be left.
     private func searched(isWitness: Bool) -> (found: [SettledNetwork], isComplete: Bool) {
-        guard var network = root else { return (found: [], isComplete: true) }
+        guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
+            return (found: [], isComplete: true)
+        }
+        defer { network.release() }
         
         network.record()
         var found: [SettledNetwork] = []
