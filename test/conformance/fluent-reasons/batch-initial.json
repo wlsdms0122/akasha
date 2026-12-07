@@ -8,11 +8,10 @@
     "id": "st_dawn",
     "holds": {
      "fluent": {
-      "attribute": {
-       "entity": "kain",
-       "key": "mood",
-       "value": "calm"
-      }
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "calm"
      },
      "at": "ev_dawn"
     }
@@ -26,11 +25,10 @@
     "holds": {
      "not": {
       "fluent": {
-       "attribute": {
-        "entity": "kain",
-        "key": "mood",
-        "value": "calm"
-       }
+       "kind": "attribute",
+       "entity": "kain",
+       "key": "mood",
+       "value": "calm"
       },
       "at": {
        "before": "ev_sulk"

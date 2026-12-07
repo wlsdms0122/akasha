@@ -49,11 +49,10 @@
     "holds": {
      "not": {
       "fluent": {
-       "attribute": {
-        "entity": "mara",
-        "key": "mood",
-        "value": "angry"
-       }
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
       },
       "at": "ev_q"
      }
@@ -67,11 +66,10 @@
     "id": "st_b",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "mara",
-       "relation": "member",
-       "b": "guild"
-      }
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild"
      },
      "at": "ev_q"
     }

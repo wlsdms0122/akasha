@@ -1,7 +1,6 @@
 {
  "fluent": {
-  "relation": {
-   "a": "teo"
-  }
+  "kind": "relation",
+  "a": "teo"
  }
 }

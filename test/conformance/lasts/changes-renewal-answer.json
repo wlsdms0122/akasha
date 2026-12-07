@@ -8,11 +8,10 @@
    "change": "start",
    "event": "ev_insult",
    "fluent": {
-    "attribute": {
-     "entity": "kain",
-     "key": "mood",
-     "value": "angry"
-    }
+    "kind": "attribute",
+    "entity": "kain",
+    "key": "mood",
+    "value": "angry"
    },
    "lapse": {
     "range": {
@@ -62,11 +61,10 @@
    "change": "start",
    "event": "ev_insult_again",
    "fluent": {
-    "attribute": {
-     "entity": "kain",
-     "key": "mood",
-     "value": "angry"
-    }
+    "kind": "attribute",
+    "entity": "kain",
+    "key": "mood",
+    "value": "angry"
    },
    "lapse": {
     "range": {

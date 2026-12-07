@@ -44,11 +44,10 @@
       "entity": "juhyeong",
       "that": {
        "fluent": {
-        "relation": {
-         "a": "yeon",
-         "relation": "아들",
-         "b": "juhyeong"
-        }
+        "kind": "relation",
+        "a": "yeon",
+        "relation": "아들",
+        "b": "juhyeong"
        },
        "at": {
         "event": "ev-born-yeon",
@@ -64,11 +63,10 @@
       "entity": "yeon",
       "that": {
        "fluent": {
-        "relation": {
-         "a": "yeon",
-         "relation": "아들",
-         "b": "juhyeong"
-        }
+        "kind": "relation",
+        "a": "yeon",
+        "relation": "아들",
+        "b": "juhyeong"
        },
        "at": {
         "event": "ev-born-yeon",
@@ -101,11 +99,10 @@
         "entity": "baekho",
         "that": {
          "fluent": {
-          "relation": {
-           "a": "yeon",
-           "relation": "아들",
-           "b": "juhyeong"
-          }
+          "kind": "relation",
+          "a": "yeon",
+          "relation": "아들",
+          "b": "juhyeong"
          },
          "at": {
           "event": "ev-born-yeon",
@@ -291,11 +288,10 @@
       "entity": "gal",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "yeon",
-         "key": "가명",
-         "value": "이율"
-        }
+        "kind": "attribute",
+        "entity": "yeon",
+        "key": "가명",
+        "value": "이율"
        },
        "at": {
         "event": "ev-forge-papers",
@@ -345,11 +341,10 @@
       "entity": "seori",
       "that": {
        "fluent": {
-        "attribute": {
-         "entity": "yeon",
-         "key": "가명",
-         "value": "이율"
-        }
+        "kind": "attribute",
+        "entity": "yeon",
+        "key": "가명",
+        "value": "이율"
        },
        "at": {
         "event": "ev-forge-papers",
@@ -395,11 +390,10 @@
        "at": "ev-n2-son",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",
@@ -439,11 +433,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -593,11 +586,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -621,11 +613,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -649,11 +640,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -677,11 +667,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -705,11 +694,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "attribute": {
-          "entity": "yeon",
-          "key": "가명",
-          "value": "이율"
-         }
+         "kind": "attribute",
+         "entity": "yeon",
+         "key": "가명",
+         "value": "이율"
         },
         "at": {
          "event": "ev-forge-papers",
@@ -733,11 +721,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",
@@ -761,11 +748,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",
@@ -789,11 +775,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",
@@ -817,11 +802,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",
@@ -845,11 +829,10 @@
        "at": "ev-n2-gal",
        "that": {
         "fluent": {
-         "relation": {
-          "a": "yeon",
-          "relation": "아들",
-          "b": "juhyeong"
-         }
+         "kind": "relation",
+         "a": "yeon",
+         "relation": "아들",
+         "b": "juhyeong"
         },
         "at": {
          "event": "ev-born-yeon",

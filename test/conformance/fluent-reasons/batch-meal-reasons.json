@@ -4,11 +4,10 @@
   "constraints": {
    "/holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
     },
     "at": {
      "event": "ev_meal",
@@ -31,10 +30,9 @@
   "fluents": [
    {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood"
     },
     "at": {
      "event": "ev_meal",

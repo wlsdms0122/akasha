@@ -1,8 +1,7 @@
 {
  "fluent": {
-  "relation": {
-   "relation": "ward",
-   "b": "ev_ward"
-  }
+  "kind": "relation",
+  "relation": "ward",
+  "b": "ev_ward"
  }
 }

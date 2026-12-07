@@ -26,11 +26,10 @@
      "not": {
       "not": {
        "fluent": {
-        "attribute": {
-         "entity": "mara",
-         "key": "mood",
-         "value": "calm"
-        }
+        "kind": "attribute",
+        "entity": "mara",
+        "key": "mood",
+        "value": "calm"
        },
        "at": "ev_meal"
       }

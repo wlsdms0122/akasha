@@ -4,11 +4,10 @@
   "constraints": {
    "/holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
     },
     "at": "ev_p"
    }
@@ -28,10 +27,9 @@
   "fluents": [
    {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood"
     },
     "at": "ev_p",
     "by": [],
@@ -44,11 +42,10 @@
   "constraints": {
    "/holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "angry"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
     },
     "at": "ev_q"
    }
@@ -68,10 +65,9 @@
   "fluents": [
    {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood"
     },
     "at": "ev_q",
     "by": [],

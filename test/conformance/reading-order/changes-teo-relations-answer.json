@@ -8,11 +8,10 @@
       "change": "stop",
       "event": "ev_exodus",
       "fluent": {
-        "relation": {
-          "a": "teo",
-          "b": "mira",
-          "relation": "ward_of"
-        }
+        "kind": "relation",
+        "a": "teo",
+        "b": "mira",
+        "relation": "ward_of"
       },
       "lived": null,
       "range": {
@@ -28,11 +27,10 @@
       "change": "start",
       "event": "ev_impact",
       "fluent": {
-        "relation": {
-          "a": "teo",
-          "b": "mira",
-          "relation": "ward_of"
-        }
+        "kind": "relation",
+        "a": "teo",
+        "b": "mira",
+        "relation": "ward_of"
       },
       "lived": null,
       "range": {

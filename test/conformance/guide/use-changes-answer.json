@@ -8,11 +8,10 @@
    "change": "start",
    "event": "ev_fire",
    "fluent": {
-    "attribute": {
-     "entity": "mill",
-     "key": "state",
-     "value": "burnt"
-    }
+    "kind": "attribute",
+    "entity": "mill",
+    "key": "state",
+    "value": "burnt"
    },
    "lived": null,
    "range": {

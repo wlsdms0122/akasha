@@ -187,11 +187,24 @@
    "event": "ev_x",
    "holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "relation",
+     "a": "orin",
+     "relation": "ward",
+     "b": "mara"
+    },
+    "at": "ev_x"
+   },
+   "old": "open",
+   "new": "true"
+  },
+  {
+   "event": "ev_x",
+   "holds": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
     },
     "at": "ev_x"
    },
@@ -202,11 +215,10 @@
    "event": "ev_x",
    "holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "sad"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "sad"
     },
     "at": "ev_x"
    },
@@ -214,16 +226,15 @@
    "new": "true"
   },
   {
-   "event": "ev_x",
+   "event": "ev_y",
    "holds": {
     "fluent": {
-     "relation": {
-      "a": "orin",
-      "relation": "ward",
-      "b": "mara"
-     }
+     "kind": "relation",
+     "a": "orin",
+     "relation": "ward",
+     "b": "mara"
     },
-    "at": "ev_x"
+    "at": "ev_y"
    },
    "old": "open",
    "new": "true"
@@ -232,11 +243,10 @@
    "event": "ev_y",
    "holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "calm"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
     },
     "at": "ev_y"
    },
@@ -247,30 +257,14 @@
    "event": "ev_y",
    "holds": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "mood",
-      "value": "sad"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "sad"
     },
     "at": "ev_y"
    },
    "old": "false",
-   "new": "true"
-  },
-  {
-   "event": "ev_y",
-   "holds": {
-    "fluent": {
-     "relation": {
-      "a": "orin",
-      "relation": "ward",
-      "b": "mara"
-     }
-    },
-    "at": "ev_y"
-   },
-   "old": "open",
    "new": "true"
   }
  ],

@@ -80,12 +80,11 @@
     "holds": {
      "not": {
       "fluent": {
-       "relation": {
-        "a": "mara",
-        "relation": "member",
-        "b": "guild",
-        "value": "novice"
-       }
+       "kind": "relation",
+       "a": "mara",
+       "relation": "member",
+       "b": "guild",
+       "value": "novice"
       },
       "at": "ev_q"
      }
@@ -99,12 +98,11 @@
     "id": "st_b",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "mara",
-       "relation": "member",
-       "b": "guild",
-       "value": "elder"
-      }
+      "kind": "relation",
+      "a": "mara",
+      "relation": "member",
+      "b": "guild",
+      "value": "elder"
      },
      "at": "ev_q"
     }

@@ -65,11 +65,10 @@
     "id": "st_member",
     "holds": {
      "fluent": {
-      "relation": {
-       "a": "oren",
-       "relation": "member",
-       "b": "guild"
-      }
+      "kind": "relation",
+      "a": "oren",
+      "relation": "member",
+      "b": "guild"
      },
      "at": "ev_feast"
     }

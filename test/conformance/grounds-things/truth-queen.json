@@ -5,11 +5,10 @@
    "label": "queen",
    "proposition": {
     "fluent": {
-     "attribute": {
-      "entity": "mara",
-      "key": "title",
-      "value": "queen"
-     }
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "title",
+     "value": "queen"
     },
     "at": "ev_audit"
    }
