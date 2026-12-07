@@ -22,6 +22,8 @@ struct TimeNetwork {
     private let choices: [SearchChoice]
     /// The truth nodes the constraints define.
     private let defined: [Int]
+    /// Whether every atom of the constraints is a difference.
+    private let holdsDifferences: Bool
     
     /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
     /// no placement found.
@@ -55,7 +57,8 @@ struct TimeNetwork {
             added: (nodes: 0, atoms: []),
             fixed: fixed,
             choices: choices,
-            defined: constraints.compactMap(\.defined)
+            defined: constraints.compactMap(\.defined),
+            holdsDifferences: Self.areDifferences(fixed, choices)
         )
     }
     
@@ -65,7 +68,8 @@ struct TimeNetwork {
         added: (nodes: Int, atoms: [TimeAtom]),
         fixed: [TimeAtom],
         choices: [SearchChoice],
-        defined: [Int]
+        defined: [Int],
+        holdsDifferences: Bool
     ) {
         self.nodeCount = nodeCount
         self.base = base
@@ -73,6 +77,7 @@ struct TimeNetwork {
         self.fixed = fixed
         self.choices = choices
         self.defined = defined
+        self.holdsDifferences = holdsDifferences
     }
     
     // MARK: - Public
@@ -144,7 +149,8 @@ struct TimeNetwork {
             added: (nodes: numbers.count, atoms: fixed),
             fixed: fixed + self.fixed,
             choices: choices + self.choices,
-            defined: added.compactMap(\.defined) + defined
+            defined: added.compactMap(\.defined) + defined,
+            holdsDifferences: holdsDifferences && Self.areDifferences(fixed, choices)
         )
     }
     
@@ -177,6 +183,18 @@ struct TimeNetwork {
         }
         
         return (atoms: atoms, choices: choices)
+    }
+    
+    /// Whether every atom, and every atom of every child of the choices, is a difference.
+    private static func areDifferences(_ atoms: [TimeAtom], _ choices: [SearchChoice]) -> Bool {
+        let isDifference: (TimeAtom) -> Bool = { atom in
+            guard case .difference = atom else { return false }
+            
+            return true
+        }
+        
+        return atoms.allSatisfy(isDifference)
+            && choices.allSatisfy { $0.disjuncts.allSatisfy { $0.atoms.allSatisfy(isDifference) } }
     }
     
     /// The atoms outside every disjunction of the formula, and each disjunction outside every other as a choice.
@@ -230,10 +248,14 @@ struct TimeNetwork {
     }
     
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
-    /// or in whole granules, meets every constraint, as `witness()` tries them. A fine placement may leave a node no
-    /// bound holds below between two instants, where a link to nodes on whole instants fails, and holding linked nodes
-    /// one after another may leave one no whole instant.
+    /// or in whole granules, meets every constraint, as `witness()` tries them; a fine one may leave a node between two
+    /// instants where a link fails, and holding linked nodes may leave one no whole instant. A network of differences
+    /// alone, closed exactly, holds or entails each constraint and leaves a placement, so none is built for it.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
+        if holdsDifferences, network.matrix.isExact {
+            return true
+        }
+        
         for isPinned in [false, true] {
             guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
             
