@@ -10,7 +10,14 @@ struct WhereQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}"#
-    static let answer = "the places where the entity is, true or open, with the stays that place it there"
+    static let answer = #"{"places": [{"place": <id>, "truth": "true" | "open", "stays": [<id>]}]}"#
+    static let answerFields = [
+        "places: each place where the entity is, in every history or in some",
+        "  place: the place",
+        #"  truth: "true" where the entity is there, or inside it, in every history, "open" where a stay puts it "#
+            + "there in some",
+        "  stays: the events of the stays that put it there"
+    ]
     
     private let reading: EntityReading
     

@@ -127,7 +127,7 @@ struct CommandHelpTests {
         #expect(results[2] == Command(arguments: ["help", "ask"]).run(input: unread))
     }
     
-    @Test("help of ask writes each question with the form of its input, in the order of the questions table")
+    @Test("help of ask writes each question with its input, its answer and its answer's fields, in the table's order")
     func helpOfAsk() {
         // Given
         let sut = Command(arguments: ["help", "ask"])
@@ -145,6 +145,8 @@ struct CommandHelpTests {
             let index = lines.firstIndex(of: "  \(name)")
             #expect(index.map { lines[$0 + 1] } == "    input: \(type.input)")
             #expect(index.map { lines[$0 + 2] } == "    answer: \(type.answer)")
+            let fields = type.answerFields.map { "      \($0)" }
+            #expect(index.map { Array(lines[($0 + 3)...].prefix(fields.count)) } == fields, "\(name)")
         }
         #expect(lines.contains(#"    input: {"id": <id>}"#))
         #expect(lines.contains(#"    input: {"event": <event id>} or {"that": <proposition>}"#))
@@ -169,6 +171,57 @@ struct CommandHelpTests {
         for form in ["<id>", "<time>", "<anchor>", "<date>", "<span>", "<proposition>", "<fluent pattern>", "<mark>"] {
             #expect(lines.contains { $0.hasPrefix("  \(form) is ") }, "\(form)")
         }
+    }
+    
+    @Test("help of ask gives the forms of the values answers hold, each truth once, and the shared top-level fields")
+    func helpOfAskForms() {
+        // Given
+        let sut = Command(arguments: ["help", "ask"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        let lines = text.split(separator: "\n").map(String.init)
+        for form in ["<range>", "<length>", "<bound>", "<ages>", "<truth>", "<lapse>"] {
+            #expect(lines.contains { $0.hasPrefix("  \(form) is ") }, "\(form)")
+        }
+        #expect(lines.filter { $0.contains(#""not-in-canon":"#) }.count == 1)
+        #expect(lines.contains { $0.hasPrefix("  limits_reached: ") })
+        #expect(lines.contains { $0.hasPrefix("  branches: ") })
+    }
+    
+    @Test("help of apply writes each part of the impact and the reasons of each phase, with what each field holds")
+    func helpOfApplyOutputs() {
+        // Given
+        let sut = Command(arguments: ["help", "apply"])
+        
+        // When
+        let text = sut.run(input: unread).standardOutput
+        
+        // Then
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        for part in Impact.parts {
+            let index = lines.firstIndex(of: "  \(part.name): [\(part.form)], \(part.lists)")
+            let fields = part.fields.map { "    \($0)" }
+            #expect(index.map { Array(lines[($0 + 1)...].prefix(fields.count)) } == fields, "\(part.name)")
+        }
+        let reasons: [(String, any PhaseReason.Type)] = [
+            ("shape", ShapeReason.self),
+            ("reference", ReferenceReason.self),
+            ("time", TimeReason.self),
+            ("checks", CheckReason.self)
+        ]
+        for (phase, type) in reasons {
+            let index = lines.firstIndex(of: "  \(phase): \(type.form)")
+            let fields = type.fields.map { "    \($0)" }
+            #expect(index.map { Array(lines[($0 + 1)...].prefix(fields.count)) } == fields, "\(phase)")
+        }
+        for problem in ShapeProblem.allCases {
+            #expect(lines.contains(#"      "\#(problem.rawValue)": \#(problem.meaning)"#), "\(problem)")
+        }
+        #expect(lines.contains { $0.hasPrefix("    \(TravelCheck.name): ") })
+        #expect(lines.contains { $0.hasPrefix("  limits_reached: ") })
     }
     
     @Test("help of ask points to help of apply for the forms its inputs use")

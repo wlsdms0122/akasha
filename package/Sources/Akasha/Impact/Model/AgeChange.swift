@@ -7,6 +7,16 @@
 /// a batch, each as `AgeRange` writes them, `null` where the entity has none there or, before, where the event is new.
 struct AgeChange: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"event": <event id>, "entity": <entity id>, "stage": <event id> | null, "#
+        + #""old": <ages> | null, "new": <ages> | null}"#
+    static let fields = [
+        "event, entity: the event and the entry's entity",
+        "stage: the entry's stage, null where it has none",
+        "old, new: the ages of the stage it means at the start of its presence, before, null where the event is new, "
+            + "and after; each null where the entity has none there"
+    ]
+    
     let event: String
     let entity: String
     /// The entry's `stage`.

@@ -6,6 +6,14 @@
 /// A batch refused at the first phase that finds anything, with every reason that phase finds.
 enum Refusal: Error, Equatable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"refused": {"phase": <phase>, "reasons": [<reason>]}, "impact"?: <impact>}"#
+    static let fields = [
+        #"phase: the phase that refused, "shape", "reference", "time" or "checks""#,
+        "reasons: every fault the phase finds, each of the form its phase gives",
+        "impact: at the checks phase, the impact the batch would have had"
+    ]
+    
     case shape(PhaseRefusal<ShapeReason>)
     case reference(PhaseRefusal<ReferenceReason>)
     case time(PhaseRefusal<TimeReason>)

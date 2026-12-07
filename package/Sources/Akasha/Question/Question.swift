@@ -9,8 +9,11 @@ protocol Question {
     static var isAnsweredOnce: Bool { get }
     /// The form of its input, as its row gives it, for help.
     static var input: String { get }
-    /// What its answer holds, in a few words, for help.
+    /// The form of its answer, as its row gives it, for help.
     static var answer: String { get }
+    /// For help, a line for each field of its answer that Akasha writes: its name and what it holds, a field inside
+    /// another indented by two more spaces than it. A value the author gives is described by its form alone.
+    static var answerFields: [String] { get }
     
     /// Reads the fields its row gives from `input`, reporting each value at fault there; `nil` where one is.
     init?(_ input: QuestionInput)

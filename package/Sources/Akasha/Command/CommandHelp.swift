@@ -4,8 +4,8 @@
 //
 
 /// The text `help` writes: every command, the questions and the exit statuses, or one command and, for `apply`, each
-/// record type with its fields, the forms of their values and example batches, and for `ask`, each question with the
-/// form of its input.
+/// record type with its fields, the forms of their values, example batches, the impact and the refusal, and for `ask`,
+/// each question with the form of its input and of its answer.
 struct CommandHelp {
     // MARK: - Property
     /// The commands, in the order help lists them.
@@ -31,9 +31,8 @@ struct CommandHelp {
                     "A put inserts the record, or replaces the record with the same id whole.",
                     "The batch is checked in four phases, shape, reference, time and checks.",
                     "The first phase that finds a fault refuses the whole batch, and the world is left as it was.",
-                    #"A refusal is {"refused": {"phase": <phase>, "reasons": [<reason>]}}."#,
                     "With --dry-run it gives the same impact or refusal and leaves the world as it was."
-                ] + limitDetails + [
+                ] + limitDetails() + [
                     "The impact reads the world before and the world after under the same limits."
                 ]
             ),
@@ -48,11 +47,14 @@ struct CommandHelp {
                         + "and <mark>, are those akasha help apply gives.",
                     "With --with, the question is asked of the copy of the world the batch in the file leaves, as a "
                         + "dry run would leave it, and the world is left as it was.",
-                    #"In a world with branches an input may also hold "branch": <branch id>. Without it, a question "#
-                        + #"is answered in each branch, as {"branches": [{"branch": <id>, ...}]}."#,
+                    #"In a world with branches an input may also hold "branch": <branch id>, and is then answered "#
+                        + "in that branch alone.",
                     #"A refusal is {"refused": {"phase": "question", "reasons": [{"field": <JSON Pointer>, "#
-                        + #""problem": <problem>}]}}."#
-                ] + limitDetails + [
+                        + #""problem": <problem>}]}}: field points to a value at fault within the input, and problem "#
+                        + #"is "missing", "extra", "form", "absent" or "mismatch", as at the shape and reference "#
+                        + #"phases of akasha help apply, "time" for marks no history can place, or "unbounded" for a "#
+                        + "fit whose answer would hold stretches without end."
+                ] + limitDetails(beside: [branchesField]) + [
                     "Where a truth comes back undecided, ask again with the limits in limits_reached raised, "
                         + #"or ask truth with "subset" naming the records that bear on it, "#
                         + "which decides it where they do."
@@ -77,7 +79,7 @@ struct CommandHelp {
                     "<world> must not exist.",
                     "The export's records are checked as one batch applied to an empty world, and a refusal makes "
                         + "nothing."
-                ] + limitDetails
+                ] + limitDetails()
             ),
             CommandUsage(
                 name: "help",
@@ -91,18 +93,30 @@ struct CommandHelp {
         ]
     }
     
-    /// What `--limit <name>=<n>` does.
-    private static var limitDetails: [String] {
+    /// What `--limit <name>=<n>` does, and the fields an output may hold at its top level beside its own: the limits
+    /// it stopped at, and `fields`.
+    private static func limitDetails(beside fields: [String] = []) -> [String] {
         [
             "With --limit <name>=<n>, the resource limit <name> is n, over the config file's value; akasha help "
                 + "lists the limits with their defaults.",
             "Work that stops at a limit leaves a truth undecided, and the time phase refuses only a conflict it has "
                 + "found.",
             "A larger limit decides more, and never changes what is decided.",
-            #"Where some work stopped at a limit, the output's top-level object also holds "limits_reached", "#
-                + "the names of the limits it stopped at; a range is then an outer bound and a list of fluents "
-                + "may hold more than are in force."
-        ]
+            "Fields an output may hold at its top level beside its own:",
+            "  limits_reached: where some work stopped at a limit, the names of the limits it stopped at; a range, a "
+                + #"length or ages is then an outer bound, a truth "undecided" may be one larger limits decide, and a "#
+                + "list read from where points may lie, such as the fluents a reason gives or the events timeline "
+                + "gives, may hold more"
+        ] + fields
+    }
+    
+    /// The answer of a question asked in each branch.
+    private static var branchesField: String {
+        let once = QuestionAsker.questions.filter { $0.type.isAnsweredOnce }.map(\.name)
+        
+        return #"  branches: in a world with branches, for a question asked without "branch", its answer in each "#
+            + #"branch, as {"branches": [{"branch": <branch id>, ...}]}, each entry the answer's fields in that "#
+            + "branch beside branch; \(once.joined(separator: ", ")) answer once, whether branch is given or not"
     }
     
     /// Each resource limit with its default and what it counts, and where its value comes from.
@@ -185,8 +199,9 @@ struct CommandHelp {
             "Exit statuses of every command but help:"
         ] + exitStatuses + [
             "",
-            "Run akasha help <command> for one command, akasha help apply for the records and the forms of their "
-                + "values, and akasha help ask for the input of each question."
+            "Run akasha help <command> for one command, akasha help apply for the records, the forms of their "
+                + "values, the impact and the refusal, and akasha help ask for the input and the answer of each "
+                + "question."
         ]
         
         return lines.joined(separator: "\n") + "\n"
@@ -202,13 +217,10 @@ struct CommandHelp {
         ] + usage.details
         
         if usage.name == "apply" {
-            lines += RecordHelp.lines
+            lines += RecordHelp.lines + OutputHelp.applyLines
         }
         if usage.name == "ask" {
-            lines += ["", "Questions, each with its input and what its answer holds:"]
-            for (name, type) in QuestionAsker.questions {
-                lines += ["  \(name)", "    input: \(type.input)", "    answer: \(type.answer)"]
-            }
+            lines += OutputHelp.answerLines
         }
         if usage.name != "help" {
             lines += ["", "Exit statuses:"] + exitStatuses

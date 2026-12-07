@@ -6,6 +6,16 @@
 /// A point a time refusal names.
 enum TimePoint: Hashable, Sendable {
     // MARK: - Property
+    /// Its forms and what each names, as help gives them.
+    static let forms = [
+        #"{"event": <id>, "point": "start" | "end"}: an event's point"#,
+        #"{"event": <id>, "entry": <n>, "point": "start" | "end"}: the point the from, for start, or the to, for "#
+            + "end, of the event's participant entry at index n, from 0, places",
+        #"{"event": <id>, "effect": <n>}: the point of the lapse of the event's effect at index n"#,
+        #"{"calendar": <id>, "era"?: <name>}: a calendar's start, or an era's"#,
+        #"{"recurrence": <id>}: a recurrence's first point"#
+    ]
+    
     case event(String, Boundary)
     /// The point an entry of the event's `participants` places, by its index: `from` its start, `to` its end.
     case entry(String, index: Int, Boundary)
