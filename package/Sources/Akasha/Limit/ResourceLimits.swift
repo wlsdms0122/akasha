@@ -27,6 +27,11 @@ final class ResourceLimits: Sendable {
     }
     
     // MARK: - Public
+    /// The same limits, with no work stopped at any of them yet.
+    var renewed: ResourceLimits {
+        ResourceLimits(values)
+    }
+    
     /// The value of `limit`.
     subscript(_ limit: ResourceLimit) -> Int {
         values[limit] ?? limit.defaultValue
@@ -41,6 +46,11 @@ final class ResourceLimits: Sendable {
         }
         
         return true
+    }
+    
+    /// Records that work stopped at each of `limits`.
+    func record(_ limits: [ResourceLimit]) {
+        hits.withLock { $0.formUnion(limits) }
     }
     
     // MARK: - Private
