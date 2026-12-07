@@ -1,0 +1,30 @@
+{
+ "rationale": "mara learns in year 8 of every event in the city",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn2",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 8,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mara",
+      "of": {
+       "place": "pl_city"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

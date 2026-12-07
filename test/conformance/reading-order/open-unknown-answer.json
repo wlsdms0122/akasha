@@ -1,11 +1,11 @@
 {
-  "refused": {
-    "reasons": [
-      {
-        "field": "/kind",
-        "problem": "form"
-      }
-    ],
-    "phase": "question"
-  }
+ "refused": {
+  "reasons": [
+   {
+    "field": "/select/type",
+    "problem": "form"
+   }
+  ],
+  "phase": "question"
+ }
 }

@@ -88,8 +88,11 @@ enum RecordHelp {
         #"    {"kind": "believes", "entity": <entity id>, "that": <proposition>, "ends"?: true, "lasts"?: <span>}: "#
             + "it believes that from then, or with ends no longer; lasts only without ends",
         "    lasts is how long what the effect starts holds where no other change stops it.",
-        #"  <event selector> is {"during": <time>}, the events whose start the time allows, or {"involves": <entity "#
-            + "id>}, the events it takes part in or is involved in.",
+        #"  <event selector> is {"entity"?: <entity id>, "place"?: <place id>, "during"?: <time>}, at least one: "#
+            + "the events every field it holds picks. entity picks the events the entity takes part in, is involved "
+            + "in, or is named by an effect's own field in, not inside its that; place those with a place, a "
+            + "participant's place or a location effect's place within the place; during those whose start the time "
+            + "allows. place and during may pick an event in some histories and not in others.",
         #"  <fluent> is {"attribute": {"entity": <entity id>, "key": <string>, "value": <value>}} or {"relation": "#
             + #"{"a": <entity id>, "relation": <string>, "b": <entity id>, "value"?: <value but null>}}."#,
         "  <fluent pattern> is a fluent with any of its fields left out, which matches every fluent that has the "

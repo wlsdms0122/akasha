@@ -123,16 +123,16 @@ The `branch` record and the `branches` field are of the forms of [AKASHA-5](../A
 
 **Note.** Regression. Each loop is a branch, and the world before the loop, with what happens the same in every loop (the market day, the collapse), holds no `branches`. The regressor's start in loop *n* + 1 is `from` his stop in loop *n*: in round 12, his waking in `l2` is `from` his death in `l1`, so he knows the first loop, and the girl who lives both loops knows only the one she is read in. Which shape a story has is the author's choice: the same records in one course read as a traveller going back, with two of him that morning, and only what others remember tells the two apart.
 
-**Note.** Remembering both presents. Where the traveller becomes the self of the new branch, the new branch's first stage stops at her return, her arriving stage continues, and a `learns` of every event that involves her gives her the new branch's life:
+**Note.** Remembering both presents. Where the traveller becomes the self of the new branch, the new branch's first stage stops at her return, her arriving stage continues, and a `learns` of every event that names her gives her the new branch's life:
 
 ```
 {"type": "event", "id": "ev_return_2", "branches": ["h1"], "summary": "...",
  "effects": [{"kind": "exists", "entity": "seoha", "from": "ev_recall_2"},
              {"kind": "exists", "entity": "seoha", "ends": true, "stage": "ev_born_seoha"},
-             {"kind": "learns", "entity": "seoha", "stage": "ev_return_2", "of": {"involves": "seoha"}}]}
+             {"kind": "learns", "entity": "seoha", "stage": "ev_return_2", "of": {"entity": "seoha"}}]}
 ```
 
-The return holds a start and a stop of one entity, so every reference to her in it names its stage. How a world merges selves is its own law: another may keep both, or end the arriving one.
+The return holds a start and a stop of one entity, so every reference to her in it names its stage. Its own effects name her, so she also comes to know the return itself, at its end. How a world merges selves is its own law: another may keep both, or end the arriving one.
 
 **Note.** Routes of a fork: a branch per route, with the common route holding no `branches`.
 

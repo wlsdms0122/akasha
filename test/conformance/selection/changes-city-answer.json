@@ -1,0 +1,66 @@
+{
+ "changes": [
+  {
+   "event": "ev_dinner",
+   "fluent": {
+    "attribute": {
+     "entity": "kael",
+     "key": "mood",
+     "value": "sick"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 7,
+     "month": 1,
+     "day": 12,
+     "hour": 0
+    },
+    "latest": {
+     "year": 7,
+     "month": 1,
+     "day": 12,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null,
+   "picked": "open"
+  },
+  {
+   "event": "ev_feast",
+   "fluent": {
+    "attribute": {
+     "entity": "mara",
+     "key": "mood",
+     "value": "glad"
+    }
+   },
+   "change": "start",
+   "range": {
+    "earliest": {
+     "year": 5,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 5,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "ages": {
+    "least": 0,
+    "most": null
+   },
+   "lived": null,
+   "picked": "true"
+  }
+ ]
+}

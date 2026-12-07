@@ -84,7 +84,13 @@ An effect's `entity`, and a `relation` effect's `a`, is a reference to a stage o
 
 An **entity reference**, the `from` of a `learns` effect and each entry of a `says` effect's `to`, is an entity id, or `{"entity": <id>, "stage": <event id>}` to name the stage as every other reference to an entity may ([AKASHA-8](../AKASHA-8/SPEC.md#references-to-an-entity)).
 
-An **event selector** is `{"during": <time>}` or `{"involves": <id>}`. Which events it picks is [AKASHA-4](../AKASHA-4/SPEC.md).
+An **event selector** is an object holding at least one of three fields, and no other:
+
+```
+{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}
+```
+
+It picks the events that every field it holds picks, among the events that hold in the branch it is read in ([AKASHA-9](../AKASHA-9/SPEC.md)). `entity` picks every event the entity is a participant of, is involved in, or is named in an effect of, as the value of one of the effect's own fields or an element of one, and not inside its `that`. `place` picks every event with a place reference to a place the given place contains at an instant the reference holds: its `place` over the event, the `place` of an entry of its `participants` over the entry's presence, or the `place` of a `location` effect at the event's end ([AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here)). `during` picks every event whose start the time allows ([AKASHA-8](../AKASHA-8/SPEC.md)). `place` and `during` pick an event by where it lies in a history, so they may pick it in some histories and not in others. A selector that holds none of the three has one reason, `"form"`, at the selector. What a `learns` effect's `of` knows by one is [AKASHA-4](../AKASHA-4/SPEC.md), and the questions that take one are [AKASHA-6](../AKASHA-6/SPEC.md#selection).
 
 ### Rules, open questions and branches
 
@@ -189,6 +195,8 @@ A fluent proposition is one more form of [AKASHA-2](../AKASHA-2/SPEC.md)'s propo
 **Closed world for fluents: a fluent with no start before *t* is false.** A missing record is not evidence ([AKASHA-4](../AKASHA-4/SPEC.md)). Before its first recorded start, a fluent may have held under a record not yet written.
 
 **`claim` for what a `says` or `believes` effect holds.** The proposition is `that` in the `says` and `believes` propositions that read it ([AKASHA-2](../AKASHA-2/SPEC.md#propositions)) and in a `learns` effect, so a name of its own would give one thing two names. Whether a proposition is asserted is said by the effect's kind, a `learns` asserting it and a `says` or `believes` not, never by the field's name.
+
+**An event selector of one field, `{"during": <time>}` or `{"involves": <id>}`.** An earlier draft had it, beside `timeline`'s own fields for the same picks. Its `involves` picked the events an entity is a participant of or involved in, a narrower set than `timeline`'s `entity`, so one word for "her events" meant two sets, and a `learns` could not be of the events at a place or of hers in a period. One selector, read the same wherever it is taken, gives every combination with one meaning for each field.
 
 ## Notes
 

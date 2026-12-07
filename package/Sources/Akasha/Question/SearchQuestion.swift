@@ -9,33 +9,42 @@
 struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
-    static let input = #"{"text": <string>, "limit"?: <positive integer>}"#
+    static let input = #"{"text": <string>, "limit"?: <positive integer>, "select"?: <select>}"#
     static let answer = #"{"exact": false, "hits": [{"id": <id>, "score": <number>}]}"#
     static let answerFields = [
         "exact: always false: which records match, their order and their scores are this implementation's choice",
-        "hits: the records whose text matches the text, best first, at most limit of them",
+        "hits: the records whose text matches the text, of those select picks, best first, at most limit of them",
         "  id: the record",
         "  score: how well it matches, which orders the hits of this answer alone"
     ]
     
     var readsHistories: Bool {
-        false
+        selection.readsHistories
+    }
+    
+    var isAnsweredOnceAsAsked: Bool {
+        !selection.readsHistories
     }
     
     private let world: WorldHistory
     private let text: String
     private let limit: Int?
+    private let selection: SelectionReader
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
         let text = input.reader.string(input.required("text"))
         let limitField = input.field("limit")
         let limit = input.reader.positiveInteger(limitField)
-        guard let text, limitField == nil || limit != nil else { return nil }
+        let selectField = input.field("select")
+        let types = RecordType.allCases.map(\.rawValue)
+        let selection = Selection(selectField, types: types, reader: input.reader)
+        guard let text, limitField == nil || limit != nil, selectField == nil || selection != nil else { return nil }
         
         self.world = input.world
         self.text = text.lowercased()
         self.limit = limit
+        self.selection = SelectionReader(selection, world: input.world)
     }
     
     // MARK: - Public
@@ -43,12 +52,16 @@ struct SearchQuestion: Question {
         let terms = text.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         
         return branches.map { branch in
-            let hits = world.canon.records.compactMap { record -> (id: String, score: Int)? in
+            let hits = world.canon.records.compactMap { record -> (id: String, score: Int, picked: Truth)? in
                 guard record.holds(in: branch) else { return nil }
                 
                 let score = score(of: record, terms: terms)
+                guard score > 0 else { return nil }
                 
-                return score > 0 ? (id: record.id, score: score) : nil
+                let events = record.event == nil ? [] : [record.id]
+                let picked = selection.truth(of: record.type, resting: events, in: branch)
+                
+                return picked == .false ? nil : (id: record.id, score: score, picked: picked)
             }
             let sorted = hits.sorted { first, second in
                 guard first.score == second.score else { return first.score > second.score }
@@ -57,10 +70,13 @@ struct SearchQuestion: Question {
             }
             let kept = limit.map { Array(sorted.prefix($0)) } ?? sorted
             let values = kept.map { hit in
-                JSONValue.object(JSONObject(distinct: [
-                    JSONMember(name: "id", value: .string(hit.id)),
-                    JSONMember(name: "score", value: JSONValue(hit.score))
-                ]))
+                selection.entry(
+                    [
+                        JSONMember(name: "id", value: .string(hit.id)),
+                        JSONMember(name: "score", value: JSONValue(hit.score))
+                    ],
+                    picked: hit.picked
+                )
             }
             
             return [

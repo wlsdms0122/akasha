@@ -16,7 +16,7 @@
      "year": 3
     }
    },
-   "truth": "true"
+   "picked": "true"
   },
   {
    "id": "ev_market",
@@ -34,7 +34,7 @@
      "year": 5
     }
    },
-   "truth": "open"
+   "picked": "open"
   }
  ]
 }

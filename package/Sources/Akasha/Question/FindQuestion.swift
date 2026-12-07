@@ -3,40 +3,58 @@
 //  Akasha
 //
 
-/// `find`: every record whose id, `name`, an alias, `summary` or `question` contains the text, with `branch` only those
-/// that hold in it.
+/// `find`: every record whose id, `name`, an alias, `summary` or `question` contains the text, of those `select` picks,
+/// with `branch` only those that hold in it.
 struct FindQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
-    static let input = #"{"text": <string>}"#
+    static let input = #"{"text": <string>, "select"?: <select>}"#
     static let answer = #"{"ids": [<id>]}"#
     static let answerFields = [
-        "ids: every record whose id, name, an alias, summary or question contains the text"
+        "ids: every record whose id, name, an alias, summary or question contains the text, of those select "
+            + #"picks; with a select that holds place or during, each is {"id": <id>, "picked": <truth>}"#
     ]
     
     private let world: WorldHistory
     private let text: [Unicode.Scalar]
+    private let selection: SelectionReader
     
     var readsHistories: Bool {
-        false
+        selection.readsHistories
+    }
+    
+    var isAnsweredOnceAsAsked: Bool {
+        !selection.readsHistories
     }
     
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
-        guard let text = input.reader.string(input.required("text")) else { return nil }
+        let text = input.reader.string(input.required("text"))
+        let selectField = input.field("select")
+        let types = RecordType.allCases.map(\.rawValue)
+        let selection = Selection(selectField, types: types, reader: input.reader)
+        guard let text, selectField == nil || selection != nil else { return nil }
         
         self.world = input.world
         self.text = Array(text.unicodeScalars)
+        self.selection = SelectionReader(selection, world: input.world)
     }
     
     // MARK: - Public
     func answers(in branches: [String?]) -> [[JSONMember]] {
         branches.map { branch in
-            let ids = world.canon.records.filter { record in
-                record.holds(in: branch) && texts(of: record).contains { contains($0) }
+            let ids = world.canon.records.compactMap { record -> JSONValue? in
+                guard record.holds(in: branch), texts(of: record).contains(where: { contains($0) }) else { return nil }
+                
+                let events = record.event == nil ? [] : [record.id]
+                let picked = selection.truth(of: record.type, resting: events, in: branch)
+                guard picked != .false else { return nil }
+                guard selection.readsHistories else { return .string(record.id) }
+                
+                return selection.entry([JSONMember(name: "id", value: .string(record.id))], picked: picked)
             }
             
-            return [JSONMember(name: "ids", value: .array(ids.map { .string($0.id) }))]
+            return [JSONMember(name: "ids", value: .array(ids))]
         }
     }
     

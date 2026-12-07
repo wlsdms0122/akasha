@@ -1,0 +1,71 @@
+{
+ "events": [
+  {
+   "id": "ev_feast",
+   "range": {
+    "earliest": {
+     "year": 5,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 5,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    }
+   },
+   "picked": "true"
+  },
+  {
+   "id": "ev_harvest",
+   "range": {
+    "earliest": {
+     "year": 5,
+     "month": 2,
+     "day": 5,
+     "hour": 0
+    },
+    "latest": {
+     "year": 5,
+     "month": 2,
+     "day": 5,
+     "hour": 0
+    }
+   },
+   "picked": "true"
+  },
+  {
+   "id": "ev_rumour",
+   "range": {
+    "earliest": {
+     "year": 5,
+     "month": 2,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": null
+   },
+   "picked": "open"
+  },
+  {
+   "id": "ev_wander",
+   "range": {
+    "earliest": {
+     "year": 5,
+     "month": 1,
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "year": 5,
+     "month": 3,
+     "day": 31,
+     "hour": 23
+    }
+   },
+   "picked": "open"
+  }
+ ]
+}
