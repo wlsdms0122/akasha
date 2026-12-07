@@ -27,7 +27,7 @@ struct DistanceMatrix {
     /// size of an optional bound.
     private var kinds: [UInt8]
     /// Whether every bound set lies within `exactLimit` of zero.
-    private var isExact: Bool
+    private(set) var isExact: Bool
     /// Each cell changed while recording, with its bound before; `nil` where changes are not recorded.
     private var changes: [(index: Int, bound: Bound?)]?
     
