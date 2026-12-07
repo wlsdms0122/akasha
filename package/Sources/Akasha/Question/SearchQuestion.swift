@@ -18,6 +18,10 @@ struct SearchQuestion: Question {
         "  score: how well it matches, which orders the hits of this answer alone"
     ]
     
+    var readsHistories: Bool {
+        false
+    }
+    
     private let world: WorldHistory
     private let text: String
     private let limit: Int?

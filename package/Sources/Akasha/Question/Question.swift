@@ -15,10 +15,19 @@ protocol Question {
     /// another indented by two more spaces than it. A value the author gives is described by its form alone.
     static var answerFields: [String] { get }
     
+    /// Whether its answer reads the histories the records allow, so that work stopped in finding them bears on it.
+    var readsHistories: Bool { get }
+    
     /// Reads the fields its row gives from `input`, reporting each value at fault there; `nil` where one is.
     init?(_ input: QuestionInput)
     
     /// Its answer in each of `branches`, in their order: the members its row gives. A branch is `nil` in a world
     /// without branches, and for a question answered once where no branch is given.
     func answers(in branches: [String?]) throws(QuestionRefusal) -> [[JSONMember]]
+}
+
+extension Question {
+    var readsHistories: Bool {
+        true
+    }
 }

@@ -17,6 +17,10 @@ struct FindQuestion: Question {
     private let world: WorldHistory
     private let text: [Unicode.Scalar]
     
+    var readsHistories: Bool {
+        false
+    }
+    
     // MARK: - Initializer
     init?(_ input: QuestionInput) {
         guard let text = input.reader.string(input.required("text")) else { return nil }
