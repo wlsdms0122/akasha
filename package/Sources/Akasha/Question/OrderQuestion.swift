@@ -9,7 +9,11 @@ struct OrderQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
     static let input = #"{"a": <event id>, "b": <event id>}"#
-    static let answer = "whether a is before or after b, or open"
+    static let answer = #"{"order": "before" | "after" | "open"}"#
+    static let answerFields = [
+        #"order: "before" where a ends no later than b starts in every history, "after" where b ends no later than "#
+            + #"a starts in every history, "open" otherwise"#
+    ]
     
     private let world: WorldHistory
     private let first: String

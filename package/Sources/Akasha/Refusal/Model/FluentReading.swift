@@ -7,6 +7,20 @@
 /// can be the fluent's last at or before the instant it is read at, and whether no change can be.
 struct FluentReading: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"fluent": <fluent without value>, "stage"?: <event id>, "at": <anchor or time>, "#
+        + #""branch"?: <branch id>, "by": [<change>], "initial": <boolean>}"#
+    static let fields = [
+        "fluent, stage, at: the proposition's fluent without its value, its stage and its at, as the statement "
+            + "writes them",
+        "branch: written only in a world with branches: the branch it is read in",
+        "by: each change of the fluent that in some history is its last at or before the instant read, as "
+            + #"{"id": <id>, "field": <JSON Pointer>, "value": <value>}: the record that makes it, where in that "#
+            + "record, and the value there as the record writes it",
+        "initial: true where in some history the fluent has no change by then, so its value before its first "
+            + "change holds"
+    ]
+    
     /// The fluent without its `value`.
     let fluent: JSONValue
     /// The `stage` and the `at` of the proposition, as the statement writes them.

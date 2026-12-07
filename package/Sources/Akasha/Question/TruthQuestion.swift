@@ -13,7 +13,13 @@ struct TruthQuestion: Question {
     static let isAnsweredOnce = false
     static let input = #"{"marks"?: {<name>: <mark>}, "subset"?: [<id>], "grounds"?: <boolean>, "#
         + #""items": [{"label": <string>, "proposition": <proposition>}]}"#
-    static let answer = "the truth of each item: true, false, open, undecided or not-in-canon"
+    static let answer = #"{"items": [{"label": <string>, "truth": <truth>, "grounds"?: <grounds>}]}"#
+    static let answerFields = [
+        "items: each item, in the order asked",
+        "  label: the item's label, as given",
+        "  truth: the item's truth, over the records subset names where it is given",
+        #"  grounds: with "grounds": true, for a truth "true", "false" or "open", what the records decide it by:"#
+    ] + TruthGrounds.forms.map { "    \($0)" }
     
     private let world: WorldHistory
     private let marks: [Mark]

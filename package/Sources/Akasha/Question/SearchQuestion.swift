@@ -10,7 +10,13 @@ struct SearchQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
     static let input = #"{"text": <string>, "limit"?: <positive integer>}"#
-    static let answer = "records ranked by how well their text matches the text, best first"
+    static let answer = #"{"exact": false, "hits": [{"id": <id>, "score": <number>}]}"#
+    static let answerFields = [
+        "exact: always false: which records match, their order and their scores are this implementation's choice",
+        "hits: the records whose text matches the text, best first, at most limit of them",
+        "  id: the record",
+        "  score: how well it matches, which orders the hits of this answer alone"
+    ]
     
     private let world: WorldHistory
     private let text: String

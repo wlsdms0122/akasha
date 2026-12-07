@@ -11,7 +11,13 @@ struct TimelineQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"entity"?: <id>, "place"?: <place id>, "during"?: <time>}, at least one"#
-    static let answer = "the events each given field picks, each with its range and its truth"
+    static let answer = #"{"events": [{"id": <id>, "range": <range>, "truth": "true" | "open"}]}"#
+    static let answerFields = [
+        "events: every event each given field picks, in the order of their starts",
+        "  id: the event",
+        "  range: the event's range",
+        #"  truth: "true" where it is picked in every history, "open" where in some"#
+    ]
     
     private let world: WorldHistory
     private let containment: PlaceContainment

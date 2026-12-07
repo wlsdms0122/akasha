@@ -10,7 +10,20 @@ struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"fluent": <fluent pattern>}"#
-    static let answer = "every effect that starts or stops a fluent the pattern matches, with its range"
+    static let answer = #"{"changes": [{"event": <id>, "fluent": <fluent>, "change": "start" | "stop", "#
+        + #""range": <range>, "ages": <ages> | null, "lived": <length> | null, "lasts"?: <span>, "lapse"?: <lapse>}]}"#
+    static let answerFields = [
+        "changes: every effect that starts or stops a fluent the pattern matches, ordered by event and then fluent",
+        "  event: the event whose effect it is",
+        "  fluent: the fluent the effect names",
+        #"  change: "start" where the effect starts the fluent, "stop" where a relation effect with ends stops it"#,
+        "  range: the range of the event's end, where the change takes place",
+        "  ages: the ages there of the fluent's entity, a relation's a, null where it has none there",
+        "  lived: the time that entity has lived there in its stage, null where its stage has no recorded start or "
+            + "it has no stage there",
+        "  lasts: the effect's lasts, as written",
+        "  lapse: the lapse of the fluent it starts"
+    ]
     
     private let world: WorldHistory
     private let pattern: FluentPattern

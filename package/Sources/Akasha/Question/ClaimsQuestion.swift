@@ -10,7 +10,17 @@ struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
     static let input = #"{"entity"?: <id>}"#
-    static let answer = "every claim, or each claim about the entity, with its truth"
+    static let answer = #"{"claims": [{"claim": <name>, "entity": <id>, "truth": <truth>, "stops"?: [<id>], "#
+        + #""lasts"?: <span>, "lapse"?: <lapse>}]}"#
+    static let answerFields = [
+        "claims: every claim, or each claim whose says or believes effect has the entity as entity",
+        "  claim: the claim's name, <event id>/<n>, n the index of its says or believes effect in the event's effects",
+        "  entity: the entity of that effect",
+        "  truth: the claim's truth",
+        "  stops: for a believes claim, the events whose believes effect with ends gives it up in some history",
+        "  lasts: the effect's lasts, as written",
+        "  lapse: the lapse of believing the claim"
+    ]
     
     private let world: WorldHistory
     private let entity: String?
