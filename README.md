@@ -306,7 +306,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `stages` | `{"entity"}` | `{"stages": [{"start", "from", "stops", "lived"}]}` |
 | `who` | `{"event"}` or `{"that": <proposition>}` | `{"participants", "involves", "knowers": [{"entity", "ways", "stops"}]}` |
 | `where` | `{"entity", "stage"?, "at"}` | `{"places": [{"place", "truth", "stays"}]}` |
-| `truth` | `{"items": [{"label", "proposition"}], "marks"?, "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
+| `truth` | `{"items": [{"label", "proposition"}], "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>, "select"?}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?, "select"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
 | `open` | `{"select"?}` | `{"questions": [{"kind", ...}]}`, of `select`'s `type` alone where given: `question` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
@@ -315,6 +315,8 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 `select` is `{"type"?, "entity"?, "place"?, "during"?}` with at least one: the entries every field picks, `type` by a record's type for `find` and `search` or an open question's kind for `open`, and the others by the events an entry rests on, as a `learns` effect's event selector picks events. With `place` or `during`, each entry holds `"picked": "true"` or `"open"`, and an id of `find` becomes `{"id", "picked"}`.
 
 `page` is `{"size", "skip"?}`, taken by every question that answers a list of the world's entries: the `ids` of `find`, the `hits` of `search`, the `events` of `timeline`, the `stages` of `stages`, the `knowers` of `who`, the `places` of `where`, the `changes` of `changes`, the `claims` of `claims`, the `questions` of `open` and the `stretches` of `fit`. The list then holds its entries after the first `skip`, 0 where not given, and of those the first `size`, after `select`; where entries follow them, the answer holds `"more"`, how many, beside the list. Without `page` the whole list is given. In a world with branches each branch's list is cut on its own. `truth` takes no `page`.
+
+Every input may also hold a view beside its own fields: `branch`, in a world with branches, and `marks`, `{<name>: {"time", "occurrence_of"?}}`, points of the question's own added to the histories while it is answered, such as the moment a part of a work takes place. Any anchor in the input may then be `{"mark": <name>}`: `age` or `where` `at` the moment, `between` it and an event, a `select` whose `during` is after it, or a `truth` item read at it. A mark is no record, so no list holds one, and marks that leave no history refuse with `{"field": "/marks", "problem": "time"}`.
 
 A truth is `"true"`, `"false"`, `"open"` or `"undecided"` (a case Akasha did not decide, a solver's `unknown`), and `truth` also answers `"not-in-canon"`. With `"grounds": true`, `truth` says what decides each item. An input not of its form refuses with exit 1: `{"refused": {"phase": "question", "reasons": [{"field", "problem"}]}}`, for example `{"field": "/id", "problem": "absent"}` for an id the world does not hold.
 
