@@ -8,6 +8,16 @@
 /// `"false"` or `"open"`, and `nil` on a side that does not read it.
 struct FluentEntry: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"event": <event id>, "holds": <proposition>, "old": <truth> | null, "new": <truth> | null}"#
+    static let fields = [
+        "event: the event",
+        #"holds: the proposition read at its start: {"fluent": <fluent>, "at": <event id>}, {"knows": {"entity": "#
+            + #"<entity id>, "event": <event id> or "that": <proposition>, "at": <event id>}} or {"believes": "#
+            + #"{"entity": <entity id>, "that": <proposition>, "at": <event id>}}"#,
+        "old, new: its truth there before and after, null on a side that does not read it"
+    ]
+    
     let event: String
     /// The proposition read.
     let holds: JSONValue

@@ -8,6 +8,47 @@
 /// `records` is empty.
 struct Impact: Equatable, Sendable {
     // MARK: - Property
+    /// Each part as help gives it, in the order they are written: its name, what it lists, and the form of its
+    /// entries with what each of their fields holds, from the entry's type.
+    static var parts: [(name: String, lists: String, form: String, fields: [String])] {
+        [
+            ("records", "every record added, replaced or deleted", RecordChange.form, RecordChange.fields),
+            (
+                "moved",
+                "every event before and after either of whose points has a different range",
+                MovedEvent.form,
+                MovedEvent.fields
+            ),
+            (
+                "order",
+                #"every pair of events, one of them moved or added, whose order differs, or, for an added one, is "#
+                    + #"not "open""#,
+                OrderChange.form,
+                OrderChange.fields
+            ),
+            (
+                "age",
+                "every participant entry whose ages at the start of its presence differ",
+                AgeChange.form,
+                AgeChange.fields
+            ),
+            (
+                "fluent",
+                "for each event before and after, each fluent, knowing or believing of a participant whose truth at "
+                    + "the event's start differs",
+                FluentEntry.form,
+                FluentEntry.fields
+            ),
+            (
+                "truth",
+                "every claim and statement whose truth differs, that is new or that is gone",
+                TruthChange.form,
+                TruthChange.fields
+            ),
+            ("open", "every open question that appears or goes away", OpenChange.form, OpenChange.fields)
+        ]
+    }
+    
     /// In ascending code point order of their ids.
     let records: [RecordChange]
     /// In ascending code point order of their ids.

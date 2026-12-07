@@ -6,6 +6,17 @@
 /// An entry of an impact's `records`: an id held on one side only, or whose records before and after are not equal.
 enum RecordChange: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"id": <id>, "change": "added" | "replaced" | "deleted", "range"?: <range>, "#
+        + #""fields"?: [<field change>]}"#
+    static let fields = [
+        "id: the record",
+        #"change: "added" where only the world after holds it, "deleted" where only the world before does, "#
+            + #""replaced" where its two versions are not equal"#,
+        "range: for an added event, its range",
+        "fields: for a replaced record, each top-level field that differs, a <field change> \(FieldChange.form)"
+    ] + FieldChange.fields.map { "  \($0)" }
+    
     /// For an added event, with its range as JSON.
     case added(String, range: JSONValue? = nil)
     /// With the fields that differ, in ascending code point order of their names.

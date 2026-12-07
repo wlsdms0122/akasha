@@ -9,6 +9,21 @@
 /// stay may mean its stage alone, and its travel time is the weakest over the routes and means the trip may have.
 struct TravelCheck {
     // MARK: - Property
+    /// The check's name, which its reasons write in `check`.
+    static let name = "travel"
+    /// What a failing pair is, and what each field of its reason holds, as help gives them.
+    static let summary = "two stays of one stage at places neither of which contains the other, with less time "
+        + "between them than the trip between them takes and no explained move between them"
+    static let fields = [
+        "entity: the entity",
+        "stays: the records that give the two stays: an event, or, for a lasting stay a place's within gives, the "
+            + "place",
+        "gap: the most time between the two stays, a <bound>",
+        "needed: the least travel time the trip may have, in granules of the reference calendar's last unit, 0 where "
+            + "there is none",
+        "route: the least id of the routes that give that travel time, null where there is none"
+    ]
+    
     private let history: History
     
     // MARK: - Initializer
@@ -111,7 +126,7 @@ struct TravelCheck {
             JSONMember(name: "strict", value: .bool(gap.isStrict))
         ]
         
-        return CheckReason(check: "travel", branch: branch, fields: [
+        return CheckReason(check: Self.name, branch: branch, fields: [
             JSONMember(name: "entity", value: .string(first.entity)),
             JSONMember(name: "stays", value: .array(sources.map { .string($0) })),
             JSONMember(name: "gap", value: .object(JSONObject(distinct: bound))),

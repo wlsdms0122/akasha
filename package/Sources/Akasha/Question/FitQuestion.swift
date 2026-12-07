@@ -11,7 +11,14 @@ struct FitQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = true
     static let input = #"{"event": <event id>, "point": "start" | "end", "from"?: <date>, "to"?: <date>}"#
-    static let answer = "the stretches of world time where that point can lie with every other record kept"
+    static let answer = #"{"stretches": [<stretch>], "undecided": [<stretch>]}"#
+    static let answerFields = [
+        "stretches: where the point can lie with every other record kept and every check met, in time order",
+        "undecided: where this implementation has not decided whether it can lie, empty where it decided all",
+        #"<stretch> is {"from": <end> | null, "to": <end> | null}, null for an unbounded side, and <end> is "#
+            + #"{"date": <date>, "strict": <boolean>}: the instant at the start of the date's granule of the "#
+            + "reference calendar's last unit, strict where the point cannot lie at that instant itself"
+    ]
     
     private let world: WorldHistory
     private let point: TimePoint

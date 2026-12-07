@@ -6,6 +6,17 @@
 /// A top-level field whose values in two versions of a record are not equal.
 enum FieldChange: Equatable, Sendable {
     // MARK: - Property
+    /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
+    static let form = #"{"field": <string>, "change": "added" | "removed" | "changed", "gains"?: [<entity id>], "#
+        + #""loses"?: [<entity id>]}"#
+    static let fields = [
+        "field: the field's name",
+        #"change: "added" where only the new version has it, "removed" where only the old one does, "changed" "#
+            + "otherwise",
+        #"gains, loses: with "changed", for an array of objects each with an entity in both versions, the entity "#
+            + "ids only the new array holds, and those only the old one holds"
+    ]
+    
     case added(String)
     case removed(String)
     /// With the entities its array gains and loses, where in both versions it is an array of objects each with an
