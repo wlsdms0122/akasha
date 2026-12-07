@@ -189,6 +189,11 @@ enum TimeFormula {
             var atoms: [TimeAtom] = []
             var disjunctions: [[TimeFormula]] = []
             for child in children {
+                if case let .atom(atom) = child {
+                    atoms.append(atom)
+                    continue
+                }
+                
                 let split = child.conjuncts()
                 atoms += split.atoms
                 disjunctions += split.disjunctions
