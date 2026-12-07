@@ -1,0 +1,19 @@
+{
+ "marks": {
+  "scene": {
+   "time": {
+    "after": {
+     "event": "ev_feast",
+     "point": "start"
+    },
+    "offset": {
+     "day": 2
+    }
+   }
+  }
+ },
+ "a": {
+  "mark": "scene"
+ },
+ "b": "ev_fair"
+}

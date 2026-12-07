@@ -1,0 +1,12 @@
+{
+ "marks": {
+  "aftermath": {
+   "time": {
+    "after": "ev_fair"
+   }
+  }
+ },
+ "select": {
+  "type": "time"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "marks": {
+  "scene": {
+   "time": {
+    "after": {
+     "event": "ev_feast",
+     "point": "start"
+    },
+    "offset": {
+     "day": 2
+    }
+   }
+  },
+  "later": {
+   "time": {
+    "after": {
+     "mark": "scene"
+    },
+    "offset": {
+     "day": 1
+    }
+   }
+  }
+ },
+ "select": {
+  "during": {
+   "after": {
+    "mark": "scene"
+   }
+  }
+ }
+}

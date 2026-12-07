@@ -49,6 +49,10 @@ struct CommandHelp {
                         + "dry run would leave it, and the world is left as it was.",
                     #"In a world with branches an input may also hold "branch": <branch id>, and is then answered "#
                         + "in that branch alone.",
+                    #"Any input may also hold "marks": {<name>: <mark>}, each name of the id grammar: points added "#
+                        + "to the histories while the question is answered, which are no records of the world, so no "
+                        + #"answer lists one. Any anchor in the input, a mark's time included, may then be {"mark": "#
+                        + #"<name>}, that mark's point. Marks that leave no history refuse at /marks."#,
                     #"<select> is {"type"?: <kind>, "entity"?: <entity id>, "place"?: <place id>, "during"?: "#
                         + "<time>}, at least one: it keeps the entries of a list every field it holds picks. type "
                         + "picks a record's type for find and search and an open question's kind for open, and the "

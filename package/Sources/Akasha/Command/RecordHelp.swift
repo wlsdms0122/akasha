@@ -123,8 +123,9 @@ enum RecordHelp {
         #"    {"not": <proposition>}: the proposition does not hold"#,
         #"    {"in": <branch id>, "holds": <proposition>}: it holds in that branch"#,
         #"    {"text": <string>, "truth"?: <boolean>}: the recorder says so; Akasha does not read it"#,
-        #"  <mark> is {"time": <time>, "occurrence_of"?: <recurrence id>}, a point a truth question adds while it is "#
-            + #"answered; there {"mark": <name>} is the anchor of its point, in the items and in the marks' times."#
+        #"  <mark> is {"time": <time>, "occurrence_of"?: <recurrence id>}, a point a question's input adds to the "#
+            + #"histories while it is answered; there {"mark": <name>} is the anchor of its point, wherever the input "#
+            + "holds an anchor."
     ]
     
     /// Batches, each from the line that starts `{"rationale"` to the line `]}`, after the line that says what it shows.

@@ -1,0 +1,20 @@
+{
+ "marks": {
+  "x": {
+   "time": {
+    "at": {
+     "year": 13
+    }
+   }
+  }
+ },
+ "fluent": {
+  "attribute": {
+   "entity": "ana",
+   "key": "sign",
+   "value": {
+    "mark": "x"
+   }
+  }
+ }
+}
