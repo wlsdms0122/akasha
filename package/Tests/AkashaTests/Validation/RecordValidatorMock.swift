@@ -49,6 +49,10 @@ final class RecordValidatorMock: RecordValidator {
         return canon
     }
     
+    func stored(_ canon: [Record]) -> [Record] {
+        canon
+    }
+    
     func check(_ history: [Record]) throws(PhaseRefusal<CheckReason>) {
         phases.append("checks")
         try checkPhase(history)
