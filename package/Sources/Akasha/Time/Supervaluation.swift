@@ -61,6 +61,12 @@ struct Supervaluation {
         return truth == .open ? .undecided : truth
     }
     
+    /// Whether a history of the records is found: every component of their network is, as a component left unconfirmed
+    /// or stopped leaves every side searched beside it at most unconfirmed (`SearchOutcome(allOf:)`).
+    var isFound: Bool {
+        search.outcome(adding: []) == .found
+    }
+    
     /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search stopped at its
     /// limit that no subset of the records decides counts as having one.
     func hasHistory(adding added: [TimeConstraint]) -> Bool {
