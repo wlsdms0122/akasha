@@ -87,6 +87,12 @@ struct SettledNetwork {
         return DistanceRange(least: least, most: most)
     }
     
+    /// Whether it rounds by the same alignments, steps and links as `other`: with the same bounds, the two then leave
+    /// the same placements.
+    func isRounded(like other: SettledNetwork) -> Bool {
+        rounded.count == other.rounded.count && zip(rounded.reversed(), other.rounded.reversed()).allSatisfy(==)
+    }
+    
     /// The network with the atoms settled onto it: tightened by their differences, then by rounds of tightening by
     /// every alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
     func settled(_ atoms: [TimeAtom]) -> SettledNetwork? {
@@ -284,7 +290,9 @@ struct SettledNetwork {
         guard var low, low <= high else { return bound }
         
         while low < high {
-            let middle = low + (high - low + 1) / 2
+            guard let span = try? high.subtracting(low) else { return bound }
+            
+            let middle = low + span / 2 + span % 2
             if reaches(middle, isStrict: false, from: from, to: to) {
                 low = middle
             } else {

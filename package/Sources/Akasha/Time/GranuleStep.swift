@@ -5,7 +5,7 @@
 
 /// A map from a start of `source` to another of its starts that never moves back as its argument moves on, so a bound
 /// on either carries through it to the other.
-enum GranuleStep {
+enum GranuleStep: Equatable {
     // MARK: - Property
     /// The start of the next granule.
     case next(Granularity)
