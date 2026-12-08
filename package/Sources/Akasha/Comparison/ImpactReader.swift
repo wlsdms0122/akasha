@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// Reads the impact of an accepted batch from the world before and the world after. `records`, `moved` and `order` are
-/// of the records and the one world clock, and are read once; `age`, `fluent`, `truth` and `open` are read in each
-/// branch of either world, or in the one branch, `nil`, where neither has branches. Where the world before does not
-/// pass the phases, there is nothing to compare with, and the impact is its `records` alone.
+/// Reads the impact of an accepted batch from the world before and the world after. `age`, `fluent`, `truth` and `open`
+/// are read in each branch, over the records whose entries the batch may reach (`RecordParts`), or every record where a
+/// world's history is not found, as every entry reads that. Where the world before does not pass the phases, the
+/// impact is its `records` alone.
 struct ImpactReader {
     // MARK: - Property
     private let before: WorldHistory?
@@ -31,15 +31,17 @@ struct ImpactReader {
         }
         guard let before else { return Impact(records: records) }
         
+        let isFound = before.supervaluation.isFound && after.supervaluation.isFound
+        let reached = isFound ? RecordParts([before.canon, after.canon]).records(reaching: changes.map(\.id)) : nil
         let moved = MoveReader(before: before, after: after).moved(puts: puts)
         let order = OrderReader(before: before, after: after).changes(moved: moved.map(\.id))
         let branches = Set(before.canon.branches).union(after.canon.branches)
         let read: [String?] = branches.isEmpty ? [nil] : branches.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-        let ages = AgeReader(before: before, after: after)
+        let ages = AgeReader(before: before, after: after, records: reached)
         let age = read.flatMap { ages.changes(in: $0) }.sorted { isOrdered($0, before: $1) }
-        let fluent = FluentReader(before: before, after: after).changes(in: read)
-        let truth = TruthReader(before: before, after: after).changes(in: read)
-        let open = OpenChangeReader(before: before, after: after).changes(in: read)
+        let fluent = FluentReader(before: before, after: after, records: reached).changes(in: read)
+        let truth = TruthReader(before: before, after: after, records: reached).changes(in: read)
+        let open = OpenChangeReader(before: before, after: after, records: reached).changes(in: read)
         
         return Impact(
             records: records,
