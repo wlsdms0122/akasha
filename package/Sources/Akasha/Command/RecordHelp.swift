@@ -40,8 +40,10 @@ enum RecordHelp {
         #"  <span> is a count of calendar units, each a non-negative integer, such as {"day": 3} or {"month": 1, "#
             + #""day": 3}, which may hold "calendar": <calendar id> as a date may. {"day": 3} lasts at least three "#
             + "days and less than four. It may hold one cycle, and beside it only the cycle's unit and the units "
-            + #"after that. Wherever a span goes, a range {"least": <span>, "most": <span>} of two unequal spans may "#
-            + "go, for a length known within bounds.",
+            + #"after that. Its unit is its finest key. Wherever a span goes, a range {"least": <span>, "most": "#
+            + "<span>} may go, for a length known within bounds: its two spans are of one calendar and one unit, "
+            + #"such as {"day": 40} and {"month": 2, "day": 0}, and from every granule of that unit least places no "#
+            + "further than most, and from some granule less far.",
         "  <time> is one time form, or an array of at least one, all of which hold:",
         #"    {"at": <date>, "part"?: <part list>}: in the date's granule, or in that part of it"#,
         #"    {"after": <anchor>, "offset": <span>, "ordinal"?: true, "part"?: <part list>}: in the granule the span "#
