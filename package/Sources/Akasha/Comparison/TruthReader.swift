@@ -11,11 +11,14 @@ struct TruthReader {
     // MARK: - Property
     private let before: WorldHistory
     private let after: WorldHistory
+    /// The records whose items are read; every record where `nil`.
+    private let records: Set<String>?
     
     // MARK: - Initializer
-    init(before: WorldHistory, after: WorldHistory) {
+    init(before: WorldHistory, after: WorldHistory, records: Set<String>? = nil) {
         self.before = before
         self.after = after
+        self.records = records
     }
     
     // MARK: - Public
@@ -62,7 +65,7 @@ struct TruthReader {
     /// By name, each claim of an event and each statement that holds in `branch`, with its truth there.
     private func truths(in world: WorldHistory, branch: String?) -> [String: (TruthSubject, Truth)] {
         var truths: [String: (TruthSubject, Truth)] = [:]
-        for record in world.canon.records {
+        for record in world.canon.records where records?.contains(record.id) != false {
             if let statement = record.statement, statement.holds(in: branch) {
                 truths[record.id] = (.statement(record.id), .true)
             }

@@ -5,8 +5,9 @@
 
 /// Reads the impact of an accepted batch from the world before and the world after. `records`, `moved` and `order` are
 /// of the records and the one world clock, and are read once; `age`, `fluent`, `truth` and `open` are read in each
-/// branch of either world, or in the one branch, `nil`, where neither has branches. Where the world before does not
-/// pass the phases, there is nothing to compare with, and the impact is its `records` alone.
+/// branch of either world, or in the one branch, `nil`, where neither has branches, each over the records of the parts
+/// the batch's records lie in (`RecordParts`), as no other record reads them. Where the world before does not pass the
+/// phases, there is nothing to compare with, and the impact is its `records` alone.
 struct ImpactReader {
     // MARK: - Property
     private let before: WorldHistory?
@@ -31,15 +32,16 @@ struct ImpactReader {
         }
         guard let before else { return Impact(records: records) }
         
+        let reached = RecordParts([before.canon, after.canon]).records(reaching: changes.map(\.id))
         let moved = MoveReader(before: before, after: after).moved(puts: puts)
         let order = OrderReader(before: before, after: after).changes(moved: moved.map(\.id))
         let branches = Set(before.canon.branches).union(after.canon.branches)
         let read: [String?] = branches.isEmpty ? [nil] : branches.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-        let ages = AgeReader(before: before, after: after)
+        let ages = AgeReader(before: before, after: after, records: reached)
         let age = read.flatMap { ages.changes(in: $0) }.sorted { isOrdered($0, before: $1) }
-        let fluent = FluentReader(before: before, after: after).changes(in: read)
-        let truth = TruthReader(before: before, after: after).changes(in: read)
-        let open = OpenChangeReader(before: before, after: after).changes(in: read)
+        let fluent = FluentReader(before: before, after: after, records: reached).changes(in: read)
+        let truth = TruthReader(before: before, after: after, records: reached).changes(in: read)
+        let open = OpenChangeReader(before: before, after: after, records: reached).changes(in: read)
         
         return Impact(
             records: records,

@@ -10,12 +10,15 @@ struct FluentReader {
     // MARK: - Property
     private let before: WorldHistory
     private let after: WorldHistory
+    /// The records whose items are read; every record where `nil`.
+    private let records: Set<String>?
     private let writer = JSONWriter(form: .compact)
     
     // MARK: - Initializer
-    init(before: WorldHistory, after: WorldHistory) {
+    init(before: WorldHistory, after: WorldHistory, records: Set<String>? = nil) {
         self.before = before
         self.after = after
+        self.records = records
     }
     
     // MARK: - Public
@@ -27,7 +30,9 @@ struct FluentReader {
             FluentTopicReader(world: before, other: after.canon),
             FluentTopicReader(world: after, other: before.canon)
         ]
-        let events = before.events.filter { after.canon.record($0)?.event != nil }
+        let events = before.events.filter { event in
+            after.canon.record(event)?.event != nil && records?.contains(event) != false
+        }
         // By world, before at 0, and by its own branch read.
         var topics: [[String?: [String: [FluentTopic]]]] = [[:], [:]]
         var truths: [[String?: [String: Truth]]] = [[:], [:]]
