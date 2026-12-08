@@ -5,7 +5,7 @@
 
 /// One condition a placement of the points meets. Points and the instants a record's forms lean on are nodes, by
 /// index; node 0 is instant 0 of the reference calendar.
-enum TimeAtom {
+enum TimeAtom: Equatable {
     // MARK: - Property
     /// `to` lies after `from` by at most `most`.
     case difference(from: Int, to: Int, most: Bound)

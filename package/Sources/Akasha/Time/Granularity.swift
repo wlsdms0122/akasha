@@ -5,7 +5,7 @@
 
 /// The starts of the granules of one unit of a calendar, those `filter` admits where it is given, as instants from
 /// the calendar's start in granules of the reference calendar's last unit. A point held to it lies on one of them.
-struct Granularity {
+struct Granularity: Equatable {
     // MARK: - Property
     let grid: CalendarGrid
     let unit: GridUnit
