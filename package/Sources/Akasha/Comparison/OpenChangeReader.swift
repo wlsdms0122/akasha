@@ -11,11 +11,14 @@ struct OpenChangeReader {
     // MARK: - Property
     private let before: WorldHistory
     private let after: WorldHistory
+    /// The records whose items are read; every record where `nil`.
+    private let records: Set<String>?
     
     // MARK: - Initializer
-    init(before: WorldHistory, after: WorldHistory) {
+    init(before: WorldHistory, after: WorldHistory, records: Set<String>? = nil) {
         self.before = before
         self.after = after
+        self.records = records
     }
     
     // MARK: - Public
@@ -34,7 +37,8 @@ struct OpenChangeReader {
                 }
                 
                 let own = world.ownBranch(branch)
-                let questions = read[index][own] ?? OpenQuestionReader(world: world).questions(in: own)
+                let questions = read[index][own]
+                    ?? OpenQuestionReader(world: world, records: records).questions(in: own)
                 read[index][own] = questions
                 sides.append(questions)
             }

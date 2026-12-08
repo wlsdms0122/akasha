@@ -10,12 +10,15 @@ struct FluentReader {
     // MARK: - Property
     private let before: WorldHistory
     private let after: WorldHistory
+    /// The records whose items are read; every record where `nil`.
+    private let records: Set<String>?
     private let writer = JSONWriter(form: .compact)
     
     // MARK: - Initializer
-    init(before: WorldHistory, after: WorldHistory) {
+    init(before: WorldHistory, after: WorldHistory, records: Set<String>? = nil) {
         self.before = before
         self.after = after
+        self.records = records
     }
     
     // MARK: - Public
@@ -58,7 +61,7 @@ struct FluentReader {
                     let held = worlds.indices.flatMap { index in
                         ownBranches[index].flatMap { topics[index][$0]?[entity] } ?? []
                     }
-                    for topic in held {
+                    for topic in held where isRead(topic, at: event) {
                         let holds = topic.json(of: entity, at: event)
                         let key = writer.write(holds)
                         guard read.insert(key).inserted else { continue }
@@ -96,6 +99,15 @@ struct FluentReader {
     }
     
     // MARK: - Private
+    /// Whether the topic is read at the event: the event is of the records read, or the topic is an event of them, as a
+    /// `public` event is a topic of every entity without being named.
+    private func isRead(_ topic: FluentTopic, at event: String) -> Bool {
+        guard let records, !records.contains(event) else { return true }
+        guard case let .event(known) = topic else { return false }
+        
+        return records.contains(known)
+    }
+    
     /// The entities of the event's participants after, each once, that both worlds hold as entities.
     private func participants(of event: String) -> [String] {
         var entities: [String] = []

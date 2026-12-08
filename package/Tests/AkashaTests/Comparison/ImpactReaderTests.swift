@@ -33,6 +33,38 @@ struct ImpactReaderTests {
             """#)))
     }
     
+    @Test("where a world's history is not found, every entry is read, as each reads that")
+    func readsEveryRecordWhereUnfound() throws {
+        // Given
+        let talk = TimeFixture.event(
+            "ev_talk",
+            #"""
+            \#(TimeFixture.day(1)), "participants": [{"entity": "ana"}],
+            "effects": [{"kind": "says", "entity": "ana", "that": {"text": "the well is poisoned"}}]
+            """#
+        )
+        let before = [TimeFixture.calendar, #"{"type": "entity", "id": "ana", "kind": "person"}"#, talk]
+        let after = before + [
+            #"{"type": "entity", "id": "bo", "kind": "person"}"#,
+            TimeFixture.event(
+                "ev_nap",
+                #"\#(TimeFixture.day(2)), "participants": [{"entity": "bo", "lived": {"hour": 1}}]"#
+            ),
+            TimeFixture.statement(
+                "st_calm",
+                #"{"fluent": {"kind": "attribute", "entity": "bo", "key": "mood", "value": "calm"}, "at": "ev_nap"}"#
+            )
+        ]
+        let puts: Set<String> = ["bo", "ev_nap", "st_calm"]
+        let sut = ImpactReader(before: try history(before), after: try history(after), puts: puts)
+        
+        // When
+        let impact = sut.impact(of: try changes(before, after))
+        
+        // Then
+        #expect(writer.write(impact.json).contains(#"{"claim":"ev_talk/0","new":"undecided","old":"open"}"#))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func history(_ texts: [String]) throws -> WorldHistory {
