@@ -40,10 +40,11 @@ struct FoundNetworks {
         networks.indices.contains { predicate(network(at: $0)) }
     }
     
-    /// Whether some network found bounds the distance between every two of `nodes`, in ascending order, as `network`
-    /// does.
+    /// Whether some network found rounds as `network` does and bounds the distance between every two of `nodes`, in
+    /// ascending order, as it does.
     func contains(bounding nodes: [Int], as network: SettledNetwork) -> Bool {
         networks.indices.contains { index in
+            guard networks[index].isRounded(like: network) else { return false }
             guard let start, let changed = changes[index] else {
                 return networks[index].matrix.isBounding(nodes, as: network.matrix)
             }

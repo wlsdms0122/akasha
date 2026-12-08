@@ -31,7 +31,9 @@ struct DistanceIncumbent {
     }
     
     // Joins the solution, as `restriction` gives it, into the range.
-    mutating func include(_ solution: DistanceMatrix) {
+    mutating func include(_ solution: SettledNetwork) {
+        guard !covers(solution.matrix) else { return }
+        
         for restricted in restriction.restricting(solution) {
             let distance = restricted.distance(from: from, to: to)
             range = range?.joined(with: distance) ?? distance

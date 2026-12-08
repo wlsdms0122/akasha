@@ -1,0 +1,125 @@
+{
+ "rationale": "a point within an hour of midnight, and a point in the day after its day, before an hour after the next midnight",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "late",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_midnight",
+    "summary": "midnight",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bound",
+    "summary": "bound",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "a",
+    "time": [
+     {
+      "after": {
+       "event": "ev_late",
+       "point": "start"
+      }
+     },
+     {
+      "before": {
+       "event": "ev_midnight",
+       "point": "start"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "x",
+    "time": [
+     {
+      "after": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "offset": {
+       "day": 1
+      }
+     },
+     {
+      "before": {
+       "event": "ev_bound",
+       "point": "start"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
