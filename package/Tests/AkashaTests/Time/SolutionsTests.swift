@@ -1,0 +1,127 @@
+//
+//  SolutionsTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+/// How a network's solutions are read over its components: the parts of the network that meet only at node 0.
+@Suite("Solutions Tests")
+struct SolutionsTests {
+    // MARK: - Property
+    /// Node 1 lies one to two after node 0, or five to six.
+    private static let first = TimeConstraint(alternatives: [(1, 2), (5, 6)].map { least, most in
+        Self.within(1, least, most)
+    })
+    /// Node 2 lies ten to eleven after node 0, or twenty to twenty-one.
+    private static let second = TimeConstraint(alternatives: [(10, 11), (20, 21)].map { least, most in
+        Self.within(2, least, most)
+    })
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("components are searched each on its own, so their solutions count apart against the limit")
+    func componentsCountApart() throws {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second])
+        
+        // When
+        let solutions = ResourceLimits.$current.withValue(ResourceLimits([.solutions: 3])) {
+            sut.exhaustiveSolutions()
+        }
+        
+        // Then
+        let found = try #require(solutions?.found(over: [1]))
+        #expect(found.count == 2)
+    }
+    
+    @Test("a distance between two components is one node's range after node 0 less the other's")
+    func distanceAcrossComponents() throws {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second]).solutions()
+        
+        // When
+        let distance = sut.distance(from: 1, to: 2)
+        
+        // Then
+        #expect(distance == DistanceRange(least: Bound(4), most: Bound(20)))
+    }
+    
+    @Test("constraints added across components join them")
+    func addingJoins() throws {
+        // Given
+        let network = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second])
+        let tie = TimeConstraint(Self.within(2, 1, 9, from: 1))
+        
+        // When
+        let sut = network.adding([tie]).solutions()
+        
+        // Then
+        #expect(sut.distance(from: 1, to: 2) == DistanceRange(least: Bound(4), most: Bound(9)))
+        #expect(sut.distance(from: 0, to: 2) == DistanceRange(least: Bound(10), most: Bound(11)))
+    }
+    
+    @Test("a component left with no placement leaves the network none")
+    func emptyComponent() throws {
+        // Given
+        let never = TimeConstraint(Self.within(2, 3, 1))
+        let sut = TimeNetwork(nodeCount: 3, constraints: [Self.first, never])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .empty)
+        #expect(sut.solutions().isEmpty)
+    }
+    
+    @Test("a witness joins one placement of each component")
+    func witnessJoins() throws {
+        // Given
+        let sut = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second])
+        
+        // When
+        let (outcome, placement) = sut.witness()
+        
+        // Then
+        let joined = try #require(placement)
+        #expect(outcome == .found)
+        #expect(joined.meets(Self.first) && joined.meets(Self.second))
+    }
+    
+    @Test("a restriction across components joins them before it holds the solutions")
+    func restrictionJoins() throws {
+        // Given
+        let solutions = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second]).solutions()
+        let restriction = SolutionRestriction([Self.within(2, 1, 9, from: 1)])
+        
+        // When
+        let sut = solutions.holding(restriction)
+        
+        // Then
+        #expect(sut.distance(from: 1, to: 2) == DistanceRange(least: Bound(4), most: Bound(9)))
+        #expect(sut.distance(from: 0, to: 2) == DistanceRange(least: Bound(10), most: Bound(11)))
+    }
+    
+    @Test("a node no constraint reads lies anywhere, and at no distance from itself")
+    func freeNode() throws {
+        // Given
+        let sut = TimeNetwork(nodeCount: 4, constraints: [Self.first]).solutions()
+        
+        // When
+        let away = sut.distance(from: 1, to: 3)
+        let itself = sut.distance(from: 3, to: 3)
+        
+        // Then
+        #expect(away == DistanceRange(least: nil, most: nil))
+        #expect(itself == DistanceRange(least: Bound(0), most: Bound(0)))
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    /// The node held `least` to `most` after `from`.
+    private static func within(_ node: Int, _ least: Int, _ most: Int, from: Int = 0) -> [TimeAtom] {
+        [.difference(from: node, to: from, most: Bound(-least)), .difference(from: from, to: node, most: Bound(most))]
+    }
+}
