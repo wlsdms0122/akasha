@@ -10,14 +10,14 @@
 struct ComponentSolutions {
     // MARK: - Property
     /// The solutions found: every one where `cut` is `nil`.
-    let found: [DistanceMatrix]
+    let found: [SettledNetwork]
     /// The network searched.
     let network: ComponentNetwork
     /// The restriction each of the network's solutions is given.
     let restriction: SolutionRestriction
     /// Where the search stopped before visiting every choice: networks each solution lies within, and the limit the
     /// search stopped at.
-    let cut: (outer: [DistanceMatrix], limit: ResourceLimit)?
+    let cut: (outer: [SettledNetwork], limit: ResourceLimit)?
     
     private let cache = DistanceCache()
     
@@ -28,7 +28,7 @@ struct ComponentSolutions {
     
     /// Networks whose distances together hold every solution's: the solutions where every one is found, or else the
     /// outer networks, the limit the search stopped at recorded.
-    var bounding: [DistanceMatrix] {
+    var bounding: [SettledNetwork] {
         guard let cut else { return found }
         
         ResourceLimits.current.record([cut.limit])
@@ -38,10 +38,10 @@ struct ComponentSolutions {
     
     // MARK: - Initializer
     init(
-        found: [DistanceMatrix],
+        found: [SettledNetwork],
         network: ComponentNetwork,
         restriction: SolutionRestriction = .none,
-        cut: (outer: [DistanceMatrix], limit: ResourceLimit)? = nil
+        cut: (outer: [SettledNetwork], limit: ResourceLimit)? = nil
     ) {
         self.found = found
         self.network = network
@@ -54,10 +54,10 @@ struct ComponentSolutions {
     /// ones do not bound it as the outer networks do and the search for the rest stops, it is the outer networks'
     /// bound, and the limit that search stopped at is recorded.
     func distance(from: Int, to: Int) -> DistanceRange? {
-        let inner = Self.joined(found.map { $0.distance(from: from, to: to) })
+        let inner = Self.distance(from: from, to: to, over: found)
         guard let cut else { return inner }
         
-        let outer = Self.joined(cut.outer.map { $0.distance(from: from, to: to) })
+        let outer = Self.distance(from: from, to: to, over: cut.outer)
         guard inner != outer else { return inner }
         
         let searched = cache.distance(from: from, to: to) {
@@ -108,7 +108,7 @@ struct ComponentSolutions {
             limit: limit
         )
         
-        let root = network.root.map { [$0.matrix] } ?? []
+        let root = network.root.map { [$0] } ?? []
         
         return ComponentSolutions(
             found: found ?? [],
@@ -122,11 +122,11 @@ struct ComponentSolutions {
     /// Each way of taking one network of each list, joined into one of `network`'s nodes; `nil` where they number more
     /// than `limit`.
     private static func joined(
-        _ lists: [[DistanceMatrix]],
+        _ lists: [[SettledNetwork]],
         numbers: [[Int]],
         network: ComponentNetwork,
         limit: Int
-    ) -> [DistanceMatrix]? {
+    ) -> [SettledNetwork]? {
         var count = 1
         for list in lists {
             let product = count.multipliedReportingOverflow(by: list.count)
@@ -135,19 +135,24 @@ struct ComponentSolutions {
             count = product.partialValue
         }
         
-        var ways: [[DistanceMatrix]] = [[]]
+        var ways: [[SettledNetwork]] = [[]]
         for list in lists {
             ways = ways.flatMap { way in list.map { way + [$0] } }
         }
         
         return ways.map { way in
-            DistanceMatrix(count: network.nodeCount, joining: Array(zip(way, numbers)))
+            SettledNetwork(count: network.nodeCount, joining: Array(zip(way, numbers)))
         }
     }
     
-    private static func joined(_ ranges: [DistanceRange]) -> DistanceRange? {
-        guard let first = ranges.first else { return nil }
-        
-        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
+    /// How far `to` lies after `from` over the networks' placements together; `nil` where there are none. A network
+    /// whose bounds the range so far holds widens it no further.
+    private static func distance(from: Int, to: Int, over networks: [SettledNetwork]) -> DistanceRange? {
+        networks.reduce(nil) { range, network in
+            guard let range else { return network.distance(from: from, to: to) }
+            guard range.joined(with: network.matrix.distance(from: from, to: to)) != range else { return range }
+            
+            return range.joined(with: network.distance(from: from, to: to))
+        }
     }
 }

@@ -130,7 +130,7 @@ struct ComponentNetwork {
             return nil
         }
         
-        return ComponentSolutions(found: found.all.map(\.matrix), network: self)
+        return ComponentSolutions(found: found.all, network: self)
     }
     
     /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, joined
@@ -300,13 +300,13 @@ struct ComponentNetwork {
     /// A search that stops before visiting every choice leaves choices unvisited, so the root holds them all with those
     /// found.
     private func solutions(of found: FoundNetworks, stop: ResourceLimit?) -> ComponentSolutions {
-        let solutions = found.all.map(\.matrix)
+        let solutions = found.all
         guard let stop else { return ComponentSolutions(found: solutions, network: self) }
         
         return ComponentSolutions(
             found: solutions,
             network: self,
-            cut: (outer: root.map { [$0.matrix] } ?? [], limit: stop)
+            cut: (outer: root.map { [$0] } ?? [], limit: stop)
         )
     }
     
@@ -386,7 +386,7 @@ struct ComponentNetwork {
                 }
             }
             if incumbent != nil {
-                incumbent?.include(network.matrix)
+                incumbent?.include(network)
                 
                 return true
             }
