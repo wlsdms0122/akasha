@@ -12,11 +12,14 @@ struct AgeReader {
     // MARK: - Property
     private let before: WorldHistory
     private let after: WorldHistory
+    /// The records whose items are read; every record where `nil`.
+    private let records: Set<String>?
     
     // MARK: - Initializer
-    init(before: WorldHistory, after: WorldHistory) {
+    init(before: WorldHistory, after: WorldHistory, records: Set<String>? = nil) {
         self.before = before
         self.after = after
+        self.records = records
     }
     
     // MARK: - Public
@@ -29,7 +32,7 @@ struct AgeReader {
         let history = after.history.reading(in: ownBranch)
         let oldHistory = before.isRead(in: branch) ? before.history.reading(in: before.ownBranch(branch)) : nil
         var changes: [AgeChange] = []
-        for record in after.canon.records {
+        for record in after.canon.records where records?.contains(record.id) != false {
             guard let event = record.event, event.holds(in: ownBranch) else { continue }
             
             let participants = event.participants ?? []
