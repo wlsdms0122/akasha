@@ -72,8 +72,18 @@ struct History {
     
     /// The histories `solutions` hold, of the same records and read the same way: a subset of these, where each is
     /// solved with constraints added to the records'.
-    func holding(_ solutions: [DistanceMatrix]) -> History {
-        holding(Solutions(found: solutions))
+    func holding(_ solutions: Solutions) -> History {
+        History(
+            solutions: solutions,
+            nodes: nodes,
+            reference: reference,
+            map: map,
+            stays: stays,
+            travel: travel,
+            ageCount: ageCount,
+            hasReferenceCalendar: hasReferenceCalendar,
+            ageBases: ageBases
+        )
     }
     
     /// How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
@@ -215,20 +225,6 @@ struct History {
     }
     
     // MARK: - Private
-    private func holding(_ solutions: Solutions) -> History {
-        History(
-            solutions: solutions,
-            nodes: nodes,
-            reference: reference,
-            map: map,
-            stays: stays,
-            travel: travel,
-            ageCount: ageCount,
-            hasReferenceCalendar: hasReferenceCalendar,
-            ageBases: ageBases
-        )
-    }
-    
     private func date(holding instant: Int) -> JSONObject? {
         try? reference?.date(holding: instant)
     }
