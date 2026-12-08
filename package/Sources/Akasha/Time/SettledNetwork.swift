@@ -39,7 +39,60 @@ struct SettledNetwork {
         self.lattices = [:]
     }
     
+    /// The networks of components that share node 0 alone, joined into one of `count` nodes as
+    /// `DistanceMatrix(count:joining:)` joins their bounds, each part's node at its number there the node `nodes`
+    /// gives, settled under the atoms of every part.
+    init(count: Int, joining parts: [(network: SettledNetwork, nodes: [Int])]) {
+        self.matrix = DistanceMatrix(count: count, joining: parts.map { (matrix: $0.network.matrix, nodes: $0.nodes) })
+        self.rounded = []
+        self.lattices = [:]
+        for part in parts {
+            let numbers = Dictionary(uniqueKeysWithValues: part.nodes.enumerated().map { ($0.offset, $0.element) })
+            rounded += part.network.rounded.map { $0.renumbered(numbers) }
+            for (step, groups) in part.network.lattices {
+                for (key, nodes) in groups {
+                    let origin = numbers[key[0]] ?? key[0]
+                    lattices[step, default: [:]][[origin, key[1]], default: []] += nodes.map { numbers[$0] ?? $0 }
+                }
+            }
+        }
+    }
+    
     // MARK: - Public
+    /// How far `to` lies after `from` over the network's placements. Every atom is min-closed and max-closed, so where
+    /// settling ends with nothing left to change, the least of every node's bounds from node 0 is a placement, and so
+    /// is the most: those bounds are reached. A bound between two other nodes need not be, as the starts a node may lie
+    /// on leave gaps the bounds hold as one stretch, so each end is lowered to the furthest some placement reaches,
+    /// found by settling the network held past it.
+    func distance(from: Int, to: Int) -> DistanceRange {
+        let bounds = matrix.distance(from: from, to: to)
+        guard !rounded.isEmpty, from != 0, to != 0, from != to else { return bounds }
+        
+        var network = owned(growingBy: 0)
+        defer { network.release() }
+        
+        network.record()
+        let most = bounds.most.map { network.reached(from: from, to: to, within: $0, least: bounds.least) }
+        let least = bounds.least.map { least in
+            let reversed = network.reached(
+                from: to,
+                to: from,
+                within: Bound(-least.value, isStrict: least.isStrict),
+                least: most.map { Bound(-$0.value, isStrict: $0.isStrict) }
+            )
+            
+            return Bound(-reversed.value, isStrict: reversed.isStrict)
+        }
+        
+        return DistanceRange(least: least, most: most)
+    }
+    
+    /// Whether it rounds by the same alignments, steps and links as `other`: with the same bounds, the two then leave
+    /// the same placements.
+    func isRounded(like other: SettledNetwork) -> Bool {
+        rounded.count == other.rounded.count && zip(rounded.reversed(), other.rounded.reversed()).allSatisfy(==)
+    }
+    
     /// The network with the atoms settled onto it: tightened by their differences, then by rounds of tightening by
     /// every alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
     func settled(_ atoms: [TimeAtom]) -> SettledNetwork? {
@@ -205,6 +258,62 @@ struct SettledNetwork {
     }
     
     // MARK: - Private
+    // The most `to` lies after `from` over the placements, where `bound` is the most the bounds give and `least` the
+    // least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements come
+    // as near the next as wished. The atoms' constants and the starts are whole instants, so every end of the
+    // placements is one. Changes must be recorded.
+    private mutating func reached(from: Int, to: Int, within bound: Bound, least: Bound?) -> Bound {
+        let top: Int? = bound.isStrict ? try? bound.value.subtracting(1) : bound.value
+        guard let top else { return bound }
+        guard !reaches(top, isStrict: bound.isStrict, from: from, to: to) else { return bound }
+        guard var high = try? bound.value.subtracting(1) else { return bound }
+        
+        // Without a least, steps that double go down until some placement reaches one.
+        var low = least?.value
+        var step = 1
+        while low == nil {
+            guard
+                let candidate = try? high.subtracting(step),
+                let below = try? candidate.subtracting(1),
+                let next = try? step.multiplied(by: 2)
+            else {
+                return bound
+            }
+            
+            if reaches(candidate, isStrict: false, from: from, to: to) {
+                low = candidate
+            } else {
+                high = below
+                step = next
+            }
+        }
+        guard var low, low <= high else { return bound }
+        
+        while low < high {
+            guard let span = try? high.subtracting(low) else { return bound }
+            
+            let middle = low + span / 2 + span % 2
+            if reaches(middle, isStrict: false, from: from, to: to) {
+                low = middle
+            } else {
+                high = middle - 1
+            }
+        }
+        
+        return reaches(low, isStrict: true, from: from, to: to) ? Bound(low + 1, isStrict: true) : Bound(low)
+    }
+    
+    // Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
+    // network held to it leaves one. Changes must be recorded.
+    private mutating func reaches(_ value: Int, isStrict: Bool, from: Int, to: Int) -> Bool {
+        guard let back = try? value.negated() else { return true }
+        
+        let mark = mark
+        defer { undo(to: mark) }
+        
+        return settle([.difference(from: to, to: from, most: Bound(back, isStrict: isStrict))])
+    }
+    
     private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
         switch atom {
         case let .alignment(node, origin, granularity):

@@ -70,7 +70,7 @@ struct Solutions {
         let free = Set(read.filter { nodes.place(of: $0) == nil }).sorted()
         let held = free.isEmpty && nodes.components(holding: read).count <= 1 ? self : joining(read)
         guard let component = held.nodes.components(holding: read).first else {
-            let isMet = !restriction.restricting(DistanceMatrix(count: 1)).isEmpty
+            let isMet = !restriction.restricting(SettledNetwork(count: 1)).isEmpty
             
             return isMet ? held : Solutions.none(nodeCount: nodes.nodeCount)
         }
@@ -95,7 +95,7 @@ struct Solutions {
             }
             
             let members = self.nodes.members[component]
-            ways = ways.flatMap { way in parts[component].found.map { way + [(matrix: $0, nodes: members)] } }
+            ways = ways.flatMap { way in parts[component].found.map { way + [(matrix: $0.matrix, nodes: members)] } }
         }
         
         return ways.map { DistanceMatrix(count: self.nodes.nodeCount, joining: $0) }
@@ -136,7 +136,7 @@ struct Solutions {
             defined: []
         )
         let own = base.map { [(solutions: parts[$0], numbers: numbering($0))] }
-            ?? [(solutions: ComponentSolutions(found: [DistanceMatrix(count: 1)], network: start), numbers: [0])]
+            ?? [(solutions: ComponentSolutions(found: [SettledNetwork(count: 1)], network: start), numbers: [0])]
         let solutions = ComponentSolutions.joining(
             own + others.map { (solutions: parts[$0], numbers: numbering($0)) },
             into: network

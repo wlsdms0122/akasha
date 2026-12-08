@@ -8,7 +8,7 @@
 /// number inside its parent less that unit's `first`. Instants are counted from the calendar's start in granules of the
 /// reference calendar's last unit, `tick` of them to one of its own last unit. Every number is exact: one past `Int`'s
 /// range throws.
-struct CalendarGrid {
+struct CalendarGrid: Equatable {
     // MARK: - Property
     let calendar: WorldCalendar
     let tick: Int
