@@ -28,6 +28,21 @@ enum SearchOutcome: Equatable {
         }
     }
     
+    /// The outcome of searches for a placement of each of several networks that together are one network, each
+    /// placement of one combining with any of every other: `empty` where one is left with none, `found` where each
+    /// finds one, `stopped` where one stops, and `unconfirmed` otherwise.
+    init(allOf outcomes: [SearchOutcome]) {
+        if outcomes.contains(.empty) {
+            self = .empty
+        } else if outcomes.allSatisfy({ $0 == .found }) {
+            self = .found
+        } else if outcomes.contains(.stopped) {
+            self = .stopped
+        } else {
+            self = .unconfirmed
+        }
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

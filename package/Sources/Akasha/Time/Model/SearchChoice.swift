@@ -12,6 +12,11 @@ struct SearchChoice {
     /// left.
     let isDefinition: Bool
     
+    /// The nodes its children's atoms read.
+    var nodes: [Int] {
+        disjuncts.flatMap { $0.atoms.flatMap(\.nodes) }
+    }
+    
     // MARK: - Initializer
     init(_ disjuncts: [TimeFormula], isDefinition: Bool) {
         self.disjuncts = disjuncts
@@ -27,6 +32,11 @@ struct SearchChoice {
     /// The same children as an ordinary choice.
     func branched() -> SearchChoice {
         SearchChoice(disjuncts, isDefinition: false)
+    }
+    
+    /// The same choice with each node `numbers` holds read as its number there.
+    func renumbered(_ numbers: [Int: Int]) -> SearchChoice {
+        SearchChoice(disjuncts.map { $0.renumbered(numbers) }, isDefinition: isDefinition)
     }
     
     // MARK: - Private

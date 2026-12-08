@@ -3,181 +3,133 @@
 //  Akasha
 //
 
-/// The placements a set of time constraints allows: a simple temporal network, tightened until nothing changes and
-/// searched over the disjunctions of the rest one child at a time. Each tightening holds in every placement, but only
-/// differences are decided exactly, so the bounds may admit no placement. A definition's node is read true or not at
-/// all, so a search for solutions branches on it only where the bounds make it true.
+/// The placements a set of time constraints allows, held by component. Every atom reads where its nodes lie after node
+/// 0, so an atom, or a choice with every atom of its children, joins the nodes other than node 0 that it reads, and the
+/// nodes so joined make a component, its network a `ComponentNetwork`. A placement of each component, node 0 at 0 in
+/// each, meets every constraint with any of every other's, so each component is searched on its own, and a component
+/// the constraints added to a network do not reach is searched once for both.
 struct TimeNetwork {
     // MARK: - Property
     let nodeCount: Int
-    /// The network settled under the atoms outside every disjunction but those `added` holds; `nil` where they leave no
-    /// placement.
-    private let base: SettledNetwork?
-    /// The nodes past `base`'s and the atoms outside every disjunction that added constraints bring, settled onto a
-    /// grown copy of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
-    private let added: (nodes: Int, atoms: [TimeAtom])
-    /// The atoms outside every disjunction.
-    private let fixed: [TimeAtom]
-    /// Each disjunction outside every other.
-    private let choices: [SearchChoice]
-    /// The truth nodes the constraints define.
-    private let defined: [Int]
-    /// Whether every atom of the constraints is a difference.
-    private let holdsDifferences: Bool
+    private let nodes: ComponentNodes
+    /// For each component, its network.
+    private let components: [ComponentNetwork]
     
     /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
-    /// no placement found.
+    /// no placement found, as `SearchOutcome(allOf:)` joins the components'.
     var outcome: SearchOutcome {
-        let (found, stop) = searched(isWitness: true)
+        var outcomes: [SearchOutcome] = []
+        for component in components {
+            let outcome = component.outcome
+            guard outcome != .empty else { return .empty }
+            
+            outcomes.append(outcome)
+        }
         
-        return outcome(of: found, isComplete: stop == nil)
+        return SearchOutcome(allOf: outcomes)
     }
     
     /// Whether a placement may be left: a search stopped at the `visits` limit, or a network settled, counts as leaving
     /// one.
     var hasHistory: Bool {
-        let (found, stop) = searched(isWitness: true)
-        
-        return stop != nil || !found.isEmpty
-    }
-    
-    /// The network settled under the atoms outside every disjunction; `nil` where they leave no placement.
-    private var root: SettledNetwork? {
-        guard var root = base?.grown(by: added.nodes) else { return nil }
-        
-        return root.settle(added.atoms) ? root : nil
+        components.allSatisfy(\.hasHistory)
     }
     
     // MARK: - Initializer
     init(nodeCount: Int, constraints: [TimeConstraint]) {
-        let (fixed, choices) = Self.split(constraints)
-        self.init(
+        let empty = TimeNetwork(
             nodeCount: nodeCount,
-            base: SettledNetwork(count: nodeCount).settled(fixed),
-            added: (nodes: 0, atoms: []),
-            fixed: fixed,
-            choices: choices,
-            defined: constraints.compactMap(\.defined),
-            holdsDifferences: Self.areDifferences(fixed, choices)
+            nodes: ComponentNodes(members: [], nodeCount: nodeCount),
+            components: []
         )
+        self = empty.joining(constraints, nodeCount: nodeCount)
     }
     
-    private init(
-        nodeCount: Int,
-        base: SettledNetwork?,
-        added: (nodes: Int, atoms: [TimeAtom]),
-        fixed: [TimeAtom],
-        choices: [SearchChoice],
-        defined: [Int],
-        holdsDifferences: Bool
-    ) {
+    private init(nodeCount: Int, nodes: ComponentNodes, components: [ComponentNetwork]) {
         self.nodeCount = nodeCount
-        self.base = base
-        self.added = added
-        self.fixed = fixed
-        self.choices = choices
-        self.defined = defined
-        self.holdsDifferences = holdsDifferences
+        self.nodes = nodes
+        self.components = components
     }
     
     // MARK: - Public
-    /// The network under each choice of children that leaves a placement. A search that finds more than
-    /// `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one found, so
-    /// the network without the choices, which holds in every placement, then holds them all with those found.
+    /// The network under each choice of children that leaves a placement, held by component
+    /// (`ComponentNetwork.solutions()`).
     func solutions() -> Solutions {
-        let (found, stop) = searched(isWitness: false)
+        var parts: [ComponentSolutions] = []
+        for component in components {
+            let solutions = component.solutions()
+            guard !solutions.isEmpty else { return Solutions.none(nodeCount: nodeCount) }
+            
+            parts.append(solutions)
+        }
         
-        return solutions(of: found, stop: stop)
+        return Solutions(nodes: nodes, parts: parts)
     }
     
     /// The solutions, and the outcome of the search for them.
     func searched() -> (solutions: Solutions, outcome: SearchOutcome) {
-        let (found, stop) = searched(isWitness: false)
-        let outcome = outcome(of: found, isComplete: stop == nil)
-        
-        return (solutions: solutions(of: found, stop: stop), outcome: outcome)
-    }
-    
-    /// Every solution, each the network under one choice of children that leaves a placement, whose placements
-    /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
-    /// `nil` where the search finds more than `solutions` of them or stops, as it then leaves choices unvisited.
-    func exhaustiveSolutions() -> [DistanceMatrix]? {
-        let (found, stop) = searched(isWitness: false)
-        if let stop {
-            ResourceLimits.current.record([stop])
+        var parts: [ComponentSolutions] = []
+        var outcomes: [SearchOutcome] = []
+        for component in components {
+            let (solutions, outcome) = component.searched()
+            guard !solutions.isEmpty else { return (solutions: Solutions.none(nodeCount: nodeCount), outcome: outcome) }
             
-            return nil
+            parts.append(solutions)
+            outcomes.append(outcome)
         }
         
-        return found.all.map(\.matrix)
+        return (solutions: Solutions(nodes: nodes, parts: parts), outcome: SearchOutcome(allOf: outcomes))
     }
     
-    /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, joined
-    /// with `known`, a range within the one over every solution: a branch and bound search, which passes over every
-    /// branch whose bounds the range so far covers. With the limit the search stopped at, where it stops before
-    /// visiting every branch it does not pass over.
-    func distance(
-        from: Int,
-        to: Int,
-        restricted restriction: SolutionRestriction,
-        joining known: DistanceRange?
-    ) -> (range: DistanceRange?, stop: ResourceLimit?) {
-        var incumbent: DistanceIncumbent? = DistanceIncumbent(
-            from: from,
-            to: to,
-            restriction: restriction,
-            range: known
-        )
-        let stop = searched(isWitness: false, incumbent: &incumbent).stop
-        
-        return (range: incumbent?.range, stop: stop)
-    }
-    
-    /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint. Each
-    /// network the search settles is tried as it is and with the nodes its links read held first, and in each a
-    /// placement read finely and one read in whole granules; the first that lies on whole instants is given, or else
-    /// the first that meets every constraint.
-    func witness() -> (outcome: SearchOutcome, placement: Placement?) {
-        let (found, stop) = searched(isWitness: true)
-        guard !found.isEmpty else { return (outcome: stop == nil ? .empty : .stopped, placement: nil) }
-        
-        var first: Placement?
-        for network in found.all {
-            for isPinned in [false, true] {
-                guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
-                
-                for isWhole in [false, true] {
-                    guard let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) else {
-                        continue
-                    }
-                    guard !placement.isWhole else { return (outcome: .found, placement: placement) }
-                    
-                    first = first ?? placement
-                }
+    /// Every solution, held by component (`ComponentNetwork.exhaustiveSolutions()`); `nil` where a component's search
+    /// finds more than `solutions` of them or stops and no component is left with none.
+    func exhaustiveSolutions() -> Solutions? {
+        var parts: [ComponentSolutions?] = []
+        for component in components {
+            let solutions = component.exhaustiveSolutions()
+            parts.append(solutions)
+            if let solutions, solutions.isEmpty {
+                return Solutions.none(nodeCount: nodeCount)
             }
         }
+        let found = parts.compactMap { $0 }
+        guard found.count == parts.count else { return nil }
         
-        return (outcome: first == nil ? .unconfirmed : .found, placement: first)
+        return Solutions(nodes: nodes, parts: found)
     }
     
-    /// The network with the constraints added, settled onto this one. Nodes from `nodeCount` on are read by the added
-    /// constraints alone, so each is numbered after this network's nodes in the order they are first read, and a node
-    /// none of them reads is left out, as it is free in every placement. Where this network leaves a placement, a
-    /// branch that leaves none fails on the added constraints, so the search branches on their choices first.
+    /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint: each
+    /// component's (`ComponentNetwork.witness()`), joined, a node in no component at node 0.
+    func witness() -> (outcome: SearchOutcome, placement: Placement?) {
+        var outcomes: [SearchOutcome] = []
+        var placements: [(placement: Placement, nodes: [Int])] = []
+        for (index, component) in components.enumerated() {
+            let (outcome, placement) = component.witness()
+            guard outcome != .empty else { return (outcome: .empty, placement: nil) }
+            
+            outcomes.append(outcome)
+            if let placement {
+                placements.append((placement: placement, nodes: nodes.members[index]))
+            }
+        }
+        let outcome = SearchOutcome(allOf: outcomes)
+        guard outcome == .found else { return (outcome: outcome, placement: nil) }
+        guard let placement = Placement(count: nodeCount, joining: placements) else {
+            return (outcome: .unconfirmed, placement: nil)
+        }
+        
+        return (outcome: .found, placement: placement)
+    }
+    
+    /// The network with the constraints added. Nodes from `nodeCount` on are read by the added constraints alone, so
+    /// each is numbered after this network's nodes in the order they are first read, and a node none of them reads is
+    /// left out, as it is free in every placement. The components they reach are joined into one, settled onto the
+    /// largest of them (`ComponentNetwork.adding(nodes:fixed:choices:defined:)`); every other is kept as it is.
     func adding(_ constraints: [TimeConstraint]) -> TimeNetwork {
         let numbers = numbers(of: constraints)
         let added = numbers.isEmpty ? constraints : constraints.map { $0.renumbered(numbers) }
-        let (fixed, choices) = Self.split(added)
         
-        return TimeNetwork(
-            nodeCount: nodeCount + numbers.count,
-            base: root,
-            added: (nodes: numbers.count, atoms: fixed),
-            fixed: fixed + self.fixed,
-            choices: choices + self.choices,
-            defined: added.compactMap(\.defined) + defined,
-            holdsDifferences: holdsDifferences && Self.areDifferences(fixed, choices)
-        )
+        return joining(added, nodeCount: nodeCount + numbers.count)
     }
     
     /// The number `adding(_:)` gives each node from `nodeCount` on that the constraints read: the next after this
@@ -192,348 +144,127 @@ struct TimeNetwork {
     }
     
     // MARK: - Private
-    /// The atoms outside every disjunction of the constraints, and each disjunction outside every other as a choice; a
-    /// definition's disjunction is a definition's choice.
-    private static func split(_ constraints: [TimeConstraint]) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
-        var atoms: [TimeAtom] = []
-        var choices: [SearchChoice] = []
-        for constraint in constraints {
-            if constraint.defined != nil, case let .disjunction(disjuncts) = constraint.formula {
-                choices.append(SearchChoice(disjuncts, isDefinition: true))
+    /// The network of `count` nodes with the constraints, whose nodes are below `count`, added. Each atom and choice
+    /// joins the components of the nodes it reads, and one that reads no node but node 0 the component of node 0 alone.
+    private func joining(_ constraints: [TimeConstraint], nodeCount count: Int) -> TimeNetwork {
+        let (atoms, choices) = ComponentNetwork.split(constraints)
+        let defined = constraints.compactMap(\.defined)
+        // Each node's representative; node 0 represents the items that read no other node, as it joins none.
+        var parents = Array(0..<count)
+        func root(_ node: Int) -> Int {
+            var node = node
+            while parents[node] != node {
+                parents[node] = parents[parents[node]]
+                node = parents[node]
+            }
+            
+            return node
+        }
+        func join(_ read: [Int]) -> Int {
+            let read = read.filter { $0 != 0 }
+            guard let first = read.first else { return 0 }
+            
+            for node in read.dropFirst() {
+                let (one, other) = (root(first), root(node))
+                if one != other {
+                    parents[other] = one
+                }
+            }
+            
+            return first
+        }
+        
+        let held = nodes.members.map { join($0) }
+        let atomNodes = atoms.map { join($0.nodes) }
+        let choiceNodes = choices.map { join($0.nodes) }
+        
+        var groups: [Int: (components: [Int], atoms: [TimeAtom], choices: [SearchChoice], defined: [Int])] = [:]
+        var order: [Int] = []
+        func group(of node: Int) -> Int {
+            let key = root(node)
+            if groups[key] == nil {
+                groups[key] = (components: [], atoms: [], choices: [], defined: [])
+                order.append(key)
+            }
+            
+            return key
+        }
+        for (component, node) in held.enumerated() {
+            groups[group(of: node)]?.components.append(component)
+        }
+        for (atom, node) in zip(atoms, atomNodes) {
+            groups[group(of: node)]?.atoms.append(atom)
+        }
+        for (choice, node) in zip(choices, choiceNodes) {
+            groups[group(of: node)]?.choices.append(choice)
+        }
+        for node in defined where groups[root(node)] != nil {
+            groups[root(node)]?.defined.append(node)
+        }
+        
+        var members: [[Int]] = []
+        var networks: [ComponentNetwork] = []
+        for key in order {
+            guard let group = groups[key] else { continue }
+            guard group.components.count != 1 || !group.atoms.isEmpty || !group.choices.isEmpty else {
+                members.append(nodes.members[group.components[0]])
+                networks.append(components[group.components[0]])
                 continue
             }
             
-            let split = split(constraint.formula)
-            atoms += split.atoms
-            choices += split.choices
+            let (joined, network) = component(of: group, reading: read(group))
+            members.append(joined)
+            networks.append(network)
         }
         
-        return (atoms: atoms, choices: choices)
+        return TimeNetwork(
+            nodeCount: count,
+            nodes: ComponentNodes(members: members, nodeCount: count),
+            components: networks
+        )
     }
     
-    /// Whether every atom, and every atom of every child of the choices, is a difference.
-    private static func areDifferences(_ atoms: [TimeAtom], _ choices: [SearchChoice]) -> Bool {
-        let isDifference: (TimeAtom) -> Bool = { atom in
-            guard case .difference = atom else { return false }
-            
-            return true
+    /// The nodes the atoms and choices of a group read.
+    private func read(
+        _ group: (components: [Int], atoms: [TimeAtom], choices: [SearchChoice], defined: [Int])
+    ) -> [Int] {
+        group.atoms.flatMap(\.nodes) + group.choices.flatMap(\.nodes) + group.defined
+    }
+    
+    /// The nodes and the network of a group's components joined with its atoms, choices and definitions added, numbered
+    /// after the largest of the components, whose nodes keep their numbers, the other components' next and the nodes
+    /// they hold none of last, in ascending order.
+    private func component(
+        of group: (components: [Int], atoms: [TimeAtom], choices: [SearchChoice], defined: [Int]),
+        reading read: [Int]
+    ) -> (members: [Int], network: ComponentNetwork) {
+        let base = group.components.max { nodes.members[$0].count < nodes.members[$1].count }
+        let others = group.components.filter { $0 != base }
+        let held = Set(group.components.flatMap { nodes.members[$0] })
+        let members = (base.map { nodes.members[$0] } ?? [0])
+            + others.flatMap { nodes.members[$0].dropFirst() }
+            + Set(read.filter { $0 != 0 && !held.contains($0) }).sorted()
+        let numbers = Dictionary(uniqueKeysWithValues: members.enumerated().map { ($0.element, $0.offset) })
+        let fixed = group.atoms.map { $0.renumbered(numbers) }
+        let choices = group.choices.map { $0.renumbered(numbers) }
+        let defined = group.defined.compactMap { numbers[$0] }
+        guard let base else {
+            return (
+                members: members,
+                network: ComponentNetwork(nodeCount: members.count, fixed: fixed, choices: choices, defined: defined)
+            )
         }
         
-        return atoms.allSatisfy(isDifference)
-            && choices.allSatisfy { $0.disjuncts.allSatisfy { $0.atoms.allSatisfy(isDifference) } }
-    }
-    
-    /// The atoms outside every disjunction of the formula, and each disjunction outside every other as a choice.
-    private static func split(_ formula: TimeFormula) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
-        let conjuncts = formula.conjuncts()
-        
-        return (atoms: conjuncts.atoms, choices: conjuncts.disjunctions.map { SearchChoice($0, isDefinition: false) })
-    }
-    
-    /// The networks the search settles, and the limit it stopped at before visiting every choice. With `isWitness`, it
-    /// stops at the first and does not branch on a choice one of whose children the bounds already meet, as a placement
-    /// under any child is one under that child too; the networks found then only witness that a placement may be left,
-    /// and the limit is recorded. Without, each is held as its changes over the root, as many may be, and the limit is
-    /// left to what reads them.
-    private func searched(isWitness: Bool) -> (found: FoundNetworks, stop: ResourceLimit?) {
-        var incumbent: DistanceIncumbent?
-        let (found, stop) = searched(isWitness: isWitness, incumbent: &incumbent)
-        if isWitness, let stop {
-            ResourceLimits.current.record([stop])
-        }
-        
-        return (found: found, stop: stop)
-    }
-    
-    /// The search `searched(isWitness:)` runs, or, given an incumbent, one that joins each solution into it in place of
-    /// finding it.
-    private func searched(
-        isWitness: Bool,
-        incumbent: inout DistanceIncumbent?
-    ) -> (found: FoundNetworks, stop: ResourceLimit?) {
-        guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
-            return (found: FoundNetworks(start: nil), stop: nil)
-        }
-        defer { network.release() }
-        
-        network.record()
-        let isFinding = !isWitness && incumbent == nil
-        var found = FoundNetworks(start: isFinding ? network.matrix.unrecorded : nil)
-        var visits = 0
-        let defined = Set(defined)
-        var stop: ResourceLimit?
-        _ = search(
-            &network,
+        let network = components[base].joining(
+            others.map { other in
+                (network: components[other], numbers: nodes.members[other].map { numbers[$0] ?? 0 })
+            },
+            nodes: members.count - components[base].nodeCount,
+            fixed: fixed,
             choices: choices,
-            compared: !isFinding || defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
-            isWitness: isWitness,
-            found: &found,
-            incumbent: &incumbent,
-            visits: &visits,
-            stop: &stop
+            defined: defined
         )
         
-        return (found: found, stop: stop)
-    }
-    
-    /// A search that visits every choice and settles no network leaves no placement, and one that stops before and has
-    /// settled none stopped at the `visits` limit. A placement is found where one built within a network settled meets
-    /// every constraint.
-    private func outcome(of found: FoundNetworks, isComplete: Bool) -> SearchOutcome {
-        guard !found.isEmpty else { return isComplete ? .empty : .stopped }
-        
-        return found.contains(where: isPlaced) ? .found : .unconfirmed
-    }
-    
-    /// A search that stops before visiting every choice leaves choices unvisited, so the root holds them all with those
-    /// found.
-    private func solutions(of found: FoundNetworks, stop: ResourceLimit?) -> Solutions {
-        let solutions = found.all.map(\.matrix)
-        guard let stop else { return Solutions(found: solutions) }
-        
-        return Solutions(
-            found: solutions,
-            cut: (outer: root.map { [$0.matrix] } ?? [], network: self, restriction: .none, limit: stop)
-        )
-    }
-    
-    /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
-    /// or in whole granules, meets every constraint, as `witness()` tries them; a fine one may leave a node between two
-    /// instants where a link fails, and holding linked nodes may leave one no whole instant. A network of differences
-    /// alone, closed exactly, holds or entails each constraint and leaves a placement, so none is built for it.
-    private func isPlaced(_ network: SettledNetwork) -> Bool {
-        if holdsDifferences, network.matrix.isExact {
-            return true
-        }
-        
-        for isPinned in [false, true] {
-            guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
-            
-            for isWhole in [false, true] {
-                if let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) {
-                    return true
-                }
-            }
-        }
-        
-        return false
-    }
-    
-    private func isMet(by placement: Placement) -> Bool {
-        placement.meets(fixed) && choices.allSatisfy { $0.disjuncts.contains(where: placement.meets) }
-    }
-    
-    /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, the network
-    /// left changed where the search returns. Children whose every way reads `.unknown` go last, so that a larger
-    /// `visits` visits the same branches first. Without `isWitness`, definitions are settled false where nothing else
-    /// is left, and branched on where that leaves none; given an incumbent, a branch it covers is passed over.
-    private func search(
-        _ network: inout SettledNetwork,
-        choices: [SearchChoice],
-        compared: [Int]?,
-        isWitness: Bool,
-        found: inout FoundNetworks,
-        incumbent: inout DistanceIncumbent?,
-        visits: inout Int,
-        stop: inout ResourceLimit?
-    ) -> Bool {
-        let limits = ResourceLimits.current
-        guard visits + 1 <= limits[.visits] else {
-            stop = .visits
-            
-            return false
-        }
-        
-        visits += 1
-        var open = choices
-        guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
-        if let incumbent, incumbent.covers(network.matrix) {
-            return true
-        }
-        
-        let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
-        guard let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) else {
-            if !open.isEmpty {
-                let mark = network.mark
-                let falsity = Self.split(.conjunction(open.map { $0.disjuncts[0] }))
-                guard falsity.choices.isEmpty, network.settle(falsity.atoms) else {
-                    network.undo(to: mark)
-                    
-                    return search(
-                        &network,
-                        choices: open.map { $0.branched() },
-                        compared: compared,
-                        isWitness: isWitness,
-                        found: &found,
-                        incumbent: &incumbent,
-                        visits: &visits,
-                        stop: &stop
-                    )
-                }
-            }
-            if incumbent != nil {
-                incumbent?.include(network.matrix)
-                
-                return true
-            }
-            if let compared, found.contains(bounding: compared, as: network) {
-                return true
-            }
-            guard isWitness || found.count + 1 <= limits[.solutions] else {
-                stop = .solutions
-                
-                return false
-            }
-            
-            found.append(network)
-            
-            return !isWitness
-        }
-        
-        var rest = open
-        rest.remove(at: index)
-        // A child that holds `.unknown` in every way places no proof, so the others are tried first.
-        let disjuncts = open[index].disjuncts
-        for disjunct in disjuncts.filter({ !$0.isLoose }) + disjuncts.filter(\.isLoose) {
-            let branch = Self.split(disjunct)
-            let mark = network.mark
-            if network.settle(branch.atoms) {
-                let isVisited = search(
-                    &network,
-                    choices: branch.choices + rest,
-                    compared: compared,
-                    isWitness: isWitness,
-                    found: &found,
-                    incumbent: &incumbent,
-                    visits: &visits,
-                    stop: &stop
-                )
-                guard isVisited else { return false }
-            }
-            network.undo(to: mark)
-        }
-        
-        return true
-    }
-    
-    /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
-    /// disjunctions added as choices, until none is; with `isWitness`, also drops each choice one of whose children the
-    /// bounds meet. `false` where a choice is left with no child or settling leaves no placement, with the network then
-    /// part settled.
-    private func propagate(
-        _ network: inout SettledNetwork,
-        choices: inout [SearchChoice],
-        isWitness: Bool
-    ) -> Bool {
-        while true {
-            var open: [SearchChoice] = []
-            var forced: [TimeAtom] = []
-            var opened: [SearchChoice] = []
-            for choice in choices {
-                if isWitness, choice.disjuncts.contains(where: { isMet($0, in: network.matrix) }) {
-                    continue
-                }
-                
-                // A choice whose every child is allowed is kept as it is, as most are.
-                let kept = choice.disjuncts.allSatisfy { isAllowed($0, in: network.matrix) }
-                    ? choice
-                    : choice.filter { isAllowed($0, in: network.matrix) }
-                let left = kept.disjuncts
-                switch left.count {
-                case 0:
-                    return false
-                    
-                case 1:
-                    let branch = Self.split(left[0])
-                    forced += branch.atoms
-                    opened += branch.choices
-                    
-                default:
-                    open.append(kept)
-                }
-            }
-            choices = opened + open
-            guard !forced.isEmpty || !opened.isEmpty else { return true }
-            guard network.settle(forced) else { return false }
-        }
-    }
-    
-    /// Whether the formula is not ruled out by the bounds: every child of a conjunction allowed and every two of its
-    /// differences allowed together, and some child of a disjunction.
-    private func isAllowed(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
-        switch formula {
-        case let .atom(atom):
-            return isAllowed(atom, in: matrix)
-            
-        case let .conjunction(children):
-            return children.allSatisfy { isAllowed($0, in: matrix) } && areAllowedInPairs(children, in: matrix)
-            
-        case let .disjunction(children):
-            return children.contains { isAllowed($0, in: matrix) }
-        }
-    }
-    
-    /// Whether no two differences among the children close a negative cycle with the distance graph of the bounds
-    /// (`DistanceMatrix.allows(_:and:)`), a cycle settling them would find: O(k^2) lookups for k differences, where
-    /// settling closes the matrix. A cycle through three differences or more, or through an alignment, step or link,
-    /// is left to settling.
-    private func areAllowedInPairs(_ children: [TimeFormula], in matrix: DistanceMatrix) -> Bool {
-        for (index, child) in children.enumerated() {
-            guard case let .atom(.difference(from, to, most)) = child else { continue }
-            
-            for earlier in children[..<index] {
-                guard case let .atom(.difference(earlierFrom, earlierTo, earlierMost)) = earlier else { continue }
-                guard
-                    matrix.allows(
-                        (from: earlierFrom, to: earlierTo, most: earlierMost),
-                        and: (from: from, to: to, most: most)
-                    )
-                else {
-                    return false
-                }
-            }
-        }
-        
-        return true
-    }
-    
-    /// Whether the atom is not ruled out by the bounds on its own: a difference that closes a cycle no placement meets,
-    /// a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to settling, and a
-    /// condition the atoms cannot state is taken as met.
-    private func isAllowed(_ atom: TimeAtom, in matrix: DistanceMatrix) -> Bool {
-        switch atom {
-        case let .difference(from, to, most):
-            return matrix.allows(from: from, to: to, most)
-            
-        case let .link(link):
-            return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
-                link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
-            }
-            
-        case .alignment, .step, .unknown:
-            return true
-            
-        case .never:
-            return false
-        }
-    }
-    
-    /// Whether the bounds already meet the formula: each atom a difference they hold, every child of a conjunction met
-    /// and some child of a disjunction.
-    private func isMet(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
-        switch formula {
-        case let .atom(.difference(from, to, most)):
-            return matrix.entails(from: from, to: to, most)
-            
-        case .atom:
-            return false
-            
-        case let .conjunction(children):
-            return children.allSatisfy { isMet($0, in: matrix) }
-            
-        case let .disjunction(children):
-            return children.contains { isMet($0, in: matrix) }
-        }
+        return (members: members, network: network)
     }
 }

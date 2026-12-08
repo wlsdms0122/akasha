@@ -101,6 +101,33 @@ struct Placement {
         self.values = values
     }
     
+    /// The placements of networks that share node 0 alone, joined into one of `count` nodes: each part's node at its
+    /// number there, the node `nodes` gives, lies where the part's placement puts it, and a node in no part at node 0.
+    /// `nil` where a number leaves `Int`'s range.
+    init?(count: Int, joining parts: [(placement: Placement, nodes: [Int])]) {
+        var scale = 1
+        for part in parts {
+            let product = (scale / Placement.divisor(scale, part.placement.scale))
+                .multipliedReportingOverflow(by: part.placement.scale)
+            guard !product.overflow else { return nil }
+            
+            scale = product.partialValue
+        }
+        
+        var values = [Int](repeating: 0, count: count)
+        for part in parts {
+            let factor = scale / part.placement.scale
+            for (number, node) in part.nodes.enumerated() {
+                guard let value = try? part.placement.values[number].multiplied(by: factor) else { return nil }
+                
+                values[node] = value
+            }
+        }
+        
+        self.scale = scale
+        self.values = values
+    }
+    
     // MARK: - Public
     /// How many instants the node lies after node 0; `nil` where it lies between two.
     func instant(of node: Int) -> Int? {
@@ -165,6 +192,11 @@ struct Placement {
     }
     
     // MARK: - Private
+    /// The greatest common divisor of two positive numbers.
+    private static func divisor(_ first: Int, _ second: Int) -> Int {
+        second == 0 ? first : divisor(second, first % second)
+    }
+    
     /// The instant a node bounded below by no other is held no earlier than: one less than the least each node bounded
     /// below, node 0 among them, lets it lie, or 0 where none bounds it above. `starts` holds the most node 0 lies
     /// after each node.

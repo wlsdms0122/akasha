@@ -67,6 +67,33 @@ struct DistanceMatrix {
         self.changes = nil
     }
     
+    /// The bounds of networks that share node 0 alone, joined into one of `count` nodes, each part's node at its number
+    /// there the node `nodes` gives: a path from a node of one part to a node of another passes node 0, so the most the
+    /// one lies before the other is the most it lies before node 0 and the other after it.
+    init(count: Int, joining parts: [(matrix: DistanceMatrix, nodes: [Int])]) {
+        self.init(count: count)
+        isExact = parts.allSatisfy(\.matrix.isExact)
+        for (index, part) in parts.enumerated() {
+            for (from, row) in part.nodes.enumerated() {
+                for (to, column) in part.nodes.enumerated() {
+                    store(part.matrix.most(from: from, to: to), at: row * count + column)
+                }
+                guard row != 0, let head = part.matrix.most(from: from, to: 0) else { continue }
+                
+                for (other, joined) in parts.enumerated() where other != index {
+                    for (to, column) in joined.nodes.enumerated() where column != 0 {
+                        guard let tail = joined.matrix.most(from: 0, to: to), let path = Self.sum(head, tail) else {
+                            continue
+                        }
+                        
+                        store(path, at: row * count + column)
+                        isExact = isExact && Self.isExact(path)
+                    }
+                }
+            }
+        }
+    }
+    
     // MARK: - Public
     func most(from: Int, to: Int) -> Bound? {
         cell(at: from * count + to)

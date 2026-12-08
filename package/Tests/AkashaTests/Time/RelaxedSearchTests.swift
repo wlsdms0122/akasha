@@ -24,6 +24,10 @@ struct RelaxedSearchTests {
             ])
         ]
     ]
+    /// A record that ties node 3 to node 2 through node 5, so that every record lies in one component.
+    private static let tie = [
+        TimeConstraint([.difference(from: 2, to: 5, most: Bound(100)), .difference(from: 5, to: 3, most: Bound(100))])
+    ]
     /// Three alternatives over nodes 1, 2 and a node of their own, each a cycle of three differences that no placement
     /// meets, though every two of its atoms may hold together.
     private static let broken = TimeConstraint(alternatives: [-5, -6, -7].map { most in
@@ -39,8 +43,9 @@ struct RelaxedSearchTests {
     @Test("a part of the records around the added constraints proves none left where the whole search stops")
     func decidesOverPart() {
         // Given
-        let whole = TimeNetwork(nodeCount: 4, constraints: Self.records.flatMap { $0 })
-        let sut = RelaxedSearch(nodeCount: 4, records: Self.records)
+        let records = Self.records + [Self.tie]
+        let whole = TimeNetwork(nodeCount: 6, constraints: records.flatMap { $0 })
+        let sut = RelaxedSearch(nodeCount: 6, records: records)
         
         // When
         let outcomes = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {

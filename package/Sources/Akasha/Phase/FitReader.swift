@@ -42,7 +42,7 @@ struct FitReader {
         
         // Where the search stops or finds too many, the network under the constraints of one alternative stands for
         // the solutions, and dropping a choice only loosens it.
-        let outer = network.solutions().bounding.compactMap { clipped($0.distance(from: 0, to: node), to: window) }
+        let outer = network.solutions().bounding(of: node).compactMap { clipped($0, to: window) }
         
         return witnessed(node, in: network, outer: merged(outer), within: window)
     }
@@ -54,8 +54,9 @@ struct FitReader {
         guard let solutions = network.exhaustiveSolutions() else { return nil }
         // Every tightening holds in every placement, so a search that visits every choice and finds none proves none.
         guard !solutions.isEmpty else { return FitAnswer(stretches: []) }
+        guard let found = solutions.found(over: [node]) else { return nil }
         
-        let ranges = solutions.map { $0.distance(from: 0, to: node) }
+        let ranges = found.map { $0.distance(from: 0, to: node) }
         let feasible = merged(ranges.compactMap { clipped($0, to: window) })
         guard !feasible.isEmpty else { return FitAnswer(stretches: []) }
         guard let cuts = cuts(of: node, in: solutions, window: window) else { return nil }
@@ -268,14 +269,16 @@ struct FitReader {
     }
     
     /// The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
-    /// range.
-    private func cuts(of node: Int, in solutions: [DistanceMatrix], window: DistanceRange) -> [Int]? {
-        let history = phase.history(of: Solutions(found: solutions))
+    /// range, or the solutions over the nodes the checks read number more than the `solutions` limit.
+    private func cuts(of node: Int, in solutions: Solutions, window: DistanceRange) -> [Int]? {
+        let history = phase.history(of: solutions)
         let nodes = checkedNodes(of: history).union([node])
+        guard let found = solutions.found(over: Array(nodes)) else { return nil }
+        
         let travel = history.travel
         let thresholds = Set([0] + travel.routes.indices.compactMap { travel.least(ofRoute: $0)?.value })
         var cuts = Set([window.least?.value, window.most?.value].compactMap { $0 })
-        for solution in solutions {
+        for solution in found {
             let range = solution.distance(from: 0, to: node)
             cuts.formUnion([range.least?.value, range.most?.value].compactMap { $0 })
             for first in nodes {
@@ -357,7 +360,7 @@ struct FitReader {
         guard let solutions = held.exhaustiveSolutions() else { return nil }
         guard !solutions.isEmpty else { return false }
         
-        return TravelCheck(history: phase.history(of: Solutions(found: solutions))).reasons().isEmpty
+        return TravelCheck(history: phase.history(of: solutions)).reasons().isEmpty
     }
     
     /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.
