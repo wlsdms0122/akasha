@@ -7,7 +7,8 @@ import Testing
 @testable import Akasha
 
 /// How nodes aligned to lattices of one step are held apart: by a multiple of the step from one origin, and by the
-/// origins' distance more where the origins lie a fixed distance apart.
+/// origins' distance more where the origins lie a fixed distance apart; and how far two nodes lie apart over the
+/// placements.
 @Suite("Settled Network Tests")
 struct SettledNetworkTests {
     // MARK: - Property
@@ -42,6 +43,32 @@ struct SettledNetworkTests {
         
         // Then
         #expect(settled != nil)
+    }
+    
+    @Test("a distance between two nodes is the range their placements reach, not the gaps between starts")
+    func reachesDistanceAcrossStarts() throws {
+        // Given
+        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
+            throw TimeOverflow()
+        }
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        let sut = try #require(SettledNetwork(count: 4).settled([
+            .difference(from: 1, to: 0, most: Bound(-23, isStrict: true)),
+            .difference(from: 0, to: 1, most: Bound(25, isStrict: true)),
+            .alignment(node: 2, origin: 0, days),
+            .difference(from: 1, to: 2, most: Bound(0)),
+            .difference(from: 2, to: 1, most: Bound(24, isStrict: true)),
+            .difference(from: 2, to: 3, most: Bound(48, isStrict: true)),
+            .difference(from: 3, to: 2, most: Bound(-24)),
+            .difference(from: 0, to: 3, most: Bound(50, isStrict: true))
+        ]))
+        
+        // When
+        let distance = sut.distance(from: 1, to: 3)
+        
+        // Then
+        #expect(sut.matrix.distance(from: 1, to: 3).most == Bound(27, isStrict: true))
+        #expect(distance == DistanceRange(least: Bound(0, isStrict: true), most: Bound(26, isStrict: true)))
     }
     
     // MARK: - Public
