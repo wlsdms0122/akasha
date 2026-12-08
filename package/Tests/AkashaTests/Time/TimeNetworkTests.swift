@@ -68,7 +68,8 @@ struct TimeNetworkTests {
     @Test("a search that runs out of visits stops, not left with none")
     func cutIsNotEmpty() {
         // Given
-        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.free, Self.broken])
+        let tie = TimeConstraint([.difference(from: 2, to: 3, most: Bound(100))])
+        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.free, Self.broken, tie])
         
         // When
         let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) {
@@ -120,7 +121,7 @@ struct TimeNetworkTests {
     @Test("a search that meets a placement finds it")
     func findsPlacement() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let sut = Self.component(of: [Self.free])
         
         // When
         let searched = sut.searched()
@@ -134,7 +135,7 @@ struct TimeNetworkTests {
     @Test("a stopped solution search holds its placements within the network without its choices")
     func cutSolutionSearch() {
         // Given
-        let sut = TimeNetwork(nodeCount: 5, constraints: [Self.free])
+        let sut = Self.component(of: [Self.free])
         
         // When
         let searched = ResourceLimits.$current.withValue(ResourceLimits([.visits: 1])) { sut.searched() }
@@ -295,10 +296,12 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: table.count, constraints: [Self.free] + definitions.constraints)
         
         // When
-        let solutions = try #require(sut.exhaustiveSolutions())
+        let solutions = try #require(sut.exhaustiveSolutions()?.found(over: [1, 2]))
         
         // Then
-        let read = try #require(TimeNetwork(nodeCount: table.count, constraints: [Self.free]).exhaustiveSolutions())
+        let read = try #require(
+            TimeNetwork(nodeCount: table.count, constraints: [Self.free]).exhaustiveSolutions()?.found(over: [1, 2])
+        )
         #expect(solutions.count == read.count)
     }
     
@@ -310,11 +313,13 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: table.count, constraints: [Self.free, node] + definitions.constraints)
         
         // When
-        let solutions = try #require(sut.exhaustiveSolutions())
+        let solutions = try #require(sut.exhaustiveSolutions()?.found(over: [1, 2]))
         
         // Then
         let read = try #require(
-            TimeNetwork(nodeCount: table.count, constraints: [Self.free, Self.either]).exhaustiveSolutions()
+            TimeNetwork(nodeCount: table.count, constraints: [Self.free, Self.either])
+                .exhaustiveSolutions()?
+                .found(over: [1, 2])
         )
         #expect(solutions.count == read.count)
     }
@@ -329,15 +334,24 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: table.count, constraints: [read] + definitions.constraints)
         
         // When
-        let solutions = try #require(sut.exhaustiveSolutions())
+        let solutions = try #require(sut.exhaustiveSolutions()?.found(over: [1, 2]))
         
         // Then
-        let stood = try #require(TimeNetwork(nodeCount: table.count, constraints: [Self.either]).exhaustiveSolutions())
+        let stood = try #require(
+            TimeNetwork(nodeCount: table.count, constraints: [Self.either]).exhaustiveSolutions()?.found(over: [1, 2])
+        )
         #expect(solutions.count == stood.count)
     }
     
     // MARK: - Public
     // MARK: - Private
+    /// The network of the one component the constraints, over nodes 0 to 2, make.
+    private static func component(of constraints: [TimeConstraint]) -> ComponentNetwork {
+        let (fixed, choices) = ComponentNetwork.split(constraints)
+        
+        return ComponentNetwork(nodeCount: 3, fixed: fixed, choices: choices, defined: [])
+    }
+    
     /// A table of nodes 0 to 2, and definitions that number their nodes after them.
     private static func definitions() -> (table: PointTable, definitions: TruthDefinitions) {
         let table = PointTable()

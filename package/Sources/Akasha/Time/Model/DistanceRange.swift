@@ -31,6 +31,24 @@ struct DistanceRange: Equatable {
         return DistanceRange(least: least, most: most)
     }
     
+    /// How far a point lies after another, where this is how far the first lies after some point and `other` how far
+    /// the second does, each anywhere within its range whatever the other's distance; unbounded on a side past `Int`'s
+    /// range.
+    func subtracting(_ other: DistanceRange) -> DistanceRange {
+        let least = least.flatMap { own in
+            other.most.flatMap { most in
+                (try? own.value.subtracting(most.value)).map { Bound($0, isStrict: own.isStrict || most.isStrict) }
+            }
+        }
+        let most = most.flatMap { own in
+            other.least.flatMap { least in
+                (try? own.value.subtracting(least.value)).map { Bound($0, isStrict: own.isStrict || least.isStrict) }
+            }
+        }
+        
+        return DistanceRange(least: least, most: most)
+    }
+    
     // MARK: - Private
     private static func json(of bound: Bound?) -> JSONValue {
         guard let bound else { return .null }

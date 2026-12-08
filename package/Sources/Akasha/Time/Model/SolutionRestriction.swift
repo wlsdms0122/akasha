@@ -12,6 +12,11 @@ struct SolutionRestriction {
     
     private let alternatives: [[TimeAtom]]
     
+    /// The nodes its atoms read.
+    var nodes: [Int] {
+        alternatives.flatMap { $0.flatMap(\.nodes) }
+    }
+    
     // MARK: - Initializer
     init(_ alternatives: [[TimeAtom]]) {
         self.alternatives = alternatives.filter { atoms in
@@ -39,6 +44,11 @@ struct SolutionRestriction {
     /// The restriction to one alternative of this and one of `other` together.
     func adding(_ other: SolutionRestriction) -> SolutionRestriction {
         SolutionRestriction(alternatives.flatMap { own in other.alternatives.map { own + $0 } })
+    }
+    
+    /// The same restriction with each node `numbers` holds read as its number there.
+    func renumbered(_ numbers: [Int: Int]) -> SolutionRestriction {
+        SolutionRestriction(alternatives.map { atoms in atoms.map { $0.renumbered(numbers) } })
     }
     
     // MARK: - Private

@@ -3,94 +3,153 @@
 //  Akasha
 //
 
-/// The solutions of a network, each the network under one choice of children that leaves a placement, as a restriction
-/// gives it: every one, or, where the search for them stopped at a resource limit, those it found and networks that
-/// hold every solution. A distance the found ones do not bound as those networks do is read by a branch and bound
-/// search over the network, which passes over every branch the found ones already cover.
+/// The solutions of a network, held by component: every solution is one of each component's solutions with one of
+/// every other's, as each meets its constraints with node 0 at 0 whatever the others do. A read is done over the
+/// components the nodes it reads lie in: a distance between two components is how far the one node lies after node 0
+/// less how far the other does, each anywhere within its range.
 struct Solutions {
     // MARK: - Property
-    /// The solutions found: every one where `cut` is `nil`.
-    let found: [DistanceMatrix]
-    /// Where the search stopped before visiting every choice: networks each solution lies within, the network searched
-    /// and the restriction each of its solutions is given, and the limit the search stopped at.
-    let cut: (
-        outer: [DistanceMatrix],
-        network: TimeNetwork,
-        restriction: SolutionRestriction,
-        limit: ResourceLimit
-    )?
+    private let nodes: ComponentNodes
+    /// For each component, its solutions.
+    private let parts: [ComponentSolutions]
     
-    private let cache = DistanceCache()
-    
-    /// Whether no solution is held: none found where every one is, or none within the outer networks.
+    /// Whether no solution is held: some component holds none.
     var isEmpty: Bool {
-        (cut?.outer ?? found).isEmpty
-    }
-    
-    /// Networks whose distances together hold every solution's: the solutions where every one is found, or else the
-    /// outer networks, the limit the search stopped at recorded.
-    var bounding: [DistanceMatrix] {
-        guard let cut else { return found }
-        
-        ResourceLimits.current.record([cut.limit])
-        
-        return cut.outer
+        parts.contains(where: \.isEmpty)
     }
     
     // MARK: - Initializer
-    init(
-        found: [DistanceMatrix],
-        cut: (
-            outer: [DistanceMatrix],
-            network: TimeNetwork,
-            restriction: SolutionRestriction,
-            limit: ResourceLimit
-        )? = nil
-    ) {
-        self.found = found
-        self.cut = cut
+    init(nodes: ComponentNodes, parts: [ComponentSolutions]) {
+        self.nodes = nodes
+        self.parts = parts
     }
     
     // MARK: - Public
-    /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. Where the found
-    /// ones do not bound it as the outer networks do and the search for the rest stops, it is the outer networks'
-    /// bound, and the limit that search stopped at is recorded.
-    func distance(from: Int, to: Int) -> DistanceRange? {
-        let inner = Self.joined(found.map { $0.distance(from: from, to: to) })
-        guard let cut else { return inner }
+    /// The solutions of a network of `nodeCount` nodes that has none.
+    static func none(nodeCount: Int) -> Solutions {
+        let origin = ComponentNetwork(nodeCount: 1, fixed: [.never], choices: [], defined: [])
         
-        let outer = Self.joined(cut.outer.map { $0.distance(from: from, to: to) })
-        guard inner != outer else { return inner }
-        
-        let searched = cache.distance(from: from, to: to) {
-            cut.network.distance(from: from, to: to, restricted: cut.restriction, joining: inner)
-        }
-        guard let stop = searched.stop else { return searched.range }
-        
-        ResourceLimits.current.record([stop])
-        
-        return outer
-    }
-    
-    /// The solutions, and the outer networks, each under the restriction too.
-    func holding(_ restriction: SolutionRestriction) -> Solutions {
-        Solutions(
-            found: found.flatMap(restriction.restricting),
-            cut: cut.map { cut in
-                (
-                    outer: cut.outer.flatMap(restriction.restricting),
-                    network: cut.network,
-                    restriction: cut.restriction.adding(restriction),
-                    limit: cut.limit
-                )
-            }
+        return Solutions(
+            nodes: ComponentNodes(members: [[0]], nodeCount: nodeCount),
+            parts: [ComponentSolutions(found: [], network: origin)]
         )
     }
     
-    // MARK: - Private
-    private static func joined(_ ranges: [DistanceRange]) -> DistanceRange? {
-        guard let first = ranges.first else { return nil }
+    /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. A node in no
+    /// component lies anywhere.
+    func distance(from: Int, to: Int) -> DistanceRange? {
+        guard !isEmpty else { return nil }
+        guard from != to else { return DistanceRange(least: Bound(0), most: Bound(0)) }
+        guard [from, to].allSatisfy({ $0 == 0 || nodes.place(of: $0) != nil }) else {
+            return DistanceRange(least: nil, most: nil)
+        }
         
-        return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }
+        let start = nodes.place(of: from)
+        let end = nodes.place(of: to)
+        guard let start, let end, start.component != end.component else {
+            let component = (start ?? end)?.component ?? 0
+            
+            return parts[component].distance(from: start?.node ?? 0, to: end?.node ?? 0)
+        }
+        guard
+            let after = parts[end.component].distance(from: 0, to: end.node),
+            let before = parts[start.component].distance(from: 0, to: start.node)
+        else {
+            return nil
+        }
+        
+        return after.subtracting(before)
+    }
+    
+    /// The solutions, each under the restriction too: the components its atoms read are joined first, as one
+    /// alternative may tie them.
+    func holding(_ restriction: SolutionRestriction) -> Solutions {
+        guard !isEmpty else { return self }
+        
+        let read = restriction.nodes.filter { $0 != 0 }
+        let free = Set(read.filter { nodes.place(of: $0) == nil }).sorted()
+        let held = free.isEmpty && nodes.components(holding: read).count <= 1 ? self : joining(read)
+        guard let component = held.nodes.components(holding: read).first else {
+            let isMet = !restriction.restricting(DistanceMatrix(count: 1)).isEmpty
+            
+            return isMet ? held : Solutions.none(nodeCount: nodes.nodeCount)
+        }
+        
+        var parts = held.parts
+        parts[component] = parts[component].holding(restriction.renumbered(held.nodes.numbers(in: component)))
+        
+        return Solutions(nodes: held.nodes, parts: parts)
+    }
+    
+    /// Each solution found over the components holding `nodes`, one of each component's with one of every other's, with
+    /// every node numbered as in the network: every solution where no search was cut. `nil` where they number more
+    /// than the `solutions` limit, which is then recorded.
+    func found(over nodes: [Int]) -> [DistanceMatrix]? {
+        guard !isEmpty else { return [] }
+        
+        var ways: [[(matrix: DistanceMatrix, nodes: [Int])]] = [[]]
+        for component in self.nodes.components(holding: nodes) {
+            let count = ways.count.multipliedReportingOverflow(by: parts[component].found.count)
+            guard !count.overflow, ResourceLimits.current.allows(count.partialValue, within: .solutions) else {
+                return nil
+            }
+            
+            let members = self.nodes.members[component]
+            ways = ways.flatMap { way in parts[component].found.map { way + [(matrix: $0, nodes: members)] } }
+        }
+        
+        return ways.map { DistanceMatrix(count: self.nodes.nodeCount, joining: $0) }
+    }
+    
+    /// How far the node lies after node 0 in each network whose distances together hold every solution's: the
+    /// solutions of its component where every one is found, or else its outer networks, the limit its search stopped
+    /// at recorded. A node in no component lies anywhere.
+    func bounding(of node: Int) -> [DistanceRange] {
+        guard !isEmpty else { return [] }
+        guard let place = nodes.place(of: node) else {
+            return [node == 0 ? DistanceRange(least: Bound(0), most: Bound(0)) : DistanceRange(least: nil, most: nil)]
+        }
+        
+        return parts[place.component].bounding.map { $0.distance(from: 0, to: place.node) }
+    }
+    
+    // MARK: - Private
+    /// The same solutions with the components holding `read`, and each node of it in none, joined into one, numbered
+    /// after the largest of them, whose nodes keep their numbers.
+    private func joining(_ read: [Int]) -> Solutions {
+        let joined = nodes.components(holding: read)
+        let free = Set(read.filter { nodes.place(of: $0) == nil }).sorted()
+        let base = joined.max { nodes.members[$0].count < nodes.members[$1].count }
+        let others = joined.filter { $0 != base }
+        let members = (base.map { nodes.members[$0] } ?? [0])
+            + others.flatMap { nodes.members[$0].dropFirst() }
+            + free
+        let numbers = Dictionary(uniqueKeysWithValues: members.enumerated().map { ($0.element, $0.offset) })
+        let numbering: (Int) -> [Int] = { component in self.nodes.members[component].map { numbers[$0] ?? 0 } }
+        let start = base.map { parts[$0].network }
+            ?? ComponentNetwork(nodeCount: 1, fixed: [], choices: [], defined: [])
+        let network = start.joining(
+            others.map { (network: parts[$0].network, numbers: numbering($0)) },
+            nodes: members.count - start.nodeCount,
+            fixed: [],
+            choices: [],
+            defined: []
+        )
+        let own = base.map { [(solutions: parts[$0], numbers: numbering($0))] }
+            ?? [(solutions: ComponentSolutions(found: [DistanceMatrix(count: 1)], network: start), numbers: [0])]
+        let solutions = ComponentSolutions.joining(
+            own + others.map { (solutions: parts[$0], numbers: numbering($0)) },
+            into: network
+        )
+        
+        let kept = parts.indices.filter { !joined.contains($0) }
+        
+        return Solutions(
+            nodes: ComponentNodes(
+                members: kept.map { nodes.members[$0] } + [members],
+                nodeCount: nodes.nodeCount
+            ),
+            parts: kept.map { parts[$0] } + [solutions]
+        )
     }
 }

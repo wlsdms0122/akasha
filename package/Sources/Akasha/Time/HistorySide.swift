@@ -8,13 +8,13 @@
 /// nodes in those solutions.
 struct HistorySide {
     // MARK: - Property
-    let solutions: [DistanceMatrix]
+    let solutions: Solutions
     let choices: [Choice]
     /// The records' constraints with the side's, whose nodes number every node of `choices`.
     private let network: TimeNetwork
     
     // MARK: - Initializer
-    init(network: TimeNetwork, solutions: [DistanceMatrix], choices: [Choice]) {
+    init(network: TimeNetwork, solutions: Solutions, choices: [Choice]) {
         self.network = network
         self.solutions = solutions
         self.choices = choices
@@ -36,7 +36,7 @@ struct HistorySide {
     }
     
     /// Every solution of the side's constraints with `constraint`: the histories of the side in which it holds.
-    func admitting(_ constraint: TimeConstraint) throws -> [DistanceMatrix] {
+    func admitting(_ constraint: TimeConstraint) throws -> Solutions {
         guard let solutions = network.adding([constraint]).exhaustiveSolutions() else { throw UndecidedSearch() }
         
         return solutions
