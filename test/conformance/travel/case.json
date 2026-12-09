@@ -17,6 +17,8 @@
   {"batch": "batch-split.json", "dryRun": true, "status": 0},
   {"batch": "batch-apart-branches.json", "dryRun": true, "status": 0},
   {"ask": "open", "input": "open-route.json", "with": "with-route.json", "status": 0, "answer": "open-route-answer.json"},
-  {"ask": "open", "input": "open-route-in-branch.json", "with": "with-route-in-branch.json", "status": 0, "answer": "open-route-in-branch-answer.json"}
+  {"ask": "open", "input": "open-route-in-branch.json", "with": "with-route-in-branch.json", "status": 0, "answer": "open-route-in-branch-answer.json"},
+  {"ask": "open", "input": "open-route.json", "with": "with-route-across-move.json", "status": 0, "answer": "open-route-across-move-answer.json"},
+  {"ask": "open", "input": "open-route.json", "with": "with-route-before-move.json", "status": 0, "answer": "open-route-before-move-answer.json"}
  ]
 }

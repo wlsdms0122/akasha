@@ -1,0 +1,25 @@
+{
+ "questions": [
+  {
+   "entity": "mara",
+   "kind": "route",
+   "known": 96,
+   "places": [
+    "inn",
+    "keep"
+   ],
+   "trips": [
+    {
+     "gap": {
+      "strict": true,
+      "value": 48
+     },
+     "stays": [
+      "ev_a",
+      "ev_b"
+     ]
+    }
+   ]
+  }
+ ]
+}
