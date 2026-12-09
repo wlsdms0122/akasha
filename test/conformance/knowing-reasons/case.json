@@ -6,6 +6,7 @@
   {"batch": "batch-did.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dinner", "ev_tell", "st_did"], "reasons": "batch-did-reasons.json"},
   {"batch": "batch-angry.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_anger", "ev_calm", "ev_dinner", "st_angry"], "reasons": "batch-angry-reasons.json"},
   {"batch": "batch-forgot.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dinner", "ev_read", "st_forgot"], "reasons": "batch-forgot-reasons.json"},
-  {"batch": "batch-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dinner", "ev_fair", "st_missed"], "reasons": "batch-missed-reasons.json"}
+  {"batch": "batch-missed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dinner", "ev_fair", "st_missed"], "reasons": "batch-missed-reasons.json"},
+  {"batch": "batch-anyone.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_anger", "ev_calm", "ev_dinner", "st_anyone"], "reasons": "batch-anyone-reasons.json"}
  ]
 }
