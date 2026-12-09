@@ -1,0 +1,27 @@
+{
+ "rationale": "lena knows that oren is angry at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_angry",
+    "holds": {
+     "knows": {
+      "entity": "lena",
+      "that": {
+       "fluent": {
+        "kind": "attribute",
+        "entity": "oren",
+        "key": "mood",
+        "value": "angry"
+       },
+       "at": "ev_dinner"
+      },
+      "at": "ev_dinner"
+     }
+    }
+   }
+  }
+ ]
+}

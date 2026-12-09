@@ -24,6 +24,16 @@
      "latest": null
     }
    }
+  ],
+  "fluents": [
+   {
+    "knows": "ev_depart",
+    "entity": "kael",
+    "at": "ev_x",
+    "branch": "br_b",
+    "by": [],
+    "initial": true
+   }
   ]
  }
 ]
