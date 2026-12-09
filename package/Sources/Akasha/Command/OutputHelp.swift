@@ -75,9 +75,9 @@ enum OutputHelp {
             + "age at a point, in the first unit of the reference calendar, over the histories in which it has one, "
             + "null where it is unbounded on that side.",
         #"  <truth> is "true": it holds in every history the records allow; "false": in none; "open": in some and "#
-            + #"not in others; "undecided": not decided within this implementation's limits; "not-in-canon": a "#
-            + "truth item names an id the world does not hold, or a record not of the type or kind its field "
-            + "requires.",
+            + #"not in others; "undecided": not decided within this implementation's limits, or, with subset, by the "#
+            + #"records it names; "not-in-canon": a truth item names an id the world does not hold, or a record "#
+            + "not of the type or kind its field requires.",
         #"  <lapse> is {"range": <range> | null, "truth": <truth>}: the point where what an effect with lasts "#
             + "starts runs out, for one thing it stops: range its range over the histories in which it happens, null "
             + #"where in none, and truth "true" where it happens in every history, "false" in none, "open" "#
