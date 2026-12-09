@@ -1,0 +1,184 @@
+[
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 5,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_dinner",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 6,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_doubt",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_doubt",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": {
+      "day": 2,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_doubt",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 2,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_rumor",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_rumor",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": null
+    },
+    "point": {
+     "event": "ev_rumor",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/holds": {
+    "not": {
+     "believes": {
+      "at": "ev_dinner",
+      "entity": "oren",
+      "that": {
+       "did": {
+        "entity": "lena",
+        "event": "ev_crime"
+       }
+      }
+     }
+    }
+   }
+  },
+  "fluents": [
+   {
+    "at": "ev_dinner",
+    "believes": {
+     "did": {
+      "entity": "lena",
+      "event": "ev_crime"
+     }
+    },
+    "by": [
+     {
+      "field": "/effects/0",
+      "id": "ev_rumor",
+      "value": {
+       "entity": "oren",
+       "kind": "believes",
+       "that": {
+        "did": {
+         "entity": "lena",
+         "event": "ev_crime"
+        }
+       }
+      }
+     }
+    ],
+    "entity": "oren",
+    "initial": false
+   }
+  ],
+  "id": "st_trust",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   }
+  ]
+ }
+]

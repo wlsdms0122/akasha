@@ -1,0 +1,21 @@
+{
+ "rationale": "oren does not know of the crime he did at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_forgot",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "oren",
+       "event": "ev_crime",
+       "at": "ev_dinner"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

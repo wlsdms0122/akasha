@@ -1,0 +1,143 @@
+[
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 5,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_dinner",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 4,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/effects/0": {
+    "entity": "mira",
+    "from": "lena",
+    "kind": "learns",
+    "of": "ev_crime"
+   },
+   "/participants/0": {
+    "entity": "lena"
+   },
+   "/participants/1": {
+    "entity": "mira"
+   },
+   "/time": {
+    "at": {
+     "day": 4,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_tell",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": null
+    },
+    "point": {
+     "event": "ev_tell",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_tell",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/holds": {
+    "not": {
+     "knows": {
+      "at": "ev_dinner",
+      "entity": "lena",
+      "event": "ev_crime"
+     }
+    }
+   }
+  },
+  "fluents": [
+   {
+    "at": "ev_dinner",
+    "by": [
+     {
+      "field": "/effects/0",
+      "id": "ev_read",
+      "value": {
+       "entity": "lena",
+       "kind": "learns",
+       "of": "ev_crime"
+      }
+     }
+    ],
+    "entity": "lena",
+    "initial": false,
+    "knows": "ev_crime"
+   }
+  ],
+  "id": "st_unaware",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   }
+  ]
+ }
+]

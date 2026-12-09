@@ -1,0 +1,26 @@
+{
+ "rationale": "lena does not know that oren did the crime at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_did",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "lena",
+       "that": {
+        "did": {
+         "entity": "oren",
+         "event": "ev_crime"
+        }
+       },
+       "at": "ev_dinner"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

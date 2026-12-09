@@ -12,6 +12,8 @@ struct KnowledgeReader {
     private let entities: [String]
     private let events: [(id: String, event: Event)]
     private let records: [String: Event]
+    /// Each event's object as its record writes it.
+    private let written: [String: JSONObject]
     private let stageReader: StageTimeReader
     private let map: StageMap
     private let choices: ChoiceTable
@@ -32,15 +34,18 @@ struct KnowledgeReader {
         containment: PlaceContainment
     ) {
         var events: [(id: String, event: Event)] = []
+        var written: [String: JSONObject] = [:]
         for record in canon.records {
             if let event = record.event {
                 events.append((id: record.id, event: event))
+                written[record.id] = written[record.id] ?? record.object
             }
         }
         
         self.entities = canon.records.filter { $0.entity != nil }.map(\.id)
         self.events = events
         self.records = Dictionary(events.map { ($0.id, $0.event) }) { first, _ in first }
+        self.written = written
         self.stageReader = stageReader
         self.map = map
         self.choices = choices
@@ -173,6 +178,32 @@ struct KnowledgeReader {
                 line: $2,
                 isNegated: isNegated
             )
+        }
+    }
+    
+    /// Each start and stop of the entity knowing what is known, each lapse, and no change, with where it is the last at
+    /// the instant read at `moment`, in a stage the reference may mean there; `nil` where it is not read.
+    func lastChanges(
+        of entity: String,
+        stage: String?,
+        knowing knowledge: Knowledge,
+        at moment: Moment
+    ) -> [LastChange]? {
+        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: entity, stage: stage, at: moment) { line in
+            points(of: knowledge, by: entity, on: line)?.compactMap(\.change)
+        }
+    }
+    
+    /// Each start and stop of the entity believing the proposition, each lapse, and no change, with where it is the
+    /// last at the instant read at `moment`, in a stage the reference may mean there; `nil` where it is not read.
+    func lastChanges(
+        of entity: String,
+        stage: String?,
+        believing proposition: Proposition,
+        at moment: Moment
+    ) -> [LastChange]? {
+        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: entity, stage: stage, at: moment) { line in
+            points(believing: proposition, by: entity, on: line)?.compactMap(\.change)
         }
     }
     
@@ -806,7 +837,8 @@ struct KnowledgeReader {
             event: String,
             given: TimeConstraint = .always,
             absent: TimeConstraint = .never,
-            lapse: Int? = nil
+            source: RecordValue? = nil,
+            lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
             guard
                 let readings = stageReader.readings(of: entity, stage: stage, at: node, event: event, on: line)
@@ -815,7 +847,14 @@ struct KnowledgeReader {
             }
             
             if !readings.isEmpty {
-                points.append(KnowingPoint(kind: kind, readings: readings, given: given, absent: absent, lapse: lapse))
+                points.append(KnowingPoint(
+                    kind: kind,
+                    readings: readings,
+                    given: given,
+                    absent: absent,
+                    source: source,
+                    lapse: lapse
+                ))
             }
             
             return true
@@ -828,7 +867,8 @@ struct KnowledgeReader {
             for (index, participant) in (event.participants ?? []).enumerated()
             where participant.entity == entity && participant.knows {
                 let node = participant.from == nil ? start : table.node(.entry(known, index: index, .start))
-                guard note(.start, stage: participant.stage, at: node, event: known) else { return nil }
+                let source = source(known, field: "participants", index: index)
+                guard note(.start, stage: participant.stage, at: node, event: known, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -841,7 +881,8 @@ struct KnowledgeReader {
                             kind: .start,
                             readings: [PersonalPoint(node: end, origin: frame.origin)],
                             given: holding,
-                            absent: holding.negation()
+                            absent: holding.negation(),
+                            source: source(known, field: "public")
                         ))
                     }
                 }
@@ -859,7 +900,7 @@ struct KnowledgeReader {
                 }
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
-                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
+                    let source = source(id, field: "effects", index: index)
                     guard
                         note(
                             kind,
@@ -868,7 +909,8 @@ struct KnowledgeReader {
                             event: id,
                             given: picked.given,
                             absent: picked.absent,
-                            lapse: lapse
+                            source: source,
+                            lapse: lapse(of: source, effect: index, lasts: lasts)
                         )
                     else {
                         return nil
@@ -916,13 +958,46 @@ struct KnowledgeReader {
                 }
                 
                 if !readings.isEmpty {
-                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
-                    points.append(KnowingPoint(kind: ends ? .stop : .start, readings: readings, lapse: lapse))
+                    let source = source(id, field: "effects", index: index)
+                    points.append(KnowingPoint(
+                        kind: ends ? .stop : .start,
+                        readings: readings,
+                        source: source,
+                        lapse: lapse(of: source, effect: index, lasts: lasts)
+                    ))
                 }
             }
         }
         
         return points
+    }
+    
+    /// The value the event's record writes at `field`, or at its entry `index` there; `null` where it writes none.
+    private func source(_ id: String, field: String, index: Int? = nil) -> RecordValue {
+        let pointer = JSONPointer().appending(field)
+        let value = written[id]?[field] ?? .null
+        guard let index else { return RecordValue(id: id, field: pointer, value: value) }
+        
+        guard case let .array(entries) = value, entries.indices.contains(index) else {
+            return RecordValue(id: id, field: pointer.appending(index), value: .null)
+        }
+        
+        return RecordValue(id: id, field: pointer.appending(index), value: entries[index])
+    }
+    
+    /// The node of the lapse of the effect `source` writes at `index` of its event, and its `lasts` as written, where
+    /// it holds `lasts`.
+    private func lapse(
+        of source: RecordValue,
+        effect index: Int,
+        lasts: SpanRange?
+    ) -> (node: Int, lasts: RecordValue)? {
+        guard lasts != nil, case let .object(effect) = source.value, let written = effect["lasts"] else { return nil }
+        
+        return (
+            node: table.node(.lapse(source.id, effect: index)),
+            lasts: RecordValue(id: source.id, field: source.field.appending("lasts"), value: written)
+        )
     }
     
     /// The instant at `node` read in each reading of the line, and where that reading holds it.

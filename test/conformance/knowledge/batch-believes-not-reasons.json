@@ -115,6 +115,29 @@
      }
     }
    }
+  ],
+  "fluents": [
+   {
+    "at": "ev_late",
+    "believes": {
+     "text": "x"
+    },
+    "by": [
+     {
+      "field": "/effects/0",
+      "id": "ev_omen",
+      "value": {
+       "entity": "kael",
+       "kind": "believes",
+       "that": {
+        "text": "x"
+       }
+      }
+     }
+    ],
+    "entity": "kael",
+    "initial": false
+   }
   ]
  }
 ]

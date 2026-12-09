@@ -1,0 +1,127 @@
+[
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 5,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_dinner",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 2,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 2,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_fair",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_fair",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": null
+    },
+    "point": {
+     "event": "ev_fair",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/holds": {
+    "not": {
+     "knows": {
+      "at": "ev_dinner",
+      "entity": "mira",
+      "event": "ev_fair"
+     }
+    }
+   }
+  },
+  "fluents": [
+   {
+    "at": "ev_dinner",
+    "by": [
+     {
+      "field": "/public",
+      "id": "ev_fair",
+      "value": true
+     }
+    ],
+    "entity": "mira",
+    "initial": false,
+    "knows": "ev_fair"
+   }
+  ],
+  "id": "st_missed",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   }
+  ]
+ }
+]
