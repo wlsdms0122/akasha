@@ -17,7 +17,8 @@ struct TruthQuestion: Question {
         "items: each item, in the order asked",
         "  label: the item's label, as given",
         "  truth: the item's truth, over the time constraints of the records subset names and of the view's marks"
-            + ", where it is given",
+            + #", where it is given: then "true" where they allow no history with it false, "false" where they allow "#
+            + #"none with it true, and "undecided" otherwise, as a history they allow may not be one the world allows"#,
         #"  grounds: with "grounds": true, for a truth "true", "false" or "open", what the records decide it by, "#
             + "none where the search for the histories of either side stopped at a limit:"
     ] + TruthGrounds.forms.map { "    \($0)" }
