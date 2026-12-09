@@ -10,7 +10,8 @@ struct SolutionRestriction {
     /// The restriction that holds each solution as it is.
     static let none = SolutionRestriction([[]])
     
-    private let alternatives: [[TimeAtom]]
+    /// The alternatives, each differences alone.
+    let alternatives: [[TimeAtom]]
     
     /// The nodes its atoms read.
     var nodes: [Int] {
