@@ -1,12 +1,12 @@
 //
-//  TripContainers.swift
+//  WindowContainmentReader.swift
 //  Akasha
 //
 
 /// The places that contain a place over a window of instants, in the branch of a map. The climb up `within` decides
 /// alone until it meets a mover. Past one it reads the mover's stays, and only where one of its lasting stays holds
 /// over the whole window in every history: elsewhere the mover may be between its lasting stays, anywhere.
-struct TripContainers {
+struct WindowContainmentReader {
     // MARK: - Property
     private let history: History
     private let map: StageMap
