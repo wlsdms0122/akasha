@@ -148,13 +148,14 @@ enum RecordHelp {
         "",
         "A person leaving a place, and a change of state. Where an entity is comes from its stays, never from an "
             + "attribute: taking part in an event puts it at the event's place over its presence, and a location "
-            + "effect puts it at the place at the end of its event, a place until another moves it. Between a "
-            + "person's stays, where it is is open, but it is not at a place from which a stay elsewhere lies "
-            + "nearer than the travel time. Two stays of one entity at places neither inside the other lie at least "
-            + "the travel time the routes give apart, and not at one instant where no route joins them, or the "
-            + "checks phase refuses, unless a location effect with way explains the move. An attribute or relation "
-            + "effect starts a value at the end of its event, which holds until another change stops it; before its "
-            + "first change a value is open unless the entity's attributes or relations, or a statement, give it.",
+            + "effect puts it at the place at the end of its event: a person at that instant alone, a place until "
+            + "another location effect moves it. Between a person's stays, where it is is open, but it is not at a "
+            + "place from which a stay elsewhere lies nearer than the travel time. Two stays of one entity at places "
+            + "neither inside the other lie at least the travel time the routes give apart, and not at one instant "
+            + "where no route joins them, or the checks phase refuses, unless a location effect with way explains "
+            + "the move. An attribute or relation effect starts a value at the end of its event, which holds until "
+            + "another change stops it; before its first change a value is open unless the entity's attributes or "
+            + "relations, or a statement, give it.",
         #"{"rationale": "Ada leaves Millford for Saltharbour, three days away by road, and keeps an inn there", "#
             + #""ops": ["#,
         #"  {"op": "put", "record": {"type": "entity", "id": "saltharbour", "kind": "place", "name": "Saltharbour"}},"#,
