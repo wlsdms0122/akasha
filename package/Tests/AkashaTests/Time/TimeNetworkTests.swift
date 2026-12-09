@@ -10,6 +10,7 @@ import Testing
 @Suite("Time Network Tests")
 struct TimeNetworkTests {
     // MARK: - Property
+    private static let seeds: [UInt64] = [1, 7, 42, 99, 2026]
     /// Node 2 lies before node 1 or after it, both of which a placement meets.
     private static let free = TimeConstraint(alternatives: [
         [.difference(from: 1, to: 2, most: Bound(-1))],
@@ -341,6 +342,82 @@ struct TimeNetworkTests {
             TimeNetwork(nodeCount: table.count, constraints: [Self.either]).exhaustiveSolutions()?.found(over: [1, 2])
         )
         #expect(solutions.count == stood.count)
+    }
+    
+    @Test("a distance read past the solutions found is the one every solution gives", arguments: Self.seeds)
+    func witnessedDistance(seed: UInt64) {
+        // Given
+        var state = seed
+        func next(below limit: Int) -> Int {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            
+            return Int(state >> 33) % limit
+        }
+        
+        var constraints = (1..<5).map { node in
+            TimeConstraint([
+                .difference(from: 0, to: node, most: Bound(40)),
+                .difference(from: node, to: 0, most: Bound(0))
+            ])
+        }
+        for _ in 0..<5 {
+            constraints.append(TimeConstraint(alternatives: (0..<2).map { _ in
+                let from = 1 + next(below: 4)
+                let to = 1 + (from + next(below: 3)) % 4
+                
+                let most = Bound(next(below: 21) - 10, isStrict: next(below: 2) == 0)
+                
+                return [.difference(from: from, to: to, most: most)]
+            }))
+        }
+        let sut = TimeNetwork(nodeCount: 5, constraints: constraints)
+        let pairs = [(1, 2), (2, 3), (1, 4), (3, 1)]
+        let every = ResourceLimits()
+        let few = ResourceLimits([.solutions: 1])
+        
+        // When
+        let exhaustive = ResourceLimits.$current.withValue(every) {
+            pairs.map { sut.solutions().distance(from: $0.0, to: $0.1) }
+        }
+        let witnessed = ResourceLimits.$current.withValue(few) {
+            pairs.map { sut.solutions().distance(from: $0.0, to: $0.1) }
+        }
+        
+        // Then
+        #expect(witnessed == exhaustive)
+        #expect(every.reached.isEmpty)
+        #expect(few.reached.isEmpty)
+    }
+    
+    @Test("A distance over a chain of many solutions is read exactly in few searches", .timeLimit(.minutes(1)))
+    func halvedDistance() {
+        // Given
+        let links = 30
+        let constraints = (1...links).flatMap { node in
+            let width = 1 << (links - node)
+            
+            return [
+                TimeConstraint([
+                    .difference(from: node - 1, to: node, most: Bound(width)),
+                    .difference(from: node, to: node - 1, most: Bound(0))
+                ]),
+                TimeConstraint(alternatives: [0, width].map { step in
+                    [
+                        .difference(from: node - 1, to: node, most: Bound(step)),
+                        .difference(from: node, to: node - 1, most: Bound(-step))
+                    ]
+                })
+            ]
+        }
+        let sut = TimeNetwork(nodeCount: links + 1, constraints: constraints)
+        let limits = ResourceLimits()
+        
+        // When
+        let result = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: links) }
+        
+        // Then
+        #expect(result == DistanceRange(least: Bound(0), most: Bound((1 << links) - 1)))
+        #expect(limits.reached.isEmpty)
     }
     
     // MARK: - Public

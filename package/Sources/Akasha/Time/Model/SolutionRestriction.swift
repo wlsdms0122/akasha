@@ -17,6 +17,11 @@ struct SolutionRestriction {
         alternatives.flatMap { $0.flatMap(\.nodes) }
     }
     
+    /// The choice of its alternatives, each its differences together.
+    var choice: SearchChoice {
+        SearchChoice(alternatives.map { .conjunction($0.map(TimeFormula.atom)) }, isDefinition: false)
+    }
+    
     // MARK: - Initializer
     init(_ alternatives: [[TimeAtom]]) {
         self.alternatives = alternatives.filter { atoms in

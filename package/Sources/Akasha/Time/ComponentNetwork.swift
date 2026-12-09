@@ -133,25 +133,59 @@ struct ComponentNetwork {
         return ComponentSolutions(found: found.all, network: self)
     }
     
-    /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, joined
-    /// with `known`, a range within the one over every solution: a branch and bound search, which passes over every
-    /// branch whose bounds the range so far covers. With the limit the search stopped at, where it stops before
-    /// visiting every branch it does not pass over.
+    /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, from
+    /// `known`, a range some solutions reach, within `outer`, one no solution passes. A witness search held past a
+    /// bound halfway between an end of each finds a network whose placements are all solutions, as the bounds meet
+    /// every choice it leaves, and the range joins what it reaches; where none is found, `outer` is drawn in to the
+    /// bound. The ends meet in as many searches as the gap has bits. With the limit a search stopped at, and no range.
     func distance(
         from: Int,
         to: Int,
         restricted restriction: SolutionRestriction,
-        joining known: DistanceRange?
+        joining known: DistanceRange?,
+        within outer: DistanceRange?
     ) -> (range: DistanceRange?, stop: ResourceLimit?) {
-        var incumbent: DistanceIncumbent? = DistanceIncumbent(
-            from: from,
-            to: to,
-            restriction: restriction,
-            range: known
-        )
-        let stop = searched(isWitness: false, incumbent: &incumbent).stop
-        
-        return (range: incumbent?.range, stop: stop)
+        // Each end as how far one node lies after the other: `to` after `from`, and `from` after `to`.
+        let ends = [(from: from, to: to), (from: to, to: from)]
+        var ceilings = [outer?.most, outer?.least?.negated]
+        var range = known
+        while true {
+            var bounds: [Bound?] = [nil, nil]
+            if let range {
+                for (end, reached) in [range.most, range.least?.negated].enumerated() {
+                    guard let reached, reached.isTighter(than: ceilings[end]) else { continue }
+                    
+                    bounds[end] = reached.halfway(to: ceilings[end])
+                }
+                guard bounds.contains(where: { $0 != nil }) else { return (range: range, stop: nil) }
+            }
+            
+            let past = zip(ends, bounds).compactMap { end, bound in
+                bound.map { bound in
+                    TimeFormula.atom(.difference(
+                        from: end.to,
+                        to: end.from,
+                        most: Bound(-bound.value, isStrict: !bound.isStrict)
+                    ))
+                }
+            }
+            let choices = [restriction.choice] + (past.isEmpty ? [] : [SearchChoice(past, isDefinition: false)])
+            let held = searched(isWitness: true, choosing: choices)
+            if let network = held.found.all.first {
+                let reached = network.distance(from: from, to: to)
+                range = range?.joined(with: reached) ?? reached
+                
+                continue
+            }
+            if let stop = held.stop {
+                return (range: nil, stop: stop)
+            }
+            guard range != nil else { return (range: nil, stop: nil) }
+            
+            for end in bounds.indices where bounds[end] != nil {
+                ceilings[end] = bounds[end]
+            }
+        }
     }
     
     /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint. Each
@@ -246,9 +280,7 @@ struct ComponentNetwork {
     /// left to what reads them. Each runs once for the work running now (`SearchMemo`).
     private func searched(isWitness: Bool) -> (found: FoundNetworks, stop: ResourceLimit?) {
         let (found, stop) = memo.searched(isWitness: isWitness, under: ResourceLimits.current) {
-            var incumbent: DistanceIncumbent?
-            
-            return searched(isWitness: isWitness, incumbent: &incumbent)
+            searched(isWitness: isWitness, choosing: [])
         }
         if isWitness, let stop {
             ResourceLimits.current.record([stop])
@@ -257,11 +289,10 @@ struct ComponentNetwork {
         return (found: found, stop: stop)
     }
     
-    /// The search `searched(isWitness:)` runs, or, given an incumbent, one that joins each solution into it in place of
-    /// finding it.
+    /// The search `searched(isWitness:)` runs, over the network held to `choices` too.
     private func searched(
         isWitness: Bool,
-        incumbent: inout DistanceIncumbent?
+        choosing choices: [SearchChoice]
     ) -> (found: FoundNetworks, stop: ResourceLimit?) {
         guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
             return (found: FoundNetworks(start: nil), stop: nil)
@@ -269,18 +300,17 @@ struct ComponentNetwork {
         defer { network.release() }
         
         network.record()
-        let isFinding = !isWitness && incumbent == nil
+        let isFinding = !isWitness
         var found = FoundNetworks(start: isFinding ? network.matrix.unrecorded : nil)
         var visits = 0
         let defined = Set(defined)
         var stop: ResourceLimit?
         _ = search(
             &network,
-            choices: choices,
+            choices: choices + self.choices,
             compared: !isFinding || defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
             isWitness: isWitness,
             found: &found,
-            incumbent: &incumbent,
             visits: &visits,
             stop: &stop
         )
@@ -340,14 +370,13 @@ struct ComponentNetwork {
     /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, the network
     /// left changed where the search returns. Children whose every way reads `.unknown` go last, so that a larger
     /// `visits` visits the same branches first. Without `isWitness`, definitions are settled false where nothing else
-    /// is left, and branched on where that leaves none; given an incumbent, a branch it covers is passed over.
+    /// is left, and branched on where that leaves none.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
         compared: [Int]?,
         isWitness: Bool,
         found: inout FoundNetworks,
-        incumbent: inout DistanceIncumbent?,
         visits: inout Int,
         stop: inout ResourceLimit?
     ) -> Bool {
@@ -361,9 +390,6 @@ struct ComponentNetwork {
         visits += 1
         var open = choices
         guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
-        if let incumbent, incumbent.covers(network.matrix) {
-            return true
-        }
         
         let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
         guard let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) else {
@@ -379,16 +405,10 @@ struct ComponentNetwork {
                         compared: compared,
                         isWitness: isWitness,
                         found: &found,
-                        incumbent: &incumbent,
                         visits: &visits,
                         stop: &stop
                     )
                 }
-            }
-            if incumbent != nil {
-                incumbent?.include(network)
-                
-                return true
             }
             if let compared, found.contains(bounding: compared, as: network) {
                 return true
@@ -418,7 +438,6 @@ struct ComponentNetwork {
                     compared: compared,
                     isWitness: isWitness,
                     found: &found,
-                    incumbent: &incumbent,
                     visits: &visits,
                     stop: &stop
                 )
