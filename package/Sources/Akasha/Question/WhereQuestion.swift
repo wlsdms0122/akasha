@@ -13,7 +13,8 @@ struct WhereQuestion: Question {
     static let input = #"{"entity": <id>, "stage"?: <event id>, "at": <anchor or time>}"#
     static let answer = #"{"places": [{"place": <id>, "truth": "true" | "open", "stays": [<id>]}]}"#
     static let answerFields = [
-        "places: each place where the entity is, in every history or in some",
+        "places: each place where the entity is in every history, or where a stay puts it in some; a place it may "
+            + "be at with no stay putting it there is not listed",
         "  place: the place",
         #"  truth: "true" where the entity is there, or inside it, in every history, "open" where a stay puts it "#
             + "there in some",
