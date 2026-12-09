@@ -22,12 +22,29 @@ struct Bound: Equatable {
         self.isStrict = isStrict
     }
     
+    /// The same bound with the points swapped: the least one point lies after another as the most the other lies
+    /// after it, and back.
+    var negated: Bound {
+        Bound(-value, isStrict: isStrict)
+    }
+    
     // MARK: - Public
     /// Whether it allows less than `other`, which is unbounded where `nil`.
     func isTighter(than other: Bound?) -> Bool {
         guard let other else { return true }
         
         return value < other.value || value == other.value && isStrict && !other.isStrict
+    }
+    
+    /// A bound looser than this one and tighter than `outer`, its value halfway between theirs, or where `outer` is
+    /// `nil`, twice as far from zero; this one where no value lies between.
+    func halfway(to outer: Bound?) -> Bound {
+        let step = outer.map { $0.value / 2 - value / 2 } ?? max(1, Int(clamping: value.magnitude))
+        let (value, overflow) = value.addingReportingOverflow(step)
+        let halfway = Bound(value)
+        guard !overflow, isTighter(than: halfway), halfway.isTighter(than: outer) else { return self }
+        
+        return halfway
     }
     
     /// The bound over two steps, one after the other.

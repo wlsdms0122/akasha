@@ -134,10 +134,10 @@ struct ComponentNetwork {
     }
     
     /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, from
-    /// `known`, a range some solutions reach, within `outer`, one no solution passes. A witness search held past
-    /// either end of the range finds a network each of whose placements is a solution's, as the bounds meet every
-    /// choice it leaves, so the range joins the most and the least that network reaches and is held past again; where
-    /// none is found the range is every solution's. With the limit a search stopped at, and then no range.
+    /// `known`, a range some solutions reach, within `outer`, one no solution passes. A witness search held past a
+    /// bound halfway between an end of each finds a network whose placements are all solutions, as the bounds meet
+    /// every choice it leaves, and the range joins what it reaches; where none is found, `outer` is drawn in to the
+    /// bound. The ends meet in as many searches as the gap has bits. With the limit a search stopped at, and no range.
     func distance(
         from: Int,
         to: Int,
@@ -145,40 +145,46 @@ struct ComponentNetwork {
         joining known: DistanceRange?,
         within outer: DistanceRange?
     ) -> (range: DistanceRange?, stop: ResourceLimit?) {
+        // Each end as how far one node lies after the other: `to` after `from`, and `from` after `to`.
+        let ends = [(from: from, to: to), (from: to, to: from)]
+        var ceilings = [outer?.most, outer?.least?.negated]
         var range = known
         while true {
-            var past: [TimeFormula] = []
+            var bounds: [Bound?] = [nil, nil]
             if let range {
-                if let most = range.most, most.isTighter(than: outer?.most) {
-                    let back = Bound(-most.value, isStrict: !most.isStrict)
-                    past.append(.atom(.difference(from: to, to: from, most: back)))
-                }
-                if let least = range.least, Self.isAbove(least, outer?.least) {
-                    let below = Bound(least.value, isStrict: !least.isStrict)
-                    past.append(.atom(.difference(from: from, to: to, most: below)))
-                }
-                guard !past.isEmpty else { return (range: range, stop: nil) }
-            }
-            
-            let choices = past.isEmpty ? [] : [SearchChoice(past, isDefinition: false)]
-            var reached: DistanceRange?
-            for atoms in restriction.alternatives {
-                let held = searched(holding: atoms, choosing: choices)
-                if let network = held.found.all.first {
-                    reached = network.distance(from: from, to: to)
+                for (end, reached) in [range.most, range.least?.negated].enumerated() {
+                    guard let reached, reached.isTighter(than: ceilings[end]) else { continue }
                     
-                    break
+                    bounds[end] = reached.halfway(to: ceilings[end])
                 }
-                if let stop = held.stop {
-                    return (range: nil, stop: stop)
+                guard bounds.contains(where: { $0 != nil }) else { return (range: range, stop: nil) }
+            }
+            
+            let past = zip(ends, bounds).compactMap { end, bound in
+                bound.map { bound in
+                    TimeFormula.atom(.difference(
+                        from: end.to,
+                        to: end.from,
+                        most: Bound(-bound.value, isStrict: !bound.isStrict)
+                    ))
                 }
             }
-            guard let reached else { return (range: range, stop: nil) }
+            let choices = [restriction.choice] + (past.isEmpty ? [] : [SearchChoice(past, isDefinition: false)])
+            let held = searched(isWitness: true, choosing: choices)
+            if let network = held.found.all.first {
+                let reached = network.distance(from: from, to: to)
+                range = range?.joined(with: reached) ?? reached
+                
+                continue
+            }
+            if let stop = held.stop {
+                return (range: nil, stop: stop)
+            }
+            guard range != nil else { return (range: nil, stop: nil) }
             
-            let joined = range?.joined(with: reached) ?? reached
-            guard joined != range else { return (range: range, stop: nil) }
-            
-            range = joined
+            for end in bounds.indices where bounds[end] != nil {
+                ceilings[end] = bounds[end]
+            }
         }
     }
     
@@ -248,13 +254,6 @@ struct ComponentNetwork {
     }
     
     // MARK: - Private
-    /// Whether the least `bound` gives lies above the one `outer` gives, `nil` giving none.
-    private static func isAbove(_ bound: Bound, _ outer: Bound?) -> Bool {
-        guard let outer else { return true }
-        
-        return bound.value > outer.value || bound.value == outer.value && bound.isStrict && !outer.isStrict
-    }
-    
     /// Whether every atom, and every atom of every child of the choices, is a difference.
     private static func areDifferences(_ atoms: [TimeAtom], _ choices: [SearchChoice]) -> Bool {
         let isDifference: (TimeAtom) -> Bool = { atom in
@@ -281,7 +280,7 @@ struct ComponentNetwork {
     /// left to what reads them. Each runs once for the work running now (`SearchMemo`).
     private func searched(isWitness: Bool) -> (found: FoundNetworks, stop: ResourceLimit?) {
         let (found, stop) = memo.searched(isWitness: isWitness, under: ResourceLimits.current) {
-            searched(isWitness: isWitness, holding: [], choosing: [])
+            searched(isWitness: isWitness, choosing: [])
         }
         if isWitness, let stop {
             ResourceLimits.current.record([stop])
@@ -290,26 +289,12 @@ struct ComponentNetwork {
         return (found: found, stop: stop)
     }
     
-    /// A witness search of the network held to `atoms` and `choices` too, which no other search shares.
-    private func searched(holding atoms: [TimeAtom], choosing choices: [SearchChoice]) -> (
-        found: FoundNetworks,
-        stop: ResourceLimit?
-    ) {
-        let (found, stop) = searched(isWitness: true, holding: atoms, choosing: choices)
-        if let stop {
-            ResourceLimits.current.record([stop])
-        }
-        
-        return (found: found, stop: stop)
-    }
-    
-    /// The search `searched(isWitness:)` runs, over the network held to `atoms` and `choices` too.
+    /// The search `searched(isWitness:)` runs, over the network held to `choices` too.
     private func searched(
         isWitness: Bool,
-        holding atoms: [TimeAtom],
         choosing choices: [SearchChoice]
     ) -> (found: FoundNetworks, stop: ResourceLimit?) {
-        guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms + atoms) else {
+        guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
             return (found: FoundNetworks(start: nil), stop: nil)
         }
         defer { network.release() }

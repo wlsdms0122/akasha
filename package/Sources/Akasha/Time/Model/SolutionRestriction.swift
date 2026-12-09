@@ -10,12 +10,16 @@ struct SolutionRestriction {
     /// The restriction that holds each solution as it is.
     static let none = SolutionRestriction([[]])
     
-    /// The alternatives, each differences alone.
-    let alternatives: [[TimeAtom]]
+    private let alternatives: [[TimeAtom]]
     
     /// The nodes its atoms read.
     var nodes: [Int] {
         alternatives.flatMap { $0.flatMap(\.nodes) }
+    }
+    
+    /// The choice of its alternatives, each its differences together.
+    var choice: SearchChoice {
+        SearchChoice(alternatives.map { .conjunction($0.map(TimeFormula.atom)) }, isDefinition: false)
     }
     
     // MARK: - Initializer
