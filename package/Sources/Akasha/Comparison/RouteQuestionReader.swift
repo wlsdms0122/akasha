@@ -211,9 +211,9 @@ struct RouteQuestionReader {
         guard !containment.isStatic(first.place) || !containment.isStatic(second.place) else { return true }
         
         var nodes = [first.to, second.from, second.to, first.from]
-        if mustPrecede(first.to, second.from, in: history) {
+        if history.mustPrecede(first.to, second.from) {
             nodes = [first.to, second.from]
-        } else if mustPrecede(second.to, first.from, in: history) {
+        } else if history.mustPrecede(second.to, first.from) {
             nodes = [second.to, first.from]
         }
         for node in nodes {
@@ -228,25 +228,14 @@ struct RouteQuestionReader {
         return true
     }
     
-    private func mustPrecede(_ from: Int, _ to: Int, in history: History) -> Bool {
-        history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
-    }
-    
     /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
     /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
     /// `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {
-        func mayPrecede(_ from: Int, _ to: Int) -> Bool {
-            history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
-        }
-        func mustPrecede(_ from: Int, _ to: Int) -> Bool {
-            history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
-        }
-        
         var order: (earlier: Stay, later: Stay)?
-        if mustPrecede(pair.first.to, pair.second.from) {
+        if history.mustPrecede(pair.first.to, pair.second.from) {
             order = (earlier: pair.first, later: pair.second)
-        } else if mustPrecede(pair.second.to, pair.first.from) {
+        } else if history.mustPrecede(pair.second.to, pair.first.from) {
             order = (earlier: pair.second, later: pair.first)
         }
         guard let order else {
@@ -260,7 +249,7 @@ struct RouteQuestionReader {
         guard let means = order.later.means else { return [nil] }
         
         let isAlone = others.allSatisfy { other in
-            !mayPrecede(order.earlier.to, other.from) || !mayPrecede(other.to, order.later.from)
+            !history.mayPrecede(order.earlier.to, other.from) || !history.mayPrecede(other.to, order.later.from)
         }
         
         return isAlone ? [means] : [nil, means]

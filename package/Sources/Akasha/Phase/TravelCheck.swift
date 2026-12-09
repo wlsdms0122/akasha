@@ -243,13 +243,13 @@ struct TravelCheck {
     private func mayPrecede(_ from: Int?, _ to: Int?) -> Bool {
         guard let from, let to else { return false }
         
-        return history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
+        return history.mayPrecede(from, to)
     }
     
     /// Whether `to` lies no earlier than `from` in every history.
     private func mustPrecede(_ from: Int?, _ to: Int?) -> Bool {
         guard let from, let to else { return false }
         
-        return history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
+        return history.mustPrecede(from, to)
     }
 }

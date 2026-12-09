@@ -137,24 +137,16 @@ struct Whereabout {
         }
         
         func isBefore(_ stay: Whereabout) -> Bool {
-            stay.event == event && !stay.isLocation || mayPrecede(stay.to, start, in: history)
+            stay.event == event && !stay.isLocation || stay.to.map { history.mayPrecede($0, start) } ?? false
         }
         func isAfter(_ stay: Whereabout) -> Bool {
-            mayPrecede(end, stay.from, in: history)
+            stay.from.map { history.mayPrecede(end, $0) } ?? false
         }
         
         return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
     }
     
     // MARK: - Private
-    /// Whether `to` may lie no earlier than `from` in some history; never where `from` is the end of a stay that lasts
-    /// past every instant or `to` the start of one that begins before every instant.
-    private func mayPrecede(_ from: Int?, _ to: Int?, in history: History) -> Bool {
-        guard let from, let to else { return false }
-        
-        return history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
-    }
-    
     private static func truth(of node: Int, isNegated: Bool) -> [TimeAtom] {
         ChoiceTable.truth(of: node, isNegated: isNegated).formula.atoms
     }
