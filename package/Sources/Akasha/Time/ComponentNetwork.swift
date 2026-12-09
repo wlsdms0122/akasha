@@ -137,17 +137,17 @@ struct ComponentNetwork {
     /// `known`, a range some solutions reach, within `outer`, one no solution passes. A witness search held past a
     /// bound halfway between an end of each finds a network whose placements are all solutions, as the bounds meet
     /// every choice it leaves, and the range joins what it reaches; where none is found, `outer` is drawn in to the
-    /// bound. The ends meet in as many searches as the gap has bits. With the limit a search stopped at, and no range.
+    /// bound. Where a search stops, it is `outer` as drawn in so far, with the limit it stopped at.
     func distance(
         from: Int,
         to: Int,
         restricted restriction: SolutionRestriction,
         joining known: DistanceRange?,
-        within outer: DistanceRange?
+        within outer: DistanceRange
     ) -> (range: DistanceRange?, stop: ResourceLimit?) {
         // Each end as how far one node lies after the other: `to` after `from`, and `from` after `to`.
         let ends = [(from: from, to: to), (from: to, to: from)]
-        var ceilings = [outer?.most, outer?.least?.negated]
+        var ceilings = [outer.most, outer.least?.negated]
         var range = known
         while true {
             var bounds: [Bound?] = [nil, nil]
@@ -178,7 +178,7 @@ struct ComponentNetwork {
                 continue
             }
             if let stop = held.stop {
-                return (range: nil, stop: stop)
+                return (range: DistanceRange(least: ceilings[1]?.negated, most: ceilings[0]), stop: stop)
             }
             guard range != nil else { return (range: nil, stop: nil) }
             
