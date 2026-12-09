@@ -5,9 +5,9 @@
 
 /// Reads the `route` open questions of a branch: each entity and two places with the pairs of stays of one stage there
 /// whose time between is less, in every history, than the shortest recorded route time of the trip, read as the
-/// `travel` check reads stays and stages. A pair is left out where that time is not decided, and where, past a mover,
-/// either place may contain the other when the trip leaves or arrives; of pairs with different times the least is
-/// written.
+/// `travel` check reads stays and stages. A pair is left out where that time is not decided, where an explained move
+/// of the stage may lie between them, and where, past a mover, either place may contain the other when the trip leaves
+/// or arrives; of pairs with different times the least is written.
 struct RouteQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -32,6 +32,7 @@ struct RouteQuestionReader {
             for key in history.map.stages(meant: entity, stage: nil, at: nil) {
                 let stays = history.stays.stays(of: key, in: history.map)
                 let fixed = stays.indices.filter { stages(of: stays[$0], in: history) == [key] }
+                let moves = stays.filter(\.isExplained).map(Whereabout.init)
                 for (position, firstIndex) in fixed.enumerated() {
                     for secondIndex in fixed[(position + 1)...] {
                         let (first, second) = (stays[firstIndex], stays[secondIndex])
@@ -39,6 +40,7 @@ struct RouteQuestionReader {
                         guard let (gap, known) = question(
                             (first: first, second: second),
                             others: others,
+                            moves: moves,
                             in: history,
                             branch: branch
                         )
@@ -98,15 +100,23 @@ struct RouteQuestionReader {
     }
     
     /// The most time between the pair and its shortest recorded route time, where the time is less than it in every
-    /// history.
+    /// history and none of `moves`, the explained moves of the stage, may lie between the two.
     private func question(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
+        moves: [Whereabout],
         in history: History,
         branch: String?
     ) -> (Bound, Bound)? {
         let (first, second) = pair
-        guard !history.travel.isNested(first.place, second.place), let gap = gap(pair, in: history) else { return nil }
+        let between = (first: Whereabout(first), second: Whereabout(second))
+        guard
+            !history.travel.isNested(first.place, second.place),
+            !moves.contains(where: { $0.mayLie(between: between, in: history) }),
+            let gap = gap(pair, in: history)
+        else {
+            return nil
+        }
         
         var times: [Bound?] = []
         for means in means(pair, others: others, in: history) {
@@ -201,9 +211,9 @@ struct RouteQuestionReader {
         guard !containment.isStatic(first.place) || !containment.isStatic(second.place) else { return true }
         
         var nodes = [first.to, second.from, second.to, first.from]
-        if mustPrecede(first.to, second.from, in: history) {
+        if history.mustPrecede(first.to, second.from) {
             nodes = [first.to, second.from]
-        } else if mustPrecede(second.to, first.from, in: history) {
+        } else if history.mustPrecede(second.to, first.from) {
             nodes = [second.to, first.from]
         }
         for node in nodes {
@@ -218,25 +228,14 @@ struct RouteQuestionReader {
         return true
     }
     
-    private func mustPrecede(_ from: Int, _ to: Int, in history: History) -> Bool {
-        history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
-    }
-    
     /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
     /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
     /// `means` of either.
     private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {
-        func mayPrecede(_ from: Int, _ to: Int) -> Bool {
-            history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
-        }
-        func mustPrecede(_ from: Int, _ to: Int) -> Bool {
-            history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
-        }
-        
         var order: (earlier: Stay, later: Stay)?
-        if mustPrecede(pair.first.to, pair.second.from) {
+        if history.mustPrecede(pair.first.to, pair.second.from) {
             order = (earlier: pair.first, later: pair.second)
-        } else if mustPrecede(pair.second.to, pair.first.from) {
+        } else if history.mustPrecede(pair.second.to, pair.first.from) {
             order = (earlier: pair.second, later: pair.first)
         }
         guard let order else {
@@ -250,7 +249,7 @@ struct RouteQuestionReader {
         guard let means = order.later.means else { return [nil] }
         
         let isAlone = others.allSatisfy { other in
-            !mayPrecede(order.earlier.to, other.from) || !mayPrecede(other.to, order.later.from)
+            !history.mayPrecede(order.earlier.to, other.from) || !history.mayPrecede(other.to, order.later.from)
         }
         
         return isAlone ? [means] : [nil, means]
