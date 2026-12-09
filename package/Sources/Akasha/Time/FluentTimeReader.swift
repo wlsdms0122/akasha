@@ -76,77 +76,11 @@ struct FluentTimeReader {
     }
     
     /// Each change of the fluent, each lapse, and no change, with where it is the fluent's last change at the instant
-    /// the proposition reads it at, in a stage the reference may mean there; `nil` where it is not read. A start is not
-    /// last where a lapse that happens lies at or before the instant.
+    /// the proposition reads it at (`LastChangeRule`); `nil` where it is not read.
     func lastChanges(of fluent: Fluent, stage: String?, at moment: Moment) -> [LastChange]? {
-        guard
-            map.tracksPersonalTime(of: fluent.entity),
-            let point = stageReader.point(of: moment, isNegated: false)
-        else {
-            return nil
+        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: fluent.entity, stage: stage, at: moment) {
+            changes(of: fluent, on: $0)
         }
-        
-        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return nil }
-        
-        var base = [TimeConstraint(point.atoms)]
-        if let stage {
-            base.append(TimeConstraint(map.holding(
-                StageKey(entity: fluent.entity, start: stage),
-                from: point.node,
-                to: point.node
-            )))
-        }
-        var found: [LastChange] = []
-        func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
-            guard !constraints.contains(where: \.isNever) else { return }
-            
-            let cases = [base + constraints]
-            if let index = found.firstIndex(where: { $0.change == change }) {
-                found[index] = LastChange(change: change, cases: found[index].cases + cases)
-            } else {
-                found.append(LastChange(change: change, cases: cases))
-            }
-        }
-        for (reading, line) in lines {
-            guard let line, let changes = changes(of: fluent, on: line) else { return nil }
-            
-            // No other change of the fluent lies after `index`'s, read as `at`, and at or before the instant, and,
-            // where `isLapsing`, no lapse of a start before it does.
-            func unfollowed(_ index: Int, at: PersonalPoint?, isLapsing: Bool) -> [TimeConstraint] {
-                changes.indices.filter { $0 != index }.map { other in
-                    some(of: changes[other]) { otherReading in
-                        let unfollowed = compare(otherReading, at, isStrict: false)
-                            .or(compare(reading, otherReading, isStrict: true))
-                        guard isLapsing, let lapse = changes[other].lapse(at: otherReading) else { return unfollowed }
-                        
-                        let after = compare(reading, lapse, isStrict: true)
-                        
-                        return unfollowed.and(compare(otherReading, at, isStrict: true).or(after))
-                    }
-                }
-            }
-            for (index, change) in changes.enumerated() {
-                for at in change.readings {
-                    let lapse = change.lapse(at: at)
-                    let unlapsed = lapse.map { [compare(reading, $0, isStrict: true)] } ?? []
-                    add(
-                        change.source,
-                        [compare(at, reading, isStrict: false)] + unlapsed
-                            + unfollowed(index, at: at, isLapsing: true)
-                    )
-                    if let lapse, let lasts = change.lasts {
-                        add(
-                            lasts,
-                            [compare(lapse, reading, isStrict: false)] + unfollowed(index, at: at, isLapsing: false)
-                        )
-                    }
-                }
-            }
-            add(nil, changes.map { change in some(of: change) { compare(reading, $0, isStrict: true) } })
-        }
-        
-        return found
     }
     
     /// Where the lapse of the effect at `index` of the event, which starts the fluent, happens for it, and where it

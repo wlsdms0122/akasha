@@ -16,10 +16,26 @@ struct KnowingPoint {
     /// The value of the record that makes a start or a stop: a `participants` entry, `public`, or an effect; `nil` for
     /// a way.
     let source: RecordValue?
-    /// The node of the lapse of a start whose effect holds `lasts`.
-    let lapse: Int?
-    /// The effect's `lasts`, where it has a lapse.
-    let lasts: RecordValue?
+    /// The node of the lapse of a start whose effect holds `lasts`, and that `lasts`.
+    private let lapsing: (node: Int, lasts: RecordValue)?
+    
+    var lapse: Int? {
+        lapsing?.node
+    }
+    
+    /// It as a change of the fluent of knowing or believing; `nil` for a way.
+    var change: FluentChange? {
+        guard kind != .way, let source else { return nil }
+        
+        return FluentChange(
+            isStart: kind == .start,
+            readings: readings,
+            source: source,
+            given: given,
+            absent: absent,
+            lapse: lapsing
+        )
+    }
     
     // MARK: - Initializer
     init(
@@ -28,19 +44,14 @@ struct KnowingPoint {
         given: TimeConstraint = .always,
         absent: TimeConstraint = .never,
         source: RecordValue? = nil,
-        lapse: Int? = nil
+        lapse: (node: Int, lasts: RecordValue)? = nil
     ) {
         self.kind = kind
         self.readings = readings
         self.given = given
         self.absent = absent
         self.source = source
-        self.lapse = lapse
-        if lapse != nil, case let .object(effect)? = source?.value, let lasts = effect["lasts"], let source {
-            self.lasts = RecordValue(id: source.id, field: source.field.appending("lasts"), value: lasts)
-        } else {
-            self.lasts = nil
-        }
+        self.lapsing = lapse
     }
     
     // MARK: - Public

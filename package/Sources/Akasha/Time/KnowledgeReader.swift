@@ -189,7 +189,9 @@ struct KnowledgeReader {
         knowing knowledge: Knowledge,
         at moment: Moment
     ) -> [LastChange]? {
-        lastChanges(of: entity, stage: stage, at: moment) { points(of: knowledge, by: entity, on: $0) }
+        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: entity, stage: stage, at: moment) { line in
+            points(of: knowledge, by: entity, on: line)?.compactMap(\.change)
+        }
     }
     
     /// Each start and stop of the entity believing the proposition, each lapse, and no change, with where it is the
@@ -200,7 +202,9 @@ struct KnowledgeReader {
         believing proposition: Proposition,
         at moment: Moment
     ) -> [LastChange]? {
-        lastChanges(of: entity, stage: stage, at: moment) { points(believing: proposition, by: entity, on: $0) }
+        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: entity, stage: stage, at: moment) { line in
+            points(believing: proposition, by: entity, on: line)?.compactMap(\.change)
+        }
     }
     
     /// The events a proposition names: those whose ids it holds, itself or in a proposition inside it, as the `event`
@@ -362,91 +366,6 @@ struct KnowledgeReader {
         }
         
         return Lapse.joined(read)
-    }
-    
-    /// Each change of the points `points` gives on a line, each lapse, and no change, with where it is the last at the
-    /// instant `moment` reads, as `FluentTimeReader` reads them, a change counting only where it is given and failing
-    /// to follow only where it is absent or lies outside the stretch; a `tells` or `uses` way is no change.
-    private func lastChanges(
-        of entity: String,
-        stage: String?,
-        at moment: Moment,
-        points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
-    ) -> [LastChange]? {
-        guard
-            map.tracksPersonalTime(of: entity),
-            let point = stageReader.point(of: moment, isNegated: false)
-        else {
-            return nil
-        }
-        
-        let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
-        guard !lines.isEmpty else { return nil }
-        
-        var base = [TimeConstraint(point.atoms)]
-        if let stage {
-            base.append(TimeConstraint(map.holding(
-                StageKey(entity: entity, start: stage),
-                from: point.node,
-                to: point.node
-            )))
-        }
-        var found: [LastChange] = []
-        func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
-            guard !constraints.contains(where: \.isNever) else { return }
-            
-            let cases = [base + constraints]
-            if let index = found.firstIndex(where: { $0.change == change }) {
-                found[index] = LastChange(change: change, cases: found[index].cases + cases)
-            } else {
-                found.append(LastChange(change: change, cases: cases))
-            }
-        }
-        for (reading, line) in lines {
-            guard let line, let read = points(line) else { return nil }
-            
-            let changes = read.filter { $0.kind != .way }
-            // No other change lies after `index`'s, read as `at`, and at or before the instant, and, where
-            // `isLapsing`, no lapse of a start before it does.
-            func unfollowed(_ index: Int, at: PersonalPoint, isLapsing: Bool) -> [TimeConstraint] {
-                changes.indices.filter { $0 != index }.map { other in
-                    changes[other].absent.or(some(of: changes[other]) { otherReading in
-                        let unfollowed = compare(otherReading, at, isStrict: false)
-                            .or(compare(reading, otherReading, isStrict: true))
-                        guard isLapsing, let lapse = changes[other].lapse(at: otherReading) else { return unfollowed }
-                        
-                        let after = compare(reading, lapse, isStrict: true)
-                        
-                        return unfollowed.and(compare(otherReading, at, isStrict: true).or(after))
-                    })
-                }
-            }
-            for (index, change) in changes.enumerated() {
-                guard let source = change.source else { continue }
-                
-                for at in change.readings {
-                    let lapse = change.lapse(at: at)
-                    let unlapsed = lapse.map { [compare(reading, $0, isStrict: true)] } ?? []
-                    add(
-                        source,
-                        [change.given, compare(at, reading, isStrict: false)] + unlapsed
-                            + unfollowed(index, at: at, isLapsing: true)
-                    )
-                    if let lapse, let lasts = change.lasts {
-                        add(
-                            lasts,
-                            [change.given, compare(lapse, reading, isStrict: false)]
-                                + unfollowed(index, at: at, isLapsing: false)
-                        )
-                    }
-                }
-            }
-            add(nil, changes.map { change in
-                change.absent.or(some(of: change) { compare(reading, $0, isStrict: true) })
-            })
-        }
-        
-        return found
     }
     
     /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
@@ -919,7 +838,7 @@ struct KnowledgeReader {
             given: TimeConstraint = .always,
             absent: TimeConstraint = .never,
             source: RecordValue? = nil,
-            lapse: Int? = nil
+            lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
             guard
                 let readings = stageReader.readings(of: entity, stage: stage, at: node, event: event, on: line)
@@ -981,7 +900,7 @@ struct KnowledgeReader {
                 }
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
-                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
+                    let source = source(id, field: "effects", index: index)
                     guard
                         note(
                             kind,
@@ -990,8 +909,8 @@ struct KnowledgeReader {
                             event: id,
                             given: picked.given,
                             absent: picked.absent,
-                            source: source(id, field: "effects", index: index),
-                            lapse: lapse
+                            source: source,
+                            lapse: lapse(of: source, effect: index, lasts: lasts)
                         )
                     else {
                         return nil
@@ -1039,12 +958,12 @@ struct KnowledgeReader {
                 }
                 
                 if !readings.isEmpty {
-                    let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
+                    let source = source(id, field: "effects", index: index)
                     points.append(KnowingPoint(
                         kind: ends ? .stop : .start,
                         readings: readings,
-                        source: source(id, field: "effects", index: index),
-                        lapse: lapse
+                        source: source,
+                        lapse: lapse(of: source, effect: index, lasts: lasts)
                     ))
                 }
             }
@@ -1064,6 +983,21 @@ struct KnowledgeReader {
         }
         
         return RecordValue(id: id, field: pointer.appending(index), value: entries[index])
+    }
+    
+    /// The node of the lapse of the effect `source` writes at `index` of its event, and its `lasts` as written, where
+    /// it holds `lasts`.
+    private func lapse(
+        of source: RecordValue,
+        effect index: Int,
+        lasts: SpanRange?
+    ) -> (node: Int, lasts: RecordValue)? {
+        guard lasts != nil, case let .object(effect) = source.value, let written = effect["lasts"] else { return nil }
+        
+        return (
+            node: table.node(.lapse(source.id, effect: index)),
+            lasts: RecordValue(id: source.id, field: source.field.appending("lasts"), value: written)
+        )
     }
     
     /// The instant at `node` read in each reading of the line, and where that reading holds it.
