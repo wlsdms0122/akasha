@@ -9,6 +9,7 @@
   {"batch": "batch-unexplained-move.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-unexplained-move-reasons.json"},
   {"batch": "batch-stay-in-branch.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-stay-in-branch-reasons.json"},
   {"batch": "batch-route-in-branch.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-route-in-branch-reasons.json"},
+  {"batch": "batch-walk-on.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-walk-on-reasons.json"},
   {"batch": "batch-long-trip.json", "dryRun": true, "status": 0},
   {"batch": "batch-contained.json", "dryRun": true, "status": 0},
   {"batch": "batch-back-door.json", "dryRun": true, "status": 0},
@@ -19,6 +20,7 @@
   {"ask": "open", "input": "open-route.json", "with": "with-route.json", "status": 0, "answer": "open-route-answer.json"},
   {"ask": "open", "input": "open-route-in-branch.json", "with": "with-route-in-branch.json", "status": 0, "answer": "open-route-in-branch-answer.json"},
   {"ask": "open", "input": "open-route.json", "with": "with-route-across-move.json", "status": 0, "answer": "open-route-across-move-answer.json"},
-  {"ask": "open", "input": "open-route.json", "with": "with-route-before-move.json", "status": 0, "answer": "open-route-before-move-answer.json"}
+  {"ask": "open", "input": "open-route.json", "with": "with-route-before-move.json", "status": 0, "answer": "open-route-before-move-answer.json"},
+  {"ask": "open", "input": "open-route.json", "with": "with-route-after-move.json", "status": 0, "answer": "open-route-after-move-answer.json"}
  ]
 }

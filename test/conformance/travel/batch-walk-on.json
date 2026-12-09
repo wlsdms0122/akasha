@@ -1,0 +1,61 @@
+{
+ "rationale": "a gate of light puts Mara at the keep on day 2, and she walks on to the inn by day 3, where the route takes three days",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_move",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "keep",
+      "way": "a gate of light"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}
