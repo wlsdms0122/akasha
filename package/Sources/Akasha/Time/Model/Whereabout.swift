@@ -124,7 +124,37 @@ struct Whereabout {
         return TimeConstraint([.difference(from: from, to: node, most: Bound(0))])
     }
     
+    /// Whether this explained move may lie between the two stays in some history: one may be before it and the other
+    /// after it. A stay is before it as a participant of its event or where it may end by the event's start, and after
+    /// it where it may start from the event's end, as the stay it gives does.
+    func mayLie(between pair: (first: Whereabout, second: Whereabout), in history: History) -> Bool {
+        guard
+            let event,
+            let start = history.node(of: .event(event, .start)),
+            let end = history.node(of: .event(event, .end))
+        else {
+            return true
+        }
+        
+        func isBefore(_ stay: Whereabout) -> Bool {
+            stay.event == event && !stay.isLocation || mayPrecede(stay.to, start, in: history)
+        }
+        func isAfter(_ stay: Whereabout) -> Bool {
+            mayPrecede(end, stay.from, in: history)
+        }
+        
+        return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
+    }
+    
     // MARK: - Private
+    /// Whether `to` may lie no earlier than `from` in some history; never where `from` is the end of a stay that lasts
+    /// past every instant or `to` the start of one that begins before every instant.
+    private func mayPrecede(_ from: Int?, _ to: Int?, in history: History) -> Bool {
+        guard let from, let to else { return false }
+        
+        return history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
+    }
+    
     private static func truth(of node: Int, isNegated: Bool) -> [TimeAtom] {
         ChoiceTable.truth(of: node, isNegated: isNegated).formula.atoms
     }
