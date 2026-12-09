@@ -4,10 +4,8 @@
 //
 
 /// Reads, for a statement of a minimal conflicting set, what the records but the statement give each fluent its
-/// proposition reads: each change that is the fluent's last at or before the instant it is read at in some history
-/// they allow, and whether no change is. A proposition reads the fluent of a `fluent`, the knowing or believing of a
-/// `knows` or `believes` with an `entity`, each itself or inside `not` and `in`, and, inside a `knows` of a
-/// proposition, knowing the event it is a `did` of and what it reads, as what is known holds.
+/// proposition reads, a fluent of a `fluent` or the knowing or believing of a `knows` or `believes`: each change that
+/// is its last at or before the instant it is read at in some history they allow, and whether no change is.
 struct LastChangeReader {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -122,13 +120,13 @@ struct LastChangeReader {
         case let .holdsIn(named, inner):
             return object["holds"].map { fluents(of: inner, written: $0, in: named) } ?? []
             
-        case let .knows(entity?, stage, knowledge, at, except):
+        case let .knows(entity, stage, knowledge, at, except):
             guard case let .object(knows)? = object["knows"] else { return [] }
             
-            var read = [(proposition, knows, branch)]
+            var read = entity == nil ? [] : [(proposition, knows, branch)]
             guard case let .proposition(known) = knowledge else { return read }
             
-            if case let .did(_, _, event, _) = known {
+            if entity != nil, case let .did(_, _, event, _) = known {
                 let knowing = Proposition.knows(
                     entity: entity,
                     stage: stage,
