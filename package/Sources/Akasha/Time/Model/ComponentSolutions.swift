@@ -5,8 +5,8 @@
 
 /// The solutions of a component's network, each the network under one choice of children that leaves a placement, as a
 /// restriction gives it: every one, or, where the search for them stopped at a resource limit, those it found and
-/// networks that hold every solution. A distance the found ones do not bound as those networks do is read by a branch
-/// and bound search over the network, which passes over every branch the found ones already cover.
+/// networks that hold every solution. A distance the found ones do not bound as those networks do is read by witness
+/// searches over the network held past its ends.
 struct ComponentSolutions {
     // MARK: - Property
     /// The solutions found: every one where `cut` is `nil`.
@@ -61,7 +61,7 @@ struct ComponentSolutions {
         guard inner != outer else { return inner }
         
         let searched = cache.distance(from: from, to: to) {
-            network.distance(from: from, to: to, restricted: restriction, joining: inner)
+            network.distance(from: from, to: to, restricted: restriction, joining: inner, within: outer)
         }
         guard let stop = searched.stop else { return searched.range }
         
