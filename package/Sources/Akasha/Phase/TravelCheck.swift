@@ -5,8 +5,9 @@
 
 /// The `travel` check, run in each branch. A pair is reported where it fails in every history. The bounds `History`
 /// gives may be looser than the histories, so each condition is read the way that refuses no world with a history in
-/// which the pair is fine: a pair is compared only where what contains each place is the same in every history and each
-/// stay may mean its stage alone, and its travel time is the weakest over the routes and means the trip may have.
+/// which the pair is fine: a pair is compared only where neither place may contain the other over the two stays
+/// (`TripContainers`) and each stay may mean its stage alone, and its travel time is the weakest over the routes and
+/// means the trip may have.
 struct TravelCheck {
     // MARK: - Property
     /// The check's name, which its reasons write in `check`.
@@ -58,7 +59,7 @@ struct TravelCheck {
                 let pair = (first: stays[first], second: stays[second])
                 let others = stays.indices.filter { $0 != first && $0 != second }.map { stays[$0] }
                 let moves = stays.filter(\.isExplained)
-                if let reason = reason(pair, others: others, moves: moves, branch: branch) {
+                if let reason = reason(pair, others: others, moves: moves, in: map, branch: branch) {
                     reasons.append(reason)
                 }
             }
@@ -72,47 +73,31 @@ struct TravelCheck {
         _ pair: (first: Whereabout, second: Whereabout),
         others: [Whereabout],
         moves: [Whereabout],
+        in map: StageMap,
         branch: String?
     ) -> CheckReason? {
         let travel = history.travel.reading(in: branch)
         let (first, second) = pair
         guard
-            travel.isSettled(first.place, second.place),
-            !travel.isNested(first.place, second.place),
+            let routes = tripRoutes(pair, travel: travel, in: map),
             !moves.contains(where: { mayLie(between: pair, $0) }),
             let gap = gap(pair)
         else {
             return nil
         }
         
-        let serving = travel.serving(first.place, second.place)
-        let periodic = serving.filter { travel.routes[$0].period != nil }
+        let periodic = routes.undecided.filter { travel.routes[$0].period != nil }
         let limits = ResourceLimits.current
         guard limits.allows(periodic.count, within: .periodicRoutes) else { return nil }
         
-        let routes = TripRoutes(
-            atoms: [],
-            taken: serving.filter { travel.routes[$0].period == nil },
-            undecided: periodic
-        )
         var weakest: (reach: Bound, time: Bound?, route: String?)?
         do {
             for choice in travel.choices(of: routes, means: means(pair, others: others)) {
-                let time = try travel.time(
-                    between: first.place,
-                    and: second.place,
-                    taking: choice.taken,
-                    means: choice.means
-                )
+                let time = try travel.time(taking: choice.taken, means: choice.means)
                 let reach = travel.reach(of: time)
                 guard weakest.map({ reach.isTighter(than: $0.reach) }) ?? true else { continue }
                 
-                let route = try travel.route(
-                    between: first.place,
-                    and: second.place,
-                    taking: choice.taken,
-                    means: choice.means
-                )
+                let route = try travel.route(taking: choice.taken, means: choice.means)
                 weakest = (reach: reach, time: time, route: route)
             }
         } catch {
@@ -133,6 +118,57 @@ struct TravelCheck {
             JSONMember(name: "needed", value: JSONValue(weakest.time?.value ?? 0)),
             JSONMember(name: "route", value: JSONValue(weakest.route))
         ])
+    }
+    
+    /// The routes the trip between the two may take: those that serve it in every history taken, a route with a period
+    /// undecided, and of those that serve it in some the fastest (`TravelTime.fastest`) undecided; `nil` where one
+    /// place may contain the other while either stay holds, or where what contains either is not read.
+    private func tripRoutes(
+        _ pair: (first: Whereabout, second: Whereabout),
+        travel: TravelTime,
+        in map: StageMap
+    ) -> TripRoutes? {
+        let (first, second) = pair
+        if travel.isSettled(first.place, second.place) {
+            guard !travel.isNested(first.place, second.place) else { return nil }
+            
+            let serving = travel.serving(first.place, second.place)
+            
+            return TripRoutes(
+                atoms: [],
+                taken: serving.filter { travel.routes[$0].period == nil },
+                undecided: serving.filter { travel.routes[$0].period != nil }
+            )
+        }
+        
+        let reader = TripContainers(history: history, map: map)
+        let froms = [first.from, second.from]
+        let tos = [first.to, second.to]
+        guard
+            first.place != second.place,
+            let leaving = reader.containers(of: first.place, from: froms, to: tos),
+            let arriving = reader.containers(of: second.place, from: froms, to: tos),
+            !leaving.maybe.contains(second.place),
+            !arriving.maybe.contains(first.place)
+        else {
+            return nil
+        }
+        
+        func serves(_ index: Int, _ one: Set<String>, _ other: Set<String>) -> Bool {
+            let ends = travel.routes[index].places
+            
+            return one.contains(ends[0]) && other.contains(ends[1]) || one.contains(ends[1]) && other.contains(ends[0])
+        }
+        let maybe = (one: leaving.maybe.union([first.place]), other: arriving.maybe.union([second.place]))
+        let sure = (one: leaving.sure.union([first.place]), other: arriving.sure.union([second.place]))
+        let serving = travel.routes.indices.filter { index in
+            travel.routes[index].holds(in: travel.branch) && serves(index, maybe.one, maybe.other)
+        }
+        let taken = serving.filter { travel.routes[$0].period == nil && serves($0, sure.one, sure.other) }
+        let periodic = serving.filter { travel.routes[$0].period != nil }
+        let unsure = serving.filter { travel.routes[$0].period == nil && !taken.contains($0) }
+        
+        return TripRoutes(atoms: [], taken: taken, undecided: periodic + travel.fastest(of: unsure))
     }
     
     /// The stages the stay's reference may mean in the map's branch: those it may mean that may hold it in some
