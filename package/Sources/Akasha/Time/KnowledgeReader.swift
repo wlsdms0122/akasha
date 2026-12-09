@@ -12,6 +12,8 @@ struct KnowledgeReader {
     private let entities: [String]
     private let events: [(id: String, event: Event)]
     private let records: [String: Event]
+    /// Each event's object as its record writes it.
+    private let written: [String: JSONObject]
     private let stageReader: StageTimeReader
     private let map: StageMap
     private let choices: ChoiceTable
@@ -32,15 +34,18 @@ struct KnowledgeReader {
         containment: PlaceContainment
     ) {
         var events: [(id: String, event: Event)] = []
+        var written: [String: JSONObject] = [:]
         for record in canon.records {
             if let event = record.event {
                 events.append((id: record.id, event: event))
+                written[record.id] = written[record.id] ?? record.object
             }
         }
         
         self.entities = canon.records.filter { $0.entity != nil }.map(\.id)
         self.events = events
         self.records = Dictionary(events.map { ($0.id, $0.event) }) { first, _ in first }
+        self.written = written
         self.stageReader = stageReader
         self.map = map
         self.choices = choices
@@ -174,6 +179,28 @@ struct KnowledgeReader {
                 isNegated: isNegated
             )
         }
+    }
+    
+    /// Each start and stop of the entity knowing what is known, each lapse, and no change, with where it is the last at
+    /// the instant read at `moment`, in a stage the reference may mean there; `nil` where it is not read.
+    func lastChanges(
+        of entity: String,
+        stage: String?,
+        knowing knowledge: Knowledge,
+        at moment: Moment
+    ) -> [LastChange]? {
+        lastChanges(of: entity, stage: stage, at: moment) { points(of: knowledge, by: entity, on: $0) }
+    }
+    
+    /// Each start and stop of the entity believing the proposition, each lapse, and no change, with where it is the
+    /// last at the instant read at `moment`, in a stage the reference may mean there; `nil` where it is not read.
+    func lastChanges(
+        of entity: String,
+        stage: String?,
+        believing proposition: Proposition,
+        at moment: Moment
+    ) -> [LastChange]? {
+        lastChanges(of: entity, stage: stage, at: moment) { points(believing: proposition, by: entity, on: $0) }
     }
     
     /// The events a proposition names: those whose ids it holds, itself or in a proposition inside it, as the `event`
@@ -335,6 +362,91 @@ struct KnowledgeReader {
         }
         
         return Lapse.joined(read)
+    }
+    
+    /// Each change of the points `points` gives on a line, each lapse, and no change, with where it is the last at the
+    /// instant `moment` reads, as `FluentTimeReader` reads them, a change counting only where it is given and failing
+    /// to follow only where it is absent or lies outside the stretch; a `tells` or `uses` way is no change.
+    private func lastChanges(
+        of entity: String,
+        stage: String?,
+        at moment: Moment,
+        points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
+    ) -> [LastChange]? {
+        guard
+            map.tracksPersonalTime(of: entity),
+            let point = stageReader.point(of: moment, isNegated: false)
+        else {
+            return nil
+        }
+        
+        let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
+        guard !lines.isEmpty else { return nil }
+        
+        var base = [TimeConstraint(point.atoms)]
+        if let stage {
+            base.append(TimeConstraint(map.holding(
+                StageKey(entity: entity, start: stage),
+                from: point.node,
+                to: point.node
+            )))
+        }
+        var found: [LastChange] = []
+        func add(_ change: RecordValue?, _ constraints: [TimeConstraint]) {
+            guard !constraints.contains(where: \.isNever) else { return }
+            
+            let cases = [base + constraints]
+            if let index = found.firstIndex(where: { $0.change == change }) {
+                found[index] = LastChange(change: change, cases: found[index].cases + cases)
+            } else {
+                found.append(LastChange(change: change, cases: cases))
+            }
+        }
+        for (reading, line) in lines {
+            guard let line, let read = points(line) else { return nil }
+            
+            let changes = read.filter { $0.kind != .way }
+            // No other change lies after `index`'s, read as `at`, and at or before the instant, and, where
+            // `isLapsing`, no lapse of a start before it does.
+            func unfollowed(_ index: Int, at: PersonalPoint, isLapsing: Bool) -> [TimeConstraint] {
+                changes.indices.filter { $0 != index }.map { other in
+                    changes[other].absent.or(some(of: changes[other]) { otherReading in
+                        let unfollowed = compare(otherReading, at, isStrict: false)
+                            .or(compare(reading, otherReading, isStrict: true))
+                        guard isLapsing, let lapse = changes[other].lapse(at: otherReading) else { return unfollowed }
+                        
+                        let after = compare(reading, lapse, isStrict: true)
+                        
+                        return unfollowed.and(compare(otherReading, at, isStrict: true).or(after))
+                    })
+                }
+            }
+            for (index, change) in changes.enumerated() {
+                guard let source = change.source else { continue }
+                
+                for at in change.readings {
+                    let lapse = change.lapse(at: at)
+                    let unlapsed = lapse.map { [compare(reading, $0, isStrict: true)] } ?? []
+                    add(
+                        source,
+                        [change.given, compare(at, reading, isStrict: false)] + unlapsed
+                            + unfollowed(index, at: at, isLapsing: true)
+                    )
+                    if let lapse, let lasts = change.lasts {
+                        add(
+                            lasts,
+                            [change.given, compare(lapse, reading, isStrict: false)]
+                                + unfollowed(index, at: at, isLapsing: false)
+                        )
+                    }
+                }
+            }
+            add(nil, changes.map { change in
+                change.absent.or(some(of: change) { compare(reading, $0, isStrict: true) })
+            })
+        }
+        
+        return found
     }
     
     /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
@@ -806,6 +918,7 @@ struct KnowledgeReader {
             event: String,
             given: TimeConstraint = .always,
             absent: TimeConstraint = .never,
+            source: RecordValue? = nil,
             lapse: Int? = nil
         ) -> Bool {
             guard
@@ -815,7 +928,14 @@ struct KnowledgeReader {
             }
             
             if !readings.isEmpty {
-                points.append(KnowingPoint(kind: kind, readings: readings, given: given, absent: absent, lapse: lapse))
+                points.append(KnowingPoint(
+                    kind: kind,
+                    readings: readings,
+                    given: given,
+                    absent: absent,
+                    source: source,
+                    lapse: lapse
+                ))
             }
             
             return true
@@ -828,7 +948,8 @@ struct KnowledgeReader {
             for (index, participant) in (event.participants ?? []).enumerated()
             where participant.entity == entity && participant.knows {
                 let node = participant.from == nil ? start : table.node(.entry(known, index: index, .start))
-                guard note(.start, stage: participant.stage, at: node, event: known) else { return nil }
+                let source = source(known, field: "participants", index: index)
+                guard note(.start, stage: participant.stage, at: node, event: known, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -841,7 +962,8 @@ struct KnowledgeReader {
                             kind: .start,
                             readings: [PersonalPoint(node: end, origin: frame.origin)],
                             given: holding,
-                            absent: holding.negation()
+                            absent: holding.negation(),
+                            source: source(known, field: "public")
                         ))
                     }
                 }
@@ -868,6 +990,7 @@ struct KnowledgeReader {
                             event: id,
                             given: picked.given,
                             absent: picked.absent,
+                            source: source(id, field: "effects", index: index),
                             lapse: lapse
                         )
                     else {
@@ -917,12 +1040,30 @@ struct KnowledgeReader {
                 
                 if !readings.isEmpty {
                     let lapse = lasts.map { _ in table.node(.lapse(id, effect: index)) }
-                    points.append(KnowingPoint(kind: ends ? .stop : .start, readings: readings, lapse: lapse))
+                    points.append(KnowingPoint(
+                        kind: ends ? .stop : .start,
+                        readings: readings,
+                        source: source(id, field: "effects", index: index),
+                        lapse: lapse
+                    ))
                 }
             }
         }
         
         return points
+    }
+    
+    /// The value the event's record writes at `field`, or at its entry `index` there; `null` where it writes none.
+    private func source(_ id: String, field: String, index: Int? = nil) -> RecordValue {
+        let pointer = JSONPointer().appending(field)
+        let value = written[id]?[field] ?? .null
+        guard let index else { return RecordValue(id: id, field: pointer, value: value) }
+        
+        guard case let .array(entries) = value, entries.indices.contains(index) else {
+            return RecordValue(id: id, field: pointer.appending(index), value: .null)
+        }
+        
+        return RecordValue(id: id, field: pointer.appending(index), value: entries[index])
     }
     
     /// The instant at `node` read in each reading of the line, and where that reading holds it.

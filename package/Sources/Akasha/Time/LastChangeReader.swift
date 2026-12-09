@@ -3,9 +3,11 @@
 //  Akasha
 //
 
-/// Reads, for a statement of a minimal conflicting set, what the records but the statement give each `attribute` or
-/// `relation` fluent its proposition reads, itself or inside `not` and `in`: each change that is the fluent's last at
-/// or before the instant it is read at in some history they allow, and whether no change is.
+/// Reads, for a statement of a minimal conflicting set, what the records but the statement give each fluent its
+/// proposition reads: each change that is the fluent's last at or before the instant it is read at in some history
+/// they allow, and whether no change is. A proposition reads the fluent of a `fluent`, the knowing or believing of a
+/// `knows` or `believes` with an `entity`, each itself or inside `not` and `in`, and, inside a `knows` of a
+/// proposition, knowing the event it is a `did` of and what it reads, as what is known holds.
 struct LastChangeReader {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -26,11 +28,9 @@ struct LastChangeReader {
         var readings: [FluentReading] = []
         var readsFluent = false
         for branch in branches {
-            for (fluent, stage, at, object, readIn) in fluents(of: holds, written: written, in: branch) {
+            for (proposition, object, readIn) in fluents(of: holds, written: written, in: branch) {
                 readsFluent = true
-                guard let reading = reading(of: fluent, stage: stage, at: at, written: object, in: readIn) else {
-                    continue
-                }
+                guard let reading = reading(of: proposition, written: object, in: readIn) else { continue }
                 
                 if !readings.contains(reading) {
                     readings.append(reading)
@@ -42,16 +42,13 @@ struct LastChangeReader {
     }
     
     // MARK: - Private
-    private func reading(
-        of fluent: Fluent,
-        stage: String?,
-        at moment: Moment,
-        written: JSONObject,
-        in branch: String?
-    ) -> FluentReading? {
+    /// The reading of the fluent of a `fluent`, or the knowing or believing of a `knows` or `believes`, whose object
+    /// `written` holds its `stage` and `at`.
+    private func reading(of proposition: Proposition, written: JSONObject, in branch: String?) -> FluentReading? {
         guard
             let at = written["at"],
-            let lastChanges = reader.lastChanges(of: fluent, stage: stage, at: moment, in: branch)
+            let naming = naming(of: proposition, written: written),
+            let lastChanges = reader.lastChanges(of: proposition, in: branch)
         else {
             return nil
         }
@@ -68,7 +65,7 @@ struct LastChangeReader {
         guard !changes.isEmpty || isInitial else { return nil }
         
         return FluentReading(
-            fluent: fluent.key.json,
+            naming: naming,
             stage: written["stage"],
             at: at,
             branch: branch,
@@ -77,24 +74,77 @@ struct LastChangeReader {
         )
     }
     
-    /// The `fluent` propositions `proposition` holds, itself or inside `not` and `in`, each with its object as the
-    /// statement writes it and the branch it is read in, in the order it holds them.
+    /// The members that name the fluent: the fluent without its value, or the entity with the event's id or the
+    /// proposition, as `written` writes it in `that`.
+    private func naming(of proposition: Proposition, written: JSONObject) -> [JSONMember]? {
+        switch proposition {
+        case let .fluent(fluent, _, _):
+            return [JSONMember(name: "fluent", value: fluent.key.json)]
+            
+        case let .knows(entity?, _, .event(event), _, _):
+            return [
+                JSONMember(name: "entity", value: .string(entity)),
+                JSONMember(name: "knows", value: .string(event))
+            ]
+            
+        case let .knows(entity?, _, .proposition, _, _):
+            return written["that"].map { known in
+                [JSONMember(name: "entity", value: .string(entity)), JSONMember(name: "knows", value: known)]
+            }
+            
+        case let .believes(entity?, _, _, _, _):
+            return written["that"].map { believed in
+                [JSONMember(name: "entity", value: .string(entity)), JSONMember(name: "believes", value: believed)]
+            }
+            
+        default:
+            return nil
+        }
+    }
+    
+    /// The propositions `proposition` holds that read a fluent, each with its object as the statement writes it,
+    /// which holds its `stage` and `at`, and the branch it is read in, in the order it holds them. Inside a `knows` of
+    /// a `did`, knowing the event is a `knows` of the event at the same instant.
     private func fluents(
         of proposition: Proposition,
         written: JSONValue,
         in branch: String?
-    ) -> [(Fluent, String?, Moment, JSONObject, String?)] {
+    ) -> [(Proposition, JSONObject, String?)] {
         guard case let .object(object) = written else { return [] }
         
         switch proposition {
-        case let .fluent(fluent, stage, at):
-            return [(fluent, stage, at, object, branch)]
+        case .fluent:
+            return [(proposition, object, branch)]
             
         case let .not(inner):
             return object["not"].map { fluents(of: inner, written: $0, in: branch) } ?? []
             
         case let .holdsIn(named, inner):
             return object["holds"].map { fluents(of: inner, written: $0, in: named) } ?? []
+            
+        case let .knows(entity?, stage, knowledge, at, except):
+            guard case let .object(knows)? = object["knows"] else { return [] }
+            
+            var read = [(proposition, knows, branch)]
+            guard case let .proposition(known) = knowledge else { return read }
+            
+            if case let .did(_, _, event, _) = known {
+                let knowing = Proposition.knows(
+                    entity: entity,
+                    stage: stage,
+                    knowledge: .event(event),
+                    at: at,
+                    except: except
+                )
+                read.append((knowing, knows, branch))
+            }
+            
+            return read + (knows["that"].map { fluents(of: known, written: $0, in: branch) } ?? [])
+            
+        case .believes(_?, _, _, _, _):
+            guard case let .object(believes)? = object["believes"] else { return [] }
+            
+            return [(proposition, believes, branch)]
             
         default:
             return []

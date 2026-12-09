@@ -13,8 +13,13 @@ struct KnowingPoint {
     let readings: [PersonalPoint]
     let given: TimeConstraint
     let absent: TimeConstraint
+    /// The value of the record that makes a start or a stop: a `participants` entry, `public`, or an effect; `nil` for
+    /// a way.
+    let source: RecordValue?
     /// The node of the lapse of a start whose effect holds `lasts`.
     let lapse: Int?
+    /// The effect's `lasts`, where it has a lapse.
+    let lasts: RecordValue?
     
     // MARK: - Initializer
     init(
@@ -22,13 +27,20 @@ struct KnowingPoint {
         readings: [PersonalPoint],
         given: TimeConstraint = .always,
         absent: TimeConstraint = .never,
+        source: RecordValue? = nil,
         lapse: Int? = nil
     ) {
         self.kind = kind
         self.readings = readings
         self.given = given
         self.absent = absent
+        self.source = source
         self.lapse = lapse
+        if lapse != nil, case let .object(effect)? = source?.value, let lasts = effect["lasts"], let source {
+            self.lasts = RecordValue(id: source.id, field: source.field.appending("lasts"), value: lasts)
+        } else {
+            self.lasts = nil
+        }
     }
     
     // MARK: - Public

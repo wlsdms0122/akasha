@@ -17,9 +17,10 @@ struct TimeReason: PhaseReason {
         "points: each point those constraints place, with allows, the range the rest of the set allows it; a "
             + "<point> is one of:"
     ] + TimePoint.forms.map { "  \($0)" } + [
-        "fluents: written only for a statement whose proposition reads a fluent: for each fluent proposition, what "
-            + "the records but the statement give the fluent where it is read, none where they allow no history, a "
-            + "<fluent reading> \(FluentReading.form)"
+        "fluents: written only for a statement whose proposition reads a fluent, or a named entity's knowing or "
+            + "believing, itself or inside not and in, and inside what a knows knows: for each, what the records but "
+            + "the statement give it where it is read, none where they allow no history, a <fluent reading> "
+            + "\(FluentReading.form)"
     ] + FluentReading.fields.map { "  \($0)" }
     
     /// A record of the minimal conflicting set.
