@@ -81,7 +81,7 @@ struct TravelCheck {
         let byMeans = means(pair, others: others)
         guard
             let routes = tripRoutes(pair, means: byMeans, travel: travel, in: map),
-            !moves.contains(where: { mayLie(between: pair, $0) }),
+            !moves.contains(where: { $0.mayLie(between: pair, in: history) }),
             let gap = gap(pair)
         else {
             return nil
@@ -202,28 +202,6 @@ struct TravelCheck {
         return most
     }
     
-    /// Whether the explained move may lie between the two in some history: one stay may be before it and the other
-    /// after it. A stay is before it as a participant of its event or where it may end by the event's start, and
-    /// after it where it may start from the event's end, as the stay it gives does.
-    private func mayLie(between pair: (first: Whereabout, second: Whereabout), _ move: Whereabout) -> Bool {
-        guard
-            let event = move.event,
-            let start = history.node(of: .event(event, .start)),
-            let end = history.node(of: .event(event, .end))
-        else {
-            return true
-        }
-        
-        func isBefore(_ stay: Whereabout) -> Bool {
-            stay.event == move.event && !stay.isLocation || mayPrecede(stay.to, start)
-        }
-        func isAfter(_ stay: Whereabout) -> Bool {
-            mayPrecede(end, stay.from)
-        }
-        
-        return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
-    }
-    
     /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
     /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
     /// `means` of either.
@@ -265,13 +243,13 @@ struct TravelCheck {
     private func mayPrecede(_ from: Int?, _ to: Int?) -> Bool {
         guard let from, let to else { return false }
         
-        return history.distance(fromNode: from, toNode: to)?.most.map(\.isSatisfiable) ?? true
+        return history.mayPrecede(from, to)
     }
     
     /// Whether `to` lies no earlier than `from` in every history.
     private func mustPrecede(_ from: Int?, _ to: Int?) -> Bool {
         guard let from, let to else { return false }
         
-        return history.distance(fromNode: from, toNode: to)?.least.map { $0.value >= 0 } ?? false
+        return history.mustPrecede(from, to)
     }
 }

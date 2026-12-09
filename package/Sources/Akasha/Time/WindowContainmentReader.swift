@@ -76,7 +76,9 @@ struct WindowContainmentReader {
     
     /// Whether the stay holds over the whole window in every history.
     private func covers(_ stay: Whereabout, from froms: [Int?], to tos: [Int?]) -> Bool {
-        let isStarted = stay.from.map { start in froms.allSatisfy { $0.map { isNoLater(start, than: $0) } ?? false } }
+        let isStarted = stay.from.map { start in
+            froms.allSatisfy { $0.map { history.mustPrecede(start, $0) } ?? false }
+        }
         let isUnended = stay.to.map { end in tos.allSatisfy { $0.map { isEarlier($0, than: end) } ?? false } }
         
         return (isStarted ?? true) && (isUnended ?? true)
@@ -88,11 +90,6 @@ struct WindowContainmentReader {
         let isAfter = stay.from.map { start in tos.allSatisfy { $0.map { isEarlier($0, than: start) } ?? false } }
         
         return !(isBefore ?? false) && !(isAfter ?? false)
-    }
-    
-    /// Whether the node `node` lies no later than `other` in every history.
-    private func isNoLater(_ node: Int, than other: Int) -> Bool {
-        history.distance(fromNode: node, toNode: other)?.least.map { $0.value >= 0 } ?? false
     }
     
     /// Whether the node `node` lies before `other` in every history.
