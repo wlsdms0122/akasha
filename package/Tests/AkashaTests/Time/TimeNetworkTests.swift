@@ -420,6 +420,39 @@ struct TimeNetworkTests {
         #expect(limits.reached.isEmpty)
     }
     
+    @Test("A distance a search stops in keeps the ends drawn in before it")
+    func drawnInDistance() {
+        // Given
+        let links = 16
+        let budget = 3_000
+        var constraints = (1...links).flatMap { node in
+            let width = 1 << (links - node)
+            
+            return [
+                TimeConstraint([.difference(from: node, to: node - 1, most: Bound(0))]),
+                TimeConstraint(alternatives: [0, width].map { step in
+                    [
+                        .difference(from: node - 1, to: node, most: Bound(step)),
+                        .difference(from: node, to: node - 1, most: Bound(-step))
+                    ]
+                })
+            ]
+        }
+        constraints.append(TimeConstraint(alternatives: [budget, budget - 1].map { most in
+            [.difference(from: 0, to: links, most: Bound(most))]
+        }))
+        let sut = TimeNetwork(nodeCount: links + 1, constraints: constraints)
+        let limits = ResourceLimits([.visits: 3_000])
+        
+        // When
+        let result = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: links) }
+        
+        // Then
+        #expect(limits.reached == [.visits])
+        #expect(result?.least == Bound(0))
+        #expect(result?.most.map { !$0.isTighter(than: Bound(budget)) } == true)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The network of the one component the constraints, over nodes 0 to 2, make.
