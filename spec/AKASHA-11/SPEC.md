@@ -4,7 +4,7 @@ Status: draft
 
 ## Summary
 
-Who is where follows from the records the same way dates do. A character is at an event's place while taking part in it, and at the place an event's `location` effect puts them at its end. A place is an entity like any other, so it is somewhere at each instant: it stays where it was put until a record moves it, and what is in it goes with it. Routes give the least time anyone can take between two places, or the least by a named means, and a batch that has a character at two places closer in time than the routes allow is refused, unless a record says how they got across. A record that is missing is not evidence that something did not happen, so whereabouts are open where no record decides them: the histories differ in where a character was between the records that place them. They are false only where the records rule them out, when the character was too far away to be there. Two stays closer in time than every chain of recorded routes takes, where no route rules them out, are accepted and listed as an open question.
+Who is where follows from the records the same way dates do. A character is at an event's place while taking part in it, and at the place an event's `location` effect puts them at its end. A place is an entity like any other, so it is somewhere at each instant: it stays where it was put until a record moves it, and what is in it goes with it. Routes give the least time anyone can take between two places, or the least by a named means, and a batch that has a character at two places closer in time than the routes allow is refused, unless a record says how they got across. A record that is missing is not evidence that something did not happen, so whereabouts are open where no record decides them: the histories differ in where a character was between the records that place them. They are false only where the records rule them out, when the character was too far away to be there. Two stays closer in time than every chain of recorded routes takes, where no route rules them out and no record says how the character got across, are accepted and listed as an open question.
 
 ## Motivation
 
@@ -88,7 +88,7 @@ A reason of a refusal at the checks phase names the check in `check` and has the
 
 Akasha lists, among what the records leave open:
 
-- each entity with two stays of one stage at places *p* and *q*, neither containing the other, in every history, at the instant the trip between them leaves or the instant it arrives, between which there is a shortest recorded route time, with less time between the two stays in every history than that time: "by what route did *x* get between *p* and *q*?".
+- each entity with two stays of one stage at places *p* and *q*, neither containing the other, in every history, at the instant the trip between them leaves or the instant it arrives, with no explained move of that stage between them in any history, between which there is a shortest recorded route time, with less time between the two stays in every history than that time: "by what route did *x* get between *p* and *q*?".
 
 The list is derived from the records, and [AKASHA-6](../AKASHA-6/SPEC.md#open-questions) writes it. Adding a route, or moving either stay, empties an entry.
 
