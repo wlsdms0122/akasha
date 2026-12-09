@@ -52,22 +52,22 @@ struct ComponentSolutions {
     // MARK: - Public
     /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. Where the found
     /// ones do not bound it as the outer networks do and the search for the rest stops, it is the outer networks'
-    /// bound, and the limit that search stopped at is recorded.
+    /// bound as that search drew it in, and the limit it stopped at is recorded.
     func distance(from: Int, to: Int) -> DistanceRange? {
         let inner = Self.distance(from: from, to: to, over: found)
         guard let cut else { return inner }
         
         let outer = Self.distance(from: from, to: to, over: cut.outer)
-        guard inner != outer else { return inner }
+        guard let outer, inner != outer else { return inner }
         
         let searched = cache.distance(from: from, to: to) {
             network.distance(from: from, to: to, restricted: restriction, joining: inner, within: outer)
         }
-        guard let stop = searched.stop else { return searched.range }
+        if let stop = searched.stop {
+            ResourceLimits.current.record([stop])
+        }
         
-        ResourceLimits.current.record([stop])
-        
-        return outer
+        return searched.range
     }
     
     /// The solutions, and the outer networks, each under the restriction too.
