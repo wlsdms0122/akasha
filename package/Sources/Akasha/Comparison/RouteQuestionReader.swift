@@ -5,9 +5,9 @@
 
 /// Reads the `route` open questions of a branch: each entity and two places with the pairs of stays of one stage there
 /// whose time between is less, in every history, than the shortest recorded route time of the trip, read as the
-/// `travel` check reads stays and stages. A pair is left out where that time is not decided, and where, past a mover,
-/// either place may contain the other when the trip leaves or arrives; of pairs with different times the least is
-/// written.
+/// `travel` check reads stays and stages. A pair is left out where that time is not decided, where an explained move
+/// of the stage may lie between them, and where, past a mover, either place may contain the other when the trip leaves
+/// or arrives; of pairs with different times the least is written.
 struct RouteQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -32,6 +32,7 @@ struct RouteQuestionReader {
             for key in history.map.stages(meant: entity, stage: nil, at: nil) {
                 let stays = history.stays.stays(of: key, in: history.map)
                 let fixed = stays.indices.filter { stages(of: stays[$0], in: history) == [key] }
+                let moves = stays.filter(\.isExplained).map(Whereabout.init)
                 for (position, firstIndex) in fixed.enumerated() {
                     for secondIndex in fixed[(position + 1)...] {
                         let (first, second) = (stays[firstIndex], stays[secondIndex])
@@ -39,6 +40,7 @@ struct RouteQuestionReader {
                         guard let (gap, known) = question(
                             (first: first, second: second),
                             others: others,
+                            moves: moves,
                             in: history,
                             branch: branch
                         )
@@ -98,15 +100,23 @@ struct RouteQuestionReader {
     }
     
     /// The most time between the pair and its shortest recorded route time, where the time is less than it in every
-    /// history.
+    /// history and none of `moves`, the explained moves of the stage, may lie between the two.
     private func question(
         _ pair: (first: Stay, second: Stay),
         others: [Stay],
+        moves: [Whereabout],
         in history: History,
         branch: String?
     ) -> (Bound, Bound)? {
         let (first, second) = pair
-        guard !history.travel.isNested(first.place, second.place), let gap = gap(pair, in: history) else { return nil }
+        let between = (first: Whereabout(first), second: Whereabout(second))
+        guard
+            !history.travel.isNested(first.place, second.place),
+            !moves.contains(where: { $0.mayLie(between: between, in: history) }),
+            let gap = gap(pair, in: history)
+        else {
+            return nil
+        }
         
         var times: [Bound?] = []
         for means in means(pair, others: others, in: history) {
