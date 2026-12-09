@@ -1,0 +1,26 @@
+{
+ "rationale": "oren does not believe lena did the crime at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_trust",
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "oren",
+       "that": {
+        "did": {
+         "entity": "lena",
+         "event": "ev_crime"
+        }
+       },
+       "at": "ev_dinner"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

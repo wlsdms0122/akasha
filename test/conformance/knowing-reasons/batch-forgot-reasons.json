@@ -1,0 +1,130 @@
+[
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 5,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_dinner",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 3,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/effects/0": {
+    "entity": "lena",
+    "kind": "learns",
+    "of": "ev_crime"
+   },
+   "/time": {
+    "at": {
+     "day": 3,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_read",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_read",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_read",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/holds": {
+    "not": {
+     "knows": {
+      "at": "ev_dinner",
+      "entity": "oren",
+      "event": "ev_crime"
+     }
+    }
+   }
+  },
+  "fluents": [
+   {
+    "at": "ev_dinner",
+    "by": [
+     {
+      "field": "/participants/0",
+      "id": "ev_crime",
+      "value": {
+       "entity": "oren"
+      }
+     }
+    ],
+    "entity": "oren",
+    "initial": false,
+    "knows": "ev_crime"
+   }
+  ],
+  "id": "st_forgot",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   }
+  ]
+ }
+]
