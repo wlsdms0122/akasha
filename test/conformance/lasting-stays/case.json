@@ -13,6 +13,10 @@
   {"batch": "batch-treaty-day.json", "dryRun": true, "status": 0},
   {"batch": "batch-long-walk.json", "dryRun": true, "status": 0},
   {"batch": "batch-voyage.json", "dryRun": true, "status": 0},
+  {"batch": "batch-cabin-docked.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-docked-reasons.json"},
+  {"batch": "batch-cabin-sailed.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-sailed-reasons.json"},
+  {"batch": "batch-cabin-arrived.json", "dryRun": true, "status": 0},
+  {"batch": "batch-cabin-at-sea.json", "dryRun": true, "status": 0},
   {"batch": "batch-sink.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_sink"]},
   {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]},
   {"ask": "truth", "input": "truth-voyages.json", "with": "with-voyages.json", "status": 0, "answer": "truth-voyages-answer.json"}
