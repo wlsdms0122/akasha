@@ -1,0 +1,194 @@
+[
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 2,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_anger",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_anger",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": {
+      "day": 4,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_anger",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 4,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_calm",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_calm",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_calm",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "day": 5,
+     "month": 1,
+     "year": 1
+    }
+   }
+  },
+  "id": "ev_dinner",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 4,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/holds": {
+    "knows": {
+     "at": "ev_dinner",
+     "entity": "lena",
+     "that": {
+      "at": "ev_dinner",
+      "fluent": {
+       "entity": "oren",
+       "key": "mood",
+       "kind": "attribute",
+       "value": "angry"
+      }
+     }
+    }
+   }
+  },
+  "fluents": [
+   {
+    "at": "ev_dinner",
+    "by": [],
+    "entity": "lena",
+    "initial": true,
+    "knows": {
+     "at": "ev_dinner",
+     "fluent": {
+      "entity": "oren",
+      "key": "mood",
+      "kind": "attribute",
+      "value": "angry"
+     }
+    }
+   },
+   {
+    "at": "ev_dinner",
+    "by": [
+     {
+      "field": "/effects/0",
+      "id": "ev_calm",
+      "value": {
+       "entity": "oren",
+       "key": "mood",
+       "kind": "attribute",
+       "value": "calm"
+      }
+     }
+    ],
+    "fluent": {
+     "entity": "oren",
+     "key": "mood",
+     "kind": "attribute"
+    },
+    "initial": false
+   }
+  ],
+  "id": "st_angry",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 5,
+      "month": 1,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "ev_dinner",
+     "point": "start"
+    }
+   }
+  ]
+ }
+]

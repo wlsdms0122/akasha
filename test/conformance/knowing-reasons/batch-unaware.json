@@ -1,0 +1,21 @@
+{
+ "rationale": "lena does not know of the crime at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_unaware",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "lena",
+       "event": "ev_crime",
+       "at": "ev_dinner"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

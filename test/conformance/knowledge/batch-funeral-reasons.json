@@ -118,6 +118,25 @@
      }
     }
    }
+  ],
+  "fluents": [
+   {
+    "at": "ev_funeral",
+    "by": [
+     {
+      "field": "/effects/0",
+      "id": "ev_learn",
+      "value": {
+       "entity": "kael",
+       "kind": "learns",
+       "of": "ev_poison"
+      }
+     }
+    ],
+    "entity": "kael",
+    "initial": false,
+    "knows": "ev_poison"
+   }
   ]
  }
 ]

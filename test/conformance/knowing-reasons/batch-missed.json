@@ -1,0 +1,21 @@
+{
+ "rationale": "mira does not know of the fair at the dinner",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_missed",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mira",
+       "event": "ev_fair",
+       "at": "ev_dinner"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
