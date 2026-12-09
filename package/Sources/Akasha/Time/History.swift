@@ -213,6 +213,16 @@ struct History {
         solutions.distance(from: start, to: end)
     }
     
+    /// Whether the node `end` may lie no earlier than the node `start` in some history.
+    func mayPrecede(_ start: Int, _ end: Int) -> Bool {
+        distance(fromNode: start, toNode: end)?.most.map(\.isSatisfiable) ?? true
+    }
+    
+    /// Whether the node `end` lies no earlier than the node `start` in every history.
+    func mustPrecede(_ start: Int, _ end: Int) -> Bool {
+        distance(fromNode: start, toNode: end)?.least.map { $0.value >= 0 } ?? false
+    }
+    
     /// Where the node lies, as `timeRange(of:)` writes a point's range.
     func timeRange(ofNode node: Int?) -> TimeRange {
         let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
