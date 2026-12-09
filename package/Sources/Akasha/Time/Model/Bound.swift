@@ -16,16 +16,16 @@ struct Bound: Equatable {
         value > 0 || value == 0 && !isStrict
     }
     
-    // MARK: - Initializer
-    init(_ value: Int, isStrict: Bool = false) {
-        self.value = value
-        self.isStrict = isStrict
-    }
-    
     /// The same bound with the points swapped: the least one point lies after another as the most the other lies
     /// after it, and back.
     var negated: Bound {
         Bound(-value, isStrict: isStrict)
+    }
+    
+    // MARK: - Initializer
+    init(_ value: Int, isStrict: Bool = false) {
+        self.value = value
+        self.isStrict = isStrict
     }
     
     // MARK: - Public
@@ -36,8 +36,8 @@ struct Bound: Equatable {
         return value < other.value || value == other.value && isStrict && !other.isStrict
     }
     
-    /// A bound looser than this one and tighter than `outer`, its value halfway between theirs, or where `outer` is
-    /// `nil`, twice as far from zero; this one where no value lies between.
+    /// A bound looser than this one and tighter than `outer`: its value halfway between theirs, or where `outer` is
+    /// `nil`, moved up by its distance from zero and at least one. This one where none lies between or it overflows.
     func halfway(to outer: Bound?) -> Bound {
         let step = outer.map { $0.value / 2 - value / 2 } ?? max(1, Int(clamping: value.magnitude))
         let (value, overflow) = value.addingReportingOverflow(step)

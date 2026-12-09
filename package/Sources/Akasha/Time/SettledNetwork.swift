@@ -74,14 +74,9 @@ struct SettledNetwork {
         network.record()
         let most = bounds.most.map { network.reached(from: from, to: to, within: $0, least: bounds.least) }
         let least = bounds.least.map { least in
-            let reversed = network.reached(
-                from: to,
-                to: from,
-                within: Bound(-least.value, isStrict: least.isStrict),
-                least: most.map { Bound(-$0.value, isStrict: $0.isStrict) }
-            )
+            let reversed = network.reached(from: to, to: from, within: least.negated, least: most.map(\.negated))
             
-            return Bound(-reversed.value, isStrict: reversed.isStrict)
+            return reversed.negated
         }
         
         return DistanceRange(least: least, most: most)
