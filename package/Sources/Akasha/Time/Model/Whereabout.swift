@@ -125,8 +125,8 @@ struct Whereabout {
     }
     
     /// Whether this explained move may lie between the two stays in some history: one may be before it and the other
-    /// after it. A stay is before it as a participant of its event or where it may end by the event's start, and after
-    /// it where it may start from the event's end, as the stay it gives does.
+    /// after it. The stay it gives is after it alone; another stay is before it as a participant of its event or where
+    /// it may end by the event's start, and after it where it may start from the event's end.
     func mayLie(between pair: (first: Whereabout, second: Whereabout), in history: History) -> Bool {
         guard
             let event,
@@ -137,10 +137,12 @@ struct Whereabout {
         }
         
         func isBefore(_ stay: Whereabout) -> Bool {
-            stay.event == event && !stay.isLocation || stay.to.map { history.mayPrecede($0, start) } ?? false
+            guard stay.event != event else { return !stay.isLocation }
+            
+            return stay.to.map { history.mayPrecede($0, start) } ?? false
         }
         func isAfter(_ stay: Whereabout) -> Bool {
-            stay.from.map { history.mayPrecede(end, $0) } ?? false
+            stay.event == event && stay.isLocation || stay.from.map { history.mayPrecede(end, $0) } ?? false
         }
         
         return isBefore(pair.first) && isAfter(pair.second) || isBefore(pair.second) && isAfter(pair.first)
