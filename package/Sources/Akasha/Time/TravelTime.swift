@@ -48,12 +48,6 @@ struct TravelTime {
         return travel
     }
     
-    /// Whether what contains each place is the same at every instant of every history (`PlaceContainment.isStatic`),
-    /// so nesting and serving are read once for the trip.
-    func isSettled(_ place: String, _ other: String) -> Bool {
-        containment.isStatic(place) && containment.isStatic(other)
-    }
-    
     /// Whether one place contains the other, so the travel time is 0.
     func isNested(_ place: String, _ other: String) -> Bool {
         containment.contains(place, other) || containment.contains(other, place)
@@ -109,19 +103,6 @@ struct TravelTime {
     /// time of 0 leaves none too near.
     func reach(of time: Bound?) -> Bound {
         time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
-    }
-    
-    /// The least id of the routes that give the travel time of that trip; `nil` where it has none, or where one place
-    /// contains the other and no route gives it.
-    func route(
-        between place: String,
-        and other: String,
-        taking taken: [Int],
-        means: String?
-    ) throws(TimeOverflow) -> String? {
-        guard !isNested(place, other) else { return nil }
-        
-        return try route(taking: taken, means: means)
     }
     
     /// The least id of the routes that give the travel time of a trip between two places neither of which contains

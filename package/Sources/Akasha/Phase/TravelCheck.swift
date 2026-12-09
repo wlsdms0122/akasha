@@ -6,8 +6,8 @@
 /// The `travel` check, run in each branch. A pair is reported where it fails in every history. The bounds `History`
 /// gives may be looser than the histories, so each condition is read the way that refuses no world with a history in
 /// which the pair is fine: a pair is compared only where neither place may contain the other over the two stays
-/// (`TripContainers`) and each stay may mean its stage alone, and its travel time is the weakest over the routes and
-/// means the trip may have.
+/// (`WindowContainmentReader`) and each stay may mean its stage alone, and its travel time is the weakest over the
+/// routes and means the trip may have.
 struct TravelCheck {
     // MARK: - Property
     /// The check's name, which its reasons write in `check`.
@@ -78,8 +78,9 @@ struct TravelCheck {
     ) -> CheckReason? {
         let travel = history.travel.reading(in: branch)
         let (first, second) = pair
+        let byMeans = means(pair, others: others)
         guard
-            let routes = tripRoutes(pair, travel: travel, in: map),
+            let routes = tripRoutes(pair, means: byMeans, travel: travel, in: map),
             !moves.contains(where: { mayLie(between: pair, $0) }),
             let gap = gap(pair)
         else {
@@ -92,7 +93,7 @@ struct TravelCheck {
         
         var weakest: (reach: Bound, time: Bound?, route: String?)?
         do {
-            for choice in travel.choices(of: routes, means: means(pair, others: others)) {
+            for choice in travel.choices(of: routes, means: byMeans) {
                 let time = try travel.time(taking: choice.taken, means: choice.means)
                 let reach = travel.reach(of: time)
                 guard weakest.map({ reach.isTighter(than: $0.reach) }) ?? true else { continue }
@@ -121,27 +122,17 @@ struct TravelCheck {
     }
     
     /// The routes the trip between the two may take: those that serve it in every history taken, a route with a period
-    /// undecided, and of those that serve it in some the fastest (`TravelTime.fastest`) undecided; `nil` where one
-    /// place may contain the other while either stay holds, or where what contains either is not read.
+    /// undecided, and of those that serve it in some, general or by one of `means`, the fastest
+    /// (`TravelTime.fastest`) undecided; `nil` where one place may contain the other while either stay holds, or where
+    /// what contains either is not read.
     private func tripRoutes(
         _ pair: (first: Whereabout, second: Whereabout),
+        means: [String?],
         travel: TravelTime,
         in map: StageMap
     ) -> TripRoutes? {
         let (first, second) = pair
-        if travel.isSettled(first.place, second.place) {
-            guard !travel.isNested(first.place, second.place) else { return nil }
-            
-            let serving = travel.serving(first.place, second.place)
-            
-            return TripRoutes(
-                atoms: [],
-                taken: serving.filter { travel.routes[$0].period == nil },
-                undecided: serving.filter { travel.routes[$0].period != nil }
-            )
-        }
-        
-        let reader = TripContainers(history: history, map: map)
+        let reader = WindowContainmentReader(history: history, map: map)
         let froms = [first.from, second.from]
         let tos = [first.to, second.to]
         guard
@@ -166,7 +157,11 @@ struct TravelCheck {
         }
         let taken = serving.filter { travel.routes[$0].period == nil && serves($0, sure.one, sure.other) }
         let periodic = serving.filter { travel.routes[$0].period != nil }
-        let unsure = serving.filter { travel.routes[$0].period == nil && !taken.contains($0) }
+        let unsure = serving.filter { index in
+            let route = travel.routes[index]
+            
+            return route.period == nil && !taken.contains(index) && (route.means == nil || means.contains(route.means))
+        }
         
         return TripRoutes(atoms: [], taken: taken, undecided: periodic + travel.fastest(of: unsure))
     }
