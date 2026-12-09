@@ -389,6 +389,37 @@ struct TimeNetworkTests {
         #expect(few.reached.isEmpty)
     }
     
+    @Test("A distance over a chain of many solutions is read exactly in few searches", .timeLimit(.minutes(1)))
+    func halvedDistance() {
+        // Given
+        let links = 30
+        let constraints = (1...links).flatMap { node in
+            let width = 1 << (links - node)
+            
+            return [
+                TimeConstraint([
+                    .difference(from: node - 1, to: node, most: Bound(width)),
+                    .difference(from: node, to: node - 1, most: Bound(0))
+                ]),
+                TimeConstraint(alternatives: [0, width].map { step in
+                    [
+                        .difference(from: node - 1, to: node, most: Bound(step)),
+                        .difference(from: node, to: node - 1, most: Bound(-step))
+                    ]
+                })
+            ]
+        }
+        let sut = TimeNetwork(nodeCount: links + 1, constraints: constraints)
+        let limits = ResourceLimits()
+        
+        // When
+        let result = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: links) }
+        
+        // Then
+        #expect(result == DistanceRange(least: Bound(0), most: Bound((1 << links) - 1)))
+        #expect(limits.reached.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The network of the one component the constraints, over nodes 0 to 2, make.
