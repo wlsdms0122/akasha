@@ -64,7 +64,7 @@ struct RecordTimeReader {
             let spans = containment.free.isEmpty ? [] : canon.records.flatMap { record -> [PlaceSpan] in
                 guard let event = record.event, event.holds(in: branch) else { return [] }
                 
-                return stageReader.spans(of: event, id: record.id)
+                return stageReader.spans(of: event, id: record.id).filter { containment.mayMoveFreely($0.place) }
             }
             let whereaboutsReader = WhereaboutsReader(
                 stays: stays,
