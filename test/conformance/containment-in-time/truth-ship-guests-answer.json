@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "four days after her day-5 stay in the cabin, which lies in harbor A, the strait no longer rules out harbor B",
+   "truth": "open"
+  },
+  {
+   "label": "on day 6 the strait's four days from the cabin in harbor A keep her from harbor B",
+   "truth": "false"
+  },
+  {
+   "label": "half a day after the dinner the cabin may lie off harbor A, where no route serves the trip",
+   "truth": "open"
+  },
+  {
+   "label": "a day before the toast, the cabin lies in harbor B, and the strait keeps her from harbor A",
+   "truth": "false"
+  },
+  {
+   "label": "no route joins the sea and the cabin's harbor",
+   "truth": "open"
+  },
+  {
+   "label": "she may have joined the party in the cabin",
+   "truth": "open"
+  },
+  {
+   "label": "she may have joined the feast in harbor B",
+   "truth": "open"
+  },
+  {
+   "label": "she cannot have joined the gathering on the quay of harbor B on day 6",
+   "truth": "false"
+  },
+  {
+   "label": "oren may know she was in harbor B at the feast",
+   "truth": "open"
+  },
+  {
+   "label": "oren cannot know she was in harbor B on day 6",
+   "truth": "false"
+  }
+ ]
+}

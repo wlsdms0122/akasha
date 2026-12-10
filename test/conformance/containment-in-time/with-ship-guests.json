@@ -1,0 +1,227 @@
+{
+ "rationale": "the voyage of with-ship.json; mira is in the cabin on day 5 too, and events open to others lie around her stays",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_toast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 22,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_early",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "place": "pl_harbor_b",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fete",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 12
+     }
+    },
+    "place": "pl_harbor_b",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 14,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quay",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "place": "pl_harbor_b",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 21,
+      "hour": 0
+     }
+    },
+    "place": "pl_harbor_a",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "place": "pl_sea",
+    "others": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "place": "pl_harbor_b",
+    "participants": [
+     {
+      "entity": "oren"
+     }
+    ]
+   }
+  }
+ ]
+}

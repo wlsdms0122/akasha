@@ -26,7 +26,7 @@
    "stays": [
     "ev_dinner"
    ],
-   "truth": "undecided"
+   "truth": "open"
   },
   {
    "place": "pl_kingdom_a",
@@ -50,13 +50,6 @@
    "truth": "open"
   },
   {
-   "place": "pl_riverton",
-   "stays": [
-    "ev_dinner"
-   ],
-   "truth": "undecided"
-  },
-  {
    "place": "pl_sea",
    "stays": [
     "ev_dinner"
@@ -75,7 +68,7 @@
    "stays": [
     "ev_dinner"
    ],
-   "truth": "undecided"
+   "truth": "open"
   },
   {
    "place": "pl_world",
