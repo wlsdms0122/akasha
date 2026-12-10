@@ -1,5 +1,5 @@
 {
- "rationale": "harbor a ends on day 8, two days before the ship sails from it, and looks on days 9, 12 and 25",
+ "rationale": "harbor a ends on day 8, two days before the ship sails from it, and looks on days 9, 12, 18 and 25",
  "ops": [
   {
    "op": "put",
@@ -51,6 +51,22 @@
       "year": 1,
       "month": 1,
       "day": 12,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_look_18",
+    "summary": "ev_look_18",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 18,
       "hour": 0
      }
     }
