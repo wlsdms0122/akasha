@@ -28,6 +28,8 @@ struct RecordTimeReader {
     private let fluentReaders: [String?: FluentTimeReader]
     private let whereaboutsReaders: [String?: WhereaboutsReader]
     private let knowledgeReaders: [String?: KnowledgeReader]
+    /// The positions of free movers every reading reads, in every branch.
+    private let book: PositionBook
     
     /// The places of the world in the order of their numbers (`PlaceContainment`).
     var places: [String] {
@@ -51,6 +53,7 @@ struct RecordTimeReader {
         var fluentReaders: [String?: FluentTimeReader] = [:]
         var whereaboutsReaders: [String?: WhereaboutsReader] = [:]
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
+        let book = PositionBook(choices: choices, table: table, free: containment.free)
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
             let branchChoices = choices.reading(in: branch)
@@ -75,7 +78,8 @@ struct RecordTimeReader {
                 choices: branchChoices,
                 reader: reader,
                 table: table,
-                spans: spans
+                spans: spans,
+                book: book
             )
             stageReaders[branch] = stageReader
             eventReaders[branch] = EventPropositionReader(
@@ -120,6 +124,7 @@ struct RecordTimeReader {
         self.fluentReaders = fluentReaders
         self.whereaboutsReaders = whereaboutsReaders
         self.knowledgeReaders = knowledgeReaders
+        self.book = book
     }
     
     // MARK: - Public
@@ -280,6 +285,12 @@ struct RecordTimeReader {
         default:
             return unknown
         }
+    }
+    
+    /// What `read` gives, the positions of free movers its readings read beyond the records' made for it alone: the
+    /// readings of one search read one position at one instant, and each search starts from the records' readings.
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        book.scoped(read)
     }
     
     /// The constraints `constraints(of:isNegated:in:)` gives, and the choices made while reading them for what no

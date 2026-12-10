@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "label": "at the dinner's end the cabin lies off harbor B, as the strait's four days would keep mira from harbor A an hour later",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": {
+      "event": "ev_dinner",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "mira in the cabin at the dinner's end is not in harbor B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": {
+      "event": "ev_dinner",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "at the dinner's start the ship may still lie in harbor B, as the trip leaves at its end",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "at an instant of the dinner's hour the ship may lie in harbor B",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_b",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 12,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the statement holds",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_a",
+     "at": "ev_x"
+    }
+   }
+  }
+ ]
+}
