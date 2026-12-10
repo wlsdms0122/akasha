@@ -39,7 +39,8 @@ struct PositionBookTests {
         place: "pl_harbor",
         window: StageWindow(definitions: [], lowers: [], uppers: []),
         missed: .never,
-        chain: []
+        chain: [],
+        whileAbsent: false
     )
     
     private let fixture = TimeFixture()
