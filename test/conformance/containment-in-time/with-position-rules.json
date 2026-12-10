@@ -1,0 +1,243 @@
+{
+ "rationale": "the ship is at sea from day 1 to day 31; mira dines in the cabin on day 12 and is in harbor A an hour later, when the ship is not; neither the ship nor oren is in harbor A on day 12; ev_e and ev_g are one instant of day 20, when the ship is in harbor A but not at its dock, and oren is in harbor A",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 30
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12,
+      "hour": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mira",
+    "holds": {
+     "located": {
+      "entity": "mira",
+      "place": "pl_harbor_a",
+      "at": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ship",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pl_ship",
+       "place": "pl_harbor_a",
+       "at": "ev_x"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_g",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_e_g",
+    "holds": {
+     "precedes": {
+      "a": "ev_e",
+      "b": "ev_g"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_g_e",
+    "holds": {
+     "precedes": {
+      "a": "ev_g",
+      "b": "ev_e"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ship_day",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pl_ship",
+       "place": "pl_harbor_a",
+       "at": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_oren_day",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "oren",
+       "place": "pl_harbor_a",
+       "at": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ship_e",
+    "holds": {
+     "located": {
+      "entity": "pl_ship",
+      "place": "pl_harbor_a",
+      "at": "ev_e"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ship_g",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pl_ship",
+       "place": "pl_dock",
+       "at": "ev_g"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_oren_e",
+    "holds": {
+     "located": {
+      "entity": "oren",
+      "place": "pl_harbor_a",
+      "at": "ev_e"
+     }
+    }
+   }
+  }
+ ]
+}
