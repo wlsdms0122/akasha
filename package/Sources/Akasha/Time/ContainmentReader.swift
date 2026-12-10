@@ -58,8 +58,8 @@ struct ContainmentReader {
         containing(place, other, isNegated: true)
     }
     
-    /// The node of the position of a free mover's stage at the instant, and where it agrees with the stage's other
-    /// positions (`PositionBook`); `nil` for a stage of another entity.
+    /// The node of the position of the stage at the instant, and where it agrees with the stage's other positions and
+    /// meets the rules that bind them (`PositionBook`); `nil` for a place whose position decides nothing.
     func position(of key: StageKey) -> (node: Int, agreement: TimeConstraint)? {
         whereabouts.position(of: key, at: node, anchor: anchor)
     }

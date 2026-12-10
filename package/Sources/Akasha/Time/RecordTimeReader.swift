@@ -28,7 +28,7 @@ struct RecordTimeReader {
     private let fluentReaders: [String?: FluentTimeReader]
     private let whereaboutsReaders: [String?: WhereaboutsReader]
     private let knowledgeReaders: [String?: KnowledgeReader]
-    /// The positions of free movers every reading reads, in every branch.
+    /// The positions every reading reads, in every branch.
     private let book: PositionBook
     
     /// The places of the world in the order of their numbers (`PlaceContainment`).
@@ -53,7 +53,7 @@ struct RecordTimeReader {
         var fluentReaders: [String?: FluentTimeReader] = [:]
         var whereaboutsReaders: [String?: WhereaboutsReader] = [:]
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
-        let book = PositionBook(choices: choices, table: table, free: containment.free)
+        let book = PositionBook(choices: choices, table: table, containment: containment)
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
             let branchChoices = choices.reading(in: branch)
@@ -287,8 +287,8 @@ struct RecordTimeReader {
         }
     }
     
-    /// What `read` gives, the positions of free movers its readings read beyond the records' made for it alone: the
-    /// readings of one search read one position at one instant, and each search starts from the records' readings.
+    /// What `read` gives, the positions its readings read and the rules they make beyond the records' made for it
+    /// alone: the readings of one search read one position at one instant, and each search starts from the records'.
     func scoped<Result>(_ read: () -> Result) -> Result {
         book.scoped(read)
     }
