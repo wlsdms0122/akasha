@@ -26,6 +26,51 @@
      "at": "ev_look_25"
     }
    }
+  },
+  {
+   "label": "cabin-at-look-18",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look_18"
+    }
+   }
+  },
+  {
+   "label": "cabin-at-dinner",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "ship-at-look-12",
+   "proposition": {
+    "exists": {
+     "entity": "pl_ship",
+     "at": "ev_look_12"
+    }
+   }
+  },
+  {
+   "label": "ship-at-dinner",
+   "proposition": {
+    "exists": {
+     "entity": "pl_ship",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "hollow-at-council",
+   "proposition": {
+    "exists": {
+     "entity": "pl_hollow",
+     "at": "ev_council"
+    }
+   }
   }
  ]
 }
