@@ -61,6 +61,11 @@ struct RecordTimeReader {
                 containment: containment,
                 stays: stays
             )
+            let spans = containment.free.isEmpty ? [] : canon.records.flatMap { record -> [PlaceSpan] in
+                guard let event = record.event, event.holds(in: branch) else { return [] }
+                
+                return stageReader.spans(of: event, id: record.id)
+            }
             let whereaboutsReader = WhereaboutsReader(
                 stays: stays,
                 map: branchMap,
@@ -69,7 +74,8 @@ struct RecordTimeReader {
                 travel: travel.reading(in: branch),
                 choices: branchChoices,
                 reader: reader,
-                table: table
+                table: table,
+                spans: spans
             )
             stageReaders[branch] = stageReader
             eventReaders[branch] = EventPropositionReader(
@@ -172,7 +178,12 @@ struct RecordTimeReader {
         case let .holdsIn(named, inner):
             return constraints(of: inner, isNegated: isNegated, in: named)
             
-        case .exists, .age, .lived:
+        case let .exists(entity, stage, at):
+            let reader = whereaboutsReaders[branch]
+            
+            return reader?.existing(entity, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
+            
+        case .age, .lived:
             return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
             
         case .did, .says:

@@ -133,6 +133,27 @@ struct PlaceContainment {
         return found.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
+    /// Whether a mover a `location` effect moves may contain `place` at some instant of some history, so that its
+    /// position may decide what contains the place there: one on its `within` chain, or past a mover on it, on the
+    /// chain of a place of one of that mover's stays, and so on.
+    func mayMoveFreely(_ place: String) -> Bool {
+        guard !free.isEmpty else { return false }
+        
+        var pending = [place]
+        var climbed: Set<String> = []
+        while let next = pending.popLast() {
+            guard climbed.insert(next).inserted else { continue }
+            
+            for mover in [next] + containers(of: next) where movers.contains(mover) {
+                guard !free.contains(mover) else { return true }
+                
+                pending += visited[mover] ?? []
+            }
+        }
+        
+        return false
+    }
+    
     /// The place the `within` of `place` names; `nil` for one in no place.
     func parent(of place: String) -> String? {
         parents[place]
