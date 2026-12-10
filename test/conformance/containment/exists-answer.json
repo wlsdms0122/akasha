@@ -6,10 +6,30 @@
   },
   {
    "label": "cabin-at-look-12",
-   "truth": "undecided"
+   "truth": "open"
   },
   {
    "label": "cabin-at-look-25",
+   "truth": "true"
+  },
+  {
+   "label": "cabin-at-look-18",
+   "truth": "true"
+  },
+  {
+   "label": "cabin-at-dinner",
+   "truth": "true"
+  },
+  {
+   "label": "ship-at-look-12",
+   "truth": "open"
+  },
+  {
+   "label": "ship-at-dinner",
+   "truth": "true"
+  },
+  {
+   "label": "hollow-at-council",
    "truth": "true"
   }
  ]
