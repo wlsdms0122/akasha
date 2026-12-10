@@ -1,0 +1,113 @@
+{
+ "items": [
+  {
+   "label": "four days after her day-5 stay in the cabin, which lies in harbor A, the strait no longer rules out harbor B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "on day 6 the strait's four days from the cabin in harbor A keep her from harbor B",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_quay"
+    }
+   }
+  },
+  {
+   "label": "half a day after the dinner the cabin may lie off harbor A, where no route serves the trip",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_b",
+     "at": "ev_fete"
+    }
+   }
+  },
+  {
+   "label": "a day before the toast, the cabin lies in harbor B, and the strait keeps her from harbor A",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_a",
+     "at": "ev_market"
+    }
+   }
+  },
+  {
+   "label": "no route joins the sea and the cabin's harbor",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_sea",
+     "at": "ev_storm"
+    }
+   }
+  },
+  {
+   "label": "she may have joined the party in the cabin",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_party"
+    }
+   }
+  },
+  {
+   "label": "she may have joined the feast in harbor B",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "she cannot have joined the gathering on the quay of harbor B on day 6",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_quay"
+    }
+   }
+  },
+  {
+   "label": "oren may know she was in harbor B at the feast",
+   "proposition": {
+    "knows": {
+     "entity": "oren",
+     "that": {
+      "located": {
+       "entity": "mira",
+       "place": "pl_harbor_b",
+       "at": "ev_feast"
+      }
+     },
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "oren cannot know she was in harbor B on day 6",
+   "proposition": {
+    "knows": {
+     "entity": "oren",
+     "that": {
+      "located": {
+       "entity": "mira",
+       "place": "pl_harbor_b",
+       "at": "ev_quay"
+      }
+     },
+     "at": "ev_later"
+    }
+   }
+  }
+ ]
+}
