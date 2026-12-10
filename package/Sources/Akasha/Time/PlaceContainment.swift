@@ -113,45 +113,17 @@ struct PlaceContainment {
     /// mover a `location` effect moves, whose position may lie anywhere, every other place.
     func possibleContainers(of place: String) -> [String] {
         guard !movers.isEmpty else { return containers(of: place) }
+        guard var found = climbed(from: place) else { return places.filter { $0 != place } }
         
-        var found: Set<String> = []
-        var pending = [place]
-        var climbed: Set<String> = []
-        while let next = pending.popLast() {
-            guard climbed.insert(next).inserted else { continue }
-            
-            let chain = [next] + containers(of: next)
-            for mover in chain where movers.contains(mover) {
-                guard !free.contains(mover) else { return places.filter { $0 != place } }
-                
-                pending += (visited[mover] ?? []).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-            }
-            found.formUnion(chain)
-        }
         found.remove(place)
         
         return found.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
     /// Whether a mover a `location` effect moves may contain `place` at some instant of some history, so that its
-    /// position may decide what contains the place there: one on its `within` chain, or past a mover on it, on the
-    /// chain of a place of one of that mover's stays, and so on.
+    /// position may decide what contains the place there (`possibleContainers(of:)`).
     func mayMoveFreely(_ place: String) -> Bool {
-        guard !free.isEmpty else { return false }
-        
-        var pending = [place]
-        var climbed: Set<String> = []
-        while let next = pending.popLast() {
-            guard climbed.insert(next).inserted else { continue }
-            
-            for mover in [next] + containers(of: next) where movers.contains(mover) {
-                guard !free.contains(mover) else { return true }
-                
-                pending += visited[mover] ?? []
-            }
-        }
-        
-        return false
+        !free.isEmpty && climbed(from: place) == nil
     }
     
     /// The place the `within` of `place` names; `nil` for one in no place.
@@ -222,6 +194,27 @@ struct PlaceContainment {
     }
     
     // MARK: - Private
+    /// The places on the `within` chain of `place` and, past each mover on it, on the chains of the places of the
+    /// mover's stays, and so on; `nil` where a mover a `location` effect moves lies on one.
+    private func climbed(from place: String) -> Set<String>? {
+        var found: Set<String> = []
+        var pending = [place]
+        var climbed: Set<String> = []
+        while let next = pending.popLast() {
+            guard climbed.insert(next).inserted else { continue }
+            
+            let chain = [next] + containers(of: next)
+            for mover in chain where movers.contains(mover) {
+                guard !free.contains(mover) else { return nil }
+                
+                pending += visited[mover] ?? []
+            }
+            found.formUnion(chain)
+        }
+        
+        return found
+    }
+    
     private static func isPlace(_ id: String, in canon: Canon) -> Bool {
         canon.record(id)?.entity?.isPlace ?? false
     }

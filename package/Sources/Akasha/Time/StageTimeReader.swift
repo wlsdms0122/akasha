@@ -76,19 +76,14 @@ struct StageTimeReader {
     }
     
     /// The constraint a time proposition of stages makes, or its negation; `.unknown` where this stage cannot state
-    /// it. `exists` of a place a free mover may hold leaves what the mover's position decides `.unknown`, which
-    /// `WhereaboutsReader.existing(_:stage:at:isNegated:)` reads.
+    /// it. `exists` at a point is read by `WhereaboutsReader.existing(_:stage:at:isNegated:)`, here only where it fails
+    /// over a window.
     func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
         if isNegated, let failing = failing(proposition) {
             return failing
         }
-        if case let .exists(entity, stage, at) = proposition {
-            guard let point = point(of: at, isNegated: isNegated) else { return [.unknown] }
-            
-            let isPositioned = containment.mayMoveFreely(entity) && !isTimeless(beyond: entity)
-            let beyond = isPositioned ? TimeConstraint.unknown : isNegated ? .never : .always
-            
-            return existing(entity, stage: stage, at: point, isNegated: isNegated, beyond: beyond)
+        if case .exists = proposition {
+            return [.unknown]
         }
         
         return [reading(proposition, isNegated: isNegated)]

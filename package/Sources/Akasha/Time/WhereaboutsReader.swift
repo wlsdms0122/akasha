@@ -32,7 +32,7 @@ struct WhereaboutsReader {
         choices: ChoiceTable,
         reader: TimeFormReader,
         table: PointTable,
-        spans: [PlaceSpan] = []
+        spans: [PlaceSpan]
     ) {
         self.stays = stays
         self.map = map
@@ -42,7 +42,7 @@ struct WhereaboutsReader {
         self.choices = choices
         self.reader = reader
         self.table = table
-        self.spans = spans.filter { containment.mayMoveFreely($0.place) }
+        self.spans = spans
     }
     
     // MARK: - Public
@@ -126,13 +126,15 @@ struct WhereaboutsReader {
     /// point (`beyond(_:within:isNegated:)`). The positions read there meet what the events that span the point
     /// require (`required(within:)`).
     func existing(_ entity: String, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
-        let proposition = Proposition.exists(entity: entity, stage: stage, at: moment)
-        guard
-            containment.mayMoveFreely(entity),
-            !(isNegated && moment.isWindow),
-            let point = stageReader.point(of: moment, isNegated: isNegated)
-        else {
+        guard let point = stageReader.point(of: moment, isNegated: isNegated) else {
+            let proposition = Proposition.exists(entity: entity, stage: stage, at: moment)
+            
             return stageReader.constraints(of: proposition, isNegated: isNegated)
+        }
+        guard containment.mayMoveFreely(entity) else {
+            let beyond = isNegated ? TimeConstraint.never : .always
+            
+            return stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated, beyond: beyond)
         }
         
         var anchor: TimePoint?
@@ -240,22 +242,25 @@ struct WhereaboutsReader {
     
     /// What the records require of the positions the reader reads at its instant: at each instant of the span of a
     /// place an event names, each place that contains that place there exists. Up the place's chain to its first mover
-    /// the event's own constraints read it, and past that mover `beyond(_:within:isNegated:)` does, once for each
-    /// mover.
+    /// the event's own constraints read it, and past that mover `beyond(_:within:isNegated:)` does: for each mover,
+    /// every span past it misses the instant or the places that may contain it there exist.
     private func required(within reader: ContainmentReader) -> [TimeConstraint] {
         let node = reader.node
         let instant = StayInterval(from: node, ending: StayEnding(node: node, atoms: []))
-        var held: [String: TimeConstraint] = [:]
-        var constraints: [TimeConstraint] = []
+        var movers: [String] = []
+        var missed: [String: TimeConstraint] = [:]
         for span in spans {
             guard case let .mover(mover) = containment.climb(from: span.place, to: nil) else { continue }
             
-            let existing = held[mover] ?? reader.definitions.truth(of: beyond(mover, within: reader, isNegated: false))
-            held[mover] = existing
-            constraints.append(span.interval.misses(instant).or(existing))
+            if missed[mover] == nil {
+                movers.append(mover)
+            }
+            missed[mover] = (missed[mover] ?? .always).and(span.interval.misses(instant))
         }
         
-        return constraints
+        return movers.map { mover in
+            (missed[mover] ?? .always).or(beyond(mover, within: reader, isNegated: false))
+        }
     }
     
     /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
