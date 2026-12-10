@@ -6,7 +6,8 @@
 /// The truth of a proposition across the histories the records allow, from a search of the records' constraints with
 /// the proposition's and one with its negation's. A search left with no history proves that no history has that side,
 /// so `true` and `false` are never wrong; a search stopped at its limit proves nothing, and `RelaxedSearch` retries it
-/// over subsets of the records, which can only prove that none is left.
+/// over subsets of the records, which can only prove that none is left. Each truth reads its propositions in a scope of
+/// its own (`RecordTimeReader.scoped(_:)`).
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -82,7 +83,7 @@ struct Supervaluation {
             nodeCount: nodeCount,
             constraints: records.flatMap(\.constraints)
         )
-        let read = reader.noting(proposition, isNegated: isNegated, in: branch)
+        let read = reader.scoped { reader.noting(proposition, isNegated: isNegated, in: branch) }
         // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
         let constraints = read.constraints + read.made.flatMap(\.nodes).map { node in
             TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
@@ -102,16 +103,18 @@ struct Supervaluation {
     /// `required` hold, read as one: a history has it where one alternative and every required one hold together in
     /// it, and lacks it where every alternative fails or one required one does.
     func truth(ofAny alternatives: [Proposition], with required: [Proposition], in branch: String?) -> Truth {
-        let held = required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
-        let holds = alternatives.map { alternative in
-            search.outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
+        reader.scoped {
+            let held = required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
+            let holds = alternatives.map { alternative in
+                search.outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
+            }
+            let failing = alternatives.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) }
+            let fails = [search.outcome(adding: failing)] + required.map { proposition in
+                search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+            }
+            
+            return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
         }
-        let failing = alternatives.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) }
-        let fails = [search.outcome(adding: failing)] + required.map { proposition in
-            search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
-        }
-        
-        return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
     }
     
     /// The truth across the histories of `branch` that one of `picks` holds, each where one of its `alternatives`, or
@@ -121,33 +124,37 @@ struct Supervaluation {
         ofAnyOf picks: [(alternatives: [Proposition], required: [Proposition])],
         in branch: String?
     ) -> Truth {
-        var holds: [SearchOutcome] = []
-        var failing: [TimeConstraint] = []
-        for pick in picks {
-            let held = pick.required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
-            let alternatives = pick.alternatives.map { reader.constraints(of: $0, isNegated: false, in: branch) }
-            for alternative in alternatives.isEmpty ? [[]] : alternatives {
-                holds.append(search.outcome(adding: alternative + held))
+        reader.scoped {
+            var holds: [SearchOutcome] = []
+            var failing: [TimeConstraint] = []
+            for pick in picks {
+                let held = pick.required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
+                let alternatives = pick.alternatives.map { reader.constraints(of: $0, isNegated: false, in: branch) }
+                for alternative in alternatives.isEmpty ? [[]] : alternatives {
+                    holds.append(search.outcome(adding: alternative + held))
+                }
+                
+                let fails = pick.required.map { proposition in
+                    all(reader.constraints(of: proposition, isNegated: true, in: branch))
+                }
+                let missed = pick.alternatives.isEmpty ? [] : [all(pick.alternatives.flatMap { proposition in
+                    reader.constraints(of: proposition, isNegated: true, in: branch)
+                })]
+                failing.append(TimeConstraint(formula: .any((missed + fails).map(\.formula))))
             }
             
-            let fails = pick.required.map { proposition in
-                all(reader.constraints(of: proposition, isNegated: true, in: branch))
-            }
-            let missed = pick.alternatives.isEmpty ? [] : [all(pick.alternatives.flatMap { proposition in
-                reader.constraints(of: proposition, isNegated: true, in: branch)
-            })]
-            failing.append(TimeConstraint(formula: .any((missed + fails).map(\.formula))))
+            return Truth(holds: SearchOutcome(anyOf: holds), fails: search.outcome(adding: failing))
         }
-        
-        return Truth(holds: SearchOutcome(anyOf: holds), fails: search.outcome(adding: failing))
     }
     
     /// The truth across the histories of `branch` that the lapse of `effect`, at `index` of the event, happens for
     /// what it stops, knowing `knowing` for a `learns` effect.
     func truth(ofLapse effect: Effect, at event: String, index: Int, knowing: Knowledge?, in branch: String?) -> Truth {
-        let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
-        
-        return Truth(holds: search.outcome(adding: read.happens), fails: search.outcome(adding: read.fails))
+        reader.scoped {
+            let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
+            
+            return Truth(holds: search.outcome(adding: read.happens), fails: search.outcome(adding: read.fails))
+        }
     }
     
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
@@ -164,9 +171,11 @@ struct Supervaluation {
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
     /// with no history, `false` where the first is, and `open` where both find one.
     private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {
-        Truth(
-            holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
-            fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
-        )
+        reader.scoped {
+            Truth(
+                holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
+                fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+            )
+        }
     }
 }

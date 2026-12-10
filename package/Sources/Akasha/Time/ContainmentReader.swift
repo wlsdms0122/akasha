@@ -5,8 +5,8 @@
 
 /// Reads whether a place contains another at one instant in one history. The climb up `within` decides alone until it
 /// meets a mover; past one it reads a truth node (`TruthDefinitions`) for the mover's `located` holding, or failing,
-/// named by place, mover and polarity, so a reading that comes back to a mover reads the node being defined. A node
-/// only implies what it stands for, so each polarity has a node of its own.
+/// named by place, mover, polarity and instant, so a reading that comes back to a mover reads the node being defined.
+/// A node only implies what it stands for, so each polarity has a node of its own.
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
@@ -15,21 +15,21 @@ struct ContainmentReader {
     private let containment: PlaceContainment
     /// The truth nodes the reading defines, and their definitions.
     let definitions: TruthDefinitions
-    /// By stage of a free mover, the node of its position at the instant; `nil` where none is read there.
-    private let positions: [StageKey: Int]?
+    /// The anchor whose point is the instant, where the reading reads at one.
+    private let anchor: TimePoint?
     
     // MARK: - Initializer
     init(
         node: Int,
         whereabouts: WhereaboutsReader,
         containment: PlaceContainment,
-        positions: [StageKey: Int]?,
+        anchor: TimePoint?,
         definitions: TruthDefinitions
     ) {
         self.node = node
         self.whereabouts = whereabouts
         self.containment = containment
-        self.positions = positions
+        self.anchor = anchor
         self.definitions = definitions
     }
     
@@ -58,9 +58,23 @@ struct ContainmentReader {
         containing(place, other, isNegated: true)
     }
     
-    /// The node of the position of a free mover's stage at the instant; `nil` where none is read there.
-    func position(of key: StageKey) -> Int? {
-        positions?[key]
+    /// The node of the position of a free mover's stage at the instant, and where it agrees with the stage's other
+    /// positions (`PositionBook`); `nil` for a stage of another entity.
+    func position(of key: StageKey) -> (node: Int, agreement: TimeConstraint)? {
+        whereabouts.position(of: key, at: node, anchor: anchor)
+    }
+    
+    /// A reader of the same reading at the instant `other`, sharing its truth nodes; this one at its own instant.
+    func reading(at other: Int) -> ContainmentReader {
+        guard other != node else { return self }
+        
+        return ContainmentReader(
+            node: other,
+            whereabouts: whereabouts,
+            containment: containment,
+            anchor: nil,
+            definitions: definitions
+        )
     }
     
     /// Where the position `position` names is a place `place` contains at the instant, or, negated, where it is not
@@ -109,7 +123,7 @@ struct ContainmentReader {
     /// Where `located` of the mover at `place` holds at the instant, or fails: a node for each polarity, standing for
     /// the mover's reading one mover further up.
     private func moving(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
-        definitions.truth(named: [place, mover, isNegated ? "failing" : "holding"]) {
+        definitions.truth(named: [place, mover, isNegated ? "failing" : "holding", String(node)]) {
             whereabouts.placing(mover, in: place, within: self, isNegated: isNegated)
         }
     }

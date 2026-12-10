@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "at the dinner's end the cabin lies off harbor B, as the strait's four days would keep mira from harbor A an hour later",
+   "truth": "false"
+  },
+  {
+   "label": "mira in the cabin at the dinner's end is not in harbor B",
+   "truth": "false"
+  },
+  {
+   "label": "at the dinner's start the ship may still lie in harbor B, as the trip leaves at its end",
+   "truth": "open"
+  },
+  {
+   "label": "at an instant of the dinner's hour the ship may lie in harbor B",
+   "truth": "open"
+  },
+  {
+   "label": "the statement holds",
+   "truth": "true"
+  }
+ ]
+}
