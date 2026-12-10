@@ -5,9 +5,9 @@
 
 /// Reads `located` in the stage the reference means: `false` where none holds the instant, `true` where a stay at a
 /// place `place` contains holds it, `false` where a stay elsewhere lies nearer than the travel time, and otherwise the
-/// stage's position (`ChoiceTable`). Each polarity is written on its own; the holding side reads the weakest travel
-/// time a trip may have, the failing side the strongest. A mover's stays, and a stay at a place that may move, are read
-/// through truth nodes (`TruthDefinitions`).
+/// stage's position (`ChoiceTable`, a free mover's `PositionBook`). Each polarity is written on its own; the holding
+/// side reads the weakest travel time a trip may have, the failing side the strongest. A mover's stays, and a stay at
+/// a place that may move, are read through truth nodes (`TruthDefinitions`).
 struct WhereaboutsReader {
     // MARK: - Property
     private let stays: StayTable
@@ -18,7 +18,7 @@ struct WhereaboutsReader {
     private let choices: ChoiceTable
     private let reader: TimeFormReader
     private let table: PointTable
-    /// The positions of free movers that readings read at instants other than their own.
+    /// The positions of free movers, which every reading reads.
     private let book: PositionBook
     
     // MARK: - Initializer
@@ -30,7 +30,8 @@ struct WhereaboutsReader {
         travel: TravelTime,
         choices: ChoiceTable,
         reader: TimeFormReader,
-        table: PointTable
+        table: PointTable,
+        book: PositionBook
     ) {
         self.stays = stays
         self.map = map
@@ -40,7 +41,7 @@ struct WhereaboutsReader {
         self.choices = choices
         self.reader = reader
         self.table = table
-        self.book = PositionBook(choices: choices, table: table)
+        self.book = book
     }
     
     // MARK: - Public
@@ -82,12 +83,15 @@ struct WhereaboutsReader {
         }
         let reader = reader(at: point.node, anchor: anchor)
         for (key, held) in zip(stages, guards) {
-            let position = reader.position(of: key)?.node ?? choices.position(of: key, at: anchor)
-            var body = isNegated
-                ? failing(key, place: place, at: position, within: reader)
-                : holding(key, place: place, at: position, within: reader)
-            if entity == place {
-                body = isNegated ? .never : .always
+            var body = isNegated ? TimeConstraint.never : .always
+            if entity != place {
+                // A free mover's position agrees with the stage's other positions.
+                let read = reader.position(of: key)
+                let position = read?.node ?? choices.position(of: key, at: anchor)
+                body = isNegated
+                    ? failing(key, place: place, at: position, within: reader)
+                    : holding(key, place: place, at: position, within: reader)
+                body = body.and(read?.agreement ?? .always)
             }
             result = result.or(TimeConstraint(point.atoms + held).and(body))
         }
@@ -112,7 +116,7 @@ struct WhereaboutsReader {
         guard let place, key.entity != place else { return held }
         guard containment.run(of: place) != nil else { return .unknown }
         
-        let reader = reader(at: node, anchor: nil, isRead: false, isBooked: true)
+        let reader = reader(at: node, anchor: nil)
         let result = held.and(holding(key, place: place, at: presence.position, within: reader))
         
         return reader.definitions.constraints.reduce(result) { $0.and($1) }
@@ -134,7 +138,7 @@ struct WhereaboutsReader {
             result = TimeConstraint(alternatives: guards).negation()
         }
         for (key, held) in zip(stages, guards) {
-            // Where the position is read, it agrees with the stage's other positions.
+            // A free mover's position agrees with the stage's other positions.
             let position = reader.position(of: key)
             let body = isNegated
                 ? failing(key, place: place, at: position?.node, within: reader)
@@ -143,6 +147,12 @@ struct WhereaboutsReader {
         }
         
         return result
+    }
+    
+    /// The node of the position of a free mover's stage at the instant `node`, the point of `anchor` where it is one,
+    /// and where it agrees with the stage's other positions (`PositionBook`); `nil` for a stage of another entity.
+    func position(of key: StageKey, at node: Int, anchor: TimePoint?) -> (node: Int, agreement: TimeConstraint)? {
+        book.position(of: key, at: node, anchor: anchor, in: choices.branch)
     }
     
     /// The constraints that no history puts a place inside a place it contains, for each stay of a place the event
@@ -158,7 +168,7 @@ struct WhereaboutsReader {
                         continue
                     }
                     
-                    let reader = reader(at: from, anchor: nil, isRead: false)
+                    let reader = reader(at: from, anchor: nil)
                     let apart = reader.failing(entity, stay.place)
                     constraints.append(meaning(stay, key, isNegated: true).or(apart))
                     constraints += reader.definitions.constraints
@@ -228,7 +238,7 @@ struct WhereaboutsReader {
             }
             for presence in choices.presences(of: reading.key) {
                 let node = presence.instant
-                let reader = reader(at: node, anchor: nil, isRead: false, isBooked: true)
+                let reader = reader(at: node, anchor: nil)
                 let missed = reading.window.misses(from: node, to: node)
                     .or(failing(reading.key, place: place, at: presence.position, within: reader))
                 constraints.append(missed.or(reading.others))
@@ -294,7 +304,7 @@ struct WhereaboutsReader {
                 for link in chain {
                     outside = outside.or(link.outside(read.node))
                 }
-                let reader = reader(at: read.node, anchor: read.anchor, isRead: read.anchor != nil, isBooked: true)
+                let reader = reader(at: read.node, anchor: read.anchor)
                 constraints.append(outside.or(failing(key, place: place, at: read.position, within: reader)))
                 constraints += reader.definitions.constraints
             }
@@ -485,8 +495,7 @@ struct WhereaboutsReader {
     }
     
     /// Where the stage's position `position` is a place `place` contains at the reader's instant, or is not. A mover's
-    /// position is never inside itself; a free mover's that is not read there is not known, and a mover that is never
-    /// moved has none, as a lasting stay always holds it.
+    /// position is never inside itself, and a mover that is never moved has none, as a lasting stay always holds it.
     private func positioned(
         _ key: StageKey,
         at position: Int?,
@@ -494,7 +503,7 @@ struct WhereaboutsReader {
         within reader: ContainmentReader,
         isNegated: Bool
     ) -> TimeConstraint {
-        guard let position else { return containment.free.contains(key.entity) ? .unknown : .never }
+        guard let position else { return .never }
         
         let excluded = containment.movers.contains(key.entity) ? key.entity : nil
         
@@ -524,34 +533,14 @@ struct WhereaboutsReader {
         return result
     }
     
-    /// A reader of containment at `node`, with each free mover's position at the anchor's point, or at a node of its
-    /// own without one; where `isRead` is false, with none, or with `isBooked` those the book keeps for `node`. Its
-    /// readers at other instants read positions from the book (`PositionBook`).
-    private func reader(
-        at node: Int,
-        anchor: TimePoint?,
-        isRead: Bool = true,
-        isBooked: Bool = false
-    ) -> ContainmentReader {
-        var positions: [StageKey: Int]?
-        if isRead {
-            var nodes: [StageKey: Int] = [:]
-            for mover in containment.free.sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
-                for key in map.stages(meant: mover, stage: nil, at: nil) {
-                    nodes[key] = choices.position(of: key, at: anchor)
-                }
-            }
-            positions = nodes
-        }
-        
-        return ContainmentReader(
+    /// A reader of containment at `node`, the point of `anchor` where it is one.
+    private func reader(at node: Int, anchor: TimePoint?) -> ContainmentReader {
+        ContainmentReader(
             node: node,
             whereabouts: self,
             containment: containment,
-            own: positions.map { (node: node, positions: $0) },
-            definitions: TruthDefinitions(table: table),
-            book: book,
-            isBooked: !isRead && isBooked
+            anchor: anchor,
+            definitions: TruthDefinitions(table: table)
         )
     }
     

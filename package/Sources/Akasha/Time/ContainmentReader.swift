@@ -15,31 +15,22 @@ struct ContainmentReader {
     private let containment: PlaceContainment
     /// The truth nodes the reading defines, and their definitions.
     let definitions: TruthDefinitions
-    /// The instant the reading reads at and, by stage of a free mover, the node of its position there; `nil` where it
-    /// reads none.
-    private let own: (node: Int, positions: [StageKey: Int])?
-    /// The positions readings read at other instants, which a reader at such an instant reads.
-    private let book: PositionBook?
-    /// Whether the positions at the instant are read from the book.
-    private let isBooked: Bool
+    /// The anchor whose point is the instant, where the reading reads at one.
+    private let anchor: TimePoint?
     
     // MARK: - Initializer
     init(
         node: Int,
         whereabouts: WhereaboutsReader,
         containment: PlaceContainment,
-        own: (node: Int, positions: [StageKey: Int])?,
-        definitions: TruthDefinitions,
-        book: PositionBook? = nil,
-        isBooked: Bool = false
+        anchor: TimePoint?,
+        definitions: TruthDefinitions
     ) {
         self.node = node
         self.whereabouts = whereabouts
         self.containment = containment
-        self.own = own
+        self.anchor = anchor
         self.definitions = definitions
-        self.book = book
-        self.isBooked = isBooked
     }
     
     // MARK: - Public
@@ -68,19 +59,12 @@ struct ContainmentReader {
     }
     
     /// The node of the position of a free mover's stage at the instant, and where it agrees with the stage's other
-    /// positions (`PositionBook`); `nil` where none is read there.
+    /// positions (`PositionBook`); `nil` for a stage of another entity.
     func position(of key: StageKey) -> (node: Int, agreement: TimeConstraint)? {
-        guard isBooked else {
-            guard let own, own.node == node else { return nil }
-            
-            return own.positions[key].map { (node: $0, agreement: .always) }
-        }
-        
-        return book?.position(of: key, at: node, own: own)
+        whereabouts.position(of: key, at: node, anchor: anchor)
     }
     
-    /// A reader of the same reading at the instant `other`, sharing its truth nodes, which reads the positions there
-    /// from the book; this one at its own instant. Without a book it reads no position at `other`.
+    /// A reader of the same reading at the instant `other`, sharing its truth nodes; this one at its own instant.
     func reading(at other: Int) -> ContainmentReader {
         guard other != node else { return self }
         
@@ -88,10 +72,8 @@ struct ContainmentReader {
             node: other,
             whereabouts: whereabouts,
             containment: containment,
-            own: own,
-            definitions: definitions,
-            book: book,
-            isBooked: book != nil
+            anchor: nil,
+            definitions: definitions
         )
     }
     

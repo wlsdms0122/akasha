@@ -3,71 +3,82 @@
 //  Akasha
 //
 
-/// The positions of free movers' stages that readings read at instants other than their own: one node for each stage
-/// and instant, the one `ChoiceTable` keeps where the records read one there, and, as a history fixes one position at
-/// an instant, where it agrees with each other position of the stage. A class, as every reading of one branch shares
-/// it, so readings searched together read one position at one instant.
+/// The positions of free movers' stages, which every reading reads, at its own instant too: one node for each stage
+/// and instant, the one `ChoiceTable` keeps at an anchor, and, as a history fixes one position at an instant, where it
+/// agrees with each other position of the stage. A class, as every reading shares it, so readings searched together
+/// read one position at one instant; a search drops the entries it makes (`scoped(_:)`).
 final class PositionBook {
     // MARK: - Property
     private let choices: ChoiceTable
     private let table: PointTable
-    /// By stage, the instants and positions read so far, the records' anchors and presences first, each with where it
-    /// agrees with those before it.
-    private var read: [StageKey: [(instant: Int, position: Int, agreement: TimeConstraint)]] = [:]
+    /// The places a `location` effect moves (`PlaceContainment.free`).
+    private let free: Set<String>
+    /// By branch and stage, the instants and positions read so far, the records' anchors and presences first, each
+    /// with the anchor whose choice it is and where it agrees with those before it.
+    private var read: [
+        String?: [StageKey: [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint)]]
+    ] = [:]
     
     // MARK: - Initializer
-    init(choices: ChoiceTable, table: PointTable) {
+    init(choices: ChoiceTable, table: PointTable, free: Set<String>) {
         self.choices = choices
         self.table = table
+        self.free = free
     }
     
     // MARK: - Public
-    /// The node of the stage's position at the instant `node`, and where it agrees with each other position of the
-    /// stage: those read before it, and the one the reading reads at its own instant (`own`).
+    /// The node of the position in `branch` of a free mover's stage at the instant `node`, or at `anchor`'s point, and
+    /// where it agrees with each other position of the stage read before it; `nil` for a stage of another entity.
     func position(
         of key: StageKey,
         at node: Int,
-        own: (node: Int, positions: [StageKey: Int])?
-    ) -> (node: Int, agreement: TimeConstraint) {
-        let owned = own.flatMap { own in own.positions[key].map { (instant: own.node, position: $0) } }
-        if let owned, owned.instant == node {
-            return (node: owned.position, agreement: .always)
+        anchor: TimePoint?,
+        in branch: String?
+    ) -> (node: Int, agreement: TimeConstraint)? {
+        guard free.contains(key.entity) else { return nil }
+        
+        let choices = choices.reading(in: branch)
+        var known = read[branch]?[key] ?? known(of: key, in: choices)
+        let found = anchor.map { given in known.first { $0.anchor == given } } ?? known.first { $0.instant == node }
+        if let found {
+            return (node: found.position, agreement: found.agreement)
         }
         
-        let entry = entry(of: key, at: node)
-        guard let owned else { return (node: entry.position, agreement: entry.agreement) }
-        
-        let agreement = Self.agreement(node, entry.position, owned.instant, owned.position)
-        
-        return (node: entry.position, agreement: entry.agreement.and(agreement))
-    }
-    
-    // MARK: - Private
-    /// The stage's position at the instant `node` as the book keeps it, made where none is kept yet.
-    private func entry(of key: StageKey, at node: Int) -> (position: Int, agreement: TimeConstraint) {
-        var known = read[key] ?? known(of: key)
-        if let found = known.first(where: { $0.instant == node }) {
-            return (position: found.position, agreement: found.agreement)
-        }
-        
-        let position = table.makeNode()
+        // At an anchor no record reads, the position is a choice the reading makes (`ChoiceLog`).
+        let position = anchor.map { choices.position(of: key, at: $0) } ?? table.makeNode()
         let agreement = known.reduce(TimeConstraint.always) { agreement, other in
             agreement.and(Self.agreement(node, position, other.instant, other.position))
         }
-        known.append((instant: node, position: position, agreement: agreement))
-        read[key] = known
+        known.append((instant: node, anchor: anchor, position: position, agreement: agreement))
+        read[branch, default: [:]][key] = known
         
-        return (position: position, agreement: agreement)
+        return (node: position, agreement: agreement)
     }
     
-    /// The positions of the stage the records read, at their anchors and presences.
-    private func known(of key: StageKey) -> [(instant: Int, position: Int, agreement: TimeConstraint)] {
-        var known = choices.anchors(of: key).map { anchor in
-            (instant: table.node(anchor), position: choices.position(of: key, at: anchor))
-        }
-        known += choices.presences(of: key)
+    /// What `read` gives, the positions it reads made for it alone: the book keeps those made before.
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        let outer = self.read
+        defer { self.read = outer }
         
-        return known.map { (instant: $0.instant, position: $0.position, agreement: TimeConstraint.always) }
+        return read()
+    }
+    
+    // MARK: - Private
+    /// The positions of the stage the records read, at their anchors and presences.
+    private func known(
+        of key: StageKey,
+        in choices: ChoiceTable
+    ) -> [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint)] {
+        let anchored = choices.anchors(of: key).map { anchor in
+            (instant: table.node(anchor), anchor: Optional(anchor), position: choices.position(of: key, at: anchor))
+        }
+        let present = choices.presences(of: key).map { presence in
+            (instant: presence.instant, anchor: TimePoint?.none, position: presence.position)
+        }
+        
+        return (anchored + present).map {
+            (instant: $0.instant, anchor: $0.anchor, position: $0.position, agreement: TimeConstraint.always)
+        }
     }
     
     /// That two positions agree: their instants differ, or they are one instant and one place. The alternatives
