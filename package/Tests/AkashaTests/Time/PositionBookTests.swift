@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The positions of free movers every reading of `located` reads, at its own instant too.
+/// The positions every reading of `located` reads, at its own instant too, and the rules that bind them.
 @Suite("Position Book Tests")
 struct PositionBookTests {
     // MARK: - Property
@@ -28,6 +28,20 @@ struct PositionBookTests {
         )
     ]
     
+    /// A statement that reads where mira is at the start of `ev_a`.
+    private static let atStart = TimeFixture.statement(
+        "st_a",
+        #"{"located": {"entity": "mira", "place": "pl_ship", "at": {"event": "ev_a", "point": "start"}}}"#
+    )
+    
+    /// A rule, which the tests read as `inFirstPlace(_:_:_:_:)` does.
+    private static let rule = PositionRule(
+        place: "pl_harbor",
+        window: StageWindow(definitions: [], lowers: [], uppers: []),
+        missed: .never,
+        chain: []
+    )
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -39,8 +53,8 @@ struct PositionBookTests {
         let node = read.table.node(.event("ev_a", .start))
         
         // When
-        let first = try #require(read.sut.position(of: read.ship, at: node, anchor: nil, in: nil))
-        let second = try #require(read.sut.position(of: read.ship, at: node, anchor: nil, in: nil))
+        let first = try #require(position(read.sut, read.ship, at: node, anchor: nil))
+        let second = try #require(position(read.sut, read.ship, at: node, anchor: nil))
         
         // Then
         #expect(first.node == second.node)
@@ -55,8 +69,8 @@ struct PositionBookTests {
         let node = read.table.node(point)
         
         // When
-        let anchored = try #require(read.sut.position(of: read.ship, at: node, anchor: point, in: nil))
-        let unanchored = try #require(read.sut.position(of: read.ship, at: node, anchor: nil, in: nil))
+        let anchored = try #require(position(read.sut, read.ship, at: node, anchor: point))
+        let unanchored = try #require(position(read.sut, read.ship, at: node, anchor: nil))
         
         // Then
         #expect(anchored.node == read.choices.position(of: read.ship, at: point))
@@ -70,10 +84,10 @@ struct PositionBookTests {
         let read = try reading()
         let point = TimePoint.event("ev_a", .start)
         let node = read.table.node(point)
-        let first = try #require(read.sut.position(of: read.ship, at: node, anchor: nil, in: nil))
+        let first = try #require(position(read.sut, read.ship, at: node, anchor: nil))
         
         // When
-        let noted = read.choices.noting { read.sut.position(of: read.ship, at: node, anchor: point, in: nil) }
+        let noted = read.choices.noting { position(read.sut, read.ship, at: node, anchor: point) }
         
         // Then
         let chosen = try #require(noted.result)
@@ -98,8 +112,8 @@ struct PositionBookTests {
         let end = read.table.node(.event("ev_a", .end))
         
         // When
-        let first = try #require(read.sut.position(of: read.ship, at: start, anchor: nil, in: nil))
-        let second = try #require(read.sut.position(of: read.ship, at: end, anchor: nil, in: nil))
+        let first = try #require(position(read.sut, read.ship, at: start, anchor: nil))
+        let second = try #require(position(read.sut, read.ship, at: end, anchor: nil))
         
         // Then
         let firstWithAnchor = agreement(start, first.node, read.anchored.node, read.anchored.position)
@@ -120,11 +134,11 @@ struct PositionBookTests {
         // When
         let scope = read.sut.scoped {
             (
-                first: read.sut.position(of: read.ship, at: start, anchor: nil, in: nil),
-                second: read.sut.position(of: read.ship, at: start, anchor: nil, in: nil)
+                first: position(read.sut, read.ship, at: start, anchor: nil),
+                second: position(read.sut, read.ship, at: start, anchor: nil)
             )
         }
-        let next = read.sut.scoped { read.sut.position(of: read.ship, at: end, anchor: nil, in: nil) }
+        let next = read.sut.scoped { position(read.sut, read.ship, at: end, anchor: nil) }
         
         // Then
         let first = try #require(scope.first)
@@ -135,40 +149,130 @@ struct PositionBookTests {
         #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
-    @Test("a stage of an entity no location effect moves has no position in the book")
-    func readsNoneOfOthers() throws {
+    @Test("a place no location effect moves has no position in the book, and a person has one")
+    func readsNoneOfFixedPlaces() throws {
         // Given
         let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let harbor = StageKey(entity: "pl_harbor", start: nil)
         let mira = StageKey(entity: "mira", start: nil)
         
         // When
-        let position = read.sut.position(of: mira, at: read.table.node(.event("ev_a", .start)), anchor: nil, in: nil)
+        let fixed = position(read.sut, harbor, at: node, anchor: nil)
+        let person = position(read.sut, mira, at: node, anchor: nil)
         
         // Then
-        #expect(position == nil)
+        #expect(fixed == nil)
+        #expect(person != nil)
+    }
+    
+    @Test("the records' positions agree with those before them, as a position read later does")
+    func agreesAmongRecords() throws {
+        // Given
+        let read = try reading(Self.records + [Self.atStart])
+        let points: [TimePoint] = [.event("ev_a", .start), .event("ev_b", .end)].sorted { point, other in
+            read.choices.position(of: read.ship, at: point) < read.choices.position(of: read.ship, at: other)
+        }
+        
+        // When
+        let first = try #require(position(read.sut, read.ship, at: read.table.node(points[0]), anchor: points[0]))
+        let second = try #require(position(read.sut, read.ship, at: read.table.node(points[1]), anchor: points[1]))
+        
+        // Then
+        let withFirst = agreement(read.table.node(points[1]), second.node, read.table.node(points[0]), first.node)
+        #expect(first.node == read.choices.position(of: read.ship, at: points[0]))
+        #expect(described(first.agreement) == described(.always))
+        #expect(described(second.agreement) == described(TimeConstraint.always.and(withFirst)))
+    }
+    
+    @Test("a rule binds the positions read after it in the search that reads it, and the records' read before it")
+    func bindsLaterPositions() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        
+        // When
+        let bound = read.sut.scoped {
+            let binding = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: Self.inFirstPlace)
+            
+            return (binding: binding, later: position(read.sut, read.ship, at: node, anchor: nil))
+        }
+        
+        // Then
+        let later = try #require(bound.later)
+        let elsewhere = ChoiceTable.position(later.node, in: 1...1, isNegated: true)
+        let anchoredElsewhere = ChoiceTable.position(read.anchored.position, in: 1...1, isNegated: true)
+        #expect(outcome(read.table, [bound.binding, later.agreement, elsewhere]) == .empty)
+        #expect(outcome(read.table, [bound.binding, anchoredElsewhere]) == .empty)
+        #expect(outcome(read.table, [later.agreement, elsewhere]) == .found)
+    }
+    
+    @Test("a rule binds no position in another search, nor in the next scope")
+    func bindsNoOtherSearch() throws {
+        // Given
+        let read = try reading()
+        let start = read.table.node(.event("ev_a", .start))
+        let end = read.table.node(.event("ev_a", .end))
+        
+        // When
+        let other = read.sut.scoped {
+            _ = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: Self.inFirstPlace)
+            
+            return position(read.sut, read.ship, at: start, anchor: nil)
+        }
+        let next = read.sut.scoped { position(read.sut, read.ship, at: end, anchor: nil) }
+        
+        // Then
+        let found = try #require(other)
+        let later = try #require(next)
+        let elsewhere = ChoiceTable.position(found.node, in: 1...1, isNegated: true)
+        let withAnchor = agreement(end, later.node, read.anchored.node, read.anchored.position)
+        #expect(outcome(read.table, [found.agreement, elsewhere]) == .found)
+        #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
     // MARK: - Public
     // MARK: - Private
+    /// That the position is the place numbered 1, wherever the rule binds it.
+    private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
+        -> TimeConstraint {
+        ChoiceTable.position(position, in: 1...1, isNegated: false)
+    }
+    
     /// A book over the records' choices, the ship's one stage, and its position the records read at the end of `ev_b`.
-    private func reading() throws -> (
+    private func reading(_ records: [String] = Self.records) throws -> (
         sut: PositionBook,
         ship: StageKey,
         table: PointTable,
         choices: ChoiceTable,
         anchored: (node: Int, position: Int)
     ) {
-        let canon = try fixture.canon(Self.records)
+        let canon = try fixture.canon(records)
         let table = PointTable()
         let map = StageMap(canon: canon, table: table)
         let containment = PlaceContainment(canon: canon)
         let choices = ChoiceTable(canon: canon, map: map, table: table, movers: containment.free)
         let ship = try #require(map.stages(meant: "pl_ship", stage: nil, at: nil).first)
-        let sut = PositionBook(choices: choices, table: table, free: containment.free)
+        let sut = PositionBook(choices: choices, table: table, containment: containment)
         let anchor = TimePoint.event("ev_b", .end)
         let anchored = (node: table.node(anchor), position: choices.position(of: ship, at: anchor))
         
         return (sut: sut, ship: ship, table: table, choices: choices, anchored: anchored)
+    }
+    
+    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them.
+    private func position(
+        _ book: PositionBook,
+        _ key: StageKey,
+        at node: Int,
+        anchor: TimePoint?
+    ) -> (node: Int, agreement: TimeConstraint)? {
+        book.position(of: key, at: node, anchor: anchor, in: nil, meeting: Self.inFirstPlace)
+    }
+    
+    /// What a search of `constraints` alone finds.
+    private func outcome(_ table: PointTable, _ constraints: [TimeConstraint]) -> SearchOutcome {
+        TimeNetwork(nodeCount: table.count, constraints: constraints).outcome
     }
     
     /// That the instants differ, or are one and the positions too, as the book writes it.

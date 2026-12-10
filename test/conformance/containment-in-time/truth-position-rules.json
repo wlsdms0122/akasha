@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "the ship is in harbor A at no instant of day 12, so not at the dinner's start",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "oren is in harbor A at no instant of day 12, so not at the dinner's start",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "ev_e is the instant of ev_g, when the ship is not at the dock",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_dock",
+     "at": "ev_e"
+    }
+   }
+  },
+  {
+   "label": "ev_g is the instant of ev_e, when oren is in harbor A and so not at sea",
+   "proposition": {
+    "located": {
+     "entity": "oren",
+     "place": "pl_sea",
+     "at": "ev_g"
+    }
+   }
+  }
+ ]
+}
