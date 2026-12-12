@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "the ship holding the cabin at the dinner lies in no harbor that is gone",
+   "truth": "false"
+  },
+  {
+   "label": "the cabin exists at the dinner held in it",
+   "truth": "true"
+  },
+  {
+   "label": "the cabin lies in the sunken harbor at the dinner in no history",
+   "truth": "false"
+  },
+  {
+   "label": "a guest at the dinner is not in the sunken harbor",
+   "truth": "false"
+  },
+  {
+   "label": "an instant of the same hour that no event in the cabin holds binds the ship to nothing",
+   "truth": "open"
+  },
+  {
+   "label": "the sunken harbor does not exist at the dinner",
+   "truth": "false"
+  }
+ ]
+}

@@ -64,11 +64,6 @@ struct RecordTimeReader {
                 containment: containment,
                 stays: stays
             )
-            let spans = containment.free.isEmpty ? [] : canon.records.flatMap { record -> [PlaceSpan] in
-                guard let event = record.event, event.holds(in: branch) else { return [] }
-                
-                return stageReader.spans(of: event, id: record.id).filter { containment.mayMoveFreely($0.place) }
-            }
             let whereaboutsReader = WhereaboutsReader(
                 stays: stays,
                 map: branchMap,
@@ -78,7 +73,6 @@ struct RecordTimeReader {
                 choices: branchChoices,
                 reader: reader,
                 table: table,
-                spans: spans,
                 book: book
             )
             stageReaders[branch] = stageReader
@@ -404,11 +398,13 @@ struct RecordTimeReader {
             }
         }
         // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
-        // place the event names exists where the places that contain it there do.
+        // place the event names exists where the places that contain it there do, by their stays and, as rules of the
+        // book, their positions.
         for branch in branches where event.holds(in: branch) {
             constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
             constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
+            constraints += whereaboutsReaders[branch]?.requiring(event, id: record.id) ?? []
         }
         
         return RecordTime(

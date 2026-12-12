@@ -29,6 +29,8 @@
    "answer": "truth-ship-dinner-answer.json"},
   {"ask": "truth", "input": "truth-position-rules.json", "with": "with-position-rules.json", "status": 0,
    "answer": "truth-position-rules-answer.json"},
+  {"ask": "truth", "input": "truth-sunken-dinner.json", "with": "with-sunken-dinner.json", "status": 0,
+   "answer": "truth-sunken-dinner-answer.json"},
   {"batch": "batch-rite.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_rite", "ev_tree_falls"]},
   {"batch": "batch-lift.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_lift"]},
   {"batch": "batch-flood.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_flood", "ev_sail"]},
