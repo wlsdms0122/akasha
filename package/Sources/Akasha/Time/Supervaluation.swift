@@ -74,6 +74,20 @@ struct Supervaluation {
         search.outcome(adding: added) != .empty
     }
     
+    /// Whether some history of `branch` that also meets `added` has the two stays of the stage not failing `travel`,
+    /// the search for the negation of the pair's failure: where none is left, the pair fails in every history, as a
+    /// truth `true` is read (`RecordTimeReader.travelling(_:of:isNegated:in:)`).
+    func outcome(
+        ofPassing pair: (first: Whereabout, second: Whereabout),
+        of key: StageKey,
+        in branch: String?,
+        adding added: [TimeConstraint]
+    ) -> SearchOutcome {
+        reader.scoped {
+            search.outcome(adding: reader.travelling(pair, of: key, isNegated: true, in: branch) + added)
+        }
+    }
+    
     /// The histories in which the proposition is true, or false where negated, in `branch`: every solution of every
     /// record's constraints with those the proposition or its negation makes, and the choices they make, those read for
     /// what no record reads numbered as the solutions number them. `nil` where the search leaves choices unvisited, as

@@ -125,6 +125,57 @@ struct WhereaboutsReader {
         return reader.definitions.constraints.reduce(result) { $0.and($1) }
     }
     
+    /// Where the two stays of the stage fail `travel` in one history, or, negated, where they do not. In each order,
+    /// the earlier ending by the later's start, the later rules out the stage at the earlier's place at its end as it
+    /// rules out `located` (`nearness`); where they share an instant, which one the trip leaves is not read, so neither
+    /// place contains the other at an end of either. No explained move lies between the two stays.
+    func travelling(
+        _ pair: (first: Whereabout, second: Whereabout),
+        of key: StageKey,
+        isNegated: Bool
+    ) -> [TimeConstraint] {
+        let (first, second) = pair
+        let ends = [first.from, first.to, second.from, second.to].compactMap { $0 }
+        guard let node = ends.first else { return [.unknown] }
+        
+        let root = reader(at: node, anchor: nil)
+        var ordered = isNegated ? TimeConstraint.always : .never
+        for (earlier, later) in [(first, second), (second, first)] {
+            guard let ending = earlier.ending, let start = later.from else { continue }
+            
+            let order = TimeConstraint(ending.atoms + [.difference(from: start, to: ending.node, most: Bound(0))])
+            let near = nearness(
+                of: later,
+                key,
+                to: earlier.place,
+                within: root.reading(at: ending.node),
+                isNegated: isNegated
+            )
+            ordered = isNegated ? ordered.and(order.negation().or(near)) : ordered.or(order.and(near))
+        }
+        var shared = isNegated ? TimeConstraint.always : .never
+        var apart = isNegated ? TimeConstraint.never : .always
+        for end in ends {
+            let reader = root.reading(at: end)
+            let trip = (stay: reader, place: reader)
+            let near = nearness(of: second, key, to: first.place, within: reader, isNegated: isNegated)
+            if isNegated {
+                shared = shared.and(first.outside(end).or(second.outside(end)).or(near))
+                apart = apart.or(nesting(first.place, second.place, on: trip))
+            } else {
+                shared = shared.or(first.inside(end).and(second.inside(end)).and(near))
+                apart = apart.and(self.apart(first.place, second.place, on: trip))
+            }
+        }
+        let meant = meaning(first, key, isNegated: isNegated)
+        let crossed = crossing(pair, key, isNegated: !isNegated)
+        let result = isNegated
+            ? meant.or(meaning(second, key, isNegated: true)).or(crossed).or(ordered.and(apart.or(shared)))
+            : meant.and(meaning(second, key, isNegated: false)).and(crossed).and(ordered.or(apart.and(shared)))
+        
+        return [result] + root.definitions.constraints
+    }
+    
     /// The constraint `exists` makes, or its negation (`StageTimeReader`), with what the position of a free mover that
     /// may hold the entity decides read at the point: each place that may contain the entity and is not timeless
     /// contains it there only where a stage of it holds the point; negated, one does and no stage of it holds the
@@ -630,19 +681,54 @@ struct WhereaboutsReader {
             
             let start = table.node(.event(event, .start))
             let end = table.node(.event(event, .end))
-            let isOwn = stay.event == move.event && stay.isLocation
-            let isParticipant = stay.event == move.event && !stay.isLocation
-            let before = isOwn ? .never : isParticipant ? .always : stay.ended(by: start)
-            let after = isOwn ? .always : stay.started(from: end)
+            let side = side(of: stay, around: move, at: event)
             let later = TimeConstraint([.difference(from: node, to: end, most: Bound(0))])
             let earlier = TimeConstraint([.difference(from: start, to: node, most: Bound(0))])
-            let crossed = before.and(later).or(after.and(earlier))
+            let crossed = side.before.and(later).or(side.after.and(earlier))
             result = isNegated
                 ? result.and(meaning(move, key, isNegated: true).or(crossed.negation()))
                 : result.or(meaning(move, key, isNegated: false).and(crossed))
         }
         
         return result
+    }
+    
+    /// Where an explained move of the stage lies between the two stays: one is before it and the other after it.
+    /// Negated, where none does.
+    private func crossing(
+        _ pair: (first: Whereabout, second: Whereabout),
+        _ key: StageKey,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        var result = isNegated ? TimeConstraint.always : .never
+        for move in stays(of: key) where move.isExplained {
+            guard let event = move.event else { continue }
+            
+            let first = side(of: pair.first, around: move, at: event)
+            let second = side(of: pair.second, around: move, at: event)
+            let crossed = first.before.and(second.after).or(second.before.and(first.after))
+            result = isNegated
+                ? result.and(meaning(move, key, isNegated: true).or(crossed.negation()))
+                : result.or(meaning(move, key, isNegated: false).and(crossed))
+        }
+        
+        return result
+    }
+    
+    /// Where the stay is before the explained move of the event, and where it is after it: before as a participant of
+    /// the event or where it ends by the event's start, after as the stay the move gives or where it starts from the
+    /// event's end.
+    private func side(
+        of stay: Whereabout,
+        around move: Whereabout,
+        at event: String
+    ) -> (before: TimeConstraint, after: TimeConstraint) {
+        let isOwn = stay.event == move.event && stay.isLocation
+        let isParticipant = stay.event == move.event && !stay.isLocation
+        let before = isOwn ? .never : isParticipant ? .always : stay.ended(by: table.node(.event(event, .start)))
+        let after = isOwn ? .always : stay.started(from: table.node(.event(event, .end)))
+        
+        return (before: before, after: after)
     }
     
     /// The lasting stay ends at the start of one of the moves that may end it, at or after its own start, or, with no
