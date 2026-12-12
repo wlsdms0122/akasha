@@ -78,13 +78,28 @@ struct Supervaluation {
     /// the search for the negation of the pair's failure: where none is left, the pair fails in every history, as a
     /// truth `true` is read (`RecordTimeReader.travelling(_:of:isNegated:in:)`).
     func outcome(
-        ofPassing pair: (first: Whereabout, second: Whereabout),
+        ofPassing pair: StayPair,
         of key: StageKey,
         in branch: String?,
         adding added: [TimeConstraint]
     ) -> SearchOutcome {
         reader.scoped {
             search.outcome(adding: reader.travelling(pair, of: key, isNegated: true, in: branch) + added)
+        }
+    }
+    
+    /// Whether some history of `branch` that also meets `added` has a trip between the two stays of the stage with a
+    /// travel time of at most `most`, given by `route` where one is given (`RecordTimeReader.carrying`).
+    func outcome(
+        ofCarrying pair: StayPair,
+        of key: StageKey,
+        within most: Bound,
+        by route: Int?,
+        in branch: String?,
+        adding added: [TimeConstraint]
+    ) -> SearchOutcome {
+        reader.scoped {
+            search.outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch) + added)
         }
     }
     

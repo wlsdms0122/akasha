@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// The `travel` check, run in each branch. A pair is reported where it fails in every history. The bounds `History`
-/// gives decide a pair where they can: it fails in every history where neither place may contain the other over the
-/// two stays (`WindowContainmentReader`), no move may lie between and every time between is less than the weakest
-/// travel time, and it is fine in some where some time between is past the strongest. The rest are searched over the
-/// histories (`Supervaluation.outcome(ofPassing:of:in:adding:)`). Only stays that mean their stage alone are compared.
+/// The `travel` check, run in each branch, on the stays that mean their stage alone. A pair is reported where it fails
+/// in every history. The bounds `History` gives decide it where they can (`WindowContainmentReader`): it fails where no
+/// place may contain the other, no move may lie between and every time between is less than the weakest travel time,
+/// and is fine where some is past the strongest. The rest are searched over the histories, where a failing pair's
+/// `needed` and `route` are read as well.
 struct TravelCheck {
     // MARK: - Property
     /// The check's name, which its reasons write in `check`.
@@ -26,7 +26,7 @@ struct TravelCheck {
     ]
     
     private let history: History
-    /// The truth of propositions over the same histories, made where a pair is searched.
+    /// The truth of propositions over the same histories, made where a pair is searched or a reason's fields read.
     private let supervaluation: () -> Supervaluation
     /// What the histories meet beside the records' constraints.
     private let added: [TimeConstraint]
@@ -39,39 +39,74 @@ struct TravelCheck {
     }
     
     // MARK: - Public
+    /// The reason of each pair that fails in every history.
     func reasons() -> [CheckReason] {
+        var made: Supervaluation?
+        func supervaluation() -> Supervaluation {
+            let supervaluation = made ?? self.supervaluation()
+            made = supervaluation
+            
+            return supervaluation
+        }
+        
+        return failing(isFirstOnly: false, supervaluation).compactMap { pair, key, map in
+            reason(pair, of: key, in: map, supervaluation: supervaluation())
+        }
+    }
+    
+    /// Whether no pair fails in every history, read without the reasons' fields.
+    func passes() -> Bool {
+        var made: Supervaluation?
+        
+        return failing(isFirstOnly: true) {
+            let supervaluation = made ?? self.supervaluation()
+            made = supervaluation
+            
+            return supervaluation
+        }.isEmpty
+    }
+    
+    // MARK: - Private
+    /// The pairs that fail in every history with their stage and branch, those the bounds decide first; the first
+    /// alone where `isFirstOnly`.
+    private func failing(
+        isFirstOnly: Bool,
+        _ supervaluation: () -> Supervaluation
+    ) -> [(pair: StayPair, key: StageKey, map: StageMap)] {
         let map = history.map
-        var reasons: [CheckReason] = []
+        var failing: [(pair: StayPair, key: StageKey, map: StageMap)] = []
         var searched: [(pair: StayPair, key: StageKey, map: StageMap)] = []
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
             for entity in history.stays.entities {
                 for key in branchMap.stages(meant: entity, stage: nil, at: nil) {
                     for pair in pairs(of: key, in: branchMap) {
-                        let decided = bounded(pair, of: key, in: branchMap)
-                        if let reason = decided.reason {
-                            reasons.append(reason)
-                        } else if !decided.isDecided {
+                        switch bounded(pair, of: key, in: branchMap) {
+                        case .fails:
+                            failing.append((pair: pair, key: key, map: branchMap))
+                            guard !isFirstOnly else { return failing }
+                            
+                        case .fine:
+                            continue
+                            
+                        case .open:
                             searched.append((pair: pair, key: key, map: branchMap))
                         }
                     }
                 }
             }
         }
-        guard !searched.isEmpty else { return reasons }
-        
-        let supervaluation = supervaluation()
         for (pair, key, map) in searched {
-            let outcome = supervaluation.outcome(ofPassing: pair.stays, of: key, in: map.branch, adding: added)
-            if outcome == .empty, let reason = reason(pair, in: map) {
-                reasons.append(reason)
-            }
+            let outcome = supervaluation().outcome(ofPassing: pair, of: key, in: map.branch, adding: added)
+            guard outcome == .empty, gap(pair) != nil else { continue }
+            
+            failing.append((pair: pair, key: key, map: map))
+            guard !isFirstOnly else { return failing }
         }
         
-        return reasons
+        return failing
     }
     
-    // MARK: - Private
     /// Each pair of the stage's stays that mean it alone in the branch, with the stage's other stays.
     private func pairs(of key: StageKey, in map: StageMap) -> [StayPair] {
         let stays = history.stays.whereabouts(of: key, in: map)
@@ -87,115 +122,134 @@ struct TravelCheck {
         return pairs
     }
     
-    /// The pair as far as the bounds decide it: decided with the reason it fails with in every history, or with none
-    /// where it is fine in some or a limit stops the reading; not decided otherwise.
-    private func bounded(
-        _ pair: StayPair,
-        of key: StageKey,
-        in map: StageMap
-    ) -> (isDecided: Bool, reason: CheckReason?) {
-        let undecided: (isDecided: Bool, reason: CheckReason?) = (isDecided: false, reason: nil)
-        let fine: (isDecided: Bool, reason: CheckReason?) = (isDecided: true, reason: nil)
+    /// The pair as far as the bounds decide it; `fine` also where a limit stops the reading.
+    private func bounded(_ pair: StayPair, of key: StageKey, in map: StageMap) -> PairState {
         let (first, second) = (pair.first, pair.second)
-        guard first.place != second.place else { return fine }
-        guard let sets = windowContainers(pair, in: map) else { return undecided }
-        guard !sets.leaving.sure.contains(second.place), !sets.arriving.sure.contains(first.place) else { return fine }
+        guard first.place != second.place else { return .fine }
+        guard let sets = windowContainers(pair, in: map) else { return .open }
+        guard !sets.leaving.sure.contains(second.place), !sets.arriving.sure.contains(first.place) else { return .fine }
         guard !sets.leaving.maybe.contains(second.place), !sets.arriving.maybe.contains(first.place) else {
-            return undecided
+            return .open
         }
         
+        let travel = history.travel.reading(in: map.branch)
+        let means = means(pair)
+        let routes = tripRoutes(sets, pair, means: means, travel: travel)
+        let periodic = routes.undecided.filter { travel.routes[$0].period != nil }
+        guard ResourceLimits.current.allows(periodic.count, within: .periodicRoutes) else { return .fine }
+        guard let reaches = reaches(of: routes, means: means, travel: travel) else { return .open }
+        
         let gap = gap(pair)
-        guard let read = times(of: pair, within: sets, in: map) else { return fine }
-        guard let times = read else { return undecided }
-        guard !times.strongest.isTighter(than: gap) else { return fine }
+        guard !reaches.strongest.isTighter(than: gap) else { return .fine }
         guard
             let gap,
-            !times.weakest.reach.isTighter(than: gap),
+            !reaches.weakest.isTighter(than: gap),
             !history.stays.whereabouts(of: key, in: map).contains(where: { stay in
                 stay.isExplained && stay.mayLie(between: pair.stays, in: history)
             })
         else {
-            return undecided
+            return .open
         }
         
-        return (isDecided: true, reason: reason(pair, gap: gap, weakest: times.weakest, branch: map.branch))
+        return .fails
     }
     
-    /// The reason of a pair the search finds failing in every history, its travel time read from the routes that may
-    /// serve the trip as the places' containers over the two stays give them, or over all time where those are not
-    /// read; `nil` where its time between is unbounded or a limit stops the reading.
-    private func reason(_ pair: StayPair, in map: StageMap) -> CheckReason? {
-        let reader = WindowContainmentReader(history: history, map: map)
-        let sets = windowContainers(pair, in: map)
-            ?? TripContainers(
-                leaving: reader.containers(of: pair.first.place),
-                arriving: reader.containers(of: pair.second.place)
-            )
-        guard let gap = gap(pair), let read = times(of: pair, within: sets, in: map), let times = read else {
-            return nil
-        }
-        
-        return reason(pair, gap: gap, weakest: times.weakest, branch: map.branch)
-    }
-    
-    /// The reason the pair fails with: `gap` the most time between, and the weakest travel time and its route.
+    /// The reason of a pair that fails in every history: `gap` the most time between from the bounds, and `needed` and
+    /// `route` read over the histories (`fields(of:of:in:supervaluation:)`); `nil` where the time between is unbounded.
     private func reason(
         _ pair: StayPair,
-        gap: Bound,
-        weakest: (reach: Bound, time: Bound?, route: String?),
-        branch: String?
-    ) -> CheckReason {
+        of key: StageKey,
+        in map: StageMap,
+        supervaluation: Supervaluation
+    ) -> CheckReason? {
+        guard let gap = gap(pair) else { return nil }
+        
+        let fields = fields(of: pair, of: key, in: map, supervaluation: supervaluation)
         let sources = [pair.first.source, pair.second.source].sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         let bound = [
             JSONMember(name: "value", value: JSONValue(gap.value)),
             JSONMember(name: "strict", value: .bool(gap.isStrict))
         ]
         
-        return CheckReason(check: Self.name, branch: branch, fields: [
+        return CheckReason(check: Self.name, branch: map.branches == [nil] ? nil : map.branch, fields: [
             JSONMember(name: "entity", value: .string(pair.first.entity)),
             JSONMember(name: "stays", value: .array(sources.map { .string($0) })),
             JSONMember(name: "gap", value: .object(JSONObject(distinct: bound))),
-            JSONMember(name: "needed", value: JSONValue(weakest.time?.value ?? 0)),
-            JSONMember(name: "route", value: JSONValue(weakest.route))
+            JSONMember(name: "needed", value: JSONValue(fields.needed?.value ?? 0)),
+            JSONMember(name: "route", value: JSONValue(fields.route))
         ])
     }
     
-    /// The weakest travel time over the route sets and means the trip may have, as the places' containers `sets` give
-    /// the routes, with its reach and the least id of the routes that give it, and the strongest reach; `nil` where a
-    /// limit stops the reading, and `.some(nil)` where a route's numbers leave `Int`'s range.
-    private func times(
+    /// The least travel time a trip between the two may have and the least id of the routes that give it, each `nil`
+    /// where there is none. A travel time is one route's least, so the candidates are searched in ascending order, the
+    /// first some history has the trip within being the least, and then the routes with it in ascending id order. A
+    /// search a limit stops counts as found, so each is then an outer bound and the limit is written.
+    private func fields(
         of pair: StayPair,
-        within sets: TripContainers,
-        in map: StageMap
-    ) -> (weakest: (reach: Bound, time: Bound?, route: String?), strongest: Bound)?? {
+        of key: StageKey,
+        in map: StageMap,
+        supervaluation: Supervaluation
+    ) -> (needed: Bound?, route: String?) {
         let travel = history.travel.reading(in: map.branch)
-        let means = means(pair)
-        let routes = tripRoutes(sets, pair, means: means, travel: travel)
-        let periodic = routes.undecided.filter { travel.routes[$0].period != nil }
-        guard ResourceLimits.current.allows(periodic.count, within: .periodicRoutes) else { return nil }
+        let means = [pair.first.means, pair.second.means]
+        let counted = travel.routes.indices.filter { index in
+            let route = travel.routes[index]
+            
+            return route.holds(in: travel.branch) && route.means.map { means.contains($0) } ?? true
+        }
+        var candidates: [Bound] = []
+        for index in counted {
+            guard let least = travel.least(ofRoute: index), !candidates.contains(least) else { continue }
+            
+            candidates.append(least)
+        }
+        func isCarried(within most: Bound, by route: Int?) -> Bool {
+            let outcome = supervaluation.outcome(
+                ofCarrying: pair,
+                of: key,
+                within: most,
+                by: route,
+                in: map.branch,
+                adding: added
+            )
+            
+            return outcome != .empty
+        }
+        let sorted = candidates.sorted { travel.isBelow($0, $1) }
+        guard let needed = sorted.first(where: { isCarried(within: $0, by: nil) }) else {
+            return (needed: nil, route: nil)
+        }
         
-        var weakest: (reach: Bound, time: Bound?, route: String?)?
+        let route = counted.first { index in
+            travel.least(ofRoute: index) == needed && isCarried(within: needed, by: index)
+        }
+        
+        return (needed: needed, route: route.map { travel.ids[$0] })
+    }
+    
+    /// The weakest and the strongest reach over the route sets and means the trip may have; `nil` where a route's
+    /// numbers leave `Int`'s range.
+    private func reaches(
+        of routes: TripRoutes,
+        means: [String?],
+        travel: TravelTime
+    ) -> (weakest: Bound, strongest: Bound)? {
+        var weakest: Bound?
         var strongest: Bound?
         do {
             for choice in travel.choices(of: routes, means: means) {
-                let time = try travel.time(taking: choice.taken, means: choice.means)
-                let reach = travel.reach(of: time)
-                let route = try travel.route(taking: choice.taken, means: choice.means)
+                let reach = travel.reach(of: try travel.time(taking: choice.taken, means: choice.means))
                 if strongest.map({ $0.isTighter(than: reach) }) ?? true {
                     strongest = reach
                 }
-                if let kept = weakest {
-                    let isTie = reach == kept.reach && route.map { id in
-                        kept.route.map { id.utf8.lexicographicallyPrecedes($0.utf8) } ?? false
-                    } ?? false
-                    guard reach.isTighter(than: kept.reach) || isTie else { continue }
+                if weakest.map({ reach.isTighter(than: $0) }) ?? true {
+                    weakest = reach
                 }
-                weakest = (reach: reach, time: time, route: route)
             }
         } catch {
-            return .some(nil)
+            return nil
         }
-        guard let weakest, let strongest else { return .some(nil) }
+        guard let weakest, let strongest else { return nil }
         
         return (weakest: weakest, strongest: strongest)
     }

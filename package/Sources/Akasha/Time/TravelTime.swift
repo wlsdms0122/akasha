@@ -14,7 +14,7 @@ struct TravelTime {
     /// The world's routes, in ascending code point order of their ids.
     let routes: [Route]
     /// The routes' ids, in the order of `routes`.
-    private let ids: [String]
+    let ids: [String]
     /// By route, the least its `travel` lasts; `nil` where its numbers leave `Int`'s range.
     private let leasts: [Bound?]
     let containment: PlaceContainment
@@ -146,6 +146,11 @@ struct TravelTime {
         return (Array(fastest.values) + overflowing).sorted()
     }
     
+    /// Whether a trip may last less under `least` than under `other`.
+    func isBelow(_ least: Bound, _ other: Bound) -> Bool {
+        least.value < other.value || least.value == other.value && !least.isStrict && other.isStrict
+    }
+    
     // MARK: - Private
     /// The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none is.
     private func leastTravel(
@@ -167,8 +172,4 @@ struct TravelTime {
         return (general: general, byMeans: byMeans)
     }
     
-    /// Whether a trip may last less under `least` than under `other`.
-    private func isBelow(_ least: Bound, _ other: Bound) -> Bool {
-        least.value < other.value || least.value == other.value && !least.isStrict && other.isStrict
-    }
 }

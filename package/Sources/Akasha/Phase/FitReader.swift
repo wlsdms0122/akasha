@@ -363,7 +363,7 @@ struct FitReader {
         
         let history = phase.history(of: solutions)
         
-        return TravelCheck(history: history, supervaluation: phase.supervaluation, adding: [within]).reasons().isEmpty
+        return TravelCheck(history: history, supervaluation: phase.supervaluation, adding: [within]).passes()
     }
     
     /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.

@@ -241,13 +241,20 @@ struct RecordTimeReader {
     
     /// Where the two stays of the stage fail `travel` in one history read in `branch`, or, negated, where they do not
     /// (`WhereaboutsReader.travelling(_:of:isNegated:)`); `.unknown` where it is not read.
-    func travelling(
-        _ pair: (first: Whereabout, second: Whereabout),
+    func travelling(_ pair: StayPair, of key: StageKey, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
+        whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]
+    }
+    
+    /// Where a trip between the two stays of the stage has a travel time of at most `most`, given by `route` where one
+    /// is given, read in `branch` (`WhereaboutsReader.carrying(_:of:within:by:)`); `.unknown` where it is not read.
+    func carrying(
+        _ pair: StayPair,
         of key: StageKey,
-        isNegated: Bool,
+        within most: Bound,
+        by route: Int?,
         in branch: String?
     ) -> [TimeConstraint] {
-        whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]
+        whereaboutsReaders[branch]?.carrying(pair, of: key, within: most, by: route) ?? [.unknown]
     }
     
     /// Where the lapse of `effect`, at `index` of the event, happens for what it stops, read in `branch`, and where it
