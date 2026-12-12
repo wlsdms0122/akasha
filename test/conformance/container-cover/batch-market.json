@@ -1,0 +1,30 @@
+{
+ "rationale": "a market in the square from day 9 to day 12, across the city's fall and rebuilding",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 3
+    },
+    "place": "pl_square",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  }
+ ]
+}
