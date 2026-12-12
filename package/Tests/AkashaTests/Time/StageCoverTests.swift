@@ -16,12 +16,16 @@ struct StageCoverTests {
         ([frame(0, 1), frame(2, 3)], [interval(4, 5)]),
         ([frame(nil, 0), frame(1, nil)], [interval(2, 3)]),
         ([frame(0, 1), frame(2, 3)], [interval(4, 5), interval(6, 7)]),
-        ([frame(0, 1), frame(2, nil), frame(nil, 3)], [interval(4, 5)])
+        ([frame(0, 1), frame(2, nil), frame(nil, 3)], [interval(4, 5)]),
+        ([frame(0, 1)], [interval(4, 5)]),
+        ([frame(nil, 0)], [StayInterval(from: nil, ending: StayEnding(node: 5, atoms: []))]),
+        ([frame(0, nil)], [StayInterval(from: 4, ending: nil)]),
+        ([frame(0, 1), frame(2, 3)], [interval(4, 5), StayInterval(from: nil, ending: nil)])
     ]
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("the stages are met exactly where they hold every instant the intervals share", arguments: 0..<4)
+    @Test("the stages are met exactly where they hold every instant the intervals share", arguments: 0..<8)
     func coversExactly(layout: Int) {
         // Given
         let (frames, intervals) = Self.layouts[layout]
@@ -39,22 +43,6 @@ struct StageCoverTests {
             return constraints.allSatisfy { isMet($0.formula, values) } != covered
         }
         #expect(misread.isEmpty)
-    }
-    
-    @Test("one stage gives its holding of the span")
-    func readsOneStageAsHolding() {
-        // Given
-        let sut = StageCover(frames: [Self.frame(0, 1)])
-        
-        // When
-        let constraints = sut.constraints(over: [Self.interval(2, 3)])
-        
-        // Then
-        #expect(constraints.count == 1)
-        #expect(constraints.first?.formula.atoms == [
-            .difference(from: 2, to: 0, most: Bound(0)),
-            .difference(from: 1, to: 3, most: Bound(0))
-        ])
     }
     
     @Test("a stage that holds every instant leaves no constraint")
@@ -99,10 +87,10 @@ struct StageCoverTests {
     }
     
     /// Whether every instant the intervals share lies in a closed stage; `nil` where they share none. The nodes lie on
-    /// whole numbers, so a gap between stages holds a half, and the halves are checked.
+    /// whole numbers, so a gap between stages holds a half, and the halves are checked; an open side reaches past them.
     private func isCovered(_ frames: [StageFrame], _ intervals: [StayInterval], _ values: [Int]) -> Bool? {
-        let first = intervals.map { 2 * values[$0.from ?? 0] }.max() ?? 0
-        let last = intervals.map { 2 * values[$0.ending?.node ?? 0] }.min() ?? 0
+        let first = intervals.compactMap { $0.from.map { 2 * values[$0] } }.max() ?? -1
+        let last = intervals.compactMap { $0.ending.map { 2 * values[$0.node] } }.min() ?? 7
         guard first <= last else { return nil }
         
         return (first...last).allSatisfy { instant in
