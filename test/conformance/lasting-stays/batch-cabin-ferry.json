@@ -1,0 +1,119 @@
+{
+ "rationale": "a night in the cabin during the voyage and the isle the next day, against the ferry's thirty days from the ship to the isle",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor_b"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_far_a",
+    "a": "pl_harbor_a",
+    "b": "pl_isle",
+    "travel": {
+     "day": 30
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_far_b",
+    "a": "pl_harbor_b",
+    "b": "pl_isle",
+    "travel": {
+     "day": 30
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_ferry",
+    "a": "pl_ship",
+    "b": "pl_isle",
+    "travel": {
+     "day": 30
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cabin",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15,
+      "hour": 0
+     }
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_isle",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 16,
+      "hour": 0
+     }
+    },
+    "place": "pl_isle",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  }
+ ]
+}
