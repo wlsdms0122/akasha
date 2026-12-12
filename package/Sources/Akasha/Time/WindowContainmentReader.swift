@@ -31,7 +31,26 @@ struct WindowContainmentReader {
         containers(of: place, from: froms, to: tos, climbed: [])
     }
     
+    /// The places other than `place` that contain it at every instant of every history, and those that may at some
+    /// instant of some history (`PlaceContainment.possibleContainers(of:)`).
+    func containers(of place: String) -> (sure: Set<String>, maybe: Set<String>) {
+        let sure = fixedContainers(of: place)
+        
+        return (sure: sure, maybe: sure.union(containment.possibleContainers(of: place)))
+    }
+    
     // MARK: - Private
+    /// The places other than `place` up its `within` chain to the first mover on it, that mover included: none of them
+    /// is moved off the chain.
+    private func fixedContainers(of place: String) -> Set<String> {
+        guard case let .mover(mover) = containment.climb(from: place, to: nil) else {
+            return Set(containment.containers(of: place))
+        }
+        guard mover != place else { return [] }
+        
+        return Set(containment.containers(of: place).prefix { $0 != mover }).union([mover])
+    }
+    
     private func containers(
         of place: String,
         from froms: [Int?],
@@ -39,17 +58,10 @@ struct WindowContainmentReader {
         climbed: Set<String>
     ) -> (sure: Set<String>, maybe: Set<String>)? {
         guard !climbed.contains(place) else { return nil }
-        guard case let .mover(mover) = containment.climb(from: place, to: nil) else {
-            let all = Set(containment.containers(of: place))
-            
-            return (sure: all, maybe: all)
-        }
         
-        var sure = Set<String>()
-        if mover != place {
-            sure.formUnion(containment.containers(of: place).prefix { $0 != mover })
-            sure.insert(mover)
-        }
+        var sure = fixedContainers(of: place)
+        guard case let .mover(mover) = containment.climb(from: place, to: nil) else { return (sure: sure, maybe: sure) }
+        
         var maybe = sure
         let keys = map.stages(meant: mover, stage: nil, at: nil)
         guard keys.count == 1 else { return nil }

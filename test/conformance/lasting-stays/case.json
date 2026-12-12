@@ -17,6 +17,11 @@
   {"batch": "batch-cabin-sailed.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-sailed-reasons.json"},
   {"batch": "batch-cabin-arrived.json", "dryRun": true, "status": 0},
   {"batch": "batch-cabin-at-sea.json", "dryRun": true, "status": 0},
+  {"batch": "batch-cabin-isle-overlap.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-isle-overlap-reasons.json"},
+  {"batch": "batch-cabin-ferry.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-ferry-reasons.json"},
+  {"batch": "batch-cabin-isle-unnamed.json", "dryRun": true, "status": 0},
+  {"batch": "batch-cabin-near-b.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-near-b-reasons.json"},
+  {"batch": "batch-cabin-boat.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "batch-cabin-boat-reasons.json"},
   {"batch": "batch-sink.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_sink"]},
   {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]},
   {"ask": "truth", "input": "truth-voyages.json", "with": "with-voyages.json", "status": 0, "answer": "truth-voyages-answer.json"}

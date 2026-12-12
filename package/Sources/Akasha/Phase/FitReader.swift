@@ -356,11 +356,14 @@ struct FitReader {
     private func isFit(_ node: Int, in piece: DistanceRange, network: TimeNetwork) -> Bool? {
         guard piece.least.map({ (try? $0.value.negated()) != nil }) ?? true else { return nil }
         
-        let held = network.adding([TimeConstraint(bounds(holding: node, within: piece))])
+        let within = TimeConstraint(bounds(holding: node, within: piece))
+        let held = network.adding([within])
         guard let solutions = held.exhaustiveSolutions() else { return nil }
         guard !solutions.isEmpty else { return false }
         
-        return TravelCheck(history: phase.history(of: solutions)).reasons().isEmpty
+        let history = phase.history(of: solutions)
+        
+        return TravelCheck(history: history, supervaluation: phase.supervaluation, adding: [within]).passes()
     }
     
     /// The ranges joined where they overlap or meet at an instant one of them holds, in time order.

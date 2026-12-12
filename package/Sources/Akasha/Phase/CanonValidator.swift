@@ -61,7 +61,7 @@ struct CanonValidator: RecordValidator {
     }
     
     func check(_ history: WorldHistory) throws(PhaseRefusal<CheckReason>) {
-        let reasons = TravelCheck(history: history.history).reasons()
+        let reasons = TravelCheck(history: history.history) { history.supervaluation }.reasons()
         guard reasons.isEmpty else { throw PhaseRefusal(reasons: reasons) }
     }
     
