@@ -18,9 +18,6 @@ struct WhereaboutsReader {
     private let choices: ChoiceTable
     private let reader: TimeFormReader
     private let table: PointTable
-    /// The places the events of the branch read name, over their spans (`StageTimeReader.spans(of:id:)`), that a free
-    /// mover may hold.
-    private let spans: [PlaceSpan]
     /// The positions every reading reads, and the rules that bind them.
     private let book: PositionBook
     
@@ -34,7 +31,6 @@ struct WhereaboutsReader {
         choices: ChoiceTable,
         reader: TimeFormReader,
         table: PointTable,
-        spans: [PlaceSpan],
         book: PositionBook
     ) {
         self.stays = stays
@@ -45,7 +41,6 @@ struct WhereaboutsReader {
         self.choices = choices
         self.reader = reader
         self.table = table
-        self.spans = spans
         self.book = book
     }
     
@@ -133,8 +128,7 @@ struct WhereaboutsReader {
     /// The constraint `exists` makes, or its negation (`StageTimeReader`), with what the position of a free mover that
     /// may hold the entity decides read at the point: each place that may contain the entity and is not timeless
     /// contains it there only where a stage of it holds the point; negated, one does and no stage of it holds the
-    /// point (`beyond(_:within:isNegated:)`). The positions read there meet what the events that span the point
-    /// require (`required(within:)`).
+    /// point (`beyond(_:within:isNegated:)`). The positions read there meet the rules of the book (`requiring`).
     func existing(_ entity: String, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
         guard let point = stageReader.point(of: moment, isNegated: isNegated) else {
             let proposition = Proposition.exists(entity: entity, stage: stage, at: moment)
@@ -153,10 +147,9 @@ struct WhereaboutsReader {
         }
         let reader = reader(at: point.node, anchor: anchor)
         let beyond = beyond(entity, within: reader, isNegated: isNegated)
-        let required = required(within: reader)
         let read = stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated, beyond: beyond)
         
-        return read + required + reader.definitions.constraints
+        return read + reader.definitions.constraints
     }
     
     /// Where `located` of a mover at `place` holds at the reader's instant, or fails: in a stage the mover's reference
@@ -240,15 +233,52 @@ struct WhereaboutsReader {
         return constraints
     }
     
+    /// The rules that a place the event names exists where the places that contain it there do, in the branch read,
+    /// past the first mover on its chain that a free mover may hold: at each instant of the span, each place that may
+    /// contain the mover and is not timeless does not contain it or exists (`chained`). The stays of the mover and of
+    /// the movers past it are read by `StageTimeReader.containing(_:id:)`, their positions here, as rules of the book.
+    func requiring(_ event: Event, id: String) -> [TimeConstraint] {
+        var constraints: [TimeConstraint] = []
+        var bound = Set<[String]>()
+        for span in stageReader.spans(of: event, id: id) where containment.mayMoveFreely(span.place) {
+            guard
+                case let .mover(mover) = containment.climb(from: span.place, to: nil),
+                let to = span.interval.ending?.node,
+                bound.insert([mover, String(span.interval.from ?? to), String(to)]).inserted
+            else {
+                continue
+            }
+            
+            for container in containers(beyond: mover) {
+                constraints += chained(
+                    container,
+                    over: span.window,
+                    through: [],
+                    missed: .never,
+                    mover: mover,
+                    whileAbsent: true
+                )
+            }
+        }
+        
+        return constraints
+    }
+    
     // MARK: - Private
+    /// The places that may contain `place` at some instant, other than those it contains in its tree, that are not
+    /// timeless: those whose existence its own may need.
+    private func containers(beyond place: String) -> [String] {
+        containment.possibleContainers(of: place).filter { container in
+            !containment.contains(place, container) && !stageReader.isTimeless(container)
+        }
+    }
+    
     /// Where each place that may contain `place` at the reader's instant, other than those it contains in its tree,
     /// and that is not timeless, either does not contain it there or has a stage that holds the instant; negated,
     /// where one contains it there and has none.
     private func beyond(_ place: String, within reader: ContainmentReader, isNegated: Bool) -> TimeConstraint {
         let node = reader.node
-        let containers = containment.possibleContainers(of: place).filter { container in
-            !containment.contains(place, container) && !stageReader.isTimeless(container)
-        }
+        let containers = containers(beyond: place)
         guard isNegated else {
             return containers.reduce(TimeConstraint.always) { result, container in
                 result.and(reader.failing(container, place).or(stageReader.held(container, at: node)))
@@ -257,29 +287,6 @@ struct WhereaboutsReader {
         
         return containers.reduce(TimeConstraint.never) { result, container in
             result.or(reader.holding(container, place).and(stageReader.held(container, at: node).negation()))
-        }
-    }
-    
-    /// What the records require of the positions the reader reads at its instant: at each instant of the span of a
-    /// place an event names, each place that contains that place there exists. Up the place's chain to its first mover
-    /// the event's own constraints read it, and past that mover `beyond(_:within:isNegated:)` does: for each mover,
-    /// every span past it misses the instant or the places that may contain it there exist.
-    private func required(within reader: ContainmentReader) -> [TimeConstraint] {
-        let node = reader.node
-        let instant = StayInterval(from: node, ending: StayEnding(node: node, atoms: []))
-        var movers: [String] = []
-        var missed: [String: TimeConstraint] = [:]
-        for span in spans {
-            guard case let .mover(mover) = containment.climb(from: span.place, to: nil) else { continue }
-            
-            if missed[mover] == nil {
-                movers.append(mover)
-            }
-            missed[mover] = (missed[mover] ?? .always).and(span.interval.misses(instant))
-        }
-        
-        return movers.map { mover in
-            (missed[mover] ?? .always).or(beyond(mover, within: reader, isNegated: false))
         }
     }
     
@@ -309,7 +316,13 @@ struct WhereaboutsReader {
                 
                 constraints += chained(place, over: reading.window, through: [stay], missed: missed, mover: mover)
             }
-            let rule = PositionRule(place: place, window: reading.window, missed: reading.others, chain: [])
+            let rule = PositionRule(
+                place: place,
+                window: reading.window,
+                missed: reading.others,
+                chain: [],
+                whileAbsent: false
+            )
             constraints.append(book.binding(reading.key, in: choices.branch, by: rule) {
                 meeting($0, of: reading.key, at: $1, anchor: $2, position: $3)
             })
@@ -318,21 +331,22 @@ struct WhereaboutsReader {
         return constraints
     }
     
-    /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain: it
-    /// does where it contains `mover`, the first mover that place's climb meets. Each stay of `mover` at a place
-    /// `place` may contain extends the chain, which misses where two of its intervals are apart (one-dimensional
-    /// Helly), and the mover's position fails at each instant its stage holds, a rule of the book. `missed` is where
-    /// the chain so far misses.
+    /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain, or,
+    /// `whileAbsent`, at none of those where it does not exist, its stays read elsewhere: it does where it contains
+    /// `mover`, the first mover that place's climb meets. Each stay of `mover` at a place `place` may contain extends
+    /// the chain, which misses where two of its intervals are apart (one-dimensional Helly), and the mover's position
+    /// fails at each instant its stage holds, a rule of the book. `missed` is where the chain so far misses.
     private func chained(
         _ place: String,
         over window: StageWindow,
         through chain: [Whereabout],
         missed: TimeConstraint,
         mover: String,
+        whileAbsent: Bool = false,
         passed: Set<String> = []
     ) -> [TimeConstraint] {
-        // A chain back to a mover on it is a cycle at its instants.
-        guard !passed.contains(mover) else { return [missed.or(.unknown)] }
+        // A chain back to a mover on it is a cycle at its instants, which a span's reading of the stays leaves out.
+        guard !passed.contains(mover) else { return whileAbsent ? [] : [missed.or(.unknown)] }
         
         var constraints: [TimeConstraint] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
@@ -345,7 +359,9 @@ struct WhereaboutsReader {
                     stay.place != key.entity,
                     case let .mover(next) = containment.climb(from: stay.place, to: place)
                 else {
-                    constraints.append(apart)
+                    if !whileAbsent {
+                        constraints.append(apart)
+                    }
                     continue
                 }
                 
@@ -355,10 +371,17 @@ struct WhereaboutsReader {
                     through: chain + [stay],
                     missed: apart,
                     mover: next,
+                    whileAbsent: whileAbsent,
                     passed: passed.union([mover])
                 )
             }
-            let rule = PositionRule(place: place, window: window, missed: missed, chain: chain)
+            let rule = PositionRule(
+                place: place,
+                window: window,
+                missed: missed,
+                chain: chain,
+                whileAbsent: whileAbsent
+            )
             constraints.append(book.binding(key, in: choices.branch, by: rule) {
                 meeting($0, of: key, at: $1, anchor: $2, position: $3)
             })
@@ -561,8 +584,9 @@ struct WhereaboutsReader {
     }
     
     /// Where the rule binds no position of the stage at `node`, the point of `anchor` where it is one, or `located` of
-    /// it at the rule's place fails at `position` there: the window misses the instant, or, through a mover's chain,
-    /// the mover's stage does not hold it or a stay of the chain misses it.
+    /// it at the rule's place fails at `position` there: the window misses the instant, or, through a mover's chain or
+    /// where the rule binds only while its place is absent, the stage does not hold it, a stay of the chain misses it,
+    /// or a stage of the place holds it.
     private func meeting(
         _ rule: PositionRule,
         of key: StageKey,
@@ -571,11 +595,14 @@ struct WhereaboutsReader {
         position: Int
     ) -> TimeConstraint {
         var outside = rule.missed.or(rule.window.misses(from: node, to: node))
-        if !rule.chain.isEmpty {
+        if !rule.chain.isEmpty || rule.whileAbsent {
             outside = outside.or(TimeConstraint(map.holding(key, from: node, to: node)).negation())
         }
         for link in rule.chain {
             outside = outside.or(link.outside(node))
+        }
+        if rule.whileAbsent {
+            outside = outside.or(stageReader.held(rule.place, at: node))
         }
         let reader = reader(at: node, anchor: anchor)
         let met = outside.or(failing(key, place: rule.place, at: position, within: reader))

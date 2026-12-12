@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "label": "the ship holding the cabin at the dinner lies in no harbor that is gone",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "the cabin exists at the dinner held in it",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "the cabin lies in the sunken harbor at the dinner in no history",
+   "proposition": {
+    "located": {
+     "entity": "pl_cabin",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "a guest at the dinner is not in the sunken harbor",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  },
+  {
+   "label": "an instant of the same hour that no event in the cabin holds binds the ship to nothing",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_a",
+     "at": "ev_look_12"
+    }
+   }
+  },
+  {
+   "label": "the sunken harbor does not exist at the dinner",
+   "proposition": {
+    "exists": {
+     "entity": "pl_harbor_a",
+     "at": "ev_dinner"
+    }
+   }
+  }
+ ]
+}
