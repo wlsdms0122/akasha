@@ -6,8 +6,8 @@
    "strict": false,
    "value": 0
   },
-  "needed": 0,
-  "route": null,
+  "needed": 720,
+  "route": "rt_far_a",
   "stays": [
    "ev_cabin",
    "ev_isle"
