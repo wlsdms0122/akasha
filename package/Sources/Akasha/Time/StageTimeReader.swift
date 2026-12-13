@@ -419,20 +419,29 @@ struct StageTimeReader {
     }
     
     /// Where `exists` or `age` fails at every instant of a window whose instants are one interval; `nil` for any other
-    /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so its
-    /// failing is `.unknown` where one of them may not exist somewhere.
+    /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so it
+    /// fails where no instant of the window lies in a stage it may mean and in a stage of each place up its chain to
+    /// the first mover (`StageWindow.meeting(each:)`). Past that mover it is known so only where every place that may
+    /// contain it there holds every instant; elsewhere it holds where the chain fails and is `.unknown` otherwise.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
             guard let window = window(of: at) else { return nil }
             
-            for container in containers(of: entity) {
-                let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
-                guard frames.contains(where: { $0.start == nil && $0.stop == nil }) else { return [.unknown] }
+            let frames = map.stages(meant: entity, stage: stage, at: nil).compactMap { map.frames[$0] }
+            // A place with a stage that holds every instant exists wherever it contains the entity.
+            let chain = containers(of: entity).compactMap { container -> [StageFrame]? in
+                let held = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
+                
+                return held.contains { $0.start == nil && $0.stop == nil } ? nil : held
             }
-            guard isTimeless(beyond: entity) else { return [.unknown] }
-            let missed = map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
-                map.frames[key].map { window.within($0).emptiness() }
+            let missed = chain.isEmpty
+                ? frames.map { window.within($0).emptiness() }
+                : [window.meeting(each: [frames] + chain).negation()]
+            guard isTimeless(beyond: entity) else {
+                let chained = TimeConstraint(formula: .all(missed.map(\.formula)))
+                
+                return [TimeConstraint(window.definitions), chained.or(.unknown)]
             }
             
             return [TimeConstraint(window.definitions)] + missed
