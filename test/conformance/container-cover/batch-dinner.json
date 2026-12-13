@@ -1,0 +1,30 @@
+{
+ "rationale": "a dinner in the cabin from day 9 to day 12, the ship in the harbor across its flood",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 3
+    },
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  }
+ ]
+}
