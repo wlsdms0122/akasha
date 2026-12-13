@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "the berth exists on day 10, as the tender lies in the dock",
+      "truth": "true"
+    },
+    {
+      "label": "the berth exists at no instant of day 10",
+      "truth": "false"
+    }
+  ]
+}

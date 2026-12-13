@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "label": "the cabin exists on day 10, as the ship lies in the harbor",
+      "truth": "true"
+    },
+    {
+      "label": "the cabin exists at no instant of day 10",
+      "truth": "false"
+    },
+    {
+      "label": "the second cabin exists on day 10, as the wharf is gone",
+      "truth": "false"
+    },
+    {
+      "label": "the second cabin exists at no instant of day 10",
+      "truth": "true"
+    },
+    {
+      "label": "the second cabin exists on day 15, as the ship sails from the fallen wharf to the sea",
+      "truth": "true"
+    },
+    {
+      "label": "the second cabin exists at no instant of day 15",
+      "truth": "false"
+    },
+    {
+      "label": "the cabin exists in hour 12 of day 15, before the ship sails",
+      "truth": "true"
+    },
+    {
+      "label": "the cabin exists at no instant of hour 12 of day 15",
+      "truth": "false"
+    }
+  ]
+}
