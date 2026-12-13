@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-dinner-br_b.json", "dryRun": true, "status": 0},
+  {"batch": "batch-dinner-br_a.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dinner"]},
+  {"batch": "batch-dock.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dock"]},
+  {"ask": "truth", "input": "truth-look.json", "status": 0, "answer": "truth-look-answer.json"},
+  {"ask": "truth", "input": "truth-leaving.json", "with": "with-leaving.json", "status": 0,
+   "answer": "truth-leaving-answer.json"}
+ ]
+}

@@ -82,6 +82,38 @@ struct StageTimeReaderTests {
         #expect(history.ages(of: stage, at: .event("ev_birthday", .start)) == nil)
     }
     
+    @Test("a place with no stage in a branch is not timeless there")
+    func readsPlaceWithoutStageAsNotTimeless() throws {
+        // Given
+        let built = #"{"kind": "exists", "entity": "pl_harbor"}"#
+        let canon = try fixture.canon([
+            TimeFixture.calendar,
+            #"{"type": "branch", "id": "br_a"}"#,
+            #"{"type": "branch", "id": "br_b"}"#,
+            #"{"type": "entity", "id": "pl_harbor", "kind": "place"}"#,
+            #"{"type": "entity", "id": "pl_sea", "kind": "place"}"#,
+            Self.event("ev_built", #""time": \#(Self.hour(1)), "branches": ["br_b"], "effects": [\#(built)]"#)
+        ])
+        let table = PointTable()
+        let map = StageMap(canon: canon, table: table)
+        let containment = PlaceContainment(canon: canon)
+        let sut = StageTimeReader(
+            map: map.reading(in: "br_a"),
+            table: table,
+            reader: TimeFormReader(table: table, frames: [:], reference: nil),
+            containment: containment,
+            stays: StayTable(canon: canon, table: table, map: map, containment: containment)
+        )
+        
+        // When
+        let harbor = sut.isTimeless("pl_harbor")
+        let sea = sut.isTimeless("pl_sea")
+        
+        // Then
+        #expect(!harbor)
+        #expect(sea)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func event(_ id: String, _ fields: String) -> String {

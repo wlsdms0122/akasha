@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "the harbor exists on day 5",
+   "proposition": {
+    "exists": {
+     "entity": "pl_harbor",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "the pier exists on day 5",
+   "proposition": {
+    "exists": {
+     "entity": "pl_pier",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "the ship exists on day 5",
+   "proposition": {
+    "exists": {
+     "entity": "pl_ship",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "the cabin exists on day 5",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}
