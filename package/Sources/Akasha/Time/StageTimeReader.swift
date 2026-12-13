@@ -127,16 +127,10 @@ struct StageTimeReader {
     }
     
     /// `exists` at the point: some stage the reference may mean holds it, a stage of each place up the chain to the
-    /// first mover holds it, past that mover a stage of each place the mover's stays put it in holds it
-    /// (`existing(past:at:missed:passed:)`), and `beyond`, where the places its position may put it in do. Negated:
-    /// no stage holds it, or one does and a place that contains it there holds no stage at it, or `beyond`.
-    func existing(
-        _ entity: String,
-        stage: String?,
-        at point: StagePoint,
-        isNegated: Bool,
-        beyond: TimeConstraint
-    ) -> [TimeConstraint] {
+    /// first mover holds it, and past that mover a stage of each place the mover's stays put it in holds it
+    /// (`existing(past:at:missed:passed:)`). Negated: no stage holds it, or one does and a place that contains it
+    /// there holds no stage at it.
+    func existing(_ entity: String, stage: String?, at point: StagePoint, isNegated: Bool) -> [TimeConstraint] {
         let stages = map.stages(meant: entity, stage: stage, at: nil)
         let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
         var result = picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
@@ -144,14 +138,12 @@ struct StageTimeReader {
             let holding = held(container, at: point.node)
             result = isNegated ? result.or(holding.negation()) : result.and(holding)
         }
-        guard case let .mover(mover) = containment.climb(from: entity, to: nil) else {
-            return [isNegated ? result.or(beyond) : result.and(beyond)]
-        }
+        guard case let .mover(mover) = containment.climb(from: entity, to: nil) else { return [result] }
         guard isNegated else {
-            return [result, beyond] + existing(past: mover, at: point.node, missed: .never)
+            return [result] + existing(past: mover, at: point.node, missed: .never)
         }
         
-        return [result.or(missing(past: mover, at: point.node)).or(beyond)]
+        return [result.or(missing(past: mover, at: point.node))]
     }
     
     /// Whether the place has a stage in the map's branch and every one holds every instant, so it exists wherever it
@@ -162,6 +154,25 @@ struct StageTimeReader {
         return !stages.isEmpty && stages.allSatisfy { key in
             map.frames[key].map { $0.start == nil && $0.stop == nil } ?? true
         }
+    }
+    
+    /// Where the position the node `position` names lies at `node` somewhere no record names or at a place that exists
+    /// there: out of the places each place that is not timeless contains with no mover between, or a stage of it holds
+    /// `node`; and out of those of each mover, or past the mover each place that contains it there exists.
+    func allowing(_ position: Int, at node: Int) -> TimeConstraint {
+        var result = TimeConstraint.always
+        for place in containment.places {
+            var needed = isTimeless(place) ? [] : [held(place, at: node)]
+            if containment.movers.contains(place) {
+                needed += existing(past: place, at: node, missed: .never)
+            }
+            for run in needed.isEmpty ? [] : containment.fixedRuns(of: place) {
+                let outside = ChoiceTable.position(position, in: run, isNegated: true)
+                result = needed.reduce(result) { $0.and(outside.or($1)) }
+            }
+        }
+        
+        return result
     }
     
     /// Where a stage of the place holds `node`.
@@ -425,7 +436,7 @@ struct StageTimeReader {
     /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so it
     /// fails where no instant of the window lies in a stage it may mean and in a stage of each place up its chain to
     /// the first mover (`StageWindow.meeting(each:)`), and, past that mover, where every place that may contain it
-    /// there holds every instant or none lies in a stretch of `stretches(past:apart:passed:)`.
+    /// there holds every instant or none lies in a stretch of `stretches(past:apart:passed:)`, its stays alone.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -449,8 +460,8 @@ struct StageTimeReader {
                 return [TimeConstraint(window.definitions)] + missed
             }
             
-            // Past a free mover between its stays, and where the walk comes back to a mover, its places are not
-            // known, so there an instant gives the entity's existence in some history alone (`loose`).
+            // Where the walk comes back to a mover, its places are not known, so there an instant gives the entity's
+            // existence in some history alone (`loose`).
             let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
             let past = stretches(past: mover, apart: [])
             let missed = window.meeting(stretches: held + past.groups).negation()
@@ -543,8 +554,8 @@ struct StageTimeReader {
     
     /// Past the mover, where every place that contains it at `node` exists there: for each stay of a stage of the
     /// mover, the stay is not of the stage or does not hold `node`, or a stage of its place and of each place up that
-    /// place's chain to the next mover holds `node`, and so on past that mover. A free mover's position is not read
-    /// here. `missed` is where the chain so far does not hold `node`.
+    /// place's chain to the next mover holds `node`, and so on past that mover. A free mover's position puts it in a
+    /// place that exists, or in none. `missed` is where the chain so far does not hold `node`.
     private func existing(
         past mover: String,
         at node: Int,
@@ -571,7 +582,8 @@ struct StageTimeReader {
     
     /// Past the mover, where a place that contains it at `node` does not exist there: a stay of a stage of the mover
     /// that is of the stage holds `node`, and a stage of neither its place nor a place up that place's chain to the
-    /// next mover holds `node`, or so on past that mover. A free mover's position is not read here.
+    /// next mover holds `node`, or so on past that mover. A free mover's position puts it in a place that exists, or
+    /// in none.
     private func missing(past mover: String, at node: Int, passed: Set<String> = []) -> TimeConstraint {
         guard !passed.contains(mover) else { return .unknown }
         
@@ -595,8 +607,8 @@ struct StageTimeReader {
     /// Past the mover, the stages of each place that contains the intervals' common instants there hold each: for each
     /// stay of a stage of the mover, the stay is not of the stage or misses one of `intervals` (one-dimensional Helly:
     /// intervals share an instant where each two do), or the stages of its place and of each place up its chain to the
-    /// next mover hold each shared instant (`StageCover`), and so on past that mover. A free position constrains
-    /// nothing, as a history may put it somewhere no record names. `missed` is where the intervals share no instant.
+    /// next mover hold each shared instant (`StageCover`), and so on past that mover. A free position puts it in a
+    /// place that exists, or in none. `missed` is where the intervals share no instant.
     private func existing(
         past mover: String,
         sharing intervals: [StayInterval],
@@ -627,9 +639,9 @@ struct StageTimeReader {
     
     /// Past the mover, the groups an instant lies in a stretch of each of where every place that contains the mover
     /// there exists: for each stay of its stages and each place up the stay's place's chain to the next mover, `apart`,
-    /// the stay not of the stage or not holding, or a stage of the place; and so on past the next mover. `loose` adds
-    /// that a stay of each free mover holds, and that the walk does not come back to a mover, where alone the groups
-    /// say the entity exists in every history and not only in some.
+    /// the stay not of the stage or not holding, or a stage of the place; and so on past the next mover. A free mover's
+    /// position puts it in a place that exists, or in none. `loose` adds that the walk does not come back to a mover,
+    /// where alone the groups say the entity exists in every history and not only in some.
     private func stretches(
         past mover: String,
         apart: [TimeStretch],
@@ -639,14 +651,9 @@ struct StageTimeReader {
         
         var groups: [[TimeStretch]] = []
         var loose: [[TimeStretch]] = []
-        var held: [TimeStretch] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
-            for stay in stays.whereabouts(of: key, in: map) {
-                let meant = meaning(stay, of: key, isNegated: false)
-                held += stay.stretches().map { $0.restricted(to: meant) }
-                // A stay at the mover itself puts it in no other place.
-                guard stay.place != mover else { continue }
-                
+            // A stay at the mover itself puts it in no other place.
+            for stay in stays.whereabouts(of: key, in: map) where stay.place != mover {
                 let unmeant = meaning(stay, of: key, isNegated: true)
                 var away = apart + stay.outsideStretches()
                 if !unmeant.isNever {
@@ -662,9 +669,6 @@ struct StageTimeReader {
                     loose += past.loose
                 }
             }
-        }
-        if containment.free.contains(mover) {
-            loose.append(apart + held)
         }
         
         return (groups: groups, loose: loose)
