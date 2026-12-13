@@ -39,6 +39,36 @@
    "status": 0,
    "answer": "truth-grounds-answer.json",
    "limits_reached": []
+  },
+  {
+   "batch": "04-born.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-made.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-made-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "05-noted.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-made.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-made-answer.json",
+   "limits_reached": []
   }
  ]
 }

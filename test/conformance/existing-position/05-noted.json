@@ -1,0 +1,21 @@
+{
+ "rationale": "pr_x is not at fallen harbor C at the look, which every history meets, as a position lies only at a place that exists there or somewhere no record names; it reads pr_x's position at the look",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_x_not_c",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pr_x",
+       "place": "pl_harbor_c",
+       "at": "ev_look"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
