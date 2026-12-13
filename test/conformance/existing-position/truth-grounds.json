@@ -1,0 +1,22 @@
+{
+ "branch": "br_a",
+ "grounds": true,
+ "items": [
+  {
+   "label": "mira is at standing harbor E on day 10",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_e",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  }
+ ]
+}
