@@ -46,6 +46,40 @@ struct StageWindowTests {
         ([(0, true)], [(1, true)], [[], [frame(2, 3)]])
     ]
     
+    /// The bounds of each window and the stretches of each group, on nodes 0 to 5: a bound is allowed where `true`,
+    /// and a stretch with a condition holds where node 5 is not after node 4.
+    private static let stretches: [(lowers: [(Int, Bool)], uppers: [(Int, Bool)], groups: [[Stretch]])] = [
+        ([(0, true)], [(1, true)], [[(nil, (2, false), false), ((3, false), nil, false)]]),
+        ([(0, false)], [(1, false)], [[((2, false), (3, false), false)], [((4, true), nil, true)]]),
+        ([], [(0, true)], [[(nil, (1, false), true), ((2, false), nil, false)], [(nil, (3, true), false)]]),
+        ([(0, true)], [], [[(nil, nil, true), ((1, false), (2, true), false)], [((3, false), nil, false)]]),
+        ([], [], [[(nil, (0, false), false)], [((1, false), nil, false)]])
+    ]
+    /// A harbor built on day 1, a wharf that falls on day 8, and a ship with a cabin that docks at one of them on day 5
+    /// and sails on day 15.
+    private static let harbor = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "pl_harbor", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_wharf", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_sea", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_ship", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_cabin", "kind": "place", "within": "pl_ship"}"#,
+        event("ev_harbor_built", #"\#(TimeFixture.day(1)), "effects": [\#(exists("pl_harbor"))]"#),
+        event("ev_wharf_built", #"\#(TimeFixture.day(1)), "effects": [\#(exists("pl_wharf"))]"#),
+        event("ev_wharf_falls", #"\#(TimeFixture.day(8)), "effects": [\#(exists("pl_wharf", ends: true))]"#),
+        event("ev_sails", #"\#(TimeFixture.day(15)), "effects": [\#(move("pl_sea"))]"#)
+    ]
+    /// The cabin's existence on day 10 and its truth, with the ship docked where `place` says: a ship at a place that
+    /// is gone is in it even while it takes part in an event elsewhere, as the time phase reads it before the checks.
+    private static let docked: [(place: String, isVisiting: Bool, proposition: String, truth: Truth)] = [
+        ("pl_harbor", false, cabin, .true),
+        ("pl_harbor", false, #"{"not": \#(cabin)}"#, .false),
+        ("pl_wharf", false, cabin, .false),
+        ("pl_wharf", false, #"{"not": \#(cabin)}"#, .true),
+        ("pl_wharf", true, #"{"not": \#(cabin)}"#, .true)
+    ]
+    private static let cabin = #"{"exists": {"entity": "pl_cabin", "at": {"at": {"year": 1, "month": 1, "day": 10}}}}"#
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -99,8 +133,93 @@ struct StageWindowTests {
         #expect(misread.isEmpty)
     }
     
+    @Test("a window meets a stretch of each group exactly where an instant of it lies in one", arguments: 0..<5)
+    func meetsStretchesExactly(layout: Int) {
+        // Given
+        let (lowers, uppers, groups) = Self.stretches[layout]
+        let sut = StageWindow(
+            definitions: [],
+            lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
+            uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
+        )
+        
+        // When
+        let meeting = sut.meeting(stretches: groups.map { $0.map(Self.stretch) })
+        
+        // Then
+        let misread = (0..<(1 << 12)).filter { code in
+            let values = (0..<6).map { (code >> (2 * $0)) & 3 }
+            
+            return isMet(meeting.formula, values) != isMeeting(lowers, uppers, groups, values)
+        }
+        #expect(misread.isEmpty)
+    }
+    
+    @Test("a window past a mover is read where its stays put the mover", arguments: 0..<5)
+    func readsPastMover(index: Int) throws {
+        // Given
+        let (place, isVisiting, proposition, truth) = Self.docked[index]
+        let docks = Self.event("ev_docks", #"\#(TimeFixture.day(5)), "effects": [\#(Self.move(place))]"#)
+        let visit = Self.event(
+            "ev_visit",
+            #"\#(TimeFixture.day(10)), "place": "pl_harbor", "participants": [{"entity": "pl_ship"}]"#
+        )
+        let records = Self.harbor + [docks] + (isVisiting ? [visit] : [])
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(proposition))
+        
+        // Then
+        #expect(read == truth)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    private typealias Stretch = (lower: (Int, Bool)?, upper: (Int, Bool)?, isConditional: Bool)
+    
+    private static func stretch(_ stretch: Stretch) -> TimeStretch {
+        TimeStretch(
+            lower: stretch.lower.map { (node: $0.0, isInclusive: $0.1) },
+            upper: stretch.upper.map { (node: $0.0, isInclusive: $0.1) },
+            condition: stretch.isConditional ? TimeConstraint([.difference(from: 4, to: 5, most: Bound(0))]) : .always
+        )
+    }
+    
+    /// Whether an instant lies in the window and in a stretch of each group whose condition holds, checked on whole
+    /// and half instants as `isMeeting(_:_:_:_:)` with stages is.
+    private func isMeeting(
+        _ lowers: [(Int, Bool)],
+        _ uppers: [(Int, Bool)],
+        _ groups: [[Stretch]],
+        _ values: [Int]
+    ) -> Bool {
+        (-1...7).contains { instant in
+            isBetween(instant, lowers, uppers, values) && groups.allSatisfy { group in
+                group.contains { stretch in
+                    let bounds = (stretch.lower.map { [$0] } ?? [], stretch.upper.map { [$0] } ?? [])
+                    
+                    return (!stretch.isConditional || values[5] <= values[4])
+                        && isBetween(instant, bounds.0, bounds.1, values)
+                }
+            }
+        }
+    }
+    
+    /// Whether the instant lies after each of `lowers` and before each of `uppers`, a bound allowed where `true`.
+    private func isBetween(_ instant: Int, _ lowers: [(Int, Bool)], _ uppers: [(Int, Bool)], _ values: [Int]) -> Bool {
+        lowers.allSatisfy { $0.1 ? 2 * values[$0.0] <= instant : 2 * values[$0.0] < instant }
+            && uppers.allSatisfy { $0.1 ? instant <= 2 * values[$0.0] : instant < 2 * values[$0.0] }
+    }
+    
+    private static func exists(_ entity: String, ends: Bool = false) -> String {
+        #"{"kind": "exists", "entity": "\#(entity)"\#(ends ? #", "ends": true"# : "")}"#
+    }
+    
+    private static func move(_ place: String) -> String {
+        #"{"kind": "location", "entity": "pl_ship", "place": "\#(place)"}"#
+    }
+    
     private static func frame(_ start: Int?, _ stop: Int?) -> StageFrame {
         StageFrame(start: start, stop: stop, origin: 0)
     }
