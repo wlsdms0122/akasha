@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// What an event's place asks of a mover that holds it, a rule of the book over every position of the mover.
+/// What an event's place asks of a mover that holds it: the mover lies in no place that is gone there.
 @Suite("Span Rule Tests")
 struct SpanRuleTests {
     // MARK: - Property
@@ -40,14 +40,14 @@ struct SpanRuleTests {
         (located("pl_ship", at: "ev_dinner"), .false),
         (located("pl_cabin", at: "ev_dinner"), .false),
         (located("mira", at: "ev_dinner"), .false),
-        (located("pl_ship", at: "ev_look"), .open)
+        (located("pl_ship", at: "ev_look"), .false)
     ]
     
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a span binds the position a question reads after it, and no position outside it", arguments: readings)
+    @Test("a mover lies in no place that is gone, at an event held in it and elsewhere", arguments: readings)
     func bindsLaterPosition(proposition: String, truth: Truth) throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(Self.records)).supervaluation()

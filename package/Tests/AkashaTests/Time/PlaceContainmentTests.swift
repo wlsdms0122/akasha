@@ -41,28 +41,43 @@ struct PlaceContainmentTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a place a free mover may hold is one on whose chain it lies, or past a mover there, at one of its stays")
+    @Test("a place a free mover may hold may lie in any other place, as the mover's position may be anywhere")
     func findsPlacesFreeMoversMayHold() throws {
         // Given
         let sut = PlaceContainment(canon: try fixture.canon(Self.harbour))
         
         // When
-        let held = ["ship", "cabin", "crate", "sack", "quay", "sea"].filter { sut.mayMoveFreely($0) }
+        let held = ["ship", "cabin", "crate", "sack", "quay", "sea"].filter {
+            sut.possibleContainers(of: $0).count == sut.places.count - 1
+        }
         
         // Then
         #expect(held == ["ship", "cabin", "crate"])
     }
     
-    @Test("in a world with no free mover no place may be held by one")
-    func findsNoneWithoutFreeMovers() throws {
+    @Test("in a world with no mover a place may lie only in the places up its chain")
+    func findsChainWithoutMovers() throws {
         // Given
         let sut = PlaceContainment(canon: try fixture.canon(Array(Self.harbour.prefix(10))))
         
         // When
-        let held = ["ship", "cabin", "crate", "sack"].filter { sut.mayMoveFreely($0) }
+        let containers = sut.possibleContainers(of: "crate")
         
         // Then
-        #expect(held.isEmpty)
+        #expect(containers == ["raft", "sea"])
+    }
+    
+    @Test("the places a place contains with no mover between stop at each mover below it, a mover keeping its own")
+    func findsFixedRuns() throws {
+        // Given
+        let sut = PlaceContainment(canon: try fixture.canon(Self.harbour))
+        
+        // When
+        let runs = ["quay", "sea", "raft", "ship", "cabin"].map { sut.fixedRuns(of: $0) }
+        
+        // Then
+        #expect(sut.places == ["quay", "barge", "sack", "sea", "raft", "crate", "ship", "cabin", "dock"])
+        #expect(runs == [[1...1], [4...4], [5...6], [7...9], [8...8]])
     }
     
     // MARK: - Public
