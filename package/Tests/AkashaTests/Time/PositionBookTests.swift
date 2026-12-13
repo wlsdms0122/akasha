@@ -231,8 +231,38 @@ struct PositionBookTests {
         #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
+    @Test("a position the book makes lies where `allowing` puts it, met once, and one the records read does not here")
+    func allowsMadePosition() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let point = TimePoint.event("ev_b", .end)
+        
+        // When
+        let made = try #require(position(read.sut, read.ship, at: node, anchor: nil, allowing: Self.inSecondPlace))
+        let again = try #require(position(read.sut, read.ship, at: node, anchor: nil, allowing: Self.inSecondPlace))
+        let anchored = try #require(position(read.sut, read.ship, at: read.anchored.node, anchor: point))
+        
+        // Then
+        let withAnchor = agreement(node, made.node, read.anchored.node, read.anchored.position)
+        let allowed = Self.inSecondPlace(made.node, node)
+        #expect(described(made.agreement) == described(TimeConstraint.always.and(withAnchor).and(allowed)))
+        #expect(described(again.agreement) == described(made.agreement))
+        #expect(described(anchored.agreement) == described(.always))
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// That a position may lie anywhere, which the tests but one read as `allowing`.
+    private static func anywhere(_ position: Int, _ node: Int) -> TimeConstraint {
+        .always
+    }
+    
+    /// That the position is the place numbered 2, at any instant.
+    private static func inSecondPlace(_ position: Int, _ node: Int) -> TimeConstraint {
+        ChoiceTable.position(position, in: 2...2, isNegated: false)
+    }
+    
     /// That the position is the place numbered 1, wherever the rule binds it.
     private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
         -> TimeConstraint {
@@ -260,14 +290,16 @@ struct PositionBookTests {
         return (sut: sut, ship: ship, table: table, choices: choices, anchored: anchored)
     }
     
-    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them.
+    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them and a position it
+    /// makes lying where `allowing` puts it.
     private func position(
         _ book: PositionBook,
         _ key: StageKey,
         at node: Int,
-        anchor: TimePoint?
+        anchor: TimePoint?,
+        allowing: (Int, Int) -> TimeConstraint = Self.anywhere
     ) -> (node: Int, agreement: TimeConstraint)? {
-        book.position(of: key, at: node, anchor: anchor, in: nil, meeting: Self.inFirstPlace)
+        book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
     }
     
     /// What a search of `constraints` alone finds.
