@@ -1,0 +1,26 @@
+{
+ "rationale": "the ship is built at some hour of day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_ship"
+     }
+    ]
+   }
+  }
+ ]
+}
