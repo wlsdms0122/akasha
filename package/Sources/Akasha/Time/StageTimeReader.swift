@@ -641,10 +641,13 @@ struct StageTimeReader {
         var loose: [[TimeStretch]] = []
         var held: [TimeStretch] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
-            for stay in stays.whereabouts(of: key, in: map) where stay.place != mover {
+            for stay in stays.whereabouts(of: key, in: map) {
                 let meant = meaning(stay, of: key, isNegated: false)
-                let unmeant = meaning(stay, of: key, isNegated: true)
                 held += stay.stretches().map { $0.restricted(to: meant) }
+                // A stay at the mover itself puts it in no other place.
+                guard stay.place != mover else { continue }
+                
+                let unmeant = meaning(stay, of: key, isNegated: true)
                 var away = apart + stay.outsideStretches()
                 if !unmeant.isNever {
                     away.append(TimeStretch(lower: nil, upper: nil, condition: unmeant))
