@@ -56,27 +56,40 @@ struct StageWindow {
         bounded(by: frame).emptiness().negation()
     }
     
-    /// Where an instant of it lies in a stage of each of `groups`. The instants it shares with one stage of each group
-    /// begin at a bound of it or a stage's start, or just past a bound it does not allow, or reach back without end, so
-    /// it holds where one of those first instants lies in it and in a stage of each group: one alternative for each
-    /// lower bound and each start, so it grows with the stages and not with the ways to pick one of each group.
+    /// Where an instant of it lies in a stage of each of `groups` (`meeting(stretches:)`).
     func meeting(each groups: [[StageFrame]]) -> TimeConstraint {
-        let isUnbounded = lowers.isEmpty && groups.allSatisfy { $0.contains { $0.start == nil } }
-        guard !isUnbounded else { return .always }
-        
-        let starts = groups.flatMap { $0.compactMap(\.start) }.map { (node: $0, isInclusive: true) }
-        
-        return TimeConstraint(formula: .any((lowers + starts).map { first in
-            .all([TimeConstraint(lying(first, after: lowers, before: uppers)).formula] + groups.map { group in
-                TimeConstraint(alternatives: group.map { frame in
-                    lying(
+        meeting(stretches: groups.map { $0.map(TimeStretch.init) })
+    }
+    
+    /// Where an instant of it lies in a stretch of each of `groups`. The instants it shares with one stretch of each
+    /// group begin at a lower bound of it or of a stretch, or just past one not allowed, or reach back without end, so
+    /// it holds where one of those first instants lies in it and in a stretch of each group: one alternative for each
+    /// lower bound, so it grows with the stretches and not with the ways to pick one of each group.
+    func meeting(stretches groups: [[TimeStretch]]) -> TimeConstraint {
+        var alternatives: [TimeFormula] = []
+        if lowers.isEmpty {
+            alternatives.append(.all(groups.map { group in
+                .any(group.filter { $0.lower == nil }.map(\.condition.formula))
+            }))
+        }
+        var seen = Set<[Int]>()
+        let firsts = (lowers + groups.flatMap { $0.compactMap(\.lower) }).filter { first in
+            seen.insert([first.node, first.isInclusive ? 1 : 0]).inserted
+        }
+        for first in firsts {
+            let inside = TimeConstraint(lying(first, after: lowers, before: uppers)).formula
+            alternatives.append(.all([inside] + groups.map {
+                .any($0.map { stretch in
+                    .all([stretch.condition.formula] + lying(
                         first,
-                        after: frame.start.map { [(node: $0, isInclusive: true)] } ?? [],
-                        before: frame.stop.map { [(node: $0, isInclusive: true)] } ?? []
-                    )
-                }).formula
-            })
-        }))
+                        after: stretch.lower.map { [$0] } ?? [],
+                        before: stretch.upper.map { [$0] } ?? []
+                    ).map { .atom($0) })
+                })
+            }))
+        }
+        
+        return TimeConstraint(formula: .any(alternatives))
     }
     
     /// Where every instant's personal time is less than `point`'s, or at most it where not `isStrict`. `nil` lies
