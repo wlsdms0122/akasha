@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "the hold exists on day 3, before the skiff first moves",
+      "truth": "true"
+    },
+    {
+      "label": "the hold exists at no instant of day 3",
+      "truth": "false"
+    }
+  ]
+}
