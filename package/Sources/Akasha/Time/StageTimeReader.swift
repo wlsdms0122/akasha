@@ -154,9 +154,12 @@ struct StageTimeReader {
         return [result.or(missing(past: mover, at: point.node)).or(beyond)]
     }
     
-    /// Whether every stage of the place holds every instant, so it exists wherever it is.
+    /// Whether the place has a stage in the map's branch and every one holds every instant, so it exists wherever it
+    /// is. A place with no stage there holds no instant, as `StageCover` reads it.
     func isTimeless(_ place: String) -> Bool {
-        map.stages(meant: place, stage: nil, at: nil).allSatisfy { key in
+        let stages = map.stages(meant: place, stage: nil, at: nil)
+        
+        return !stages.isEmpty && stages.allSatisfy { key in
             map.frames[key].map { $0.start == nil && $0.stop == nil } ?? true
         }
     }
