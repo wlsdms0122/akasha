@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-square-gone.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_city_rebuilt", "st"]},
+  {"batch": "batch-lane-gone.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},
+  {"batch": "batch-green-gone.json", "dryRun": true, "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth-ship.json", "with": "with-ship.json", "status": 0, "answer": "truth-ship-answer.json"}
+ ]
+}

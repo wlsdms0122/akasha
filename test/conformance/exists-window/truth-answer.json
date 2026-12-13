@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "the city exists on day 11",
+   "truth": "true"
+  },
+  {
+   "label": "the city's first stage exists on day 11",
+   "truth": "false"
+  },
+  {
+   "label": "the square exists on day 10",
+   "truth": "true"
+  },
+  {
+   "label": "the square exists in the fifth hour of day 10",
+   "truth": "true"
+  },
+  {
+   "label": "the square exists at no hour of day 10",
+   "truth": "false"
+  },
+  {
+   "label": "the lane exists on day 10",
+   "truth": "true"
+  },
+  {
+   "label": "the lane exists in the twentieth hour of day 10",
+   "truth": "false"
+  },
+  {
+   "label": "the lane exists at no instant of the twentieth hour of day 10",
+   "truth": "true"
+  },
+  {
+   "label": "the green exists in the twelfth hour of day 10",
+   "truth": "open"
+  },
+  {
+   "label": "the green exists at no instant of the twelfth hour of day 10",
+   "truth": "open"
+  },
+  {
+   "label": "the lane exists after the town falls",
+   "truth": "true"
+  },
+  {
+   "label": "the lane exists at no instant after the town falls",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "rationale": "the green is said to be gone all of the twelfth hour of day 10, as the village is rebuilt later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "pl_green",
+       "at": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 10,
+         "hour": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
