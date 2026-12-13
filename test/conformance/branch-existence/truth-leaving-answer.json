@@ -5,7 +5,7 @@
    "items": [
     {
      "label": "the cabin exists while the ship leaves",
-     "truth": "open"
+     "truth": "true"
     },
     {
      "label": "the cabin exists on day 5",
