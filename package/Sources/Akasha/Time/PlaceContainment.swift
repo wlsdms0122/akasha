@@ -22,6 +22,8 @@ struct PlaceContainment {
     private let containers: [String: [String]]
     /// By place, its number and the last number of a place it contains.
     private let runs: [String: ClosedRange<Int>]
+    /// By place, the runs of numbers `fixedRuns(of:)` gives.
+    private let fixed: [String: [ClosedRange<Int>]]
     
     /// The places in the order of their numbers: the one numbered i is at i - 1.
     var places: [String] {
@@ -90,12 +92,27 @@ struct PlaceContainment {
             number(root)
         }
         
+        let numbered = runs.sorted { $0.value.lowerBound < $1.value.lowerBound }.map(\.key)
+        var fixed: [String: [ClosedRange<Int>]] = [:]
+        for (place, run) in runs {
+            var found: [ClosedRange<Int>] = []
+            for number in run where Self.reaches(numbered[number - 1], place, within: within, movers: movers) {
+                if let last = found.last, last.upperBound == number - 1 {
+                    found[found.count - 1] = last.lowerBound...number
+                } else {
+                    found.append(number...number)
+                }
+            }
+            fixed[place] = found
+        }
+        
         self.movers = movers
         self.free = free
         self.visited = visited
         self.parents = within
         self.containers = containers
         self.runs = runs
+        self.fixed = fixed
     }
     
     // MARK: - Public
@@ -120,12 +137,6 @@ struct PlaceContainment {
         return found.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     
-    /// Whether a mover a `location` effect moves may contain `place` at some instant of some history, so that its
-    /// position may decide what contains the place there (`possibleContainers(of:)`).
-    func mayMoveFreely(_ place: String) -> Bool {
-        !free.isEmpty && climbed(from: place) == nil
-    }
-    
     /// The place the `within` of `place` names; `nil` for one in no place.
     func parent(of place: String) -> String? {
         parents[place]
@@ -134,6 +145,12 @@ struct PlaceContainment {
     /// The numbers of the places `place` contains; `nil` for a place no record gives or one in a cycle.
     func run(of place: String) -> ClosedRange<Int>? {
         runs[place]
+    }
+    
+    /// The runs of numbers of the places `place` contains at every instant of every history with no mover between, in
+    /// ascending order: itself, and those whose climb up `within` reaches it before a mover other than it.
+    func fixedRuns(of place: String) -> [ClosedRange<Int>] {
+        fixed[place] ?? []
     }
     
     /// Whether no mover lies on the place's `within` chain, itself included, so what contains it is the same at every
@@ -213,6 +230,28 @@ struct PlaceContainment {
         }
         
         return found
+    }
+    
+    /// Whether the climb from `place` up `within` reaches `container` before a mover other than it.
+    private static func reaches(
+        _ place: String,
+        _ container: String,
+        within: [String: String],
+        movers: Set<String>
+    ) -> Bool {
+        var current: String? = place
+        var visited = Set<String>()
+        while let at = current, visited.insert(at).inserted {
+            if at == container {
+                return true
+            }
+            if movers.contains(at) {
+                return false
+            }
+            current = within[at]
+        }
+        
+        return false
     }
     
     private static func isPlace(_ id: String, in canon: Canon) -> Bool {

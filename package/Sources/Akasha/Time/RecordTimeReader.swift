@@ -416,13 +416,12 @@ struct RecordTimeReader {
             }
         }
         // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
-        // place the event names exists where the places that contain it there do, by their stays and, as rules of the
-        // book, their positions.
+        // place the event names exists where the places that contain it there do, by their stays: a position puts a
+        // place only in one that exists.
         for branch in branches where event.holds(in: branch) {
             constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
             constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
-            constraints += whereaboutsReaders[branch]?.requiring(event, id: record.id) ?? []
         }
         
         return RecordTime(

@@ -28,10 +28,5 @@ struct TimeStretch {
     }
     
     // MARK: - Public
-    /// The same instants where `condition` holds as well.
-    func restricted(to condition: TimeConstraint) -> TimeStretch {
-        TimeStretch(lower: lower, upper: upper, condition: self.condition.and(condition))
-    }
-    
     // MARK: - Private
 }
