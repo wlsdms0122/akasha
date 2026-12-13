@@ -34,6 +34,18 @@ struct StageWindowTests {
         (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .undecided)
     ]
     
+    /// The bounds of each window and the stages of each group, on nodes 0 to 5, a bound allowed where `true`.
+    private static let layouts: [(lowers: [(Int, Bool)], uppers: [(Int, Bool)], groups: [[StageFrame]])] = [
+        ([(0, true)], [(1, false)], [[frame(2, 3)], [frame(4, 5)]]),
+        ([(0, false)], [], [[frame(1, 2)], [frame(nil, 3), frame(4, nil)]]),
+        ([], [(0, true)], [[frame(nil, 1)], [frame(nil, 2), frame(3, 4)]]),
+        ([(0, true)], [(1, true)], [[frame(2, 3), frame(4, 5)]]),
+        ([(0, true)], [(1, true)], [[frame(2, nil)], [frame(3, 4), frame(nil, 5)]]),
+        ([(0, true), (1, false)], [(2, false)], [[frame(3, 4)], [frame(5, nil)]]),
+        ([(0, true)], [(1, false)], [[frame(nil, nil)], [frame(2, 3), frame(4, 5)]]),
+        ([(0, true)], [(1, true)], [[], [frame(2, 3)]])
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -65,8 +77,76 @@ struct StageWindowTests {
         #expect(read == truth)
     }
     
+    @Test("a window meets a stage of each group exactly where an instant of it lies in one", arguments: 0..<8)
+    func meetsGroupsExactly(layout: Int) {
+        // Given
+        let (lowers, uppers, groups) = Self.layouts[layout]
+        let sut = StageWindow(
+            definitions: [],
+            lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
+            uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
+        )
+        
+        // When
+        let meeting = sut.meeting(each: groups)
+        
+        // Then
+        let misread = (0..<(1 << 12)).filter { code in
+            let values = (0..<6).map { (code >> (2 * $0)) & 3 }
+            
+            return isMet(meeting.formula, values) != isMeeting(lowers, uppers, groups, values)
+        }
+        #expect(misread.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    private static func frame(_ start: Int?, _ stop: Int?) -> StageFrame {
+        StageFrame(start: start, stop: stop, origin: 0)
+    }
+    
+    /// Whether the formula holds where node `n` lies at instant `values[n]`.
+    private func isMet(_ formula: TimeFormula, _ values: [Int]) -> Bool {
+        switch formula {
+        case let .atom(.difference(from, to, most)):
+            let distance = values[to] - values[from]
+            
+            return most.isStrict ? distance < most.value : distance <= most.value
+            
+        case .atom:
+            return false
+            
+        case let .conjunction(children):
+            return children.allSatisfy { isMet($0, values) }
+            
+        case let .disjunction(children):
+            return children.contains { isMet($0, values) }
+        }
+    }
+    
+    /// Whether an instant lies in the window and in a closed stage of each group. The nodes lie on whole numbers, so
+    /// the halves between them are checked too, and one before and one after all of them.
+    private func isMeeting(
+        _ lowers: [(Int, Bool)],
+        _ uppers: [(Int, Bool)],
+        _ groups: [[StageFrame]],
+        _ values: [Int]
+    ) -> Bool {
+        (-1...7).contains { instant in
+            let isAfter = lowers.allSatisfy { $0.1 ? 2 * values[$0.0] <= instant : 2 * values[$0.0] < instant }
+            let isBefore = uppers.allSatisfy { $0.1 ? instant <= 2 * values[$0.0] : instant < 2 * values[$0.0] }
+            
+            return isAfter && isBefore && groups.allSatisfy { group in
+                group.contains { frame in
+                    let isStarted = frame.start.map { 2 * values[$0] <= instant } ?? true
+                    let isStopped = frame.stop.map { 2 * values[$0] < instant } ?? false
+                    
+                    return isStarted && !isStopped
+                }
+            }
+        }
+    }
+    
     private static func event(_ id: String, _ fields: String) -> String {
         TimeFixture.event(id, fields)
     }

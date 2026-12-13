@@ -56,6 +56,29 @@ struct StageWindow {
         bounded(by: frame).emptiness().negation()
     }
     
+    /// Where an instant of it lies in a stage of each of `groups`. The instants it shares with one stage of each group
+    /// begin at a bound of it or a stage's start, or just past a bound it does not allow, or reach back without end, so
+    /// it holds where one of those first instants lies in it and in a stage of each group: one alternative for each
+    /// lower bound and each start, so it grows with the stages and not with the ways to pick one of each group.
+    func meeting(each groups: [[StageFrame]]) -> TimeConstraint {
+        let isUnbounded = lowers.isEmpty && groups.allSatisfy { $0.contains { $0.start == nil } }
+        guard !isUnbounded else { return .always }
+        
+        let starts = groups.flatMap { $0.compactMap(\.start) }.map { (node: $0, isInclusive: true) }
+        
+        return TimeConstraint(formula: .any((lowers + starts).map { first in
+            .all([TimeConstraint(lying(first, after: lowers, before: uppers)).formula] + groups.map { group in
+                TimeConstraint(alternatives: group.map { frame in
+                    lying(
+                        first,
+                        after: frame.start.map { [(node: $0, isInclusive: true)] } ?? [],
+                        before: frame.stop.map { [(node: $0, isInclusive: true)] } ?? []
+                    )
+                }).formula
+            })
+        }))
+    }
+    
     /// Where every instant's personal time is less than `point`'s, or at most it where not `isStrict`. `nil` lies
     /// before every instant.
     func precedes(_ point: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
@@ -117,6 +140,31 @@ struct StageWindow {
             uppers: uppers + (frame.stop.map { [(node: $0, isInclusive: true)] } ?? []),
             origin: origin
         )
+    }
+    
+    /// Where the instant at `first`'s node, or the instants just past it where it is not `isInclusive`, lie after each
+    /// of `lowers` and before each of `uppers`, each bound itself allowed where `isInclusive`.
+    private func lying(
+        _ first: (node: Int, isInclusive: Bool),
+        after lowers: [(node: Int, isInclusive: Bool)],
+        before uppers: [(node: Int, isInclusive: Bool)]
+    ) -> [TimeAtom] {
+        let after = lowers.map { lower in
+            TimeAtom.difference(
+                from: first.node,
+                to: lower.node,
+                most: Bound(0, isStrict: first.isInclusive && !lower.isInclusive)
+            )
+        }
+        let before = uppers.map { upper in
+            TimeAtom.difference(
+                from: upper.node,
+                to: first.node,
+                most: Bound(0, isStrict: !first.isInclusive || !upper.isInclusive)
+            )
+        }
+        
+        return after + before
     }
     
     /// Where `first`'s personal time is at most `second`'s; `nil` is before every point.

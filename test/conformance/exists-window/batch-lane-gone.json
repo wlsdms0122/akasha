@@ -1,0 +1,22 @@
+{
+ "rationale": "the lane is said to be gone at every instant after the town falls, yet the town is rebuilt",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "pl_lane",
+       "at": {
+        "after": "ev_town_falls"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

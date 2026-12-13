@@ -1,0 +1,26 @@
+{
+ "rationale": "the square is said to be gone all of day 10, yet the city stands that morning",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "pl_square",
+       "at": {
+        "at": {
+         "year": 1,
+         "month": 1,
+         "day": 10
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
