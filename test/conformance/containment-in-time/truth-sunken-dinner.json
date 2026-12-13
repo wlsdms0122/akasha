@@ -40,7 +40,7 @@
    }
   },
   {
-   "label": "an instant of the same hour that no event in the cabin holds binds the ship to nothing",
+   "label": "at an instant of the same hour that no event in the cabin holds the ship lies in no harbor that is gone",
    "proposition": {
     "located": {
      "entity": "pl_ship",

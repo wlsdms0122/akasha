@@ -6,7 +6,7 @@
   },
   {
    "label": "cabin-at-look-12",
-   "truth": "open"
+   "truth": "true"
   },
   {
    "label": "cabin-at-look-25",
@@ -22,7 +22,7 @@
   },
   {
    "label": "ship-at-look-12",
-   "truth": "open"
+   "truth": "true"
   },
   {
    "label": "ship-at-dinner",
