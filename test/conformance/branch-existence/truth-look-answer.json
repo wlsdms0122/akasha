@@ -1,0 +1,46 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "the harbor exists on day 5",
+     "truth": "false"
+    },
+    {
+     "label": "the pier exists on day 5",
+     "truth": "false"
+    },
+    {
+     "label": "the ship exists on day 5",
+     "truth": "false"
+    },
+    {
+     "label": "the cabin exists on day 5",
+     "truth": "false"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "the harbor exists on day 5",
+     "truth": "true"
+    },
+    {
+     "label": "the pier exists on day 5",
+     "truth": "true"
+    },
+    {
+     "label": "the ship exists on day 5",
+     "truth": "true"
+    },
+    {
+     "label": "the cabin exists on day 5",
+     "truth": "true"
+    }
+   ]
+  }
+ ]
+}

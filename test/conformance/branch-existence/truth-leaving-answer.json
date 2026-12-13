@@ -1,0 +1,30 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "the cabin exists while the ship leaves",
+     "truth": "open"
+    },
+    {
+     "label": "the cabin exists on day 5",
+     "truth": "false"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "the cabin exists while the ship leaves",
+     "truth": "true"
+    },
+    {
+     "label": "the cabin exists on day 5",
+     "truth": "true"
+    }
+   ]
+  }
+ ]
+}
