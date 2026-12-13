@@ -59,9 +59,14 @@ struct ContainmentReader {
     }
     
     /// The node of the position of the stage at the instant, and where it agrees with the stage's other positions and
-    /// meets the rules that bind them (`PositionBook`); `nil` for a place whose position decides nothing.
+    /// meets the rules that bind them (`PositionBook`), its place held in the definitions, whether or not the stage
+    /// holds the instant; `nil` for a place whose position decides nothing.
     func position(of key: StageKey) -> (node: Int, agreement: TimeConstraint)? {
-        whereabouts.position(of: key, at: node, anchor: anchor)
+        guard let read = whereabouts.position(of: key, at: node, anchor: anchor) else { return nil }
+        
+        definitions.hold(read.allowed, named: ["position", String(read.node)])
+        
+        return (node: read.node, agreement: read.agreement)
     }
     
     /// A reader of the same reading at the instant `other`, sharing its truth nodes; this one at its own instant.

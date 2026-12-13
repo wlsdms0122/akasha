@@ -5,20 +5,26 @@
 
 /// The positions of the stages whose position may decide `located`, which every reading reads: one node for each stage
 /// and instant, the one `ChoiceTable` keeps at an anchor, where it agrees with each other position of the stage, as a
-/// history fixes one position at an instant, and the rules that bind every position of a stage, read before or after
-/// them. A class, as every reading shares it; a search drops the entries and rules it makes (`scoped(_:)`).
+/// history fixes one position at an instant, the rules that bind every position of a stage, read before or after
+/// them, and where each position it makes lies in every history. A class, as every reading shares it; a search drops
+/// the entries and rules it makes (`scoped(_:)`).
 final class PositionBook {
     // MARK: - Property
     private let choices: ChoiceTable
     private let table: PointTable
     private let containment: PlaceContainment
     /// By branch and stage, the instants and positions read so far, the records' anchors and presences first, each
-    /// with the anchor whose choice it is and where it agrees with those before it and meets the rules made before it.
+    /// with the anchor whose choice it is, where it agrees with those before it and meets the rules made before it,
+    /// and where it lies, `.always` for one the records read.
     private var read: [
-        String?: [StageKey: [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint)]]
+        String?: [StageKey: [
+            (instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)
+        ]]
     ] = [:]
     /// By branch and stage, each rule with the truth node where it binds.
     private var rules: [String?: [StageKey: [(node: Int, rule: PositionRule)]]] = [:]
+    /// Where each position made at an anchor lies, in the order made.
+    private var allowed: [TimeConstraint] = []
     
     // MARK: - Initializer
     init(choices: ChoiceTable, table: PointTable, containment: PlaceContainment) {
@@ -29,10 +35,9 @@ final class PositionBook {
     
     // MARK: - Public
     /// The node of the position in `branch` of the stage at the instant `node`, or at `anchor`'s point, `given` where
-    /// none is read there yet and it is given, and where it agrees with each other position of the stage read before
-    /// it and meets each rule made before it, as `meeting` reads a rule at an instant, anchor and position; one the
-    /// records do not read also lies where `allowing` puts a position at an instant. `nil` for a stage whose position
-    /// decides nothing (`isPositioned(_:)`).
+    /// none is read there yet, where it agrees with each other position of the stage read before it and meets each
+    /// rule made before it, as `meeting` reads a rule, and `allowed`, where `allowing` puts one the records do not
+    /// read, which holds whether or not the stage holds the instant. `nil` where the position decides nothing.
     func position(
         of key: StageKey,
         at node: Int,
@@ -41,14 +46,14 @@ final class PositionBook {
         in branch: String?,
         allowing: (Int, Int) -> TimeConstraint,
         meeting: (PositionRule, Int, TimePoint?, Int) -> TimeConstraint
-    ) -> (node: Int, agreement: TimeConstraint)? {
+    ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
         guard isPositioned(key) else { return nil }
         
         let choices = choices.reading(in: branch)
         var known = read[branch]?[key] ?? known(of: key, in: choices)
         let found = anchor.map { point in known.first { $0.anchor == point } } ?? known.first { $0.instant == node }
         if let found {
-            return (node: found.position, agreement: found.agreement)
+            return (node: found.position, agreement: found.agreement, allowed: found.allowed)
         }
         
         // At an anchor no record reads, the position is a choice the reading makes (`ChoiceLog`).
@@ -56,20 +61,22 @@ final class PositionBook {
         var agreement = known.reduce(TimeConstraint.always) { agreement, other in
             agreement.and(Self.agreement(node, position, other.instant, other.position))
         }
+        // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`).
+        let allowed = allowing(position, node)
         let index = known.count
-        known.append((instant: node, anchor: anchor, position: position, agreement: agreement))
+        known.append((instant: node, anchor: anchor, position: position, agreement: agreement, allowed: allowed))
         read[branch, default: [:]][key] = known
+        if given == nil, anchor != nil {
+            self.allowed.append(allowed)
+        }
         // A rule reads positions too, which find this one, made, before it meets the rules.
         for made in rules[branch]?[key] ?? [] {
             let unbound = ChoiceTable.truth(of: made.node, isNegated: true)
             agreement = agreement.and(unbound.or(meeting(made.rule, node, anchor, position)))
         }
-        // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`), so
-        // only one made here meets it here, once.
-        agreement = agreement.and(allowing(position, node))
         read[branch]?[key]?[index].agreement = agreement
         
-        return (node: position, agreement: agreement)
+        return (node: position, agreement: agreement, allowed: allowed)
     }
     
     /// Makes `rule` bind every position of the stage in `branch` where a truth node of its own is true: a position
@@ -97,13 +104,23 @@ final class PositionBook {
     /// What `read` gives, the positions it reads and the rules it makes made for it alone: the book keeps those made
     /// before.
     func scoped<Result>(_ read: () -> Result) -> Result {
-        let outer = (read: self.read, rules: rules)
+        let outer = (read: self.read, rules: rules, allowed: allowed)
         defer {
             self.read = outer.read
             rules = outer.rules
+            allowed = outer.allowed
         }
         
         return read()
+    }
+    
+    /// What `read` gives, and where each position it makes at an anchor lies, as `allowing` puts it, in the order
+    /// made: such a position is a choice of the reading, read in every history of a side.
+    func noting<Result>(_ read: () -> Result) -> (result: Result, allowed: [TimeConstraint]) {
+        let start = allowed.count
+        let result = read()
+        
+        return (result: result, allowed: Array(allowed[start...]))
     }
     
     // MARK: - Private
@@ -117,19 +134,28 @@ final class PositionBook {
     private func known(
         of key: StageKey,
         in choices: ChoiceTable
-    ) -> [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint)] {
+    ) -> [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)] {
         let anchored = choices.anchors(of: key).map { anchor in
             (instant: table.node(anchor), anchor: Optional(anchor), position: choices.position(of: key, at: anchor))
         }
         let present = choices.presences(of: key).map { presence in
             (instant: presence.instant, anchor: TimePoint?.none, position: presence.position)
         }
-        var known: [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint)] = []
+        var known: [
+            (instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)
+        ] = []
         for entry in anchored + present {
             let agreement = known.reduce(TimeConstraint.always) { agreement, other in
                 agreement.and(Self.agreement(entry.instant, entry.position, other.instant, other.position))
             }
-            known.append((instant: entry.instant, anchor: entry.anchor, position: entry.position, agreement: agreement))
+            // The records' constraints hold each where it lies.
+            known.append((
+                instant: entry.instant,
+                anchor: entry.anchor,
+                position: entry.position,
+                agreement: agreement,
+                allowed: .always
+            ))
         }
         
         return known

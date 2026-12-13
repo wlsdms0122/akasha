@@ -305,16 +305,17 @@ struct RecordTimeReader {
         book.scoped(read)
     }
     
-    /// The constraints `constraints(of:isNegated:in:)` gives, and the choices made while reading them for what no
-    /// record reads.
+    /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
+    /// reads lies (`PositionBook`), and the choices made while reading them for what no record reads.
     func noting(
         _ proposition: Proposition,
         isNegated: Bool,
         in branch: String?
     ) -> (constraints: [TimeConstraint], made: [Choice]) {
-        let noted = choices.noting { constraints(of: proposition, isNegated: isNegated, in: branch) }
-        
-        return (constraints: noted.result, made: noted.made)
+        let noted = choices.noting { book.noting { constraints(of: proposition, isNegated: isNegated, in: branch) } }
+        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
+        // those the records read do.
+        return (constraints: noted.result.result + noted.result.allowed, made: noted.made)
     }
     
     /// Each change of what the proposition reads, a `fluent` its fluent and a `knows` or `believes` of an entity its
