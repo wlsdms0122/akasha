@@ -505,17 +505,13 @@ struct StageTimeReader {
     }
     
     /// The stage the reference to `place` at `event` means holds `from` to `to`, and, in each branch the event holds
-    /// in, so does a stage there of each place that contains it.
+    /// in, the stages there of each place that contain it hold each instant of it (`StageCover`).
     private func placing(_ place: String, at event: String, from: Int, to: Int) -> [TimeConstraint] {
         var constraints = [held(place, stage: nil, at: event, from: from, to: to)].compactMap { $0 }
+        let span = StayInterval(from: from, ending: StayEnding(node: to, atoms: []))
         for container in containers(of: place) {
             for branch in map.branches(of: event) {
-                let alternatives = map.reading(in: branch).stages(meant: container, stage: nil, at: nil).map {
-                    map.holding($0, in: branch, from: from, to: to)
-                }
-                guard !alternatives.contains(where: \.isEmpty) else { continue }
-                
-                constraints.append(TimeConstraint(alternatives: alternatives))
+                constraints += cover(of: container, in: map.reading(in: branch)).constraints(over: [span])
             }
         }
         
@@ -573,11 +569,11 @@ struct StageTimeReader {
         return result
     }
     
-    /// Past the mover, a stage of each place that contains the intervals' common instants there holds them: for each
+    /// Past the mover, the stages of each place that contains the intervals' common instants there hold each: for each
     /// stay of a stage of the mover, the stay is not of the stage or misses one of `intervals` (one-dimensional Helly:
-    /// intervals share an instant where each two do), or a stage of its place and of each place up that place's chain
-    /// to the next mover holds what they share, and so on past that mover. A free position constrains nothing, as a
-    /// history may put it somewhere no record names. `missed` is where the intervals so far share no instant.
+    /// intervals share an instant where each two do), or the stages of its place and of each place up its chain to the
+    /// next mover hold each shared instant (`StageCover`), and so on past that mover. A free position constrains
+    /// nothing, as a history may put it somewhere no record names. `missed` is where the intervals share no instant.
     private func existing(
         past mover: String,
         sharing intervals: [StayInterval],
@@ -595,7 +591,7 @@ struct StageTimeReader {
                 }
                 let shared = intervals + [interval]
                 for container in [stay.place] + containers(of: stay.place) where !isTimeless(container) {
-                    constraints.append(apart.or(held(container, over: shared)))
+                    constraints += cover(of: container, in: map).constraints(over: shared).map { apart.or($0) }
                 }
                 if case let .mover(next) = containment.climb(from: stay.place, to: nil) {
                     constraints += existing(past: next, sharing: shared, missed: apart, passed: passed.union([mover]))
@@ -606,17 +602,9 @@ struct StageTimeReader {
         return constraints
     }
     
-    /// Where a stage of the place holds the instants the intervals share: it starts by the latest start and stops no
-    /// earlier than the earliest end, one alternative for each start and end that may be those.
-    private func held(_ place: String, over intervals: [StayInterval]) -> TimeConstraint {
-        let starts = intervals.compactMap(\.from)
-        let endings = intervals.compactMap(\.ending)
-        
-        return TimeConstraint(alternatives: map.stages(meant: place, stage: nil, at: nil).flatMap { key in
-            starts.flatMap { start in
-                endings.map { ending in ending.atoms + map.holding(key, from: start, to: ending.node) }
-            }
-        })
+    /// The stages of the place in the branch `map` reads.
+    private func cover(of place: String, in map: StageMap) -> StageCover {
+        StageCover(frames: map.stages(meant: place, stage: nil, at: nil).compactMap { map.frames[$0] })
     }
     
     /// The places that contain `place` in every history: those up its `within` chain to the first mover, that one
