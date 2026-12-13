@@ -424,8 +424,8 @@ struct StageTimeReader {
     /// Where `exists` or `age` fails at every instant of a window whose instants are one interval; `nil` for any other
     /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so it
     /// fails where no instant of the window lies in a stage it may mean and in a stage of each place up its chain to
-    /// the first mover (`StageWindow.meeting(each:)`). Past that mover it is known so only where every place that may
-    /// contain it there holds every instant; elsewhere it holds where the chain fails and is `.unknown` otherwise.
+    /// the first mover (`StageWindow.meeting(each:)`), and, past that mover, where every place that may contain it
+    /// there holds every instant or none lies in a stretch of `stretches(past:apart:passed:)`.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -438,16 +438,27 @@ struct StageTimeReader {
                 
                 return held.contains { $0.start == nil && $0.stop == nil } ? nil : held
             }
-            let missed = chain.isEmpty
-                ? frames.map { window.within($0).emptiness() }
-                : [window.meeting(each: [frames] + chain).negation()]
-            guard isTimeless(beyond: entity) else {
-                let chained = TimeConstraint(formula: .all(missed.map(\.formula)))
+            guard
+                !isTimeless(beyond: entity),
+                case let .mover(mover) = containment.climb(from: entity, to: nil)
+            else {
+                let missed = chain.isEmpty
+                    ? frames.map { window.within($0).emptiness() }
+                    : [window.meeting(each: [frames] + chain).negation()]
                 
-                return [TimeConstraint(window.definitions), chained.or(.unknown)]
+                return [TimeConstraint(window.definitions)] + missed
             }
             
-            return [TimeConstraint(window.definitions)] + missed
+            // Past a free mover between its stays, and where the walk comes back to a mover, its places are not
+            // known, so there an instant gives the entity's existence in some history alone (`loose`).
+            let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
+            let past = stretches(past: mover, apart: [])
+            let missed = window.meeting(stretches: held + past.groups).negation()
+            guard !past.loose.isEmpty else { return [TimeConstraint(window.definitions), missed] }
+            
+            let unheld = window.meeting(stretches: held + past.groups + past.loose).negation()
+            
+            return [TimeConstraint(window.definitions), missed.or(unheld.and(.unknown))]
             
         case let .age(entity, stage, value, at, calendar):
             guard let window = window(of: at) else { return nil }
@@ -612,6 +623,48 @@ struct StageTimeReader {
         }
         
         return constraints
+    }
+    
+    /// Past the mover, the groups an instant lies in a stretch of each of where every place that contains the mover
+    /// there exists: for each stay of its stages and each place up the stay's place's chain to the next mover, `apart`,
+    /// the stay not of the stage or not holding, or a stage of the place; and so on past the next mover. `loose` adds
+    /// that a stay of each free mover holds, and that the walk does not come back to a mover, where alone the groups
+    /// say the entity exists in every history and not only in some.
+    private func stretches(
+        past mover: String,
+        apart: [TimeStretch],
+        passed: Set<String> = []
+    ) -> (groups: [[TimeStretch]], loose: [[TimeStretch]]) {
+        guard !passed.contains(mover) else { return (groups: [], loose: [apart]) }
+        
+        var groups: [[TimeStretch]] = []
+        var loose: [[TimeStretch]] = []
+        var held: [TimeStretch] = []
+        for key in map.stages(meant: mover, stage: nil, at: nil) {
+            for stay in stays.whereabouts(of: key, in: map) where stay.place != mover {
+                let meant = meaning(stay, of: key, isNegated: false)
+                let unmeant = meaning(stay, of: key, isNegated: true)
+                held += stay.stretches().map { $0.restricted(to: meant) }
+                var away = apart + stay.outsideStretches()
+                if !unmeant.isNever {
+                    away.append(TimeStretch(lower: nil, upper: nil, condition: unmeant))
+                }
+                for container in [stay.place] + containers(of: stay.place) where !isTimeless(container) {
+                    let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
+                    groups.append(away + frames.map(TimeStretch.init))
+                }
+                if case let .mover(next) = containment.climb(from: stay.place, to: nil) {
+                    let past = stretches(past: next, apart: away, passed: passed.union([mover]))
+                    groups += past.groups
+                    loose += past.loose
+                }
+            }
+        }
+        if containment.free.contains(mover) {
+            loose.append(apart + held)
+        }
+        
+        return (groups: groups, loose: loose)
     }
     
     /// The stages of the place in the branch `map` reads.
