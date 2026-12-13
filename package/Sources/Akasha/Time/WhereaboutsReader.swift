@@ -115,14 +115,19 @@ struct WhereaboutsReader {
         guard containment.run(of: place) != nil else { return .unknown }
         
         let reader = reader(at: node, anchor: nil)
-        let read = book.position(of: key, at: node, anchor: nil, given: presence.position, in: choices.branch) {
+        let read = book.position(
+            of: key,
+            at: node,
+            anchor: nil,
+            given: presence.position,
+            in: choices.branch,
+            allowing: stageReader.allowing(_:at:)
+        ) {
             meeting($0, of: key, at: $1, anchor: $2, position: $3)
         }
-        let allowed = read.map { stageReader.allowing($0.node, at: node) } ?? .always
         let result = held
             .and(holding(key, place: place, at: read?.node, within: reader))
             .and(read?.agreement ?? .always)
-            .and(allowed)
         
         return reader.definitions.constraints.reduce(result) { $0.and($1) }
     }
@@ -290,14 +295,13 @@ struct WhereaboutsReader {
     }
     
     /// The node of the position of the stage at the instant `node`, the point of `anchor` where it is one, and where it
-    /// lies somewhere no record names or at a place that exists there, agrees with the stage's other positions and
-    /// meets the rules that bind them (`PositionBook`); `nil` for a place whose position decides nothing.
+    /// agrees with the stage's other positions and meets the rules that bind them (`PositionBook`), where the book
+    /// makes it, lying somewhere no record names or at a place that exists there; `nil` for a place whose position
+    /// decides nothing.
     func position(of key: StageKey, at node: Int, anchor: TimePoint?) -> (node: Int, agreement: TimeConstraint)? {
-        let read = book.position(of: key, at: node, anchor: anchor, in: choices.branch) {
+        book.position(of: key, at: node, anchor: anchor, in: choices.branch, allowing: stageReader.allowing(_:at:)) {
             meeting($0, of: key, at: $1, anchor: $2, position: $3)
         }
-        
-        return read.map { (node: $0.node, agreement: $0.agreement.and(stageReader.allowing($0.node, at: node))) }
     }
     
     /// The constraints that no history puts a place inside a place it contains, for each stay of a place the event

@@ -244,6 +244,18 @@ struct ChoiceTable {
         return (instant: instant, position: position)
     }
     
+    /// The nodes of each position of a stage the records read at the event, at its start or end or at the stage's
+    /// presence in it, with the node of its instant, in the order of the positions' nodes.
+    func positions(at event: String) -> [(instant: Int, position: Int)] {
+        let points = [TimePoint.event(event, .start), .event(event, .end)]
+        let anchored = (positions[branch] ?? [:]).values.flatMap { nodes in
+            points.compactMap { point in nodes[point].map { (instant: table.node(point), position: $0) } }
+        }
+        let present = (presences[branch] ?? [:]).values.compactMap { $0[event] }
+        
+        return (anchored + present).sorted { $0.position < $1.position }
+    }
+    
     /// The nodes of each instant at which the stage took part in an event, where it did, and of its position then, in
     /// ascending code point order of the events' ids.
     func presences(of stage: StageKey) -> [(instant: Int, position: Int)] {

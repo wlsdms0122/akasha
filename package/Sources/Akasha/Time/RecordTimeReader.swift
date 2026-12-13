@@ -423,6 +423,15 @@ struct RecordTimeReader {
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
             constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
         }
+        // Each position the records read at the event lies at a place that exists at its instant, or somewhere no
+        // record names, in each branch, read or not: a reading that makes a position of its own meets it in the book.
+        for branch in branches {
+            guard let stageReader = stageReaders[branch] else { continue }
+            
+            constraints += choices.reading(in: branch).positions(at: record.id)
+                .map { stageReader.allowing($0.position, at: $0.instant) }
+                .filter { !$0.isAlways }
+        }
         
         return RecordTime(
             id: record.id,

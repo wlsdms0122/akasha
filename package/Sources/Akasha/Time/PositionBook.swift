@@ -30,14 +30,16 @@ final class PositionBook {
     // MARK: - Public
     /// The node of the position in `branch` of the stage at the instant `node`, or at `anchor`'s point, `given` where
     /// none is read there yet and it is given, and where it agrees with each other position of the stage read before
-    /// it and meets each rule made before it, as `meeting` reads a rule at an instant, anchor and position; `nil` for a
-    /// stage whose position decides nothing (`isPositioned(_:)`).
+    /// it and meets each rule made before it, as `meeting` reads a rule at an instant, anchor and position; one the
+    /// records do not read also lies where `allowing` puts a position at an instant. `nil` for a stage whose position
+    /// decides nothing (`isPositioned(_:)`).
     func position(
         of key: StageKey,
         at node: Int,
         anchor: TimePoint?,
         given: Int? = nil,
         in branch: String?,
+        allowing: (Int, Int) -> TimeConstraint,
         meeting: (PositionRule, Int, TimePoint?, Int) -> TimeConstraint
     ) -> (node: Int, agreement: TimeConstraint)? {
         guard isPositioned(key) else { return nil }
@@ -62,6 +64,9 @@ final class PositionBook {
             let unbound = ChoiceTable.truth(of: made.node, isNegated: true)
             agreement = agreement.and(unbound.or(meeting(made.rule, node, anchor, position)))
         }
+        // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`), so
+        // only one made here meets it here, once.
+        agreement = agreement.and(allowing(position, node))
         read[branch]?[key]?[index].agreement = agreement
         
         return (node: position, agreement: agreement)
