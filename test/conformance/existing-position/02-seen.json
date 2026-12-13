@@ -1,0 +1,22 @@
+{
+ "rationale": "in br_b alone, mira is at standing harbor E at the look on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_seen",
+    "branches": [
+     "br_b"
+    ],
+    "holds": {
+     "located": {
+      "entity": "mira",
+      "place": "pl_harbor_e",
+      "at": "ev_look"
+     }
+    }
+   }
+  }
+ ]
+}

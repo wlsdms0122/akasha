@@ -1,0 +1,38 @@
+{
+ "rationale": "no statement; on day 12 mira stops knowing that she was at standing harbor E at the look, which asserts nothing",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "st_seen"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forget",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mira",
+      "that": {
+       "located": {
+        "entity": "mira",
+        "place": "pl_harbor_e",
+        "at": "ev_look"
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}
