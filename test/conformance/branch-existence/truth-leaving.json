@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "label": "the cabin exists while the ship leaves",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "the cabin exists on day 5",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}
