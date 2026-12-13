@@ -100,32 +100,6 @@ struct StageTimeReader {
         }
     }
     
-    /// The places the event names as references, each over the instants at which the places that contain it exist:
-    /// its `place` and each `location` effect's `place` over the event, and each participant entry's `place` over the
-    /// entry's presence.
-    func spans(of event: Event, id: String) -> [PlaceSpan] {
-        let start = table.node(.event(id, .start))
-        let end = table.node(.event(id, .end))
-        var spans: [PlaceSpan] = []
-        if let place = event.place {
-            spans.append(PlaceSpan(place: place, from: start, to: end))
-        }
-        for effect in event.effects ?? [] {
-            if case let .location(_, _, place, _, _) = effect {
-                spans.append(PlaceSpan(place: place, from: start, to: end))
-            }
-        }
-        for (index, participant) in (event.participants ?? []).enumerated() {
-            guard let place = participant.place else { continue }
-            
-            let from = participant.from == nil ? start : table.node(.entry(id, index: index, .start))
-            let to = participant.to == nil ? end : table.node(.entry(id, index: index, .end))
-            spans.append(PlaceSpan(place: place, from: from, to: to))
-        }
-        
-        return spans
-    }
-    
     /// `exists` at the point: some stage the reference may mean holds it, a stage of each place up the chain to the
     /// first mover holds it, and past that mover a stage of each place the mover's stays put it in holds it
     /// (`existing(past:at:missed:passed:)`). Negated: no stage holds it, or one does and a place that contains it
@@ -440,6 +414,32 @@ struct StageTimeReader {
         }
         
         return TimeConstraint(formula: .any(exclusive))
+    }
+    
+    /// The places the event names as references, each over the instants at which the places that contain it exist:
+    /// its `place` and each `location` effect's `place` over the event, and each participant entry's `place` over the
+    /// entry's presence.
+    private func spans(of event: Event, id: String) -> [PlaceSpan] {
+        let start = table.node(.event(id, .start))
+        let end = table.node(.event(id, .end))
+        var spans: [PlaceSpan] = []
+        if let place = event.place {
+            spans.append(PlaceSpan(place: place, from: start, to: end))
+        }
+        for effect in event.effects ?? [] {
+            if case let .location(_, _, place, _, _) = effect {
+                spans.append(PlaceSpan(place: place, from: start, to: end))
+            }
+        }
+        for (index, participant) in (event.participants ?? []).enumerated() {
+            guard let place = participant.place else { continue }
+            
+            let from = participant.from == nil ? start : table.node(.entry(id, index: index, .start))
+            let to = participant.to == nil ? end : table.node(.entry(id, index: index, .end))
+            spans.append(PlaceSpan(place: place, from: from, to: to))
+        }
+        
+        return spans
     }
     
     /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0; `nil` where the offset
