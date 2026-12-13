@@ -168,7 +168,10 @@ struct StageTimeReader {
             }
             for run in needed.isEmpty ? [] : containment.fixedRuns(of: place) {
                 let outside = ChoiceTable.position(position, in: run, isNegated: true)
-                result = needed.reduce(result) { $0.and(outside.or($1)) }
+                // The children exclude each other, so where a position is read again its clause is left one child
+                // and settled rather than branched on twice.
+                let inside = ChoiceTable.position(position, in: run, isNegated: false)
+                result = result.and(outside.or(needed.reduce(inside) { $0.and(Self.exclusive($1)) }))
             }
         }
         
@@ -418,6 +421,27 @@ struct StageTimeReader {
     }
     
     // MARK: - Private
+    /// The disjunction with each child held only where none before it does, so that a reading that comes after one
+    /// that settled a child is left that child alone; as written where the negation of a child but the last is not
+    /// exact.
+    private static func exclusive(_ constraint: TimeConstraint) -> TimeConstraint {
+        guard case let .disjunction(children) = constraint.formula else { return constraint }
+        
+        var earlier: [TimeFormula] = []
+        var exclusive: [TimeFormula] = []
+        for (index, child) in children.enumerated() {
+            exclusive.append(.all(earlier + [child]))
+            guard index < children.count - 1 else { continue }
+            
+            let negation = child.negation()
+            guard !negation.atoms.contains(where: \.isUnknown) else { return constraint }
+            
+            earlier.append(negation)
+        }
+        
+        return TimeConstraint(formula: .any(exclusive))
+    }
+    
     /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0; `nil` where the offset
     /// has no negation in `Int`'s range.
     private func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom])? {
