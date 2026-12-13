@@ -17,6 +17,7 @@ struct WhereaboutsReaderTests {
     private static let fortRebuilt = #"{"kind": "exists", "entity": "pl_fort", "from": "ev_fort_falls"}"#
     private static let sails = #"{"kind": "location", "entity": "pl_ship", "place": "pl_sea"}"#
     private static let mira = #""place": "pl_sea", "participants": [{"entity": "mira"}]"#
+    private static let xBorn = #"{"kind": "exists", "entity": "pr_x"}"#
     /// A harbor built only in `br_b`, a fort that falls on day 2 and is rebuilt on day 4, mira at the sea on days 5
     /// and 15, and a ship with a cabin in it that sails from the sea on day 5 and reaches it again on day 15; a look on
     /// day 3 and one on day 10.
@@ -70,6 +71,29 @@ struct WhereaboutsReaderTests {
         
         // Then
         #expect(read == truth)
+    }
+    
+    @Test("a position a reading makes lies at a place that exists there in each history, its stage holding it or not")
+    func allowsMadePositionOutsideStage() throws {
+        // Given
+        let born = TimeFixture.event("ev_x_born", #"\#(TimeFixture.day(10)), "effects": [\#(Self.xBorn)]"#)
+        let records = Self.world + [#"{"type": "entity", "id": "pr_x", "kind": "person"}"#, born]
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
+        let proposition = try fixture.proposition(Self.located("pr_x", "pl_sea", at: "ev_look"))
+        
+        // When
+        let side = try #require(sut.side(of: proposition, isNegated: true, in: "br_a"))
+        
+        // Then
+        let position = try #require(side.choices.compactMap { choice -> Int? in
+            guard case let .position(_, _, node) = choice else { return nil }
+            
+            return node
+        }.first)
+        let harbor = try #require(sut.places.firstIndex(of: "pl_harbor")) + 1
+        let fort = try #require(sut.places.firstIndex(of: "pl_fort")) + 1
+        #expect(try !side.admits(ChoiceTable.position(position, in: harbor...harbor, isNegated: false)))
+        #expect(try side.admits(ChoiceTable.position(position, in: fort...fort, isNegated: false)))
     }
     
     // MARK: - Public

@@ -231,7 +231,7 @@ struct PositionBookTests {
         #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
-    @Test("a position the book makes lies where `allowing` puts it, met once, and one the records read does not here")
+    @Test("a position the book makes lies where `allowing` puts it apart from its agreement, read again too")
     func allowsMadePosition() throws {
         // Given
         let read = try reading()
@@ -245,10 +245,34 @@ struct PositionBookTests {
         
         // Then
         let withAnchor = agreement(node, made.node, read.anchored.node, read.anchored.position)
-        let allowed = Self.inSecondPlace(made.node, node)
-        #expect(described(made.agreement) == described(TimeConstraint.always.and(withAnchor).and(allowed)))
+        #expect(described(made.agreement) == described(TimeConstraint.always.and(withAnchor)))
+        #expect(described(made.allowed) == described(Self.inSecondPlace(made.node, node)))
         #expect(described(again.agreement) == described(made.agreement))
+        #expect(described(again.allowed) == described(made.allowed))
         #expect(described(anchored.agreement) == described(.always))
+        #expect(described(anchored.allowed) == described(.always))
+    }
+    
+    @Test("a reading's notes are where each position the book makes at an anchor lies, and no other's")
+    func notesMadeAnchors() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let point = TimePoint.event("ev_a", .start)
+        
+        // When
+        let noted = read.sut.noting {
+            [
+                position(read.sut, read.ship, at: node, anchor: point, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: node, anchor: point, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: read.table.makeNode(), anchor: nil, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: read.anchored.node, anchor: .event("ev_b", .end))
+            ]
+        }
+        
+        // Then
+        let made = try #require(noted.result[0])
+        #expect(noted.allowed.map(described) == [described(Self.inSecondPlace(made.node, node))])
     }
     
     // MARK: - Public
@@ -298,7 +322,7 @@ struct PositionBookTests {
         at node: Int,
         anchor: TimePoint?,
         allowing: (Int, Int) -> TimeConstraint = Self.anywhere
-    ) -> (node: Int, agreement: TimeConstraint)? {
+    ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
         book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
     }
     
