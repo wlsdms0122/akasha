@@ -1,0 +1,50 @@
+{
+ "rationale": "in br_a the ship leaves the pier for the sea over days 20 and 21, its position free while it moves; an instant on day 21",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_leaves",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 2
+    },
+    "branches": [
+     "br_a"
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_sea"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mid",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 21,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

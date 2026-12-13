@@ -1,0 +1,30 @@
+{
+ "rationale": "a dinner in the cabin on day 5 in br_a, the ship at the pier there",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dinner",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "branches": [
+     "br_a"
+    ],
+    "place": "pl_cabin",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ]
+   }
+  }
+ ]
+}
