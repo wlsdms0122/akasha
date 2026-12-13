@@ -1,0 +1,324 @@
+{
+ "rationale": "a ship docks in a harbor on day 5 and sails at noon on day 15; a second ship docks at a wharf that falls on day 8",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_yard",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_sea",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_bay",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_wharf",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_ship",
+    "kind": "place",
+    "within": "pl_yard"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_cabin",
+    "kind": "place",
+    "within": "pl_ship"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_ship2",
+    "kind": "place",
+    "within": "pl_yard"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_cabin2",
+    "kind": "place",
+    "within": "pl_ship2"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_carrier",
+    "kind": "place",
+    "within": "pl_bay"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_dock",
+    "kind": "place",
+    "within": "pl_carrier"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_tender",
+    "kind": "place",
+    "within": "pl_yard"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_berth",
+    "kind": "place",
+    "within": "pl_tender"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_harbor_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wharf_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_wharf"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wharf_falls",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 8
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_wharf",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_ship"
+     },
+     {
+      "kind": "exists",
+      "entity": "pl_cabin"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_docks",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_sails",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_sea"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship2_docks",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship2",
+      "place": "pl_wharf"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship2_sails",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship2",
+      "place": "pl_sea"
+     }
+    ]
+   }
+  }
+ ]
+}
