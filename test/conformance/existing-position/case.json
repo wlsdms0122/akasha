@@ -1,0 +1,74 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth.json",
+   "status": 0,
+   "answer": "truth-answer.json"
+  },
+  {
+   "batch": "02-seen.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-grounds.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-grounds-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "03-unlearned.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-grounds.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-grounds-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "04-born.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-made.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-made-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "05-noted.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-made.json",
+   "options": [
+    "--limit",
+    "solutions=100000"
+   ],
+   "status": 0,
+   "answer": "truth-made-answer.json",
+   "limits_reached": []
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "branch": "br_a",
+ "grounds": true,
+ "items": [
+  {
+   "label": "pr_x is at standing harbor E at the look",
+   "proposition": {
+    "located": {
+     "entity": "pr_x",
+     "place": "pl_harbor_e",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}

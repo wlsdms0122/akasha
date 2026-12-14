@@ -54,7 +54,7 @@ A stage of an entity ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) 
 
 A `location` effect with `way` is an **explained move**: the record says how the entity got to the place, in the author's words. A stay is **before** an explained move of a stage when it is that stage's stay as a participant of the move's own event, or ends no later than the move starts; it is **after** when it is the stay the move's effect gives, or starts no earlier than the move ends. Two stays one of which is before the move and the other after, in every history, are not compared by the checks below: the move is how the entity got across. Stays on the same side are compared as usual, so walking on from where the move left the entity is held to the routes. The move lies **between** a stay and an instant when the stay is before it and the instant is no earlier than the move's end, or the stay is after it and the instant is no later than the move's start: where the stage was before the move bounds nothing after it, and where it is after the move bounds nothing before it.
 
-A history gives each stage of an entity, at each instant it holds, a **position** ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): a place of the world, or somewhere no record names. Only the last clause below reads it, where the stays leave `located` undecided.
+A history gives each stage of an entity, at each instant it holds, a **position** ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): a place of the world that exists at that instant, or somewhere no record names. Nothing is inside a place that is not there. Only the last clause below reads it, where the stays leave `located` undecided.
 
 In one history, `{"located": {"entity": x, "place": p, "at": a}}` at an instant *t* is
 
@@ -122,13 +122,15 @@ Truth across histories, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md
 
 **A `within` fluent changed by an effect of its own.** It adds a kind of effect, and leaves a place's containment apart from its own stays, so a ship could lie in a harbour while it takes part in a battle at sea.
 
+**Positions in any place, existing or not.** A history could put a stage between its stays in a place that is not there at that instant, a ship in a harbour that had fallen or in one built only in another branch. What is inside the ship then had no existence in that history, though no record says it was gone, and whether a cabin existed while its ship sailed was left open by places no record put the ship in. Somewhere no record names is always left to a position, so holding positions to places that exist refuses no batch.
+
 **Every entity staying where it was put.** A person would stay where the last record put them until moved. Positions are free between stays because the records place a character only at events, and a missing record is not evidence that they stayed.
 
 **Moving things as entities, not places.** It needs nothing, and those aboard a ship are recorded at the places the ship reaches. They no longer go with it: a stay in the cabin says nothing about where its sailor is.
 
 ## Notes
 
-**Note.** While the event that moves a place runs, the place is where its position puts it, so `located` of what is inside it is mostly `open` there, false only where a route rules it out. An author who wants the ship at sea through a voyage records it there: a move to the sea at the start and to the harbour at the end.
+**Note.** While the event that moves a place runs, the place is where its position puts it, so `located` of what is inside it is mostly `open` there, false only where a route rules it out, or where the place asked of contains no place that exists then. An author who wants the ship at sea through a voyage records it there: a move to the sea at the start and to the harbour at the end.
 
 **Note.** A stage of a place that starts from the stop of another ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) starts at its `within`, not where the stage it continues was. No round has met a place that splits or comes back; it is decided when one does.
 

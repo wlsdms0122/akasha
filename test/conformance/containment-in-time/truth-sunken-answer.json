@@ -9,8 +9,8 @@
    "truth": "true"
   },
   {
-   "label": "between its stays the ship may lie in a place that exists or one that does not",
-   "truth": "open"
+   "label": "between its stays the ship lies in a place that exists, or in none",
+   "truth": "true"
   }
  ]
 }

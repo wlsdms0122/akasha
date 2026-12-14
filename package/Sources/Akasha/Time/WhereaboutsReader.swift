@@ -115,8 +115,18 @@ struct WhereaboutsReader {
         guard containment.run(of: place) != nil else { return .unknown }
         
         let reader = reader(at: node, anchor: nil)
-        let read = book.position(of: key, at: node, anchor: nil, given: presence.position, in: choices.branch) {
+        let read = book.position(
+            of: key,
+            at: node,
+            anchor: nil,
+            given: presence.position,
+            in: choices.branch,
+            allowing: stageReader.allowing(_:at:)
+        ) {
             meeting($0, of: key, at: $1, anchor: $2, position: $3)
+        }
+        if let read {
+            reader.definitions.hold(read.allowed, named: ["position", String(read.node)])
         }
         let result = held
             .and(holding(key, place: place, at: read?.node, within: reader))
@@ -249,31 +259,15 @@ struct WhereaboutsReader {
         return [result] + root.definitions.constraints
     }
     
-    /// The constraint `exists` makes, or its negation (`StageTimeReader`), with what the position of a free mover that
-    /// may hold the entity decides read at the point: each place that may contain the entity and is not timeless
-    /// contains it there only where a stage of it holds the point; negated, one does and no stage of it holds the
-    /// point (`beyond(_:within:isNegated:)`). The positions read there meet the rules of the book (`requiring`).
+    /// The constraint `exists` makes, or its negation (`StageTimeReader`). A position puts a place only in one that
+    /// exists, so what contains the entity past a mover is read from the mover's stays alone.
     func existing(_ entity: String, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
         guard let point = stageReader.point(of: moment, isNegated: isNegated) else {
             let proposition = Proposition.exists(entity: entity, stage: stage, at: moment)
             
             return stageReader.constraints(of: proposition, isNegated: isNegated)
         }
-        guard containment.mayMoveFreely(entity) else {
-            let beyond = isNegated ? TimeConstraint.never : .always
-            
-            return stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated, beyond: beyond)
-        }
-        
-        var anchor: TimePoint?
-        if case let .anchor(given) = moment {
-            anchor = .event(given.event, given.point == .start ? .start : .end)
-        }
-        let reader = reader(at: point.node, anchor: anchor)
-        let beyond = beyond(entity, within: reader, isNegated: isNegated)
-        let read = stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated, beyond: beyond)
-        
-        return read + reader.definitions.constraints
+        return stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated)
     }
     
     /// Where `located` of a mover at `place` holds at the reader's instant, or fails: in a stage the mover's reference
@@ -303,11 +297,16 @@ struct WhereaboutsReader {
         return result
     }
     
-    /// The node of the position of the stage at the instant `node`, the point of `anchor` where it is one, and where it
-    /// agrees with the stage's other positions and meets the rules that bind them (`PositionBook`); `nil` for a place
-    /// whose position decides nothing.
-    func position(of key: StageKey, at node: Int, anchor: TimePoint?) -> (node: Int, agreement: TimeConstraint)? {
-        book.position(of: key, at: node, anchor: anchor, in: choices.branch) {
+    /// The node of the position of the stage at the instant `node`, the point of `anchor` where it is one, where it
+    /// agrees with the stage's other positions and meets the rules that bind them (`PositionBook`), and, where the book
+    /// makes it, where it lies: somewhere no record names or at a place that exists there; `nil` for a place whose
+    /// position decides nothing.
+    func position(
+        of key: StageKey,
+        at node: Int,
+        anchor: TimePoint?
+    ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
+        book.position(of: key, at: node, anchor: anchor, in: choices.branch, allowing: stageReader.allowing(_:at:)) {
             meeting($0, of: key, at: $1, anchor: $2, position: $3)
         }
     }
@@ -357,63 +356,7 @@ struct WhereaboutsReader {
         return constraints
     }
     
-    /// The rules that a place the event names exists where the places that contain it there do, in the branch read,
-    /// past the first mover on its chain that a free mover may hold: at each instant of the span, each place that may
-    /// contain the mover and is not timeless does not contain it or exists (`chained`). The stays of the mover and of
-    /// the movers past it are read by `StageTimeReader.containing(_:id:)`, their positions here, as rules of the book.
-    func requiring(_ event: Event, id: String) -> [TimeConstraint] {
-        var constraints: [TimeConstraint] = []
-        var bound = Set<[String]>()
-        for span in stageReader.spans(of: event, id: id) where containment.mayMoveFreely(span.place) {
-            guard
-                case let .mover(mover) = containment.climb(from: span.place, to: nil),
-                let to = span.interval.ending?.node,
-                bound.insert([mover, String(span.interval.from ?? to), String(to)]).inserted
-            else {
-                continue
-            }
-            
-            for container in containers(beyond: mover) {
-                constraints += chained(
-                    container,
-                    over: span.window,
-                    through: [],
-                    missed: .never,
-                    mover: mover,
-                    whileAbsent: true
-                )
-            }
-        }
-        
-        return constraints
-    }
-    
     // MARK: - Private
-    /// The places that may contain `place` at some instant, other than those it contains in its tree, that are not
-    /// timeless: those whose existence its own may need.
-    private func containers(beyond place: String) -> [String] {
-        containment.possibleContainers(of: place).filter { container in
-            !containment.contains(place, container) && !stageReader.isTimeless(container)
-        }
-    }
-    
-    /// Where each place that may contain `place` at the reader's instant, other than those it contains in its tree,
-    /// and that is not timeless, either does not contain it there or has a stage that holds the instant; negated,
-    /// where one contains it there and has none.
-    private func beyond(_ place: String, within reader: ContainmentReader, isNegated: Bool) -> TimeConstraint {
-        let node = reader.node
-        let containers = containers(beyond: place)
-        guard isNegated else {
-            return containers.reduce(TimeConstraint.always) { result, container in
-                result.and(reader.failing(container, place).or(stageReader.held(container, at: node)))
-            }
-        }
-        
-        return containers.reduce(TimeConstraint.never) { result, container in
-            result.or(reader.holding(container, place).and(stageReader.held(container, at: node).negation()))
-        }
-    }
-    
     /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
     /// may mean there or where another stage holds them: each stay at a place `place` may contain misses the window,
     /// and the stage's position fails at each instant of it, a rule of the book. A stay whose place lies in a mover is
@@ -440,13 +383,7 @@ struct WhereaboutsReader {
                 
                 constraints += chained(place, over: reading.window, through: [stay], missed: missed, mover: mover)
             }
-            let rule = PositionRule(
-                place: place,
-                window: reading.window,
-                missed: reading.others,
-                chain: [],
-                whileAbsent: false
-            )
+            let rule = PositionRule(place: place, window: reading.window, missed: reading.others, chain: [])
             constraints.append(book.binding(reading.key, in: choices.branch, by: rule) {
                 meeting($0, of: reading.key, at: $1, anchor: $2, position: $3)
             })
@@ -455,22 +392,21 @@ struct WhereaboutsReader {
         return constraints
     }
     
-    /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain, or,
-    /// `whileAbsent`, at none of those where it does not exist, its stays read elsewhere: it does where it contains
-    /// `mover`, the first mover that place's climb meets. Each stay of `mover` at a place `place` may contain extends
-    /// the chain, which misses where two of its intervals are apart (one-dimensional Helly), and the mover's position
-    /// fails at each instant its stage holds, a rule of the book. `missed` is where the chain so far misses.
+    /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain: it
+    /// does where it contains `mover`, the first mover that place's climb meets. Each stay of `mover` at a place
+    /// `place` may contain extends the chain, which misses where two of its intervals are apart (one-dimensional
+    /// Helly), and the mover's position fails at each instant its stage holds, a rule of the book. `missed` is where
+    /// the chain so far misses.
     private func chained(
         _ place: String,
         over window: StageWindow,
         through chain: [Whereabout],
         missed: TimeConstraint,
         mover: String,
-        whileAbsent: Bool = false,
         passed: Set<String> = []
     ) -> [TimeConstraint] {
-        // A chain back to a mover on it is a cycle at its instants, which a span's reading of the stays leaves out.
-        guard !passed.contains(mover) else { return whileAbsent ? [] : [missed.or(.unknown)] }
+        // A chain back to a mover on it is a cycle at its instants.
+        guard !passed.contains(mover) else { return [missed.or(.unknown)] }
         
         var constraints: [TimeConstraint] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
@@ -483,9 +419,7 @@ struct WhereaboutsReader {
                     stay.place != key.entity,
                     case let .mover(next) = containment.climb(from: stay.place, to: place)
                 else {
-                    if !whileAbsent {
-                        constraints.append(apart)
-                    }
+                    constraints.append(apart)
                     continue
                 }
                 
@@ -495,17 +429,10 @@ struct WhereaboutsReader {
                     through: chain + [stay],
                     missed: apart,
                     mover: next,
-                    whileAbsent: whileAbsent,
                     passed: passed.union([mover])
                 )
             }
-            let rule = PositionRule(
-                place: place,
-                window: window,
-                missed: missed,
-                chain: chain,
-                whileAbsent: whileAbsent
-            )
+            let rule = PositionRule(place: place, window: window, missed: missed, chain: chain)
             constraints.append(book.binding(key, in: choices.branch, by: rule) {
                 meeting($0, of: key, at: $1, anchor: $2, position: $3)
             })
@@ -716,9 +643,8 @@ struct WhereaboutsReader {
     }
     
     /// Where the rule binds no position of the stage at `node`, the point of `anchor` where it is one, or `located` of
-    /// it at the rule's place fails at `position` there: the window misses the instant, or, through a mover's chain or
-    /// where the rule binds only while its place is absent, the stage does not hold it, a stay of the chain misses it,
-    /// or a stage of the place holds it.
+    /// it at the rule's place fails at `position` there: the window misses the instant, or, through a mover's chain,
+    /// the stage does not hold it or a stay of the chain misses it.
     private func meeting(
         _ rule: PositionRule,
         of key: StageKey,
@@ -727,14 +653,11 @@ struct WhereaboutsReader {
         position: Int
     ) -> TimeConstraint {
         var outside = rule.missed.or(rule.window.misses(from: node, to: node))
-        if !rule.chain.isEmpty || rule.whileAbsent {
+        if !rule.chain.isEmpty {
             outside = outside.or(TimeConstraint(map.holding(key, from: node, to: node)).negation())
         }
         for link in rule.chain {
             outside = outside.or(link.outside(node))
-        }
-        if rule.whileAbsent {
-            outside = outside.or(stageReader.held(rule.place, at: node))
         }
         let reader = reader(at: node, anchor: anchor)
         let met = outside.or(failing(key, place: rule.place, at: position, within: reader))

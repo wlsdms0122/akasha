@@ -110,21 +110,6 @@ struct Whereabout {
         return TimeConstraint(alternatives: alternatives)
     }
     
-    /// The instants the stay holds, as `inside(_:)` reads them: to `to` where it ends there, and on without end
-    /// where it does not.
-    func stretches() -> [TimeStretch] {
-        let lower = from.map { (node: $0, isInclusive: true) }
-        guard let to else { return [TimeStretch(lower: lower, upper: nil, condition: .always)] }
-        
-        let ended = TimeStretch(lower: lower, upper: (node: to, isInclusive: true), condition: .always)
-        guard let isCut else { return [ended] }
-        
-        return [
-            ended.restricted(to: TimeConstraint(Self.truth(of: isCut, isNegated: false))),
-            TimeStretch(lower: lower, upper: nil, condition: TimeConstraint(Self.truth(of: isCut, isNegated: true)))
-        ]
-    }
-    
     /// The instants the stay does not hold, as `outside(_:)` reads them: those before it begins and after it ends.
     func outsideStretches() -> [TimeStretch] {
         var stretches: [TimeStretch] = []

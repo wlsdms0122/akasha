@@ -6,16 +6,18 @@
 /// Truth nodes that stand for constraints within one reading (Tseitin's definitional encoding, in Plaisted-Greenbaum's
 /// one-sided form): a node is defined by one constraint, the node false or the constraint it stands for, and a reading
 /// reads it true where it would read that constraint, never false. A conjunction of nodes is one alternative of atoms,
-/// not the product of what they stand for. The nodes are not choices of a history. A class, as every copy of one
-/// `ContainmentReader` defines into one set.
+/// not the product of what they stand for. The nodes are not choices of a history. Beside them, constraints held as
+/// they are. A class, as every copy of one `ContainmentReader` defines into one set.
 final class TruthDefinitions {
     // MARK: - Property
     private let table: PointTable
     /// By name, the nodes made with one.
     private var nodes: [[String]: Int] = [:]
+    /// The names of the constraints held.
+    private var held: Set<[String]> = []
     private var definitions: [TimeConstraint] = []
     
-    /// The constraints that define the nodes, in the order made.
+    /// The constraints that define the nodes, and those held, in the order made.
     var constraints: [TimeConstraint] {
         definitions
     }
@@ -48,6 +50,13 @@ final class TruthDefinitions {
         define(node, as: constraint())
         
         return ChoiceTable.truth(of: node, isNegated: false)
+    }
+    
+    /// Holds `constraint` wherever the reading holds, once for `name`, whatever its nodes stand for.
+    func hold(_ constraint: TimeConstraint, named name: [String]) {
+        guard !constraint.isAlways, held.insert(name).inserted else { return }
+        
+        definitions.append(constraint)
     }
     
     // MARK: - Private

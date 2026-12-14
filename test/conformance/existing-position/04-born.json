@@ -1,0 +1,46 @@
+{
+ "rationale": "the ship, its cabin and its voyage go; pr_x comes to exist on day 10, before or after the look then; no record reads where pr_x is",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "pl_cabin"
+  },
+  {
+   "op": "delete",
+   "id": "ev_voyage"
+  },
+  {
+   "op": "delete",
+   "id": "pl_ship"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pr_x",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x_born",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pr_x"
+     }
+    ]
+   }
+  }
+ ]
+}

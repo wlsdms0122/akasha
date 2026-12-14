@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "event": "ev_x_born",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "day": 10,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 10,
+        "hour": 23,
+        "month": 1,
+        "year": 1
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "pr_x",
+        "stage": "ev_x_born"
+       }
+      },
+      "values": [
+       "pl_fort",
+       "pl_harbor_e",
+       "pl_sea",
+       "pl_tower",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "event": "ev_x_born",
+       "point": "start"
+      },
+      "values": {
+       "earliest": {
+        "day": 10,
+        "hour": 0,
+        "month": 1,
+        "year": 1
+       },
+       "latest": {
+        "day": 10,
+        "hour": 6,
+        "month": 1,
+        "year": 1
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "pr_x",
+        "stage": "ev_x_born"
+       }
+      },
+      "values": [
+       "pl_harbor_e"
+      ]
+     }
+    ]
+   },
+   "label": "pr_x is at standing harbor E at the look",
+   "truth": "open"
+  }
+ ]
+}

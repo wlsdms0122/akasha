@@ -1,0 +1,276 @@
+{
+ "items": [
+  {
+   "label": "the cabin exists on day 10, as the ship sails",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the cabin exists at no instant of day 10",
+   "proposition": {
+    "not": {
+     "exists": {
+      "entity": "pl_cabin",
+      "at": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 10
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the cabin exists at the look on day 10",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "the cabin does not exist at the look on day 10",
+   "proposition": {
+    "not": {
+     "exists": {
+      "entity": "pl_cabin",
+      "at": "ev_look"
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is at fallen harbor C on day 10",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_c",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is at fallen harbor C at the look",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_c",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "the ship is at fallen harbor C at no instant of day 10",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "pl_ship",
+      "place": "pl_harbor_c",
+      "at": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 10
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the cabin is at fallen harbor C on day 10",
+   "proposition": {
+    "located": {
+     "entity": "pl_cabin",
+     "place": "pl_harbor_c",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is at standing harbor E on day 10",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_e",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is at standing harbor E at the look",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_e",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "mira is at fallen harbor C on day 10",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_c",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is at fallen harbor C at the look",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_c",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "mira is at the rebuilt fort on day 10",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_fort",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is at the rebuilt fort at the look",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_fort",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "mira is at the fort on day 3, between its fall and its rebuilding",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_fort",
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "the ship is at harbor D on day 10",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_d",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is at harbor D at the look",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor_d",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "mira is at harbor D at the look",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor_d",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "mira is at the split tower on day 10",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_tower",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is at the tower on day 3, before either stage after its split",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_tower",
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "the ship is at the split tower at the look",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_tower",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}
