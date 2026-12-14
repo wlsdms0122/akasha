@@ -370,7 +370,7 @@ struct ComponentNetwork {
     /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, the network
     /// left changed where the search returns. Children whose every way reads `.unknown` go last, so that a larger
     /// `visits` visits the same branches first. Without `isWitness`, definitions are settled false where nothing else
-    /// is left, and branched on where that leaves none.
+    /// is left, and branched on where that leaves none. The choices branched on are held on a stack of `SearchFrame`s.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -381,72 +381,73 @@ struct ComponentNetwork {
         stop: inout ResourceLimit?
     ) -> Bool {
         let limits = ResourceLimits.current
-        guard visits + 1 <= limits[.visits] else {
-            stop = .visits
-            
-            return false
-        }
-        
-        visits += 1
-        var open = choices
-        guard propagate(&network, choices: &open, isWitness: isWitness) else { return true }
-        
-        let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
-        guard let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) else {
-            if !open.isEmpty {
-                let mark = network.mark
-                let falsity = Self.split(.conjunction(open.map { $0.disjuncts[0] }))
-                guard falsity.choices.isEmpty, network.settle(falsity.atoms) else {
-                    network.undo(to: mark)
+        // The choices branched on, the innermost last, and the choices of the visit to make next.
+        var frames: [SearchFrame] = []
+        var visiting: [SearchChoice]? = choices
+        while true {
+            if let choices = visiting {
+                visiting = nil
+                guard visits + 1 <= limits[.visits] else {
+                    stop = .visits
                     
-                    return search(
-                        &network,
-                        choices: open.map { $0.branched() },
-                        compared: compared,
-                        isWitness: isWitness,
-                        found: &found,
-                        visits: &visits,
-                        stop: &stop
-                    )
+                    return false
+                }
+                
+                visits += 1
+                var open = choices
+                if propagate(&network, choices: &open, isWitness: isWitness) {
+                    let branching = open.indices.lazy.filter { isWitness || !open[$0].isDefinition }
+                    if let index = branching.min(by: { open[$0].disjuncts.count < open[$1].disjuncts.count }) {
+                        var rest = open
+                        rest.remove(at: index)
+                        // A child that holds `.unknown` in every way places no proof, so the others are tried first.
+                        let disjuncts = open[index].disjuncts
+                        let ordered = disjuncts.filter { !$0.isLoose } + disjuncts.filter(\.isLoose)
+                        frames.append(SearchFrame(disjuncts: ordered, rest: rest))
+                    } else {
+                        if !open.isEmpty {
+                            let mark = network.mark
+                            let falsity = Self.split(.conjunction(open.map { $0.disjuncts[0] }))
+                            if !falsity.choices.isEmpty || !network.settle(falsity.atoms) {
+                                network.undo(to: mark)
+                                visiting = open.map { $0.branched() }
+                                
+                                continue
+                            }
+                        }
+                        let isBounded = compared.map { found.contains(bounding: $0, as: network) } ?? false
+                        if !isBounded {
+                            guard isWitness || found.count + 1 <= limits[.solutions] else {
+                                stop = .solutions
+                                
+                                return false
+                            }
+                            
+                            found.append(network)
+                            guard !isWitness else { return false }
+                        }
+                    }
                 }
             }
-            if let compared, found.contains(bounding: compared, as: network) {
-                return true
-            }
-            guard isWitness || found.count + 1 <= limits[.solutions] else {
-                stop = .solutions
-                
-                return false
-            }
+            // The visit made every choice below it, or a choice is to be branched on.
+            guard var frame = frames.popLast() else { return true }
             
-            found.append(network)
-            
-            return !isWitness
-        }
-        
-        var rest = open
-        rest.remove(at: index)
-        // A child that holds `.unknown` in every way places no proof, so the others are tried first.
-        let disjuncts = open[index].disjuncts
-        for disjunct in disjuncts.filter({ !$0.isLoose }) + disjuncts.filter(\.isLoose) {
-            let branch = Self.split(disjunct)
-            let mark = network.mark
-            if network.settle(branch.atoms) {
-                let isVisited = search(
-                    &network,
-                    choices: branch.choices + rest,
-                    compared: compared,
-                    isWitness: isWitness,
-                    found: &found,
-                    visits: &visits,
-                    stop: &stop
-                )
-                guard isVisited else { return false }
+            if let mark = frame.mark {
+                network.undo(to: mark)
             }
-            network.undo(to: mark)
+            while let disjunct = frame.advance() {
+                let branch = Self.split(disjunct)
+                let mark = network.mark
+                if network.settle(branch.atoms) {
+                    frame.mark = mark
+                    visiting = branch.choices + frame.rest
+                    frames.append(frame)
+                    
+                    break
+                }
+                network.undo(to: mark)
+            }
         }
-        
-        return true
     }
     
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
