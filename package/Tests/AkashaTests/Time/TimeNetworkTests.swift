@@ -453,6 +453,29 @@ struct TimeNetworkTests {
         #expect(result?.most.map { !$0.isTighter(than: Bound(budget)) } == true)
     }
     
+    @Test("A search branching on thousands of choices, each in the last, finds a placement", .timeLimit(.minutes(1)))
+    func searchesDeepChoices() {
+        // Given
+        let count = 2_100
+        // Node `node` lies one to two after node 0, or five to six with the next node at most 1000 after it, which
+        // joins the nodes into one component.
+        let choices = (1...count).map { node in
+            let next: [TimeAtom] = node < count ? [.difference(from: node, to: node + 1, most: Bound(1_000))] : []
+            
+            return TimeConstraint(alternatives: [
+                [.difference(from: node, to: 0, most: Bound(-1)), .difference(from: 0, to: node, most: Bound(2))],
+                [.difference(from: node, to: 0, most: Bound(-5)), .difference(from: 0, to: node, most: Bound(6))] + next
+            ])
+        }
+        let sut = TimeNetwork(nodeCount: count + 1, constraints: choices)
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The network of the one component the constraints, over nodes 0 to 2, make.

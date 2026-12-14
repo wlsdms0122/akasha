@@ -931,9 +931,12 @@ struct WhereaboutsReader {
                     let byKind = try reaching(kind, stay.place, place, on: trip, side, isNegated: isNegated)
                     near = isNegated ? near.and(condition.lacks.or(byKind)) : near.or(condition.has.and(byKind))
                 }
-                result = isNegated
-                    ? result.or(after.and(nesting(stay.place, place, on: trip).or(near)))
-                    : result.or(after.and(apart(stay.place, place, on: trip)).and(near))
+                // Where the routes alone decide the side, where its places lie is not read.
+                if isNegated {
+                    result = result.or(near.isAlways ? after : after.and(nesting(stay.place, place, on: trip).or(near)))
+                } else if !near.isNever {
+                    result = result.or(after.and(apart(stay.place, place, on: trip)).and(near))
+                }
             }
         } catch {
             return .unknown
