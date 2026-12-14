@@ -469,9 +469,9 @@ struct ComponentNetwork {
     }
     
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
-    /// disjunctions added as choices, until none is; with `isWitness`, also drops each choice one of whose children the
-    /// bounds meet. `false` where a choice is left with no child or settling leaves no placement, with the network then
-    /// part settled.
+    /// disjunctions added as choices, until none is; also drops each definition, and with `isWitness` each choice, one
+    /// of whose children the bounds meet. `false` where a choice is left with no child or settling leaves no placement,
+    /// with the network then part settled.
     private func propagate(
         _ network: inout SettledNetwork,
         choices: inout [SearchChoice],
@@ -482,7 +482,8 @@ struct ComponentNetwork {
             var forced: [TimeAtom] = []
             var opened: [SearchChoice] = []
             for choice in choices {
-                if isWitness, choice.disjuncts.contains(where: { isMet($0, in: network.matrix) }) {
+                let isDropped = isWitness || choice.isDefinition
+                if isDropped, choice.disjuncts.contains(where: { isMet($0, in: network.matrix) }) {
                     continue
                 }
                 

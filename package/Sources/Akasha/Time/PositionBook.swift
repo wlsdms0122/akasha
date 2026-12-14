@@ -10,17 +10,25 @@
 /// the entries and rules it makes (`scoped(_:)`).
 final class PositionBook {
     // MARK: - Property
+    /// A position read: its instant, the anchor whose choice it is, where it agrees with those before it and meets the
+    /// rules made before it, the definitions those rules read, held beside it, and where it lies, `.always` for one
+    /// the records read.
+    typealias Entry = (
+        instant: Int,
+        anchor: TimePoint?,
+        position: Int,
+        agreement: TimeConstraint,
+        definitions: [TimeConstraint],
+        allowed: TimeConstraint
+    )
+    /// Where a rule binds no position or the position meets it, and the definitions of the nodes that reads.
+    typealias Meeting = (PositionRule, Int, TimePoint?, Int) -> (met: TimeConstraint, definitions: [TimeConstraint])
+    
     private let choices: ChoiceTable
     private let table: PointTable
     private let containment: PlaceContainment
-    /// By branch and stage, the instants and positions read so far, the records' anchors and presences first, each
-    /// with the anchor whose choice it is, where it agrees with those before it and meets the rules made before it,
-    /// and where it lies, `.always` for one the records read.
-    private var read: [
-        String?: [StageKey: [
-            (instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)
-        ]]
-    ] = [:]
+    /// By branch and stage, the positions read so far, the records' anchors and presences first.
+    private var read: [String?: [StageKey: [Entry]]] = [:]
     /// By branch and stage, each rule with the truth node where it binds.
     private var rules: [String?: [StageKey: [(node: Int, rule: PositionRule)]]] = [:]
     /// Where each position made at an anchor lies, in the order made.
@@ -47,15 +55,15 @@ final class PositionBook {
         given: Int? = nil,
         in branch: String?,
         allowing: (Int, Int) -> TimeConstraint,
-        meeting: (PositionRule, Int, TimePoint?, Int) -> TimeConstraint
-    ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
+        meeting: Meeting
+    ) -> Entry? {
         guard isPositioned(key) else { return nil }
         
         let choices = choices.reading(in: branch)
         var known = read[branch]?[key] ?? known(of: key, in: choices)
         let found = anchor.map { point in known.first { $0.anchor == point } } ?? known.first { $0.instant == node }
         if let found {
-            return (node: found.position, agreement: found.agreement, allowed: found.allowed)
+            return found
         }
         
         // At an anchor no record reads, the position is a choice the reading makes (`ChoiceLog`).
@@ -66,19 +74,31 @@ final class PositionBook {
         // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`).
         let allowed = allowing(position, node)
         let index = known.count
-        known.append((instant: node, anchor: anchor, position: position, agreement: agreement, allowed: allowed))
+        known.append((
+            instant: node,
+            anchor: anchor,
+            position: position,
+            agreement: agreement,
+            definitions: [],
+            allowed: allowed
+        ))
         read[branch, default: [:]][key] = known
         if given == nil, anchor != nil {
             self.allowed.append(allowed)
         }
         // A rule reads positions too, which find this one, made, before it meets the rules.
+        var definitions: [TimeConstraint] = []
         for made in rules[branch]?[key] ?? [] {
             let unbound = ChoiceTable.truth(of: made.node, isNegated: true)
-            agreement = agreement.and(unbound.or(meeting(made.rule, node, anchor, position)))
+            let met = meeting(made.rule, node, anchor, position)
+            agreement = agreement.and(unbound.or(met.met))
+            definitions += met.definitions
         }
-        read[branch]?[key]?[index].agreement = agreement
+        known[index].agreement = agreement
+        known[index].definitions = definitions
+        read[branch]?[key]?[index] = known[index]
         
-        return (node: position, agreement: agreement, allowed: allowed)
+        return known[index]
     }
     
     /// The node of the rank in `branch` of `place` at the instant `node`, which orders the places that contain each
@@ -117,9 +137,9 @@ final class PositionBook {
         _ key: StageKey,
         in branch: String?,
         by rule: PositionRule,
-        meeting: (PositionRule, Int, TimePoint?, Int) -> TimeConstraint
-    ) -> TimeConstraint {
-        guard isPositioned(key) else { return .always }
+        meeting: Meeting
+    ) -> [TimeConstraint] {
+        guard isPositioned(key) else { return [] }
         
         let known = read[branch]?[key] ?? known(of: key, in: choices.reading(in: branch))
         read[branch, default: [:]][key] = known
@@ -127,9 +147,15 @@ final class PositionBook {
         rules[branch, default: [:]][key, default: []].append((node: node, rule: rule))
         
         // The positions the rule reads while it binds these are read after it is made, and meet it.
-        return known.reduce(ChoiceTable.truth(of: node, isNegated: false)) { result, entry in
-            result.and(meeting(rule, entry.instant, entry.anchor, entry.position))
+        var result = ChoiceTable.truth(of: node, isNegated: false)
+        var definitions: [TimeConstraint] = []
+        for entry in known {
+            let met = meeting(rule, entry.instant, entry.anchor, entry.position)
+            result = result.and(met.met)
+            definitions += met.definitions
         }
+        
+        return [result] + definitions
     }
     
     /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
@@ -166,16 +192,14 @@ final class PositionBook {
     private func known(
         of key: StageKey,
         in choices: ChoiceTable
-    ) -> [(instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)] {
+    ) -> [Entry] {
         let anchored = choices.anchors(of: key).map { anchor in
             (instant: table.node(anchor), anchor: Optional(anchor), position: choices.position(of: key, at: anchor))
         }
         let present = choices.presences(of: key).map { presence in
             (instant: presence.instant, anchor: TimePoint?.none, position: presence.position)
         }
-        var known: [
-            (instant: Int, anchor: TimePoint?, position: Int, agreement: TimeConstraint, allowed: TimeConstraint)
-        ] = []
+        var known: [Entry] = []
         for entry in anchored + present {
             let agreement = known.reduce(TimeConstraint.always) { agreement, other in
                 agreement.and(Self.agreement(entry.instant, entry.position, other.instant, other.position))
@@ -186,6 +210,7 @@ final class PositionBook {
                 anchor: entry.anchor,
                 position: entry.position,
                 agreement: agreement,
+                definitions: [],
                 allowed: .always
             ))
         }

@@ -98,10 +98,7 @@
    "ask": "truth",
    "input": "grounds.json",
    "status": 0,
-   "answer": "grounds-answer.json",
-   "limits_reached": [
-    "solutions"
-   ]
+   "answer": "grounds-answer.json"
   },
   {
    "ask": "open",
