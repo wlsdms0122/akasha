@@ -1,0 +1,213 @@
+{
+ "rationale": "a position is a place that exists at that instant, or somewhere no record names (AKASHA-11, Whereabouts in one history): harbor C falls on day 3, harbor D is built in br_b alone, harbor E and the sea stand throughout; mira is at the sea on days 5 and 15, free between, with no route; a look on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_sea",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor_c",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor_d",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor_e",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_harbor_c"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c_falls",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_harbor_c",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d_built",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_harbor_d"
+     }
+    ],
+    "branches": [
+     "br_b"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meet_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ],
+    "place": "pl_sea"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meet_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 15
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ],
+    "place": "pl_sea"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_look",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 6
+     }
+    }
+   }
+  }
+ ]
+}
