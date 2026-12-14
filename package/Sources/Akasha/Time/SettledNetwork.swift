@@ -7,6 +7,13 @@
 /// link and lattice of starts it holds until nothing changes. Changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
+    /// A point `undo(to:)` returns to.
+    typealias SettledMark = (
+        matrix: (changed: Int, isExact: Bool),
+        rounded: [TimeAtom],
+        lattices: [Int: [[Int]: [Int]]]
+    )
+    
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
@@ -19,7 +26,7 @@ struct SettledNetwork {
     }
     
     /// The point `undo(to:)` returns to.
-    var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [Int: [[Int]: [Int]]]) {
+    var mark: SettledMark {
         (matrix: matrix.mark, rounded: rounded, lattices: lattices)
     }
     
@@ -215,9 +222,7 @@ struct SettledNetwork {
     }
     
     // Takes back every change made since `mark`.
-    mutating func undo(
-        to mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [Int: [[Int]: [Int]]])
-    ) {
+    mutating func undo(to mark: SettledMark) {
         matrix.undo(to: mark.matrix)
         rounded = mark.rounded
         lattices = mark.lattices
