@@ -202,8 +202,8 @@ struct PositionBookTests {
         let later = try #require(bound.later)
         let elsewhere = ChoiceTable.position(later.node, in: 1...1, isNegated: true)
         let anchoredElsewhere = ChoiceTable.position(read.anchored.position, in: 1...1, isNegated: true)
-        #expect(outcome(read.table, [bound.binding, later.agreement, elsewhere]) == .empty)
-        #expect(outcome(read.table, [bound.binding, anchoredElsewhere]) == .empty)
+        #expect(outcome(read.table, bound.binding + [later.agreement, elsewhere]) == .empty)
+        #expect(outcome(read.table, bound.binding + [anchoredElsewhere]) == .empty)
         #expect(outcome(read.table, [later.agreement, elsewhere]) == .found)
     }
     
@@ -289,8 +289,8 @@ struct PositionBookTests {
     
     /// That the position is the place numbered 1, wherever the rule binds it.
     private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
-        -> TimeConstraint {
-        ChoiceTable.position(position, in: 1...1, isNegated: false)
+        -> (met: TimeConstraint, definitions: [TimeConstraint]) {
+        (met: ChoiceTable.position(position, in: 1...1, isNegated: false), definitions: [])
     }
     
     /// A book over the records' choices, the ship's one stage, and its position the records read at the end of `ev_b`.
@@ -324,6 +324,7 @@ struct PositionBookTests {
         allowing: (Int, Int) -> TimeConstraint = Self.anywhere
     ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
         book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
+            .map { (node: $0.position, agreement: $0.agreement, allowed: $0.allowed) }
     }
     
     /// What a search of `constraints` alone finds.
