@@ -1,0 +1,55 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "mira",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_cabin",
+       "pl_fort",
+       "pl_sea",
+       "pl_ship",
+       "pl_tower",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "mira",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_cabin",
+       "pl_fort",
+       "pl_harbor_e",
+       "pl_sea",
+       "pl_ship",
+       "pl_tower",
+       null
+      ]
+     }
+    ]
+   },
+   "label": "mira is at standing harbor E on day 10",
+   "truth": "open"
+  }
+ ]
+}

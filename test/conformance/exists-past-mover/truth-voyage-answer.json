@@ -2,11 +2,11 @@
   "items": [
     {
       "label": "the cabin exists on day 22, as the ship voyages",
-      "truth": "undecided"
+      "truth": "true"
     },
     {
       "label": "the cabin exists at no instant of day 22",
-      "truth": "undecided"
+      "truth": "false"
     }
   ]
 }

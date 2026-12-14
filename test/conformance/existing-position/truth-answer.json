@@ -1,0 +1,182 @@
+{
+  "branches": [
+    {
+      "branch": "br_a",
+      "items": [
+        {
+          "label": "the cabin exists on day 10, as the ship sails",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin exists at no instant of day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the cabin exists at the look on day 10",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin does not exist at the look on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C at the look",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C at no instant of day 10",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at standing harbor E on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "the ship is at standing harbor E at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at fallen harbor C at the look",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at the rebuilt fort on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the rebuilt fort at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the fort on day 3, between its fall and its rebuilding",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at harbor D on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at harbor D at the look",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at harbor D at the look",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at the split tower on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the tower on day 3, before either stage after its split",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at the split tower at the look",
+          "truth": "open"
+        }
+      ]
+    },
+    {
+      "branch": "br_b",
+      "items": [
+        {
+          "label": "the cabin exists on day 10, as the ship sails",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin exists at no instant of day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the cabin exists at the look on day 10",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin does not exist at the look on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C at the look",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at fallen harbor C at no instant of day 10",
+          "truth": "true"
+        },
+        {
+          "label": "the cabin is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at standing harbor E on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "the ship is at standing harbor E at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at fallen harbor C on day 10",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at fallen harbor C at the look",
+          "truth": "false"
+        },
+        {
+          "label": "mira is at the rebuilt fort on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the rebuilt fort at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the fort on day 3, between its fall and its rebuilding",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at harbor D on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "the ship is at harbor D at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at harbor D at the look",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the split tower on day 10",
+          "truth": "open"
+        },
+        {
+          "label": "mira is at the tower on day 3, before either stage after its split",
+          "truth": "false"
+        },
+        {
+          "label": "the ship is at the split tower at the look",
+          "truth": "open"
+        }
+      ]
+    }
+  ]
+}

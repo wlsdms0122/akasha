@@ -47,7 +47,7 @@ A `knows` or `believes` without `entity` speaks of every entity of the world. In
 In one history a proposition is `true` or `false`. A history ([AKASHA-8](../AKASHA-8/SPEC.md)) gives every point an instant, and it also fixes everything else the records leave open that a proposition reads:
 
 - for each entity and each event or proposition, before the entity's first recorded change of knowing it, the instant it came to know it through no recorded way, or that it did not, which for a proposition `false` in the history is always that it did not ([AKASHA-4](../AKASHA-4/SPEC.md));
-- where each entity is, wherever its stays do not decide it: at a place of the world, or somewhere no record names ([AKASHA-11](../AKASHA-11/SPEC.md));
+- where each entity is, wherever its stays do not decide it: at a place of the world that exists then, or somewhere no record names ([AKASHA-11](../AKASHA-11/SPEC.md));
 - for each entity and each proposition, before the entity's first recorded change of believing it, the instant it came to believe it through no recorded way, or that it did not ([Claims](#claims));
 - each fluent's value before its first change ([AKASHA-5](../AKASHA-5/SPEC.md));
 - for each reference to an entity without `stage` that more than one stage can mean, which one it means; for each stop without `stage`, the stage it belongs to ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time));

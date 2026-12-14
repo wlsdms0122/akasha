@@ -39,8 +39,7 @@ struct PositionBookTests {
         place: "pl_harbor",
         window: StageWindow(definitions: [], lowers: [], uppers: []),
         missed: .never,
-        chain: [],
-        whileAbsent: false
+        chain: []
     )
     
     private let fixture = TimeFixture()
@@ -232,8 +231,62 @@ struct PositionBookTests {
         #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
+    @Test("a position the book makes lies where `allowing` puts it apart from its agreement, read again too")
+    func allowsMadePosition() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let point = TimePoint.event("ev_b", .end)
+        
+        // When
+        let made = try #require(position(read.sut, read.ship, at: node, anchor: nil, allowing: Self.inSecondPlace))
+        let again = try #require(position(read.sut, read.ship, at: node, anchor: nil, allowing: Self.inSecondPlace))
+        let anchored = try #require(position(read.sut, read.ship, at: read.anchored.node, anchor: point))
+        
+        // Then
+        let withAnchor = agreement(node, made.node, read.anchored.node, read.anchored.position)
+        #expect(described(made.agreement) == described(TimeConstraint.always.and(withAnchor)))
+        #expect(described(made.allowed) == described(Self.inSecondPlace(made.node, node)))
+        #expect(described(again.agreement) == described(made.agreement))
+        #expect(described(again.allowed) == described(made.allowed))
+        #expect(described(anchored.agreement) == described(.always))
+        #expect(described(anchored.allowed) == described(.always))
+    }
+    
+    @Test("a reading's notes are where each position the book makes at an anchor lies, and no other's")
+    func notesMadeAnchors() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let point = TimePoint.event("ev_a", .start)
+        
+        // When
+        let noted = read.sut.noting {
+            [
+                position(read.sut, read.ship, at: node, anchor: point, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: node, anchor: point, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: read.table.makeNode(), anchor: nil, allowing: Self.inSecondPlace),
+                position(read.sut, read.ship, at: read.anchored.node, anchor: .event("ev_b", .end))
+            ]
+        }
+        
+        // Then
+        let made = try #require(noted.result[0])
+        #expect(noted.allowed.map(described) == [described(Self.inSecondPlace(made.node, node))])
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// That a position may lie anywhere, which the tests but one read as `allowing`.
+    private static func anywhere(_ position: Int, _ node: Int) -> TimeConstraint {
+        .always
+    }
+    
+    /// That the position is the place numbered 2, at any instant.
+    private static func inSecondPlace(_ position: Int, _ node: Int) -> TimeConstraint {
+        ChoiceTable.position(position, in: 2...2, isNegated: false)
+    }
+    
     /// That the position is the place numbered 1, wherever the rule binds it.
     private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
         -> TimeConstraint {
@@ -261,14 +314,16 @@ struct PositionBookTests {
         return (sut: sut, ship: ship, table: table, choices: choices, anchored: anchored)
     }
     
-    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them.
+    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them and a position it
+    /// makes lying where `allowing` puts it.
     private func position(
         _ book: PositionBook,
         _ key: StageKey,
         at node: Int,
-        anchor: TimePoint?
-    ) -> (node: Int, agreement: TimeConstraint)? {
-        book.position(of: key, at: node, anchor: anchor, in: nil, meeting: Self.inFirstPlace)
+        anchor: TimePoint?,
+        allowing: (Int, Int) -> TimeConstraint = Self.anywhere
+    ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
+        book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
     }
     
     /// What a search of `constraints` alone finds.

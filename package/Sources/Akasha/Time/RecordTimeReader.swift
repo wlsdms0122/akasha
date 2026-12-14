@@ -305,16 +305,17 @@ struct RecordTimeReader {
         book.scoped(read)
     }
     
-    /// The constraints `constraints(of:isNegated:in:)` gives, and the choices made while reading them for what no
-    /// record reads.
+    /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
+    /// reads lies (`PositionBook`), and the choices made while reading them for what no record reads.
     func noting(
         _ proposition: Proposition,
         isNegated: Bool,
         in branch: String?
     ) -> (constraints: [TimeConstraint], made: [Choice]) {
-        let noted = choices.noting { constraints(of: proposition, isNegated: isNegated, in: branch) }
-        
-        return (constraints: noted.result, made: noted.made)
+        let noted = choices.noting { book.noting { constraints(of: proposition, isNegated: isNegated, in: branch) } }
+        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
+        // those the records read do.
+        return (constraints: noted.result.result + noted.result.allowed, made: noted.made)
     }
     
     /// Each change of what the proposition reads, a `fluent` its fluent and a `knows` or `believes` of an entity its
@@ -416,13 +417,21 @@ struct RecordTimeReader {
             }
         }
         // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
-        // place the event names exists where the places that contain it there do, by their stays and, as rules of the
-        // book, their positions.
+        // place the event names exists where the places that contain it there do, by their stays: a position puts a
+        // place only in one that exists.
         for branch in branches where event.holds(in: branch) {
             constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
             constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
-            constraints += whereaboutsReaders[branch]?.requiring(event, id: record.id) ?? []
+        }
+        // Each position the records read at the event lies at a place that exists at its instant, or somewhere no
+        // record names, in each branch, read or not: a reading that makes a position of its own meets it in the book.
+        for branch in branches {
+            guard let stageReader = stageReaders[branch] else { continue }
+            
+            constraints += choices.reading(in: branch).positions(at: record.id)
+                .map { stageReader.allowing($0.position, at: $0.instant) }
+                .filter { !$0.isAlways }
         }
         
         return RecordTime(

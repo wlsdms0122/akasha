@@ -19,7 +19,7 @@
    }
   },
   {
-   "label": "between its stays the ship may lie in a place that exists or one that does not",
+   "label": "between its stays the ship lies in a place that exists, or in none",
    "proposition": {
     "exists": {
      "entity": "pl_cabin",
