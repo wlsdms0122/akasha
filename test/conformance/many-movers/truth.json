@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "the berth of the second tender is in the bay on day 10, as the tender lies in the carrier's dock",
+   "proposition": {
+    "located": {
+     "entity": "pl_berth_1",
+     "place": "pl_bay",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the third tender is in the bay on day 20, after it left for the sea",
+   "proposition": {
+    "located": {
+     "entity": "pl_tender_2",
+     "place": "pl_bay",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the first ship's cabin is in the bay on day 27, after the voyage",
+   "proposition": {
+    "located": {
+     "entity": "pl_cabin_0",
+     "place": "pl_bay",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 27
+      }
+     }
+    }
+   }
+  }
+ ]
+}

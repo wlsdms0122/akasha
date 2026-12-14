@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the berth of the second tender is in the bay on day 10, as the tender lies in the carrier's dock",
+   "truth": "true"
+  },
+  {
+   "label": "the third tender is in the bay on day 20, after it left for the sea",
+   "truth": "false"
+  },
+  {
+   "label": "the first ship's cabin is in the bay on day 27, after the voyage",
+   "truth": "true"
+  }
+ ]
+}
