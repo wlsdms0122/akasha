@@ -1,0 +1,140 @@
+{
+ "rationale": "two ships, each with a cabin, both sailing from day 5 to day 15, so on day 10 each lies wherever a place exists or somewhere no record names",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbour",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship_a",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cabin_a",
+    "kind": "place",
+    "within": "ship_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship_b",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cabin_b",
+    "kind": "place",
+    "within": "ship_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a_voy",
+    "summary": "ship_a sails to the harbour",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship_a",
+      "place": "harbour"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b_voy",
+    "summary": "ship_b sails to the harbour",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship_b",
+      "place": "harbour"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mark",
+    "summary": "a moment on day 10",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 12
+     }
+    }
+   }
+  }
+ ]
+}

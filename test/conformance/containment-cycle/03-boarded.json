@@ -1,0 +1,43 @@
+{
+ "rationale": "ship C gone and ship B no longer sailing: ship B is put in ship A's cabin on day 3 and stays there, while ship A sails from day 5 to day 15",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "ev_c_voy"
+  },
+  {
+   "op": "delete",
+   "id": "ship_c"
+  },
+  {
+   "op": "delete",
+   "id": "ev_b_voy"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b_board",
+    "summary": "ship B is put in ship A's cabin",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship_b",
+      "place": "cabin_a"
+     }
+    ]
+   }
+  }
+ ]
+}

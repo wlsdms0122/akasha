@@ -1,0 +1,79 @@
+{
+ "rationale": "ship B no longer boarded: it is built on day 1 in br_b alone and sails there from day 5 to day 15",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "ev_b_board"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a",
+    "summary": "a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b",
+    "summary": "b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b_made",
+    "summary": "ship B is built",
+    "branches": [
+     "br_b"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ship_b"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b_voy",
+    "summary": "ship_b sails to the harbour",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship_b",
+      "place": "harbour"
+     }
+    ],
+    "branches": [
+     "br_b"
+    ]
+   }
+  }
+ ]
+}

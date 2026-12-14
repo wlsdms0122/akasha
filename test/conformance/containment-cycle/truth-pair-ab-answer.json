@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "ship_a in ship_b",
+   "truth": "true"
+  },
+  {
+   "label": "ship_b in ship_a",
+   "truth": "false"
+  },
+  {
+   "label": "ship_a in cabin_b",
+   "truth": "open"
+  },
+  {
+   "label": "cabin_a in ship_b",
+   "truth": "true"
+  },
+  {
+   "label": "ship_b in cabin_a",
+   "truth": "false"
+  }
+ ]
+}
