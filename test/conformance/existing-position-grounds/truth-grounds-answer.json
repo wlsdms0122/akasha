@@ -15,11 +15,7 @@
        }
       },
       "values": [
-       "pl_cabin",
-       "pl_fort",
        "pl_sea",
-       "pl_ship",
-       "pl_tower",
        null
       ]
      }
@@ -37,12 +33,8 @@
        }
       },
       "values": [
-       "pl_cabin",
-       "pl_fort",
        "pl_harbor_e",
        "pl_sea",
-       "pl_ship",
-       "pl_tower",
        null
       ]
      }
