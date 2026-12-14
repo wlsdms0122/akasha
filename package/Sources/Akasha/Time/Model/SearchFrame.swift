@@ -12,7 +12,7 @@ struct SearchFrame {
     /// The choices left beside it.
     let rest: [SearchChoice]
     /// The point the network returns to once the child searched now is done; `nil` before the first is settled.
-    var mark: (matrix: (changed: Int, isExact: Bool), rounded: [TimeAtom], lattices: [Int: [[Int]: [Int]]])?
+    var mark: SettledNetwork.SettledMark?
     private var next = 0
     
     // MARK: - Initializer
@@ -22,7 +22,7 @@ struct SearchFrame {
     }
     
     // MARK: - Public
-    /// The next child to try; `nil` once every child is tried.
+    // The next child to try; `nil` once every child is tried.
     mutating func advance() -> TimeFormula? {
         guard next < disjuncts.count else { return nil }
         
