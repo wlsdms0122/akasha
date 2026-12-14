@@ -108,6 +108,27 @@ struct ContainmentRankTests {
         #expect(solutions.count == 1)
     }
     
+    @Test("a definition another child of which the bounds meet holds in every placement, and splits no solution")
+    func metDefinition() throws {
+        // Given
+        let (first, second) = (2, 3)
+        let real = TimeConstraint([
+            .difference(from: 1, to: 0, most: Bound(10)),
+            .difference(from: 0, to: 1, most: Bound(0))
+        ])
+        let sut = TimeNetwork(nodeCount: 4, constraints: [
+            real,
+            Self.below(first, second, or: .difference(from: 0, to: 1, most: Bound(0))),
+            Self.below(second, first, or: .difference(from: 1, to: 0, most: Bound(-5)))
+        ])
+        
+        // When
+        let solutions = try #require(sut.exhaustiveSolutions()?.found(over: [1]))
+        
+        // Then
+        #expect(solutions.count == 1)
+    }
+    
     @Test("ranks in a ring leave only the placements where another child holds instead")
     func rankRing() throws {
         // Given
