@@ -8,9 +8,10 @@
 struct TimeConstraint: Sendable {
     // MARK: - Property
     let formula: TimeFormula
-    /// The truth node it defines, where it is a definition (`TruthDefinitions`): a disjunction whose first child is the
-    /// node's being false, and every other constraint reads the node true or not at all.
-    let defined: Int?
+    /// The nodes it defines, where it is a definition: a disjunction whose first child reads them alone, nodes that
+    /// stand for no choice of a history, so that a history meets it by that child wherever one can. A truth node's
+    /// (`TruthDefinitions`) is its being false, and a rank order's (`PositionBook.rank(of:at:in:)`) the order.
+    let defined: [Int]
     
     /// Holds in every placement.
     static var always: TimeConstraint {
@@ -56,7 +57,7 @@ struct TimeConstraint: Sendable {
         self.init(formula: .any(alternatives.map { atoms in .all(atoms.map { .atom($0) }) }))
     }
     
-    init(formula: TimeFormula, defined: Int? = nil) {
+    init(formula: TimeFormula, defined: [Int] = []) {
         self.formula = formula
         self.defined = defined
     }

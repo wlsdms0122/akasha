@@ -8,8 +8,8 @@
 struct SearchChoice {
     // MARK: - Property
     let disjuncts: [TimeFormula]
-    /// Whether it defines a truth node (`TimeConstraint.defined`) and its first child, the node's being false, is
-    /// left.
+    /// Whether it is a definition (`TimeConstraint.defined`) and its first child, which reads the nodes it defines
+    /// alone, is left.
     let isDefinition: Bool
     
     /// The nodes its children's atoms read.

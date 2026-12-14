@@ -25,6 +25,8 @@ final class PositionBook {
     private var rules: [String?: [StageKey: [(node: Int, rule: PositionRule)]]] = [:]
     /// Where each position made at an anchor lies, in the order made.
     private var allowed: [TimeConstraint] = []
+    /// By branch and place, the nodes of its rank at the instants read so far, each where it agrees with those before.
+    private var ranks: [String?: [String: [(instant: Int, rank: Int, agreement: [TimeConstraint])]]] = [:]
     
     // MARK: - Initializer
     init(choices: ChoiceTable, table: PointTable, containment: PlaceContainment) {
@@ -79,6 +81,35 @@ final class PositionBook {
         return (node: position, agreement: agreement, allowed: allowed)
     }
     
+    /// The node of the rank in `branch` of `place` at the instant `node`, which orders the places that contain each
+    /// other there, where it agrees with each other rank of the place read before it, as a history orders the places at
+    /// an instant once: the ranks are equal, or the instants differ, a definition of the two ranks
+    /// (`TimeConstraint.defined`).
+    func rank(of place: String, at node: Int, in branch: String?) -> (node: Int, agreement: [TimeConstraint]) {
+        let known = ranks[branch]?[place] ?? []
+        if let found = known.first(where: { $0.instant == node }) {
+            return (node: found.rank, agreement: found.agreement)
+        }
+        
+        let rank = table.makeNode()
+        let agreement = known.map { other in
+            TimeConstraint(
+                formula: .any([
+                    .all([
+                        .atom(.difference(from: rank, to: other.rank, most: Bound(0))),
+                        .atom(.difference(from: other.rank, to: rank, most: Bound(0)))
+                    ]),
+                    .atom(.difference(from: node, to: other.instant, most: Bound(0, isStrict: true))),
+                    .atom(.difference(from: other.instant, to: node, most: Bound(0, isStrict: true)))
+                ]),
+                defined: [rank, other.rank]
+            )
+        }
+        ranks[branch, default: [:]][place, default: []].append((instant: node, rank: rank, agreement: agreement))
+        
+        return (node: rank, agreement: agreement)
+    }
+    
     /// Makes `rule` bind every position of the stage in `branch` where a truth node of its own is true: a position
     /// read later meets it there, as `meeting` reads it. The constraint that the node is true and that the positions
     /// read so far meet the rule; `.always` for a stage whose position decides nothing (`isPositioned(_:)`).
@@ -101,14 +132,15 @@ final class PositionBook {
         }
     }
     
-    /// What `read` gives, the positions it reads and the rules it makes made for it alone: the book keeps those made
-    /// before.
+    /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
+    /// those made before.
     func scoped<Result>(_ read: () -> Result) -> Result {
-        let outer = (read: self.read, rules: rules, allowed: allowed)
+        let outer = (read: self.read, rules: rules, allowed: allowed, ranks: ranks)
         defer {
             self.read = outer.read
             rules = outer.rules
             allowed = outer.allowed
+            ranks = outer.ranks
         }
         
         return read()

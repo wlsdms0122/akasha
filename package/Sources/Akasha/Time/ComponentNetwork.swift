@@ -6,8 +6,8 @@
 /// The placements the time constraints of one component of a `TimeNetwork` allow, its nodes numbered within it and
 /// node 0 being 0: a simple temporal network, tightened until nothing changes and searched over the disjunctions of the
 /// rest one child at a time. Each tightening holds in every placement, but only differences are decided exactly, so the
-/// bounds may admit no placement. A definition's node is read true or not at all, so a search for solutions branches on
-/// it only where the bounds make it true.
+/// bounds may admit no placement. A definition's nodes stand for no choice of a history, so a search for solutions
+/// branches on it only where the bounds rule out its first child.
 struct ComponentNetwork {
     // MARK: - Property
     let nodeCount: Int
@@ -15,7 +15,7 @@ struct ComponentNetwork {
     let fixed: [TimeAtom]
     /// Each disjunction outside every other.
     let choices: [SearchChoice]
-    /// The truth nodes the constraints define.
+    /// The nodes the constraints define (`TimeConstraint.defined`).
     let defined: [Int]
     
     /// The network settled under the atoms outside every disjunction but those `added` holds; `nil` where they leave no
@@ -89,7 +89,7 @@ struct ComponentNetwork {
         var atoms: [TimeAtom] = []
         var choices: [SearchChoice] = []
         for constraint in constraints {
-            if constraint.defined != nil, case let .disjunction(disjuncts) = constraint.formula {
+            if !constraint.defined.isEmpty, case let .disjunction(disjuncts) = constraint.formula {
                 choices.append(SearchChoice(disjuncts, isDefinition: true))
                 continue
             }
@@ -120,7 +120,7 @@ struct ComponentNetwork {
     }
     
     /// Every solution, each the network under one choice of children that leaves a placement, whose placements
-    /// together are exactly the network's on every node but the defined truth nodes, where it holds differences alone;
+    /// together are exactly the network's on every node but the defined nodes, where it holds differences alone;
     /// `nil` where the search finds more than `solutions` of them or stops, as it then leaves choices unvisited.
     func exhaustiveSolutions() -> ComponentSolutions? {
         let (found, stop) = searched(isWitness: false)
@@ -367,10 +367,10 @@ struct ComponentNetwork {
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, the network
-    /// left changed where the search returns. Children whose every way reads `.unknown` go last, so that a larger
-    /// `visits` visits the same branches first. Without `isWitness`, definitions are settled false where nothing else
-    /// is left, and branched on where that leaves none. The choices branched on are held on a stack of `SearchFrame`s.
+    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, held on a
+    /// stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without `isWitness`, definitions
+    /// left alone are settled to their first child, and where that leaves no placement, the first in conflict is
+    /// branched on.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -410,7 +410,10 @@ struct ComponentNetwork {
                             let falsity = Self.split(.conjunction(open.map { $0.disjuncts[0] }))
                             if !falsity.choices.isEmpty || !network.settle(falsity.atoms) {
                                 network.undo(to: mark)
-                                visiting = open.map { $0.branched() }
+                                let index = Self.conflicting(open, in: &network)
+                                visiting = open.indices.map {
+                                    index == nil || $0 == index ? open[$0].branched() : open[$0]
+                                }
                                 
                                 continue
                             }
@@ -448,6 +451,21 @@ struct ComponentNetwork {
                 network.undo(to: mark)
             }
         }
+    }
+    
+    /// The first definition of `open` whose first child, settled after those before it, makes a choice or leaves no
+    /// placement, which is then branched on alone while the others may still be left to theirs; `nil` where none
+    /// does. The network is left as it was.
+    private static func conflicting(_ open: [SearchChoice], in network: inout SettledNetwork) -> Int? {
+        let mark = network.mark
+        defer { network.undo(to: mark) }
+        
+        for (index, choice) in open.enumerated() {
+            let first = split(choice.disjuncts[0])
+            guard first.choices.isEmpty, network.settle(first.atoms) else { return index }
+        }
+        
+        return nil
     }
     
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
