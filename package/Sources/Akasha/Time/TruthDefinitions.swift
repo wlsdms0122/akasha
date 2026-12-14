@@ -16,6 +16,10 @@ final class TruthDefinitions {
     /// The names of the constraints held.
     private var held: Set<[String]> = []
     private var definitions: [TimeConstraint] = []
+    /// The nodes named whose constraints are not read yet, in the order named.
+    private var pending: [(node: Int, constraint: () -> TimeConstraint)] = []
+    /// Whether the constraints of the nodes named are being read.
+    private var isDefining = false
     
     /// The constraints that define the nodes, and those held, in the order made.
     var constraints: [TimeConstraint] {
@@ -38,16 +42,28 @@ final class TruthDefinitions {
         return ChoiceTable.truth(of: node, isNegated: false)
     }
     
-    /// The node named `name`, made the first time it is read and standing for what `constraint` gives, which is read
-    /// after the node is named: a reading of it that comes back to the node reads the node.
-    func truth(named name: [String], of constraint: () -> TimeConstraint) -> TimeConstraint {
+    /// The node named `name`, made the first time it is read and standing for what `constraint` gives. The constraint
+    /// is read once the reading in progress is done, so a reading of it that comes back to the node reads the node, and
+    /// the readings a node leads to are read one after another, never inside each other.
+    func truth(named name: [String], of constraint: @escaping () -> TimeConstraint) -> TimeConstraint {
         if let node = nodes[name] {
             return ChoiceTable.truth(of: node, isNegated: false)
         }
         
         let node = table.makeNode()
         nodes[name] = node
-        define(node, as: constraint())
+        pending.append((node: node, constraint: constraint))
+        guard !isDefining else { return ChoiceTable.truth(of: node, isNegated: false) }
+        
+        isDefining = true
+        var next = pending.startIndex
+        while next < pending.endIndex {
+            let entry = pending[next]
+            next += 1
+            define(entry.node, as: entry.constraint())
+        }
+        pending.removeAll()
+        isDefining = false
         
         return ChoiceTable.truth(of: node, isNegated: false)
     }
