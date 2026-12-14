@@ -1,0 +1,56 @@
+{
+ "rationale": "a ring of three ships on day 10, A in B, B in C and C in A",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ab",
+    "holds": {
+     "located": {
+      "entity": "ship_a",
+      "place": "ship_b",
+      "at": {
+       "event": "ev_mark",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bc",
+    "holds": {
+     "located": {
+      "entity": "ship_b",
+      "place": "ship_c",
+      "at": {
+       "event": "ev_mark",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ca",
+    "holds": {
+     "located": {
+      "entity": "ship_c",
+      "place": "ship_a",
+      "at": {
+       "event": "ev_mark",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

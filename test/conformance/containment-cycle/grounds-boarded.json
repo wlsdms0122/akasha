@@ -1,0 +1,31 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "ship_a in ship_b",
+   "proposition": {
+    "located": {
+     "entity": "ship_a",
+     "place": "ship_b",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ship_a in harbour",
+   "proposition": {
+    "located": {
+     "entity": "ship_a",
+     "place": "harbour",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

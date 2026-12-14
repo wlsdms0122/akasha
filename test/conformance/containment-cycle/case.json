@@ -1,0 +1,110 @@
+{
+ "steps": [
+  {
+   "batch": "01-ships.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-pair.json",
+   "status": 0,
+   "answer": "truth-pair-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "r-pair-ring.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "time",
+   "ids": [
+    "st_ab",
+    "st_ba"
+   ]
+  },
+  {
+   "ask": "truth",
+   "input": "truth-pair.json",
+   "with": "with-ab.json",
+   "status": 0,
+   "answer": "truth-pair-ab-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "02-third.json",
+   "status": 0
+  },
+  {
+   "batch": "r-ring.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "time",
+   "ids": [
+    "st_ab",
+    "st_bc",
+    "st_ca"
+   ]
+  },
+  {
+   "ask": "truth",
+   "input": "truth-three.json",
+   "status": 0,
+   "answer": "truth-three-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "truth",
+   "input": "truth-three.json",
+   "with": "with-ab.json",
+   "status": 0,
+   "answer": "truth-three-ab-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "03-boarded.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-boarded.json",
+   "status": 0,
+   "answer": "truth-boarded-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "truth",
+   "input": "grounds-boarded.json",
+   "status": 0,
+   "answer": "grounds-boarded-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "04-branches.json",
+   "status": 0
+  },
+  {
+   "batch": "r-branch-ring.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "time",
+   "ids": [
+    "st_ab",
+    "st_ba"
+   ]
+  },
+  {
+   "ask": "truth",
+   "input": "truth-branches.json",
+   "status": 0,
+   "answer": "truth-branches-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "truth",
+   "input": "truth-branches.json",
+   "with": "with-branch-ab.json",
+   "status": 0,
+   "answer": "truth-branches-ab-answer.json",
+   "limits_reached": []
+  }
+ ]
+}

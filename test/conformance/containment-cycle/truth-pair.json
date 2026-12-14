@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "label": "ship_a in ship_b",
+   "proposition": {
+    "located": {
+     "entity": "ship_a",
+     "place": "ship_b",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ship_b in ship_a",
+   "proposition": {
+    "located": {
+     "entity": "ship_b",
+     "place": "ship_a",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ship_a in cabin_b",
+   "proposition": {
+    "located": {
+     "entity": "ship_a",
+     "place": "cabin_b",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "cabin_a in ship_b",
+   "proposition": {
+    "located": {
+     "entity": "cabin_a",
+     "place": "ship_b",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ship_b in cabin_a",
+   "proposition": {
+    "located": {
+     "entity": "ship_b",
+     "place": "cabin_a",
+     "at": {
+      "event": "ev_mark",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

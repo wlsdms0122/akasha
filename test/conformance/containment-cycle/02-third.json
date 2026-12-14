@@ -1,0 +1,39 @@
+{
+ "rationale": "a third ship sailing from day 5 to day 15",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship_c",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c_voy",
+    "summary": "ship_c sails to the harbour",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship_c",
+      "place": "harbour"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "records": [
+     "ev_b_board",
+     "ev_mark"
+    ]
+   },
+   "label": "ship_a in ship_b",
+   "truth": "false"
+  },
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_mark",
+         "point": "start"
+        },
+        "entity": "ship_a",
+        "stage": null
+       }
+      },
+      "values": [
+       "ship_a",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_mark",
+         "point": "start"
+        },
+        "entity": "ship_a",
+        "stage": null
+       }
+      },
+      "values": [
+       "harbour"
+      ]
+     }
+    ]
+   },
+   "label": "ship_a in harbour",
+   "truth": "open"
+  }
+ ]
+}
