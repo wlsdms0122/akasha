@@ -102,6 +102,84 @@ struct ComponentNetwork {
         return (atoms: atoms, choices: choices)
     }
     
+    /// Whether the formula is not ruled out by the bounds: every child of a conjunction allowed and every two of its
+    /// differences allowed together, and some child of a disjunction.
+    static func isAllowed(_ formula: TimeFormula, in matrix: some DistanceBounds) -> Bool {
+        switch formula {
+        case let .atom(atom):
+            return isAllowed(atom, in: matrix)
+            
+        case let .conjunction(children):
+            return children.allSatisfy { isAllowed($0, in: matrix) } && areAllowedInPairs(children, in: matrix)
+            
+        case let .disjunction(children):
+            return children.contains { isAllowed($0, in: matrix) }
+        }
+    }
+    
+    /// Whether no two differences among the children close a negative cycle with the distance graph of the bounds
+    /// (`DistanceMatrix.allows(_:and:)`), a cycle settling them would find: O(k^2) lookups for k differences, where
+    /// settling closes the matrix. A cycle through three differences or more, or through an alignment, step or link,
+    /// is left to settling.
+    static func areAllowedInPairs(_ children: [TimeFormula], in matrix: some DistanceBounds) -> Bool {
+        for (index, child) in children.enumerated() {
+            guard case let .atom(.difference(from, to, most)) = child else { continue }
+            
+            for earlier in children[..<index] {
+                guard case let .atom(.difference(earlierFrom, earlierTo, earlierMost)) = earlier else { continue }
+                guard
+                    matrix.allows(
+                        (from: earlierFrom, to: earlierTo, most: earlierMost),
+                        and: (from: from, to: to, most: most)
+                    )
+                else {
+                    return false
+                }
+            }
+        }
+        
+        return true
+    }
+    
+    /// Whether the atom is not ruled out by the bounds on its own: a difference that closes a cycle no placement meets,
+    /// a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to settling, and a
+    /// condition the atoms cannot state is taken as met.
+    static func isAllowed(_ atom: TimeAtom, in matrix: some DistanceBounds) -> Bool {
+        switch atom {
+        case let .difference(from, to, most):
+            return matrix.allows(from: from, to: to, most)
+            
+        case let .link(link):
+            return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
+                link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
+            }
+            
+        case .alignment, .step, .unknown:
+            return true
+            
+        case .never:
+            return false
+        }
+    }
+    
+    /// Whether the bounds already meet the formula: each atom a difference they hold, every child of a conjunction met
+    /// and some child of a disjunction.
+    static func isMet(_ formula: TimeFormula, in matrix: some DistanceBounds) -> Bool {
+        switch formula {
+        case let .atom(.difference(from, to, most)):
+            return matrix.entails(from: from, to: to, most)
+            
+        case .atom:
+            return false
+            
+        case let .conjunction(children):
+            return children.allSatisfy { isMet($0, in: matrix) }
+            
+        case let .disjunction(children):
+            return children.contains { isMet($0, in: matrix) }
+        }
+    }
+    
     /// The network under each choice of children that leaves a placement. A search that finds more than
     /// `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one found, so
     /// the network without the choices, which holds in every placement, then holds them all with those found.
@@ -483,14 +561,14 @@ struct ComponentNetwork {
             var opened: [SearchChoice] = []
             for choice in choices {
                 let isDropped = isWitness || choice.isDefinition
-                if isDropped, choice.disjuncts.contains(where: { isMet($0, in: network.matrix) }) {
+                if isDropped, choice.disjuncts.contains(where: { Self.isMet($0, in: network.matrix) }) {
                     continue
                 }
                 
                 // A choice whose every child is allowed is kept as it is, as most are.
-                let kept = choice.disjuncts.allSatisfy { isAllowed($0, in: network.matrix) }
+                let kept = choice.disjuncts.allSatisfy { Self.isAllowed($0, in: network.matrix) }
                     ? choice
-                    : choice.filter { isAllowed($0, in: network.matrix) }
+                    : choice.filter { Self.isAllowed($0, in: network.matrix) }
                 let left = kept.disjuncts
                 switch left.count {
                 case 0:
@@ -508,84 +586,6 @@ struct ComponentNetwork {
             choices = opened + open
             guard !forced.isEmpty || !opened.isEmpty else { return true }
             guard network.settle(forced) else { return false }
-        }
-    }
-    
-    /// Whether the formula is not ruled out by the bounds: every child of a conjunction allowed and every two of its
-    /// differences allowed together, and some child of a disjunction.
-    private func isAllowed(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
-        switch formula {
-        case let .atom(atom):
-            return isAllowed(atom, in: matrix)
-            
-        case let .conjunction(children):
-            return children.allSatisfy { isAllowed($0, in: matrix) } && areAllowedInPairs(children, in: matrix)
-            
-        case let .disjunction(children):
-            return children.contains { isAllowed($0, in: matrix) }
-        }
-    }
-    
-    /// Whether no two differences among the children close a negative cycle with the distance graph of the bounds
-    /// (`DistanceMatrix.allows(_:and:)`), a cycle settling them would find: O(k^2) lookups for k differences, where
-    /// settling closes the matrix. A cycle through three differences or more, or through an alignment, step or link,
-    /// is left to settling.
-    private func areAllowedInPairs(_ children: [TimeFormula], in matrix: DistanceMatrix) -> Bool {
-        for (index, child) in children.enumerated() {
-            guard case let .atom(.difference(from, to, most)) = child else { continue }
-            
-            for earlier in children[..<index] {
-                guard case let .atom(.difference(earlierFrom, earlierTo, earlierMost)) = earlier else { continue }
-                guard
-                    matrix.allows(
-                        (from: earlierFrom, to: earlierTo, most: earlierMost),
-                        and: (from: from, to: to, most: most)
-                    )
-                else {
-                    return false
-                }
-            }
-        }
-        
-        return true
-    }
-    
-    /// Whether the atom is not ruled out by the bounds on its own: a difference that closes a cycle no placement meets,
-    /// a link whose narrowing does, or a number past `Int`'s range. Alignments and steps are left to settling, and a
-    /// condition the atoms cannot state is taken as met.
-    private func isAllowed(_ atom: TimeAtom, in matrix: DistanceMatrix) -> Bool {
-        switch atom {
-        case let .difference(from, to, most):
-            return matrix.allows(from: from, to: to, most)
-            
-        case let .link(link):
-            return [link, link.crossed, link.reversed, link.crossed.reversed].allSatisfy { link in
-                link.narrowings(in: matrix).allSatisfy { matrix.allows(from: $0.from, to: $0.to, $0.most) }
-            }
-            
-        case .alignment, .step, .unknown:
-            return true
-            
-        case .never:
-            return false
-        }
-    }
-    
-    /// Whether the bounds already meet the formula: each atom a difference they hold, every child of a conjunction met
-    /// and some child of a disjunction.
-    private func isMet(_ formula: TimeFormula, in matrix: DistanceMatrix) -> Bool {
-        switch formula {
-        case let .atom(.difference(from, to, most)):
-            return matrix.entails(from: from, to: to, most)
-            
-        case .atom:
-            return false
-            
-        case let .conjunction(children):
-            return children.allSatisfy { isMet($0, in: matrix) }
-            
-        case let .disjunction(children):
-            return children.contains { isMet($0, in: matrix) }
         }
     }
 }

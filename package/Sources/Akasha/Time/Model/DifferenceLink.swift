@@ -88,7 +88,7 @@ struct DifferenceLink: Equatable {
     
     /// The bounds the link puts on its first distance, read from the base distance's bounds: each the most one node
     /// lies after the other.
-    func narrowings(in matrix: DistanceMatrix) -> [(from: Int, to: Int, most: Bound)] {
+    func narrowings(in matrix: some DistanceBounds) -> [(from: Int, to: Int, most: Bound)] {
         let base = matrix.distance(from: baseFrom, to: baseTo)
         var result: [(from: Int, to: Int, most: Bound)] = []
         if let most = base.most, let extra = range.most, let bound = try? most.adding(extra) {
