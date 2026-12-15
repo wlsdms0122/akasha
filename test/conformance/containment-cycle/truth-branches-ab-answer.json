@@ -1,0 +1,46 @@
+{
+ "branches": [
+  {
+   "branch": "br_a",
+   "items": [
+    {
+     "label": "ship_a in ship_b",
+     "truth": "false"
+    },
+    {
+     "label": "ship_b in ship_a",
+     "truth": "false"
+    },
+    {
+     "label": "cabin_a in ship_b",
+     "truth": "false"
+    },
+    {
+     "label": "ship_b in cabin_a",
+     "truth": "false"
+    }
+   ]
+  },
+  {
+   "branch": "br_b",
+   "items": [
+    {
+     "label": "ship_a in ship_b",
+     "truth": "true"
+    },
+    {
+     "label": "ship_b in ship_a",
+     "truth": "false"
+    },
+    {
+     "label": "cabin_a in ship_b",
+     "truth": "true"
+    },
+    {
+     "label": "ship_b in cabin_a",
+     "truth": "false"
+    }
+   ]
+  }
+ ]
+}

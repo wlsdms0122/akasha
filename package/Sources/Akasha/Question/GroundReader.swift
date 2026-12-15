@@ -196,7 +196,7 @@ struct GroundReader {
                 stage(key) + [JSONMember(name: "at", value: at)]
             ))])
             
-            return [GroundReading(thing: thing, values: try positions(of: node, over: side))]
+            return [GroundReading(thing: thing, values: try positions(of: node, of: key.entity, over: side))]
             
         case let .knowing(entity, knowledge, instant, truth):
             let known: JSONValue?
@@ -365,12 +365,16 @@ struct GroundReader {
         return .bool(false)
     }
     
-    /// The places the node names in some history of the side, and `null` where it names somewhere no record names.
-    private func positions(of node: Int, over side: HistorySide) throws -> JSONValue {
+    /// The places the node, a position of `entity`, names in some history of the side, and `null` where it names
+    /// somewhere no record names.
+    private func positions(of node: Int, of entity: String, over side: HistorySide) throws -> JSONValue {
         let places = world.supervaluation.places
         guard !places.isEmpty else { return .array([.null]) }
         
+        // A position in a place the entity contains is read as in none, which the side then admits too.
+        let inside = world.supervaluation.inside(entity)
         var found: [JSONValue] = try places.indices
+            .filter { !(inside?.contains($0 + 1) ?? false) }
             .filter { try side.admits(ChoiceTable.position(node, in: ($0 + 1)...($0 + 1), isNegated: false)) }
             .map { .string(places[$0]) }
         if try side.admits(ChoiceTable.position(node, in: 1...places.count, isNegated: true)) {

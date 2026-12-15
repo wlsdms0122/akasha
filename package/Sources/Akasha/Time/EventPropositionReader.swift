@@ -48,7 +48,7 @@ struct EventPropositionReader {
     func constraints(of proposition: Proposition, isNegated: Bool) -> [TimeConstraint] {
         switch proposition {
         case let .did(entity, stage, event, role):
-            return [did(entity, stage: stage, event: event, role: role, isNegated: isNegated)]
+            return did(entity, stage: stage, event: event, role: role, isNegated: isNegated)
             
         case let .says(entity, stage, that, event):
             return [says(entity, stage: stage, that: that, event: event, isNegated: isNegated)]
@@ -67,10 +67,10 @@ struct EventPropositionReader {
         event id: String,
         role: String?,
         isNegated: Bool
-    ) -> TimeConstraint {
-        guard let event = events[id] else { return .unknown }
-        guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
-        guard let entity else { return constant(true, isNegated: isNegated) }
+    ) -> [TimeConstraint] {
+        guard let event = events[id] else { return [.unknown] }
+        guard event.holds(in: branch) else { return [constant(false, isNegated: isNegated)] }
+        guard let entity else { return [constant(true, isNegated: isNegated)] }
         
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
@@ -82,7 +82,7 @@ struct EventPropositionReader {
         var means: [TimeConstraint] = []
         for (index, participant) in participants.enumerated() {
             guard participant.entity == entity, role == nil || participant.role == role else { continue }
-            guard let stage else { return constant(true, isNegated: isNegated) }
+            guard let stage else { return [constant(true, isNegated: isNegated)] }
             
             means.append(stageReader.meaning(
                 StageKey(entity: entity, start: stage),
@@ -96,11 +96,12 @@ struct EventPropositionReader {
             ))
         }
         
-        return combining(means, isNegated: isNegated)
+        return [combining(means, isNegated: isNegated)]
     }
     
     /// Some stage of the entity, the one `stage` names where given, took part in the event, in the role where one is
-    /// given, and holds an instant of it at which it is located at `place`; negated, none of them took part so.
+    /// given, and holds an instant of it at which it is located at `place`; negated, none of them took part so. With
+    /// it, the definitions of the nodes the readings of `place` make.
     private func taking(
         _ entity: String,
         stage: String?,
@@ -108,8 +109,9 @@ struct EventPropositionReader {
         place: String?,
         role: String?,
         isNegated: Bool
-    ) -> TimeConstraint {
+    ) -> [TimeConstraint] {
         var result = isNegated ? TimeConstraint.always : .never
+        var definitions: [TimeConstraint] = []
         for key in map.stages(meant: entity, stage: stage, at: nil) {
             let took = choices.truth(of: choices.participation(of: key, at: id, role: nil), isNegated: isNegated)
             let named = role.map { role in
@@ -119,11 +121,12 @@ struct EventPropositionReader {
                 result = result.and(named.map { took.or($0) } ?? took)
             } else {
                 let present = whereabouts.present(key, at: id, place: place)
-                result = result.or((named.map { took.and($0) } ?? took).and(present))
+                result = result.or((named.map { took.and($0) } ?? took).and(present[0]))
+                definitions += present.dropFirst()
             }
         }
         
-        return result
+        return [result] + definitions
     }
     
     /// Some `says` effect of the entity whose claim is equal to `that` means the stage, holding the event.

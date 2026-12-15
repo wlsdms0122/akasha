@@ -148,7 +148,7 @@ struct TimeNetwork {
     /// joins the components of the nodes it reads, and one that reads no node but node 0 the component of node 0 alone.
     private func joining(_ constraints: [TimeConstraint], nodeCount count: Int) -> TimeNetwork {
         let (atoms, choices) = ComponentNetwork.split(constraints)
-        let defined = constraints.compactMap(\.defined)
+        let defined = constraints.flatMap(\.defined)
         // Each node's representative; node 0 represents the items that read no other node, as it joins none.
         var parents = Array(0..<count)
         func root(_ node: Int) -> Int {

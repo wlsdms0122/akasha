@@ -68,11 +68,12 @@ final class TruthDefinitions {
         return ChoiceTable.truth(of: node, isNegated: false)
     }
     
-    /// Holds `constraint` wherever the reading holds, once for `name`, whatever its nodes stand for.
-    func hold(_ constraint: TimeConstraint, named name: [String]) {
-        guard !constraint.isAlways, held.insert(name).inserted else { return }
+    /// Holds each of `constraints` wherever the reading holds, once for `name`, whatever their nodes stand for; read
+    /// once.
+    func hold(_ constraints: @autoclosure () -> [TimeConstraint], named name: [String]) {
+        guard held.insert(name).inserted else { return }
         
-        definitions.append(constraint)
+        definitions += constraints().filter { !$0.isAlways }
     }
     
     // MARK: - Private
@@ -85,6 +86,6 @@ final class TruthDefinitions {
             return
         }
         
-        definitions.append(TimeConstraint(formula: formula, defined: node))
+        definitions.append(TimeConstraint(formula: formula, defined: [node]))
     }
 }

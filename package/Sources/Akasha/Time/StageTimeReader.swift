@@ -484,16 +484,10 @@ struct StageTimeReader {
                 return [TimeConstraint(window.definitions)] + missed
             }
             
-            // Where the walk comes back to a mover, its places are not known, so there an instant gives the entity's
-            // existence in some history alone (`loose`).
             let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
-            let past = stretches(past: mover, apart: [])
-            let missed = window.meeting(stretches: held + past.groups).negation()
-            guard !past.loose.isEmpty else { return [TimeConstraint(window.definitions), missed] }
+            let missed = window.meeting(stretches: held + stretches(past: mover, apart: [])).negation()
             
-            let unheld = window.meeting(stretches: held + past.groups + past.loose).negation()
-            
-            return [TimeConstraint(window.definitions), missed.or(unheld.and(.unknown))]
+            return [TimeConstraint(window.definitions), missed]
             
         case let .age(entity, stage, value, at, calendar):
             guard let window = window(of: at) else { return nil }
@@ -586,7 +580,8 @@ struct StageTimeReader {
         missed: TimeConstraint,
         passed: Set<String> = []
     ) -> [TimeConstraint] {
-        guard !passed.contains(mover) else { return [missed.or(.unknown)] }
+        // A walk back to a mover on it is a cycle at `node`, which no history has (`WhereaboutsReader.cycles(at:)`).
+        guard !passed.contains(mover) else { return [] }
         
         var constraints: [TimeConstraint] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
@@ -609,7 +604,8 @@ struct StageTimeReader {
     /// next mover holds `node`, or so on past that mover. A free mover's position puts it in a place that exists, or
     /// in none.
     private func missing(past mover: String, at node: Int, passed: Set<String> = []) -> TimeConstraint {
-        guard !passed.contains(mover) else { return .unknown }
+        // A walk back to a mover on it is a cycle at `node`, which no history has (`WhereaboutsReader.cycles(at:)`).
+        guard !passed.contains(mover) else { return .never }
         
         var result = TimeConstraint.never
         for key in map.stages(meant: mover, stage: nil, at: nil) {
@@ -664,17 +660,16 @@ struct StageTimeReader {
     /// Past the mover, the groups an instant lies in a stretch of each of where every place that contains the mover
     /// there exists: for each stay of its stages and each place up the stay's place's chain to the next mover, `apart`,
     /// the stay not of the stage or not holding, or a stage of the place; and so on past the next mover. A free mover's
-    /// position puts it in a place that exists, or in none. `loose` adds that the walk does not come back to a mover,
-    /// where alone the groups say the entity exists in every history and not only in some.
+    /// position puts it in a place that exists, or in none. A walk back to a mover on it is a cycle at the instants
+    /// its stays share, which no history has (`WhereaboutsReader.cycles(at:)`), so it adds no group.
     private func stretches(
         past mover: String,
         apart: [TimeStretch],
         passed: Set<String> = []
-    ) -> (groups: [[TimeStretch]], loose: [[TimeStretch]]) {
-        guard !passed.contains(mover) else { return (groups: [], loose: [apart]) }
+    ) -> [[TimeStretch]] {
+        guard !passed.contains(mover) else { return [] }
         
         var groups: [[TimeStretch]] = []
-        var loose: [[TimeStretch]] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
             // A stay at the mover itself puts it in no other place.
             for stay in stays.whereabouts(of: key, in: map) where stay.place != mover {
@@ -688,14 +683,12 @@ struct StageTimeReader {
                     groups.append(away + frames.map(TimeStretch.init))
                 }
                 if case let .mover(next) = containment.climb(from: stay.place, to: nil) {
-                    let past = stretches(past: next, apart: away, passed: passed.union([mover]))
-                    groups += past.groups
-                    loose += past.loose
+                    groups += stretches(past: next, apart: away, passed: passed.union([mover]))
                 }
             }
         }
         
-        return (groups: groups, loose: loose)
+        return groups
     }
     
     /// The stages of the place in the branch `map` reads.
