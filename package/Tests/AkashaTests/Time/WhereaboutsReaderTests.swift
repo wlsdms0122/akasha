@@ -82,7 +82,7 @@ struct WhereaboutsReaderTests {
         let proposition = try fixture.proposition(Self.located("pr_x", "pl_sea", at: "ev_look"))
         
         // When
-        let side = try #require(sut.side(of: proposition, isNegated: true, in: "br_a"))
+        let side = sut.side(of: proposition, isNegated: true, in: "br_a")
         
         // Then
         let position = try #require(side.choices.compactMap { choice -> Int? in

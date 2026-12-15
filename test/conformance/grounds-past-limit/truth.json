@@ -1,0 +1,15 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "mira is at the harbor at the look",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_harbor",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}

@@ -178,13 +178,28 @@ struct History {
     /// a stage the effect's reference to `entity` may mean holds both the event's end and it. `nil` where it has one in
     /// none.
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
+        guard let lapse = lapse(event, effect: index, of: entity, stage: stage) else { return nil }
+        
+        let held = solutions.holding(SolutionRestriction(lapse.alternatives))
+        guard !held.isEmpty else { return nil }
+        
+        return holding(held).timeRange(ofNode: lapse.node)
+    }
+    
+    /// The node of the lapse of the effect at `index` of the event, and where it has a point: one alternative for each
+    /// stage the effect's reference to `entity` may mean, holding both the event's end and the node. `nil` where
+    /// either is not a point of the records.
+    func lapse(
+        _ event: String,
+        effect index: Int,
+        of entity: String,
+        stage: String?
+    ) -> (node: Int, alternatives: [[TimeAtom]])? {
         guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
         let stages = map.stages(meant: entity, stage: stage, at: event)
-        let held = solutions.holding(SolutionRestriction(stages.map { map.holding($0, from: end, to: node) }))
-        guard !held.isEmpty else { return nil }
         
-        return holding(held).timeRange(ofNode: node)
+        return (node: node, alternatives: stages.map { map.holding($0, from: end, to: node) })
     }
     
     /// Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
