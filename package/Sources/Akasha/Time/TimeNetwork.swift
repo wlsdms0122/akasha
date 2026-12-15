@@ -145,9 +145,10 @@ struct TimeNetwork {
     
     // MARK: - Private
     /// The network of `count` nodes with the constraints, whose nodes are below `count`, added. Each atom and choice
-    /// joins the components of the nodes it reads, and one that reads no node but node 0 the component of node 0 alone.
+    /// joins the components of the nodes it reads, and one that reads no node but node 0 the component of node 0 alone,
+    /// after what the bounds decide is folded (`folded(_:nodeCount:)`).
     private func joining(_ constraints: [TimeConstraint], nodeCount count: Int) -> TimeNetwork {
-        let (atoms, choices) = ComponentNetwork.split(constraints)
+        let (atoms, choices) = folded(ComponentNetwork.split(constraints), nodeCount: count)
         let defined = constraints.flatMap(\.defined)
         // Each node's representative; node 0 represents the items that read no other node, as it joins none.
         var parents = Array(0..<count)
@@ -222,6 +223,26 @@ struct TimeNetwork {
             nodes: ComponentNodes(members: members, nodeCount: count),
             components: networks
         )
+    }
+    
+    /// The atoms and choices of the constraints added with what the bounds of the atoms and of the components they
+    /// read decide folded (`ConstraintFold`), so that an atom that holds or fails in every placement joins no
+    /// components. The components' choices are left as they are.
+    private func folded(
+        _ split: (atoms: [TimeAtom], choices: [SearchChoice]),
+        nodeCount count: Int
+    ) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
+        guard !split.choices.isEmpty else { return split }
+        
+        let read = nodes.components(holding: split.atoms.flatMap(\.nodes) + split.choices.flatMap(\.nodes))
+        let fold = ConstraintFold(
+            atoms: split.atoms,
+            choices: split.choices,
+            nodeCount: count,
+            held: read.map { (nodes: nodes.members[$0], network: components[$0].root) }
+        )
+        
+        return (atoms: fold.atoms, choices: fold.choices)
     }
     
     /// The nodes the atoms and choices of a group read.
