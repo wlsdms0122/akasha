@@ -4,8 +4,8 @@
 //
 
 /// The histories of one side of an `open` item, those in which the proposition is true or those in which it is false:
-/// the records' constraints with the side's, every solution of them, and the choices the histories make with their
-/// nodes in those solutions.
+/// the records' constraints with the side's, their solutions (`TimeNetwork.solutions()`), and the choices the histories
+/// make with their nodes in those solutions.
 struct HistorySide {
     // MARK: - Property
     let solutions: Solutions
@@ -35,11 +35,20 @@ struct HistorySide {
         }
     }
     
-    /// Every solution of the side's constraints with `constraint`: the histories of the side in which it holds.
-    func admitting(_ constraint: TimeConstraint) throws -> Solutions {
-        guard let solutions = network.adding([constraint]).exhaustiveSolutions() else { throw UndecidedSearch() }
-        
-        return solutions
+    /// The solutions of the side's constraints with `constraint`, the histories of the side in which it holds; `nil`
+    /// where none does.
+    func admitting(_ constraint: TimeConstraint) throws -> Solutions? {
+        let held = network.adding([constraint])
+        switch held.outcome {
+        case .found:
+            return held.solutions()
+            
+        case .empty:
+            return nil
+            
+        case .stopped, .unconfirmed:
+            throw UndecidedSearch()
+        }
     }
     
     // MARK: - Private
