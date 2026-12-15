@@ -10,7 +10,7 @@ import Synchronization
 /// points within world time crosses. While every bound lies within `exactLimit` of zero, three bounds add up within
 /// `Int`'s range, so a new bound closes only the rows and columns it shortens. Changes can be recorded and undone, so a
 /// search can settle branches onto one matrix instead of a copy for each.
-struct DistanceMatrix {
+struct DistanceMatrix: DistanceBounds {
     // MARK: - Property
     private static let exactLimit = 1 << 60
     
@@ -139,51 +139,6 @@ struct DistanceMatrix {
         return matrix
     }
     
-    /// The distance `to` lies after `from`, as a range.
-    func distance(from: Int, to: Int) -> DistanceRange {
-        let least = cell(at: to * count + from).flatMap { bound in
-            bound.value == Int.min ? nil : Bound(-bound.value, isStrict: bound.isStrict)
-        }
-        
-        return DistanceRange(least: least, most: cell(at: from * count + to))
-    }
-    
-    /// Whether bounding `to` to lie at most `bound` after `from` leaves a placement: whether the cycle of the bound and
-    /// the most `from` lies after `to` is satisfiable, as `tighten(from:to:_:)` finds.
-    func allows(from: Int, to: Int, _ bound: Bound) -> Bool {
-        guard let back = cell(at: to * count + from), let cycle = DistanceMatrix.sum(bound, back) else { return true }
-        
-        return cycle.isSatisfiable
-    }
-    
-    /// Whether bounding both differences, each `to` at most `most` after `from`, leaves a placement as far as the cycle
-    /// through both shows: the cycle of the two bounds and the tightest paths joining the end of each to the start of
-    /// the other is satisfiable. Where each is allowed alone, this is whether the second is allowed after tightening by
-    /// the first.
-    func allows(
-        _ first: (from: Int, to: Int, most: Bound),
-        and second: (from: Int, to: Int, most: Bound)
-    ) -> Bool {
-        guard
-            let join = cell(at: first.to * count + second.from),
-            let back = cell(at: second.to * count + first.from),
-            let head = DistanceMatrix.sum(first.most, join),
-            let through = DistanceMatrix.sum(head, second.most),
-            let cycle = DistanceMatrix.sum(through, back)
-        else {
-            return true
-        }
-        
-        return cycle.isSatisfiable
-    }
-    
-    /// Whether every placement within the bounds already lies within `bound`, so that tightening by it changes nothing.
-    func entails(from: Int, to: Int, _ bound: Bound) -> Bool {
-        guard let most = cell(at: from * count + to) else { return false }
-        
-        return !bound.isTighter(than: most)
-    }
-    
     // Bounds `to` to lie at most `bound` after `from`, and closes every path through it.
     mutating func tighten(from: Int, to: Int, _ bound: Bound) -> Tightening {
         guard bound.isTighter(than: cell(at: from * count + to)) else { return .unchanged }
@@ -268,14 +223,6 @@ struct DistanceMatrix {
     }
     
     // MARK: - Private
-    /// The bound over two steps: `nil` past `Int`'s range above, as no bound, and held at its least below it.
-    private static func sum(_ first: Bound, _ second: Bound) -> Bound? {
-        let result = first.value.addingReportingOverflow(second.value)
-        guard result.overflow else { return Bound(result.partialValue, isStrict: first.isStrict || second.isStrict) }
-        
-        return first.value < 0 ? Bound(Int.min, isStrict: true) : nil
-    }
-    
     // Closes every path through the new bound, over every row and column.
     private mutating func close(from: Int, to: Int, _ bound: Bound) {
         for first in 0..<count {
