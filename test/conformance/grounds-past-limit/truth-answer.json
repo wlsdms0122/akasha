@@ -1,0 +1,48 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "mira",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_hut_a",
+       "pl_hut_b",
+       "pl_hut_c",
+       "pl_sea",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_look",
+         "point": "start"
+        },
+        "entity": "mira",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_harbor"
+      ]
+     }
+    ]
+   },
+   "label": "mira is at the harbor at the look",
+   "truth": "open"
+  }
+ ]
+}
