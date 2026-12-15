@@ -295,14 +295,14 @@ struct ComponentNetwork {
     
     /// The network with `nodes` more and the atoms, choices and definitions added, settled onto this one. Where this
     /// network leaves a placement, a branch that leaves none fails on the added constraints, so the search branches on
-    /// their choices first.
+    /// their choices first; their definitions, whose first child reads the nodes it defines alone, after this one's.
     func adding(nodes: Int, fixed: [TimeAtom], choices: [SearchChoice], defined: [Int]) -> ComponentNetwork {
         ComponentNetwork(
             nodeCount: nodeCount + nodes,
             base: root,
             added: (nodes: nodes, atoms: fixed),
             fixed: fixed + self.fixed,
-            choices: choices + self.choices,
+            choices: choices.filter { !$0.isDefinition } + self.choices + choices.filter(\.isDefinition),
             defined: defined + self.defined,
             holdsDifferences: holdsDifferences && Self.areDifferences(fixed, choices)
         )
