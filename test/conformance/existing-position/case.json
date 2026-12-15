@@ -17,10 +17,6 @@
   {
    "ask": "truth",
    "input": "truth-made.json",
-   "options": [
-    "--limit",
-    "solutions=100000"
-   ],
    "status": 0,
    "answer": "truth-made-answer.json",
    "limits_reached": []
@@ -32,10 +28,6 @@
   {
    "ask": "truth",
    "input": "truth-made.json",
-   "options": [
-    "--limit",
-    "solutions=100000"
-   ],
    "status": 0,
    "answer": "truth-made-answer.json",
    "limits_reached": []
