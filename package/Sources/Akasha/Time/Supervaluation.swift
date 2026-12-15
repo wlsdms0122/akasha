@@ -35,6 +35,11 @@ struct Supervaluation {
     }
     
     // MARK: - Public
+    /// The numbers of the places a mover contains other than itself (`RecordTimeReader.inside(_:)`).
+    func inside(_ mover: String) -> ClosedRange<Int>? {
+        reader.inside(mover)
+    }
+    
     /// The truth in every branch: the truth each gives where they are equal; where they differ, `open` where each is
     /// decided, and `undecided` otherwise, as an undecided branch may share the truth of every other. In a world
     /// without branches, the truth in its one branch.

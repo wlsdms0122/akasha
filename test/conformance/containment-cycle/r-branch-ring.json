@@ -1,0 +1,45 @@
+{
+ "rationale": "in br_b, each ship stated inside the other on day 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ab",
+    "holds": {
+     "located": {
+      "entity": "ship_a",
+      "place": "ship_b",
+      "at": {
+       "event": "ev_mark",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "br_b"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ba",
+    "holds": {
+     "located": {
+      "entity": "ship_b",
+      "place": "ship_a",
+      "at": {
+       "event": "ev_mark",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "br_b"
+    ]
+   }
+  }
+ ]
+}

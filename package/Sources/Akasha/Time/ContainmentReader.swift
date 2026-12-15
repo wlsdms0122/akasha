@@ -59,14 +59,26 @@ struct ContainmentReader {
     }
     
     /// The node of the position of the stage at the instant, and where it agrees with the stage's other positions and
-    /// meets the rules that bind them (`PositionBook`), its place held in the definitions, whether or not the stage
-    /// holds the instant; `nil` for a place whose position decides nothing.
+    /// meets the rules that bind them (`PositionBook`), its place and the definitions the rules read held in the
+    /// definitions, whether or not the stage holds the instant; `nil` for a place whose position decides nothing.
     func position(of key: StageKey) -> (node: Int, agreement: TimeConstraint)? {
         guard let read = whereabouts.position(of: key, at: node, anchor: anchor) else { return nil }
         
-        definitions.hold(read.allowed, named: ["position", String(read.node)])
+        place(read.position, of: key, allowed: read.allowed)
+        definitions.hold(read.definitions, named: ["met", String(read.position)])
         
-        return (node: read.node, agreement: read.agreement)
+        return (node: read.position, agreement: read.agreement)
+    }
+    
+    /// Holds in the definitions where the position `position` of the stage lies at the instant: `allowed`, and, for a
+    /// place a `location` effect moves, in no place other than itself that it contains there, by the ranks of the
+    /// places then (`WhereaboutsReader.ranking(at:)`).
+    func place(_ position: Int, of key: StageKey, allowed: TimeConstraint) {
+        definitions.hold([allowed], named: ["position", String(position)])
+        guard containment.free.contains(key.entity) else { return }
+        
+        definitions.hold(whereabouts.ranking(at: node), named: ["ranks", String(node)])
+        definitions.hold(whereabouts.ranked(position, of: key, at: node), named: ["ranked", String(position)])
     }
     
     /// A reader of the same reading at the instant `other`, sharing its truth nodes; this one at its own instant.

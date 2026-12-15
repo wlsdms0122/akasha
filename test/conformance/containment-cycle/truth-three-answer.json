@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "ship_a in ship_b",
+   "truth": "open"
+  },
+  {
+   "label": "ship_b in ship_a",
+   "truth": "open"
+  },
+  {
+   "label": "ship_b in ship_c",
+   "truth": "open"
+  },
+  {
+   "label": "ship_c in ship_a",
+   "truth": "open"
+  },
+  {
+   "label": "ship_a in ship_c",
+   "truth": "open"
+  }
+ ]
+}
