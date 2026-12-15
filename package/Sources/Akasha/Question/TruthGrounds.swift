@@ -63,7 +63,7 @@ struct TruthGrounds {
     
     // MARK: - Public
     /// The grounds of an item of this truth in `branch`; `nil` for `undecided`, which has none, and for `open` where a
-    /// search reading a side stops at its limit.
+    /// search reading a side stops at its limit or finds no placement it confirms.
     func grounds(of item: TruthItem, truth: Truth, in branch: String?) -> JSONValue? {
         switch truth {
         case .true, .false:
