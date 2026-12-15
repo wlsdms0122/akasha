@@ -23,25 +23,23 @@ struct HistorySide {
     // MARK: - Public
     /// Whether some history of the side meets the constraint.
     func admits(_ constraint: TimeConstraint) throws -> Bool {
-        switch network.adding([constraint]).outcome {
-        case .found:
-            return true
-            
-        case .empty:
-            return false
-            
-        case .stopped, .unconfirmed:
-            throw UndecidedSearch()
-        }
+        try held(constraint) != nil
     }
     
     /// The solutions of the side's constraints with `constraint`, the histories of the side in which it holds; `nil`
     /// where none does.
     func admitting(_ constraint: TimeConstraint) throws -> Solutions? {
+        try held(constraint)?.solutions()
+    }
+    
+    // MARK: - Private
+    /// The side's constraints with `constraint`; `nil` where no history meets them. Throws `UndecidedSearch` where the
+    /// search finds no placement it confirms, stopped or unconfirmed, as no reading of the side is exact there.
+    private func held(_ constraint: TimeConstraint) throws -> TimeNetwork? {
         let held = network.adding([constraint])
         switch held.outcome {
         case .found:
-            return held.solutions()
+            return held
             
         case .empty:
             return nil
@@ -50,6 +48,4 @@ struct HistorySide {
             throw UndecidedSearch()
         }
     }
-    
-    // MARK: - Private
 }
