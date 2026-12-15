@@ -4,8 +4,8 @@
 //
 
 /// The histories of one side of an `open` item, those in which the proposition is true or those in which it is false:
-/// the records' constraints with the side's, every solution of them, and the choices the histories make with their
-/// nodes in those solutions.
+/// the records' constraints with the side's, their solutions (`TimeNetwork.solutions()`), and the choices the histories
+/// make with their nodes in those solutions.
 struct HistorySide {
     // MARK: - Property
     let solutions: Solutions
@@ -23,24 +23,29 @@ struct HistorySide {
     // MARK: - Public
     /// Whether some history of the side meets the constraint.
     func admits(_ constraint: TimeConstraint) throws -> Bool {
-        switch network.adding([constraint]).outcome {
+        try held(constraint) != nil
+    }
+    
+    /// The solutions of the side's constraints with `constraint`, the histories of the side in which it holds; `nil`
+    /// where none does.
+    func admitting(_ constraint: TimeConstraint) throws -> Solutions? {
+        try held(constraint)?.solutions()
+    }
+    
+    // MARK: - Private
+    /// The side's constraints with `constraint`; `nil` where no history meets them. Throws `UndecidedSearch` where the
+    /// search finds no placement it confirms, stopped or unconfirmed, as no reading of the side is exact there.
+    private func held(_ constraint: TimeConstraint) throws -> TimeNetwork? {
+        let held = network.adding([constraint])
+        switch held.outcome {
         case .found:
-            return true
+            return held
             
         case .empty:
-            return false
+            return nil
             
         case .stopped, .unconfirmed:
             throw UndecidedSearch()
         }
     }
-    
-    /// Every solution of the side's constraints with `constraint`: the histories of the side in which it holds.
-    func admitting(_ constraint: TimeConstraint) throws -> Solutions {
-        guard let solutions = network.adding([constraint]).exhaustiveSolutions() else { throw UndecidedSearch() }
-        
-        return solutions
-    }
-    
-    // MARK: - Private
 }

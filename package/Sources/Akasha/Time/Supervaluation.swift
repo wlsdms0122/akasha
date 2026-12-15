@@ -108,11 +108,10 @@ struct Supervaluation {
         }
     }
     
-    /// The histories in which the proposition is true, or false where negated, in `branch`: every solution of every
+    /// The histories in which the proposition is true, or false where negated, in `branch`: the solutions of every
     /// record's constraints with those the proposition or its negation makes, and the choices they make, those read for
-    /// what no record reads numbered as the solutions number them. `nil` where the search leaves choices unvisited, as
-    /// a side read without them may lack the proposition's constraint.
-    func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide? {
+    /// what no record reads numbered as the solutions number them.
+    func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide {
         let network = TimeNetwork(
             nodeCount: nodeCount,
             constraints: records.flatMap(\.constraints)
@@ -124,11 +123,10 @@ struct Supervaluation {
         }
         let numbers = network.numbers(of: constraints)
         let side = network.adding(constraints)
-        guard let solutions = side.exhaustiveSolutions() else { return nil }
         
         return HistorySide(
             network: side,
-            solutions: solutions,
+            solutions: side.solutions(),
             choices: reader.choices(in: branch) + read.made.map { $0.renumbered { numbers[$0] ?? $0 } }
         )
     }
