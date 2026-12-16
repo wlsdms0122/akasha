@@ -59,7 +59,8 @@ struct KnowledgeReader {
     /// Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
     /// the event it names, or of each event the proposition names, but one with `way`, an explained learning, and one
     /// with `from`, which is held through the teller instead. An event selector picks only events that start no later
-    /// than that end. Each `tells` or `uses` way of the event is held to the coming to know it rests on (`resting`).
+    /// than that end. Each `tells` or `uses` way of the event is held to the coming to know it rests on (`resting`),
+    /// with the definitions its points read (`points(of:by:on:definitions:)`).
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
@@ -93,11 +94,14 @@ struct KnowledgeReader {
             TimeConstraint([.difference(from: end, to: table.node(.event(learned, .start)), most: Bound(0))])
         }
         
-        return bounds + ways.map { way in
+        var definitions: [TimeConstraint] = []
+        let rested = ways.map { way in
             let lines = stageReader.lines(of: way.entity, stage: way.stage, at: start, event: id)
             
-            return resting(of: way.knowledge, by: way.entity, lines: lines)
+            return resting(of: way.knowledge, by: way.entity, lines: lines, definitions: &definitions)
         }
+        
+        return bounds + rested + definitions
     }
     
     /// The propositions the event asserts as a statement does: that of each `learns` effect without `ends`, and of each
@@ -120,7 +124,7 @@ struct KnowledgeReader {
     
     /// Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
     /// entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
-    /// when negated, and `nil` for an event. `.unknown` where it is not read.
+    /// when negated, and `nil` for an event. `.unknown` where it is not read. With the definitions its points read.
     func constraints(
         of entity: String?,
         stage: String?,
@@ -130,17 +134,22 @@ struct KnowledgeReader {
         truth: TimeConstraint?,
         isNegated: Bool
     ) -> [TimeConstraint] {
+        var definitions: [TimeConstraint] = []
         if isNegated, case .time = moment {
             guard let window = stageReader.window(of: moment) else { return [.unknown] }
             
-            return failing(of: entity, stage: stage, over: window, except: except, truth: truth) {
-                missing(knowledge, by: $0, over: $1, line: $2)
+            let failed = failing(of: entity, stage: stage, over: window, except: except, truth: truth) {
+                missing(knowledge, by: $0, over: $1, line: $2, definitions: &definitions)
             }
+            
+            return failed + definitions
         }
         
-        return read(of: entity, stage: stage, at: moment, except: except, truth: truth, isNegated: isNegated) {
-            knowing(knowledge, by: $0, reading: $1, line: $2, isNegated: isNegated)
+        let read = read(of: entity, stage: stage, at: moment, except: except, truth: truth, isNegated: isNegated) {
+            knowing(knowledge, by: $0, reading: $1, line: $2, isNegated: isNegated, definitions: &definitions)
         }
+        
+        return read + definitions
     }
     
     /// Where the entity believes the proposition at `moment`, or, negated, where it does not; without an entity, where
@@ -182,16 +191,21 @@ struct KnowledgeReader {
     }
     
     /// Each start and stop of the entity knowing what is known, each lapse, and no change, with where it is the last at
-    /// the instant read at `moment`, in a stage the reference may mean there; `nil` where it is not read.
+    /// the instant read at `moment`, in a stage the reference may mean there, and the definitions its points read in
+    /// each case; `nil` where it is not read.
     func lastChanges(
         of entity: String,
         stage: String?,
         knowing knowledge: Knowledge,
         at moment: Moment
     ) -> [LastChange]? {
-        LastChangeRule(stageReader: stageReader, map: map).lastChanges(of: entity, stage: stage, at: moment) { line in
-            points(of: knowledge, by: entity, on: line)?.compactMap(\.change)
+        var definitions: [TimeConstraint] = []
+        let rule = LastChangeRule(stageReader: stageReader, map: map)
+        let found = rule.lastChanges(of: entity, stage: stage, at: moment) { line in
+            points(of: knowledge, by: entity, on: line, definitions: &definitions)?.compactMap(\.change)
         }
+        
+        return found?.map { last in LastChange(change: last.change, cases: last.cases.map { $0 + definitions }) }
     }
     
     /// Each start and stop of the entity believing the proposition, each lapse, and no change, with where it is the
@@ -307,7 +321,8 @@ struct KnowledgeReader {
     }
     
     /// Where the lapse of the `learns` effect at `index` of the event happens for knowing `knowledge`, and where it
-    /// does not; `.unknown` where it is not read. A way is not a change of knowing.
+    /// does not, each with the definitions its points read; `.unknown` where it is not read. A way is not a change of
+    /// knowing.
     func lapse(
         of event: String,
         effect index: Int,
@@ -315,9 +330,12 @@ struct KnowledgeReader {
         stage: String?,
         knowing knowledge: Knowledge
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
-        lapse(of: event, effect: index, by: entity, stage: stage) { line in
-            points(of: knowledge, by: entity, on: line)
+        var definitions: [TimeConstraint] = []
+        let read = lapse(of: event, effect: index, by: entity, stage: stage) { line in
+            points(of: knowledge, by: entity, on: line, definitions: &definitions)
         }
+        
+        return (happens: read.happens + definitions, fails: read.fails + definitions)
     }
     
     /// Where the lapse of the `believes` effect at `index` of the event happens for believing `proposition`, and where
@@ -504,11 +522,12 @@ struct KnowledgeReader {
         _ knowledge: Knowledge,
         by entity: String,
         over window: StageWindow,
-        line: [String?: Set<StageKey>]
+        line: [String?: Set<StageKey>],
+        definitions: inout [TimeConstraint]
     ) -> [TimeConstraint]? {
         func reading(_ knowledge: Knowledge, named: [String]) -> [TimeConstraint]? {
             stretches(
-                points: points(of: knowledge, by: entity, on: line),
+                points: points(of: knowledge, by: entity, on: line, definitions: &definitions),
                 instant: choices.instant(of: knowledge, by: entity),
                 named: named,
                 hasInstant: hasInstant(knowledge),
@@ -601,17 +620,21 @@ struct KnowledgeReader {
     private func resting(
         of knowledge: Knowledge,
         by entity: String,
-        lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]
+        lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)],
+        definitions: inout [TimeConstraint]
     ) -> TimeConstraint {
         switch knowledge {
         case let .event(event):
-            return resting(of: knowledge, named: [event], by: entity, lines: lines)
+            return resting(of: knowledge, named: [event], by: entity, lines: lines, definitions: &definitions)
             
         case let .proposition(proposition):
-            let own = resting(of: knowledge, named: named(by: proposition), by: entity, lines: lines)
+            let names = named(by: proposition)
+            let own = resting(of: knowledge, named: names, by: entity, lines: lines, definitions: &definitions)
             guard case let .did(_, _, event, _) = proposition else { return own }
             
-            return own.or(resting(of: .event(event), named: [event], by: entity, lines: lines))
+            let known = resting(of: .event(event), named: [event], by: entity, lines: lines, definitions: &definitions)
+            
+            return own.or(known)
         }
     }
     
@@ -621,7 +644,8 @@ struct KnowledgeReader {
         of knowledge: Knowledge,
         named: [String],
         by entity: String,
-        lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]
+        lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)],
+        definitions: inout [TimeConstraint]
     ) -> TimeConstraint {
         guard !lines.isEmpty, map.tracksPersonalTime(of: entity) else { return .unknown }
         
@@ -632,7 +656,9 @@ struct KnowledgeReader {
         })
         var result = TimeConstraint.never
         for (way, line) in lines {
-            guard let line, let points = points(of: knowledge, by: entity, on: line) else { return .unknown }
+            guard let line, let points = points(of: knowledge, by: entity, on: line, definitions: &definitions) else {
+                return .unknown
+            }
             
             for change in points where change.kind != .way {
                 for reading in change.readings {
@@ -655,11 +681,12 @@ struct KnowledgeReader {
         by entity: String,
         reading point: PersonalPoint,
         line: [String?: Set<StageKey>],
-        isNegated: Bool
+        isNegated: Bool,
+        definitions: inout [TimeConstraint]
     ) -> TimeConstraint? {
         func reading(_ knowledge: Knowledge, named: [String]) -> TimeConstraint? {
             fluent(
-                points: points(of: knowledge, by: entity, on: line),
+                points: points(of: knowledge, by: entity, on: line, definitions: &definitions),
                 instant: choices.instant(of: knowledge, by: entity),
                 named: named,
                 hasInstant: hasInstant(knowledge),
@@ -823,11 +850,13 @@ struct KnowledgeReader {
     }
     
     /// Each way and stop of the entity knowing it that counts on the line; `nil` where the known event is not one, or
-    /// where whether one counts on the line is not known.
+    /// where whether one counts on the line is not known. The definitions of the nodes an event selector's `located`
+    /// reads for a point of the entity go to `definitions`, as the points' constraints combine under connectives.
     private func points(
         of knowledge: Knowledge,
         by entity: String,
-        on line: [String?: Set<StageKey>]
+        on line: [String?: Set<StageKey>],
+        definitions: inout [TimeConstraint]
     ) -> [KnowingPoint]? {
         var points: [KnowingPoint] = []
         func note(
@@ -898,6 +927,9 @@ struct KnowledgeReader {
                 else {
                     continue
                 }
+                if learner == entity || from?.entity == entity {
+                    definitions += picked.given.definitions + picked.absent.definitions
+                }
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
                     let source = source(id, field: "effects", index: index)
@@ -907,8 +939,8 @@ struct KnowledgeReader {
                             stage: stage,
                             at: end,
                             event: id,
-                            given: picked.given,
-                            absent: picked.absent,
+                            given: picked.given.constraint,
+                            absent: picked.absent.constraint,
                             source: source,
                             lapse: lapse(of: source, effect: index, lasts: lasts)
                         )
@@ -918,7 +950,14 @@ struct KnowledgeReader {
                 }
                 if let from, from.entity == entity {
                     guard
-                        note(.way, stage: from.stage, at: start, event: id, given: picked.given, absent: picked.absent)
+                        note(
+                            .way,
+                            stage: from.stage,
+                            at: start,
+                            event: id,
+                            given: picked.given.constraint,
+                            absent: picked.absent.constraint
+                        )
                     else {
                         return nil
                     }
@@ -1035,16 +1074,17 @@ struct KnowledgeReader {
         of knowledge: Knowledge,
         at id: String,
         ends: Bool
-    ) -> (given: TimeConstraint, absent: TimeConstraint)? {
+    ) -> (given: DefinitionalForm, absent: DefinitionalForm)? {
+        let picked = (given: DefinitionalForm(.always), absent: DefinitionalForm(.never))
         switch (learning, knowledge) {
         case let (.event(learned), .event(known)):
-            return learned == known ? (.always, .never) : nil
+            return learned == known ? picked : nil
             
         case let (.proposition(learned), .proposition(known)):
-            return learned == known ? (.always, .never) : nil
+            return learned == known ? picked : nil
             
         case let (.proposition(.did(_, _, learned, _)), .event(known)):
-            return ends && learned == known ? (.always, .never) : nil
+            return ends && learned == known ? picked : nil
             
         case let (.selected(selector), .event(known)):
             return selection(selector, picks: known, at: id)
@@ -1062,7 +1102,7 @@ struct KnowledgeReader {
         _ selector: EventSelector,
         picks known: String,
         at id: String
-    ) -> (given: TimeConstraint, absent: TimeConstraint)? {
+    ) -> (given: DefinitionalForm, absent: DefinitionalForm)? {
         guard
             let event = records[known],
             let pick = EventPicker(selector: selector, containment: containment).pick(event, id: known)
@@ -1079,14 +1119,14 @@ struct KnowledgeReader {
             holding += windows.flatMap { $0.membership(of: start) }
             failing += windows.flatMap { $0.complement(of: start) }
         }
-        var given = TimeConstraint(holding)
-        var absent = TimeConstraint(alternatives: failing)
+        var given = DefinitionalForm(TimeConstraint(holding))
+        var absent = DefinitionalForm(TimeConstraint(alternatives: failing))
         if let place = pick.place {
             let lying = pick.movers.map { reference in
                 located(reference, in: place, isNegated: false)
             }
-            given = given.and(TimeConstraint(formula: .any(lying.map(\.formula))))
-            absent = absent.or(pick.movers.reduce(TimeConstraint.always) { absent, reference in
+            given = given.and(lying.reduce(DefinitionalForm(.never)) { $0.or($1) })
+            absent = absent.or(pick.movers.reduce(DefinitionalForm(.always)) { absent, reference in
                 absent.and(located(reference, in: place, isNegated: true))
             })
         }
@@ -1094,16 +1134,15 @@ struct KnowledgeReader {
         return (given, absent)
     }
     
-    /// Where the place reference lies in `place` at an instant it holds, or, negated, at none.
-    private func located(_ reference: PlaceReference, in place: String, isNegated: Bool) -> TimeConstraint {
-        let read = whereabouts.constraints(
+    /// Where the place reference lies in `place` at an instant it holds, or, negated, at none, with the definitions of
+    /// the nodes the reading makes.
+    private func located(_ reference: PlaceReference, in place: String, isNegated: Bool) -> DefinitionalForm {
+        DefinitionalForm(conjunction: whereabouts.constraints(
             of: reference.place,
             stage: nil,
             place: place,
             at: reference.span,
             isNegated: isNegated
-        )
-        
-        return read.reduce(TimeConstraint.always) { constraint, next in constraint.and(next) }
+        ))
     }
 }

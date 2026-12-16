@@ -65,9 +65,9 @@ struct ContainmentReader {
         guard let read = whereabouts.position(of: key, at: node, anchor: anchor) else { return nil }
         
         place(read.position, of: key, allowed: read.allowed)
-        definitions.hold(read.definitions, named: ["met", String(read.position)])
+        definitions.hold(read.agreement.definitions, named: ["met", String(read.position)])
         
-        return (node: read.position, agreement: read.agreement)
+        return (node: read.position, agreement: read.agreement.constraint)
     }
     
     /// Holds in the definitions where the position `position` of the stage lies at the instant: `allowed`, and, for a

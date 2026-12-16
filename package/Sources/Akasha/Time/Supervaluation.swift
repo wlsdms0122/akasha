@@ -166,13 +166,14 @@ struct Supervaluation {
                     holds.append(search.outcome(adding: alternative + held))
                 }
                 
+                // Each side's constraints combine under the disjunction; their definitions hold beside it.
                 let fails = pick.required.map { proposition in
-                    all(reader.constraints(of: proposition, isNegated: true, in: branch))
+                    DefinitionalForm(conjunction: reader.constraints(of: proposition, isNegated: true, in: branch))
                 }
-                let missed = pick.alternatives.isEmpty ? [] : [all(pick.alternatives.flatMap { proposition in
-                    reader.constraints(of: proposition, isNegated: true, in: branch)
+                let missed = pick.alternatives.isEmpty ? [] : [DefinitionalForm(conjunction: pick.alternatives.flatMap {
+                    reader.constraints(of: $0, isNegated: true, in: branch)
                 })]
-                failing.append(TimeConstraint(formula: .any((missed + fails).map(\.formula))))
+                failing += (missed + fails).reduce(DefinitionalForm(.never)) { $0.or($1) }.constraints
             }
             
             return Truth(holds: SearchOutcome(anyOf: holds), fails: search.outcome(adding: failing))
@@ -195,11 +196,6 @@ struct Supervaluation {
     }
     
     // MARK: - Private
-    /// Where every one of `constraints` holds.
-    private func all(_ constraints: [TimeConstraint]) -> TimeConstraint {
-        constraints.reduce(TimeConstraint.always) { all, constraint in all.and(constraint) }
-    }
-    
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
     /// with no history, `false` where the first is, and `open` where both find one.
     private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {
