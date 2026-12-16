@@ -101,7 +101,7 @@ struct EventPropositionReader {
     
     /// Some stage of the entity, the one `stage` names where given, took part in the event, in the role where one is
     /// given, and holds an instant of it at which it is located at `place`; negated, none of them took part so. With
-    /// it, the definitions of the nodes the readings of `place` make.
+    /// the definitions of the nodes the readings of `place` make.
     private func taking(
         _ entity: String,
         stage: String?,
@@ -110,23 +110,21 @@ struct EventPropositionReader {
         role: String?,
         isNegated: Bool
     ) -> [TimeConstraint] {
-        var result = isNegated ? TimeConstraint.always : .never
-        var definitions: [TimeConstraint] = []
+        var result = DefinitionalForm(isNegated ? .always : .never)
         for key in map.stages(meant: entity, stage: stage, at: nil) {
             let took = choices.truth(of: choices.participation(of: key, at: id, role: nil), isNegated: isNegated)
             let named = role.map { role in
                 choices.truth(of: choices.participation(of: key, at: id, role: role), isNegated: isNegated)
             }
             if isNegated {
-                result = result.and(named.map { took.or($0) } ?? took)
+                result = result.and(DefinitionalForm(named.map { took.or($0) } ?? took))
             } else {
-                let present = whereabouts.present(key, at: id, place: place)
-                result = result.or((named.map { took.and($0) } ?? took).and(present[0]))
-                definitions += present.dropFirst()
+                let taken = DefinitionalForm(named.map { took.and($0) } ?? took)
+                result = result.or(taken.and(whereabouts.present(key, at: id, place: place)))
             }
         }
         
-        return [result] + definitions
+        return result.constraints
     }
     
     /// Some `says` effect of the entity whose claim is equal to `that` means the stage, holding the event.
