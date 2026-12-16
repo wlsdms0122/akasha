@@ -445,10 +445,10 @@ struct ComponentNetwork {
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` in place and undone, held on a
-    /// stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without `isWitness`, definitions
-    /// left alone are settled to their first child, and where that leaves no placement, the first in conflict is
-    /// branched on.
+    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` and the open choices in place
+    /// and undone, held on a stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without
+    /// `isWitness`, definitions left alone are settled to their first child, and where that leaves no placement, the
+    /// first in conflict is branched on.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -459,13 +459,14 @@ struct ComponentNetwork {
         stop: inout ResourceLimit?
     ) -> Bool {
         let limits = ResourceLimits.current
-        // The choices branched on, the innermost last, and the choices of the visit to make next.
+        // The choices branched on, the innermost last, and whether a visit is to be made next.
         var frames: [SearchFrame] = []
-        var visiting: CheckedChoices? = CheckedChoices(new: choices)
+        var open = TrailedChoices(new: choices)
+        var isVisiting = true
         var agenda = ChoiceAgenda()
         while true {
-            if let choices = visiting {
-                visiting = nil
+            if isVisiting {
+                isVisiting = false
                 guard visits + 1 <= limits[.visits] else {
                     stop = .visits
                     
@@ -473,25 +474,22 @@ struct ComponentNetwork {
                 }
                 
                 visits += 1
-                var open = choices
                 if propagate(&network, choices: &open, agenda: &agenda, isWitness: isWitness) {
-                    let entries = open.entries
-                    let branching = entries.indices.lazy.filter { isWitness || !entries[$0].choice.isDefinition }
-                    let width = { (index: Int) in entries[index].choice.disjuncts.count }
-                    if let index = branching.min(by: { width($0) < width($1) }) {
+                    if let slot = open.firstFewest(allowsDefinitions: isWitness) {
                         // A child that holds `.unknown` in every way places no proof, so the others are tried first.
-                        let disjuncts = entries[index].choice.disjuncts
+                        let disjuncts = open.choice(at: slot).disjuncts
                         let ordered = disjuncts.filter { !$0.isLoose } + disjuncts.filter(\.isLoose)
-                        let rest = open.removing(at: index)
-                        frames.append(SearchFrame(disjuncts: ordered, rest: rest, tracked: agenda.mark))
+                        open.remove(at: slot)
+                        frames.append(SearchFrame(disjuncts: ordered, left: open.mark, tracked: agenda.mark))
                     } else {
-                        if !entries.isEmpty {
+                        let choices = open.entries.map(\.choice)
+                        if !choices.isEmpty {
                             let mark = network.mark
-                            let choices = open.choices
                             let falsity = Self.split(.conjunction(choices.map { $0.disjuncts[0] }))
                             if !falsity.choices.isEmpty || !network.settle(falsity.atoms) {
                                 network.undo(to: mark)
-                                visiting = open.branching(at: Self.conflicting(choices, in: &network))
+                                open.branch(at: Self.conflicting(choices, in: &network))
+                                isVisiting = true
                                 
                                 continue
                             }
@@ -516,13 +514,15 @@ struct ComponentNetwork {
             if let mark = frame.mark {
                 network.undo(to: mark)
                 agenda.undo(to: frame.tracked)
+                open.undo(to: frame.left)
             }
             while let disjunct = frame.advance() {
                 let branch = Self.split(disjunct)
                 let mark = network.mark
                 if network.settle(branch.atoms) {
                     frame.mark = mark
-                    visiting = frame.rest.following(branch.choices)
+                    open.add(branch.choices)
+                    isVisiting = true
                     frames.append(frame)
                     
                     break
@@ -550,27 +550,25 @@ struct ComponentNetwork {
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
     /// disjunctions added as choices, until none is; also drops each definition, and with `isWitness` each choice, one
     /// of whose children the bounds meet. `false` where a choice is left with no child or settling leaves no placement,
-    /// with the network then part settled. A choice checked where no cell its check reads has changed since is kept.
+    /// with the network and the choices then part changed. A choice checked where no cell its check reads has changed
+    /// since is kept as it is, unchecked.
     private func propagate(
         _ network: inout SettledNetwork,
-        choices: inout CheckedChoices,
+        choices: inout TrailedChoices,
         agenda: inout ChoiceAgenda,
         isWitness: Bool
     ) -> Bool {
         while true {
+            // Each check reads cells of the bounds alone, so where none has changed, it would keep it as it is.
             agenda.startScan(since: choices.checked, in: network.matrix)
-            var open = CheckedChoices(checked: network.matrix.mark.changed)
+            let due = choices.startCheck(changed: agenda.changed, checked: network.matrix.mark.changed)
             var forced: [TimeAtom] = []
             var opened: [SearchChoice] = []
-            for (choice, number) in choices.entries {
-                // Each check reads cells of the bounds alone, so where none has changed, it would keep it as it is.
-                if let number, !agenda.isChanged(number) {
-                    open.append(choice, number: number)
-                    continue
-                }
-                
+            for slot in due {
+                let choice = choices.choice(at: slot)
                 let isDropped = isWitness || choice.isDefinition
                 if isDropped, choice.disjuncts.contains(where: { Self.isMet($0, in: network.matrix) }) {
+                    choices.remove(at: slot)
                     continue
                 }
                 
@@ -584,15 +582,18 @@ struct ComponentNetwork {
                     return false
                     
                 case 1:
+                    choices.remove(at: slot)
                     let branch = Self.split(left[0])
                     forced += branch.atoms
                     opened += branch.choices
                     
                 default:
-                    open.append(kept, number: number ?? agenda.track(kept, isDropped: isDropped, in: network.matrix))
+                    let number = choices.number(at: slot)
+                        ?? agenda.track(kept, isDropped: isDropped, in: network.matrix)
+                    choices.keep(kept, number: number, at: slot)
                 }
             }
-            choices = open.following(opened)
+            choices.add(opened)
             guard !forced.isEmpty || !opened.isEmpty else { return true }
             guard network.settle(forced) else { return false }
         }
