@@ -99,6 +99,19 @@ struct DistanceMatrix: DistanceBounds {
         cell(at: from * count + to)
     }
     
+    /// The index of the cell holding the most `to` lies after `from`, as `changedIndices(since:)` gives it.
+    func cellIndex(from: Int, to: Int) -> Int {
+        from * count + to
+    }
+    
+    /// The index of the cell of each change recorded past the first `changed`, oldest first, a cell once for each
+    /// change; `nil` where changes are not recorded, or fewer than `changed` are.
+    func changedIndices(since changed: Int) -> [Int]? {
+        guard let changes, changed <= changes.count else { return nil }
+        
+        return changes[changed...].map(\.index)
+    }
+    
     /// Whether it bounds the distance between every two of `nodes` as `other` does.
     func isBounding(_ nodes: [Int], as other: DistanceMatrix) -> Bool {
         nodes.allSatisfy { from in
