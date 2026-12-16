@@ -207,6 +207,38 @@ struct PositionBookTests {
         #expect(outcome(read.table, [later.agreement, elsewhere]) == .found)
     }
     
+    @Test("a rule's definitions lie beside the agreement of a position read after it, never under its disjunction")
+    func keepsRuleDefinitionsApart() throws {
+        // Given
+        let read = try reading()
+        let node = read.table.node(.event("ev_a", .start))
+        let meeting = Self.defining(read.table)
+        
+        // When
+        let bound = read.sut.scoped {
+            let binding = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: meeting)
+            let later = read.sut.position(
+                of: read.ship,
+                at: node,
+                anchor: nil,
+                in: nil,
+                allowing: Self.anywhere,
+                meeting: meeting
+            )
+            
+            return (binding: binding, later: later)
+        }
+        
+        // Then
+        let later = try #require(bound.later)
+        let elsewhere = ChoiceTable.position(later.position, in: 1...1, isNegated: true)
+        #expect(bound.binding.map(\.defined.isEmpty) == [true, false])
+        #expect(later.agreement.constraint.defined.isEmpty)
+        #expect(later.agreement.definitions.map(\.defined.count) == [1])
+        #expect(outcome(read.table, bound.binding + later.agreement.constraints + [elsewhere]) == .empty)
+        #expect(outcome(read.table, later.agreement.constraints + [elsewhere]) == .found)
+    }
+    
     @Test("a rule binds no position in another search, nor in the next scope")
     func bindsNoOtherSearch() throws {
         // Given
@@ -289,8 +321,25 @@ struct PositionBookTests {
     
     /// That the position is the place numbered 1, wherever the rule binds it.
     private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
-        -> (met: TimeConstraint, definitions: [TimeConstraint]) {
-        (met: ChoiceTable.position(position, in: 1...1, isNegated: false), definitions: [])
+        -> DefinitionalForm {
+        DefinitionalForm(ChoiceTable.position(position, in: 1...1, isNegated: false))
+    }
+    
+    /// That the position is the place numbered 1 where a truth node of its own is true, which a definition beside it
+    /// stands for, wherever the rule binds it.
+    private static func defining(_ table: PointTable) -> PositionBook.Meeting {
+        { _, _, _, position in
+            let node = table.makeNode()
+            let definition = TimeConstraint(
+                formula: .any([
+                    ChoiceTable.truth(of: node, isNegated: true).formula,
+                    ChoiceTable.position(position, in: 1...1, isNegated: false).formula
+                ]),
+                defined: [node]
+            )
+            
+            return DefinitionalForm(ChoiceTable.truth(of: node, isNegated: false), definitions: [definition])
+        }
     }
     
     /// A book over the records' choices, the ship's one stage, and its position the records read at the end of `ev_b`.
@@ -324,7 +373,7 @@ struct PositionBookTests {
         allowing: (Int, Int) -> TimeConstraint = Self.anywhere
     ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
         book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
-            .map { (node: $0.position, agreement: $0.agreement, allowed: $0.allowed) }
+            .map { (node: $0.position, agreement: $0.agreement.constraint, allowed: $0.allowed) }
     }
     
     /// What a search of `constraints` alone finds.
