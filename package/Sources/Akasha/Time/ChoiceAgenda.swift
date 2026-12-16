@@ -20,7 +20,7 @@ struct ChoiceAgenda {
     private var stamps: [Int] = []
     private var scan = 0
     /// Whether every choice counts as reading a changed cell in the scan now running: the agenda checks every choice,
-    /// or the scan found no changes to read.
+    /// or the changes since the choices were last checked are not known.
     private var isEveryChanged = false
     
     /// The point `undo(to:)` returns to.
@@ -35,17 +35,17 @@ struct ChoiceAgenda {
     
     // MARK: - Public
     // Starts a scan: notes each choice that reads a cell changed past the first `checked` changes the matrix recorded,
-    // where its tracked choices were last checked; `nil` where it holds none tracked.
+    // where its tracked choices were last checked; every choice counts as changed where that is `nil` or those changes
+    // are not recorded.
     mutating func startScan(since checked: Int?, in matrix: DistanceMatrix) {
         scan += 1
-        isEveryChanged = checksEvery
-        guard !checksEvery, let checked else { return }
-        guard let indices = matrix.changedIndices(since: checked) else {
+        guard !checksEvery, let checked, let indices = matrix.changedIndices(since: checked) else {
             isEveryChanged = true
             
             return
         }
         
+        isEveryChanged = false
         for index in indices {
             guard let numbers = readers[index] else { continue }
             
