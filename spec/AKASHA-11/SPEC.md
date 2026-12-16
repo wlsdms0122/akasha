@@ -64,7 +64,7 @@ In one history, `{"located": {"entity": x, "place": p, "at": a}}` at an instant 
 - otherwise `false` when that stage has a stay at a place *q* that *p* does not contain at *t*, no explained move of that stage lies between that stay and *t*, and *t* is nearer to that stay than the travel time of the trip between that stay and *p* at *t*, or, where there is no travel time, *t* is an instant of that stay;
 - otherwise `true` when that stage's position at *t* is a place *p* contains at *t*, and `false` when it is not.
 
-A history leaves no place inside a place it contains: where, at an instant, a place's stays or its position put it in a place other than itself that it contains there, the records allow no such history.
+A history leaves no place inside a place it contains. At an instant, each stay of a place that holds that instant puts the place in the stay's place, and its position puts it in the place the position is; where such links lead from a place, through other places, back to it, the records allow no such history. The links are read on their own, whatever `located` gives: a ring is ruled out even where a stay of one of its places makes `located` false for the place its position puts it in.
 
 Where *a* is an anchor, *t* is its point. Where *a* is a time, the proposition takes its value from the instants the time allows, as [AKASHA-8](../AKASHA-8/SPEC.md) gives.
 
