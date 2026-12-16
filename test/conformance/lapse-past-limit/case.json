@@ -1,0 +1,26 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "ask": "changes",
+   "input": "changes.json",
+   "status": 0,
+   "answer": "changes-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "changes",
+   "input": "changes.json",
+   "options": [
+    "--limit",
+    "solutions=1"
+   ],
+   "status": 0,
+   "answer": "changes-answer.json",
+   "limits_reached": []
+  }
+ ]
+}

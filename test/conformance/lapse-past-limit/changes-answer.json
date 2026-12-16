@@ -1,0 +1,33 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_insult",
+      "fluent": {
+        "entity": "kain",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      },
+      "lapse": {
+        "range": null,
+        "truth": "true"
+      },
+      "lasts": {
+        "day": 7
+      },
+      "lived": {
+        "least": null,
+        "most": null
+      },
+      "range": {
+        "earliest": null,
+        "latest": null
+      }
+    }
+  ]
+}
