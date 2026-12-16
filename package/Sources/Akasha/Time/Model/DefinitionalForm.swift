@@ -4,9 +4,9 @@
 //
 
 /// A constraint in definitional form: the constraint, which may read nodes made for it, and the constraints held beside
-/// it, the definitions of those nodes among them (`TruthDefinitions`). Combined under a connective, the constraints
-/// combine and the definitions stay at the top, where the search reads each that defines nodes as a definition
-/// (`TimeConstraint.defined`); a connective drops that.
+/// it, the definitions of those nodes among them (`TruthDefinitions`), each holding whether or not the constraint does.
+/// Combined under a connective, the constraints combine and the definitions stay at the top, where the search reads
+/// each that defines nodes as a definition (`TimeConstraint.defined`); a connective drops that.
 struct DefinitionalForm {
     // MARK: - Property
     let constraint: TimeConstraint
@@ -23,8 +23,8 @@ struct DefinitionalForm {
         self.definitions = definitions
     }
     
-    /// Where every one of `constraints` holds, each of which holds at the top: those that define nodes are held beside
-    /// the conjunction of the others.
+    /// Where every one of `constraints` holds, each of which holds at the top: those that define nodes, which hold
+    /// whatever the others give, are held beside the conjunction of the others.
     init(conjunction constraints: [TimeConstraint]) {
         let defining = constraints.filter { !$0.defined.isEmpty }
         let others = constraints.filter(\.defined.isEmpty)
