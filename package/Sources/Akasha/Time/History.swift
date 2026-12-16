@@ -180,10 +180,10 @@ struct History {
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let lapse = lapse(event, effect: index, of: entity, stage: stage) else { return nil }
         
-        let held = solutions.holding(SolutionRestriction(lapse.alternatives))
-        guard !held.isEmpty else { return nil }
+        let held = holding(solutions.holding(SolutionRestriction(lapse.alternatives)))
+        guard let range = held.distance(fromNode: 0, toNode: lapse.node) else { return nil }
         
-        return holding(held).timeRange(ofNode: lapse.node)
+        return held.timeRange(within: range)
     }
     
     /// The node of the lapse of the effect at `index` of the event, and where it has a point: one alternative for each
@@ -240,7 +240,12 @@ struct History {
     
     /// Where the node lies, as `timeRange(of:)` writes a point's range.
     func timeRange(ofNode node: Int?) -> TimeRange {
-        let range = node.flatMap { distance(fromNode: 0, toNode: $0) }
+        timeRange(within: node.flatMap { distance(fromNode: 0, toNode: $0) })
+    }
+    
+    // MARK: - Private
+    /// The range of a node that lies `range` after node 0, as `timeRange(of:)` writes a point's range.
+    private func timeRange(within range: DistanceRange?) -> TimeRange {
         let earliest = range?.least.flatMap { date(holding: $0.value) }
         let latest = range?.most.flatMap { most in
             date(holding: most.isStrict && most.value > Int.min ? most.value - 1 : most.value)
@@ -249,7 +254,6 @@ struct History {
         return TimeRange(earliest: earliest, latest: latest)
     }
     
-    // MARK: - Private
     private func date(holding instant: Int) -> JSONObject? {
         try? reference?.date(holding: instant)
     }
