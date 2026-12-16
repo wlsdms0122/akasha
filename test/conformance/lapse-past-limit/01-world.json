@@ -1,0 +1,149 @@
+{
+ "rationale": "a lapse with no point in any history, read past the solutions a search collects (AKASHA-5, Lapses; AKASHA-6, Answers): kain is born on day 100 and dies within 20 days of it, and an insult makes him angry for 7 days. He dies less than 3 days after the insult or more than 30 days after it, and is born before the insult or more than 1000 days after it. Dying more than 30 days after the insult puts the insult more than 10 days before his birth, so in every history he dies before the lapse or is not there at the insult, while the records without those two choices leave histories in which the lapse has a point",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 360
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kain",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kain"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 100
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death",
+    "summary": "s",
+    "time": {
+     "after": "ev_birth",
+     "offset": {
+      "least": {
+       "day": 0
+      },
+      "most": {
+       "day": 20
+      }
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kain",
+      "ends": true
+     }
+    ],
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_insult",
+    "summary": "s",
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kain",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "day": 7
+      }
+     }
+    ],
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_death",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "ev_insult",
+       "to": "ev_death",
+       "value": {
+        "least": {
+         "day": 3
+        },
+        "most": {
+         "day": 30
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_birth",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "ev_insult",
+       "to": "ev_birth",
+       "value": {
+        "least": {
+         "day": 0
+        },
+        "most": {
+         "day": 1000
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
