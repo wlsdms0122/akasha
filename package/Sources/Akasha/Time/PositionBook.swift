@@ -11,18 +11,17 @@
 final class PositionBook {
     // MARK: - Property
     /// A position read: its instant, the anchor whose choice it is, where it agrees with those before it and meets the
-    /// rules made before it, the definitions those rules read, held beside it, and where it lies, `.always` for one
-    /// the records read.
+    /// rules made before it, with the definitions those rules read, and where it lies, `.always` for one the records
+    /// read.
     typealias Entry = (
         instant: Int,
         anchor: TimePoint?,
         position: Int,
-        agreement: TimeConstraint,
-        definitions: [TimeConstraint],
+        agreement: DefinitionalForm,
         allowed: TimeConstraint
     )
-    /// Where a rule binds no position or the position meets it, and the definitions of the nodes that reads.
-    typealias Meeting = (PositionRule, Int, TimePoint?, Int) -> (met: TimeConstraint, definitions: [TimeConstraint])
+    /// Where a rule binds no position or the position meets it, with the definitions of the nodes that reads.
+    typealias Meeting = (PositionRule, Int, TimePoint?, Int) -> DefinitionalForm
     
     private let choices: ChoiceTable
     private let table: PointTable
@@ -68,34 +67,23 @@ final class PositionBook {
         
         // At an anchor no record reads, the position is a choice the reading makes (`ChoiceLog`).
         let position = given ?? anchor.map { choices.position(of: key, at: $0) } ?? table.makeNode()
-        var agreement = known.reduce(TimeConstraint.always) { agreement, other in
+        var agreement = DefinitionalForm(known.reduce(TimeConstraint.always) { agreement, other in
             agreement.and(Self.agreement(node, position, other.instant, other.position))
-        }
+        })
         // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`).
         let allowed = allowing(position, node)
         let index = known.count
-        known.append((
-            instant: node,
-            anchor: anchor,
-            position: position,
-            agreement: agreement,
-            definitions: [],
-            allowed: allowed
-        ))
+        known.append((instant: node, anchor: anchor, position: position, agreement: agreement, allowed: allowed))
         read[branch, default: [:]][key] = known
         if given == nil, anchor != nil {
             self.allowed.append(allowed)
         }
         // A rule reads positions too, which find this one, made, before it meets the rules.
-        var definitions: [TimeConstraint] = []
         for made in rules[branch]?[key] ?? [] {
-            let unbound = ChoiceTable.truth(of: made.node, isNegated: true)
-            let met = meeting(made.rule, node, anchor, position)
-            agreement = agreement.and(unbound.or(met.met))
-            definitions += met.definitions
+            let unbound = DefinitionalForm(ChoiceTable.truth(of: made.node, isNegated: true))
+            agreement = agreement.and(unbound.or(meeting(made.rule, node, anchor, position)))
         }
         known[index].agreement = agreement
-        known[index].definitions = definitions
         read[branch]?[key]?[index] = known[index]
         
         return known[index]
@@ -131,8 +119,9 @@ final class PositionBook {
     }
     
     /// Makes `rule` bind every position of the stage in `branch` where a truth node of its own is true: a position
-    /// read later meets it there, as `meeting` reads it. The constraint that the node is true and that the positions
-    /// read so far meet the rule; `.always` for a stage whose position decides nothing (`isPositioned(_:)`).
+    /// read later meets it there, as `meeting` reads it. The constraints that the node is true and that the positions
+    /// read so far meet the rule, with the definitions that reads; none for a stage whose position decides nothing
+    /// (`isPositioned(_:)`).
     func binding(
         _ key: StageKey,
         in branch: String?,
@@ -147,15 +136,12 @@ final class PositionBook {
         rules[branch, default: [:]][key, default: []].append((node: node, rule: rule))
         
         // The positions the rule reads while it binds these are read after it is made, and meet it.
-        var result = ChoiceTable.truth(of: node, isNegated: false)
-        var definitions: [TimeConstraint] = []
+        var result = DefinitionalForm(ChoiceTable.truth(of: node, isNegated: false))
         for entry in known {
-            let met = meeting(rule, entry.instant, entry.anchor, entry.position)
-            result = result.and(met.met)
-            definitions += met.definitions
+            result = result.and(meeting(rule, entry.instant, entry.anchor, entry.position))
         }
         
-        return [result] + definitions
+        return result.constraints
     }
     
     /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
@@ -209,8 +195,7 @@ final class PositionBook {
                 instant: entry.instant,
                 anchor: entry.anchor,
                 position: entry.position,
-                agreement: agreement,
-                definitions: [],
+                agreement: DefinitionalForm(agreement),
                 allowed: .always
             ))
         }

@@ -215,10 +215,10 @@ struct RecordTimeReader {
         case let .knows(entity, stage, knowledge, at, except):
             guard let knowledgeReader = knowledgeReaders[branch] else { return [.unknown] }
             
-            var truth: TimeConstraint?
+            // The known proposition's constraint combines under the reading's connectives; its definitions hold beside.
+            var truth: DefinitionalForm?
             if case let .proposition(inner) = knowledge {
-                let read = constraints(of: inner, isNegated: isNegated, in: branch)
-                truth = read.reduce(TimeConstraint.always) { truth, constraint in truth.and(constraint) }
+                truth = DefinitionalForm(conjunction: constraints(of: inner, isNegated: isNegated, in: branch))
             }
             
             return knowledgeReader.constraints(
@@ -227,9 +227,9 @@ struct RecordTimeReader {
                 knowledge: knowledge,
                 at: at,
                 except: except ?? [],
-                truth: truth,
+                truth: truth?.constraint,
                 isNegated: isNegated
-            )
+            ) + (truth?.definitions ?? [])
             
         case let .believes(entity, stage, that, at, except):
             return knowledgeReaders[branch]?.constraints(
