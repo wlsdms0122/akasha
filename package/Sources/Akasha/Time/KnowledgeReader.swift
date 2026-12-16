@@ -851,7 +851,7 @@ struct KnowledgeReader {
     
     /// Each way and stop of the entity knowing it that counts on the line; `nil` where the known event is not one, or
     /// where whether one counts on the line is not known. The definitions of the nodes an event selector's `located`
-    /// reads for a point of the entity go to `definitions`, as the points' constraints combine under connectives.
+    /// reads for a point counted go to `definitions`, as the points' constraints combine under connectives.
     private func points(
         of knowledge: Knowledge,
         by entity: String,
@@ -864,8 +864,8 @@ struct KnowledgeReader {
             stage: String?,
             at node: Int,
             event: String,
-            given: TimeConstraint = .always,
-            absent: TimeConstraint = .never,
+            given: DefinitionalForm = DefinitionalForm(.always),
+            absent: DefinitionalForm = DefinitionalForm(.never),
             source: RecordValue? = nil,
             lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
@@ -879,11 +879,12 @@ struct KnowledgeReader {
                 points.append(KnowingPoint(
                     kind: kind,
                     readings: readings,
-                    given: given,
-                    absent: absent,
+                    given: given.constraint,
+                    absent: absent.constraint,
                     source: source,
                     lapse: lapse
                 ))
+                definitions += given.definitions + absent.definitions
             }
             
             return true
@@ -927,9 +928,6 @@ struct KnowledgeReader {
                 else {
                     continue
                 }
-                if learner == entity || from?.entity == entity {
-                    definitions += picked.given.definitions + picked.absent.definitions
-                }
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
                     let source = source(id, field: "effects", index: index)
@@ -939,8 +937,8 @@ struct KnowledgeReader {
                             stage: stage,
                             at: end,
                             event: id,
-                            given: picked.given.constraint,
-                            absent: picked.absent.constraint,
+                            given: picked.given,
+                            absent: picked.absent,
                             source: source,
                             lapse: lapse(of: source, effect: index, lasts: lasts)
                         )
@@ -950,14 +948,7 @@ struct KnowledgeReader {
                 }
                 if let from, from.entity == entity {
                     guard
-                        note(
-                            .way,
-                            stage: from.stage,
-                            at: start,
-                            event: id,
-                            given: picked.given.constraint,
-                            absent: picked.absent.constraint
-                        )
+                        note(.way, stage: from.stage, at: start, event: id, given: picked.given, absent: picked.absent)
                     else {
                         return nil
                     }
