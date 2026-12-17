@@ -15,12 +15,20 @@ struct FluentTimeReader {
     /// Each entity with its `relations` as the record writes them.
     private let entities: [String: (entity: Entity, relations: [JSONValue])]
     private let stageReader: StageTimeReader
+    private let reader: TimeFormReader
     private let map: StageMap
     private let choices: ChoiceTable
     private let table: PointTable
     
     // MARK: - Initializer
-    init(canon: Canon, stageReader: StageTimeReader, map: StageMap, choices: ChoiceTable, table: PointTable) {
+    init(
+        canon: Canon,
+        stageReader: StageTimeReader,
+        reader: TimeFormReader,
+        map: StageMap,
+        choices: ChoiceTable,
+        table: PointTable
+    ) {
         var events: [(id: String, event: Event, effects: [JSONValue])] = []
         var entities: [String: (entity: Entity, relations: [JSONValue])] = [:]
         for record in canon.records {
@@ -35,6 +43,7 @@ struct FluentTimeReader {
         self.events = events
         self.entities = entities
         self.stageReader = stageReader
+        self.reader = reader
         self.map = map
         self.choices = choices
         self.table = table
@@ -126,9 +135,13 @@ struct FluentTimeReader {
                 changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
             }
             let stops = ends(changes.filter { !$0.isStart })
-            var stretches = [
-                reading.window.misses(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
-            ]
+            var stretches = [reading.window.misses(
+                from: [nil],
+                absent: initial,
+                ends: ends(changes),
+                isEndedEarlier: true,
+                reader: reader
+            )]
             let hasLapse = changes.contains { $0.lapse != nil }
             for (index, start) in changes.enumerated() where start.isStart {
                 guard hasLapse else {
@@ -136,7 +149,8 @@ struct FluentTimeReader {
                         from: start.readings,
                         absent: .never,
                         ends: stops,
-                        isEndedEarlier: false
+                        isEndedEarlier: false,
+                        reader: reader
                     ))
                     continue
                 }
@@ -146,12 +160,13 @@ struct FluentTimeReader {
                         from: [startReading],
                         absent: .never,
                         ends: stops + lapses(cutting: index, at: startReading, among: changes),
-                        isEndedEarlier: false
+                        isEndedEarlier: false,
+                        reader: reader
                     ))
                 }
             }
             for stretch in stretches {
-                constraints.append(stretch.or(reading.others))
+                constraints += stretch.or(reading.others).constraints
             }
         }
         

@@ -88,6 +88,7 @@ struct RecordTimeReader {
             fluentReaders[branch] = FluentTimeReader(
                 canon: canon,
                 stageReader: stageReader,
+                reader: reader,
                 map: branchMap,
                 choices: branchChoices,
                 table: table
