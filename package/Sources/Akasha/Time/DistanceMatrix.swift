@@ -152,7 +152,7 @@ struct DistanceMatrix: DistanceBounds {
         return matrix
     }
     
-    // Bounds `to` to lie at most `bound` after `from`, and closes every path through it.
+    /// Bounds `to` to lie at most `bound` after `from`, and closes every path through it.
     mutating func tighten(from: Int, to: Int, _ bound: Bound) -> Tightening {
         guard bound.isTighter(than: cell(at: from * count + to)) else { return .unchanged }
         
@@ -167,12 +167,12 @@ struct DistanceMatrix: DistanceBounds {
         return .tightened
     }
     
-    // Records each change from here on, so that `undo(to:)` can take it back.
+    /// Records each change from here on, so that `undo(to:)` can take it back.
     mutating func record() {
         changes = changes ?? []
     }
     
-    // Takes back every change recorded since `mark`.
+    /// Takes back every change recorded since `mark`.
     mutating func undo(to mark: (changed: Int, isExact: Bool)) {
         guard var changes else { return }
         
@@ -225,7 +225,7 @@ struct DistanceMatrix: DistanceBounds {
         return matrix
     }
     
-    // Gives up the storage for the next owned copy to fill, leaving the matrix with none.
+    /// Gives up the storage for the next owned copy to fill, leaving the matrix with none.
     mutating func release() {
         let storage = (values: values, kinds: kinds)
         values = []
@@ -236,7 +236,7 @@ struct DistanceMatrix: DistanceBounds {
     }
     
     // MARK: - Private
-    // Closes every path through the new bound, over every row and column.
+    /// Closes every path through the new bound, over every row and column.
     private mutating func close(from: Int, to: Int, _ bound: Bound) {
         for first in 0..<count {
             guard
@@ -259,7 +259,7 @@ struct DistanceMatrix: DistanceBounds {
         }
     }
     
-    // Closes every path through the new bound over the rows and columns it shortens, as no sum leaves `Int`'s range.
+    /// Closes every path through the new bound over the rows and columns it shortens, as no sum leaves `Int`'s range.
     private mutating func closeExactly(from: Int, to: Int, _ bound: Bound) {
         var rows: [(row: Int, through: Bound)] = []
         var columns: [(column: Int, tail: Bound)] = []
@@ -291,7 +291,7 @@ struct DistanceMatrix: DistanceBounds {
         (-exactLimit...exactLimit).contains(bound.value)
     }
     
-    // Sets the cell to `bound` where it is tighter, recording the change; `false` where it is not.
+    /// Sets the cell to `bound` where it is tighter, recording the change; `false` where it is not.
     @discardableResult
     private mutating func set(_ index: Int, to bound: Bound) -> Bool {
         let before = cell(at: index)
