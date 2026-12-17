@@ -270,6 +270,50 @@ struct StageWindowTests {
         #expect(misread.isEmpty, "\(misread.map(\.set))")
     }
     
+    @Test("a free bound of a set that misses a union of windows ranges exactly as the windows allow", arguments: 0..<10)
+    func rangesUnionsExactly(index: Int) throws {
+        // Given
+        let (form, windows, hours) = Self.unions[index]
+        let table = PointTable()
+        let reader = try reader(table)
+        let union = try #require(try union(of: form, reader: reader))
+        let anchor = [table.node(.event("ev_anchor", .start)), table.node(.event("ev_anchor", .end))]
+        let pins = anchor.flatMap { pin($0, at: 30) } + union.definitions
+        let cap = windows.map(\.upperBound).max() ?? 0
+        
+        // When
+        let read = hours.flatMap { hour in
+            [true, false].map { isLowerFree in
+                let fixed = table.makeNode()
+                let free = table.makeNode()
+                let (lower, upper) = isLowerFree ? (free, fixed) : (fixed, free)
+                let sut = StageWindow(
+                    definitions: [],
+                    lowers: [(node: lower, isInclusive: true)],
+                    uppers: [(node: upper, isInclusive: false)],
+                    union: union
+                )
+                let held: [TimeAtom] = pin(fixed, at: hour) + [
+                    .difference(from: upper, to: lower, most: Bound(0)),
+                    isLowerFree
+                        ? .difference(from: free, to: 0, most: Bound(0))
+                        : .difference(from: 0, to: free, most: Bound(cap))
+                ]
+                let none = sut.emptiness(reader: reader)
+                let constraints = [TimeConstraint(pins + held)] + none.constraints
+                let network = TimeNetwork(nodeCount: table.count, constraints: constraints)
+                
+                return (hour: hour, isLowerFree: isLowerFree, range: network.solutions().distance(from: 0, to: free))
+            }
+        }
+        
+        // Then
+        let misread = read.filter { entry in
+            entry.range != Self.range(isLowerFree: entry.isLowerFree, hour: entry.hour, cap: cap, windows: windows)
+        }
+        #expect(misread.isEmpty, "\(misread.map { ($0.hour, $0.isLowerFree) })")
+    }
+    
     @Test("a window misses the stretch from the start read up to an end exactly", arguments: [false, true])
     func missesStretchExactly(isEndedEarlier: Bool) throws {
         // Given
@@ -467,6 +511,19 @@ struct StageWindowTests {
             
             return max(2 * window.lowerBound, 2 * start) <= most
         }
+    }
+    
+    /// The hours a free bound of a set may lie at where the set holds no instant of `windows`: the set runs from 0 or
+    /// more up to `hour`, not included, where `isLowerFree`, and from `hour` up to at most `cap` otherwise.
+    private static func range(isLowerFree: Bool, hour: Int, cap: Int, windows: [Range<Int>]) -> DistanceRange {
+        let free = isLowerFree ? Array(0...hour) : Array(hour...cap)
+        let missing = free.filter { bound in
+            let (lower, upper) = isLowerFree ? (bound, hour) : (hour, bound)
+            
+            return !windows.contains { max(lower, $0.lowerBound) < min(upper, $0.upperBound) }
+        }
+        
+        return DistanceRange(least: missing.min().map { Bound($0) }, most: missing.max().map { Bound($0) })
     }
     
     /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.

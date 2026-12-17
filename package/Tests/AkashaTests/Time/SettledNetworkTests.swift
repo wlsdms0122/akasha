@@ -7,8 +7,8 @@ import Testing
 @testable import Akasha
 
 /// How nodes aligned to lattices of one step are held apart: by a multiple of the step from one origin, and by the
-/// origins' distance more where the origins lie a fixed distance apart; and how far two nodes lie apart over the
-/// placements.
+/// origins' distance more where the origins lie a fixed distance apart; how a step carries bounds; and how far two
+/// nodes lie apart over the placements.
 @Suite("Settled Network Tests")
 struct SettledNetworkTests {
     // MARK: - Property
@@ -69,6 +69,30 @@ struct SettledNetworkTests {
         // Then
         #expect(sut.matrix.distance(from: 1, to: 3).most == Bound(27, isStrict: true))
         #expect(distance == DistanceRange(least: Bound(0, isStrict: true), most: Bound(26, isStrict: true)))
+    }
+    
+    @Test("a step bounds its argument by its image's bounds where the argument has none of its own")
+    func carriesStepToUnboundedArgument() throws {
+        // Given
+        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
+            throw TimeOverflow()
+        }
+        // Months of 31 days: January at 0 and March at 1416 of each year of 2160 hours.
+        let months = Granularity(grid: grid, unit: .chain(level: 1), filter: GranuleFilter(leastChildren: 31))
+        let atoms: [TimeAtom] = [
+            .alignment(node: 1, origin: 0, months),
+            .alignment(node: 2, origin: 0, months),
+            .step(from: 1, to: 2, origin: 0, .next(months))
+        ]
+        let sut = SettledNetwork(count: 3)
+        
+        // When
+        let later = sut.settled(atoms + [.difference(from: 2, to: 0, most: Bound(-1536))])
+        let earlier = sut.settled(atoms + [.difference(from: 0, to: 2, most: Bound(1500))])
+        
+        // Then
+        #expect(try #require(later).matrix.distance(from: 0, to: 1).least == Bound(1416))
+        #expect(try #require(earlier).matrix.distance(from: 0, to: 1).most == Bound(0))
     }
     
     @Test("a distance through a link is its optimum over real placements: twice a node at most 5 is at most 3, strict")
