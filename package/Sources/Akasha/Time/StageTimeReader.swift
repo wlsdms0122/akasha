@@ -798,8 +798,8 @@ struct StageTimeReader {
     /// mean, personal time grows over it as `StageMap.stretching(_:in:at:lasting:)` gives.
     private func stretching(_ stretch: LivedStretch) -> [TimeConstraint] {
         let branches = map.branches(of: stretch.event)
-        var constraints = [TimeConstraint(alternatives: stretch.stages.map { key in
-            stretch.picking(key) + branches.flatMap {
+        var constraints = [TimeConstraint(alternatives: stretch.pick.stages.map { key in
+            stretch.pick.picking(key) + branches.flatMap {
                 map.holding(key, in: $0, from: stretch.start, to: stretch.end)
             }
         })]
@@ -811,7 +811,7 @@ struct StageTimeReader {
         }
         
         for branch in branches {
-            for key in stretch.stages {
+            for key in stretch.pick.stages {
                 guard let index = map.frame(of: key, in: branch)?.stretches.firstIndex(where: { $0.stretch == stretch })
                 else {
                     continue
