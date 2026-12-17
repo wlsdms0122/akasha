@@ -75,15 +75,14 @@ struct TimeFormReader {
     }
     
     /// The windows of `union` near `node` (`WindowChain`): those of the admitted granules that can hold it
-    /// (`walk(_:around:in:)`, over the admitted starts), and the starts of those and of the next admitted granule's
-    /// window.
+    /// (`walk(_:around:)`), and the starts of those and of the next admitted granule's window.
     func chain(of union: WindowUnion, around node: Int) throws(TimeOverflow) -> WindowChain {
-        let walk = try walk(union, around: node, in: union.granularity)
+        let walk = try walk(union, around: node)
         var definitions = walk.atoms
         var holding: [PointWindow] = []
         var starts: [WindowChain.Start] = []
         for granule in walk.granules {
-            let member = try member(of: union, at: granule.start, end: granule.end, in: union.granularity)
+            let member = try member(of: union, at: granule.start, end: granule.end)
             let start = try start(of: member)
             definitions += member.definitions + start.atoms
             holding.append(PointWindow(
@@ -94,7 +93,7 @@ struct TimeFormReader {
             ))
             starts.append(start.start)
         }
-        let next = try member(of: union, at: walk.granules[0].end, end: nil, in: union.granularity)
+        let next = try member(of: union, at: walk.granules[0].end, end: nil)
         let start = try start(of: next)
         
         return WindowChain(
@@ -109,7 +108,7 @@ struct TimeFormReader {
     func earliest(of union: WindowUnion) throws(TimeOverflow) -> WindowChain? {
         guard let range = union.range else { return nil }
         
-        let member = try member(of: union, at: range.first, end: nil, in: union.granularity)
+        let member = try member(of: union, at: range.first, end: nil)
         let start = try start(of: member)
         
         return WindowChain(definitions: member.definitions + start.atoms, holding: [], starts: [start.start])
@@ -813,27 +812,25 @@ struct TimeFormReader {
         ]
     }
     
-    /// The window `union` allows `point`: where each of its windows stays in its granule, the window of the granule
-    /// holding it; otherwise inside where the window of a granule a free node starts holds it, and outside where the
-    /// windows of the granules that can hold it (`walk(_:around:in:)`) each miss it. It steps through every granule of
-    /// the carrier, each admitted as the filter admits it, so that a point lies in a granule wherever it lies.
+    /// The window `union` allows `point`: where each of its windows stays in its granule, the window of the admitted
+    /// granule holding it; otherwise inside where the window of an admitted granule a free node starts holds it, and
+    /// outside where the windows of the admitted granules that can hold it (`walk(_:around:)`) each miss it.
     private func window(of union: WindowUnion, for point: Int) throws(TimeOverflow) -> PointWindow {
-        let carrier = union.carrier
-        let walk = try walk(union, around: point, in: carrier)
+        let walk = try walk(union, around: point)
         guard union.count > 1 else {
             let held = walk.granules[0]
-            let member = try member(of: union, at: held.start, end: held.end, in: carrier)
+            let member = try member(of: union, at: held.start, end: held.end)
             
             return member.adding(union.definitions + walk.atoms).window
         }
         
         let start = table.makeNode()
-        let any = try following(start, in: carrier, origin: union.origin)
-        let inside = [.alignment(node: start, origin: union.origin, carrier)] + any.atoms
-            + (try member(of: union, at: any.start, end: any.end, in: carrier)).window.membership(of: point)
+        let any = try following(start, in: union.granularity, origin: union.origin)
+        let inside = [.alignment(node: start, origin: union.origin, union.granularity)] + any.atoms
+            + (try member(of: union, at: any.start, end: any.end)).window.membership(of: point)
         var members: [PointWindow] = []
         for granule in walk.granules {
-            members.append(try member(of: union, at: granule.start, end: granule.end, in: carrier).window)
+            members.append(try member(of: union, at: granule.start, end: granule.end).window)
         }
         
         return try PointWindow(
@@ -844,13 +841,14 @@ struct TimeFormReader {
         )
     }
     
-    /// The granules of `granularity`, `union`'s or its carrier, whose windows can hold `node`: the one holding it and
-    /// the `count - 1` before it, latest first, and the atoms that place them.
+    /// The admitted granules of `union` whose windows can hold `node`: the one holding it and the `count - 1` before
+    /// it, latest first, and the atoms that place them. Admitted starts lie at least the shortest granule apart, so
+    /// the window of one before those ends before `node`.
     private func walk(
         _ union: WindowUnion,
-        around node: Int,
-        in granularity: Granularity
+        around node: Int
     ) throws(TimeOverflow) -> (granules: [HeldGranule], atoms: [TimeAtom]) {
+        let granularity = union.granularity
         var granule = try holding(node, in: granularity, origin: union.origin)
         var granules = [granule]
         var atoms = granule.atoms
@@ -863,15 +861,9 @@ struct TimeFormReader {
         return (granules: granules, atoms: atoms)
     }
     
-    /// The window of `union` in the granule of `granularity`, `union`'s or its carrier, starting at `start` and ending
-    /// at `end`, a new node where `nil`, admitted where `union`'s `range` admits the granule, and its filter where
-    /// `granularity` has none.
-    private func member(
-        of union: WindowUnion,
-        at start: Int,
-        end: Int?,
-        in granularity: Granularity
-    ) throws(TimeOverflow) -> WindowMember {
+    /// The window of `union` in its admitted granule starting at `start` and ending at `end`, a new node where `nil`,
+    /// admitted where `union`'s `range` admits the granule.
+    private func member(of union: WindowUnion, at start: Int, end: Int?) throws(TimeOverflow) -> WindowMember {
         var member: WindowMember
         switch union.edges {
         case let .part(from, to, isToFromEnd):
@@ -880,7 +872,7 @@ struct TimeFormReader {
             if isToFromEnd, let end {
                 upper = end
             } else if isToFromEnd {
-                let granule = try following(start, in: granularity, origin: union.origin)
+                let granule = try following(start, in: union.granularity, origin: union.origin)
                 definitions = granule.atoms
                 upper = granule.end
             }
@@ -898,13 +890,6 @@ struct TimeFormReader {
             
             let base = table.makeNode()
             member = try crossWindow(list, after: base).adding(try pin(base, offset, after: start))
-        }
-        if let filter = union.granularity.filter, granularity.filter == nil {
-            let negated = Granularity(grid: granularity.grid, unit: granularity.unit, filter: filter.negated)
-            member = member.admitted(
-                where: [.alignment(node: start, origin: union.origin, union.granularity)],
-                unless: [[.alignment(node: start, origin: union.origin, negated)]]
-            )
         }
         guard let range = union.range else { return member }
         

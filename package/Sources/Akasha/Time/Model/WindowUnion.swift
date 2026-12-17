@@ -25,11 +25,6 @@ struct WindowUnion {
     let range: (first: Int, last: Int)?
     let edges: Edges
     
-    /// Every granule of the unit, those the filter does not admit as well.
-    var carrier: Granularity {
-        Granularity(grid: granularity.grid, unit: granularity.unit)
-    }
-    
     /// Whether the admitted granules have a first, so that none starts before every instant.
     var isBoundedBelow: Bool {
         range != nil
