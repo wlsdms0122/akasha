@@ -1,0 +1,42 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "batch": "02-jump.json",
+   "status": 0
+  },
+  {
+   "batch": "03-mood.json",
+   "status": 0
+  },
+  {
+   "ask": "record",
+   "input": "record-ev_a.json",
+   "status": 0,
+   "answer": "record-ev_a-answer.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "04-pair.json",
+   "status": 1,
+   "phase": "checks",
+   "reasons": "04-pair-reasons.json",
+   "limits_reached": []
+  },
+  {
+   "batch": "05-contra.json",
+   "status": 1,
+   "phase": "time",
+   "ids": [
+    "ev_calm",
+    "ev_jump",
+    "ev_mood",
+    "ev_x",
+    "st_x"
+   ]
+  }
+ ]
+}
