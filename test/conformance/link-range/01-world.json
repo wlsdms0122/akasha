@@ -1,0 +1,201 @@
+{
+ "rationale": "kai is born on day 1 of year 1, in a calendar of 100-day years; ev_x, of 10 days and starting somewhere in year 3, ends his first stage and starts his third from ev_y's stop; ev_y, of 20 days and starting somewhere in year 5, starts his second stage from ev_x's stop and ends it. His personal time at ev_q, on day 1 of year 10, in his third stage, is (end(ev_x) - born) + (end(ev_y) - start(ev_y)) + (q - start(ev_x)) = (q - born) + 10 + 20 days, wherever ev_x and ev_y lie (AKASHA-8, Stages and personal time)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "day",
+      "per": 100
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kai",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b3",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b5",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_a3"
+     },
+     {
+      "before": "ev_b3"
+     }
+    ],
+    "duration": {
+     "day": 10
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "ends": true,
+      "stage": "ev_born"
+     },
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "from": "ev_y"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_y",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_a5"
+     },
+     {
+      "before": "ev_b5"
+     }
+    ],
+    "duration": {
+     "day": 20
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "from": "ev_x"
+     },
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "ends": true,
+      "stage": "ev_y"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  }
+ ]
+}
