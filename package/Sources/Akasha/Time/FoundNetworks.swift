@@ -53,7 +53,7 @@ struct FoundNetworks {
         }
     }
     
-    // Adds the network, as its changes where the start is given and it records them since.
+    /// Adds the network, as its changes where the start is given and it records them since.
     mutating func append(_ network: SettledNetwork) {
         guard let start, let changed = network.matrix.changedCells else {
             networks.append(network.unrecorded)

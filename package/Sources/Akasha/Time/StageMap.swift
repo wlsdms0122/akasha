@@ -535,9 +535,9 @@ struct StageMap {
     }
     
     // MARK: - Private
-    // Reads the lived stretch of each participant entry with `lived`, with the stages the entry may mean and, where
-    // it may mean more than one, its pick node; then gives each reading of a stage the entry may mean, in each branch
-    // the event holds in, the stretch and the personal origins before and after it.
+    /// Reads the lived stretch of each participant entry with `lived`, with the stages the entry may mean and, where
+    /// it may mean more than one, its pick node; then gives each reading of a stage the entry may mean, in each branch
+    /// the event holds in, the stretch and the personal origins before and after it.
     private mutating func readStretches(of canon: Canon, entities: [String], table: PointTable) {
         for record in canon.records {
             guard case let .event(event) = record.form else { continue }

@@ -1,0 +1,64 @@
+{
+ "rationale": "angry from year 25, angry at year 20 and calm at year 30, all in the cave: in his personal order the anger lies at or before year 20, and calm at year 30 needs it after year 30, while inside the cave his personal time does not decrease, so the records allow no history (AKASHA-5, Fluents). Dropping a record removes its time constraints and keeps its change at a free point (AKASHA-1, Validation): ev_anger is dropped, as an anger anywhere at or before year 20 conflicts still; ev_calm is kept, as without it he may be angry from the start and calm from a change between years 20 and 30; ev_cave is kept, as without its stretch's constraints his personal time may fall from year 20 to year 30; ev_early, ev_late and both statements are kept, as each frees the anger to lie after year 30 or the calm reading before it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 25,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_angry",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "angry"
+     },
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calm",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "calm"
+     },
+     "at": "ev_late"
+    }
+   }
+  }
+ ]
+}

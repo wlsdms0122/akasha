@@ -27,7 +27,7 @@ struct FieldObject {
         names.filter { holds($0) }
     }
     
-    // The member `name`, which its form gives, where it holds one.
+    /// The member `name`, which its form gives, where it holds one.
     mutating func field(_ name: String) -> Field? {
         given.append(name)
         guard let value = object[name] else { return nil }

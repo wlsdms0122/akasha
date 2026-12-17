@@ -43,8 +43,8 @@ struct TrailedChoices {
     }
     
     // MARK: - Public
-    // Starts a check where the network had recorded `checked` changes: the slots due, in order, are those held without
-    // a number and those numbered by `numbers`, or every one held where `numbers` is `nil`.
+    /// Starts a check where the network had recorded `checked` changes: the slots due, in order, are those held without
+    /// a number and those numbered by `numbers`, or every one held where `numbers` is `nil`.
     mutating func startCheck(changed numbers: [Int]?, checked: Int) -> [Int] {
         var due = unnumbered
         unnumbered = []
@@ -87,7 +87,7 @@ struct TrailedChoices {
         return first?.slot
     }
     
-    // Adds the choices first, in order, each new.
+    /// Adds the choices first, in order, each new.
     mutating func add(_ choices: [SearchChoice]) {
         for choice in choices.reversed() {
             unnumbered.append(slots.count)
@@ -95,7 +95,7 @@ struct TrailedChoices {
         }
     }
     
-    // Holds the choice at the slot as `choice`, which keeps some of its children, under `number`.
+    /// Holds the choice at the slot as `choice`, which keeps some of its children, under `number`.
     mutating func keep(_ choice: SearchChoice, number: Int, at slot: Int) {
         let entry = slots[slot]
         guard entry.number != number || entry.choice.disjuncts.count != choice.disjuncts.count else { return }
@@ -109,13 +109,13 @@ struct TrailedChoices {
         }
     }
     
-    // Removes the choice at the slot.
+    /// Removes the choice at the slot.
     mutating func remove(at slot: Int) {
         trail.append((slot: slot, entry: slots[slot]))
         slots[slot].isHeld = false
     }
     
-    // Makes the choice at `position` in order, or each where it is `nil`, an ordinary choice, as new.
+    /// Makes the choice at `position` in order, or each where it is `nil`, an ordinary choice, as new.
     mutating func branch(at position: Int?) {
         let held = slots.indices.reversed().filter { slots[$0].isHeld }
         for slot in position.map({ [held[$0]] }) ?? held {
@@ -126,7 +126,7 @@ struct TrailedChoices {
         unnumbered.sort(by: >)
     }
     
-    // Takes back every change made since `mark`. A mark is taken with every choice held numbered.
+    /// Takes back every change made since `mark`. A mark is taken with every choice held numbered.
     mutating func undo(to mark: (trail: Int, slots: Int, checked: Int?)) {
         while trail.count > mark.trail {
             let change = trail.removeLast()
