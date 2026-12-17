@@ -28,6 +28,21 @@ struct Bound: Equatable {
         self.isStrict = isStrict
     }
     
+    /// The integer bound as a least where `isLeast`, and as a most elsewhere. Past `Int`'s range on the side it bounds
+    /// it is no bound, `nil`; past it on the other side it is held at `Int`'s end there, strict, which every value
+    /// still meets, as `DistanceBounds.sum` holds a path below `Int`'s range.
+    init?(_ bound: IntegerBound, isLeast: Bool) {
+        if let value = bound.value.intValue {
+            self.init(value, isStrict: bound.isStrict)
+            return
+        }
+        
+        let isAbove = bound.value.signum > 0
+        guard isAbove == isLeast else { return nil }
+        
+        self.init(isAbove ? Int.max : Int.min, isStrict: true)
+    }
+    
     // MARK: - Public
     /// Whether it allows less than `other`, which is unbounded where `nil`.
     func isTighter(than other: Bound?) -> Bool {

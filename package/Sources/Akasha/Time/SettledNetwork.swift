@@ -3,8 +3,9 @@
 //  Akasha
 //
 
-/// A network settled under a set of atoms: the bounds its differences leave, tightened again by each alignment, step,
-/// link and lattice of starts it holds until nothing changes. Changes made in place can be recorded and undone.
+/// A network settled under a set of atoms: the bounds its differences leave, with links held only where its linear
+/// relaxation has a real placement, tightened again by each alignment, step, link and lattice of starts it holds until
+/// nothing changes. Changes made in place can be recorded and undone.
 struct SettledNetwork {
     // MARK: - Property
     /// A point `undo(to:)` returns to.
@@ -23,6 +24,15 @@ struct SettledNetwork {
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
         rounded.isEmpty
+    }
+    
+    /// The links settled so far.
+    var links: [DifferenceLink] {
+        rounded.compactMap { atom in
+            guard case let .link(link) = atom else { return nil }
+            
+            return link
+        }
     }
     
     /// The point `undo(to:)` returns to.
@@ -66,14 +76,25 @@ struct SettledNetwork {
     }
     
     // MARK: - Public
-    /// How far `to` lies after `from` over the network's placements. Every atom is min-closed and max-closed, so where
-    /// settling ends with nothing left to change, the least of every node's bounds from node 0 is a placement, and so
-    /// is the most: those bounds are reached. A bound between two other nodes need not be, as the starts a node may lie
-    /// on leave gaps the bounds hold as one stretch, so each end is lowered to the furthest some placement reaches,
-    /// found by settling the network held past it.
+    /// How far `to` lies after `from` over the network's placements. Without links, every node's least bound from node
+    /// 0 is a placement, and so is its most (each atom is min-closed and max-closed); a bound between two other nodes
+    /// is lowered to the furthest a placement reaches, found by settling the network held past it, as granule starts
+    /// leave gaps. With links, it is held to the optima of the linear relaxation, its ends where it rounds by links
+    /// alone.
     func distance(from: Int, to: Int) -> DistanceRange {
         let bounds = matrix.distance(from: from, to: to)
-        guard !rounded.isEmpty, from != 0, to != 0, from != to else { return bounds }
+        guard !rounded.isEmpty, from != to else { return bounds }
+        
+        let links = links
+        var optimum: DistanceRange?
+        if !links.isEmpty {
+            var relaxation = LinearRelaxation(of: self, reading: [from, to])
+            optimum = relaxation.distance(from: from, to: to)
+        }
+        if let optimum, links.count == rounded.count {
+            return optimum
+        }
+        guard from != 0, to != 0 else { return optimum.map(bounds.intersected) ?? bounds }
         
         var network = owned(growingBy: 0)
         defer { network.release() }
@@ -85,8 +106,9 @@ struct SettledNetwork {
             
             return reversed.negated
         }
+        let range = DistanceRange(least: least, most: most)
         
-        return DistanceRange(least: least, most: most)
+        return optimum.map(range.intersected) ?? range
     }
     
     /// Whether it rounds by the same alignments, steps and links as `other`: with the same bounds, the two then leave
@@ -95,8 +117,9 @@ struct SettledNetwork {
         rounded.count == other.rounded.count && zip(rounded.reversed(), other.rounded.reversed()).allSatisfy(==)
     }
     
-    /// The network with the atoms settled onto it: tightened by their differences, then by rounds of tightening by
-    /// every alignment, step, link and lattice it holds until nothing changes. `nil` where no placement is left.
+    /// The network with the atoms settled onto it: tightened by their differences, checked by its linear relaxation
+    /// where it holds links, then tightened in rounds by every alignment, step, link and lattice it holds until nothing
+    /// changes. `nil` where no placement is left.
     func settled(_ atoms: [TimeAtom]) -> SettledNetwork? {
         var network = self
         
@@ -141,6 +164,11 @@ struct SettledNetwork {
         }
         // A settled network that no atom changed is settled still.
         guard isChanged else { return true }
+        
+        if rounded.contains(where: \.isLink) {
+            var relaxation = LinearRelaxation(of: self, reading: [])
+            guard relaxation.isFeasible() else { return false }
+        }
         
         // Past `tightening_rounds` rounds the network is taken as settled, its bounds still holding in every placement.
         let limits = ResourceLimits.current

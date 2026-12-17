@@ -33,6 +33,23 @@ enum TimeAtom: Equatable {
         return true
     }
     
+    var isLink: Bool {
+        guard case .link = self else { return false }
+        
+        return true
+    }
+    
+    /// Whether it is a difference or a link: a linear condition over the reals.
+    var isLinear: Bool {
+        switch self {
+        case .difference, .link:
+            return true
+            
+        case .alignment, .step, .never, .unknown:
+            return false
+        }
+    }
+    
     /// The nodes the condition reads.
     var nodes: [Int] {
         switch self {

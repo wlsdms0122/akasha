@@ -31,6 +31,14 @@ struct DistanceRange: Equatable {
         return DistanceRange(least: least, most: most)
     }
     
+    /// The range within both, each side the tighter of theirs.
+    func intersected(with other: DistanceRange) -> DistanceRange {
+        let least = [least, other.least].compactMap { $0 }.max { isBelow($0, $1) }
+        let most = [most, other.most].compactMap { $0 }.min { $0.isTighter(than: $1) }
+        
+        return DistanceRange(least: least, most: most)
+    }
+    
     /// How far a point lies after another, where this is how far the first lies after some point and `other` how far
     /// the second does, each anywhere within its range whatever the other's distance; unbounded on a side past `Int`'s
     /// range.
