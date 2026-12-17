@@ -33,5 +33,15 @@ struct Commentary {
         return read
     }
     
+    /// Sets the count to none.
+    mutating func reset() {
+        six = 0
+    }
+    
+    /// The count negated.
+    static prefix func - (operand: Commentary) -> Int {
+        -operand.six
+    }
+    
     // MARK: - Private
 }
