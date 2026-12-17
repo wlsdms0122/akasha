@@ -1,0 +1,73 @@
+{
+ "rationale": "kael grows angry after ev_open and is calm again at noon of the next day, and is not angry at any night",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_calm",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 2,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "calm"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_anger",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_open"
+     },
+     {
+      "before": "ev_calm"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kael",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "kael",
+       "key": "mood",
+       "value": "angry"
+      },
+      "at": {
+       "part": "night"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

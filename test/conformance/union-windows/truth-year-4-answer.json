@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "label": "kael is not angry at any night",
+      "truth": "false"
+    },
+    {
+      "label": "ida exists in no month 2",
+      "truth": "false"
+    },
+    {
+      "label": "ida is not 0 at any night",
+      "truth": "false"
+    },
+    {
+      "label": "kael does not know of the poisoning in any month 2",
+      "truth": "false"
+    },
+    {
+      "label": "mara is in the town at no night",
+      "truth": "false"
+    },
+    {
+      "label": "kael is not angry at any night of a month 2",
+      "truth": "undecided"
+    }
+  ]
+}

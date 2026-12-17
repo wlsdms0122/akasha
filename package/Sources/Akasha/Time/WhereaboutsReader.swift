@@ -419,10 +419,10 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
-    /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
-    /// may mean there or where another stage holds them: each stay at a place `place` may contain misses the window,
-    /// and the stage's position fails at each instant of it, a rule of the book. A stay whose place lies in a mover is
-    /// read through the mover's chain of stays (`chained`).
+    /// Where `located` fails at every instant of a window, in each stage the reference may mean there or where another
+    /// stage holds them: each stay at a place `place` may contain misses the window, and the stage's position fails at
+    /// each instant of it, a rule of the book. A stay whose place lies in a mover is read through the mover's chain of
+    /// stays (`chained`).
     private func failing(
         _ entity: String,
         stage: String?,
@@ -431,10 +431,15 @@ struct WhereaboutsReader {
     ) -> [TimeConstraint] {
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: entity, stage: stage, in: window) {
+            // The definitions of the nodes the readings make lie at the top, so the rules read the nodes as well.
+            let others = reading.others.constraint
+            constraints += reading.others.definitions
             for stay in stays(of: reading.key) where isMet(place, stay, reading.key) {
-                let missed = misses(reading.window, stay)
+                let outside = misses(reading.window, stay)
+                constraints += outside.definitions
+                let missed = outside.constraint
                     .or(meaning(stay, reading.key, isNegated: true))
-                    .or(reading.others)
+                    .or(others)
                 guard
                     stay.place != reading.key.entity,
                     case let .mover(mover) = containment.climb(from: stay.place, to: place)
@@ -445,7 +450,7 @@ struct WhereaboutsReader {
                 
                 constraints += chained(place, over: reading.window, through: [stay], missed: missed, mover: mover)
             }
-            let rule = PositionRule(place: place, window: reading.window, missed: reading.others, chain: [])
+            let rule = PositionRule(place: place, window: reading.window, missed: others, chain: [])
             constraints += book.binding(reading.key, in: choices.branch, by: rule) {
                 meeting($0, of: reading.key, at: $1, anchor: $2, position: $3)
             }
@@ -473,7 +478,9 @@ struct WhereaboutsReader {
         var constraints: [TimeConstraint] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
             for stay in stays(of: key) where isMet(place, stay, key) {
-                var apart = missed.or(meaning(stay, key, isNegated: true)).or(misses(window, stay))
+                let outside = misses(window, stay)
+                constraints += outside.definitions
+                var apart = missed.or(meaning(stay, key, isNegated: true)).or(outside.constraint)
                 for link in chain {
                     apart = apart.or(link.interval.misses(stay.interval))
                 }
@@ -737,7 +744,9 @@ struct WhereaboutsReader {
         anchor: TimePoint?,
         position: Int
     ) -> DefinitionalForm {
-        var outside = rule.missed.or(rule.window.misses(from: node, to: node))
+        let instant = StayInterval(from: node, ending: StayEnding(node: node, atoms: []))
+        let missed = rule.window.misses(instant, reader: self.reader)
+        var outside = rule.missed.or(missed.constraint)
         if !rule.chain.isEmpty {
             outside = outside.or(TimeConstraint(map.holding(key, from: node, to: node)).negation())
         }
@@ -748,7 +757,7 @@ struct WhereaboutsReader {
         reader.place(position, of: key, allowed: .always)
         let met = outside.or(failing(key, place: rule.place, at: position, within: reader))
         
-        return DefinitionalForm(met, definitions: reader.definitions.constraints)
+        return DefinitionalForm(met, definitions: missed.definitions + reader.definitions.constraints)
     }
     
     /// That the rank `rank` lies below the rank of `outer` at the instant `node`, or, not strict, at most at it, or
@@ -885,21 +894,8 @@ struct WhereaboutsReader {
     }
     
     /// Where no instant of the window lies in the stay.
-    private func misses(_ window: StageWindow, _ stay: Whereabout) -> TimeConstraint {
-        if let from = stay.from, let to = stay.to, stay.isCut == nil {
-            return window.misses(from: from, to: to)
-        }
-        
-        var result = window.emptiness()
-        if let from = stay.from {
-            result = result.or(window.precedes(PersonalPoint(node: from, origin: window.origin), isStrict: true))
-        }
-        if let ending = stay.ending {
-            let follows = window.follows(PersonalPoint(node: ending.node, origin: window.origin), isStrict: true)
-            result = result.or(TimeConstraint(ending.atoms).and(follows))
-        }
-        
-        return result
+    private func misses(_ window: StageWindow, _ stay: Whereabout) -> DefinitionalForm {
+        window.misses(stay.interval, reader: reader)
     }
     
     /// Where `node` lies nearer to the stay than the travel time between its place and `place`, a trip from `node` to

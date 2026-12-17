@@ -1,0 +1,63 @@
+{
+ "rationale": "ida is born after ev_poison and dies on day 10 of month 3 of year 1, and exists on no day 5 of any month",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "after": "ev_poison"
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "ida",
+       "at": {
+        "at": {
+         "day": 5
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
