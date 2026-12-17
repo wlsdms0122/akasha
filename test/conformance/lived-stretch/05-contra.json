@@ -1,0 +1,40 @@
+{
+ "rationale": "mira is angry at ev_x on day 10 of month 1, when she is calm until month 2 in every history, so the records allow no history (AKASHA-5, Fluents). ev_jump is in the set: dropped, its stretch may lie between ev_x and ev_mood with any length in her time (AKASHA-1, Validation)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_x",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "mood",
+      "value": "angry"
+     },
+     "at": "ev_x"
+    }
+   }
+  }
+ ]
+}

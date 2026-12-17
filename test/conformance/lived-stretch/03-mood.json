@@ -1,0 +1,21 @@
+{
+ "rationale": "mira is angry at ev_a, so ev_a lies at or after ev_mood in her personal order, which is world order before the stretch: ev_a lies from month 2 on",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mood",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "mood",
+      "value": "angry"
+     },
+     "at": "ev_a"
+    }
+   }
+  }
+ ]
+}

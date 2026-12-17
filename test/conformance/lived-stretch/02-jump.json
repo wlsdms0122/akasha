@@ -1,0 +1,32 @@
+{
+ "rationale": "a lived stretch of mira in month 6, after every point the questions read, of no length in world time and ten years in hers (AKASHA-8, Personal time): it changes no range or truth below",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_jump",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 6,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "lived": {
+       "year": 10
+      }
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

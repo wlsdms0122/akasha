@@ -57,7 +57,7 @@ struct KnowingPoint {
     // MARK: - Public
     /// The lapse where the start is read as `reading`: in the same stage, so from the same personal origin.
     func lapse(at reading: PersonalPoint) -> PersonalPoint? {
-        lapse.map { PersonalPoint(node: $0, origin: reading.origin) }
+        lapse.map { reading.moved(to: $0) }
     }
     
     // MARK: - Private

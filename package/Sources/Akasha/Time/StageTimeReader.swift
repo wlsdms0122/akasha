@@ -61,7 +61,9 @@ struct StageTimeReader {
         for (index, participant) in (event.participants ?? []).enumerated() {
             let from = participant.from == nil ? start : table.node(.entry(id, index: index, .start))
             let to = participant.to == nil ? end : table.node(.entry(id, index: index, .end))
-            if let constraint = held(participant.entity, stage: participant.stage, at: id, from: from, to: to) {
+            if let stretch = map.stretch(at: id, entry: index) {
+                constraints += stretching(stretch)
+            } else if let constraint = held(participant.entity, stage: participant.stage, at: id, from: from, to: to) {
                 constraints.append(constraint)
             }
             if let place = participant.place {
@@ -106,7 +108,7 @@ struct StageTimeReader {
     /// there holds no stage at it.
     func existing(_ entity: String, stage: String?, at point: StagePoint, isNegated: Bool) -> [TimeConstraint] {
         let stages = map.stages(meant: entity, stage: stage, at: nil)
-        let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
+        let guards = stages.map { TimeFormula.all(map.holding($0, from: point.node, to: point.node).map { .atom($0) }) }
         var result = picking(guards, bodies: guards.map { _ in [] }, point: point, isNegated: isNegated)
         for container in containers(of: entity) {
             let holding = held(container, at: point.node)
@@ -206,24 +208,11 @@ struct StageTimeReader {
         return holding.negation().or(TimeConstraint(alternatives: others))
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
-    /// event holds in, the stop of its reading there is the event's end, and the origin and the rank there are the
-    /// stop's (`StageMap`).
-    func stopping(_ entity: String, at event: String, as key: StageKey) -> [TimeAtom] {
-        let start = table.node(.event(event, .start))
-        let end = table.node(.event(event, .end))
+    /// Where the stop of `entity` in `event` is that of the stage `key` (`stopping(_:at:as:)`).
+    func stopping(_ entity: String, at event: String, as key: StageKey) -> TimeConstraint {
+        let read = stopParts(entity, at: event, as: key)
         
-        return map.branches(of: event).flatMap { branch in
-            var atoms = map.holding(key, in: branch, from: start, to: end)
-            guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
-            
-            atoms += equal(stop, end)
-            if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
-                atoms += equal(lag, frame.origin)
-            }
-            
-            return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
-        }
+        return TimeConstraint(formula: .all(read.atoms.map { .atom($0) } + read.lags))
     }
     
     /// The personal times a reference to `entity` may read at `node`: in the stage `stage` names, in the one an event's
@@ -243,14 +232,22 @@ struct StageTimeReader {
         event: String?
     ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
         let stages = map.stages(meant: entity, stage: stage, at: event)
-        var lines = stages.compactMap { key in
-            map.frames[key].map { (point: PersonalPoint(node: node, origin: $0.origin), line: map.line(of: key)) }
+        var lines = stages.flatMap { key in
+            let line = map.line(of: key)
+            
+            return map.personal(at: node, in: key).map { (point: $0, line: line) }
         }
         if stage == nil, stages.count > 1 {
-            lines += stages.compactMap { key in
-                guard let frame = map.frames[key], let stop = frame.stop, map.isContinued(key) else { return nil }
+            lines += stages.flatMap { key in
+                guard let frame = map.frames[key], let stop = frame.stop, map.isContinued(key) else {
+                    return [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]()
+                }
                 
-                return (point: PersonalPoint(node: stop, origin: frame.origin), line: map.line(of: key))
+                let line = map.line(of: key)
+                
+                return map.lastOrigins(of: key, in: map.branch).map { last in
+                    (point: PersonalPoint(node: stop, origin: last.origin, condition: last.condition), line: line)
+                }
             }
         }
         
@@ -281,14 +278,16 @@ struct StageTimeReader {
         }
         guard !stages.isEmpty, counted.isEmpty || counted.count == stages.count else { return nil }
         
-        var readings = counted.map { PersonalPoint(node: node, origin: $0.frame.origin) }
+        var readings = counted.flatMap { map.reading(in: $0.branch).personal(at: node, in: $0.key) }
         if stage == nil, stages.count > 1 {
-            readings += counted.compactMap { counted in
+            readings += counted.flatMap { counted in
                 guard let stop = counted.frame.stop, map.reading(in: counted.branch).isContinued(counted.key) else {
-                    return nil
+                    return [PersonalPoint]()
                 }
                 
-                return PersonalPoint(node: stop, origin: counted.frame.origin)
+                return map.lastOrigins(of: counted.key, in: counted.branch).map { last in
+                    PersonalPoint(node: stop, origin: last.origin, condition: last.condition)
+                }
             }
         }
         
@@ -494,7 +493,6 @@ struct StageTimeReader {
             // No age is below the first granule's, so that one fails everywhere.
             guard value >= reader.firstAge(in: calendar) else { return [] }
             guard
-                map.tracksPersonalTime(of: entity),
                 let count = try? reader.ageCount(in: calendar),
                 let distances = try? count.distances(at: value),
                 let backLeast = try? distances.lowerBound.negated(),
@@ -505,6 +503,12 @@ struct StageTimeReader {
             
             var constraints = [TimeConstraint(window.definitions)]
             for reading in readings(of: entity, stage: stage, in: window) {
+                // Over a lived stretch the window's instants have no personal time of one origin.
+                guard map.frames[reading.key]?.stretches.isEmpty == true else {
+                    constraints.append(.unknown)
+                    continue
+                }
+                
                 let origin = reading.window.origin
                 let held: HeldGranule?
                 do {
@@ -732,11 +736,80 @@ struct StageTimeReader {
     /// The stop and the stops before it that may share a stage with it are those of the stages one of their ways
     /// (`StageMap.stopChoices(of:at:)`) gives, as `stopping(_:at:as:)` gives each.
     private func stopping(_ entity: String, at event: String) -> TimeConstraint {
-        let ways = map.stopChoices(of: entity, at: event)
+        let ways = map.stopChoices(of: entity, at: event).map { way in
+            way.sorted { $0.key < $1.key }.map { stopParts(entity, at: $0.key, as: $0.value) }
+        }
+        guard ways.contains(where: { way in way.contains { !$0.lags.isEmpty } }) else {
+            return TimeConstraint(alternatives: ways.map { way in way.flatMap(\.atoms) })
+        }
         
-        return TimeConstraint(alternatives: ways.map { way in
-            way.sorted { $0.key < $1.key }.flatMap { stopping(entity, at: $0.key, as: $0.value) }
-        })
+        return TimeConstraint(formula: .any(ways.map { way in
+            .all(way.flatMap { read in read.atoms.map { .atom($0) } + read.lags })
+        }))
+    }
+    
+    /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
+    /// event holds in, the stop of its reading there is the event's end, and the rank there is the stop's (`StageMap`).
+    /// The stop's origin there is the reading's, in `atoms`, or, where the reading may hold a lived stretch, the one
+    /// after its stretches (`StageMap.lastOrigins(of:in:)`), in `lags`.
+    private func stopParts(
+        _ entity: String,
+        at event: String,
+        as key: StageKey
+    ) -> (atoms: [TimeAtom], lags: [TimeFormula]) {
+        let start = table.node(.event(event, .start))
+        let end = table.node(.event(event, .end))
+        var lags: [TimeFormula] = []
+        let atoms = map.branches(of: event).flatMap { branch in
+            var atoms = map.holding(key, in: branch, from: start, to: end)
+            guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
+            
+            atoms += equal(stop, end)
+            if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
+                if frame.stretches.isEmpty {
+                    atoms += equal(lag, frame.origin)
+                } else {
+                    lags.append(.any(map.lastOrigins(of: key, in: branch).map { last in
+                        .all(equal(lag, last.origin).map { .atom($0) } + [last.condition])
+                    }))
+                }
+            }
+            
+            return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
+        }
+        
+        return (atoms: atoms, lags: lags)
+    }
+    
+    /// The participant entry's stage holds its lived stretch, the stage its `stage` names or, where it may mean more
+    /// than one, the one its pick names, in every branch its event holds in; and in each reading of a stage it may
+    /// mean, personal time grows over it as `StageMap.stretching(_:in:at:lasting:)` gives.
+    private func stretching(_ stretch: LivedStretch) -> [TimeConstraint] {
+        let branches = map.branches(of: stretch.event)
+        var constraints = [TimeConstraint(alternatives: stretch.stages.map { key in
+            stretch.picking(key) + branches.flatMap {
+                map.holding(key, in: $0, from: stretch.start, to: stretch.end)
+            }
+        })]
+        let range: DistanceRange
+        do {
+            range = try reader.lasting(stretch.span)
+        } catch {
+            return [.never]
+        }
+        
+        for branch in branches {
+            for key in stretch.stages {
+                guard let index = map.frame(of: key, in: branch)?.stretches.firstIndex(where: { $0.stretch == stretch })
+                else {
+                    continue
+                }
+                
+                constraints.append(map.stretching(key, in: branch, at: index, lasting: range))
+            }
+        }
+        
+        return constraints
     }
     
     /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
@@ -749,8 +822,6 @@ struct StageTimeReader {
         from stops: [String],
         lived: SpanRange?
     ) -> [TimeConstraint] {
-        guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
-        
         let range: DistanceRange
         do {
             range = try lived.map { span throws(TimeOverflow) in try reader.lasting(span) }
@@ -819,7 +890,6 @@ struct StageTimeReader {
         switch proposition {
         case let .age(entity, stage, value, at, calendar):
             guard
-                map.tracksPersonalTime(of: entity),
                 let point = point(of: at, isNegated: isNegated),
                 let count = try? reader.ageCount(in: calendar)
             else {
@@ -828,25 +898,33 @@ struct StageTimeReader {
             
             let stages = map.stages(meant: entity, stage: stage, at: nil)
             var definitions: [TimeAtom] = []
+            var guards: [TimeFormula] = []
             var bodies: [[TimeAtom]] = []
             for key in stages {
-                let aged = aging(key, at: point.node, value, count)
-                definitions += aged.definitions
-                bodies.append(aged.atoms)
+                let holding = map.holding(key, from: point.node, to: point.node).map { TimeFormula.atom($0) }
+                for (index, personal) in map.personal(at: point.node, in: key).enumerated() {
+                    let aged = aging(key, at: personal, value, count)
+                    if index == 0 {
+                        definitions += aged.definitions
+                    }
+                    guards.append(.all(holding + [personal.condition]))
+                    bodies.append(aged.atoms)
+                }
             }
             let picked = picking(
-                stages.map { map.holding($0, from: point.node, to: point.node) },
+                guards,
                 bodies: bodies,
                 point: point,
-                isNegated: isNegated
+                isNegated: isNegated,
+                outside: TimeConstraint(alternatives: stages.map {
+                    map.holding($0, from: point.node, to: point.node)
+                }).negation()
             )
             
             // The bases ages are counted from hold on either side.
             return definitions.isEmpty ? picked : TimeConstraint(definitions).and(picked)
             
         case let .lived(entity, stage, from, to, value):
-            guard map.tracksPersonalTime(of: entity) else { return .unknown }
-            
             return living(
                 entity,
                 stage: stage,
@@ -864,46 +942,69 @@ struct StageTimeReader {
     /// One alternative for each stage the reference may mean: the stage holds the point (`guards`) and the proposition
     /// holds in it (`bodies`). Negated: no stage holds the point, or one does and the proposition fails in it.
     private func picking(
-        _ guards: [[TimeAtom]],
+        _ guards: [TimeFormula],
         bodies: [[TimeAtom]],
         point: StagePoint,
         isNegated: Bool,
         outside: TimeConstraint? = nil
     ) -> TimeConstraint {
         guard isNegated else {
-            return TimeConstraint(alternatives: zip(guards, bodies).map { point.atoms + $0 + $1 })
+            return TimeConstraint(formula: .any(zip(guards, bodies).map { holding, body in
+                .all(point.atoms.map { .atom($0) } + [holding] + body.map { .atom($0) })
+            }))
         }
         
-        var result = outside ?? TimeConstraint(alternatives: guards).negation()
+        var result = outside ?? TimeConstraint(formula: .any(guards)).negation()
         for (holding, body) in zip(guards, bodies) {
-            result = result.or(TimeConstraint(holding).and(TimeConstraint(body).negation()))
+            result = result.or(TimeConstraint(formula: holding).and(TimeConstraint(body).negation()))
         }
         
         return result
     }
     
-    /// The stage is `value` at `node` as `count` counts it: the node lies from `value` less the first age lengths
-    /// after the base up to, not including, one more, and, where the base is the start of a granule holding the
-    /// personal origin, not before the origin. `definitions` place the base, and hold whether or not the age does.
+    /// The stage is `value` at the personal point as `count` counts it: its personal time is from `value` less the
+    /// first age lengths after the base, read from the stage's origin, up to, not including, one more, and, where the
+    /// base is the start of a granule holding the origin, not below 0. `definitions` place the base, and hold whether
+    /// or not the age does.
     private func aging(
         _ key: StageKey,
-        at node: Int,
+        at point: PersonalPoint,
         _ value: Int,
         _ count: AgeCount
     ) -> (atoms: [TimeAtom], definitions: [TimeAtom]) {
         guard let origin = map.frames[key]?.origin else { return (atoms: [.unknown], definitions: []) }
         
+        let node = point.node
         do {
             guard let distances = try count.distances(at: value) else { return (atoms: [.never], definitions: []) }
             
             let held = try reader.ageBase(of: origin, counted: count)
             let base = held?.start ?? origin
-            var atoms: [TimeAtom] = [
-                .difference(from: node, to: base, most: Bound(try distances.lowerBound.negated())),
-                .difference(from: base, to: node, most: Bound(distances.upperBound, isStrict: true))
-            ]
+            var atoms: [TimeAtom]
+            if point.origin == origin {
+                atoms = [
+                    .difference(from: node, to: base, most: Bound(try distances.lowerBound.negated())),
+                    .difference(from: base, to: node, most: Bound(distances.upperBound, isStrict: true))
+                ]
+            } else if held == nil {
+                atoms = [
+                    .difference(from: node, to: point.origin, most: Bound(try distances.lowerBound.negated())),
+                    .difference(from: point.origin, to: node, most: Bound(distances.upperBound, isStrict: true))
+                ]
+            } else {
+                atoms = [.link(DifferenceLink(
+                    from: point.origin,
+                    to: node,
+                    baseFrom: origin,
+                    baseTo: base,
+                    range: DistanceRange(
+                        least: Bound(distances.lowerBound),
+                        most: Bound(distances.upperBound, isStrict: true)
+                    )
+                ))]
+            }
             if held != nil {
-                atoms.append(.difference(from: node, to: origin, most: Bound(0)))
+                atoms.append(.difference(from: node, to: point.origin, most: Bound(0)))
             }
             
             return (atoms: atoms, definitions: held?.atoms ?? [])
@@ -913,8 +1014,8 @@ struct StageTimeReader {
     }
     
     /// Personal time at `to` less that at `from`, each in a stage holding its point, lasts as long as the span: a
-    /// distance where both are read in one stage, and a link of the two stages' origins otherwise. It fails where no
-    /// stage holds either point.
+    /// distance where both are read from one personal origin (`StageMap.personal(at:in:)`), and a link of the two
+    /// origins otherwise. It fails where no stage holds either point.
     private func living(
         _ entity: String,
         stage: String?,
@@ -931,21 +1032,26 @@ struct StageTimeReader {
         }
         
         let stages = map.stages(meant: entity, stage: stage, at: nil)
-        var guards: [[TimeAtom]] = []
+        let atFrom = stages.map { map.personal(at: from, in: $0) }
+        let atTo = stages.map { map.personal(at: to, in: $0) }
+        var guards: [TimeFormula] = []
         var bodies: [[TimeAtom]] = []
-        for first in stages {
-            for second in stages {
-                guard let earlier = map.frames[first], let later = map.frames[second] else { continue }
-                
-                let link = DifferenceLink(
-                    from: later.origin,
-                    to: to,
-                    baseFrom: earlier.origin,
-                    baseTo: from,
-                    range: range
-                )
-                guards.append(map.holding(first, from: from, to: from) + map.holding(second, from: to, to: to))
-                bodies.append(first == second ? lasting(range, from: from, to: to) : [.link(link)])
+        for (first, earlier) in zip(stages, atFrom) {
+            for (second, later) in zip(stages, atTo) {
+                let holding = map.holding(first, from: from, to: from) + map.holding(second, from: to, to: to)
+                for start in earlier {
+                    for end in later {
+                        let link = DifferenceLink(
+                            from: end.origin,
+                            to: to,
+                            baseFrom: start.origin,
+                            baseTo: from,
+                            range: range
+                        )
+                        guards.append(.all(holding.map { .atom($0) } + [start.condition, end.condition]))
+                        bodies.append(start.origin == end.origin ? lasting(range, from: from, to: to) : [.link(link)])
+                    }
+                }
             }
         }
         var outside: TimeConstraint?
