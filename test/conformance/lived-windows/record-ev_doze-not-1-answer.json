@@ -1,0 +1,49 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 2
+    },
+    "latest": {
+      "day": 1,
+      "hour": 1,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "duration": {
+      "hour": 8640
+    },
+    "id": "ev_doze",
+    "participants": [
+      {
+        "entity": "ren",
+        "lived": {
+          "hour": 86400
+        }
+      }
+    ],
+    "summary": "s",
+    "time": {
+      "after": "ev_ren"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 1
+    },
+    "latest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 2
+    }
+  }
+}

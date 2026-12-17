@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "label": "ida is 5 at ev_y, with the personal times that ground it",
+   "proposition": {
+    "age": {
+     "entity": "ida",
+     "value": 5,
+     "at": "ev_y"
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

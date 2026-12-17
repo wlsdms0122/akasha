@@ -1,0 +1,80 @@
+{
+ "items": [
+  {
+   "label": "ida is 5 at some instant of a month 9",
+   "proposition": {
+    "age": {
+     "entity": "ida",
+     "value": 5,
+     "at": {
+      "at": {
+       "month": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 5 at no instant of a month 9",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 5,
+      "at": {
+       "at": {
+        "month": 9
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 1 at no instant of a month 7",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 1,
+      "at": {
+       "at": {
+        "month": 7
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 1 at some instant of a month 7",
+   "proposition": {
+    "age": {
+     "entity": "ida",
+     "value": 1,
+     "at": {
+      "at": {
+       "month": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 3 at no instant of a month 1",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 3,
+      "at": {
+       "at": {
+        "month": 1
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

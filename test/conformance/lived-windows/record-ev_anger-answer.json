@@ -1,0 +1,39 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": null
+  },
+  "record": {
+    "duration": {
+      "hour": 0
+    },
+    "effects": [
+      {
+        "entity": "ren",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      }
+    ],
+    "id": "ev_anger",
+    "summary": "s",
+    "time": {
+      "after": "ev_ren"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 30,
+      "hour": 23,
+      "month": 12,
+      "year": 2
+    },
+    "latest": null
+  }
+}

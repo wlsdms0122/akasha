@@ -471,10 +471,10 @@ struct StageTimeReader {
     }
     
     /// Where `exists` or `age` fails at every instant of a window; `nil` for any other proposition or `at`, which
-    /// `reading` reads. A place exists only where the places that contain it do, so it fails where no instant of the
-    /// window lies in a stage it may mean and in a stage of each place up its chain to the first mover
-    /// (`StageWindow.missing(each:)`), and, past that mover, where every place that may contain it there holds every
-    /// instant or none lies in a stretch of `stretches(past:apart:passed:)`, its stays alone.
+    /// `reading` reads. A place exists only where the places that contain it do: no instant of the window lies in a
+    /// stage it may mean and of each place up its chain to the first mover (`StageWindow.missing(each:)`), nor past it
+    /// in a stretch of `stretches(past:apart:passed:)`. An age fails where no instant's personal time lies in its
+    /// granule, in each stage the reference may mean (`StageMap.misses`).
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -518,12 +518,6 @@ struct StageTimeReader {
             
             var constraints = [TimeConstraint(window.definitions)]
             for reading in readings(of: entity, stage: stage, in: window) {
-                // Over a lived stretch the window's instants have no personal time of one origin.
-                guard map.frames[reading.key]?.stretches.isEmpty == true else {
-                    constraints.append(.unknown)
-                    continue
-                }
-                
                 let origin = reading.window.origin
                 let held: HeldGranule?
                 do {
@@ -544,14 +538,16 @@ struct StageTimeReader {
                 // The first granule counted from before the personal origin holds the age from the origin on, as
                 // personal time below 0 has none.
                 let start = base != origin && distances.lowerBound == 0 ? origin : young
-                let missed = reading.window.misses(
+                let missed = map.misses(
+                    reading.window,
+                    in: reading.key,
                     from: [PersonalPoint(node: start, origin: origin)],
                     absent: .never,
                     ends: [(reading: PersonalPoint(node: old, origin: origin), given: .always)],
                     isEndedEarlier: false,
                     reader: reader
                 )
-                constraints += missed.or(reading.others).constraints
+                constraints += missed.flatMap { $0.or(reading.others).constraints }
             }
             
             return constraints

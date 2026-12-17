@@ -1,0 +1,67 @@
+{
+ "rationale": "the three together: from month 8 her course is 3 or more, and in month 12 below 3, so no course has all three",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 2,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 1,
+       "at": {
+        "at": {
+         "year": 2,
+         "month": 8
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 3,
+       "at": {
+        "at": {
+         "year": 2,
+         "month": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -5,9 +5,9 @@
 
 /// Reads a `fluent` proposition as one alternative for each reading of the point, in which each change may have any of
 /// its readings (`StageMap.personal(at:in:)`); failing at every instant of a time `at` is read over its `StageWindow`
-/// (`StageTimeReader.window(of:)`). It is not read where the line, or whether a change counts on it, is not known
-/// (`StageTimeReader.readings(of:stage:at:event:on:)`), where the time has no window, nor failing over a window in a
-/// stage that may hold a lived stretch.
+/// (`StageTimeReader.window(of:)`), in a stage with lived stretches over each part and stretch (`StageMap.misses`).
+/// It is not read where the line, or whether a change counts on it, is not known
+/// (`StageTimeReader.readings(of:stage:at:event:on:)`), nor where the time has no window.
 struct FluentTimeReader {
     // MARK: - Property
     /// Each event with its `effects` as the record writes them.
@@ -122,11 +122,7 @@ struct FluentTimeReader {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
-            guard
-                map.frames[reading.key]?.stretches.isEmpty == true,
-                let line = map.line(of: reading.key),
-                let changes = changes(of: fluent, on: line)
-            else {
+            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else {
                 constraints.append(.unknown)
                 continue
             }
@@ -134,35 +130,38 @@ struct FluentTimeReader {
             func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
                 changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
             }
+            func missed(
+                from starts: [PersonalPoint?],
+                absent: TimeConstraint,
+                ends: [(reading: PersonalPoint?, given: TimeConstraint)],
+                isEndedEarlier: Bool
+            ) -> [DefinitionalForm] {
+                map.misses(
+                    reading.window,
+                    in: reading.key,
+                    from: starts,
+                    absent: absent,
+                    ends: ends,
+                    isEndedEarlier: isEndedEarlier,
+                    reader: reader
+                )
+            }
             let stops = ends(changes.filter { !$0.isStart })
-            var stretches = [reading.window.misses(
-                from: [nil],
-                absent: initial,
-                ends: ends(changes),
-                isEndedEarlier: true,
-                reader: reader
-            )]
+            var stretches = missed(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
             let hasLapse = changes.contains { $0.lapse != nil }
             for (index, start) in changes.enumerated() where start.isStart {
                 guard hasLapse else {
-                    stretches.append(reading.window.misses(
-                        from: start.readings,
-                        absent: .never,
-                        ends: stops,
-                        isEndedEarlier: false,
-                        reader: reader
-                    ))
+                    stretches += missed(from: start.readings, absent: .never, ends: stops, isEndedEarlier: false)
                     continue
                 }
                 
                 for startReading in start.readings {
-                    stretches.append(reading.window.misses(
+                    stretches += missed(
                         from: [startReading],
                         absent: .never,
                         ends: stops + lapses(cutting: index, at: startReading, among: changes),
-                        isEndedEarlier: false,
-                        reader: reader
-                    ))
+                        isEndedEarlier: false
+                    )
                 }
             }
             for stretch in stretches {

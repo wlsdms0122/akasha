@@ -42,6 +42,17 @@ struct StageWindow {
         )
     }
     
+    /// Its instants after each of `lowers` and before each of `uppers` as well, read in the personal time of `origin`.
+    func narrowed(after lowers: [Edge], before uppers: [Edge], from origin: Int) -> StageWindow {
+        StageWindow(
+            definitions: definitions,
+            lowers: self.lowers + lowers,
+            uppers: self.uppers + uppers,
+            origin: origin,
+            union: union
+        )
+    }
+    
     /// Where it holds no instant: of an interval, an upper bound lies before a lower one.
     func emptiness(reader: TimeFormReader) -> DefinitionalForm {
         if let union {
