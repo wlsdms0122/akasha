@@ -1,0 +1,40 @@
+{
+ "rationale": "An event of february 1 that does not start in the night of a day 31, which runs into it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "at": {
+         "day": 31
+        },
+        "part": "night"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
