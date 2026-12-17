@@ -308,9 +308,9 @@ struct RecordTimeReader {
         }
     }
     
-    /// What `read` gives, the positions its readings read, the rules they make and the personal times they read inside
-    /// lived stretches beyond the records' made for it alone: the readings of one search read one position at one
-    /// instant and one course, and each search starts from the records'.
+    /// What `read` gives, the positions its readings read, the rules they make and the splits of a course they read
+    /// beyond the records' made for it alone: the readings of one search read one position at one instant and one
+    /// course, and each search starts from the records'.
     func scoped<Result>(_ read: () -> Result) -> Result {
         book.scoped { map.scoped(read) }
     }

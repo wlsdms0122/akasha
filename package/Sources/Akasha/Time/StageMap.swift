@@ -225,8 +225,8 @@ struct StageMap {
         return map
     }
     
-    /// What `read` gives, the personal times it reads inside lived stretches beyond those read before it made for it
-    /// alone (`LivedStretchInterior.scoped(_:)`).
+    /// What `read` gives, the splits of the course it reads inside lived stretches made for it alone
+    /// (`LivedStretchInterior.scoped(_:)`).
     func scoped<Result>(_ read: () -> Result) -> Result {
         interior.scoped(read)
     }
