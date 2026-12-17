@@ -6,12 +6,12 @@
 /// How a search for a placement of a network ends.
 enum SearchOutcome: Equatable {
     // MARK: - Property
-    /// A placement is shown to exist: built, or, for a network of differences and links alone closed exactly, by
-    /// its linear relaxation having a real one.
+    /// A placement is shown to exist: built, or, for a network closed exactly, by its linear relaxation having a
+    /// real one, on the starts of its alignments and steps where it holds any (`RelaxationBranchAndBound`).
     case found
     /// Every choice was visited and none leaves a placement: no history meets the constraints.
     case empty
-    /// The search stopped at its visit limit before finding one: it proves nothing.
+    /// The search stopped at a resource limit before finding one: it proves nothing.
     case stopped
     /// The search settled networks, but no placement built within them meets every constraint: it proves nothing.
     case unconfirmed

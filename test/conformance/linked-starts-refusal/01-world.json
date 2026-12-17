@@ -1,0 +1,167 @@
+{
+ "rationale": "In a calendar of 100-day years of two 50-day halves, year 1 starting at instant 0 (AKASHA-3), ev_q starts at Q in [900, 901). kai is born at b, in day 1 of some half: b in [H, H + 1), H a half start, a multiple of 50, in years 2 to 9. ev_s starts his second stage from ev_d's stop at s in the same day as b: s in [H, H + 1). ev_d, of a 0-day duration lasting [0, 1) days, starts on day 4 of half 1 of a year in years 2 to 9 and stops his first stage at its end d: d in [Y + 3, Y + 5), Y a year start, a multiple of 100, and ev_d lies in his first stage, so b is not after ev_d's start; the second stage cannot hold the stop it continues from (AKASHA-8, Stages and personal time). His personal time is t - b in his first stage and (d - b) + (t - s) in his second, which alone holds Q, since d < 805 (AKASHA-8, Personal time). st_lived says he lives 425 days, lasting [425, 426), from ev_born to ev_q (AKASHA-2, AKASHA-8 Time in propositions). Read at b in his first stage, (d - b) + (Q - s) is in [425, 426), so Y - 2H lies in (-481, -475); Y - 2H is a multiple of 100 and none lies there. Read at b in his second stage, Q - b is in [425, 426), so H lies in (473, 476), where no multiple of 50 lies. So no history meets the records, though real numbers in place of the half and year starts do, as H = 500, Y = 522. The set by the deletion filter (AKASHA-1, Validation), in the order cal, ev_born, ev_d, ev_q, ev_s, st_lived: cal makes no time constraint and is dropped; without ev_born's constraints b is free and b = 489, d = 503, s = 489 holds; without ev_d's, d = 525 with H = 500; without ev_q's, Q = 922 with H = 500, Y = 500; without ev_s's, s = 478 with H = 500, Y = 500, the second stage starting before the first stops; without st_lived every start fits. So the five are kept",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "half",
+      "per": 2
+     },
+     {
+      "name": "day",
+      "per": 50
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kai",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "half": 1,
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "day": 1
+      }
+     },
+     {
+      "before": "ev_q",
+      "offset": {
+       "least": {
+        "year": 1
+       },
+       "most": {
+        "year": 8
+       }
+      }
+     }
+    ],
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_s",
+    "summary": "s",
+    "time": {
+     "after": {
+      "event": "ev_born",
+      "point": "start"
+     },
+     "offset": {
+      "day": 0
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "from": "ev_d"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "half": 1,
+       "day": 4
+      }
+     },
+     {
+      "before": "ev_q",
+      "offset": {
+       "least": {
+        "year": 1
+       },
+       "most": {
+        "year": 8
+       }
+      }
+     }
+    ],
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_lived",
+    "holds": {
+     "lived": {
+      "entity": "kai",
+      "from": "ev_born",
+      "to": "ev_q",
+      "value": {
+       "day": 425
+      }
+     }
+    }
+   }
+  }
+ ]
+}

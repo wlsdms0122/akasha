@@ -24,6 +24,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     /// Windows one occurrence's constraint lists, past which those it leaves out give way to the instants at or after
     /// the earliest of their starts.
     case occurrenceWindows = "occurrence_windows"
+    /// Branches one network's linear relaxation is split into on granule starts before its placements on them are
+    /// left undecided.
+    case relaxationBranches = "relaxation_branches"
     
     /// The largest value a limit takes, the largest integer a JSON number holds exactly.
     static let largest = 9_007_199_254_740_991
@@ -51,7 +54,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
         case .tighteningRounds:
             return 2_000
             
-        case .granuleSteps:
+        case .granuleSteps, .relaxationBranches:
             return 4_096
             
         case .occurrenceWindows:
@@ -85,6 +88,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             
         case .occurrenceWindows:
             return "windows one occurrence of a recurrence is held to"
+            
+        case .relaxationBranches:
+            return "branches one network's linear relaxation is split into on granule starts"
         }
     }
     
