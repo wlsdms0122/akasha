@@ -46,6 +46,19 @@ struct SupervaluationTests {
         (.empty, .empty, .undecided)
     ]
     
+    /// A ship a voyage moves, with a cabin in it, at sea, and a quay.
+    private static let voyage = [
+        TimeFixture.calendar,
+        place("sea", within: nil),
+        place("quay", within: nil),
+        place("ship", within: "sea"),
+        place("cabin", within: "ship"),
+        TimeFixture.event(
+            "ev_voyage",
+            #"\#(TimeFixture.day(2)), "effects": [{"kind": "location", "entity": "ship", "place": "quay"}]"#
+        )
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -75,6 +88,20 @@ struct SupervaluationTests {
         #expect(read == truth)
     }
     
+    @Test("the places a mover contains are its own tree, itself among them, and a place no event moves has none")
+    func readsPlacesMoverContains() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.voyage)).supervaluation()
+        
+        // When
+        let contained = ["ship", "cabin", "sea"].map { mover in
+            sut.contained(by: mover).map { run in run.map { sut.places[$0 - 1] } }
+        }
+        
+        // Then
+        #expect(contained == [["ship", "cabin"], nil, nil])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func moodFluent(_ value: String) -> String {
@@ -83,5 +110,11 @@ struct SupervaluationTests {
     
     private static func mood(_ value: String, at moment: String) -> String {
         #"{"fluent": \#(moodFluent(value)), "at": \#(moment)}"#
+    }
+    
+    private static func place(_ id: String, within: String?) -> String {
+        let nesting = within.map { #", "within": "\#($0)""# } ?? ""
+        
+        return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
     }
 }
