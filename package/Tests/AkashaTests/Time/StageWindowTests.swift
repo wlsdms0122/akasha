@@ -153,8 +153,9 @@ struct StageWindowTests {
     }
     
     @Test("a window lies before or after a personal point only where the point is read so")
-    func keepsPointCondition() {
+    func keepsPointCondition() throws {
         // Given
+        let reader = try reader(PointTable())
         let sut = StageWindow(
             definitions: [],
             lowers: [(node: 0, isInclusive: true)],
@@ -163,17 +164,18 @@ struct StageWindowTests {
         let point = PersonalPoint(node: 2, origin: 3, condition: .never)
         
         // When
-        let precedes = sut.precedes(point, isStrict: true)
-        let follows = sut.follows(point, isStrict: true)
+        let precedes = sut.precedes(point, isStrict: true, reader: reader)
+        let follows = sut.follows(point, isStrict: true, reader: reader)
         
         // Then
-        #expect(precedes.isNever)
-        #expect(follows.isNever)
+        #expect(precedes.constraint.isNever)
+        #expect(follows.constraint.isNever)
     }
     
     @Test("a window meets a stage of each group exactly where an instant of it lies in one", arguments: 0..<8)
-    func meetsGroupsExactly(layout: Int) {
+    func meetsGroupsExactly(layout: Int) throws {
         // Given
+        let reader = try reader(PointTable())
         let (lowers, uppers, groups) = Self.layouts[layout]
         let sut = StageWindow(
             definitions: [],
@@ -182,20 +184,21 @@ struct StageWindowTests {
         )
         
         // When
-        let meeting = sut.meeting(each: groups)
+        let meeting = sut.meeting(each: groups, reader: reader)
         
         // Then
         let misread = (0..<(1 << 12)).filter { code in
             let values = (0..<6).map { (code >> (2 * $0)) & 3 }
             
-            return isMet(meeting.formula, values) != isMeeting(lowers, uppers, groups, values)
+            return isMet(meeting.constraint.formula, values) != isMeeting(lowers, uppers, groups, values)
         }
         #expect(misread.isEmpty)
     }
     
     @Test("a window meets a stretch of each group exactly where an instant of it lies in one", arguments: 0..<5)
-    func meetsStretchesExactly(layout: Int) {
+    func meetsStretchesExactly(layout: Int) throws {
         // Given
+        let reader = try reader(PointTable())
         let (lowers, uppers, groups) = Self.stretches[layout]
         let sut = StageWindow(
             definitions: [],
@@ -204,13 +207,13 @@ struct StageWindowTests {
         )
         
         // When
-        let meeting = sut.meeting(stretches: groups.map { $0.map(Self.stretch) })
+        let meeting = sut.meeting(stretches: groups.map { $0.map(Self.stretch) }, reader: reader)
         
         // Then
         let misread = (0..<(1 << 12)).filter { code in
             let values = (0..<6).map { (code >> (2 * $0)) & 3 }
             
-            return isMet(meeting.formula, values) != isMeeting(lowers, uppers, groups, values)
+            return isMet(meeting.constraint.formula, values) != isMeeting(lowers, uppers, groups, values)
         }
         #expect(misread.isEmpty)
     }
@@ -240,7 +243,7 @@ struct StageWindowTests {
         let (form, windows, hours) = Self.unions[index]
         let table = PointTable()
         let reader = try reader(table)
-        let union = try #require(reader.windows(of: try time(form), for: table.makeNode()).compactMap(\.union).first)
+        let union = try #require(try union(of: form, reader: reader))
         let bounds = hours.map { _ in table.makeNode() }
         let anchor = [table.node(.event("ev_anchor", .start)), table.node(.event("ev_anchor", .end))]
         let pins = zip(bounds + anchor, hours + [30, 30]).flatMap { pin($0, at: $1) } + union.definitions
@@ -254,15 +257,15 @@ struct StageWindowTests {
                 union: union
             )
             
-            return (set: set, none: sut.emptiness(), some: sut.meeting(stretches: []))
+            return (set: set, none: sut.emptiness(reader: reader), some: sut.meeting(stretches: [], reader: reader))
         }
         
         // Then
         let misread = read.filter { entry in
             let isMeeting = Self.isMeeting(entry.set.lowers, entry.set.uppers, hours, windows)
             
-            return isPlaceable([TimeConstraint(pins), entry.some], table: table) != isMeeting
-                || isPlaceable([TimeConstraint(pins), entry.none], table: table) == isMeeting
+            return isPlaceable([TimeConstraint(pins)] + entry.some.constraints, table: table) != isMeeting
+                || isPlaceable([TimeConstraint(pins)] + entry.none.constraints, table: table) == isMeeting
         }
         #expect(misread.isEmpty, "\(misread.map(\.set))")
     }
@@ -273,8 +276,8 @@ struct StageWindowTests {
         let table = PointTable()
         let nodes = (0..<6).map { _ in table.makeNode() }
         let (first, second, end, choice, lower, upper) = (nodes[0], nodes[1], nodes[2], nodes[3], nodes[4], nodes[5])
-        let read = try reader(table).windows(of: try time(Self.nights), for: table.makeNode())
-        let union = try #require(read.compactMap(\.union).first)
+        let reader = try reader(table)
+        let union = try #require(try union(of: Self.nights, reader: reader))
         let chosen = TimeFormula.atom(.difference(from: 0, to: choice, most: Bound(0)))
         let starts = [
             PersonalPoint(node: first, origin: 0, condition: chosen),
@@ -290,7 +293,7 @@ struct StageWindowTests {
         
         // When
         let missed = [nights, interval].map { sut in
-            sut.misses(from: starts, absent: .never, ends: ends, isEndedEarlier: isEndedEarlier)
+            sut.misses(from: starts, absent: .never, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
         }
         
         // Then
@@ -307,12 +310,120 @@ struct StageWindowTests {
             
             return zip(missed, windows).contains { constraint, windows in
                 let isMissing = isEmpty || !Self.isMeeting(start, stop, windows)
-                let constraints = [TimeConstraint(pins + union.definitions), constraint]
+                let constraints = [TimeConstraint(pins + union.definitions)] + constraint.constraints
                 
                 return isPlaceable(constraints, table: table) != isMissing
             }
         }
         #expect(misread.isEmpty, "\(misread)")
+    }
+    
+    @Test("a union of windows lies before or after a point exactly where its instants in a set do", arguments: 0..<10)
+    func ordersUnionsExactly(index: Int) throws {
+        // Given
+        let (form, windows, hours) = Self.unions[index]
+        let table = PointTable()
+        let reader = try reader(table)
+        let union = try #require(try union(of: form, reader: reader))
+        let bounds = hours.map { _ in table.makeNode() }
+        let shifted = table.makeNode()
+        let anchor = [table.node(.event("ev_anchor", .start)), table.node(.event("ev_anchor", .end))]
+        let pins = zip(bounds + anchor + [shifted], hours + [30, 30, -5]).flatMap { pin($0, at: $1) }
+        let indices = Array(hours.indices)
+        let sets: [Bounds] = [(lowers: [], uppers: [])] + indices.map { (lowers: [($0, true)], uppers: []) }
+            + indices.map { (lowers: [], uppers: [($0, true)]) }
+        
+        // When
+        let read = sets.flatMap { set in
+            indices.flatMap { point in
+                [false, true].flatMap { isStrict in
+                    let sut = StageWindow(
+                        definitions: [],
+                        lowers: set.lowers.map { (node: bounds[$0.0], isInclusive: $0.1) },
+                        uppers: set.uppers.map { (node: bounds[$0.0], isInclusive: $0.1) },
+                        union: union
+                    )
+                    // The point is read in its own personal time where it is odd, its node shifted with its origin.
+                    let node = point.isMultiple(of: 2) ? bounds[point] : table.makeNode()
+                    let origin = point.isMultiple(of: 2) ? 0 : shifted
+                    let placed = point.isMultiple(of: 2) ? [] : pin(node, at: hours[point] - 5)
+                    let personal = PersonalPoint(node: node, origin: origin)
+                    
+                    return [
+                        (
+                            read: sut.precedes(personal, isStrict: isStrict, reader: reader),
+                            isHeld: !Self.isMeeting(set.lowers + [(point, isStrict)], set.uppers, hours, windows),
+                            placed: placed
+                        ),
+                        (
+                            read: sut.follows(personal, isStrict: isStrict, reader: reader),
+                            isHeld: !Self.isMeeting(set.lowers, set.uppers + [(point, isStrict)], hours, windows),
+                            placed: placed
+                        )
+                    ]
+                }
+            }
+        }
+        
+        // Then
+        let misread = read.indices.filter { index in
+            let entry = read[index]
+            let given = [TimeConstraint(pins + entry.placed + union.definitions)] + entry.read.definitions
+            
+            return isPlaceable(given + [entry.read.constraint], table: table) != entry.isHeld
+                || isPlaceable(given + [entry.read.constraint.negation()], table: table) == entry.isHeld
+        }
+        #expect(misread.isEmpty, "\(misread)")
+    }
+    
+    @Test("a union of windows holds a point alone exactly where its reading over a set does", arguments: 0..<10)
+    func readsPointsAlike(index: Int) throws {
+        // Given
+        let (form, windows, hours) = Self.unions[index]
+        let table = PointTable()
+        let reader = try reader(table)
+        let named = try time(form)
+        let union = try #require(try union(of: form, reader: reader))
+        let anchor = [table.node(.event("ev_anchor", .start)), table.node(.event("ev_anchor", .end))]
+        let probes = Array(Set(hours.flatMap { [$0 - 1, $0, $0 + 1] })).sorted()
+        
+        // When
+        let read = probes.map { hour in
+            let point = table.makeNode()
+            let forms = named.forms.map { reader.window(of: $0, for: point) }
+            let sut = StageWindow(
+                definitions: [],
+                lowers: [(node: point, isInclusive: true)],
+                uppers: [(node: point, isInclusive: true)],
+                union: union
+            )
+            let pins = zip(anchor + [point], [30, 30, hour]).flatMap { pin($0, at: $1) }
+            
+            return (
+                hour: hour,
+                pins: TimeConstraint(pins + union.definitions),
+                inside: TimeConstraint(forms.flatMap { $0.membership(of: point) }),
+                outside: TimeConstraint(formula: .any(forms.map {
+                    TimeConstraint(alternatives: $0.complement(of: point)).formula
+                })),
+                some: sut.meeting(stretches: [], reader: reader),
+                none: sut.emptiness(reader: reader)
+            )
+        }
+        
+        // Then
+        let misread = read.filter { entry in
+            let isHeld = windows.contains { $0.contains(entry.hour) }
+            let readings = [
+                isPlaceable([entry.pins, entry.inside], table: table),
+                isPlaceable([entry.pins] + entry.some.constraints, table: table),
+                !isPlaceable([entry.pins, entry.outside], table: table),
+                !isPlaceable([entry.pins] + entry.none.constraints, table: table)
+            ]
+            
+            return readings.contains { $0 != isHeld }
+        }
+        #expect(misread.isEmpty, "\(misread.map(\.hour))")
     }
     
     // MARK: - Public
@@ -387,6 +498,11 @@ struct StageWindowTests {
         ])
         
         return try #require(canon.record("ev_placed")?.event?.time)
+    }
+    
+    /// The union of windows the form `text` names.
+    private func union(of text: String, reader: TimeFormReader) throws -> WindowUnion? {
+        try time(text).forms.compactMap { try reader.union(of: $0) }.first
     }
     
     /// Whether a placement meets every one of `constraints`.

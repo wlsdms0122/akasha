@@ -34,15 +34,13 @@ struct PositionBookTests {
         #"{"located": {"entity": "mira", "place": "pl_ship", "at": {"event": "ev_a", "point": "start"}}}"#
     )
     
-    /// A rule, which the tests read as `inFirstPlace(_:_:_:_:)` does. Made on each read, as a window is not `Sendable`.
-    private static var rule: PositionRule {
-        PositionRule(
-            place: "pl_harbor",
-            window: StageWindow(definitions: [], lowers: [], uppers: []),
-            missed: .never,
-            chain: []
-        )
-    }
+    /// A rule, which the tests read as `inFirstPlace(_:_:_:_:)` does.
+    private static let rule = PositionRule(
+        place: "pl_harbor",
+        window: StageWindow(definitions: [], lowers: [], uppers: []),
+        missed: .never,
+        chain: []
+    )
     
     private let fixture = TimeFixture()
     
