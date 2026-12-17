@@ -8,14 +8,10 @@
 /// one table.
 final class LivedStretchInterior {
     // MARK: - Property
-    /// An entry at `node`: a point, whose personal time is read from `before`, equal to `after`; or a split, the
-    /// course before it at most the personal time read from `before` and from it on at least that read from `after`.
-    typealias Entry = (node: Int, before: Int, after: Int)
-    
     private let table: PointTable
     /// By the origin before a stretch in a reading, which names the two, each entry read inside it, in the order they
     /// were first read.
-    private var entries: [Int: [Entry]] = [:]
+    private var entries: [Int: [CourseEntry]] = [:]
     
     // MARK: - Initializer
     init(table: PointTable) {
@@ -24,22 +20,29 @@ final class LivedStretchInterior {
     
     // MARK: - Public
     /// The origin of `node` inside the stretch, and the entries first read inside it before `node`.
-    func origin(of node: Int, inside stretch: LivedStretchOrigins) -> (origin: Int, earlier: [Entry]) {
+    func origin(of node: Int, inside stretch: LivedStretchOrigins) -> (origin: Int, earlier: [CourseEntry]) {
         let read = entries[stretch.before] ?? []
-        if let index = read.firstIndex(where: { $0.node == node && $0.before == $0.after }) {
-            return (origin: read[index].before, earlier: Array(read[..<index]))
+        for (index, entry) in read.enumerated() {
+            guard let origin = Self.origin(of: node, in: entry) else { continue }
+            
+            return (origin: origin, earlier: Array(read[..<index]))
         }
         
         let origin = table.makeNode()
-        entries[stretch.before, default: []].append((node: node, before: origin, after: origin))
+        entries[stretch.before, default: []].append(.point(node: node, origin: origin))
         
         return (origin: origin, earlier: read)
     }
     
-    /// A new split of the course inside the stretch, at a node of its own, and the entries read inside it before.
-    func split(inside stretch: LivedStretchOrigins) -> (split: Entry, earlier: [Entry]) {
+    /// A new split of the course inside the stretch, at nodes of its own, and the entries read inside it before.
+    func split(inside stretch: LivedStretchOrigins) -> (split: CourseEntry, earlier: [CourseEntry]) {
         let read = entries[stretch.before] ?? []
-        let split = (node: table.makeNode(), before: table.makeNode(), after: table.makeNode())
+        let split = CourseEntry.split(
+            start: table.makeNode(),
+            end: table.makeNode(),
+            before: table.makeNode(),
+            after: table.makeNode()
+        )
         entries[stretch.before, default: []].append(split)
         
         return (split: split, earlier: read)
@@ -47,8 +50,14 @@ final class LivedStretchInterior {
     
     /// The origin of `node` inside the stretch where a reader has read it there; `nil` where none has.
     func read(_ node: Int, inside stretch: LivedStretchOrigins) -> Int? {
-        entries[stretch.before]?.first { $0.node == node && $0.before == $0.after }?.before
+        entries[stretch.before]?.lazy.compactMap { Self.origin(of: node, in: $0) }.first
     }
     
     // MARK: - Private
+    /// The origin of `node` where `entry` is the point read at it.
+    private static func origin(of node: Int, in entry: CourseEntry) -> Int? {
+        guard case let .point(other, origin) = entry, other == node else { return nil }
+        
+        return origin
+    }
 }

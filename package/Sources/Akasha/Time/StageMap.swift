@@ -537,8 +537,8 @@ struct StageMap {
     /// Where no instant of `window`, read in the stage's reading, has a personal time in the stretch that
     /// `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads, each form a constraint of its own: that
     /// reading over each part of the stage outside its lived stretches, from the part's origin; and inside each
-    /// stretch the stage holds, a split of the course, the course short of the start before it and at or past an end
-    /// from it on wherever the window holds an instant there.
+    /// stretch the stage holds, a split of the course that holds no instant of the window, the course short of the
+    /// start before it and at or past an end from it on wherever the window holds an instant there.
     func misses(
         _ window: StageWindow,
         in key: StageKey,
@@ -573,6 +573,11 @@ struct StageMap {
                 before: [(node: stretch.end, isInclusive: false)],
                 from: origins.after
             ).emptiness(reader: reader)
+            let gap = window.narrowed(
+                after: [(node: split.before.node, isInclusive: true)],
+                before: [(node: split.after.node, isInclusive: false)],
+                from: origins.before
+            ).emptiness(reader: reader)
             let ways = starts.map { start in
                 var whole = TimeConstraint.never
                 var reached = TimeConstraint.never
@@ -594,7 +599,7 @@ struct StageMap {
             let held = ways.reduce(DefinitionalForm(.never)) { $0.or($1) }
             let missing = TimeConstraint(formula: Self.any(stretch.missing(key))).or(absent)
             let course = DefinitionalForm(TimeConstraint(formula: split.course))
-            forms.append(DefinitionalForm(missing).or(course.and(held)))
+            forms.append(DefinitionalForm(missing).or(course.and(gap).and(held)))
         }
         
         return forms
@@ -690,28 +695,28 @@ struct StageMap {
         return parts
     }
     
-    /// A new split of the course inside the stretch (`LivedStretchInterior`): the course before it, read from one
-    /// origin, and from it on, read from another; and where it is one, its stage holds the stretch, it lies at or past
-    /// the stretch's start and at or before its end, the course before it is at least the personal time at the start
-    /// and from it on at most that at the end, and it lies on one course with each entry read inside it before.
+    /// A new split of the course inside the stretch (`LivedStretchInterior`): the course before its start, read from
+    /// one origin, and from its end on, read from another; and where it is one, its stage holds the stretch, it lies
+    /// inside the stretch, starting no later than it ends, the course before it is at least the personal time at the
+    /// stretch's start and from it on at most that at the end, and it lies on one course with each entry read before.
     private func split(
         inside origins: LivedStretchOrigins,
         of key: StageKey
     ) -> (before: PersonalPoint, after: PersonalPoint, course: TimeFormula) {
         let stretch = origins.stretch
         let read = interior.split(inside: origins)
-        let before = PersonalPoint(node: read.split.node, origin: read.split.before)
-        let after = PersonalPoint(node: read.split.node, origin: read.split.after)
+        let first = read.split.upper.value
+        let last = read.split.lower
         let bounds = Self.formulas(
-            stretch.picking(key) + Self.notAfter(stretch.start, read.split.node)
-                + Self.notAfter(read.split.node, stretch.end)
+            stretch.picking(key) + Self.notAfter(stretch.start, first.node) + Self.notAfter(first.node, last.node)
+                + Self.notAfter(last.node, stretch.end)
         ) + [
-            PersonalPoint(node: stretch.start, origin: origins.before).isAtMost(before, isStrict: false).formula,
-            after.isAtMost(PersonalPoint(node: stretch.end, origin: origins.after), isStrict: false).formula
+            PersonalPoint(node: stretch.start, origin: origins.before).isAtMost(first, isStrict: false).formula,
+            last.isAtMost(PersonalPoint(node: stretch.end, origin: origins.after), isStrict: false).formula
         ]
         let ordered = read.earlier.map { Self.ordered(read.split, after: $0, inside: stretch) }
         
-        return (before: before, after: after, course: .all(bounds + ordered))
+        return (before: first, after: last, course: .all(bounds + ordered))
     }
     
     /// The personal time of `node` inside the stretch: between those at its start and end, and on one course with each
@@ -721,7 +726,7 @@ struct StageMap {
         let read = interior.origin(of: node, inside: origins)
         let point = PersonalPoint(node: node, origin: read.origin)
         let ordered = read.earlier.map { earlier in
-            Self.ordered((node: node, before: read.origin, after: read.origin), after: earlier, inside: stretch)
+            Self.ordered(.point(node: node, origin: read.origin), after: earlier, inside: stretch)
         }
         let bounds = Self.formulas(stretch.picking(key) + [
             .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
@@ -734,71 +739,18 @@ struct StageMap {
         return PersonalPoint(node: node, origin: read.origin, condition: .all(bounds + ordered))
     }
     
-    /// Where `entry`, read inside the stretch after `earlier`, lies on one non-decreasing course with it: two points in
-    /// world order have their personal times in that order, equal ones in either; a point before a split is at most
-    /// the course before it, and one at or after it at least the course from it; of two splits apart, the course from
-    /// the earlier is at most that before the later. An earlier point outside the stretch is on no course there.
+    /// Where `entry`, read inside the stretch after `earlier`, lies on one non-decreasing course with it: wherever one
+    /// bounds the course from below and the other from above, the lower is at most the upper. An earlier point outside
+    /// the stretch is on no course there.
     private static func ordered(
-        _ entry: LivedStretchInterior.Entry,
-        after earlier: LivedStretchInterior.Entry,
+        _ entry: CourseEntry,
+        after earlier: CourseEntry,
         inside stretch: LivedStretch
     ) -> TimeFormula {
-        let outside = any([notAfter(earlier.node, stretch.start), notAfter(stretch.end, earlier.node)])
-        let isPoint = entry.before == entry.after
-        let isEarlierPoint = earlier.before == earlier.after
-        if isPoint, isEarlierPoint {
-            let point = PersonalPoint(node: entry.node, origin: entry.before)
-            let other = PersonalPoint(node: earlier.node, origin: earlier.before)
-            
-            return .any([
-                outside,
-                .all([
-                    .atom(.difference(from: entry.node, to: earlier.node, most: Bound(0, isStrict: true))),
-                    other.isAtMost(point, isStrict: false).formula
-                ]),
-                .all([
-                    .atom(.difference(from: earlier.node, to: entry.node, most: Bound(0, isStrict: true))),
-                    point.isAtMost(other, isStrict: false).formula
-                ]),
-                .all([other.isAtMost(point, isStrict: false).formula, point.isAtMost(other, isStrict: false).formula])
-            ])
-        }
-        if isPoint {
-            return course(at: entry, split: earlier)
-        }
-        if isEarlierPoint {
-            return .any([outside, course(at: earlier, split: entry)])
-        }
+        let together = TimeFormula.all([entry.isBelow(earlier), earlier.isBelow(entry)])
+        guard case let .point(node, _) = earlier else { return together }
         
-        func preceding(_ first: LivedStretchInterior.Entry, _ second: LivedStretchInterior.Entry) -> TimeFormula {
-            .all([
-                .atom(.difference(from: second.node, to: first.node, most: Bound(0, isStrict: true))),
-                PersonalPoint(node: first.node, origin: first.after)
-                    .isAtMost(PersonalPoint(node: second.node, origin: second.before), isStrict: false).formula
-            ])
-        }
-        
-        return .any([
-            preceding(entry, earlier),
-            preceding(earlier, entry),
-            .all(formulas(equal(entry.node, earlier.node)))
-        ])
-    }
-    
-    /// Where the point lies before the split with its personal time at most the course before it, or at or after the
-    /// split with its personal time at least the course from it.
-    private static func course(at point: LivedStretchInterior.Entry, split: LivedStretchInterior.Entry) -> TimeFormula {
-        let personal = PersonalPoint(node: point.node, origin: point.before)
-        
-        return .any([
-            .all([
-                .atom(.difference(from: split.node, to: point.node, most: Bound(0, isStrict: true))),
-                personal.isAtMost(PersonalPoint(node: split.node, origin: split.before), isStrict: false).formula
-            ]),
-            .all(formulas(notAfter(split.node, point.node)) + [
-                PersonalPoint(node: split.node, origin: split.after).isAtMost(personal, isStrict: false).formula
-            ])
-        ])
+        return .any([any([notAfter(node, stretch.start), notAfter(stretch.end, node)]), together])
     }
     
     /// Of two lived stretches of a reading, by index, the first precedes the second: it ends no later than the second
