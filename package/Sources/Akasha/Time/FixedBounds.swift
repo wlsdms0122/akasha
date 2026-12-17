@@ -46,8 +46,8 @@ struct FixedBounds: DistanceBounds {
         return Self.sum(head, tail)
     }
     
-    // Settles the atoms, each joining the groups of the nodes it reads into one, as `SettledNetwork(count:joining:)`
-    // joins their networks. `false` where no placement is left, with the bounds then part settled.
+    /// Settles the atoms, each joining the groups of the nodes it reads into one, as `SettledNetwork(count:joining:)`
+    /// joins their networks. `false` where no placement is left, with the bounds then part settled.
     mutating func settle(_ atoms: [TimeAtom]) -> Bool {
         // A node no group holds starts a group of its own.
         for atom in atoms {
@@ -104,7 +104,7 @@ struct FixedBounds: DistanceBounds {
     }
     
     // MARK: - Private
-    // Joins the groups into the first, its nodes first and the others' next in order, and gives the first.
+    /// Joins the groups into the first, its nodes first and the others' next in order, and gives the first.
     private mutating func join(_ joined: [Int]) -> Int {
         let target = joined[0]
         guard joined.count > 1 else { return target }

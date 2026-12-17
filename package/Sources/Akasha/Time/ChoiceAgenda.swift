@@ -42,9 +42,9 @@ struct ChoiceAgenda {
     }
     
     // MARK: - Public
-    // Starts a scan: notes each choice that reads a cell changed past the first `checked` changes the matrix recorded,
-    // where its tracked choices were last checked; every choice counts as changed where that is `nil` or those changes
-    // are not recorded.
+    /// Starts a scan: notes each choice that reads a cell changed past the first `checked` changes the matrix recorded,
+    /// where its tracked choices were last checked; every choice counts as changed where that is `nil` or those changes
+    /// are not recorded.
     mutating func startScan(since checked: Int?, in matrix: DistanceMatrix) {
         scan += 1
         changedNumbers.removeAll(keepingCapacity: true)
@@ -70,8 +70,8 @@ struct ChoiceAgenda {
         isEveryChanged || stamps[number] == scan
     }
     
-    // Tracks the choice under a new number, read by each cell its check reads in `ComponentNetwork.propagate`:
-    // whether each child is allowed, and with `isDropped`, whether one is met.
+    /// Tracks the choice under a new number, read by each cell its check reads in `ComponentNetwork.propagate`:
+    /// whether each child is allowed, and with `isDropped`, whether one is met.
     mutating func track(_ choice: SearchChoice, isDropped: Bool, in matrix: DistanceMatrix) -> Int {
         let number = stamps.count
         stamps.append(0)
@@ -91,7 +91,7 @@ struct ChoiceAgenda {
         return number
     }
     
-    // Takes back every choice tracked since `mark`.
+    /// Takes back every choice tracked since `mark`.
     mutating func undo(to mark: (tracked: Int, registered: Int)) {
         while registered.count > mark.registered {
             readers[registered.removeLast()]?.removeLast()

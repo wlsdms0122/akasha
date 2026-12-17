@@ -1,0 +1,64 @@
+{
+ "rationale": "angry from year 35, angry at year 20 and calm at year 30, all in the cave: P(35) <= P(20) for the anger, P(20) <= P(30) <= P(35) as his personal time does not decrease inside the cave, and P(30) < P(35) for the calm, so the records allow no history (AKASHA-5, Fluents). ev_fury is dropped, as its change kept at a free point at or before year 20 conflicts still (AKASHA-1, Validation); the rest is kept: without ev_calm he may be angry from the start, without ev_cave his personal time may fall, and without ev_early, ev_late or a statement the anger may lie after year 30 or the calm reading before it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fury",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 35,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_angry",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "angry"
+     },
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_calm",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "wood",
+      "key": "mood",
+      "value": "calm"
+     },
+     "at": "ev_late"
+    }
+   }
+  }
+ ]
+}

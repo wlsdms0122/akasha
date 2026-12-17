@@ -152,7 +152,7 @@ struct LivedStretchTests {
         #expect(neither == .false)
     }
     
-    @Test("a fluent read inside a lived stretch after a point a statement reads there is not open where order decides")
+    @Test("a fluent read inside a lived stretch after a point a statement reads there is what personal order gives")
     func ordersInteriorTruth() throws {
         // Given
         let statement = TimeFixture.statement("st_angry", moodHolds("angry", at: "ev_early"))
@@ -163,10 +163,8 @@ struct LivedStretchTests {
         let calm = sut.truth(of: try fixture.proposition(moodHolds("calm", at: "ev_late")))
         
         // Then
-        #expect(angry != .open)
-        #expect(angry != .false)
-        #expect(calm != .open)
-        #expect(calm != .true)
+        #expect(angry == .true)
+        #expect(calm == .false)
     }
     
     @Test("a lapse across a lived stretch lies its span after the start in personal time")

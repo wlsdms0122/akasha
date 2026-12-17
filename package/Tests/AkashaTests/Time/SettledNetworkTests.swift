@@ -71,6 +71,30 @@ struct SettledNetworkTests {
         #expect(distance == DistanceRange(least: Bound(0, isStrict: true), most: Bound(26, isStrict: true)))
     }
     
+    @Test("a distance through a link is its optimum over real placements: twice a node at most 5 is at most 3, strict")
+    func readsFractionalOptimum() throws {
+        // Given
+        // Node 1 lies at least 0 after node 0, and twice it, `(1 - 0) - (0 - 1)`, at most 5.
+        let doubled = DifferenceLink(
+            from: 0,
+            to: 1,
+            baseFrom: 1,
+            baseTo: 0,
+            range: DistanceRange(least: nil, most: Bound(5))
+        )
+        let sut = try #require(SettledNetwork(count: 2).settled([
+            .difference(from: 1, to: 0, most: Bound(0)),
+            .link(doubled)
+        ]))
+        
+        // When
+        let distance = sut.distance(from: 0, to: 1)
+        
+        // Then
+        #expect(sut.matrix.distance(from: 0, to: 1).most == Bound(5))
+        #expect(distance == DistanceRange(least: Bound(0), most: Bound(3, isStrict: true)))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// Node 1 lies after node 0 within the bounds `origin` gives, the most and the most back; node 3 is a day start
