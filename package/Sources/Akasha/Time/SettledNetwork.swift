@@ -35,6 +35,17 @@ struct SettledNetwork {
         }
     }
     
+    /// The alignments and steps settled so far.
+    var alignmentsAndSteps: [TimeAtom] {
+        rounded.filter { !$0.isLink }
+    }
+    
+    /// Whether it holds links and also alignments or steps, a mixed problem: its linear relaxation's real placements
+    /// then need not lie on the starts, and it is decided on them by branch and bound (`RelaxationBranchAndBound`).
+    var isMixed: Bool {
+        !links.isEmpty && !alignmentsAndSteps.isEmpty
+    }
+    
     /// The point `undo(to:)` returns to.
     var mark: SettledMark {
         (matrix: matrix.mark, rounded: rounded, lattices: lattices)
@@ -79,8 +90,8 @@ struct SettledNetwork {
     /// How far `to` lies after `from` over the network's placements. Without links, every node's least bound from node
     /// 0 is a placement, and so is its most (each atom is min-closed and max-closed); a bound between two other nodes
     /// is lowered to the furthest a placement reaches, found by settling the network held past it, as granule starts
-    /// leave gaps. With links, it is held to the optima of the linear relaxation, its ends where it rounds by links
-    /// alone.
+    /// leave gaps. With links alone, it is the optima of the linear relaxation; with links and alignments or steps,
+    /// each end is drawn in from the optima to the furthest a placement reaches, settled and decided on the starts.
     func distance(from: Int, to: Int) -> DistanceRange {
         let bounds = matrix.distance(from: from, to: to)
         guard !rounded.isEmpty, from != to else { return bounds }
@@ -94,21 +105,22 @@ struct SettledNetwork {
         if let optimum, links.count == rounded.count {
             return optimum
         }
-        guard from != 0, to != 0 else { return optimum.map(bounds.intersected) ?? bounds }
+        // A bound from or to node 0 is reached without links; with links and alignments or steps it need not be.
+        guard optimum != nil || from != 0 && to != 0 else { return bounds }
         
+        let outer = optimum.map(bounds.intersected) ?? bounds
         var network = owned(growingBy: 0)
         defer { network.release() }
         
         network.record()
-        let most = bounds.most.map { network.reached(from: from, to: to, within: $0, least: bounds.least) }
-        let least = bounds.least.map { least in
+        let most = outer.most.map { network.reached(from: from, to: to, within: $0, least: outer.least) }
+        let least = outer.least.map { least in
             let reversed = network.reached(from: to, to: from, within: least.negated, least: most.map(\.negated))
             
             return reversed.negated
         }
-        let range = DistanceRange(least: least, most: most)
         
-        return optimum.map(range.intersected) ?? range
+        return DistanceRange(least: least, most: most)
     }
     
     /// Whether it rounds by the same alignments, steps and links as `other`: with the same bounds, the two then leave
@@ -244,6 +256,12 @@ struct SettledNetwork {
         return network
     }
     
+    /// Whether it has a placement on the starts, decided by branch and bound over its linear relaxation
+    /// (`RelaxationBranchAndBound`). It is left as it was; changes must be recorded.
+    mutating func decidedOnStarts() -> SearchOutcome {
+        RelaxationBranchAndBound(atoms: alignmentsAndSteps).decide(&self)
+    }
+    
     /// Records each change from here on, so that `undo(to:)` can take it back.
     mutating func record() {
         matrix.record()
@@ -287,9 +305,8 @@ struct SettledNetwork {
     
     // MARK: - Private
     /// The most `to` lies after `from` over the placements, where `bound` is the most the bounds give and `least` the
-    /// least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements come
-    /// as near the next as wished. The atoms' constants and the starts are whole instants, so every end of the
-    /// placements is one. Changes must be recorded.
+    /// least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements
+    /// pass it, as they do where their end is not a whole instant or is not reached. Changes must be recorded.
     private mutating func reached(from: Int, to: Int, within bound: Bound, least: Bound?) -> Bound {
         let top: Int? = bound.isStrict ? try? bound.value.subtracting(1) : bound.value
         guard let top else { return bound }
@@ -332,14 +349,17 @@ struct SettledNetwork {
     }
     
     /// Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
-    /// network held to it leaves one. Changes must be recorded.
+    /// network held to it leaves one, and, where it holds links and alignments or steps, branch and bound does not
+    /// refute it. Changes must be recorded.
     private mutating func reaches(_ value: Int, isStrict: Bool, from: Int, to: Int) -> Bool {
         guard let back = try? value.negated() else { return true }
         
         let mark = mark
         defer { undo(to: mark) }
         
-        return settle([.difference(from: to, to: from, most: Bound(back, isStrict: isStrict))])
+        guard settle([.difference(from: to, to: from, most: Bound(back, isStrict: isStrict))]) else { return false }
+        
+        return !isMixed || decidedOnStarts() != .empty
     }
     
     private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
