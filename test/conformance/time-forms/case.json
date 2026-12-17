@@ -40,6 +40,7 @@
   {"ask": "record", "input": "record-ev-a.json", "with": "with-partial-day.json", "status": 0, "answer": "record-partial-day-answer.json"},
   {"ask": "record", "input": "record-ev-a.json", "with": "with-spring.json", "status": 0, "answer": "record-spring-answer.json"},
   {"ask": "record", "input": "record-ev-a.json", "with": "with-night-into-next-month.json", "status": 0, "answer": "record-night-into-next-month-answer.json"},
+  {"ask": "record", "input": "record-ev-a.json", "with": "with-court-night-into-next-month.json", "status": 0, "answer": "record-court-night-into-next-month-answer.json"},
   {"ask": "record", "input": "record-ev-a.json", "with": "with-era.json", "status": 0, "answer": "record-era-answer.json"},
   {"ask": "record", "input": "record-ev-a.json", "with": "with-moon-day.json", "status": 0, "answer": "record-moon-day-answer.json"},
   {"ask": "record", "input": "record-ev-a.json", "with": "with-moon-day-night.json", "status": 0, "answer": "record-moon-day-night-answer.json"},
