@@ -1,0 +1,78 @@
+{
+ "rationale": "An event of january 31 that does not start in the court's night of a day 31",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_court",
+    "units": [
+     {
+      "name": "court_day"
+     },
+     {
+      "name": "court_hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "court_night",
+      "of": "court_day",
+      "from": 21,
+      "to": 3
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "hour",
+     "count": 1
+    },
+    "start": {
+     "year": 1,
+     "month": 1,
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 31
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "at": {
+         "day": 31
+        },
+        "part": {
+         "calendar": "cal_court",
+         "part": "court_night"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
