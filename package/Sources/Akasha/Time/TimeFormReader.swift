@@ -310,8 +310,14 @@ struct TimeFormReader {
             let parent = coarsest - 1
             let filter = grid.isAlike(parent) ? nil : GranuleFilter(leastChildren: known[0] + 1)
             let filtered = Granularity(grid: grid, unit: .chain(level: parent), filter: filter)
-            if try offset.adding(window.to) > (grid.lengths[parent].min() ?? 0) {
-                // The window runs past the parent's granule, so the parent does not hold the point.
+            let reach: Int
+            if let part, part.calendar != nil {
+                reach = try crossReach(part)
+            } else {
+                reach = try grid.instant(window.to)
+            }
+            if try grid.instant(offset).adding(reach) > (try grid.instant(grid.lengths[parent].min() ?? 0)) {
+                // The window may run past the parent's granule, so the parent holding the point need not name it.
                 base = table.makeNode()
                 conditions = [.alignment(node: base, origin: frame.origin, filtered)]
                 isComplementable = false
@@ -331,7 +337,14 @@ struct TimeFormReader {
             let start = table.makeNode()
             definitions += try pin(start, try grid.instant(offset), after: base)
             
-            return try crossWindow(part, after: start, definitions: definitions, conditions: conditions)
+            return try crossWindow(
+                part,
+                after: start,
+                definitions: definitions,
+                conditions: conditions,
+                exclusions: exclusions,
+                isComplementable: isComplementable
+            )
         }
         
         return PointWindow(
@@ -456,13 +469,11 @@ struct TimeFormReader {
         let granule = try following(start, in: granularity, origin: origin)
         let between = granule.atoms + atoms(placing: start, from: first, to: last, in: granularity, origin: origin)
         if part.calendar != nil {
-            let cross = try crossWindow(part, after: start, definitions: definitions, conditions: between)
-            
-            return PointWindow(
-                definitions: cross.definitions,
-                conditions: cross.conditions,
-                lower: cross.lower,
-                upper: cross.upper,
+            return try crossWindow(
+                part,
+                after: start,
+                definitions: definitions,
+                conditions: between,
                 isComplementable: false
             )
         }
@@ -556,12 +567,14 @@ struct TimeFormReader {
     }
     
     /// The first window of a part list of another calendar that starts at or after `formStart`, the start of the
-    /// form's granule.
+    /// form's granule, with the form's own `definitions`, `conditions`, `exclusions` and `isComplementable`.
     private func crossWindow(
         _ list: PartList,
         after formStart: Int,
         definitions: [TimeAtom],
-        conditions: [TimeAtom]
+        conditions: [TimeAtom],
+        exclusions: [[TimeAtom]] = [],
+        isComplementable: Bool = true
     ) throws(TimeOverflow) -> PointWindow {
         let frame = try frame(list.calendar)
         let unit = try gridUnit(of: list, in: frame.grid)
@@ -580,13 +593,28 @@ struct TimeFormReader {
         return PointWindow(
             definitions: definitions + atoms,
             conditions: conditions,
+            exclusions: exclusions,
             lower: WindowEdge(node: previous.end, offset: from, isInclusive: true),
             upper: WindowEdge(
                 node: window.isToFromEnd ? granule.end : previous.end,
                 offset: try frame.grid.instant(window.to),
                 isInclusive: false
-            )
+            ),
+            isComplementable: isComplementable
         )
+    }
+    
+    /// A bound on how far past `formStart` the window `crossWindow` places ends, in reference granules: the granule
+    /// of the list's unit it is taken in starts less than the longest such granule, less the window's `from`, after
+    /// `formStart`.
+    private func crossReach(_ list: PartList) throws(TimeOverflow) -> Int {
+        let frame = try frame(list.calendar)
+        let unit = try gridUnit(of: list, in: frame.grid)
+        let window = try partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
+        let longest = try Granularity(grid: frame.grid, unit: unit).lengths().upperBound
+        let end = try frame.grid.instant(window.to).adding(window.isToFromEnd ? longest : 0)
+        
+        return try longest.subtracting(try frame.grid.instant(window.from)).adding(end)
     }
     
     /// The granule a full date names, as a node pinned to its start; `nil` for a partial date or a date of a unit
