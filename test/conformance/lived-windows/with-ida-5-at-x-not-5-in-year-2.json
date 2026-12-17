@@ -1,0 +1,53 @@
+{
+ "rationale": "ida is 5 at ev_x, which only an instant inside the trance allows, and 5 at no instant of year 2: the trance may run into the first two hours of year 3, where ev_x then lies",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "after": "ev_ida"
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_x",
+    "holds": {
+     "age": {
+      "entity": "ida",
+      "value": 5,
+      "at": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ida",
+       "value": 5,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -46,19 +46,15 @@ struct ImpactReaderTests {
         let before = [TimeFixture.calendar, #"{"type": "entity", "id": "ana", "kind": "person"}"#, talk]
         let after = before + [
             #"{"type": "entity", "id": "bo", "kind": "person"}"#,
-            TimeFixture.event(
-                "ev_nap",
-                #"\#(TimeFixture.day(2)), "participants": [{"entity": "bo", "lived": {"hour": 1}}]"#
-            ),
             TimeFixture.statement(
                 "st_calm",
                 #"""
                 {"not": {"fluent": {"kind": "attribute", "entity": "bo", "key": "mood", "value": "calm"},
-                 "at": {"at": {"year": 1, "month": 1, "day": 2}}}}
+                 "at": [{"at": {"month": 2}}, {"part": "night"}]}}
                 """#
             )
         ]
-        let puts: Set<String> = ["bo", "ev_nap", "st_calm"]
+        let puts: Set<String> = ["bo", "st_calm"]
         let sut = ImpactReader(before: try history(before), after: try history(after), puts: puts)
         
         // When

@@ -1,0 +1,25 @@
+{
+ "rationale": "mara is 12 at no instant of year 3: a jump in or before year 3 makes every later instant of it 12, so it lies at or after the start of year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "mara",
+       "value": 12,
+       "at": {
+        "at": {
+         "year": 3
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

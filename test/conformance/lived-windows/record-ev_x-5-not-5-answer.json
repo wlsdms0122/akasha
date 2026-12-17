@@ -1,0 +1,41 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 1,
+      "hour": 2,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "duration": {
+      "hour": 0
+    },
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+      "after": "ev_ida"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 1,
+      "hour": 1,
+      "month": 1,
+      "year": 3
+    }
+  }
+}

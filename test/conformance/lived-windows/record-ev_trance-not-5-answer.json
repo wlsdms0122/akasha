@@ -1,0 +1,54 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 1,
+      "hour": 1,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "duration": {
+      "hour": 4320
+    },
+    "id": "ev_trance",
+    "participants": [
+      {
+        "entity": "ida",
+        "lived": {
+          "hour": 86400
+        }
+      }
+    ],
+    "summary": "s",
+    "time": {
+      "at": {
+        "day": 1,
+        "hour": 0,
+        "month": 7,
+        "year": 2
+      }
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 7,
+      "year": 2
+    },
+    "latest": {
+      "day": 1,
+      "hour": 0,
+      "month": 7,
+      "year": 2
+    }
+  }
+}

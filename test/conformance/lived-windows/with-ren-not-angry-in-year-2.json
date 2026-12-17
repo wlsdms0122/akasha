@@ -1,0 +1,49 @@
+{
+ "rationale": "ren grows angry at ev_anger, after his birth, and is angry at no instant of year 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_anger",
+    "summary": "s",
+    "time": {
+     "after": "ev_ren"
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ren",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "ren",
+       "key": "mood",
+       "value": "angry"
+      },
+      "at": {
+       "at": {
+        "year": 2
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

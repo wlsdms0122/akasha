@@ -1,0 +1,20 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "record", "input": "record-ev_jump.json", "with": "with-not-12-in-year-3.json", "status": 0, "answer": "record-ev_jump-not-12-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-jump-in-year-2.json", "with": "with-not-12-in-year-3.json", "status": 0, "answer": "truth-jump-in-year-2-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_trance.json", "with": "with-ida-not-1-in-year-2.json", "status": 1, "phase": "time", "ids": ["ev_ida", "ev_trance", "st"], "limits_reached": []},
+  {"ask": "record", "input": "record-ev_trance.json", "with": "with-ida-not-5-in-year-2.json", "status": 0, "answer": "record-ev_trance-not-5-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-ida-5-in-year-2.json", "status": 0, "answer": "truth-ida-5-in-year-2-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-ida-months.json", "status": 0, "answer": "truth-ida-months-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_x.json", "with": "with-ida-5-at-x.json", "status": 0, "answer": "record-ev_x-5-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_x.json", "with": "with-ida-5-at-x-not-5-in-year-2.json", "status": 0, "answer": "record-ev_x-5-not-5-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_sleep.json", "with": "with-noor-a-b.json", "status": 0, "answer": "record-ev_sleep-a-b-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_sleep.json", "with": "with-noor-a-c.json", "status": 0, "answer": "record-ev_sleep-a-c-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_sleep.json", "with": "with-noor-b-c.json", "status": 0, "answer": "record-ev_sleep-b-c-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_sleep.json", "with": "with-noor-a-b-c.json", "status": 1, "phase": "time", "ids": ["ev_noor", "ev_sleep", "st_a", "st_b", "st_c"], "limits_reached": []},
+  {"ask": "record", "input": "record-ev_doze.json", "with": "with-ren-not-1-in-year-2.json", "status": 0, "answer": "record-ev_doze-not-1-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_anger.json", "with": "with-ren-not-angry-in-year-2.json", "status": 0, "answer": "record-ev_anger-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_learn.json", "with": "with-ren-not-knowing-in-year-2.json", "status": 0, "answer": "record-ev_learn-answer.json", "limits_reached": []}
+ ]
+}

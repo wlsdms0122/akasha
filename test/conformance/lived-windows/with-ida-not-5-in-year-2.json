@@ -1,0 +1,25 @@
+{
+ "rationale": "ida is 5 at no instant of year 2: her course inside the trance may pass from below 5 to 6 or more at one instant",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ida",
+       "value": 5,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

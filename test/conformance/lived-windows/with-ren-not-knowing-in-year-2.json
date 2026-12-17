@@ -1,0 +1,46 @@
+{
+ "rationale": "ren learns of the poisoning at ev_learn, after his birth, and knows of it at no instant of year 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_learn",
+    "summary": "s",
+    "time": {
+     "after": "ev_ren"
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ren",
+      "of": "ev_poison"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ren",
+       "event": "ev_poison",
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
