@@ -103,8 +103,8 @@ struct SettledNetwork {
         return network.settle(atoms) ? network : nil
     }
     
-    // Settles the atoms onto the network as `settled(_:)` does; `false` where no placement is left, with the network
-    // then part settled.
+    /// Settles the atoms onto the network as `settled(_:)` does; `false` where no placement is left, with the network
+    /// then part settled.
     mutating func settle(_ atoms: [TimeAtom]) -> Bool {
         var isChanged = false
         for atom in atoms {
@@ -216,12 +216,12 @@ struct SettledNetwork {
         return network
     }
     
-    // Records each change from here on, so that `undo(to:)` can take it back.
+    /// Records each change from here on, so that `undo(to:)` can take it back.
     mutating func record() {
         matrix.record()
     }
     
-    // Takes back every change made since `mark`.
+    /// Takes back every change made since `mark`.
     mutating func undo(to mark: SettledMark) {
         matrix.undo(to: mark.matrix)
         rounded = mark.rounded
@@ -252,16 +252,16 @@ struct SettledNetwork {
         return network
     }
     
-    // Gives up the storage of the bounds for the next owned network to fill, leaving the network with none.
+    /// Gives up the storage of the bounds for the next owned network to fill, leaving the network with none.
     mutating func release() {
         matrix.release()
     }
     
     // MARK: - Private
-    // The most `to` lies after `from` over the placements, where `bound` is the most the bounds give and `least` the
-    // least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements come
-    // as near the next as wished. The atoms' constants and the starts are whole instants, so every end of the
-    // placements is one. Changes must be recorded.
+    /// The most `to` lies after `from` over the placements, where `bound` is the most the bounds give and `least` the
+    /// least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements come
+    /// as near the next as wished. The atoms' constants and the starts are whole instants, so every end of the
+    /// placements is one. Changes must be recorded.
     private mutating func reached(from: Int, to: Int, within bound: Bound, least: Bound?) -> Bound {
         let top: Int? = bound.isStrict ? try? bound.value.subtracting(1) : bound.value
         guard let top else { return bound }
@@ -303,8 +303,8 @@ struct SettledNetwork {
         return reaches(low, isStrict: true, from: from, to: to) ? Bound(low + 1, isStrict: true) : Bound(low)
     }
     
-    // Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
-    // network held to it leaves one. Changes must be recorded.
+    /// Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
+    /// network held to it leaves one. Changes must be recorded.
     private mutating func reaches(_ value: Int, isStrict: Bool, from: Int, to: Int) -> Bool {
         guard let back = try? value.negated() else { return true }
         

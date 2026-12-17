@@ -58,14 +58,14 @@ struct WorldCopy {
         held[Array(id.utf8)]
     }
     
-    // Inserts the record, or replaces the one with its id whole, as the `put` at `operation` in `ops`.
+    /// Inserts the record, or replaces the one with its id whole, as the `put` at `operation` in `ops`.
     mutating func put(_ record: Record, at operation: Int) {
         let key = Array(record.id.utf8)
         held[key] = record
         puts[key] = operation
     }
     
-    // Whether the copy held a record with `id`, which it no longer holds.
+    /// Whether the copy held a record with `id`, which it no longer holds.
     mutating func delete(_ id: String) -> Bool {
         let key = Array(id.utf8)
         guard held.removeValue(forKey: key) != nil else { return false }

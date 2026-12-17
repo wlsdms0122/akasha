@@ -30,7 +30,7 @@ struct SearchFrame {
     }
     
     // MARK: - Public
-    // The next child to try; `nil` once every child is tried.
+    /// The next child to try; `nil` once every child is tried.
     mutating func advance() -> TimeFormula? {
         guard next < disjuncts.count else { return nil }
         
