@@ -1,0 +1,42 @@
+{
+ "record": {
+  "id": "ev_a",
+  "summary": "s",
+  "time": {
+   "at": {
+    "day": 1,
+    "month": 2,
+    "year": 1
+   }
+  },
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "hour": 4,
+   "month": 2,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 23,
+   "month": 2,
+   "year": 1
+  }
+ },
+ "end": {
+  "earliest": {
+   "day": 1,
+   "hour": 4,
+   "month": 2,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 23,
+   "month": 2,
+   "year": 1
+  }
+ }
+}

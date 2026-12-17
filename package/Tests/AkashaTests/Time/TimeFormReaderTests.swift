@@ -21,6 +21,27 @@ struct TimeFormReaderTests {
         (#"{"after": "ev_anchor", "offset": {"week": 2}}"#, #"{"day": 1}"#, false),
         (#"{"after": "ev_anchor", "offset": {"day": 1}, "part": "night"}"#, #"{"year": 1}"#, true)
     ]
+    /// A form whose window may run past the granule it is taken in, the hours it holds, and the hours to read it at,
+    /// `ev_anchor` at hour 30. January 31 starts at hour 720, February 28 at 1392 and March 1 at 1416.
+    private static let unions: [(String, [Range<Int>], Range<Int>)] = [
+        (#"{"part": "night"}"#, [21..<28, 45..<52, 69..<76, 93..<100, 117..<124], 24..<120),
+        (#"{"at": {"day": 31}}"#, [720..<744], 696..<792),
+        (#"{"at": {"day": 31}}"#, [2136..<2160], 2112..<2184),
+        (#"{"at": {"day": 30}, "part": "morning"}"#, [702..<708], 672..<768),
+        (#"{"at": {"day": 31}, "part": "night"}"#, [741..<748], 696..<792),
+        (#"{"at": {"day": 31}, "part": "night"}"#, [], 1368..<1440),
+        (#"{"at": {"day": 28}, "part": "night"}"#, [1413..<1420], 1368..<1440),
+        (#"{"at": {"day": 31}, "part": {"calendar": "court", "part": "court_night"}}"#, [741..<748], 696..<792),
+        (#"{"at": {"day": 31}, "part": {"calendar": "court", "part": "court_night"}}"#, [], 1368..<1440),
+        (#"{"at": {"day": 28}, "part": {"calendar": "court", "part": "court_night"}}"#, [1413..<1420], 1368..<1440),
+        (#"{"at": {"day": 28}, "part": {"calendar": "court", "part": "court_evening"}}"#, [1410..<1413], 1368..<1440),
+        (
+            #"{"after": "ev_anchor", "offset": {"least": {"day": 1}, "most": {"day": 2}}, "#
+                + #""part": {"calendar": "court", "part": "court_night"}}"#,
+            [69..<76, 93..<100],
+            24..<120
+        )
+    ]
     
     private let fixture = TimeFixture()
     
@@ -142,25 +163,74 @@ struct TimeFormReaderTests {
         #expect(distance(to: week.start, table: table, atoms: atoms) == exactly(35 * 24))
     }
     
+    @Test("a window that may run past its granule holds a point exactly where its outside does not", arguments: unions)
+    func complementsAUnionOfWindows(form: String, windows: [Range<Int>], hours: Range<Int>) throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let time = try self.time(form)
+        let anchor = pin(table.node(.event("ev_anchor", .start)), at: 30)
+            + pin(table.node(.event("ev_anchor", .end)), at: 30)
+        let isInside = hours.map { hour in windows.contains { $0.contains(hour) } }
+        
+        // When
+        let sides = hours.map { hour -> (inside: [TimeConstraint], outside: [TimeConstraint]) in
+            let point = table.makeNode()
+            let read = sut.windows(of: time, for: point)
+            let pins = anchor + pin(point, at: hour)
+            
+            return (
+                inside: [TimeConstraint(pins + read.flatMap { $0.membership(of: point) })],
+                outside: [TimeConstraint(pins), TimeConstraint(alternatives: read.flatMap { $0.complement(of: point) })]
+            )
+        }
+        
+        // Then
+        #expect(sides.map { isPlaceable($0.inside, table: table) } == isInside)
+        #expect(sides.map { isPlaceable($0.outside, table: table) } == isInside.map { !$0 })
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.
     private func reader(_ table: PointTable) throws -> TimeFormReader {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
+        let canon = try fixture.canon([TimeFixture.calendar, TimeFixture.court])
+        guard
+            let reference = canon.record("cal")?.calendar,
+            let grid = CalendarGrid(calendar: reference, tick: 1),
+            let calendar = canon.record("court")?.calendar,
+            let court = CalendarGrid(calendar: calendar, tick: 1)
+        else {
             throw TimeOverflow()
         }
         
-        return TimeFormReader(table: table, frames: ["cal": CalendarFrame(grid: grid, origin: 0)], reference: "cal")
+        return TimeFormReader(
+            table: table,
+            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            reference: "cal"
+        )
     }
     
-    /// The one form of an event's `time` in a world with the fixture's calendar and the event `ev_anchor`.
+    /// The one form of an event's `time` in a world with the fixture's calendars and the event `ev_anchor`.
     private func timeForm(_ text: String) throws -> TimeForm {
+        try #require(try time(text).forms.first)
+    }
+    
+    /// An event's `time` in a world with the fixture's calendars and the event `ev_anchor`.
+    private func time(_ text: String) throws -> Time {
         let canon = try fixture.canon([
             TimeFixture.calendar,
+            TimeFixture.court,
             TimeFixture.event("ev_anchor", ""),
             TimeFixture.event("ev_placed", #""time": \#(text)"#)
         ])
         
-        return try #require(canon.record("ev_placed")?.event?.time?.forms.first)
+        return try #require(canon.record("ev_placed")?.event?.time)
+    }
+    
+    /// Whether a placement meets every one of `constraints`.
+    private func isPlaceable(_ constraints: [TimeConstraint], table: PointTable) -> Bool {
+        TimeNetwork(nodeCount: table.count, constraints: constraints).outcome == .found
     }
     
     private func span(_ text: String) throws -> Span {

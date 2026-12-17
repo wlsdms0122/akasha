@@ -51,6 +51,9 @@
   {"ask": "record", "input": "record-ev-a.json", "with": "with-moon-from-morning-night.json", "status": 0, "answer": "record-moon-from-morning-night-answer.json"},
   {"ask": "record", "input": "record-ev-b.json", "with": "with-after-end.json", "status": 0, "answer": "record-after-end-answer.json"},
   {"ask": "record", "input": "record-ev-b.json", "with": "with-before-start.json", "status": 0, "answer": "record-before-start-answer.json"},
-  {"ask": "record", "input": "record-ev-b.json", "with": "with-after-end-within-day.json", "status": 0, "answer": "record-after-end-within-day-answer.json"}
+  {"ask": "record", "input": "record-ev-b.json", "with": "with-after-end-within-day.json", "status": 0, "answer": "record-after-end-within-day-answer.json"},
+  {"ask": "record", "input": "record-ev-a.json", "with": "with-not-night.json", "status": 0, "answer": "record-not-night-answer.json"},
+  {"ask": "record", "input": "record-ev-a.json", "with": "with-not-court-night-of-31.json", "status": 0, "answer": "record-not-court-night-of-31-answer.json"},
+  {"ask": "record", "input": "record-ev-a.json", "with": "with-not-night-of-31.json", "status": 0, "answer": "record-not-night-of-31-answer.json"}
  ]
 }

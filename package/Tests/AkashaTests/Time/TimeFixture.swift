@@ -20,6 +20,15 @@ struct TimeFixture {
                    {"name": "morning", "of": "day", "from": 6, "to": 11},
                    {"name": "weekend", "of": "week", "from": 6, "to": 7}]}
         """#
+    /// A court calendar on the hours of `calendar` from its first hour, with a night from 21 to 3 and an evening from
+    /// 18 to 20.
+    static let court = #"""
+        {"type": "calendar", "id": "court",
+         "units": [{"name": "court_day"}, {"name": "court_hour", "per": 24, "first": 0}],
+         "parts": [{"name": "court_night", "of": "court_day", "from": 21, "to": 3},
+                   {"name": "court_evening", "of": "court_day", "from": 18, "to": 20}],
+         "base": {"calendar": "cal", "unit": "hour", "count": 1}, "start": {"year": 1, "month": 1, "day": 1}}
+        """#
     
     private let parser = JSONParser()
     
