@@ -225,6 +225,12 @@ struct StageMap {
         return map
     }
     
+    /// What `read` gives, the personal times it reads inside lived stretches beyond those read before it made for it
+    /// alone (`LivedStretchInterior.scoped(_:)`).
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        interior.scoped(read)
+    }
+    
     /// The branches the event holds in; none for an id that is not an event's.
     func branches(of event: String) -> [String?] {
         holders[event] ?? []
