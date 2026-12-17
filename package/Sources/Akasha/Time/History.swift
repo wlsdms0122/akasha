@@ -139,31 +139,52 @@ struct History {
         map.frames[stage]?.stop.map { timeRange(ofNode: $0) }
     }
     
-    /// The stage's personal time at the point, in granules of the reference calendar's last unit, where no lived
-    /// stretch lies before the point in the stage. Whether the stage holds the point is the caller's.
+    /// The stage's personal time at the point, in granules of the reference calendar's last unit, joined over the
+    /// personal origins it may read there (`personalTimes(of:atNode:)`); unbounded where a limit stops the reading.
+    /// Whether the stage holds the point is the caller's.
     func personalTime(of stage: StageKey, at point: TimePoint) -> DistanceRange? {
-        guard let origin = map.frames[stage]?.origin, let node = nodes[point] else { return nil }
+        guard let node = nodes[point] else { return nil }
+        guard let times = personalTimes(of: stage, atNode: node) else { return DistanceRange(least: nil, most: nil) }
+        guard let first = times.first?.time else { return nil }
         
-        return distance(fromNode: origin, toNode: node)
+        return times.dropFirst().reduce(first) { $0.joined(with: $1.time) }
     }
     
-    /// The stage's ages at the point, counted as the reference calendar counts them, read as `personalTime(of:at:)` is.
-    /// In a world without a reference calendar, unbounded on both sides.
+    /// The stage's ages at the point, counted as the reference calendar counts them, read as `personalTime(of:at:)` is
+    /// and joined. In a world without a reference calendar, unbounded on both sides.
     func ages(of stage: StageKey, at point: TimePoint) -> AgeRange? {
-        guard
-            let origin = map.frames[stage]?.origin,
-            let node = nodes[point],
-            let personalTime = distance(fromNode: origin, toNode: node)
-        else {
-            return nil
+        guard let origin = map.frames[stage]?.origin, let node = nodes[point] else { return nil }
+        guard let times = personalTimes(of: stage, atNode: node) else { return AgeRange(least: nil, most: nil) }
+        
+        var joined: AgeRange?
+        for (personalTime, personalOrigin, held) in times {
+            guard hasReferenceCalendar else {
+                joined = AgeRange(uncountedAt: personalTime).map { joined?.joined(with: $0) ?? $0 } ?? joined
+                continue
+            }
+            guard let ageCount else { return nil }
+            
+            let base = ageCount.granularity == nil ? origin : ageBases[origin]
+            guard let base else { return nil }
+            
+            // From another origin than the stage's, the instant the personal time would reach from the stage's
+            // origin lies the personal time after it, so its distance after the base is that less the base's after
+            // the origin, read as two ranges.
+            let counted: DistanceRange?
+            if personalOrigin == origin {
+                counted = held.distance(fromNode: base, toNode: node)
+            } else if base == origin {
+                counted = personalTime
+            } else {
+                counted = held.distance(fromNode: origin, toNode: base).map { personalTime.subtracting($0) }
+            }
+            guard let counted else { continue }
+            
+            let ages = AgeRange(personalTime: personalTime, counted: counted, count: ageCount)
+            joined = ages.map { joined?.joined(with: $0) ?? $0 } ?? joined
         }
-        guard hasReferenceCalendar else { return AgeRange(uncountedAt: personalTime) }
-        guard let ageCount else { return nil }
         
-        let base = ageCount.granularity == nil ? origin : ageBases[origin]
-        guard let base, let counted = distance(fromNode: base, toNode: node) else { return nil }
-        
-        return AgeRange(personalTime: personalTime, counted: counted, count: ageCount)
+        return joined
     }
     
     /// Whether the node `end` may lie no earlier than the node `start` in some history, as far as the bounds between
@@ -244,6 +265,61 @@ struct History {
     }
     
     // MARK: - Private
+    /// Each personal origin the node may read in the stage (`StageMap.placements(at:in:)`), with the personal time
+    /// there over the histories in which it reads that one, and those histories; none in which it reads it is left
+    /// out. Inside a lived stretch it is the distance from the point's own origin there, within the personal times at
+    /// the stretch's start and end. `nil` where the `stage_choices` limit stops the reading.
+    private func personalTimes(
+        of stage: StageKey,
+        atNode node: Int
+    ) -> [(time: DistanceRange, origin: Int?, held: History)]? {
+        guard let frame = map.frames[stage] else { return [] }
+        guard !frame.stretches.isEmpty else {
+            return distance(fromNode: frame.origin, toNode: node).map { [(time: $0, origin: frame.origin, held: self)] }
+                ?? []
+        }
+        guard let placements = map.placements(at: node, in: stage) else { return nil }
+        
+        var times: [(time: DistanceRange, origin: Int?, held: History)] = []
+        for placement in placements {
+            let held = holding(solutions.holding(SolutionRestriction(placement.alternatives)))
+            guard let stretch = placement.stretch else {
+                if let origin = placement.origin, let time = held.distance(fromNode: origin, toNode: node) {
+                    times.append((time: time, origin: origin, held: held))
+                }
+                continue
+            }
+            guard
+                let start = held.distance(fromNode: stretch.before, toNode: stretch.stretch.start),
+                let end = held.distance(fromNode: stretch.after, toNode: stretch.stretch.end)
+            else {
+                continue
+            }
+            
+            let hull = DistanceRange(least: start.least, most: end.most)
+            let own = placement.origin.flatMap { held.distance(fromNode: $0, toNode: node) }
+            times.append((time: own.map { Self.narrower(hull, $0) } ?? hull, origin: placement.origin, held: held))
+        }
+        
+        return times
+    }
+    
+    /// The tighter bound of the two on each side.
+    private static func narrower(_ first: DistanceRange, _ second: DistanceRange) -> DistanceRange {
+        func greater(_ one: Bound?, _ other: Bound?) -> Bound? {
+            guard let one, let other else { return one ?? other }
+            
+            return one.value != other.value ? (one.value > other.value ? one : other) : (one.isStrict ? one : other)
+        }
+        func lesser(_ one: Bound?, _ other: Bound?) -> Bound? {
+            guard let one, let other else { return one ?? other }
+            
+            return one.value != other.value ? (one.value < other.value ? one : other) : (one.isStrict ? one : other)
+        }
+        
+        return DistanceRange(least: greater(first.least, second.least), most: lesser(first.most, second.most))
+    }
+    
     /// The range of a node that lies `range` after node 0, as `timeRange(of:)` writes a point's range.
     private func timeRange(within range: DistanceRange?) -> TimeRange {
         let earliest = range?.least.flatMap { date(holding: $0.value) }

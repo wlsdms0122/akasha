@@ -6,7 +6,8 @@
 /// Reads knowing and believing as fluents of the entity in its personal order, as `FluentTimeReader` reads fluents,
 /// over the line of the point's reading, in which each of its points may have any of its readings. Failing at every
 /// instant of a time is read over a window whose instants are one interval (`StageWindow`). It is not read where the
-/// entity has a lived stretch, or where the line, or whether a way or a stop counts on it, is not known.
+/// line, or whether a way or a stop counts on it, is not known, nor failing over a window in a stage that may hold a
+/// lived stretch.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -363,8 +364,6 @@ struct KnowledgeReader {
         points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
         let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
-        guard map.tracksPersonalTime(of: entity) else { return unknown }
-        
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
         var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
@@ -378,7 +377,7 @@ struct KnowledgeReader {
             let others = found.filter { $0.kind != .way && $0.lapse != node }.map { point in
                 (readings: point.readings.map { Optional($0) }, given: point.given, absent: point.absent)
             }
-            let happening = Lapse(start: reading, point: PersonalPoint(node: node, origin: reading.origin))
+            let happening = Lapse(start: reading, point: reading.moved(to: node))
                 .happening(among: others)
             read.append((happens: happening.happens + [own.given], fails: happening.fails.or(own.absent)))
         }
@@ -402,8 +401,6 @@ struct KnowledgeReader {
         guard let entity else {
             return some(at: point, except: except, truth: truth, isNegated: isNegated, fluent: fluent)
         }
-        guard map.tracksPersonalTime(of: entity) else { return [.unknown] }
-        
         let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
         guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
@@ -443,12 +440,12 @@ struct KnowledgeReader {
         for entity in entities where !except.contains(entity) {
             for key in map.stages(meant: entity, stage: nil, at: nil) {
                 let holding = TimeConstraint(map.holding(key, from: point.node, to: point.node))
-                let read = map.frames[key].flatMap { frame in
-                    map.tracksPersonalTime(of: entity)
-                        ? map.line(of: key).flatMap { line in
-                            fluent(entity, PersonalPoint(node: point.node, origin: frame.origin), line)
-                        }
-                        : nil
+                let read = map.line(of: key).flatMap { line in
+                    map.personal(at: point.node, in: key).reduce(TimeConstraint?.some(.never)) { read, personal in
+                        guard let read, let value = fluent(entity, personal, line) else { return nil }
+                        
+                        return read.or(value)
+                    }
                 }
                 if isNegated {
                     let outside = holding.negation().or(read ?? .unknown)
@@ -485,11 +482,6 @@ struct KnowledgeReader {
         var constraints = [TimeConstraint(window.definitions)]
         var readings: [(entity: String, key: StageKey, window: StageWindow, others: TimeConstraint)] = []
         for other in entity.map({ [$0] }) ?? entities where !except.contains(other) {
-            guard map.tracksPersonalTime(of: other) else {
-                constraints.append(.unknown)
-                continue
-            }
-            
             if entity != nil {
                 readings += stageReader.readings(of: other, stage: stage, in: window).map { reading in
                     (entity: other, key: reading.key, window: reading.window, others: reading.others)
@@ -503,7 +495,10 @@ struct KnowledgeReader {
             }
         }
         for reading in readings {
-            let missed = map.line(of: reading.key).flatMap { missing(reading.entity, reading.window, $0) }
+            // Over a lived stretch the window's instants have no personal time of one origin.
+            let missed = map.frames[reading.key]?.stretches.isEmpty == true
+                ? map.line(of: reading.key).flatMap { missing(reading.entity, reading.window, $0) }
+                : nil
             for constraint in missed ?? [.unknown] {
                 let outside = constraint.or(reading.others)
                 let failed = truth.map { $0.or(outside) } ?? outside
@@ -647,7 +642,7 @@ struct KnowledgeReader {
         lines: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)],
         definitions: inout [TimeConstraint]
     ) -> TimeConstraint {
-        guard !lines.isEmpty, map.tracksPersonalTime(of: entity) else { return .unknown }
+        guard !lines.isEmpty else { return .unknown }
         
         let coming = choices.instant(of: knowledge, by: entity)
         let exists = hasInstant(knowledge) ? choices.truth(of: coming.truth, isNegated: false) : .never
@@ -846,7 +841,7 @@ struct KnowledgeReader {
     }
     
     private func compare(_ first: PersonalPoint, _ second: PersonalPoint, isStrict: Bool) -> TimeConstraint {
-        TimeConstraint([first.atMost(second, isStrict: isStrict)])
+        first.isAtMost(second, isStrict: isStrict)
     }
     
     /// Each way and stop of the entity knowing it that counts on the line; `nil` where the known event is not one, or
@@ -904,12 +899,13 @@ struct KnowledgeReader {
                 for branch in map.branches(of: known) {
                     for key in map.reading(in: branch).stages(meant: entity, stage: nil, at: nil)
                     where line[branch]?.contains(key) == true {
-                        guard let frame = map.frame(of: key, in: branch) else { continue }
+                        let readings = map.reading(in: branch).personal(at: end, in: key)
+                        guard !readings.isEmpty else { continue }
                         
                         let holding = TimeConstraint(map.holding(key, in: branch, from: end, to: end))
                         points.append(KnowingPoint(
                             kind: .start,
-                            readings: [PersonalPoint(node: end, origin: frame.origin)],
+                            readings: readings,
                             given: holding,
                             absent: holding.negation(),
                             source: source(known, field: "public")
@@ -1037,15 +1033,16 @@ struct KnowledgeReader {
         on line: [String?: Set<StageKey>]
     ) -> [(reading: PersonalPoint, holding: TimeConstraint)] {
         map.branches.flatMap { branch in
-            map.reading(in: branch).stages(meant: entity, stage: nil, at: nil).compactMap { key in
-                guard line[branch]?.contains(key) == true, let frame = map.frame(of: key, in: branch) else {
-                    return nil
+            let read = map.reading(in: branch)
+            
+            return read.stages(meant: entity, stage: nil, at: nil).flatMap { key in
+                guard line[branch]?.contains(key) == true else {
+                    return [(reading: PersonalPoint, holding: TimeConstraint)]()
                 }
                 
-                return (
-                    reading: PersonalPoint(node: node, origin: frame.origin),
-                    holding: TimeConstraint(map.holding(key, in: branch, from: node, to: node))
-                )
+                let holding = TimeConstraint(map.holding(key, in: branch, from: node, to: node))
+                
+                return read.personal(at: node, in: key).map { (reading: $0, holding: holding) }
             }
         }
     }
