@@ -1,0 +1,46 @@
+{
+ "rationale": "noor is 2 at no instant of year 2 and 1 at no instant of its month 8: her course is 3 or more from month 8 on",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 2,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 1,
+       "at": {
+        "at": {
+         "year": 2,
+         "month": 8
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

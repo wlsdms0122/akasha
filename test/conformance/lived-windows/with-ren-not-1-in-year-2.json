@@ -1,0 +1,25 @@
+{
+ "rationale": "ren is 1 at no instant of year 2: the doze starts before year 2, where its course may jump past 1",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ren",
+       "value": 1,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

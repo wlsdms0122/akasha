@@ -225,6 +225,12 @@ struct StageMap {
         return map
     }
     
+    /// What `read` gives, the splits of the course it reads inside lived stretches made for it alone
+    /// (`LivedStretchInterior.scoped(_:)`).
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        interior.scoped(read)
+    }
+    
     /// The branches the event holds in; none for an id that is not an event's.
     func branches(of event: String) -> [String?] {
         holders[event] ?? []
@@ -404,8 +410,8 @@ struct StageMap {
     /// The personal times `node` may have in the stage's reading in the map's branch, each read where its condition
     /// holds: before every lived stretch the reading holds, from its origin; after one and before the next, from the
     /// origin after it; or inside one, from an origin of its own (`LivedStretchInterior`) between those at its start
-    /// and end, at most and at least those of the points read inside it before as world time orders them. None where
-    /// the stage has no reading here.
+    /// and end, on one course with each point and split read inside it before. None where the stage has no reading
+    /// here.
     func personal(at node: Int, in key: StageKey) -> [PersonalPoint] {
         guard let frame = frames[key] else { return [] }
         
@@ -534,6 +540,77 @@ struct StageMap {
         return TimeConstraint(formula: missing.isEmpty ? held : .any([Self.any(missing), held]))
     }
     
+    /// Where no instant of `window`, read in the stage's reading, has a personal time in the stretch that
+    /// `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads, each form a constraint of its own: that
+    /// reading over each segment of the stage outside its lived stretches, from the segment's origin; and inside
+    /// each stretch the stage holds, a split of the course that holds no instant of the window, the course short of
+    /// the start before it and at or past an end from it on wherever the window holds an instant there.
+    func misses(
+        _ window: StageWindow,
+        in key: StageKey,
+        from starts: [PersonalPoint?],
+        absent: TimeConstraint,
+        ends: [(reading: PersonalPoint?, given: TimeConstraint)],
+        isEndedEarlier: Bool,
+        reader: TimeFormReader
+    ) -> [DefinitionalForm] {
+        func missed(_ bounded: StageWindow) -> DefinitionalForm {
+            bounded.misses(from: starts, absent: absent, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
+        }
+        guard let frame = frames[key], !frame.stretches.isEmpty else { return [missed(window)] }
+        
+        var forms = segments(of: frame, in: key).map { segment in
+            segment.ways.reduce(DefinitionalForm(TimeConstraint(formula: Self.any(segment.absent)))) { form, way in
+                let bounded = window.narrowed(after: segment.lowers, before: way.uppers, from: segment.origin)
+                
+                return form.or(DefinitionalForm(TimeConstraint(way.atoms)).and(missed(bounded)))
+            }
+        }
+        for origins in frame.stretches {
+            let split = split(inside: origins, of: key, isGapped: window.union != nil)
+            let stretch = origins.stretch
+            let before = window.narrowed(
+                after: [(node: stretch.start, isInclusive: false)],
+                before: [(node: split.before.node, isInclusive: false)],
+                from: origins.before
+            ).emptiness(reader: reader)
+            let after = window.narrowed(
+                after: [(node: split.after.node, isInclusive: true)],
+                before: [(node: stretch.end, isInclusive: false)],
+                from: origins.after
+            ).emptiness(reader: reader)
+            let gap = split.before.node == split.after.node ? DefinitionalForm(.always) : window.narrowed(
+                after: [(node: split.before.node, isInclusive: true)],
+                before: [(node: split.after.node, isInclusive: false)],
+                from: origins.before
+            ).emptiness(reader: reader)
+            let ways = starts.map { start in
+                var whole = TimeConstraint.never
+                var reached = TimeConstraint.never
+                for end in ends {
+                    let past = end.reading.map { $0.isAtMost(split.after, isStrict: false) } ?? .always
+                    if isEndedEarlier {
+                        whole = whole.or(end.given.and(Self.compare(end.reading, start)))
+                        reached = reached.or(end.given.and(past))
+                    } else {
+                        reached = reached.or(end.given.and(Self.compare(start, end.reading)).and(past))
+                    }
+                }
+                let short = start.map { split.before.isAtMost($0, isStrict: true) } ?? .never
+                
+                return DefinitionalForm(whole).or(
+                    before.or(DefinitionalForm(short)).and(after.or(DefinitionalForm(reached)))
+                )
+            }
+            let held = ways.reduce(DefinitionalForm(.never)) { $0.or($1) }
+            let missing = TimeConstraint(formula: Self.any(stretch.missing(key))).or(absent)
+            let course = DefinitionalForm(TimeConstraint(formula: split.course))
+            forms.append(DefinitionalForm(missing).or(course.and(gap).and(held)))
+        }
+        
+        return forms
+    }
+    
     // MARK: - Private
     /// Reads the lived stretch of each participant entry with `lived`, with the stages the entry may mean and, where
     /// it may mean more than one, its pick node; then gives each reading of a stage the entry may mean, in each branch
@@ -587,27 +664,78 @@ struct StageMap {
         }
     }
     
-    /// The personal time of `node` inside the stretch: between those at its start and end, and in world order with
-    /// each point read inside it before, unless that one lies outside it; equal ones stand in either order.
+    /// The segments of the stage's reading outside its lived stretches: before every one it holds, from its origin;
+    /// and after each it holds, from the origin after it, none where it does not hold that one. A segment reaches to
+    /// the start of the first stretch after it the stage holds, so it holds no instant past the start of one of its
+    /// `ways`, each a stretch held after it or none; a way past the first holds that segment, too.
+    private func segments(of frame: StageFrame, in key: StageKey) -> [(
+        origin: Int,
+        absent: [[TimeAtom]],
+        lowers: [StageWindow.Edge],
+        ways: [(atoms: [TimeAtom], uppers: [StageWindow.Edge])]
+    )] {
+        let stretches = frame.stretches
+        let held = stretches.map { $0.stretch.picking(key) }
+        var ways = stretches.indices.map { index in
+            (atoms: held[index], uppers: [(node: stretches[index].stretch.start, isInclusive: true)])
+        }
+        if !held.contains(where: \.isEmpty) {
+            ways.append((atoms: [], uppers: []))
+        }
+        var segments = [(origin: frame.origin, absent: [[TimeAtom]](), lowers: [StageWindow.Edge](), ways: ways)]
+        for (index, origins) in stretches.enumerated() {
+            let later = stretches.indices.filter { $0 != index }.map { other in
+                (
+                    atoms: held[other] + Self.precedes(index, other, in: stretches),
+                    uppers: [(node: stretches[other].stretch.start, isInclusive: true)]
+                )
+            }
+            segments.append((
+                origin: origins.after,
+                absent: origins.stretch.missing(key),
+                lowers: [(node: origins.stretch.end, isInclusive: true)],
+                ways: later + [(atoms: [], uppers: [])]
+            ))
+        }
+        
+        return segments
+    }
+    
+    /// A new split of the course inside the stretch (`LivedStretchInterior`): the course before its start, read from
+    /// one origin, and from its end on, read from another; and where it is one, its stage holds the stretch, it lies
+    /// inside the stretch, starting no later than it ends, the course before it is at least the personal time at the
+    /// stretch's start and from it on at most that at the end, and it lies on one course with each entry read before.
+    /// A split for a window of one interval starts where it ends: a gap that holds no instant of an interval lies
+    /// before or after it, and closing it there leaves the course before and after free.
+    private func split(
+        inside origins: LivedStretchOrigins,
+        of key: StageKey,
+        isGapped: Bool
+    ) -> (before: PersonalPoint, after: PersonalPoint, course: TimeFormula) {
+        let stretch = origins.stretch
+        let read = interior.split(inside: origins, isGapped: isGapped)
+        let first = read.split.upper.value
+        let last = read.split.lower
+        let bounds = Self.formulas(
+            stretch.picking(key) + Self.notAfter(stretch.start, first.node) + Self.notAfter(first.node, last.node)
+                + Self.notAfter(last.node, stretch.end)
+        ) + [
+            PersonalPoint(node: stretch.start, origin: origins.before).isAtMost(first, isStrict: false).formula,
+            last.isAtMost(PersonalPoint(node: stretch.end, origin: origins.after), isStrict: false).formula
+        ]
+        let ordered = read.earlier.map { Self.ordered(read.split, after: $0, inside: stretch) }
+        
+        return (before: first, after: last, course: .all(bounds + ordered))
+    }
+    
+    /// The personal time of `node` inside the stretch: between those at its start and end, and on one course with each
+    /// entry read inside it before (`ordered(_:after:inside:)`).
     private func inside(_ node: Int, _ origins: LivedStretchOrigins, of key: StageKey) -> PersonalPoint {
         let stretch = origins.stretch
         let read = interior.origin(of: node, inside: origins)
         let point = PersonalPoint(node: node, origin: read.origin)
         let ordered = read.earlier.map { earlier in
-            let other = PersonalPoint(node: earlier.node, origin: earlier.origin)
-            
-            return TimeFormula.any([
-                Self.any([Self.notAfter(earlier.node, stretch.start), Self.notAfter(stretch.end, earlier.node)]),
-                .all([
-                    .atom(.difference(from: node, to: earlier.node, most: Bound(0, isStrict: true))),
-                    other.isAtMost(point, isStrict: false).formula
-                ]),
-                .all([
-                    .atom(.difference(from: earlier.node, to: node, most: Bound(0, isStrict: true))),
-                    point.isAtMost(other, isStrict: false).formula
-                ]),
-                .all([other.isAtMost(point, isStrict: false).formula, point.isAtMost(other, isStrict: false).formula])
-            ])
+            Self.ordered(.point(node: node, origin: read.origin), after: earlier, inside: stretch)
         }
         let bounds = Self.formulas(stretch.picking(key) + [
             .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
@@ -618,6 +746,35 @@ struct StageMap {
         ]
         
         return PersonalPoint(node: node, origin: read.origin, condition: .all(bounds + ordered))
+    }
+    
+    /// Where `entry`, read inside the stretch after `earlier`, lies on one non-decreasing course with it: wherever one
+    /// bounds the course from below and the other from above, the lower is at most the upper, by which of the two meet
+    /// (`CourseEntry.meets(_:)`), one way for each. Two points meet one way or both, as each bounds the course at its
+    /// own instant both ways; a split bounds it from above only before its start, so with it they meet one way or
+    /// none. An earlier point outside the stretch is on no course there.
+    private static func ordered(
+        _ entry: CourseEntry,
+        after earlier: CourseEntry,
+        inside stretch: LivedStretch
+    ) -> TimeFormula {
+        var alternatives = [
+            TimeFormula.all([.atom(entry.meets(earlier)), .atom(earlier.misses(entry)), entry.isBelow(earlier)]),
+            .all([.atom(earlier.meets(entry)), .atom(entry.misses(earlier)), earlier.isBelow(entry)])
+        ]
+        if case .point = entry, case .point = earlier {
+            alternatives.append(.all([
+                .atom(entry.meets(earlier)),
+                .atom(earlier.meets(entry)),
+                entry.isBelow(earlier),
+                earlier.isBelow(entry)
+            ]))
+        } else {
+            alternatives.append(.all([.atom(entry.misses(earlier)), .atom(earlier.misses(entry))]))
+        }
+        guard case let .point(node, _) = earlier else { return .any(alternatives) }
+        
+        return .any([any([notAfter(node, stretch.start), notAfter(stretch.end, node)])] + alternatives)
     }
     
     /// Of two lived stretches of a reading, by index, the first precedes the second: it ends no later than the second
@@ -652,6 +809,14 @@ struct StageMap {
         guard ResourceLimits.current.allows(count, within: .stageChoices) else { return nil }
         
         return factors.reduce([[]]) { ways, factor in ways.flatMap { way in factor.map { way + $0 } } }
+    }
+    
+    /// Where `first`'s personal time is at most `second`'s; `nil` is before every point.
+    private static func compare(_ first: PersonalPoint?, _ second: PersonalPoint?) -> TimeConstraint {
+        guard let first else { return .always }
+        guard let second else { return .never }
+        
+        return first.isAtMost(second, isStrict: false)
     }
     
     private static func formulas(_ atoms: [TimeAtom]) -> [TimeFormula] {

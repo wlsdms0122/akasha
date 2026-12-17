@@ -1,0 +1,58 @@
+{
+ "rationale": "ida is 5 at ev_x, inside the trance between the 5th of month 9 and the 5th of month 10, and 5 on no 5th of a month: the course may stay short of 5 through the 5th of month 9 and pass 6 by the 5th of month 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 9,
+      "day": 10,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_x",
+    "holds": {
+     "age": {
+      "entity": "ida",
+      "value": 5,
+      "at": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ida",
+       "value": 5,
+       "at": {
+        "at": {
+         "day": 5
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

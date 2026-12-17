@@ -1,0 +1,17 @@
+{
+ "items": [
+  {
+   "label": "ev_jump lies in year 2",
+   "proposition": {
+    "when": {
+     "point": "ev_jump",
+     "time": {
+      "at": {
+       "year": 2
+      }
+     }
+    }
+   }
+  }
+ ]
+}

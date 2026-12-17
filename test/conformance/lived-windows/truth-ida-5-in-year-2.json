@@ -1,0 +1,82 @@
+{
+ "items": [
+  {
+   "label": "ida is 5 at some instant of year 2",
+   "proposition": {
+    "age": {
+     "entity": "ida",
+     "value": 5,
+     "at": {
+      "at": {
+       "year": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 5 at no instant of year 2",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 5,
+      "at": {
+       "at": {
+        "year": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 12 at no instant of year 2",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 12,
+      "at": {
+       "at": {
+        "year": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 1 at no instant of year 2",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 1,
+      "at": {
+       "at": {
+        "year": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ida is 11 at no instant of year 3",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "ida",
+      "value": 11,
+      "at": {
+       "at": {
+        "year": 3
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

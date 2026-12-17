@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "personal": {
+                "at": {
+                  "event": "ev_y",
+                  "point": "start"
+                },
+                "entity": "ida",
+                "stage": "ev_ida"
+              }
+            },
+            "values": {
+              "least": {
+                "strict": true,
+                "value": 12959
+              },
+              "most": {
+                "strict": true,
+                "value": 99362
+              }
+            }
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "personal": {
+                "at": {
+                  "event": "ev_y",
+                  "point": "start"
+                },
+                "entity": "ida",
+                "stage": "ev_ida"
+              }
+            },
+            "values": {
+              "least": {
+                "strict": false,
+                "value": 43200
+              },
+              "most": {
+                "strict": true,
+                "value": 51840
+              }
+            }
+          }
+        ]
+      },
+      "label": "ida is 5 at ev_y, with the personal times that ground it",
+      "truth": "open"
+    }
+  ]
+}
