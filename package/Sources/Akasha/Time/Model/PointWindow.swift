@@ -6,8 +6,7 @@
 /// The instants one time form allows a point: from `lower` up to `upper`, where `conditions` hold too. `definitions`
 /// place the nodes the edges lean on, such as the granule holding an anchor, and hold in every placement, so they hold
 /// on both sides. A point lies outside past an edge or where one of `exclusions` holds; a window that is not
-/// `isComplementable`, one of numbers past `Int`'s range, has an outside that is not read. `union` describes, apart
-/// from any one point, the instants of a form that are a union of windows.
+/// `isComplementable`, one of numbers past `Int`'s range, has an outside that is not read.
 struct PointWindow {
     // MARK: - Property
     let definitions: [TimeAtom]
@@ -16,7 +15,6 @@ struct PointWindow {
     let lower: WindowEdge?
     let upper: WindowEdge?
     let isComplementable: Bool
-    let union: WindowUnion?
     
     // MARK: - Initializer
     init(
@@ -25,8 +23,7 @@ struct PointWindow {
         exclusions: [[TimeAtom]] = [],
         lower: WindowEdge?,
         upper: WindowEdge?,
-        isComplementable: Bool = true,
-        union: WindowUnion? = nil
+        isComplementable: Bool = true
     ) {
         self.definitions = definitions
         self.conditions = conditions
@@ -34,7 +31,6 @@ struct PointWindow {
         self.lower = lower
         self.upper = upper
         self.isComplementable = isComplementable
-        self.union = union
     }
     
     /// A form whose numbers leave `Int`'s range, which no placement meets, inside or out.
@@ -42,16 +38,10 @@ struct PointWindow {
         self.init(conditions: [.never], lower: nil, upper: nil, isComplementable: false)
     }
     
-    /// The window of the union of windows `union` describes, of which only `members` can hold `point`: inside where
-    /// `conditions` hold, and outside where every member's outside holds, each way of it one way of each member's, with
-    /// the members' `definitions` among its own.
-    init(
-        definitions: [TimeAtom],
-        conditions: [TimeAtom],
-        members: [PointWindow],
-        for point: Int,
-        union: WindowUnion
-    ) throws(TimeOverflow) {
+    /// The window of a union of windows of which only `members` can hold `point`: inside where `conditions` hold, and
+    /// outside where every member's outside holds, each way of it one way of each member's, with the members'
+    /// `definitions` among its own.
+    init(definitions: [TimeAtom], conditions: [TimeAtom], members: [PointWindow], for point: Int) throws(TimeOverflow) {
         var ways: [[TimeAtom]] = [[]]
         for member in members {
             let outside = try member.ways(outside: point)
@@ -63,25 +53,11 @@ struct PointWindow {
             exclusions: ways,
             lower: nil,
             upper: nil,
-            isComplementable: members.allSatisfy(\.isComplementable),
-            union: union
+            isComplementable: members.allSatisfy(\.isComplementable)
         )
     }
     
     // MARK: - Public
-    /// The same window, its form's instants described apart from any one point by `union`.
-    func described(by union: WindowUnion) -> PointWindow {
-        PointWindow(
-            definitions: definitions,
-            conditions: conditions,
-            exclusions: exclusions,
-            lower: lower,
-            upper: upper,
-            isComplementable: isComplementable,
-            union: union
-        )
-    }
-    
     /// The atoms of `point` lying inside.
     func membership(of point: Int) -> [TimeAtom] {
         var atoms = definitions + conditions

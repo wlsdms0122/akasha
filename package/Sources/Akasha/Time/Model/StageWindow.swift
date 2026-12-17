@@ -6,7 +6,8 @@
 /// The instants of a time: from the latest of `lowers` to the earliest of `uppers`, a bound itself allowed where
 /// `isInclusive`, and in `union` where given, read in the personal time of a stage whose origin is `origin`.
 /// `definitions` place the nodes the bounds lean on and hold in every placement. Each predicate asks whether an instant
-/// lies in one set, whose first instant of it is a bound of the set or of it, or, in a union, a window start near one.
+/// lies in one set, whose first instant of it is a bound of the set or of it, or, in a union, a window start near one,
+/// which `reader` places (`TimeFormReader.chain(of:around:)`) by the definitions the predicate gives beside it.
 struct StageWindow {
     // MARK: - Property
     /// A lower bound of a set: the instant at `node`, or the instants just past it where not `isInclusive`.
@@ -42,44 +43,46 @@ struct StageWindow {
     }
     
     /// Where it holds no instant: of an interval, an upper bound lies before a lower one.
-    func emptiness() -> TimeConstraint {
+    func emptiness(reader: TimeFormReader) -> DefinitionalForm {
         if let union {
-            return missing(union, firsts: [], back: .always) { _ in .never }
+            return missing(union, firsts: [], back: .always, reader: reader) { _ in .never }
         }
         
-        return TimeConstraint(alternatives: lowers.flatMap { lower in
+        return DefinitionalForm(TimeConstraint(alternatives: lowers.flatMap { lower in
             uppers.map { upper -> [TimeAtom] in
                 let isStrict = lower.isInclusive && upper.isInclusive
                 
                 return [.difference(from: lower.node, to: upper.node, most: Bound(0, isStrict: isStrict))]
             }
-        })
+        }))
     }
     
     /// Where the stage of `frame` holds an instant of it.
-    func meeting(_ frame: StageFrame) -> TimeConstraint {
-        guard union == nil else { return bounded(by: frame).meeting(stretches: []) }
+    func meeting(_ frame: StageFrame, reader: TimeFormReader) -> DefinitionalForm {
+        guard union == nil else { return bounded(by: frame).meeting(stretches: [], reader: reader) }
         
-        return bounded(by: frame).emptiness().negation()
+        return DefinitionalForm(bounded(by: frame).emptiness(reader: reader).constraint.negation())
     }
     
-    /// Where an instant of it lies in a stage of each of `groups` (`meeting(stretches:)`).
-    func meeting(each groups: [[StageFrame]]) -> TimeConstraint {
-        meeting(stretches: groups.map { $0.map(TimeStretch.init) })
+    /// Where an instant of it lies in a stage of each of `groups` (`meeting(stretches:reader:)`).
+    func meeting(each groups: [[StageFrame]], reader: TimeFormReader) -> DefinitionalForm {
+        meeting(stretches: groups.map { $0.map(TimeStretch.init) }, reader: reader)
     }
     
-    /// Where no instant of it lies in a stage of each of `groups` (`missing(stretches:)`).
-    func missing(each groups: [[StageFrame]]) -> TimeConstraint {
-        missing(stretches: groups.map { $0.map(TimeStretch.init) })
+    /// Where no instant of it lies in a stage of each of `groups` (`missing(stretches:reader:)`).
+    func missing(each groups: [[StageFrame]], reader: TimeFormReader) -> DefinitionalForm {
+        missing(stretches: groups.map { $0.map(TimeStretch.init) }, reader: reader)
     }
     
     /// Where an instant of it lies in a stretch of each of `groups`. The instants it shares with one stretch of each
     /// group begin at a lower bound of it or of a stretch, or just past one not allowed, or reach back without end, so
     /// it holds where one of those first instants lies in it and in a stretch of each group: one alternative for each
     /// lower bound, so it grows with the stretches and not with the ways to pick one of each group.
-    func meeting(stretches groups: [[TimeStretch]]) -> TimeConstraint {
+    func meeting(stretches groups: [[TimeStretch]], reader: TimeFormReader) -> DefinitionalForm {
         if let union {
-            return meeting(union, firsts: groups.flatMap { $0.compactMap(\.lower) }, back: Self.back(groups)) { first in
+            let firsts = groups.flatMap { $0.compactMap(\.lower) }
+            
+            return meeting(union, firsts: firsts, back: Self.back(groups), reader: reader) { first in
                 Self.lying(first, in: groups)
             }
         }
@@ -97,74 +100,79 @@ struct StageWindow {
             alternatives.append(.all([inside, Self.lying(first, in: groups)]))
         }
         
-        return TimeConstraint(formula: .any(alternatives))
+        return DefinitionalForm(TimeConstraint(formula: .any(alternatives)))
     }
     
-    /// Where no instant of it lies in a stretch of each of `groups`: the negation of `meeting(stretches:)`, and in a
-    /// union, where none of the first instants it may share with them does.
-    func missing(stretches groups: [[TimeStretch]]) -> TimeConstraint {
-        guard let union else { return meeting(stretches: groups).negation() }
+    /// Where no instant of it lies in a stretch of each of `groups`: the negation of `meeting(stretches:reader:)`, and
+    /// in a union, where none of the first instants it may share with them does.
+    func missing(stretches groups: [[TimeStretch]], reader: TimeFormReader) -> DefinitionalForm {
+        guard let union else {
+            return DefinitionalForm(meeting(stretches: groups, reader: reader).constraint.negation())
+        }
         
-        return missing(union, firsts: groups.flatMap { $0.compactMap(\.lower) }, back: Self.back(groups)) { first in
+        let firsts = groups.flatMap { $0.compactMap(\.lower) }
+        
+        return missing(union, firsts: firsts, back: Self.back(groups), reader: reader) { first in
             Self.lying(first, in: groups).negation()
         }
     }
     
     /// Where every instant's personal time is less than `point`'s, or at most it where not `isStrict`. `nil` lies
     /// before every instant.
-    func precedes(_ point: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
-        guard let point else { return .never }
+    func precedes(_ point: PersonalPoint?, isStrict: Bool, reader: TimeFormReader) -> DefinitionalForm {
+        guard let point else { return DefinitionalForm(.never) }
         
         if let union {
-            let placed = union.node(at: point, from: origin)
-            let missed = missing(union, firsts: [(node: placed.node, isInclusive: isStrict)], back: .never) { first in
+            let placed = reader.node(at: point, from: origin)
+            let firsts = [(node: placed.node, isInclusive: isStrict)]
+            let missed = missing(union, firsts: firsts, back: .never, reader: reader) { first in
                 let most = Bound(0, isStrict: isStrict || !first.isInclusive)
                 
                 return .atom(.difference(from: placed.node, to: first.node, most: most))
             }
             
-            return TimeConstraint(formula: .all(placed.atoms.map { .atom($0) } + [point.condition, missed.formula]))
+            return Self.placing(missed, at: placed.atoms, where: point.condition)
         }
         
-        return uppers.reduce(.never) { result, upper in
+        return DefinitionalForm(uppers.reduce(.never) { result, upper in
             result.or(PersonalPoint(node: upper.node, origin: origin).isAtMost(
                 point,
                 isStrict: isStrict && upper.isInclusive
             ))
-        }
+        })
     }
     
     /// Where `point`'s personal time is less than every instant's, or at most it where not `isStrict`. `nil` lies
     /// before every instant.
-    func follows(_ point: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
-        guard let point else { return .always }
+    func follows(_ point: PersonalPoint?, isStrict: Bool, reader: TimeFormReader) -> DefinitionalForm {
+        guard let point else { return DefinitionalForm(.always) }
         
         if let union {
-            let placed = union.node(at: point, from: origin)
-            let missed = missing(union, firsts: [], back: .always) { first in
+            let placed = reader.node(at: point, from: origin)
+            let missed = missing(union, firsts: [], back: .always, reader: reader) { first in
                 let most = Bound(0, isStrict: isStrict && first.isInclusive)
                 
                 return .atom(.difference(from: first.node, to: placed.node, most: most))
             }
             
-            return TimeConstraint(formula: .all(placed.atoms.map { .atom($0) } + [point.condition, missed.formula]))
+            return Self.placing(missed, at: placed.atoms, where: point.condition)
         }
         
-        return lowers.reduce(.never) { result, lower in
+        return DefinitionalForm(lowers.reduce(.never) { result, lower in
             result.or(point.isAtMost(
                 PersonalPoint(node: lower.node, origin: origin),
                 isStrict: isStrict && lower.isInclusive
             ))
-        }
+        })
     }
     
     /// Where no instant lies in `interval`, in world time.
-    func misses(_ interval: StayInterval) -> TimeConstraint {
+    func misses(_ interval: StayInterval, reader: TimeFormReader) -> DefinitionalForm {
         if let union {
             let from = interval.from
             let firsts = from.map { [(node: $0, isInclusive: true)] } ?? []
             
-            return missing(union, firsts: firsts, back: from == nil ? .always : .never) { first in
+            return missing(union, firsts: firsts, back: from == nil ? .always : .never, reader: reader) { first in
                 var outside: [TimeFormula] = []
                 if let from {
                     outside.append(.atom(.difference(from: from, to: first.node, most: Bound(0, isStrict: true))))
@@ -182,16 +190,17 @@ struct StageWindow {
             }
         }
         
-        var result = emptiness()
+        var result = emptiness(reader: reader).constraint
         if let from = interval.from {
-            result = result.or(precedes(PersonalPoint(node: from, origin: origin), isStrict: true))
+            result = result.or(precedes(PersonalPoint(node: from, origin: origin), isStrict: true, reader: reader)
+                .constraint)
         }
         if let ending = interval.ending {
-            let follows = follows(PersonalPoint(node: ending.node, origin: origin), isStrict: true)
-            result = result.or(TimeConstraint(ending.atoms).and(follows))
+            let follows = follows(PersonalPoint(node: ending.node, origin: origin), isStrict: true, reader: reader)
+            result = result.or(TimeConstraint(ending.atoms).and(follows.constraint))
         }
         
-        return result
+        return DefinitionalForm(result)
     }
     
     /// Where no instant lies in the stretch from one of `starts`, the personal time at which something comes to hold,
@@ -202,22 +211,24 @@ struct StageWindow {
         from starts: [PersonalPoint?],
         absent: TimeConstraint,
         ends: [(reading: PersonalPoint?, given: TimeConstraint)],
-        isEndedEarlier: Bool
-    ) -> TimeConstraint {
-        var result = emptiness().or(absent)
+        isEndedEarlier: Bool,
+        reader: TimeFormReader
+    ) -> DefinitionalForm {
+        var result = emptiness(reader: reader).or(DefinitionalForm(absent))
         for start in starts {
             if let union {
-                result = result.or(missing(union, from: start, ends: ends, isEndedEarlier: isEndedEarlier))
+                let missed = missing(union, from: start, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
+                result = result.or(missed)
                 continue
             }
             
-            result = result.or(precedes(start, isStrict: true))
+            result = result.or(precedes(start, isStrict: true, reader: reader))
             for end in ends {
-                let reached = follows(end.reading, isStrict: false)
+                let reached = follows(end.reading, isStrict: false, reader: reader).constraint
                 let ending = isEndedEarlier
                     ? compare(end.reading, start).or(reached)
                     : compare(start, end.reading).and(reached)
-                result = result.or(end.given.and(ending))
+                result = result.or(DefinitionalForm(end.given.and(ending)))
             }
         }
         
@@ -278,15 +289,18 @@ struct StageWindow {
     }
     
     /// Where an instant of it lies in a set that `inside` holds an instant in, where the instant at an edge, or just
-    /// past it, lies in the set: one of the first instants of it in the set (`candidates(of:from:)`) does, or, where
-    /// the union starts before every instant and it has no lower bound, the set reaches back without end, `back`.
+    /// past it, lies in the set: one of the first instants of it in the set (`candidates(of:from:reader:)`) does, or,
+    /// where the union starts before every instant and it has no lower bound, the set reaches back without end, `back`.
     private func meeting(
         _ union: WindowUnion,
         firsts: [Edge],
         back: TimeFormula,
+        reader: TimeFormReader,
         inside: (Edge) -> TimeFormula
-    ) -> TimeConstraint {
-        guard let read = try? candidates(of: union, from: firsts) else { return .unknown }
+    ) -> DefinitionalForm {
+        guard let read = try? candidates(of: union, from: firsts, reader: reader) else {
+            return DefinitionalForm(.unknown)
+        }
         
         var alternatives = read.candidates.map { candidate in
             TimeFormula.all(
@@ -298,19 +312,22 @@ struct StageWindow {
             alternatives.append(back)
         }
         
-        return TimeConstraint(formula: .all(read.atoms.map { .atom($0) } + [.any(alternatives)]))
+        return Self.defined(TimeConstraint(formula: .any(alternatives)), by: read.definitions)
     }
     
     /// Where no instant of it lies in a set, `outside` where the instant at an edge, or just past it, does not: none of
-    /// the first instants of it the set may hold (`candidates(of:from:)`) lies in both, and, where the union starts
-    /// before every instant and it has no lower bound, the set does not reach back without end, `back`.
+    /// the first instants of it the set may hold (`candidates(of:from:reader:)`) lies in both, and, where the union
+    /// starts before every instant and it has no lower bound, the set does not reach back without end, `back`.
     private func missing(
         _ union: WindowUnion,
         firsts: [Edge],
         back: TimeFormula,
+        reader: TimeFormReader,
         outside: (Edge) -> TimeFormula
-    ) -> TimeConstraint {
-        guard let read = try? candidates(of: union, from: firsts) else { return .unknown }
+    ) -> DefinitionalForm {
+        guard let read = try? candidates(of: union, from: firsts, reader: reader) else {
+            return DefinitionalForm(.unknown)
+        }
         
         var conjuncts = read.candidates.map { candidate in
             let beyond = Self.lying(candidate.first, after: lowers, before: uppers).flatMap { $0.negation() }
@@ -321,21 +338,23 @@ struct StageWindow {
             conjuncts.append(back.negation())
         }
         
-        return TimeConstraint(formula: .all(read.atoms.map { .atom($0) } + conjuncts))
+        return Self.defined(TimeConstraint(formula: .all(conjuncts)), by: read.definitions)
     }
     
-    /// Where no instant of it lies in the stretch from `start` up to the first of `ends` as `misses(from:absent:ends:)`
-    /// reads it, where `start` is read so: the set from `start`'s personal time, or reaching back where it is `nil`,
-    /// that holds no instant at or past an end given there.
+    /// Where no instant of it lies in the stretch from `start` up to the first of `ends` as
+    /// `misses(from:absent:ends:isEndedEarlier:reader:)` reads it, where `start` is read so: the set from `start`'s
+    /// personal time, or reaching back where it is `nil`, that holds no instant at or past an end given there.
     private func missing(
         _ union: WindowUnion,
         from start: PersonalPoint?,
         ends: [(reading: PersonalPoint?, given: TimeConstraint)],
-        isEndedEarlier: Bool
-    ) -> TimeConstraint {
-        let placed = start.map { union.node(at: $0, from: origin) }
+        isEndedEarlier: Bool,
+        reader: TimeFormReader
+    ) -> DefinitionalForm {
+        let placed = start.map { reader.node(at: $0, from: origin) }
         let firsts = placed.map { [(node: $0.node, isInclusive: true)] } ?? []
-        let missed = missing(union, firsts: firsts, back: start == nil ? .always : .never) { first in
+        let back: TimeFormula = start == nil ? .always : .never
+        let missed = missing(union, firsts: firsts, back: back, reader: reader) { first in
             var outside: [TimeFormula] = []
             if let placed {
                 outside.append(.atom(.difference(from: placed.node, to: first.node, most: Bound(0, isStrict: true))))
@@ -351,57 +370,69 @@ struct StageWindow {
             
             return .any(outside)
         }
-        let atoms = (placed?.atoms ?? []).map { TimeFormula.atom($0) }
         
-        return TimeConstraint(formula: .all(atoms + [start?.condition ?? .always, missed.formula]))
+        return Self.placing(missed, at: placed?.atoms ?? [], where: start?.condition ?? .always)
     }
     
     /// The instants that may be the first of it in a set whose lower bounds are `firsts`, beside its own, each with
     /// where it lies in the union and where not, and the atoms that place them, which hold in every placement: each
-    /// lower bound, and the starts of the windows around it (`WindowUnion.windows(around:)`), and of the first window.
-    /// The union's windows never start earlier as their granules move on, so its first instant at or past a bound is
-    /// the bound or one of those starts.
+    /// lower bound, and the starts of the windows near it (`TimeFormReader.chain(of:around:)`), and of the first
+    /// window. The union's windows never start earlier as their granules move on, so its first instant at or past a
+    /// bound is the bound or one of those starts.
     private func candidates(
         of union: WindowUnion,
-        from firsts: [Edge]
+        from firsts: [Edge],
+        reader: TimeFormReader
     ) throws(TimeOverflow) -> (
-        atoms: [TimeAtom],
+        definitions: [TimeAtom],
         candidates: [(first: Edge, inside: TimeFormula, outside: TimeFormula)]
     ) {
-        var atoms: [TimeAtom] = []
+        var definitions: [TimeAtom] = []
         var candidates: [(first: Edge, inside: TimeFormula, outside: TimeFormula)] = []
         var seen = Set<[Int]>()
+        var chains: [WindowChain] = []
         for first in lowers + firsts where seen.insert([first.node, first.isInclusive ? 1 : 0]).inserted {
-            let around = try union.windows(around: first.node)
-            atoms += around.atoms
-            let inside = around.holding.map { window in
+            let chain = try reader.chain(of: union, around: first.node)
+            let inside = chain.holding.map { window in
                 TimeFormula.all(window.membership(of: first.node).map { .atom($0) })
             }
-            let outside = around.holding.map { TimeConstraint(alternatives: $0.complement(of: first.node)).formula }
+            let outside = chain.holding.map { TimeConstraint(alternatives: $0.complement(of: first.node)).formula }
             candidates.append((first: first, inside: .any(inside), outside: .all(outside)))
-            for window in around.holding + [around.next] {
-                candidates.append(try Self.starting(window))
+            chains.append(chain)
+        }
+        if let earliest = try reader.earliest(of: union) {
+            chains.append(earliest)
+        }
+        for chain in chains {
+            definitions += chain.definitions
+            candidates += chain.starts.map { start in
+                (
+                    first: (node: start.node, isInclusive: true),
+                    inside: .all(start.conditions.map { .atom($0) }),
+                    outside: TimeConstraint(alternatives: start.exclusions).formula
+                )
             }
         }
-        if let earliest = try union.earliest() {
-            atoms += earliest.atoms
-            candidates.append(try Self.starting(earliest.window))
-        }
         
-        return (atoms: atoms, candidates: candidates)
+        return (definitions: definitions, candidates: candidates)
     }
     
-    /// The start of `window`, which lies on its lower edge's node, as a first instant: in the union where the window is
-    /// admitted, and outside where it is not. A window without such a start is not read.
-    private static func starting(
-        _ window: PointWindow
-    ) throws(TimeOverflow) -> (first: Edge, inside: TimeFormula, outside: TimeFormula) {
-        guard let lower = window.lower, lower.offset == 0, lower.isInclusive else { throw TimeOverflow() }
+    /// `constraint` with the atoms that place the nodes it reads beside it, as its definitions.
+    private static func defined(_ constraint: TimeConstraint, by atoms: [TimeAtom]) -> DefinitionalForm {
+        DefinitionalForm(constraint, definitions: atoms.isEmpty ? [] : [TimeConstraint(atoms)])
+    }
+    
+    /// `form` read of a point whose node `atoms` place, where the point is read so, `condition`.
+    private static func placing(
+        _ form: DefinitionalForm,
+        at atoms: [TimeAtom],
+        where condition: TimeFormula
+    ) -> DefinitionalForm {
+        let placed = atoms.isEmpty ? [] : [TimeConstraint(atoms)]
         
-        return (
-            first: (node: lower.node, isInclusive: true),
-            inside: .all(window.conditions.map { .atom($0) }),
-            outside: TimeConstraint(alternatives: window.exclusions).formula
+        return DefinitionalForm(
+            TimeConstraint(formula: .all([condition, form.constraint.formula])),
+            definitions: placed + form.definitions
         )
     }
     

@@ -340,14 +340,21 @@ struct StageTimeReader {
         var lowers: [(node: Int, isInclusive: Bool)] = []
         var uppers: [(node: Int, isInclusive: Bool)] = []
         var union: WindowUnion?
-        for window in reader.windows(of: time, for: probe) {
-            if let described = window.union {
+        for form in time.forms {
+            let described: WindowUnion?
+            do {
+                described = try reader.union(of: form)
+            } catch {
+                return nil
+            }
+            if let described {
                 guard union == nil else { return nil }
                 
                 union = described
                 definitions += described.definitions
                 continue
             }
+            let window = reader.window(of: form, for: probe)
             guard
                 window.isComplementable,
                 window.conditions.isEmpty,
@@ -381,19 +388,19 @@ struct StageTimeReader {
         of entity: String,
         stage: String?,
         in window: StageWindow
-    ) -> [(key: StageKey, window: StageWindow, others: TimeConstraint)] {
+    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
         let stages = map.stages(meant: entity, stage: stage, at: nil)
         
         return stages.compactMap { key in
             guard let frame = map.frames[key] else { return nil }
             
             let read = window.within(frame)
-            var others = TimeConstraint.never
+            var others = DefinitionalForm(.never)
             if stage == nil {
                 for other in stages where other != key {
                     guard let otherFrame = map.frames[other] else { continue }
                     
-                    others = others.or(read.meeting(otherFrame))
+                    others = others.or(read.meeting(otherFrame, reader: reader))
                 }
             }
             
@@ -485,16 +492,16 @@ struct StageTimeReader {
                 case let .mover(mover) = containment.climb(from: entity, to: nil)
             else {
                 let missed = chain.isEmpty
-                    ? frames.map { window.within($0).emptiness() }
-                    : [window.missing(each: [frames] + chain)]
+                    ? frames.map { window.within($0).emptiness(reader: reader) }
+                    : [window.missing(each: [frames] + chain, reader: reader)]
                 
-                return [TimeConstraint(window.definitions)] + missed
+                return [TimeConstraint(window.definitions)] + missed.flatMap(\.constraints)
             }
             
             let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
-            let missed = window.missing(stretches: held + stretches(past: mover, apart: []))
+            let missed = window.missing(stretches: held + stretches(past: mover, apart: []), reader: reader)
             
-            return [TimeConstraint(window.definitions), missed]
+            return [TimeConstraint(window.definitions)] + missed.constraints
             
         case let .age(entity, stage, value, at, calendar):
             guard let window = window(of: at) else { return nil }
@@ -541,9 +548,10 @@ struct StageTimeReader {
                     from: [PersonalPoint(node: start, origin: origin)],
                     absent: .never,
                     ends: [(reading: PersonalPoint(node: old, origin: origin), given: .always)],
-                    isEndedEarlier: false
+                    isEndedEarlier: false,
+                    reader: reader
                 )
-                constraints.append(missed.or(reading.others))
+                constraints += missed.or(reading.others).constraints
             }
             
             return constraints
