@@ -1,0 +1,58 @@
+{
+ "end": {
+  "earliest": {
+   "day": 1,
+   "half": 1,
+   "year": 6
+  },
+  "latest": {
+   "day": 2,
+   "half": 2,
+   "year": 7
+  }
+ },
+ "record": {
+  "duration": {
+   "day": 0
+  },
+  "effects": [
+   {
+    "entity": "kai",
+    "kind": "exists"
+   }
+  ],
+  "id": "ev_born",
+  "summary": "s",
+  "time": [
+   {
+    "at": {
+     "day": 1
+    }
+   },
+   {
+    "before": "ev_q",
+    "offset": {
+     "least": {
+      "year": 1
+     },
+     "most": {
+      "year": 8
+     }
+    }
+   }
+  ],
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "half": 1,
+   "year": 6
+  },
+  "latest": {
+   "day": 1,
+   "half": 2,
+   "year": 7
+  }
+ }
+}
