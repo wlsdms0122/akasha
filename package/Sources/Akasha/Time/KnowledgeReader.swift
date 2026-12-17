@@ -5,9 +5,9 @@
 
 /// Reads knowing and believing as fluents of the entity in its personal order, as `FluentTimeReader` reads fluents,
 /// over the line of the point's reading, in which each of its points may have any of its readings. Failing at every
-/// instant of a time is read over a window whose instants are one interval (`StageWindow`). It is not read where the
-/// line, or whether a way or a stop counts on it, is not known, nor failing over a window in a stage that may hold a
-/// lived stretch.
+/// instant of a time is read over its window (`StageTimeReader.window(of:)`). It is not read where the line, or whether
+/// a way or a stop counts on it, is not known, where the time has no window, nor failing over a window in a stage that
+/// may hold a lived stretch.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -467,10 +467,10 @@ struct KnowledgeReader {
         return [placed]
     }
     
-    /// Where the fluent `missing` gives fails at every instant of a window whose instants are one interval, for
-    /// `entity` or, where it is `nil`, for every entity but those of `except`, in each stage the reference may mean
-    /// there or every stage without an entity. `truth`, where the known proposition fails, is disjoined to each
-    /// constraint. An entity or stage not read is `.unknown` there.
+    /// Where the fluent `missing` gives fails at every instant of a window, for `entity` or, where it is `nil`, for
+    /// every entity but those of `except`, in each stage the reference may mean there or every stage without an entity.
+    /// `truth`, where the known proposition fails, is disjoined to each constraint. An entity or stage not read is
+    /// `.unknown` there.
     private func failing(
         of entity: String?,
         stage: String?,

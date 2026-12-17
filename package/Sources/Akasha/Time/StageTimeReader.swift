@@ -5,8 +5,8 @@
 
 /// Reads the time constraints of stages and personal time, the places an event names among the references. A reference
 /// that may mean more than one stage is one alternative for each. A time `at` on its failing side is read over its
-/// instants where they form one interval (`StageWindow`), and adds nothing where not. An event's constraints hold in
-/// every branch it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
+/// instants (`window(of:)`), and adds nothing where they have no window. An event's constraints hold in every branch
+/// it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
@@ -321,10 +321,10 @@ struct StageTimeReader {
         }
     }
     
-    /// The instants a time `at` allows, where they form one interval: each edge of each form bounds them, at a node
-    /// of its own where it lies at an offset from its node. `nil` for an anchor, and where a form's instants are not
-    /// one interval: it has conditions or exclusions, its outside is not known, or it leans on the granule holding the
-    /// point, as a partial date or a part list in any granule does. A span's are those between its points.
+    /// The instants a time `at` allows: each edge of each form bounds them, at a node of its own where it lies at an
+    /// offset from its node, and a form that is a union of windows (`WindowUnion`), as a partial date or a part list in
+    /// any granule is, holds them. `nil` for an anchor, for two such unions, whose first common instant past a bound no
+    /// few candidates hold, and for any other form not one interval. A span's are those between its points.
     func window(of moment: Moment) -> StageWindow? {
         if case let .span(from, to) = moment {
             return StageWindow(
@@ -339,7 +339,15 @@ struct StageTimeReader {
         var definitions: [TimeAtom] = []
         var lowers: [(node: Int, isInclusive: Bool)] = []
         var uppers: [(node: Int, isInclusive: Bool)] = []
+        var union: WindowUnion?
         for window in reader.windows(of: time, for: probe) {
+            if let described = window.union {
+                guard union == nil else { return nil }
+                
+                union = described
+                definitions += described.definitions
+                continue
+            }
             guard
                 window.isComplementable,
                 window.conditions.isEmpty,
@@ -363,7 +371,7 @@ struct StageTimeReader {
             }
         }
         
-        return StageWindow(definitions: definitions, lowers: lowers, uppers: uppers)
+        return StageWindow(definitions: definitions, lowers: lowers, uppers: uppers, union: union)
     }
     
     /// Each stage a reference to `entity` may mean at an instant of `window`, with the window read in it, and where
@@ -455,11 +463,11 @@ struct StageTimeReader {
         ])
     }
     
-    /// Where `exists` or `age` fails at every instant of a window whose instants are one interval; `nil` for any other
-    /// proposition or `at`, which `reading` reads. A place exists only where the places that contain it do, so it
-    /// fails where no instant of the window lies in a stage it may mean and in a stage of each place up its chain to
-    /// the first mover (`StageWindow.meeting(each:)`), and, past that mover, where every place that may contain it
-    /// there holds every instant or none lies in a stretch of `stretches(past:apart:passed:)`, its stays alone.
+    /// Where `exists` or `age` fails at every instant of a window; `nil` for any other proposition or `at`, which
+    /// `reading` reads. A place exists only where the places that contain it do, so it fails where no instant of the
+    /// window lies in a stage it may mean and in a stage of each place up its chain to the first mover
+    /// (`StageWindow.missing(each:)`), and, past that mover, where every place that may contain it there holds every
+    /// instant or none lies in a stretch of `stretches(past:apart:passed:)`, its stays alone.
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
         case let .exists(entity, stage, at):
@@ -478,13 +486,13 @@ struct StageTimeReader {
             else {
                 let missed = chain.isEmpty
                     ? frames.map { window.within($0).emptiness() }
-                    : [window.meeting(each: [frames] + chain).negation()]
+                    : [window.missing(each: [frames] + chain)]
                 
                 return [TimeConstraint(window.definitions)] + missed
             }
             
             let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
-            let missed = window.meeting(stretches: held + stretches(past: mover, apart: [])).negation()
+            let missed = window.missing(stretches: held + stretches(past: mover, apart: []))
             
             return [TimeConstraint(window.definitions), missed]
             
