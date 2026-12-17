@@ -97,9 +97,12 @@ struct StageWindow {
     func precedes(_ point: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
         guard let point else { return .never }
         
-        return TimeConstraint(alternatives: uppers.map { upper in
-            [PersonalPoint(node: upper.node, origin: origin).atMost(point, isStrict: isStrict && upper.isInclusive)]
-        })
+        return uppers.reduce(.never) { result, upper in
+            result.or(PersonalPoint(node: upper.node, origin: origin).isAtMost(
+                point,
+                isStrict: isStrict && upper.isInclusive
+            ))
+        }
     }
     
     /// Where `point`'s personal time is less than every instant's, or at most it where not `isStrict`. `nil` lies
@@ -107,9 +110,12 @@ struct StageWindow {
     func follows(_ point: PersonalPoint?, isStrict: Bool) -> TimeConstraint {
         guard let point else { return .always }
         
-        return TimeConstraint(alternatives: lowers.map { lower in
-            [point.atMost(PersonalPoint(node: lower.node, origin: origin), isStrict: isStrict && lower.isInclusive)]
-        })
+        return lowers.reduce(.never) { result, lower in
+            result.or(point.isAtMost(
+                PersonalPoint(node: lower.node, origin: origin),
+                isStrict: isStrict && lower.isInclusive
+            ))
+        }
     }
     
     /// Where no instant lies from `start` to `end`, both included, in world time.
@@ -185,6 +191,6 @@ struct StageWindow {
         guard let first else { return .always }
         guard let second else { return .never }
         
-        return TimeConstraint([first.atMost(second, isStrict: false)])
+        return first.isAtMost(second, isStrict: false)
     }
 }

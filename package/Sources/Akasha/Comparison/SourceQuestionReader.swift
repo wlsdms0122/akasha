@@ -154,8 +154,8 @@ struct SourceQuestionReader {
         }
     }
     
-    /// Whether world time is the entity's personal order for these points: its personal time is tracked, and every
-    /// way, stop and source read counts in one stage of it in the branch read.
+    /// Whether world time is the entity's personal order for these points: every way, stop and source read counts in
+    /// one stage of it in the branch read, which holds no lived stretch there, inside which personal time may stand.
     private func isInOneStage(
         _ ways: [KnowingWay],
         sources: [(node: Int, stage: String?, event: String)],
@@ -163,16 +163,14 @@ struct SourceQuestionReader {
         in history: History
     ) -> Bool {
         let map = history.map
-        guard map.tracksPersonalTime(of: entity) else { return false }
-        
         let all = map.stages(meant: entity, stage: nil, at: nil)
-        guard all.count != 1 else { return true }
+        guard all.count != 1 else { return map.frames[all[0]]?.stretches.isEmpty != false }
         
         let meant = ways.map { map.stages(meant: entity, stage: $0.stage, at: $0.event) }
             + sources.map { map.stages(meant: entity, stage: $0.stage, at: $0.event) }
         guard let first = meant.first, first.count == 1 else { return false }
         
-        return meant.allSatisfy { $0 == first }
+        return meant.allSatisfy { $0 == first } && map.frames[first[0]]?.stretches.isEmpty != false
     }
     
     /// Whether `node` lies at or before `other` in every history.

@@ -31,12 +31,11 @@ struct Lapse {
             var isWithin = TimeConstraint.never
             for case let reading? in other.readings {
                 isOutside = isOutside
-                    .or(TimeConstraint([reading.atMost(start, isStrict: false)]))
-                    .or(TimeConstraint([point.atMost(reading, isStrict: true)]))
-                isWithin = isWithin.or(TimeConstraint([
-                    start.atMost(reading, isStrict: true),
-                    reading.atMost(point, isStrict: false)
-                ]))
+                    .or(reading.isAtMost(start, isStrict: false))
+                    .or(point.isAtMost(reading, isStrict: true))
+                isWithin = isWithin.or(
+                    start.isAtMost(reading, isStrict: true).and(reading.isAtMost(point, isStrict: false))
+                )
             }
             if other.readings.contains(where: { $0 == nil }) {
                 isOutside = .always
@@ -48,8 +47,8 @@ struct Lapse {
         return (happens: happens, fails: fails)
     }
     
-    /// The readings of a start at `node`, the end of `event`, in each stage the reference may mean there, each with the
-    /// line of its stage (`StageMap`), `nil` where that is not known.
+    /// The readings of a start at `node`, the end of `event`, in each stage the reference may mean there
+    /// (`StageMap.personal(at:in:)`), each with the line of its stage (`StageMap`), `nil` where that is not known.
     static func starts(
         of entity: String,
         stage: String?,
@@ -57,8 +56,10 @@ struct Lapse {
         node: Int,
         in map: StageMap
     ) -> [(reading: PersonalPoint, line: [String?: Set<StageKey>]?)] {
-        map.stages(meant: entity, stage: stage, at: event).compactMap { key in
-            map.frames[key].map { (reading: PersonalPoint(node: node, origin: $0.origin), line: map.line(of: key)) }
+        map.stages(meant: entity, stage: stage, at: event).flatMap { key in
+            let line = map.line(of: key)
+            
+            return map.personal(at: node, in: key).map { (reading: $0, line: line) }
         }
     }
     
