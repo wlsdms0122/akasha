@@ -35,6 +35,21 @@ struct LivedStretchTests {
         #"\#(midyear(80)), "effects": [{"kind": "exists", "entity": "wood", "ends": true}]"#
     )
     
+    /// The woodcutter is calm from year 5 and angry from year 25, inside the cave, and two events lie inside it as
+    /// well, in years 20 and 30.
+    private static let moods = [
+        TimeFixture.event(
+            "ev_calm",
+            #"\#(TimeFixture.year(5)), "duration": {"hour": 0}, "effects": [\#(mood("calm"))]"#
+        ),
+        TimeFixture.event(
+            "ev_anger",
+            #"\#(TimeFixture.year(25)), "duration": {"hour": 0}, "effects": [\#(mood("angry"))]"#
+        ),
+        TimeFixture.event("ev_early", #"\#(TimeFixture.year(20)), "duration": {"hour": 0}"#),
+        TimeFixture.event("ev_late", #"\#(TimeFixture.year(30)), "duration": {"hour": 0}"#)
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -137,8 +152,85 @@ struct LivedStretchTests {
         #expect(neither == .false)
     }
     
+    @Test("a fluent read inside a lived stretch after a point a statement reads there is not open where order decides")
+    func ordersInteriorTruth() throws {
+        // Given
+        let statement = TimeFixture.statement("st_angry", moodHolds("angry", at: "ev_early"))
+        let sut = TimePhase(canon: try fixture.canon(Self.woodcutter + Self.moods + [statement])).supervaluation()
+        
+        // When
+        let angry = sut.truth(of: try fixture.proposition(moodHolds("angry", at: "ev_late")))
+        let calm = sut.truth(of: try fixture.proposition(moodHolds("calm", at: "ev_late")))
+        
+        // Then
+        #expect(angry != .open)
+        #expect(angry != .false)
+        #expect(calm != .open)
+        #expect(calm != .true)
+    }
+    
+    @Test("a lapse across a lived stretch lies its span after the start in personal time")
+    func lapsesInPersonalTime() throws {
+        // Given
+        let grudge = TimeFixture.event(
+            "ev_grudge",
+            #"\#(TimeFixture.year(5)), "duration": {"hour": 0}, "effects": [\#(Self.mood("angry", lasting: 30))]"#
+        )
+        let sut = TimePhase(canon: try fixture.canon(Self.woodcutter + [grudge])).supervaluation()
+        
+        // When
+        let after = sut.truth(of: try fixture.proposition(moodHolds("angry", at: "ev_after")))
+        
+        // Then
+        #expect(after == .true)
+    }
+    
+    @Test("believing across a lived stretch holds until its lapse in personal time")
+    func believesAcrossStretch() throws {
+        // Given
+        let claim = #"{"exists": {"entity": "wood", "at": "ev_before"}}"#
+        let belief = #"{"kind": "believes", "entity": "wood", "that": \#(claim), "lasts": {"year": 30}}"#
+        let told = TimeFixture.event(
+            "ev_told",
+            #"\#(TimeFixture.year(5)), "duration": {"hour": 0}, "effects": [\#(belief)]"#
+        )
+        let sut = TimePhase(canon: try fixture.canon(Self.woodcutter + [told])).supervaluation()
+        
+        // When
+        let after = sut.truth(of: try fixture.proposition(
+            #"{"believes": {"entity": "wood", "that": \#(claim), "at": "ev_after"}}"#
+        ))
+        
+        // Then
+        #expect(after == .true)
+    }
+    
+    @Test("the ages a history gives after a lived stretch count the time lived, not the stretch's length")
+    func readsAgesAfterStretch() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.woodcutter))
+        
+        // When
+        let history = try sut.history()
+        
+        // Then
+        let stage = StageKey(entity: "wood", start: "ev_birth")
+        #expect(history.ages(of: stage, at: .event("ev_after", .start)) == AgeRange(least: 11, most: 11))
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// An effect setting the woodcutter's mood, lasting `years` where given.
+    private static func mood(_ value: String, lasting years: Int? = nil) -> String {
+        let lasts = years.map { #", "lasts": {"year": \#($0)}"# } ?? ""
+        
+        return #"{"kind": "attribute", "entity": "wood", "key": "mood", "value": "\#(value)"\#(lasts)}"#
+    }
+    
+    private func moodHolds(_ value: String, at anchor: String) -> String {
+        #"{"fluent": {"kind": "attribute", "entity": "wood", "key": "mood", "value": "\#(value)"}, "at": "\#(anchor)"}"#
+    }
+    
     /// The `time` field placing an event at the start of month 2 of a year.
     private static func midyear(_ year: Int) -> String {
         #""time": {"at": {"year": \#(year), "month": 2, "day": 1, "hour": 0}}"#
