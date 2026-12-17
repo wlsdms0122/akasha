@@ -750,26 +750,31 @@ struct StageMap {
     
     /// Where `entry`, read inside the stretch after `earlier`, lies on one non-decreasing course with it: wherever one
     /// bounds the course from below and the other from above, the lower is at most the upper, by which of the two meet
-    /// (`CourseEntry.meets(_:)`), one way for each. An earlier point outside the stretch is on no course there.
+    /// (`CourseEntry.meets(_:)`), one way for each. Two points meet one way or both, as each bounds the course at its
+    /// own instant both ways; a split bounds it from above only before its start, so with it they meet one way or
+    /// none. An earlier point outside the stretch is on no course there.
     private static func ordered(
         _ entry: CourseEntry,
         after earlier: CourseEntry,
         inside stretch: LivedStretch
     ) -> TimeFormula {
-        let together = TimeFormula.any([
-            .all([.atom(entry.meets(earlier)), .atom(earlier.misses(entry)), entry.isBelow(earlier)]),
-            .all([.atom(earlier.meets(entry)), .atom(entry.misses(earlier)), earlier.isBelow(entry)]),
-            .all([.atom(entry.misses(earlier)), .atom(earlier.misses(entry))]),
-            .all([
+        var alternatives = [
+            TimeFormula.all([.atom(entry.meets(earlier)), .atom(earlier.misses(entry)), entry.isBelow(earlier)]),
+            .all([.atom(earlier.meets(entry)), .atom(entry.misses(earlier)), earlier.isBelow(entry)])
+        ]
+        if case .point = entry, case .point = earlier {
+            alternatives.append(.all([
                 .atom(entry.meets(earlier)),
                 .atom(earlier.meets(entry)),
                 entry.isBelow(earlier),
                 earlier.isBelow(entry)
-            ])
-        ])
-        guard case let .point(node, _) = earlier else { return together }
+            ]))
+        } else {
+            alternatives.append(.all([.atom(entry.misses(earlier)), .atom(earlier.misses(entry))]))
+        }
+        guard case let .point(node, _) = earlier else { return .any(alternatives) }
         
-        return .any([any([notAfter(node, stretch.start), notAfter(stretch.end, node)]), together])
+        return .any([any([notAfter(node, stretch.start), notAfter(stretch.end, node)])] + alternatives)
     }
     
     /// Of two lived stretches of a reading, by index, the first precedes the second: it ends no later than the second
