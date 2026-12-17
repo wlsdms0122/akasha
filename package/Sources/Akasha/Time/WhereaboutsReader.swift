@@ -419,10 +419,10 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
-    /// Where `located` fails at every instant of a window whose instants are one interval, in each stage the reference
-    /// may mean there or where another stage holds them: each stay at a place `place` may contain misses the window,
-    /// and the stage's position fails at each instant of it, a rule of the book. A stay whose place lies in a mover is
-    /// read through the mover's chain of stays (`chained`).
+    /// Where `located` fails at every instant of a window, in each stage the reference may mean there or where another
+    /// stage holds them: each stay at a place `place` may contain misses the window, and the stage's position fails at
+    /// each instant of it, a rule of the book. A stay whose place lies in a mover is read through the mover's chain of
+    /// stays (`chained`).
     private func failing(
         _ entity: String,
         stage: String?,
@@ -737,7 +737,8 @@ struct WhereaboutsReader {
         anchor: TimePoint?,
         position: Int
     ) -> DefinitionalForm {
-        var outside = rule.missed.or(rule.window.misses(from: node, to: node))
+        let instant = StayInterval(from: node, ending: StayEnding(node: node, atoms: []))
+        var outside = rule.missed.or(rule.window.misses(instant))
         if !rule.chain.isEmpty {
             outside = outside.or(TimeConstraint(map.holding(key, from: node, to: node)).negation())
         }
@@ -886,20 +887,7 @@ struct WhereaboutsReader {
     
     /// Where no instant of the window lies in the stay.
     private func misses(_ window: StageWindow, _ stay: Whereabout) -> TimeConstraint {
-        if let from = stay.from, let to = stay.to, stay.isCut == nil {
-            return window.misses(from: from, to: to)
-        }
-        
-        var result = window.emptiness()
-        if let from = stay.from {
-            result = result.or(window.precedes(PersonalPoint(node: from, origin: window.origin), isStrict: true))
-        }
-        if let ending = stay.ending {
-            let follows = window.follows(PersonalPoint(node: ending.node, origin: window.origin), isStrict: true)
-            result = result.or(TimeConstraint(ending.atoms).and(follows))
-        }
-        
-        return result
+        window.misses(stay.interval)
     }
     
     /// Where `node` lies nearer to the stay than the travel time between its place and `place`, a trip from `node` to

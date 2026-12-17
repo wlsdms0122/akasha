@@ -4,10 +4,10 @@
 //
 
 /// Reads a `fluent` proposition as one alternative for each reading of the point, in which each change may have any of
-/// its readings (`StageMap.personal(at:in:)`); failing at every instant of a time `at` is read over a `StageWindow`. It
-/// is not read where the line, or whether a change counts on it, is not known
-/// (`StageTimeReader.readings(of:stage:at:event:on:)`), nor failing over a window in a stage that may hold a lived
-/// stretch.
+/// its readings (`StageMap.personal(at:in:)`); failing at every instant of a time `at` is read over its `StageWindow`
+/// (`StageTimeReader.window(of:)`). It is not read where the line, or whether a change counts on it, is not known
+/// (`StageTimeReader.readings(of:stage:at:event:on:)`), where the time has no window, nor failing over a window in a
+/// stage that may hold a lived stretch.
 struct FluentTimeReader {
     // MARK: - Property
     /// Each event with its `effects` as the record writes them.
@@ -105,11 +105,10 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    /// Where the fluent fails at every instant of a window whose instants are one interval, in each stage the reference
-    /// may mean there: before its first change it does not hold, or a change is given at or before the window, and each
-    /// start lies after the window, or a stop at or after it is given at or before the window; or another stage holds
-    /// the instants. A start or stop with more than one reading may have any of them, each a choice the constraint
-    /// reads on its own.
+    /// Where the fluent fails at every instant of a window, in each stage the reference may mean there: before its
+    /// first change it does not hold, or a change is given at or before the window, and each start lies after the
+    /// window, or a stop at or after it is given at or before the window; or another stage holds the instants. A start
+    /// or stop with more than one reading may have any of them, each a choice the constraint reads on its own.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
