@@ -71,6 +71,30 @@ struct StageMapTests {
         #expect(read == enumerated(stretches))
     }
     
+    @Test("an age at a point inside a lived stretch leaves the course free between the instants of a union window")
+    func readsPointBetweenWindowInstants() throws {
+        // Given
+        let stretches: [Stretch] = [(start: 1300, length: 300, lived: 2000)]
+        let point = TimeFixture.event(
+            "ev_x",
+            #""time": {"at": {"year": 2, "month": 5, "tick": 50}}, "duration": {"tick": 0}"#
+        )
+        let age = TimeFixture.statement("st_x", #"{"age": {"entity": "wood", "value": 2, "at": "ev_x"}}"#)
+        let sut = TimePhase(canon: try fixture.canon(records(stretches) + [point, age])).supervaluation()
+        
+        // When
+        let between = sut.truth(of: try fixture.proposition(
+            #"{"not": {"age": {"entity": "wood", "value": 2, "at": {"at": {"tick": 0}}}}}"#
+        ))
+        let through = sut.truth(of: try fixture.proposition(
+            #"{"not": {"age": {"entity": "wood", "value": 2, "at": {"at": {"tick": 50}}}}}"#
+        ))
+        
+        // Then
+        #expect(between == .open)
+        #expect(through == .false)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The calendar, the woodcutter born at instant 0 and each stretch, an event at a month's start that he sits

@@ -1,0 +1,58 @@
+{
+ "rationale": "ida is 5 at ev_x, on the 10th of month 9 inside the trance, and 5 on no 10th of a month",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 9,
+      "day": 10,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_x",
+    "holds": {
+     "age": {
+      "entity": "ida",
+      "value": 5,
+      "at": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ida",
+       "value": 5,
+       "at": {
+        "at": {
+         "day": 10
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
