@@ -13,7 +13,7 @@ struct StageMap {
     /// Every branch of the world in ascending code point order, or `nil` alone in a world without branches.
     let branches: [String?]
     /// By branch and then stage, the reading of each stage in the branch.
-    private let readings: [String?: [StageKey: StageFrame]]
+    private var readings: [String?: [StageKey: StageFrame]]
     /// Each entity's stages: its first stages, then its later ones, each in ascending order of their events' ids.
     private let stagesOfEntity: [String: [StageKey]]
     /// By event, the branches it holds in, in the order of `branches`.
@@ -43,6 +43,9 @@ struct StageMap {
     private let graphs: [String: StageGraph]
     /// Entities with a lived stretch, whose personal time this stage does not track yet.
     private let stretched: Set<String>
+    /// By event and then entry index, the lived stretch of each participant entry with `lived`.
+    private var stretches: [String: [Int: LivedStretch]] = [:]
+    private let interior: LivedStretchInterior
     
     /// The readings in `branch`.
     var frames: [StageKey: StageFrame] {
@@ -216,6 +219,8 @@ struct StageMap {
         self.stopRanks = stopRanks
         self.graphs = graphs
         self.stretched = stretched
+        self.interior = LivedStretchInterior(table: table)
+        readStretches(of: canon, entities: entities, table: table)
     }
     
     // MARK: - Public
@@ -402,7 +407,203 @@ struct StageMap {
         return atoms
     }
     
+    /// The lived stretch of the event's participant entry at `entry`; none where the entry has no `lived`.
+    func stretch(at event: String, entry: Int) -> LivedStretch? {
+        stretches[event]?[entry]
+    }
+    
+    /// The personal times `node` may have in the stage's reading in the map's branch: before every lived stretch the
+    /// reading holds, from its origin; after one and before the next, from the origin after it; or inside one, from
+    /// an origin of its own (`LivedStretchInterior`) between those at its start and end. None where the stage has no
+    /// reading here.
+    func personal(at node: Int, in key: StageKey) -> PersonalReading {
+        guard let frame = frames[key] else { return PersonalReading(alternatives: []) }
+        
+        let stretches = frame.stretches
+        let first = Self.product(stretches.map { $0.stretch.missing(key) + [Self.notAfter(node, $0.stretch.start)] })
+        var alternatives = first.map {
+            (point: PersonalPoint(node: node, origin: frame.origin), atoms: $0, stretch: LivedStretchOrigins?.none)
+        }
+        for (index, origins) in stretches.enumerated() {
+            let stretch = origins.stretch
+            let others = stretches.indices.filter { $0 != index }.map { other in
+                stretches[other].stretch.missing(key) + [
+                    Self.precedes(other, index, in: stretches),
+                    Self.notAfter(node, stretches[other].stretch.start)
+                ]
+            }
+            let after = stretch.picking(key) + Self.notAfter(stretch.end, node)
+            alternatives += Self.product(others).map {
+                (point: PersonalPoint(node: node, origin: origins.after), atoms: after + $0, stretch: nil)
+            }
+            let point = PersonalPoint(node: node, origin: interior.origin(of: node, inside: origins))
+            alternatives.append((point: point, atoms: stretch.picking(key) + [
+                .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
+                .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true)),
+                PersonalPoint(node: stretch.start, origin: origins.before).atMost(point, isStrict: false),
+                point.atMost(PersonalPoint(node: stretch.end, origin: origins.after), isStrict: false)
+            ], stretch: origins))
+        }
+        
+        return PersonalReading(alternatives: alternatives)
+    }
+    
+    /// The personal origins a stop of the stage's reading in `branch` may read, at or after every lived stretch the
+    /// stage holds: its origin where it holds none, or the origin after the stretch every other it holds precedes.
+    func lastOrigins(of key: StageKey, in branch: String?) -> [(origin: Int, atoms: [TimeAtom])] {
+        guard let frame = frame(of: key, in: branch) else { return [] }
+        
+        let stretches = frame.stretches
+        var alternatives = Self.product(stretches.map { $0.stretch.missing(key) }).map {
+            (origin: frame.origin, atoms: $0)
+        }
+        for (index, origins) in stretches.enumerated() {
+            let others = stretches.indices.filter { $0 != index }.map { other in
+                stretches[other].stretch.missing(key) + [Self.precedes(other, index, in: stretches)]
+            }
+            alternatives += Self.product(others).map {
+                (origin: origins.after, atoms: origins.stretch.picking(key) + $0)
+            }
+        }
+        
+        return alternatives
+    }
+    
+    /// Where the stage's reading in `branch` holds the lived stretch at `index` of its stretches, personal time grows
+    /// over it by a length lasting `range`; the origin before it is the reading's where no other stretch the stage
+    /// holds precedes it, and else the origin after the one each other preceding it precedes; and no stretch after
+    /// it among the reading's that the stage holds overlaps it.
+    func stretching(
+        _ key: StageKey,
+        in branch: String?,
+        at index: Int,
+        lasting range: DistanceRange
+    ) -> TimeConstraint {
+        guard let frame = frame(of: key, in: branch) else { return .never }
+        
+        let stretches = frame.stretches
+        let origins = stretches[index]
+        let others = stretches.indices.filter { $0 != index }
+        let link = DifferenceLink(
+            from: origins.after,
+            to: origins.stretch.end,
+            baseFrom: origins.before,
+            baseTo: origins.stretch.start,
+            range: range
+        )
+        var before = [TimeFormula.all(Self.formulas(Self.equal(origins.before, frame.origin)) + others.map { other in
+            Self.any(stretches[other].stretch.missing(key) + [Self.precedes(index, other, in: stretches)])
+        })]
+        for other in others {
+            let atoms = Self.equal(origins.before, stretches[other].after) + stretches[other].stretch.picking(key)
+                + Self.precedes(other, index, in: stretches)
+            before.append(.all(Self.formulas(atoms) + others.filter { $0 != other }.map { between in
+                Self.any(stretches[between].stretch.missing(key) + [
+                    Self.precedes(between, other, in: stretches),
+                    Self.precedes(index, between, in: stretches)
+                ])
+            }))
+        }
+        let apart = others.filter { $0 > index }.map { other in
+            Self.any(stretches[other].stretch.missing(key) + [
+                Self.precedes(index, other, in: stretches),
+                Self.precedes(other, index, in: stretches)
+            ])
+        }
+        let held = TimeFormula.all(
+            Self.formulas(origins.stretch.picking(key) + [.link(link)]) + [.any(before)] + apart
+        )
+        let missing = origins.stretch.missing(key)
+        
+        return TimeConstraint(formula: missing.isEmpty ? held : .any([Self.any(missing), held]))
+    }
+    
     // MARK: - Private
+    // Reads the lived stretch of each participant entry with `lived`, with the stages the entry may mean and, where
+    // it may mean more than one, its pick node; then gives each reading of a stage the entry may mean, in each branch
+    // the event holds in, the stretch and the personal origins before and after it.
+    private mutating func readStretches(of canon: Canon, entities: [String], table: PointTable) {
+        for record in canon.records {
+            guard case let .event(event) = record.form else { continue }
+            
+            for (index, participant) in (event.participants ?? []).enumerated() {
+                guard let lived = participant.lived else { continue }
+                
+                let stages = stages(meant: participant.entity, stage: participant.stage, at: record.id)
+                let start: TimePoint = participant.from == nil
+                    ? .event(record.id, .start)
+                    : .entry(record.id, index: index, .start)
+                let end: TimePoint = participant.to == nil
+                    ? .event(record.id, .end)
+                    : .entry(record.id, index: index, .end)
+                stretches[record.id, default: [:]][index] = LivedStretch(
+                    event: record.id,
+                    entry: index,
+                    start: table.node(start),
+                    end: table.node(end),
+                    span: lived,
+                    stages: stages,
+                    pick: stages.count > 1 ? table.makeNode() : nil
+                )
+            }
+        }
+        guard !stretches.isEmpty else { return }
+        
+        let ordered = stretches.keys.sorted().flatMap { event in
+            (stretches[event] ?? [:]).sorted { $0.key < $1.key }.map(\.value)
+        }
+        for branch in branches {
+            for key in entities.flatMap({ stagesOfEntity[$0] ?? [] }) {
+                guard let frame = readings[branch]?[key] else { continue }
+                
+                let held = ordered.filter { $0.stages.contains(key) && holders[$0.event]?.contains(branch) == true }
+                guard !held.isEmpty else { continue }
+                
+                readings[branch]?[key] = StageFrame(
+                    start: frame.start,
+                    stop: frame.stop,
+                    origin: frame.origin,
+                    stretches: held.map { stretch in
+                        LivedStretchOrigins(stretch: stretch, before: table.makeNode(), after: table.makeNode())
+                    }
+                )
+            }
+        }
+    }
+    
+    /// Of two lived stretches of a reading, by index, the first precedes the second: it ends no later than the second
+    /// starts, and where each ends no later than the other starts, both lying at one instant, the first by index.
+    private static func precedes(_ first: Int, _ second: Int, in stretches: [LivedStretchOrigins]) -> [TimeAtom] {
+        let earlier = stretches[first].stretch
+        let later = stretches[second].stretch
+        let atoms = notAfter(earlier.end, later.start)
+        guard first > second else { return atoms }
+        
+        return atoms + [.difference(from: later.end, to: earlier.start, most: Bound(0, isStrict: true))]
+    }
+    
+    /// `node` lies no later than `other`.
+    private static func notAfter(_ node: Int, _ other: Int) -> [TimeAtom] {
+        [.difference(from: other, to: node, most: Bound(0))]
+    }
+    
+    private static func equal(_ first: Int, _ second: Int) -> [TimeAtom] {
+        notAfter(first, second) + notAfter(second, first)
+    }
+    
+    /// Every way of taking one alternative of each factor, its atoms joined.
+    private static func product(_ factors: [[[TimeAtom]]]) -> [[TimeAtom]] {
+        factors.reduce([[]]) { ways, factor in ways.flatMap { way in factor.map { way + $0 } } }
+    }
+    
+    private static func formulas(_ atoms: [TimeAtom]) -> [TimeFormula] {
+        atoms.map { .atom($0) }
+    }
+    
+    private static func any(_ alternatives: [[TimeAtom]]) -> TimeFormula {
+        .any(alternatives.map { .all(formulas($0)) })
+    }
+    
     /// By stop, the ways of `stopChoices` from each stop's candidates, and the candidates each keeps in some way of
     /// every stop: stops that hold in a shared branch and may belong to a shared stage are chosen together, as a stage
     /// has at most one stop. A stop's ways are those of the stops before it in its group and itself, so a record's
