@@ -352,8 +352,8 @@ struct RecordTimeReader {
     
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`; `.unknown` where it is
     /// not read.
-    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
-        stageReaders[branch]?.stopping(entity, at: event, as: key) ?? [.unknown]
+    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
+        stageReaders[branch]?.stopping(entity, at: event, as: key) ?? .unknown
     }
     
     // MARK: - Private
@@ -402,17 +402,15 @@ struct RecordTimeReader {
                 }))
             }
         }
-        // Without a lived stretch the lapse lies the span after the start in world time. Of an entity with one it is
-        // left free, and every reading of it is unknown.
+        // The lapse's node stands for its personal time: the start's grown by the span, read from the start's
+        // personal origin (`PersonalPoint.moved(to:)`).
         for (index, effect) in (event.effects ?? []).enumerated() {
             guard let lasts = effect.lasts else { continue }
             
             let point = TimePoint.lapse(record.id, effect: index)
             let node = table.node(point)
             points.append(point)
-            if map.tracksPersonalTime(of: effect.entity) {
-                constraints.append(lasting(lasts, from: end, to: node))
-            }
+            constraints.append(lasting(lasts, from: end, to: node))
         }
         // The stage reader of any branch reads an event's stage constraints in every branch the event holds in.
         constraints += stageReaders[branches[0]]?.constraints(of: event, id: record.id) ?? []

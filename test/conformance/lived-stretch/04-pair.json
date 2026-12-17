@@ -1,0 +1,28 @@
+{
+ "rationale": "mira is at hb one day after ev_a: from month 2 r_fast does not leave, so the trip needs 5 days by r_slow and there is 1 day (AKASHA-11, Routes)",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "day": 1
+     }
+    },
+    "place": "hb",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

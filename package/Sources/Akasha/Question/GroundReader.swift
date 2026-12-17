@@ -301,9 +301,7 @@ struct GroundReader {
         }
         for stop in stops {
             let belonging = try stop.stages.filter { key in
-                let atoms = world.supervaluation.stopping(stop.entity, at: stop.event, as: key, in: branch)
-                
-                return try side.admits(TimeConstraint(atoms))
+                try side.admits(world.supervaluation.stopping(stop.entity, at: stop.event, as: key, in: branch))
             }
             readings.append(GroundReading(
                 thing: object([JSONMember(name: "stop", value: object([

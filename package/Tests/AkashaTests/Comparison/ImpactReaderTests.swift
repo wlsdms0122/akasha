@@ -52,7 +52,10 @@ struct ImpactReaderTests {
             ),
             TimeFixture.statement(
                 "st_calm",
-                #"{"fluent": {"kind": "attribute", "entity": "bo", "key": "mood", "value": "calm"}, "at": "ev_nap"}"#
+                #"""
+                {"not": {"fluent": {"kind": "attribute", "entity": "bo", "key": "mood", "value": "calm"},
+                 "at": {"at": {"year": 1, "month": 1, "day": 2}}}}
+                """#
             )
         ]
         let puts: Set<String> = ["bo", "ev_nap", "st_calm"]

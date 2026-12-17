@@ -43,7 +43,7 @@ struct FluentChange {
     func lapse(at reading: PersonalPoint?) -> PersonalPoint? {
         guard let lapse, let reading else { return nil }
         
-        return PersonalPoint(node: lapse, origin: reading.origin)
+        return reading.moved(to: lapse)
     }
     
     // MARK: - Private

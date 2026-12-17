@@ -111,6 +111,25 @@ struct StageWindowTests {
         #expect(read == truth)
     }
     
+    @Test("a window lies before or after a personal point only where the point is read so")
+    func keepsPointCondition() {
+        // Given
+        let sut = StageWindow(
+            definitions: [],
+            lowers: [(node: 0, isInclusive: true)],
+            uppers: [(node: 1, isInclusive: true)]
+        )
+        let point = PersonalPoint(node: 2, origin: 3, condition: .never)
+        
+        // When
+        let precedes = sut.precedes(point, isStrict: true)
+        let follows = sut.follows(point, isStrict: true)
+        
+        // Then
+        #expect(precedes.isNever)
+        #expect(follows.isNever)
+    }
+    
     @Test("a window meets a stage of each group exactly where an instant of it lies in one", arguments: 0..<8)
     func meetsGroupsExactly(layout: Int) {
         // Given

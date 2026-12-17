@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "mira",
+  "gap": {
+   "strict": true,
+   "value": 48
+  },
+  "needed": 120,
+  "route": "r_slow",
+  "stays": [
+   "ev_a",
+   "ev_b"
+  ]
+ }
+]

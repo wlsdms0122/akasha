@@ -1,0 +1,55 @@
+{
+ "end": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 2,
+   "year": 1
+  },
+  "latest": {
+   "day": 24,
+   "hour": 0,
+   "month": 2,
+   "year": 1
+  }
+ },
+ "record": {
+  "duration": {
+   "hour": 0
+  },
+  "id": "ev_a",
+  "participants": [
+   {
+    "entity": "mira"
+   }
+  ],
+  "place": "ha",
+  "summary": "s",
+  "time": {
+   "after": "ev_start",
+   "offset": {
+    "least": {
+     "day": 0
+    },
+    "most": {
+     "day": 50
+    }
+   }
+  },
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 2,
+   "year": 1
+  },
+  "latest": {
+   "day": 23,
+   "hour": 23,
+   "month": 2,
+   "year": 1
+  }
+ }
+}

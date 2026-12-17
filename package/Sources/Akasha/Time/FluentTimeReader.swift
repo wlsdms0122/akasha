@@ -4,9 +4,10 @@
 //
 
 /// Reads a `fluent` proposition as one alternative for each reading of the point, in which each change may have any of
-/// its readings; failing at every instant of a time `at` is read over a `StageWindow`. It is not read where the entity
-/// has a lived stretch, or where the line, or whether a change counts on it, is not known
-/// (`StageTimeReader.readings(of:stage:at:event:on:)`).
+/// its readings (`StageMap.personal(at:in:)`); failing at every instant of a time `at` is read over a `StageWindow`. It
+/// is not read where the line, or whether a change counts on it, is not known
+/// (`StageTimeReader.readings(of:stage:at:event:on:)`), nor failing over a window in a stage that may hold a lived
+/// stretch.
 struct FluentTimeReader {
     // MARK: - Property
     /// Each event with its `effects` as the record writes them.
@@ -45,12 +46,7 @@ struct FluentTimeReader {
         if isNegated, case .time = moment {
             return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? [.unknown]
         }
-        guard
-            map.tracksPersonalTime(of: fluent.entity),
-            let point = stageReader.point(of: moment, isNegated: isNegated)
-        else {
-            return [.unknown]
-        }
+        guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [.unknown] }
         
         let initial = choices.initial(fluent, isNegated: isNegated)
         let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
@@ -91,8 +87,6 @@ struct FluentTimeReader {
         event: String,
         effect index: Int
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
-        guard map.tracksPersonalTime(of: fluent.entity) else { return (happens: [.unknown], fails: [.unknown]) }
-        
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
         var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
@@ -101,7 +95,7 @@ struct FluentTimeReader {
                 return (happens: [.unknown], fails: [.unknown])
             }
             
-            let lapse = Lapse(start: reading, point: PersonalPoint(node: node, origin: reading.origin))
+            let lapse = Lapse(start: reading, point: reading.moved(to: node))
             read.append(lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
                 (readings: change.readings, given: TimeConstraint.always, absent: TimeConstraint.never)
             }))
@@ -117,12 +111,14 @@ struct FluentTimeReader {
     /// the instants. A start or stop with more than one reading may have any of them, each a choice the constraint
     /// reads on its own.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
-        guard map.tracksPersonalTime(of: fluent.entity) else { return [.unknown] }
-        
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
-            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else {
+            guard
+                map.frames[reading.key]?.stretches.isEmpty == true,
+                let line = map.line(of: reading.key),
+                let changes = changes(of: fluent, on: line)
+            else {
                 constraints.append(.unknown)
                 continue
             }
@@ -270,7 +266,7 @@ struct FluentTimeReader {
         guard let first else { return second == nil && isStrict ? .never : .always }
         guard let second else { return .never }
         
-        return TimeConstraint([first.atMost(second, isStrict: isStrict)])
+        return first.isAtMost(second, isStrict: isStrict)
     }
     
     /// Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's

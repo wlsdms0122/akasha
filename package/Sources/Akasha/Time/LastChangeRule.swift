@@ -26,12 +26,7 @@ struct LastChangeRule {
         at moment: Moment,
         changes: ([String?: Set<StageKey>]) -> [FluentChange]?
     ) -> [LastChange]? {
-        guard
-            map.tracksPersonalTime(of: entity),
-            let point = stageReader.point(of: moment, isNegated: false)
-        else {
-            return nil
-        }
+        guard let point = stageReader.point(of: moment, isNegated: false) else { return nil }
         
         let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
         guard !lines.isEmpty else { return nil }
@@ -121,6 +116,6 @@ struct LastChangeRule {
         guard let first else { return second == nil && isStrict ? .never : .always }
         guard let second else { return .never }
         
-        return TimeConstraint([first.atMost(second, isStrict: isStrict)])
+        return first.isAtMost(second, isStrict: isStrict)
     }
 }

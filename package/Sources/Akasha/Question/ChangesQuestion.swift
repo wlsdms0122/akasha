@@ -5,7 +5,7 @@
 
 /// The `changes` question. The ages and the time lived are joined over the stages the reference may mean that may hold
 /// the event's end, `null` where none may. The time lived is `null` where any of them reaches back to a first stage
-/// whose start is not recorded, and unbounded where the entity has a lived stretch, whose personal time is not tracked.
+/// whose start is not recorded.
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -127,10 +127,6 @@ struct ChangesQuestion: Question {
         guard !stages.isEmpty, stages.allSatisfy({ hasRecordedStart($0, in: history.map, visited: []) }) else {
             return .null
         }
-        guard history.map.tracksPersonalTime(of: entity) else {
-            return .object(JSONObject(distinct: DistanceRange(least: nil, most: nil).members))
-        }
-        
         let times = stages.compactMap { history.personalTime(of: $0, at: point) }
         guard let first = times.first, times.count == stages.count else { return .null }
         

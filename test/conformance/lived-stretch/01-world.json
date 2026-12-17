@@ -1,0 +1,185 @@
+{
+ "rationale": "a world in which mira is calm from month 1 and angry from month 2 of year 1, and is at ha at ev_a, from 0 to 50 days after ev_start on day 3 of month 1; r_fast takes 2 days between ha and hb and leaves only in month 1, r_slow takes 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ha",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hb",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "r_fast",
+    "a": "ha",
+    "b": "hb",
+    "travel": {
+     "day": 2
+    },
+    "period": {
+     "at": {
+      "year": 1,
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "r_slow",
+    "a": "ha",
+    "b": "hb",
+    "travel": {
+     "day": 5
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_start",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mood",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "mood",
+      "value": "angry"
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "after": "ev_start",
+     "offset": {
+      "least": {
+       "day": 0
+      },
+      "most": {
+       "day": 50
+      }
+     }
+    },
+    "place": "ha",
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_calm",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "mood",
+      "value": "calm"
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}
