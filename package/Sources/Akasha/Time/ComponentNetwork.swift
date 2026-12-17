@@ -51,6 +51,12 @@ struct ComponentNetwork {
         return root.settle(added.atoms) ? root : nil
     }
     
+    /// Whether no atom, nor any atom of a child of a choice, is `.unknown`, which no placement is known to meet.
+    private var holdsKnownAtoms: Bool {
+        !fixed.contains(where: \.isUnknown)
+            && choices.allSatisfy { $0.disjuncts.allSatisfy { !$0.atoms.contains(where: \.isUnknown) } }
+    }
+    
     // MARK: - Initializer
     init(nodeCount: Int, fixed: [TimeAtom], choices: [SearchChoice], defined: [Int]) {
         self.init(
@@ -416,7 +422,7 @@ struct ComponentNetwork {
     /// or in whole granules, meets every constraint, as `witness()` tries them; a fine one may leave a node between two
     /// instants where a link fails, and holding linked nodes may leave one no whole instant. A network of differences
     /// and links alone, closed exactly, is its linear relaxation, which settling leaves a real placement, so none is
-    /// built for it.
+    /// built for it; one of links and alignments or steps, where no atom is `.unknown`, is placed by branch and bound.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
         if holdsLinearAtoms, network.matrix.isExact {
             return true
@@ -431,8 +437,12 @@ struct ComponentNetwork {
                 }
             }
         }
+        guard network.isMixed, holdsKnownAtoms else { return false }
         
-        return false
+        var decided = network
+        decided.record()
+        
+        return decided.decidedOnStarts() == .found
     }
     
     private func isMet(by placement: Placement) -> Bool {
@@ -443,7 +453,7 @@ struct ComponentNetwork {
     /// or, with `isWitness`, a placement is found. Branches are settled onto `network` and the open choices in place
     /// and undone, held on a stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without
     /// `isWitness`, definitions left alone are settled to their first child, and where that leaves no placement, the
-    /// first in conflict is branched on.
+    /// first in conflict is branched on. A network of links and alignments or steps with none on the starts is dropped.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -490,7 +500,9 @@ struct ComponentNetwork {
                             }
                         }
                         let isBounded = compared.map { found.contains(bounding: $0, as: network) } ?? false
-                        if !isBounded {
+                        let isRefuted = !isBounded && network.isMixed
+                            && network.decidedOnStarts() == .empty
+                        if !isBounded, !isRefuted {
                             guard isWitness || found.count + 1 <= limits[.solutions] else {
                                 stop = .solutions
                                 

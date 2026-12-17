@@ -6,8 +6,8 @@
 /// A settled network's links over its bounds projected onto node 0, the nodes the links read and the nodes asked for,
 /// as a general simplex with a variable for each of those nodes, node 0's being variable 0: each bound of the
 /// sub-matrix bounds a variable or the difference of two, and each link a term of four. Closed bounds project to their
-/// sub-matrix, so where the network's are closed exactly (`DistanceMatrix.isExact`) and it rounds by links alone, its
-/// real placements are the network's on those nodes; its alignments, steps and lattices dropped, it holds them all.
+/// sub-matrix, so where the network's are closed exactly (`DistanceMatrix.isExact`), each of its real placements on
+/// those nodes extends to every node; its alignments, steps and lattices dropped, it holds every placement.
 struct LinearRelaxation {
     // MARK: - Property
     /// The simplex variable of each node read, node 0's being variable 0.
@@ -58,6 +58,13 @@ struct LinearRelaxation {
     /// Whether some real placement meets it.
     mutating func isFeasible() -> Bool {
         simplex.check() == .feasible
+    }
+    
+    /// A real placement meeting it, as the instant of each node it reads; `nil` where it has none.
+    mutating func model() -> [Int: Rational]? {
+        guard let values = simplex.model() else { return nil }
+        
+        return variables.mapValues { values[$0] }
     }
     
     /// How far `to` lies after `from` over its real placements: the least and the most of `to - from`, each the integer

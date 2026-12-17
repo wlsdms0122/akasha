@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "ask": "record",
+   "input": "record-ev_born.json",
+   "status": 0,
+   "answer": "record-ev_born-answer.json",
+   "limits_reached": []
+  }
+ ]
+}
