@@ -1,0 +1,61 @@
+{
+ "rationale": "mara visits the inn after ev_open and before ev_close at 23:00 that day, and is not in the town at any night",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_close",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_visit",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_open"
+     },
+     {
+      "before": "ev_close"
+     }
+    ],
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "mara",
+       "place": "town",
+       "at": {
+        "part": "night"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

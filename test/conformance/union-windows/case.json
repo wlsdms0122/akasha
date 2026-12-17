@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "record", "input": "record-ev-death.json", "with": "with-not-february.json", "status": 0, "answer": "record-not-february-answer.json"},
+  {"ask": "record", "input": "record-ev-death.json", "with": "with-not-range-night.json", "status": 0, "answer": "record-not-range-night-answer.json"},
+  {"ask": "record", "input": "record-ev-death.json", "with": "with-not-age-at-night.json", "status": 0, "answer": "record-not-age-at-night-answer.json"},
+  {"ask": "record", "input": "record-ev-anger.json", "with": "with-not-angry-at-night.json", "status": 0, "answer": "record-not-angry-at-night-answer.json"},
+  {"ask": "record", "input": "record-ev-learn.json", "with": "with-not-knowing-at-night.json", "status": 0, "answer": "record-not-knowing-at-night-answer.json"},
+  {"ask": "record", "input": "record-ev-visit.json", "with": "with-not-in-town-at-night.json", "status": 0, "answer": "record-not-in-town-at-night-answer.json"},
+  {"ask": "truth", "input": "truth-year-4.json", "with": "with-year-4.json", "status": 0, "answer": "truth-year-4-answer.json"}
+ ]
+}
