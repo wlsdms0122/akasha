@@ -50,6 +50,14 @@ final class LivedStretchInterior {
         return (split: split, earlier: read)
     }
     
+    /// What `read` gives, the entries it reads beyond those read before it made for it alone.
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        let outer = entries
+        defer { entries = outer }
+        
+        return read()
+    }
+    
     /// The origin of `node` inside the stretch where a reader has read it there; `nil` where none has.
     func read(_ node: Int, inside stretch: LivedStretchOrigins) -> Int? {
         entries[stretch.before]?.lazy.compactMap { Self.origin(of: node, in: $0) }.first
