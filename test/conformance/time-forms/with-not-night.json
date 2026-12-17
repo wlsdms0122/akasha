@@ -1,0 +1,37 @@
+{
+ "rationale": "An event of day 1 that does not start at night, which runs from 21:00 into the next day",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "when": {
+       "point": "ev_a",
+       "time": {
+        "part": "night"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
