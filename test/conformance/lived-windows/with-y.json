@@ -1,0 +1,22 @@
+{
+ "rationale": "ev_y, inside ida's trance, read by no record",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_y",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 9
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}
