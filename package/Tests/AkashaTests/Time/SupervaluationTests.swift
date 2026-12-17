@@ -23,10 +23,26 @@ struct SupervaluationTests {
         TimeFixture.event("ev_c", #"\#(TimeFixture.day(5)), "effects": [\#(saysX)]"#),
         TimeFixture.event("ev_free", "")
     ]
+    /// A court calendar on the hours of `cal` with a night from 21 to 3, and events at 22:00 of day 31 of month 1 and
+    /// at 01:00 of day 1 of month 3, each in the court's night of a day of a month.
+    private static let court = [
+        TimeFixture.calendar,
+        #"""
+        {"type": "calendar", "id": "court",
+         "units": [{"name": "court_day"}, {"name": "court_hour", "per": 24, "first": 0}],
+         "parts": [{"name": "court_night", "of": "court_day", "from": 21, "to": 3}],
+         "base": {"calendar": "cal", "unit": "hour", "count": 1}, "start": {"year": 1, "month": 1, "day": 1}}
+        """#,
+        TimeFixture.event("ev_late", #""time": {"at": {"year": 1, "month": 1, "day": 31, "hour": 22}}"#),
+        TimeFixture.event("ev_tail", #""time": {"at": {"year": 1, "month": 3, "day": 1, "hour": 1}}"#)
+    ]
     /// A world, a proposition read in it, and the truth the implementation gives it.
     private static let readings: [([String], String, Truth)] = [
         // Failing at every instant of a partial date is not read, so no history is known where it holds.
-        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided)
+        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided),
+        // Outside a window of another calendar's part that may run past the partial date's parent is not read.
+        (court, courtNight("ev_late", day: 31), .undecided),
+        (court, courtNight("ev_tail", day: 28), .undecided)
     ]
     
     /// The outcomes of the searches where the proposition holds and where it fails, and the truth they give.
@@ -110,6 +126,13 @@ struct SupervaluationTests {
     
     private static func mood(_ value: String, at moment: String) -> String {
         #"{"fluent": \#(moodFluent(value)), "at": \#(moment)}"#
+    }
+    
+    /// `event` in the court's night of day `day` of each month that has it.
+    private static func courtNight(_ event: String, day: Int) -> String {
+        let night = #"{"at": {"day": \#(day)}, "part": {"calendar": "court", "part": "court_night"}}"#
+        
+        return #"{"when": {"point": "\#(event)", "time": \#(night)}}"#
     }
     
     private static func place(_ id: String, within: String?) -> String {

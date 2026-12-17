@@ -1,0 +1,53 @@
+{
+ "record": {
+  "id": "ev_a",
+  "summary": "s",
+  "time": [
+   {
+    "at": {
+     "day": 1,
+     "month": 3,
+     "year": 1
+    }
+   },
+   {
+    "at": {
+     "day": 28
+    },
+    "part": {
+     "calendar": "cal_court",
+     "part": "court_night"
+    }
+   }
+  ],
+  "type": "event"
+ },
+ "start": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 3,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 3,
+   "month": 3,
+   "year": 1
+  }
+ },
+ "end": {
+  "earliest": {
+   "day": 1,
+   "hour": 0,
+   "month": 3,
+   "year": 1
+  },
+  "latest": {
+   "day": 1,
+   "hour": 3,
+   "month": 3,
+   "year": 1
+  }
+ }
+}
