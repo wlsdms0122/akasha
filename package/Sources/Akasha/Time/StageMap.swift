@@ -542,9 +542,9 @@ struct StageMap {
     
     /// Where no instant of `window`, read in the stage's reading, has a personal time in the stretch that
     /// `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads, each form a constraint of its own: that
-    /// reading over each part of the stage outside its lived stretches, from the part's origin; and inside each
-    /// stretch the stage holds, a split of the course that holds no instant of the window, the course short of the
-    /// start before it and at or past an end from it on wherever the window holds an instant there.
+    /// reading over each segment of the stage outside its lived stretches, from the segment's origin; and inside
+    /// each stretch the stage holds, a split of the course that holds no instant of the window, the course short of
+    /// the start before it and at or past an end from it on wherever the window holds an instant there.
     func misses(
         _ window: StageWindow,
         in key: StageKey,
@@ -554,14 +554,14 @@ struct StageMap {
         isEndedEarlier: Bool,
         reader: TimeFormReader
     ) -> [DefinitionalForm] {
-        func missed(_ part: StageWindow) -> DefinitionalForm {
-            part.misses(from: starts, absent: absent, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
+        func missed(_ bounded: StageWindow) -> DefinitionalForm {
+            bounded.misses(from: starts, absent: absent, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
         }
         guard let frame = frames[key], !frame.stretches.isEmpty else { return [missed(window)] }
         
-        var forms = parts(of: frame, in: key).map { part in
-            part.ways.reduce(DefinitionalForm(TimeConstraint(formula: Self.any(part.absent)))) { form, way in
-                let bounded = window.narrowed(after: part.lowers, before: way.uppers, from: part.origin)
+        var forms = segments(of: frame, in: key).map { segment in
+            segment.ways.reduce(DefinitionalForm(TimeConstraint(formula: Self.any(segment.absent)))) { form, way in
+                let bounded = window.narrowed(after: segment.lowers, before: way.uppers, from: segment.origin)
                 
                 return form.or(DefinitionalForm(TimeConstraint(way.atoms)).and(missed(bounded)))
             }
@@ -664,11 +664,11 @@ struct StageMap {
         }
     }
     
-    /// The parts of the stage's reading outside its lived stretches: before every one it holds, from its origin; and
-    /// after each it holds, from the origin after it, none where it does not hold that one. A part reaches to the start
-    /// of the first stretch after it the stage holds, so it holds no instant past the start of one of its `ways`, each
-    /// a stretch held after it or none; a way past the first holds that part, too.
-    private func parts(of frame: StageFrame, in key: StageKey) -> [(
+    /// The segments of the stage's reading outside its lived stretches: before every one it holds, from its origin;
+    /// and after each it holds, from the origin after it, none where it does not hold that one. A segment reaches to
+    /// the start of the first stretch after it the stage holds, so it holds no instant past the start of one of its
+    /// `ways`, each a stretch held after it or none; a way past the first holds that segment, too.
+    private func segments(of frame: StageFrame, in key: StageKey) -> [(
         origin: Int,
         absent: [[TimeAtom]],
         lowers: [StageWindow.Edge],
@@ -682,7 +682,7 @@ struct StageMap {
         if !held.contains(where: \.isEmpty) {
             ways.append((atoms: [], uppers: []))
         }
-        var parts = [(origin: frame.origin, absent: [[TimeAtom]](), lowers: [StageWindow.Edge](), ways: ways)]
+        var segments = [(origin: frame.origin, absent: [[TimeAtom]](), lowers: [StageWindow.Edge](), ways: ways)]
         for (index, origins) in stretches.enumerated() {
             let later = stretches.indices.filter { $0 != index }.map { other in
                 (
@@ -690,7 +690,7 @@ struct StageMap {
                     uppers: [(node: stretches[other].stretch.start, isInclusive: true)]
                 )
             }
-            parts.append((
+            segments.append((
                 origin: origins.after,
                 absent: origins.stretch.missing(key),
                 lowers: [(node: origins.stretch.end, isInclusive: true)],
@@ -698,7 +698,7 @@ struct StageMap {
             ))
         }
         
-        return parts
+        return segments
     }
     
     /// A new split of the course inside the stretch (`LivedStretchInterior`): the course before its start, read from
