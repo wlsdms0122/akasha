@@ -86,7 +86,8 @@ FUNCTION_NAME = re.compile(r"\bfunc\s+(\w+)")
 MARKS = ["Property", "Initializer", "Lifecycle", "Test", "Public", "Private"]
 LIMIT = 120
 MODIFIER = r"(?:@[\w.]+(?:\([^()]*\))?\s+|(?:public|private|fileprivate|internal|open|final|indirect|package|" \
-    r"nonisolated|sealed)(?:\(set\))?\s+)*"
+    r"nonisolated|sealed|mutating|nonmutating|override|convenience|required|lazy|weak|unowned|dynamic|prefix|" \
+    r"postfix|infix)(?:\(set\))?\s+)*"
 DECLARATION = re.compile(
     r"^\s*" + MODIFIER + r"(struct|class|enum|actor|protocol|extension)\s+(?!func\b|var\b|let\b|subscript\b|init\b)"
     r"([A-Za-z_][\w.]*)"
