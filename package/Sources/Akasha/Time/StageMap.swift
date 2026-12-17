@@ -561,7 +561,7 @@ struct StageMap {
             }
         }
         for origins in frame.stretches {
-            let split = split(inside: origins, of: key)
+            let split = split(inside: origins, of: key, isGapped: window.union != nil)
             let stretch = origins.stretch
             let before = window.narrowed(
                 after: [(node: stretch.start, isInclusive: false)],
@@ -573,7 +573,7 @@ struct StageMap {
                 before: [(node: stretch.end, isInclusive: false)],
                 from: origins.after
             ).emptiness(reader: reader)
-            let gap = window.narrowed(
+            let gap = split.before.node == split.after.node ? DefinitionalForm(.always) : window.narrowed(
                 after: [(node: split.before.node, isInclusive: true)],
                 before: [(node: split.after.node, isInclusive: false)],
                 from: origins.before
@@ -699,12 +699,15 @@ struct StageMap {
     /// one origin, and from its end on, read from another; and where it is one, its stage holds the stretch, it lies
     /// inside the stretch, starting no later than it ends, the course before it is at least the personal time at the
     /// stretch's start and from it on at most that at the end, and it lies on one course with each entry read before.
+    /// A split for a window of one interval starts where it ends: a gap that holds no instant of an interval lies
+    /// before or after it, and closing it there leaves the course before and after free.
     private func split(
         inside origins: LivedStretchOrigins,
-        of key: StageKey
+        of key: StageKey,
+        isGapped: Bool
     ) -> (before: PersonalPoint, after: PersonalPoint, course: TimeFormula) {
         let stretch = origins.stretch
-        let read = interior.split(inside: origins)
+        let read = interior.split(inside: origins, isGapped: isGapped)
         let first = read.split.upper.value
         let last = read.split.lower
         let bounds = Self.formulas(
@@ -740,14 +743,24 @@ struct StageMap {
     }
     
     /// Where `entry`, read inside the stretch after `earlier`, lies on one non-decreasing course with it: wherever one
-    /// bounds the course from below and the other from above, the lower is at most the upper. An earlier point outside
-    /// the stretch is on no course there.
+    /// bounds the course from below and the other from above, the lower is at most the upper, by which of the two meet
+    /// (`CourseEntry.meets(_:)`), one way for each. An earlier point outside the stretch is on no course there.
     private static func ordered(
         _ entry: CourseEntry,
         after earlier: CourseEntry,
         inside stretch: LivedStretch
     ) -> TimeFormula {
-        let together = TimeFormula.all([entry.isBelow(earlier), earlier.isBelow(entry)])
+        let together = TimeFormula.any([
+            .all([.atom(entry.meets(earlier)), .atom(earlier.misses(entry)), entry.isBelow(earlier)]),
+            .all([.atom(earlier.meets(entry)), .atom(entry.misses(earlier)), earlier.isBelow(entry)]),
+            .all([.atom(entry.misses(earlier)), .atom(earlier.misses(entry))]),
+            .all([
+                .atom(entry.meets(earlier)),
+                .atom(earlier.meets(entry)),
+                entry.isBelow(earlier),
+                earlier.isBelow(entry)
+            ])
+        ])
         guard case let .point(node, _) = earlier else { return together }
         
         return .any([any([notAfter(node, stretch.start), notAfter(stretch.end, node)]), together])

@@ -34,12 +34,14 @@ final class LivedStretchInterior {
         return (origin: origin, earlier: read)
     }
     
-    /// A new split of the course inside the stretch, at nodes of its own, and the entries read inside it before.
-    func split(inside stretch: LivedStretchOrigins) -> (split: CourseEntry, earlier: [CourseEntry]) {
+    /// A new split of the course inside the stretch, at nodes of its own, one for its start and its end where it is not
+    /// `isGapped`, and the entries read inside it before.
+    func split(inside stretch: LivedStretchOrigins, isGapped: Bool) -> (split: CourseEntry, earlier: [CourseEntry]) {
         let read = entries[stretch.before] ?? []
+        let start = table.makeNode()
         let split = CourseEntry.split(
-            start: table.makeNode(),
-            end: table.makeNode(),
+            start: start,
+            end: isGapped ? table.makeNode() : start,
             before: table.makeNode(),
             after: table.makeNode()
         )
