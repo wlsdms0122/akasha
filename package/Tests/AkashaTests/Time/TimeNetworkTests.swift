@@ -233,8 +233,8 @@ struct TimeNetworkTests {
         #expect(outcome == .found)
     }
     
-    @Test("a settled network no placement meets is unconfirmed, though it may hold a history")
-    func unconfirmedPlacement() {
+    @Test("a settled network whose links no real placement meets is left with none")
+    func refutesLinkedLeaf() {
         // Given
         let sut = TimeNetwork(nodeCount: 5, constraints: Self.clashing)
         
@@ -242,8 +242,42 @@ struct TimeNetworkTests {
         let outcome = sut.outcome
         
         // Then
-        #expect(outcome == .unconfirmed)
-        #expect(sut.hasHistory)
+        #expect(outcome == .empty)
+        #expect(!sut.hasHistory)
+    }
+    
+    @Test("a network of differences and links whose linear relaxation has a placement is found, though none is built")
+    func placesByRelaxation() {
+        // Given
+        // Twice node 1, `(1 - 0) - (0 - 1)`, is 5: node 1 lies at 5/2, no instant a built placement holds.
+        let sut = TimeNetwork(nodeCount: 2, constraints: [Self.doubled(least: Bound(5), most: Bound(5))])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
+    @Test("a child whose links no real placement meets leaves no solution")
+    func dropsRefutedSolutions() {
+        // Given
+        // Node 1 lies 1 after node 0, or 5 with the two links of `clashing`, which no placement meets together.
+        let links = Self.clashing.map(\.formula)
+        let sut = TimeNetwork(nodeCount: 5, constraints: [
+            TimeConstraint(formula: .disjunction([1, 5].map { at in
+                .conjunction([
+                    .atom(.difference(from: 0, to: 1, most: Bound(at))),
+                    .atom(.difference(from: 1, to: 0, most: Bound(-at)))
+                ] + (at == 5 ? links : []))
+            }))
+        ])
+        
+        // When
+        let solutions = sut.solutions()
+        
+        // Then
+        #expect(solutions.bounding(of: 1) == [DistanceRange(least: Bound(1), most: Bound(1))])
     }
     
     @Test("a network holding an unknown condition is unconfirmed, though it may hold a history")
@@ -478,6 +512,17 @@ struct TimeNetworkTests {
     
     // MARK: - Public
     // MARK: - Private
+    /// Twice node 1 lies within the bounds: the link `(1 - 0) - (0 - 1)`.
+    private static func doubled(least: Bound?, most: Bound?) -> TimeConstraint {
+        TimeConstraint([.link(DifferenceLink(
+            from: 0,
+            to: 1,
+            baseFrom: 1,
+            baseTo: 0,
+            range: DistanceRange(least: least, most: most)
+        ))])
+    }
+    
     /// The network of the one component the constraints, over nodes 0 to 2, make.
     private static func component(of constraints: [TimeConstraint]) -> ComponentNetwork {
         let (fixed, choices) = ComponentNetwork.split(constraints)
