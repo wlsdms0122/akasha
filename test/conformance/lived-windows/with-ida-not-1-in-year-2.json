@@ -1,0 +1,25 @@
+{
+ "rationale": "ida is 1 over the first half of year 2 and at the trance's start, instants of year 2 in every history",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "ida",
+       "value": 1,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

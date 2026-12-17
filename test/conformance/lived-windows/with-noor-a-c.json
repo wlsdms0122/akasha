@@ -1,0 +1,46 @@
+{
+ "rationale": "noor is 2 at no instant of year 2 and 3 at no instant of its month 12: her course stays below 2 through month 12",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 2,
+       "at": {
+        "at": {
+         "year": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_c",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "noor",
+       "value": 3,
+       "at": {
+        "at": {
+         "year": 2,
+         "month": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

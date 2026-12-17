@@ -1,0 +1,39 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": null
+  },
+  "record": {
+    "duration": {
+      "hour": 0
+    },
+    "id": "ev_jump",
+    "participants": [
+      {
+        "entity": "mara",
+        "lived": {
+          "year": 10
+        }
+      }
+    ],
+    "summary": "s",
+    "time": {
+      "after": "ev_birth"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": null
+  }
+}

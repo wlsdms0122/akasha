@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "label": "ida is 5 at some instant of a month 9",
+      "truth": "open"
+    },
+    {
+      "label": "ida is 5 at no instant of a month 9",
+      "truth": "open"
+    },
+    {
+      "label": "ida is 1 at no instant of a month 7",
+      "truth": "false"
+    },
+    {
+      "label": "ida is 1 at some instant of a month 7",
+      "truth": "true"
+    },
+    {
+      "label": "ida is 3 at no instant of a month 1",
+      "truth": "open"
+    }
+  ]
+}

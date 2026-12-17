@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "label": "ida is 5 at some instant of year 2",
+      "truth": "open"
+    },
+    {
+      "label": "ida is 5 at no instant of year 2",
+      "truth": "open"
+    },
+    {
+      "label": "ida is 12 at no instant of year 2",
+      "truth": "true"
+    },
+    {
+      "label": "ida is 1 at no instant of year 2",
+      "truth": "false"
+    },
+    {
+      "label": "ida is 11 at no instant of year 3",
+      "truth": "false"
+    }
+  ]
+}
