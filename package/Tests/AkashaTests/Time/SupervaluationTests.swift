@@ -36,8 +36,8 @@ struct SupervaluationTests {
     ]
     /// A world, a proposition read in it, and the truth the implementation gives it.
     private static let readings: [([String], String, Truth)] = [
-        // Failing at every instant of a partial date is not read, so no history is known where it holds.
-        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .undecided),
+        // Mara's mood is not given, so some history makes her angry on a day 4 of a month 1 and some at none.
+        (days, #"{"not": \#(mood("angry", at: #"{"at": {"month": 1, "day": 4}}"#))}"#, .open),
         // A window of another calendar's part inside the partial date's parent is read in the parent holding the point.
         (court, courtPart("ev_first", "court_night", day: 1), .true),
         (court, courtPart("ev_second", "court_night", day: 1), .false),
@@ -84,7 +84,8 @@ struct SupervaluationTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a proposition the implementation does not read in time is undecided", arguments: readings)
+    @Test("a proposition over a partial date or another calendar's part is true or false as its instants decide",
+          arguments: readings)
     func readsTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()

@@ -29,9 +29,10 @@ struct StageWindowTests {
     
     /// A proposition over a window and its truth across the histories.
     private static let readings: [([String], String, Truth)] = [
-        // Failing at every night is not read, so no history is known where it holds; Kael is angry every night after
-        // year 4 in every history.
-        (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .undecided)
+        // Kael is angry every night after year 4 in every history, so he is angry at some night.
+        (people + [angering("ev_anger", year: 4)], #"{"not": \#(fluent("angry", at: nights))}"#, .false),
+        // Kael is never angry, so at no night.
+        (people, #"{"not": \#(fluent("angry", at: nights))}"#, .true)
     ]
     
     /// The bounds of each window and the stages of each group, on nodes 0 to 5, a bound allowed where `true`.
@@ -79,13 +80,53 @@ struct StageWindowTests {
         ("pl_wharf", true, #"{"not": \#(cabin)}"#, .true)
     ]
     private static let cabin = #"{"exists": {"entity": "pl_cabin", "at": {"at": {"year": 1, "month": 1, "day": 10}}}}"#
+    /// A form that is a union of windows, every window it holds from the year before year 1 to the end of year 1 in
+    /// hours, `ev_anchor` at hour 30, and the hours a set's bounds lie at. January 31 starts at hour 720, February 28
+    /// at 1392 and March 28 at 2064; a year is 2160 hours.
+    private static let unions: [(form: String, windows: [Range<Int>], hours: [Int])] = [
+        (#"{"part": "night"}"#, [-3..<4, 21..<28, 45..<52, 69..<76, 93..<100], [20, 21, 27, 28, 40, 45]),
+        (#"{"at": {"day": 31}}"#, [-24..<0, 720..<744, 2136..<2160], [700, 720, 743, 744, 760, 2136]),
+        (#"{"at": {"day": 30}, "part": "morning"}"#, [-42..<(-36), 702..<708, 2118..<2124], [690, 702, 707, 708, 750]),
+        (#"{"at": {"day": 31}, "part": "night"}"#, [-3..<4, 741..<748, 2157..<2164], [740, 741, 744, 747, 748, 1400]),
+        (
+            #"{"at": {"day": 28}, "part": "night"}"#,
+            [-75..<(-68), 669..<676, 1413..<1420, 2085..<2092],
+            [670, 676, 1400, 1413, 1419, 1420]
+        ),
+        (
+            #"{"at": {"day": 31}, "part": {"calendar": "court", "part": "court_night"}}"#,
+            [-3..<4, 741..<748, 2157..<2164],
+            [740, 741, 744, 747, 748, 1400]
+        ),
+        (
+            #"{"at": {"day": 28}, "part": {"calendar": "court", "part": "court_night"}}"#,
+            [-75..<(-68), 669..<676, 1413..<1420, 2085..<2092],
+            [670, 676, 1400, 1413, 1419, 1420]
+        ),
+        (
+            #"{"at": {"day": 28}, "part": {"calendar": "court", "part": "court_evening"}}"#,
+            [-78..<(-75), 666..<669, 1410..<1413, 2082..<2085],
+            [1400, 1410, 1412, 1413, 1500]
+        ),
+        (
+            #"{"after": "ev_anchor", "offset": {"least": {"day": 1}, "most": {"day": 2}}, "part": "night"}"#,
+            [69..<76, 93..<100],
+            [24, 69, 75, 76, 93, 100]
+        ),
+        (
+            #"{"after": "ev_anchor", "offset": {"least": {"day": 1}, "most": {"day": 2}}, "#
+                + #""part": {"calendar": "court", "part": "court_night"}}"#,
+            [69..<76, 93..<100],
+            [24, 69, 75, 76, 93, 100]
+        )
+    ]
     
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a negated window whose instants are not one interval rules out no history")
-    func acceptsNights() throws {
+    @Test("a negated window whose instants are not one interval rules out every history where an instant holds it")
+    func refusesNights() throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(Self.people + [
             Self.angering("ev_anger", year: 4),
@@ -93,13 +134,13 @@ struct StageWindowTests {
         ]))
         
         // When
-        let history = try sut.history()
+        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
         
         // Then
-        #expect(history.range(of: .event("ev_missing", .start)) == nil)
+        #expect(refusal != nil)
     }
     
-    @Test("a proposition over a window the implementation does not read is undecided", arguments: readings)
+    @Test("a proposition over a window is true or false as its instants decide", arguments: readings)
     func readsTruth(records: [String], proposition: String, truth: Truth) throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
@@ -193,9 +234,173 @@ struct StageWindowTests {
         #expect(read == truth)
     }
     
+    @Test("a union of windows holds an instant of a set exactly where its first one in the set does", arguments: 0..<10)
+    func readsUnionsExactly(index: Int) throws {
+        // Given
+        let (form, windows, hours) = Self.unions[index]
+        let table = PointTable()
+        let reader = try reader(table)
+        let union = try #require(reader.windows(of: try time(form), for: table.makeNode()).compactMap(\.union).first)
+        let bounds = hours.map { _ in table.makeNode() }
+        let anchor = [table.node(.event("ev_anchor", .start)), table.node(.event("ev_anchor", .end))]
+        let pins = zip(bounds + anchor, hours + [30, 30]).flatMap { pin($0, at: $1) } + union.definitions
+        
+        // When
+        let read = Self.sets(count: hours.count).map { set in
+            let sut = StageWindow(
+                definitions: [],
+                lowers: set.lowers.map { (node: bounds[$0.0], isInclusive: $0.1) },
+                uppers: set.uppers.map { (node: bounds[$0.0], isInclusive: $0.1) },
+                union: union
+            )
+            
+            return (set: set, none: sut.emptiness(), some: sut.meeting(stretches: []))
+        }
+        
+        // Then
+        let misread = read.filter { entry in
+            let isMeeting = Self.isMeeting(entry.set.lowers, entry.set.uppers, hours, windows)
+            
+            return isPlaceable([TimeConstraint(pins), entry.some], table: table) != isMeeting
+                || isPlaceable([TimeConstraint(pins), entry.none], table: table) == isMeeting
+        }
+        #expect(misread.isEmpty, "\(misread.map(\.set))")
+    }
+    
+    @Test("a window misses the stretch from the start read up to an end exactly", arguments: [false, true])
+    func missesStretchExactly(isEndedEarlier: Bool) throws {
+        // Given
+        let table = PointTable()
+        let nodes = (0..<6).map { _ in table.makeNode() }
+        let (first, second, end, choice, lower, upper) = (nodes[0], nodes[1], nodes[2], nodes[3], nodes[4], nodes[5])
+        let read = try reader(table).windows(of: try time(Self.nights), for: table.makeNode())
+        let union = try #require(read.compactMap(\.union).first)
+        let chosen = TimeFormula.atom(.difference(from: 0, to: choice, most: Bound(0)))
+        let starts = [
+            PersonalPoint(node: first, origin: 0, condition: chosen),
+            PersonalPoint(node: second, origin: 0, condition: .atom(.difference(from: choice, to: 0, most: Bound(-1))))
+        ]
+        let ends = [(reading: Optional(PersonalPoint(node: end, origin: 0)), given: TimeConstraint.always)]
+        let nights = StageWindow(definitions: union.definitions, lowers: [], uppers: [], union: union)
+        let interval = StageWindow(
+            definitions: [],
+            lowers: [(node: lower, isInclusive: true)],
+            uppers: [(node: upper, isInclusive: false)]
+        )
+        
+        // When
+        let missed = [nights, interval].map { sut in
+            sut.misses(from: starts, absent: .never, ends: ends, isEndedEarlier: isEndedEarlier)
+        }
+        
+        // Then
+        let hours = [20, 21, 28, 30]
+        let placements = hours.flatMap { one in
+            hours.flatMap { other in hours.flatMap { ending in [0, 1].map { [one, other, ending, $0] } } }
+        }
+        let windows: [[Range<Int>]] = [[(-3)..<4, 21..<28, 45..<52], [21..<28]]
+        let misread = placements.filter { values in
+            let start = values[3] == 0 ? values[0] : values[1]
+            let stop = isEndedEarlier || values[2] >= start ? values[2] : nil
+            let pins = zip(nodes, values + [21, 28]).flatMap { pin($0, at: $1) }
+            let isEmpty = isEndedEarlier && values[2] <= start
+            
+            return zip(missed, windows).contains { constraint, windows in
+                let isMissing = isEmpty || !Self.isMeeting(start, stop, windows)
+                let constraints = [TimeConstraint(pins + union.definitions), constraint]
+                
+                return isPlaceable(constraints, table: table) != isMissing
+            }
+        }
+        #expect(misread.isEmpty, "\(misread)")
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private typealias Stretch = (lower: (Int, Bool)?, upper: (Int, Bool)?, isConditional: Bool)
+    /// A set's bounds, each the index of an hour and whether it is allowed.
+    private typealias Bounds = (lowers: [(Int, Bool)], uppers: [(Int, Bool)])
+    
+    /// The sets over `count` hours: no lower bound, one at each hour, or two at neighboring hours in either order, and
+    /// no upper bound or one at each hour, each bound allowed or not.
+    private static func sets(count: Int) -> [Bounds] {
+        let edges = (0..<count).flatMap { [($0, true), ($0, false)] }
+        let pairs = (1..<count).flatMap { [[($0 - 1, true), ($0, false)], [($0, true), ($0 - 1, false)]] }
+        let lowers = [[]] + edges.map { [$0] } + pairs
+        let uppers = [[]] + edges.map { [$0] }
+        
+        return lowers.flatMap { lower in uppers.map { (lowers: lower, uppers: $0) } }
+    }
+    
+    /// Whether an instant of one of `windows` lies after each of `lowers` and before each of `uppers`, at the hours
+    /// they index. Instants are counted in half hours, so an edge not allowed moves half an hour inward.
+    private static func isMeeting(
+        _ lowers: [(Int, Bool)],
+        _ uppers: [(Int, Bool)],
+        _ hours: [Int],
+        _ windows: [Range<Int>]
+    ) -> Bool {
+        windows.contains { window in
+            let least = ([2 * window.lowerBound] + lowers.map { 2 * hours[$0.0] + ($0.1 ? 0 : 1) }).max() ?? 0
+            let most = ([2 * window.upperBound - 1] + uppers.map { 2 * hours[$0.0] - ($0.1 ? 0 : 1) }).min() ?? 0
+            
+            return least <= most
+        }
+    }
+    
+    /// Whether an instant of one of `windows` lies from `start` up to and not including `stop`, or past `start` where
+    /// it is `nil`, counted in half hours.
+    private static func isMeeting(_ start: Int, _ stop: Int?, _ windows: [Range<Int>]) -> Bool {
+        windows.contains { window in
+            let most = min(2 * window.upperBound - 1, stop.map { 2 * $0 - 1 } ?? .max)
+            
+            return max(2 * window.lowerBound, 2 * start) <= most
+        }
+    }
+    
+    /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.
+    private func reader(_ table: PointTable) throws -> TimeFormReader {
+        let canon = try fixture.canon([TimeFixture.calendar, TimeFixture.court])
+        guard
+            let reference = canon.record("cal")?.calendar,
+            let grid = CalendarGrid(calendar: reference, tick: 1),
+            let calendar = canon.record("court")?.calendar,
+            let court = CalendarGrid(calendar: calendar, tick: 1)
+        else {
+            throw TimeOverflow()
+        }
+        
+        return TimeFormReader(
+            table: table,
+            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            reference: "cal"
+        )
+    }
+    
+    /// An event's `time` in a world with the fixture's calendars and the event `ev_anchor`.
+    private func time(_ text: String) throws -> Time {
+        let canon = try fixture.canon([
+            TimeFixture.calendar,
+            TimeFixture.court,
+            TimeFixture.event("ev_anchor", ""),
+            TimeFixture.event("ev_placed", #""time": \#(text)"#)
+        ])
+        
+        return try #require(canon.record("ev_placed")?.event?.time)
+    }
+    
+    /// Whether a placement meets every one of `constraints`.
+    private func isPlaceable(_ constraints: [TimeConstraint], table: PointTable) -> Bool {
+        TimeNetwork(nodeCount: table.count, constraints: constraints).outcome == .found
+    }
+    
+    /// The atoms that place `node` at `instant`.
+    private func pin(_ node: Int, at instant: Int) -> [TimeAtom] {
+        [
+            .difference(from: 0, to: node, most: Bound(instant)),
+            .difference(from: node, to: 0, most: Bound(-instant))
+        ]
+    }
     
     private static func stretch(_ stretch: Stretch) -> TimeStretch {
         TimeStretch(
