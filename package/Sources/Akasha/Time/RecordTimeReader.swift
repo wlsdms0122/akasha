@@ -122,14 +122,12 @@ struct RecordTimeReader {
     }
     
     // MARK: - Public
-    /// The numbers of the places a mover contains other than itself: a position of the mover there is read as in no
+    /// The numbers of the places a mover contains, itself among them: a position of the mover there is read as in no
     /// place (`ContainmentReader.position(_:in:excluding:isNegated:)`). `nil` for a place that is not a mover.
-    func inside(_ mover: String) -> ClosedRange<Int>? {
-        guard containment.movers.contains(mover), let run = containment.run(of: mover), run.count > 1 else {
-            return nil
-        }
+    func contained(by mover: String) -> ClosedRange<Int>? {
+        guard containment.movers.contains(mover) else { return nil }
         
-        return (run.lowerBound + 1)...run.upperBound
+        return containment.run(of: mover)
     }
     
     func read(_ record: CanonRecord) -> RecordTime? {
