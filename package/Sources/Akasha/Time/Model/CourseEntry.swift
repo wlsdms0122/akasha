@@ -38,16 +38,23 @@ enum CourseEntry: Equatable {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// Where a non-decreasing course meets this entry's lower bound and `other`'s upper bound: no instant lies under
-    /// both, or the lower is at most the upper.
-    func isBelow(_ other: CourseEntry) -> TimeFormula {
-        let lower = lower
+    /// Where an instant lies under both this entry's lower bound and `other`'s upper bound.
+    func meets(_ other: CourseEntry) -> TimeAtom {
         let upper = other.upper
         
-        return .any([
-            .atom(.difference(from: lower.node, to: upper.value.node, most: Bound(0, isStrict: upper.isInclusive))),
-            lower.isAtMost(upper.value, isStrict: false).formula
-        ])
+        return .difference(from: upper.value.node, to: lower.node, most: Bound(0, isStrict: !upper.isInclusive))
+    }
+    
+    /// Where no instant lies under both this entry's lower bound and `other`'s upper bound.
+    func misses(_ other: CourseEntry) -> TimeAtom {
+        let upper = other.upper
+        
+        return .difference(from: lower.node, to: upper.value.node, most: Bound(0, isStrict: upper.isInclusive))
+    }
+    
+    /// Where this entry's lower bound is at most `other`'s upper bound.
+    func isBelow(_ other: CourseEntry) -> TimeFormula {
+        lower.isAtMost(other.upper.value, isStrict: false).formula
     }
     
     // MARK: - Private
