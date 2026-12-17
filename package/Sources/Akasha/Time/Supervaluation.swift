@@ -191,7 +191,7 @@ struct Supervaluation {
     }
     
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
-    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> [TimeAtom] {
+    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
         reader.stopping(entity, at: event, as: key, in: branch)
     }
     
