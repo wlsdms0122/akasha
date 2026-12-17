@@ -1,0 +1,51 @@
+{
+  "end": {
+    "earliest": {
+      "day": 2,
+      "hour": 4,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 2,
+      "hour": 12,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "effects": [
+      {
+        "entity": "kael",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      }
+    ],
+    "id": "ev_anger",
+    "summary": "s",
+    "time": [
+      {
+        "after": "ev_open"
+      },
+      {
+        "before": "ev_calm"
+      }
+    ],
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 2,
+      "hour": 12,
+      "month": 1,
+      "year": 3
+    }
+  }
+}

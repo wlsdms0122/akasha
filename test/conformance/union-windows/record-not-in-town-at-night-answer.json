@@ -1,0 +1,49 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 4,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 1,
+      "hour": 20,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "id": "ev_visit",
+    "participants": [
+      {
+        "entity": "mara"
+      }
+    ],
+    "place": "inn",
+    "summary": "s",
+    "time": [
+      {
+        "after": "ev_open"
+      },
+      {
+        "before": "ev_close"
+      }
+    ],
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 4,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 1,
+      "hour": 20,
+      "month": 1,
+      "year": 3
+    }
+  }
+}

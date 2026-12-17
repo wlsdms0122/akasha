@@ -1,0 +1,50 @@
+{
+  "end": {
+    "earliest": {
+      "day": 2,
+      "hour": 4,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 2,
+      "hour": 12,
+      "month": 1,
+      "year": 3
+    }
+  },
+  "record": {
+    "effects": [
+      {
+        "entity": "kael",
+        "kind": "learns",
+        "of": "ev_poison"
+      }
+    ],
+    "id": "ev_learn",
+    "summary": "s",
+    "time": [
+      {
+        "after": "ev_open"
+      },
+      {
+        "before": "ev_forget"
+      }
+    ],
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 3
+    },
+    "latest": {
+      "day": 2,
+      "hour": 12,
+      "month": 1,
+      "year": 3
+    }
+  }
+}

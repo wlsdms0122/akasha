@@ -408,7 +408,8 @@ struct SettledNetwork {
     }
     
     /// Carries bounds through the step: `to` lies between the images of `from`'s bounds, and `from` between the
-    /// first and the last start whose image lies within `to`'s.
+    /// first and the last start whose image lies within `to`'s, found walking from `from`'s bound or, where it has
+    /// none, from a start whose image lies outside `to`'s (`outside(_:isLower:through:)`).
     private static func carry(
         _ matrix: inout DistanceMatrix,
         from: Int,
@@ -420,54 +421,85 @@ struct SettledNetwork {
         // Past `granule_steps` starts the bound is carried to the last start reached, which every placement keeps.
         let limits = ResourceLimits.current
         var result = Tightening.unchanged
+        var least: Int?
         if
-            let least = earliest(of: from, from: origin, in: matrix),
-            let start = try? source.ceil(least.value, isStrict: least.isStrict),
+            let bound = earliest(of: from, from: origin, in: matrix),
+            let start = try? source.ceil(bound.value, isStrict: bound.isStrict),
             let first = try? step.apply(start)
         {
             result = combine(result, raise(&matrix, node: to, origin: origin, to: first))
-            if let bound = earliest(of: to, from: origin, in: matrix) {
-                var candidate: Int? = start
-                var steps = 0
-                while
-                    let current = candidate,
-                    let image = try? step.apply(current),
-                    image < bound.value || bound.isStrict && image == bound.value,
-                    limits.allows(steps + 1, within: .granuleSteps)
-                {
-                    steps += 1
-                    candidate = try? source.next(current)
-                }
-                if let candidate {
-                    result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate))
-                }
+            least = start
+        }
+        if let bound = earliest(of: to, from: origin, in: matrix) {
+            var candidate = least ?? outside(bound, isLower: true, through: step)
+            var steps = 0
+            while
+                let current = candidate,
+                let image = try? step.apply(current),
+                isOutside(image, bound, isLower: true),
+                limits.allows(steps + 1, within: .granuleSteps)
+            {
+                steps += 1
+                candidate = try? source.next(current)
+            }
+            if let candidate {
+                result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate))
             }
         }
+        var most: Int?
         if
-            let most = matrix.most(from: origin, to: from),
-            let start = try? source.floor(most.value, isStrict: most.isStrict),
+            let bound = matrix.most(from: origin, to: from),
+            let start = try? source.floor(bound.value, isStrict: bound.isStrict),
             let last = try? step.apply(start)
         {
             result = combine(result, matrix.tighten(from: origin, to: to, Bound(last)))
-            if let bound = matrix.most(from: origin, to: to) {
-                var candidate: Int? = start
-                var steps = 0
-                while
-                    let current = candidate,
-                    let image = try? step.apply(current),
-                    image > bound.value || bound.isStrict && image == bound.value,
-                    limits.allows(steps + 1, within: .granuleSteps)
-                {
-                    steps += 1
-                    candidate = try? source.previous(current)
-                }
-                if let candidate {
-                    result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
-                }
+            most = start
+        }
+        if let bound = matrix.most(from: origin, to: to) {
+            var candidate = most ?? outside(bound, isLower: false, through: step)
+            var steps = 0
+            while
+                let current = candidate,
+                let image = try? step.apply(current),
+                isOutside(image, bound, isLower: false),
+                limits.allows(steps + 1, within: .granuleSteps)
+            {
+                steps += 1
+                candidate = try? source.previous(current)
+            }
+            if let candidate {
+                result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
             }
         }
         
         return result
+    }
+    
+    /// A start of the step's source whose image lies before `bound`, the least of its image, where `isLower`, or else
+    /// after it, the most: the latest start at or before the bound, or the earliest at or after it, moved away from
+    /// it while its image does not; `nil` where none is found within `granule_steps` starts.
+    private static func outside(_ bound: Bound, isLower: Bool, through step: GranuleStep) -> Int? {
+        let source = step.source
+        let limits = ResourceLimits.current
+        var candidate = try? (isLower ? source.floor(bound.value) : source.ceil(bound.value))
+        var steps = 0
+        while let current = candidate {
+            guard let image = try? step.apply(current) else { return nil }
+            guard !isOutside(image, bound, isLower: isLower) else { return current }
+            guard limits.allows(steps + 1, within: .granuleSteps) else { return nil }
+            
+            steps += 1
+            candidate = try? (isLower ? source.previous(current) : source.next(current))
+        }
+        
+        return nil
+    }
+    
+    /// Whether `image` lies before `bound`, a least, where `isLower`, or else after it, a most: outside the bound.
+    private static func isOutside(_ image: Int, _ bound: Bound, isLower: Bool) -> Bool {
+        let isPast = isLower ? image < bound.value : image > bound.value
+        
+        return isPast || bound.isStrict && image == bound.value
     }
     
     /// Bounds the link's first distance by the base distance's bounds moved by its range.

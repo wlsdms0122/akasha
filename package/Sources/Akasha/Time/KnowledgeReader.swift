@@ -5,9 +5,9 @@
 
 /// Reads knowing and believing as fluents of the entity in its personal order, as `FluentTimeReader` reads fluents,
 /// over the line of the point's reading, in which each of its points may have any of its readings. Failing at every
-/// instant of a time is read over a window whose instants are one interval (`StageWindow`). It is not read where the
-/// line, or whether a way or a stop counts on it, is not known, nor failing over a window in a stage that may hold a
-/// lived stretch.
+/// instant of a time is read over its window (`StageTimeReader.window(of:)`). It is not read where the line, or whether
+/// a way or a stop counts on it, is not known, where the time has no window, nor failing over a window in a stage that
+/// may hold a lived stretch.
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
@@ -467,20 +467,20 @@ struct KnowledgeReader {
         return [placed]
     }
     
-    /// Where the fluent `missing` gives fails at every instant of a window whose instants are one interval, for
-    /// `entity` or, where it is `nil`, for every entity but those of `except`, in each stage the reference may mean
-    /// there or every stage without an entity. `truth`, where the known proposition fails, is disjoined to each
-    /// constraint. An entity or stage not read is `.unknown` there.
+    /// Where the fluent `missing` gives fails at every instant of a window, for `entity` or, where it is `nil`, for
+    /// every entity but those of `except`, in each stage the reference may mean there or every stage without an entity.
+    /// `truth`, where the known proposition fails, is disjoined to each constraint. An entity or stage not read is
+    /// `.unknown` there.
     private func failing(
         of entity: String?,
         stage: String?,
         over window: StageWindow,
         except: [String],
         truth: TimeConstraint?,
-        missing: (String, StageWindow, [String?: Set<StageKey>]) -> [TimeConstraint]?
+        missing: (String, StageWindow, [String?: Set<StageKey>]) -> [DefinitionalForm]?
     ) -> [TimeConstraint] {
         var constraints = [TimeConstraint(window.definitions)]
-        var readings: [(entity: String, key: StageKey, window: StageWindow, others: TimeConstraint)] = []
+        var readings: [(entity: String, key: StageKey, window: StageWindow, others: DefinitionalForm)] = []
         for other in entity.map({ [$0] }) ?? entities where !except.contains(other) {
             if entity != nil {
                 readings += stageReader.readings(of: other, stage: stage, in: window).map { reading in
@@ -490,7 +490,12 @@ struct KnowledgeReader {
                 for key in map.stages(meant: other, stage: nil, at: nil) {
                     guard let frame = map.frames[key] else { continue }
                     
-                    readings.append((entity: other, key: key, window: window.within(frame), others: .never))
+                    readings.append((
+                        entity: other,
+                        key: key,
+                        window: window.within(frame),
+                        others: DefinitionalForm(.never)
+                    ))
                 }
             }
         }
@@ -499,11 +504,11 @@ struct KnowledgeReader {
             let missed = map.frames[reading.key]?.stretches.isEmpty == true
                 ? map.line(of: reading.key).flatMap { missing(reading.entity, reading.window, $0) }
                 : nil
-            for constraint in missed ?? [.unknown] {
-                let outside = constraint.or(reading.others)
-                let failed = truth.map { $0.or(outside) } ?? outside
-                if !failed.isAlways {
-                    constraints.append(failed)
+            for form in missed ?? [DefinitionalForm(.unknown)] {
+                let outside = form.or(reading.others)
+                let failed = truth.map { DefinitionalForm($0).or(outside) } ?? outside
+                if !failed.constraint.isAlways {
+                    constraints += failed.constraints
                 }
             }
         }
@@ -519,8 +524,8 @@ struct KnowledgeReader {
         over window: StageWindow,
         line: [String?: Set<StageKey>],
         definitions: inout [TimeConstraint]
-    ) -> [TimeConstraint]? {
-        func reading(_ knowledge: Knowledge, named: [String]) -> [TimeConstraint]? {
+    ) -> [DefinitionalForm]? {
+        func reading(_ knowledge: Knowledge, named: [String]) -> [DefinitionalForm]? {
             stretches(
                 points: points(of: knowledge, by: entity, on: line, definitions: &definitions),
                 instant: choices.instant(of: knowledge, by: entity),
@@ -542,7 +547,7 @@ struct KnowledgeReader {
             let known = reading(.event(event), named: [event])
             guard own != nil || known != nil else { return nil }
             
-            return (own ?? [.unknown]) + (known ?? [.unknown])
+            return (own ?? [DefinitionalForm(.unknown)]) + (known ?? [DefinitionalForm(.unknown)])
         }
     }
     
@@ -559,7 +564,7 @@ struct KnowledgeReader {
         by entity: String,
         over window: StageWindow,
         line: [String?: Set<StageKey>]
-    ) -> [TimeConstraint]? {
+    ) -> [DefinitionalForm]? {
         guard let points else { return nil }
         
         func ends(_ kinds: [KnowingKind]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
@@ -568,13 +573,17 @@ struct KnowledgeReader {
             }
         }
         let stops = ends([.stop])
-        var result: [TimeConstraint] = []
+        var result: [DefinitionalForm] = []
         let hasLapse = points.contains { $0.lapse != nil }
         for (index, start) in points.enumerated() where start.kind == .start {
             guard hasLapse else {
-                result.append(
-                    window.misses(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
-                )
+                result.append(window.misses(
+                    from: start.readings,
+                    absent: start.absent,
+                    ends: stops,
+                    isEndedEarlier: false,
+                    reader: reader
+                ))
                 continue
             }
             
@@ -583,7 +592,8 @@ struct KnowledgeReader {
                     from: [reading],
                     absent: start.absent,
                     ends: stops + lapses(cutting: index, at: reading, among: points),
-                    isEndedEarlier: false
+                    isEndedEarlier: false,
+                    reader: reader
                 ))
             }
         }
@@ -601,7 +611,8 @@ struct KnowledgeReader {
             from: instants.map(\.reading),
             absent: absent,
             ends: ends([.start, .stop]),
-            isEndedEarlier: true
+            isEndedEarlier: true,
+            reader: reader
         ))
         
         return result

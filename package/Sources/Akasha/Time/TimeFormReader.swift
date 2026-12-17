@@ -23,13 +23,112 @@ struct TimeFormReader {
     // MARK: - Public
     /// One window for each form of `time`, all of which hold.
     func windows(of time: Time, for point: Int) -> [PointWindow] {
-        time.forms.map { form in
-            do {
-                return try window(of: form, for: point)
-            } catch {
-                return PointWindow(overflow: TimeOverflow())
-            }
+        time.forms.map { window(of: $0, for: point) }
+    }
+    
+    /// The window `form` allows `point`; one no placement meets, inside or out, where its numbers leave `Int`'s range.
+    func window(of form: TimeForm, for point: Int) -> PointWindow {
+        do {
+            return try window(reading: form, for: point)
+        } catch {
+            return PointWindow(overflow: TimeOverflow())
         }
+    }
+    
+    /// The union of windows `form` names, apart from any one point: that of a partial date, of a part list in any
+    /// granule, or of a range of granules with a part list. `nil` for any other form.
+    func union(of form: TimeForm) throws(TimeOverflow) -> WindowUnion? {
+        switch form {
+        case let .at(date, part):
+            return try dateUnion(date, part: part)
+            
+        case let .offset(direction, anchor, offset, isOrdinal, part):
+            guard !offset.isSingle, let part else { return nil }
+            
+            let frame = try frame(offset.least.calendar)
+            let measure = try SpanMeasure(offset.least, in: frame.grid, isOrdinal: isOrdinal)
+            let granularity = Granularity(grid: frame.grid, unit: measure.unit)
+            let placed = try granules(
+                placing: offset,
+                direction,
+                after: anchor,
+                isOrdinal: isOrdinal,
+                in: granularity,
+                origin: frame.origin
+            )
+            
+            return try rangeUnion(
+                from: placed.first,
+                to: placed.last,
+                definitions: placed.definitions,
+                in: granularity,
+                part: part,
+                origin: frame.origin
+            )
+            
+        case .bound:
+            return nil
+            
+        case let .part(list):
+            return try partUnion(list)
+        }
+    }
+    
+    /// The windows of `union` near `node` (`WindowChain`): those of the admitted granules that can hold it
+    /// (`walk(_:around:)`), and the starts of those and of the next admitted granule's window.
+    func chain(of union: WindowUnion, around node: Int) throws(TimeOverflow) -> WindowChain {
+        let walk = try walk(union, around: node)
+        var definitions = walk.atoms
+        var holding: [PointWindow] = []
+        var starts: [WindowChain.Start] = []
+        for granule in walk.granules {
+            let member = try member(of: union, at: granule.start, end: granule.end)
+            let start = try start(of: member)
+            definitions += member.definitions + start.atoms
+            holding.append(PointWindow(
+                conditions: member.conditions,
+                exclusions: member.exclusions,
+                lower: WindowEdge(node: member.lower.node, offset: member.lower.offset, isInclusive: true),
+                upper: member.upper
+            ))
+            starts.append(start.start)
+        }
+        let next = try member(of: union, at: walk.granules[0].end, end: nil)
+        let start = try start(of: next)
+        
+        return WindowChain(
+            definitions: definitions + next.definitions + start.atoms,
+            holding: holding,
+            starts: starts + [start.start]
+        )
+    }
+    
+    /// The start of the window of `union`'s first admitted granule, as a chain of no window that holds a node; `nil`
+    /// where an admitted granule starts before every instant.
+    func earliest(of union: WindowUnion) throws(TimeOverflow) -> WindowChain? {
+        guard let range = union.range else { return nil }
+        
+        let member = try member(of: union, at: range.first, end: nil)
+        let start = try start(of: member)
+        
+        return WindowChain(definitions: member.definitions + start.atoms, holding: [], starts: [start.start])
+    }
+    
+    /// The node whose time less `origin` is `point`'s personal time, and the atoms that place it, which hold in every
+    /// placement: `point`'s own node where it is read from `origin`.
+    func node(at point: PersonalPoint, from origin: Int) -> (node: Int, atoms: [TimeAtom]) {
+        guard point.origin != origin else { return (node: point.node, atoms: []) }
+        
+        let node = table.makeNode()
+        let link = DifferenceLink(
+            from: origin,
+            to: node,
+            baseFrom: point.origin,
+            baseTo: point.node,
+            range: DistanceRange(least: Bound(0), most: Bound(0))
+        )
+        
+        return (node: node, atoms: [.link(link)])
     }
     
     /// The granule the span places after the one holding `anchor`, or for a range the granules from the one its
@@ -161,7 +260,7 @@ struct TimeFormReader {
     /// whole granule, or the window of its part list taken in it as the form takes it in its own granule.
     func window(of granule: FormGranule, at start: Int) throws(TimeOverflow) -> PointWindow {
         if let part = granule.part, part.calendar != nil {
-            return try crossWindow(part, after: start, definitions: [], conditions: [])
+            return try crossWindow(part, after: start).window
         }
         
         let granularity = granule.granularity
@@ -247,10 +346,14 @@ struct TimeFormReader {
         return DistanceRange(least: Bound(least), most: Bound(most, isStrict: true))
     }
     
-    private func window(of form: TimeForm, for point: Int) throws(TimeOverflow) -> PointWindow {
+    private func window(reading form: TimeForm, for point: Int) throws(TimeOverflow) -> PointWindow {
+        if let union = try union(of: form) {
+            return try window(of: union, for: point)
+        }
+        
         switch form {
         case let .at(date, part):
-            return try dateWindow(date, part: part, for: point)
+            return try dateWindow(date, part: part)
             
         case let .offset(direction, anchor, offset, isOrdinal, part):
             return try offsetWindow(
@@ -269,134 +372,112 @@ struct TimeFormReader {
             return direction == .after ? PointWindow(lower: edge, upper: nil) : PointWindow(lower: nil, upper: edge)
             
         case let .part(list):
-            return try partFormWindow(list, for: point)
+            return try window(of: try partUnion(list), for: point)
         }
     }
     
-    /// A date names a granule from the calendar's start, a date with an era from the first granule of the era, the
-    /// granule of the first unit holding the era's start, and a partial date one in each granule of the unit above
-    /// its first that holds its numbers. A partial date's window may run past that granule, where the point lies in it
-    /// exactly where it lies in that of the granule holding it or of one of the few before.
-    private func dateWindow(_ date: CalendarDate, part: PartList?, for point: Int) throws(TimeOverflow) -> PointWindow {
-        let calendar = date.calendar ?? reference
-        let frame = try frame(calendar)
-        let grid = frame.grid
-        let positions = try grid.positions(of: date)
-        guard let coarsest = positions.firstIndex(where: { $0 != nil }) else { throw TimeOverflow() }
-        
-        let known = positions.compactMap { $0 }
-        let finest = coarsest + known.count - 1
-        let length = grid.length(finest, at: known[known.count - 1])
-        var window = PartWindow(from: 0, to: length, isToFromEnd: false)
-        if let part, part.calendar == nil {
-            window = try partWindow(part.parts, in: grid, unit: .chain(level: finest), length: length)
+    /// A full date names a granule from the calendar's start, a date with an era from the first granule of the era,
+    /// the granule of the first unit holding the era's start; a partial date is a union (`dateUnion(_:part:)`).
+    private func dateWindow(_ date: CalendarDate, part: PartList?) throws(TimeOverflow) -> PointWindow {
+        let read = try numbers(of: date, part: part)
+        let grid = read.frame.grid
+        var base = read.frame.origin
+        var definitions: [TimeAtom] = []
+        if let held = try eraGranule(of: date, calendar: read.calendar, in: read.frame) {
+            definitions = held.atoms
+            base = held.start
         }
-        guard coarsest > 0 else {
-            var base = frame.origin
-            var definitions: [TimeAtom] = []
-            if let held = try eraGranule(of: date, calendar: calendar, in: frame) {
-                definitions = held.atoms
-                base = held.start
-            }
+        let offset = try grid.start(of: read.known)
+        if let part, part.calendar != nil {
+            let start = table.makeNode()
+            let pinned = try pin(start, try grid.instant(offset), after: base)
             
-            return try dateWindow(
-                window,
-                part: part,
-                after: base,
-                offset: try grid.start(of: known),
-                in: grid,
-                definitions: definitions
-            )
+            return try crossWindow(part, after: start).adding(definitions + pinned).window
         }
         
+        let from = try grid.instant(try offset.adding(read.window.from))
+        let to = try grid.instant(try offset.adding(read.window.to))
+        
+        return PointWindow(
+            definitions: definitions,
+            lower: WindowEdge(node: base, offset: from, isInclusive: true),
+            upper: WindowEdge(node: base, offset: to, isInclusive: false)
+        )
+    }
+    
+    /// A partial date names one granule in each granule of the unit above its first that holds its numbers, those
+    /// `GranuleFilter` admits where the parents' children differ; its window, or that of its part list, may run past
+    /// that granule into a few after it. `nil` for a full date.
+    private func dateUnion(_ date: CalendarDate, part: PartList?) throws(TimeOverflow) -> WindowUnion? {
+        let read = try numbers(of: date, part: part)
+        guard read.coarsest > 0 else { return nil }
+        
+        let grid = read.frame.grid
+        let known = read.known
+        let finest = read.coarsest + known.count - 1
         var offset = 0
-        for level in coarsest...finest {
-            offset = try offset.adding(try grid.offset(before: known[level - coarsest], level: level))
+        for level in read.coarsest...finest {
+            offset = try offset.adding(try grid.offset(before: known[level - read.coarsest], level: level))
         }
-        let parent = coarsest - 1
-        let whole = Granularity(grid: grid, unit: .chain(level: parent))
+        let parent = read.coarsest - 1
         let filter = grid.isAlike(parent) ? nil : GranuleFilter(leastChildren: known[0] + 1)
         let filtered = Granularity(grid: grid, unit: .chain(level: parent), filter: filter)
-        var reach = try grid.instant(window.to)
+        var reach = try grid.instant(read.window.to)
+        var edges = WindowUnion.Edges.part(
+            from: try grid.instant(try offset.adding(read.window.from)),
+            to: try grid.instant(try offset.adding(read.window.to)),
+            isToFromEnd: false
+        )
         if let part, part.calendar != nil {
             reach = try crossReach(part)
+            edges = .cross(part, offset: try grid.instant(offset))
         }
         // A parent with the date's child is at least `offset` and the child's length long, so the window of the j-th
         // parent before the one holding the point reaches it only where j - 1 shortest parents fall short of `excess`.
-        let shortest = try whole.lengths().lowerBound
-        let excess = try reach.subtracting(try grid.instant(length))
+        let shortest = try filtered.lengths().lowerBound
+        let excess = try reach.subtracting(try grid.instant(read.length))
         let count = min(
             granuleCount(reaching: try grid.instant(offset).adding(reach), shortest: shortest),
             excess > 0 ? granuleCount(reaching: excess, shortest: shortest) + 1 : 1
         )
-        // The window in a parent granule, where that granule has the date's child.
-        let inParent = { (granule: HeldGranule, definitions: [TimeAtom]) throws(TimeOverflow) -> PointWindow in
-            guard let filter else {
-                return try self.dateWindow(
-                    window,
-                    part: part,
-                    after: granule.start,
-                    offset: offset,
-                    in: grid,
-                    definitions: definitions
-                )
-            }
-            
-            let negated = Granularity(grid: grid, unit: .chain(level: parent), filter: filter.negated)
-            
-            return try self.dateWindow(
-                window,
-                part: part,
-                after: granule.start,
-                offset: offset,
-                in: grid,
-                definitions: definitions,
-                conditions: [.alignment(node: granule.start, origin: frame.origin, filtered)],
-                exclusions: [[.alignment(node: granule.start, origin: frame.origin, negated)]]
-            )
-        }
-        guard count > 1 else {
-            let held = try holding(point, in: whole, origin: frame.origin)
-            
-            return try inParent(held, held.atoms)
-        }
         
-        return try unionWindow(definitions: [], count: count, in: whole, origin: frame.origin, for: point) {
-            candidate throws(TimeOverflow) in try inParent(candidate, [])
-        }
+        return WindowUnion(
+            definitions: [],
+            granularity: filtered,
+            origin: read.frame.origin,
+            count: count,
+            range: nil,
+            edges: edges
+        )
     }
     
-    /// The window of a date's granule, `offset` after `base`, or of its part list in it: `window` for a part list of
-    /// the date's calendar, the first window starting at or after the granule's start for one of another.
-    private func dateWindow(
-        _ window: PartWindow,
-        part: PartList?,
-        after base: Int,
-        offset: Int,
-        in grid: CalendarGrid,
-        definitions: [TimeAtom],
-        conditions: [TimeAtom] = [],
-        exclusions: [[TimeAtom]] = []
-    ) throws(TimeOverflow) -> PointWindow {
-        if let part, part.calendar != nil {
-            let start = table.makeNode()
-            
-            return try crossWindow(
-                part,
-                after: start,
-                definitions: definitions + (try pin(start, try grid.instant(offset), after: base)),
-                conditions: conditions,
-                exclusions: exclusions
-            )
+    /// The numbers `date` gives, from the unit at `coarsest` on, the length of the granule of the last, and the
+    /// window of `part` in it where `part` is of the date's calendar, or the whole granule.
+    private func numbers(
+        of date: CalendarDate,
+        part: PartList?
+    ) throws(TimeOverflow) -> (
+        calendar: String?,
+        frame: CalendarFrame,
+        known: [Int],
+        coarsest: Int,
+        length: Int,
+        window: PartWindow
+    ) {
+        let calendar = date.calendar ?? reference
+        let frame = try frame(calendar)
+        let positions = try frame.grid.positions(of: date)
+        guard let coarsest = positions.firstIndex(where: { $0 != nil }) else { throw TimeOverflow() }
+        
+        let known = positions.compactMap { $0 }
+        let finest = coarsest + known.count - 1
+        let length = frame.grid.length(finest, at: known[known.count - 1])
+        var window = PartWindow(from: 0, to: length, isToFromEnd: false)
+        if let part, part.calendar == nil {
+            window = try partWindow(part.parts, in: frame.grid, unit: .chain(level: finest), length: length)
         }
         
-        return PointWindow(
-            definitions: definitions,
-            conditions: conditions,
-            exclusions: exclusions,
-            lower: WindowEdge(node: base, offset: try grid.instant(try offset.adding(window.from)), isInclusive: true),
-            upper: WindowEdge(node: base, offset: try grid.instant(try offset.adding(window.to)), isInclusive: false)
-        )
+        return (calendar: calendar, frame: frame, known: known, coarsest: coarsest, length: length, window: window)
     }
     
     /// The granule the span places after or before the one holding the anchor, or the window of the part list in it;
@@ -467,7 +548,7 @@ struct TimeFormReader {
         definitions: [TimeAtom]
     ) throws(TimeOverflow) -> PointWindow {
         if let part, part.calendar != nil {
-            return try crossWindow(part, after: granule.start, definitions: definitions, conditions: [])
+            return try crossWindow(part, after: granule.start).adding(definitions).window
         }
         
         let grid = granularity.grid
@@ -485,10 +566,8 @@ struct TimeFormReader {
         )
     }
     
-    /// The granules from `first` to `last`, both included, or the window of the part list in one of them. The point
-    /// lies in the window of a granule from `first` to `last` exactly where it lies in that of the granule holding it
-    /// or, where a window runs into the next granule, of the one before; for a part list of another calendar, of the
-    /// granule holding it or of one of those before it that `crossReach` can reach from.
+    /// The granules from `first` to `last`, both included, or the window of the part list in one of them, a union
+    /// (`rangeUnion(from:to:definitions:in:part:origin:)`).
     private func rangeWindow(
         from first: HeldGranule,
         to last: HeldGranule,
@@ -506,131 +585,74 @@ struct TimeFormReader {
             )
         }
         
-        let start = table.makeNode()
-        let granule = try following(start, in: granularity, origin: origin)
-        let between = granule.atoms + atoms(placing: start, from: first, to: last, in: granularity, origin: origin)
+        let union = try rangeUnion(
+            from: first,
+            to: last,
+            definitions: definitions,
+            in: granularity,
+            part: part,
+            origin: origin
+        )
+        
+        return try window(of: union, for: point)
+    }
+    
+    /// The windows of the part list in the granules from `first` to `last`, both included. One that runs into the
+    /// next granule reaches no further, and one of another calendar no further than `crossReach` reaches.
+    private func rangeUnion(
+        from first: HeldGranule,
+        to last: HeldGranule,
+        definitions: [TimeAtom],
+        in granularity: Granularity,
+        part: PartList,
+        origin: Int
+    ) throws(TimeOverflow) -> WindowUnion {
+        let shortest = try granularity.lengths().lowerBound
+        let count: Int
+        let edges: WindowUnion.Edges
         if part.calendar != nil {
-            let count = granuleCount(reaching: try crossReach(part), shortest: try granularity.lengths().lowerBound)
-            
-            return try unionWindow(
-                definitions: definitions,
-                count: count,
-                in: granularity,
-                origin: origin,
-                for: point
-            ) { candidate throws(TimeOverflow) in
-                try crossWindow(
-                    part,
-                    after: candidate.start,
-                    definitions: [],
-                    conditions: [
-                        .difference(from: candidate.start, to: first.start, most: Bound(0)),
-                        .difference(from: last.start, to: candidate.start, most: Bound(0))
-                    ],
-                    exclusions: [
-                        [.difference(from: first.start, to: candidate.start, most: Bound(0, isStrict: true))],
-                        [.difference(from: candidate.start, to: last.start, most: Bound(0, isStrict: true))]
-                    ]
-                )
-            }
+            count = granuleCount(reaching: try crossReach(part), shortest: shortest)
+            edges = .cross(part, offset: 0)
+        } else {
+            let grid = granularity.grid
+            let window = try partWindow(part.parts, in: grid, unit: granularity.unit, length: nil)
+            let to = try grid.instant(window.to)
+            count = (window.isToFromEnd ? to > 0 : to > shortest) ? 2 : 1
+            edges = .part(from: try grid.instant(window.from), to: to, isToFromEnd: window.isToFromEnd)
         }
         
-        let grid = granularity.grid
-        let window = try partWindow(part.parts, in: grid, unit: granularity.unit, length: nil)
-        let from = try grid.instant(window.from)
-        let to = try grid.instant(window.to)
-        let held = try holding(point, in: granularity, origin: origin)
-        let isRunningOn = window.isToFromEnd ? to > 0 : to > (try granularity.lengths().lowerBound)
-        guard isRunningOn else {
-            return PointWindow(
-                definitions: definitions + held.atoms,
-                conditions: [
-                    .difference(from: held.start, to: first.start, most: Bound(0)),
-                    .difference(from: last.start, to: held.start, most: Bound(0))
-                ],
-                exclusions: [
-                    [.difference(from: first.start, to: held.start, most: Bound(0, isStrict: true))],
-                    [.difference(from: held.start, to: last.start, most: Bound(0, isStrict: true))]
-                ],
-                lower: WindowEdge(node: held.start, offset: from, isInclusive: true),
-                upper: WindowEdge(node: window.isToFromEnd ? held.end : held.start, offset: to, isInclusive: false)
-            )
-        }
-        
-        // The window of the granule before the one holding the point is the only other that may hold it.
-        let before = try preceding(held, in: granularity, origin: origin)
-        let previous = before.start
-        let lower = WindowEdge(node: start, offset: from, isInclusive: true)
-        let upper = WindowEdge(node: window.isToFromEnd ? granule.end : start, offset: to, isInclusive: false)
-        let heldStart = WindowEdge(node: held.start, offset: from, isInclusive: true)
-        let heldBefore = try heldStart.outside(of: point, isLower: true)
-        let previousEnd = WindowEdge(node: window.isToFromEnd ? held.start : previous, offset: to, isInclusive: false)
-        let previousPast = try previousEnd.outside(of: point, isLower: false)
-        let heldBeforeFirst = TimeAtom.difference(from: first.start, to: held.start, most: Bound(0, isStrict: true))
-        let heldAfterLast = TimeAtom.difference(from: held.start, to: last.start, most: Bound(0, isStrict: true))
-        let previousBeforeFirst = TimeAtom.difference(from: first.start, to: previous, most: Bound(0, isStrict: true))
-        let previousAfterLast = TimeAtom.difference(from: previous, to: last.start, most: Bound(0, isStrict: true))
-        
-        return PointWindow(
-            definitions: definitions + held.atoms + before.atoms,
-            conditions: between + [try lower.atom(of: point, isLower: true), try upper.atom(of: point, isLower: false)],
-            exclusions: [
-                [heldBeforeFirst],
-                [previousAfterLast],
-                [heldAfterLast, previousPast],
-                [heldBefore, previousBeforeFirst],
-                [heldBefore, previousPast]
-            ],
-            lower: nil,
-            upper: nil
+        return WindowUnion(
+            definitions: definitions,
+            granularity: granularity,
+            origin: origin,
+            count: count,
+            range: (first: first.start, last: last.start),
+            edges: edges
         )
     }
     
-    /// The window of the part list in any granule of its unit. One that runs into the next granule is placed from
-    /// the granule it starts in, so the point lies in it exactly where it lies in that of the granule holding it or of
-    /// the one before.
-    private func partFormWindow(_ list: PartList, for point: Int) throws(TimeOverflow) -> PointWindow {
+    /// The window of the part list in any granule of its unit. One that runs into the next granule reaches no further.
+    private func partUnion(_ list: PartList) throws(TimeOverflow) -> WindowUnion {
         let frame = try frame(list.calendar)
         let unit = try gridUnit(of: list, in: frame.grid)
         let granularity = Granularity(grid: frame.grid, unit: unit)
         let window = try partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
-        let from = try frame.grid.instant(window.from)
         let to = try frame.grid.instant(window.to)
         let shortest = try granularity.lengths().lowerBound
-        guard window.isToFromEnd || to > shortest else {
-            let held = try holding(point, in: granularity, origin: frame.origin)
-            
-            return PointWindow(
-                definitions: held.atoms,
-                lower: WindowEdge(node: held.start, offset: from, isInclusive: true),
-                upper: WindowEdge(node: held.start, offset: to, isInclusive: false)
-            )
-        }
+        let isRunningOn = window.isToFromEnd || to > shortest
         
-        // The window in `granule`, one of the part's unit.
-        let inGranule = { (granule: HeldGranule) in
-            let end = window.isToFromEnd ? granule.end : granule.start
-            
-            return PointWindow(
-                lower: WindowEdge(node: granule.start, offset: from, isInclusive: true),
-                upper: WindowEdge(node: end, offset: to, isInclusive: false)
-            )
-        }
-        
-        return try unionWindow(definitions: [], count: 2, in: granularity, origin: frame.origin, for: point) {
-            candidate throws(TimeOverflow) in inGranule(candidate)
-        }
+        return WindowUnion(
+            definitions: [],
+            granularity: granularity,
+            origin: frame.origin,
+            count: isRunningOn ? 2 : 1,
+            range: nil,
+            edges: .part(from: try frame.grid.instant(window.from), to: to, isToFromEnd: window.isToFromEnd)
+        )
     }
     
-    /// The first window of a part list of another calendar that starts at or after `formStart`, the start of the
-    /// form's granule, with the form's own `definitions`, `conditions` and `exclusions`.
-    private func crossWindow(
-        _ list: PartList,
-        after formStart: Int,
-        definitions: [TimeAtom],
-        conditions: [TimeAtom],
-        exclusions: [[TimeAtom]] = []
-    ) throws(TimeOverflow) -> PointWindow {
+    /// The first window of a part list of another calendar that starts at or after `formStart`.
+    private func crossWindow(_ list: PartList, after formStart: Int) throws(TimeOverflow) -> WindowMember {
         let frame = try frame(list.calendar)
         let unit = try gridUnit(of: list, in: frame.grid)
         let granularity = Granularity(grid: frame.grid, unit: unit)
@@ -645,11 +667,9 @@ struct TimeFormReader {
             .difference(from: previous.end, to: formStart, most: Bound(from))
         ]
         
-        return PointWindow(
-            definitions: definitions + atoms,
-            conditions: conditions,
-            exclusions: exclusions,
-            lower: WindowEdge(node: previous.end, offset: from, isInclusive: true),
+        return WindowMember(
+            definitions: atoms,
+            lower: (node: previous.end, offset: from),
             upper: WindowEdge(
                 node: window.isToFromEnd ? granule.end : previous.end,
                 offset: try frame.grid.instant(window.to),
@@ -792,31 +812,110 @@ struct TimeFormReader {
         ]
     }
     
-    /// The window of the union of the windows `member` gives in the granules of `granularity`, where only those of
-    /// the granule holding `point` and the `count - 1` before it can hold it: inside where the window in a granule a
-    /// free node starts holds, and outside where each of those `count` windows' outsides holds.
-    private func unionWindow(
-        definitions: [TimeAtom],
-        count: Int,
-        in granularity: Granularity,
-        origin: Int,
-        for point: Int,
-        member: (HeldGranule) throws(TimeOverflow) -> PointWindow
-    ) throws(TimeOverflow) -> PointWindow {
-        let start = table.makeNode()
-        let any = try following(start, in: granularity, origin: origin)
-        let inside = [.alignment(node: start, origin: origin, granularity)] + any.atoms
-            + (try member(any)).membership(of: point)
-        var granule = try holding(point, in: granularity, origin: origin)
-        var chain = granule.atoms
-        var members = [try member(granule)]
-        for _ in 1..<max(count, 1) {
-            granule = try preceding(granule, in: granularity, origin: origin)
-            chain += granule.atoms
-            members.append(try member(granule))
+    /// The window `union` allows `point`: where each of its windows stays in its granule, the window of the admitted
+    /// granule holding it; otherwise inside where the window of an admitted granule a free node starts holds it, and
+    /// outside where the windows of the admitted granules that can hold it (`walk(_:around:)`) each miss it.
+    private func window(of union: WindowUnion, for point: Int) throws(TimeOverflow) -> PointWindow {
+        let walk = try walk(union, around: point)
+        guard union.count > 1 else {
+            let held = walk.granules[0]
+            let member = try member(of: union, at: held.start, end: held.end)
+            
+            return member.adding(union.definitions + walk.atoms).window
         }
         
-        return try PointWindow(definitions: definitions + chain, conditions: inside, members: members, for: point)
+        let start = table.makeNode()
+        let any = try following(start, in: union.granularity, origin: union.origin)
+        let inside = [.alignment(node: start, origin: union.origin, union.granularity)] + any.atoms
+            + (try member(of: union, at: any.start, end: any.end)).window.membership(of: point)
+        var members: [PointWindow] = []
+        for granule in walk.granules {
+            members.append(try member(of: union, at: granule.start, end: granule.end).window)
+        }
+        
+        return try PointWindow(
+            definitions: union.definitions + walk.atoms,
+            conditions: inside,
+            members: members,
+            for: point
+        )
+    }
+    
+    /// The admitted granules of `union` whose windows can hold `node`: the one holding it and the `count - 1` before
+    /// it, latest first, and the atoms that place them. Admitted starts lie at least the shortest granule apart, so
+    /// the window of one before those ends before `node`.
+    private func walk(
+        _ union: WindowUnion,
+        around node: Int
+    ) throws(TimeOverflow) -> (granules: [HeldGranule], atoms: [TimeAtom]) {
+        let granularity = union.granularity
+        var granule = try holding(node, in: granularity, origin: union.origin)
+        var granules = [granule]
+        var atoms = granule.atoms
+        for _ in 1..<max(union.count, 1) {
+            granule = try preceding(granule, in: granularity, origin: union.origin)
+            granules.append(granule)
+            atoms += granule.atoms
+        }
+        
+        return (granules: granules, atoms: atoms)
+    }
+    
+    /// The window of `union` in its admitted granule starting at `start` and ending at `end`, a new node where `nil`,
+    /// admitted where `union`'s `range` admits the granule.
+    private func member(of union: WindowUnion, at start: Int, end: Int?) throws(TimeOverflow) -> WindowMember {
+        var member: WindowMember
+        switch union.edges {
+        case let .part(from, to, isToFromEnd):
+            var definitions: [TimeAtom] = []
+            var upper = start
+            if isToFromEnd, let end {
+                upper = end
+            } else if isToFromEnd {
+                let granule = try following(start, in: union.granularity, origin: union.origin)
+                definitions = granule.atoms
+                upper = granule.end
+            }
+            member = WindowMember(
+                definitions: definitions,
+                lower: (node: start, offset: from),
+                upper: WindowEdge(node: upper, offset: to, isInclusive: false)
+            )
+            
+        case let .cross(list, offset):
+            guard offset != 0 else {
+                member = try crossWindow(list, after: start)
+                break
+            }
+            
+            let base = table.makeNode()
+            member = try crossWindow(list, after: base).adding(try pin(base, offset, after: start))
+        }
+        guard let range = union.range else { return member }
+        
+        return member.admitted(
+            where: [
+                .difference(from: start, to: range.first, most: Bound(0)),
+                .difference(from: range.last, to: start, most: Bound(0))
+            ],
+            unless: [
+                [.difference(from: range.first, to: start, most: Bound(0, isStrict: true))],
+                [.difference(from: start, to: range.last, most: Bound(0, isStrict: true))]
+            ]
+        )
+    }
+    
+    /// The first instant of `member` as a node of its own, pinned to its lower edge where that lies at an offset from
+    /// its node, and the atoms that pin it.
+    private func start(of member: WindowMember) throws(TimeOverflow) -> (start: WindowChain.Start, atoms: [TimeAtom]) {
+        var node = member.lower.node
+        var atoms: [TimeAtom] = []
+        if member.lower.offset != 0 {
+            node = table.makeNode()
+            atoms = try pin(node, member.lower.offset, after: member.lower.node)
+        }
+        
+        return (start: (node: node, conditions: member.conditions, exclusions: member.exclusions), atoms: atoms)
     }
     
     /// The least count of granules at least `shortest` long that together reach `reach`: where every window ends less
@@ -846,13 +945,10 @@ struct TimeFormReader {
         origin: Int
     ) throws(TimeOverflow) -> HeldGranule {
         let start = table.makeNode()
-        let lengths = try granularity.lengths()
         let atoms: [TimeAtom] = [
             .alignment(node: start, origin: origin, granularity),
-            .step(from: start, to: granule.start, origin: origin, .next(granularity)),
-            .difference(from: start, to: granule.start, most: Bound(lengths.upperBound)),
-            .difference(from: granule.start, to: start, most: Bound(try lengths.lowerBound.negated()))
-        ]
+            .step(from: start, to: granule.start, origin: origin, .next(granularity))
+        ] + (try spacing(from: start, to: granule.start, in: granularity))
         
         return HeldGranule(start: start, end: granule.start, atoms: atoms)
     }
@@ -860,15 +956,22 @@ struct TimeFormReader {
     /// The granule starting at `start`, which is a start of `granularity`: a new node for its end, the next start.
     private func following(_ start: Int, in granularity: Granularity, origin: Int) throws(TimeOverflow) -> HeldGranule {
         let end = table.makeNode()
-        let lengths = try granularity.lengths()
         let atoms: [TimeAtom] = [
             .alignment(node: end, origin: origin, granularity),
-            .step(from: start, to: end, origin: origin, .next(granularity)),
-            .difference(from: start, to: end, most: Bound(lengths.upperBound)),
-            .difference(from: end, to: start, most: Bound(try lengths.lowerBound.negated()))
-        ]
+            .step(from: start, to: end, origin: origin, .next(granularity))
+        ] + (try spacing(from: start, to: end, in: granularity))
         
         return HeldGranule(start: start, end: end, atoms: atoms)
+    }
+    
+    /// How far apart two starts of `granularity` lie, one the next after the other: one granule, or, where a filter
+    /// admits only some, at least the shortest granule.
+    private func spacing(from start: Int, to end: Int, in granularity: Granularity) throws(TimeOverflow) -> [TimeAtom] {
+        let lengths = try granularity.lengths()
+        let least = TimeAtom.difference(from: end, to: start, most: Bound(try lengths.lowerBound.negated()))
+        guard granularity.filter == nil else { return [least] }
+        
+        return [.difference(from: start, to: end, most: Bound(lengths.upperBound)), least]
     }
     
     /// The granule of `granularity` the span places after or before the one starting at `start`, which may be of a
