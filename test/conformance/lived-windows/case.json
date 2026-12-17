@@ -7,6 +7,7 @@
   {"ask": "record", "input": "record-ev_trance.json", "with": "with-ida-not-5-in-year-2.json", "status": 0, "answer": "record-ev_trance-not-5-answer.json", "limits_reached": []},
   {"ask": "truth", "input": "truth-ida-5-in-year-2.json", "status": 0, "answer": "truth-ida-5-in-year-2-answer.json", "limits_reached": []},
   {"ask": "truth", "input": "truth-ida-months.json", "status": 0, "answer": "truth-ida-months-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-ida-5-at-y.json", "with": "with-y.json", "status": 0, "answer": "truth-ida-5-at-y-answer.json", "limits_reached": []},
   {"ask": "record", "input": "record-ev_x.json", "with": "with-ida-5-at-x.json", "status": 0, "answer": "record-ev_x-5-answer.json", "limits_reached": []},
   {"ask": "record", "input": "record-ev_x.json", "with": "with-ida-5-at-x-not-5-in-year-2.json", "status": 0, "answer": "record-ev_x-5-not-5-answer.json", "limits_reached": []},
   {"ask": "record", "input": "record-ev_x.json", "with": "with-ida-5-at-x-not-5-on-day-5.json", "status": 0, "answer": "record-ev_x-5-not-5-on-day-5-answer.json", "limits_reached": []},
