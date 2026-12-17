@@ -1,0 +1,39 @@
+{
+  "end": {
+    "earliest": {
+      "day": 6,
+      "hour": 0,
+      "month": 3,
+      "year": 1
+    },
+    "latest": null
+  },
+  "record": {
+    "effects": [
+      {
+        "entity": "ida",
+        "kind": "exists"
+      }
+    ],
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+      "after": "ev_poison"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 6,
+      "hour": 0,
+      "month": 3,
+      "year": 1
+    },
+    "latest": {
+      "day": 10,
+      "hour": 23,
+      "month": 3,
+      "year": 1
+    }
+  }
+}
