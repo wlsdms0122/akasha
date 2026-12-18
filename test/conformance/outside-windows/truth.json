@@ -1,0 +1,195 @@
+{
+ "items": [
+  {
+   "label": "Mara is scarred in year 7, while away",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 7
+     }
+    }
+   }
+  },
+  {
+   "label": "Mara knows ev_mara_cut in year 7",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "event": "ev_mara_cut",
+     "at": {
+      "at": {
+       "year": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Mara believes x in year 7",
+   "proposition": {
+    "believes": {
+     "entity": "mara",
+     "that": {
+      "text": "x"
+     },
+     "at": {
+      "at": {
+       "year": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Tavi is calm in year 0, before she is born",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "tavi",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "at": {
+      "year": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "Tavi is angry in year 4, after she is gone",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "tavi",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "year": 4
+     }
+    }
+   }
+  },
+  {
+   "label": "Tavi is angry in year 5",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "tavi",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "year": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "Tavi is angry in year 7",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "tavi",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "year": 7
+     }
+    }
+   }
+  },
+  {
+   "label": "Tavi is angry in a February after she is gone",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "tavi",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": [
+     {
+      "at": {
+       "month": 2
+      }
+     },
+     {
+      "after": "ev_tavi_gone"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Tavi is not 3 in year 4, when she has no age",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "tavi",
+      "value": 3,
+      "at": {
+       "at": {
+        "year": 4
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Vela is angry after she leaves",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "vela",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "after": "ev_vela_left"
+    }
+   }
+  },
+  {
+   "label": "Vela is calm after she leaves",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "vela",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "after": "ev_vela_left"
+    }
+   }
+  },
+  {
+   "label": "Vela is angry in year 6",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "vela",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "year": 6
+     }
+    }
+   }
+  }
+ ]
+}

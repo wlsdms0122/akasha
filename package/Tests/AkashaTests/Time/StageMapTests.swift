@@ -95,6 +95,31 @@ struct StageMapTests {
         #expect(through == .false)
     }
     
+    @Test("a window out of a stage with lived stretches is read from its origin alone, one in it over its course")
+    func readsWindowOutOfStageFromOrigin() throws {
+        // Given
+        let canon = try fixture.canon(records([(start: 1300, length: 300, lived: 2000)]))
+        let table = PointTable()
+        let sut = StageMap(canon: canon, table: table)
+        let key = StageKey(entity: "wood", start: "ev_birth")
+        let frame = try #require(sut.frames[key])
+        let window = StageWindow(
+            definitions: [],
+            lowers: [(node: table.makeNode(), isInclusive: true)],
+            uppers: [(node: table.makeNode(), isInclusive: true)]
+        )
+        let reader = TimeFormReader(table: table, frames: [:], reference: nil)
+        
+        // When
+        let read = [window, window.within(frame)].map { window in
+            sut.misses(window, in: key, from: [nil], absent: .never, ends: [], isEndedEarlier: true, reader: reader)
+        }
+        
+        // Then
+        #expect(read[0].count == 1)
+        #expect(read[1].count > 1)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The calendar, the woodcutter born at instant 0 and each stretch, an event at a month's start that he sits
