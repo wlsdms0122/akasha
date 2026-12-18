@@ -1,0 +1,154 @@
+{
+ "items": [
+  {
+   "label": "Mara's first stage is scarred in year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 4
+     }
+    },
+    "stage": "ev_mara_born"
+   }
+  },
+  {
+   "label": "Mara's return is scarred in year 10",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 10,
+      "month": 3
+     }
+    },
+    "stage": "ev_mara_back"
+   }
+  },
+  {
+   "label": "Mara is scarred in year 10",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 10,
+      "month": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "Mara's return knows of the cut in year 10",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "stage": "ev_mara_back",
+     "event": "ev_mara_cut",
+     "at": {
+      "at": {
+       "year": 10,
+       "month": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Noor is scarred in year 12",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "noor",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 12
+     }
+    }
+   }
+  },
+  {
+   "label": "Noor's first stage is scarred in year 12",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "noor",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 12
+     }
+    },
+    "stage": "ev_noor_born"
+   }
+  },
+  {
+   "label": "Ren's first half is scarred in year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_ren_a",
+    "at": {
+     "at": {
+      "year": 4
+     }
+    }
+   }
+  },
+  {
+   "label": "Ren's second half is scarred in year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_ren_b",
+    "at": {
+     "at": {
+      "year": 4
+     }
+    }
+   }
+  },
+  {
+   "label": "Ren's first half knows of the cut in year 4",
+   "proposition": {
+    "knows": {
+     "entity": "ren",
+     "stage": "ev_ren_a",
+     "event": "ev_ren_cut",
+     "at": {
+      "at": {
+       "year": 4
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-references.json", "status": 0, "answer": "truth-references-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-references.json", "with": "with-ren-b-not-scarred.json", "status": 0, "answer": "truth-references-not-scarred-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-references.json", "with": "with-ren-b-not-knowing.json", "status": 0, "answer": "truth-references-not-knowing-answer.json", "limits_reached": []}
+ ]
+}

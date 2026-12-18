@@ -1,0 +1,26 @@
+{
+ "rationale": "Ren's second half does not know of the cut in year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_knows",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ren",
+       "stage": "ev_ren_b",
+       "event": "ev_ren_cut",
+       "at": {
+        "at": {
+         "year": 4
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
