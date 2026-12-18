@@ -386,10 +386,14 @@ struct KnowledgeReader {
             guard let line, let found = points(line) else { return unknown }
             
             let meant = TimeConstraint(formula: reading.condition)
-            guard let own = found.first(where: { $0.lapse == node }) else {
+            // The start counts once in each branch of the line its event holds in, and is absent where it is in none.
+            let owns = found.filter { $0.lapse == node }
+            guard let own = owns.first else {
                 reads.append((happens: [.never], fails: meant))
                 continue
             }
+            
+            let absent = owns.dropFirst().reduce(own.absent) { $0.and($1.absent) }
             
             let others = found.filter { $0.kind != .way && $0.lapse != node }.map { point in
                 (readings: point.readings.map { Optional($0) }, given: point.given, absent: point.absent)
@@ -398,7 +402,7 @@ struct KnowledgeReader {
                 .happening(among: others)
             reads.append((
                 happens: [meant] + happening.happens + [own.given],
-                fails: meant.and(happening.fails.or(own.absent))
+                fails: meant.and(happening.fails.or(absent))
             ))
         }
         
@@ -913,9 +917,10 @@ struct KnowledgeReader {
             source: RecordValue? = nil,
             lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
-            guard let read = stageReader.readings(of: reference, at: node, on: line) else { return false }
+            guard let reads = stageReader.readings(of: reference, at: node, on: line) else { return false }
             
-            if !read.readings.isEmpty {
+            let counted = reads.filter { !$0.readings.isEmpty }
+            for read in counted {
                 points.append(KnowingPoint(
                     kind: kind,
                     readings: read.readings,
@@ -924,6 +929,8 @@ struct KnowledgeReader {
                     source: source,
                     lapse: lapse
                 ))
+            }
+            if !counted.isEmpty {
                 definitions += given.definitions + absent.definitions
             }
             
@@ -1065,12 +1072,12 @@ struct KnowledgeReader {
                     from: table.node(.event(id, .start)),
                     to: end
                 )
-                guard let read = stageReader.readings(of: reference, at: end, on: line) else {
+                guard let reads = stageReader.readings(of: reference, at: end, on: line) else {
                     return nil
                 }
                 
-                if !read.readings.isEmpty {
-                    let source = source(id, field: "effects", index: index)
+                let source = source(id, field: "effects", index: index)
+                for read in reads where !read.readings.isEmpty {
                     points.append(KnowingPoint(
                         kind: ends ? .stop : .start,
                         readings: read.readings,

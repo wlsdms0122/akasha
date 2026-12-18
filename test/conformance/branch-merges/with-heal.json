@@ -1,0 +1,40 @@
+{
+ "rationale": "Nell's scar heals in h0 in year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_heal",
+    "summary": "ev heal",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "nell",
+      "key": "scar",
+      "value": false
+     }
+    ],
+    "branches": [
+     "h0"
+    ],
+    "participants": [
+     {
+      "entity": "nell"
+     }
+    ]
+   }
+  }
+ ]
+}

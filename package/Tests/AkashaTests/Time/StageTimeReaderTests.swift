@@ -59,6 +59,36 @@ struct StageTimeReaderTests {
         event("ev_b", #""time": \#(hour(2)), "effects": [{"kind": "exists", "entity": "ren", "from": "ev_part"}]"#),
         event("ev_cut", #""time": \#(hour(3)), "effects": [\#(scar(true))]"#)
     ]
+    /// Ren is born in year 1 and cut in year 3; the first stage stops at hour 0 of year 5 in branch h0 and of year 6
+    /// in h1, and a stage starts in h1 at year 6 from both stops.
+    private static let fused = [
+        TimeFixture.calendar,
+        #"{"type": "branch", "id": "h0"}"#,
+        #"{"type": "branch", "id": "h1"}"#,
+        #"{"type": "entity", "id": "ren", "kind": "person"}"#,
+        event("ev_birth", #""time": \#(hour(1)), "effects": [{"kind": "exists", "entity": "ren"}]"#),
+        event("ev_cut", #""time": \#(hour(3)), "effects": [\#(scar(true))]"#),
+        event("ev_depart", #""time": \#(hour(5)), "branches": ["h0"], "effects": [\#(stop("ev_birth"))]"#),
+        event("ev_meet", #""time": \#(hour(6)), "branches": ["h1"], "effects": [\#(stop("ev_birth"))]"#),
+        event(
+            "ev_fuse",
+            #""time": \#(hour(6)), "branches": ["h1"], "effects": [\#(start(from: "ev_depart", "ev_meet"))]"#
+        )
+    ]
+    /// Ren's halves of `halves` stop at year 5, half a in branch h0 and half b in h1, and a stage starts in h1 at year
+    /// 6 from both stops.
+    private static let merged = [
+        TimeFixture.calendar,
+        #"{"type": "branch", "id": "h0"}"#,
+        #"{"type": "branch", "id": "h1"}"#
+    ] + halves.dropFirst() + [
+        event("ev_a_gone", #""time": \#(hour(5)), "branches": ["h0"], "effects": [\#(stop("ev_a"))]"#),
+        event("ev_b_gone", #""time": \#(hour(5)), "branches": ["h1"], "effects": [\#(stop("ev_b"))]"#),
+        event(
+            "ev_m",
+            #""time": \#(hour(6)), "branches": ["h1"], "effects": [\#(start(from: "ev_a_gone", "ev_b_gone"))]"#
+        )
+    ]
     
     private let fixture = TimeFixture()
     
@@ -177,6 +207,32 @@ struct StageTimeReaderTests {
         #expect(first == .true)
     }
     
+    @Test("a change counts on a line in each reading of its stage there, one in each branch")
+    func readsChangeInEachBranchOfLine() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.fused)).supervaluation()
+        
+        // When
+        let fused = sut.truth(of: try fixture.proposition(Self.scarred(stage: "ev_fuse", year: 7)), in: "h1")
+        
+        // Then
+        #expect(fused == .true)
+    }
+    
+    @Test("a change counts on a line where the stage the history picks for it is on it in any branch")
+    func readsChangeUnderPickInEachBranchOfLine() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.merged)).supervaluation()
+        
+        // When
+        let merged = sut.truth(of: try fixture.proposition(Self.scarred(stage: "ev_m", year: 7)), in: "h1")
+        let half = sut.truth(of: try fixture.proposition(Self.scarred(stage: "ev_b", year: 4)), in: "h1")
+        
+        // Then
+        #expect(merged == .true)
+        #expect(half == .open)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func event(_ id: String, _ fields: String) -> String {
@@ -186,6 +242,16 @@ struct StageTimeReaderTests {
     /// An hour of day 1 of a year.
     private static func hour(_ year: Int, _ hour: Int = 0) -> String {
         #"{"at": {"year": \#(year), "month": 1, "day": 1, "hour": \#(hour)}}"#
+    }
+    
+    /// A stop of Ren's stage that starts at `stage`.
+    private static func stop(_ stage: String) -> String {
+        #"{"kind": "exists", "entity": "ren", "ends": true, "stage": "\#(stage)"}"#
+    }
+    
+    /// A start of a later stage of Ren from the stops of `stops`.
+    private static func start(from stops: String...) -> String {
+        #"{"kind": "exists", "entity": "ren", "from": [\#(stops.map { #""\#($0)""# }.joined(separator: ", "))]}"#
     }
     
     /// An attribute `scar` of Ren, in the stage `stage` names where it names one.
