@@ -1,5 +1,5 @@
 {
- "rationale": "mara's cut at year 3 names no stage, and only her first stage holds it, which her return in year 10 continues; noor's return in year 10 lives 20 years, and only it holds year 12; ren parts at year 2 into two halves, both holding his cut at year 3, which names no stage",
+ "rationale": "mara's cut at year 3 names no stage, and only her first stage holds it, which her return in year 10 continues; noor's return in year 10 lives 20 years, and only it holds year 12; ren parts at year 2 into two halves, both holding his cut at year 3, which names no stage; ida parts at year 2 into two halves, the first of which stops at year 3, so only the second holds her anger at year 4, which names no stage and lasts a year; mara is away from world time at ev_mara_away",
  "ops": [
   {
    "op": "put",
@@ -512,6 +512,201 @@
       "entity": "ren"
      }
     ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ida",
+    "kind": "person",
+    "attributes": {
+     "angry": false
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_born",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_split",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "ends": true,
+      "stage": "ev_ida_born"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "from": [
+       "ev_ida_split"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_b",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "from": [
+       "ev_ida_split"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_a_gone",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "ends": true,
+      "stage": "ev_ida_a"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_insult",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ida",
+      "key": "angry",
+      "value": true,
+      "lasts": {
+       "year": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mara_away",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 7,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
    }
   }
  ]
