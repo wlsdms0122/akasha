@@ -47,22 +47,6 @@ struct Lapse {
         return (happens: happens, fails: fails)
     }
     
-    /// The readings of a start at `node`, the end of `event`, in each stage the reference may mean there
-    /// (`StageMap.personal(at:in:)`), each with the line of its stage (`StageMap`), `nil` where that is not known.
-    static func starts(
-        of entity: String,
-        stage: String?,
-        at event: String,
-        node: Int,
-        in map: StageMap
-    ) -> [(reading: PersonalPoint, line: [String?: Set<StageKey>]?)] {
-        map.stages(meant: entity, stage: stage, at: event).flatMap { key in
-            let line = map.line(of: key)
-            
-            return map.personal(at: node, in: key).map { (reading: $0, line: line) }
-        }
-    }
-    
     /// Where the lapse happens and where it does not over the readings of its start, one of which a history has, each
     /// read as `happening(among:)` reads it.
     static func joined(
