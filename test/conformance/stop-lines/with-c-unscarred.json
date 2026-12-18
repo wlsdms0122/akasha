@@ -1,0 +1,28 @@
+{
+ "rationale": "Tova's c is not scarred in year 7",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "tova",
+       "key": "scar",
+       "value": true
+      },
+      "stage": "ev_tova_c",
+      "at": {
+       "at": {
+        "year": 7
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
