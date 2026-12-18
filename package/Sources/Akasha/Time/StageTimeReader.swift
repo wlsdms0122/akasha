@@ -233,7 +233,7 @@ struct StageTimeReader {
         let pick = StagePick(stages: stages, node: nil)
         let meanings = meanings(of: pick, holding: { map.holding($0, from: node, to: node) }, at: node, in: map)
         
-        return meanings.map { (point: $0.point, line: map.line(of: $0.key)) }
+        return meanings.flatMap { lines(of: $0.key, reading: $0.point) }
     }
     
     /// The personal times the reference may read at `node`, each with the line of its reading, as
@@ -248,7 +248,7 @@ struct StageTimeReader {
         let pick = map.pick(of: stages, stage: reference.stage, at: reference.event, field: reference.field)
         let meanings = meanings(of: pick, holding: { holding($0, over: reference) }, at: node, in: map)
         
-        return meanings.map { (point: $0.point, line: map.line(of: $0.key)) }
+        return meanings.flatMap { lines(of: $0.key, reading: $0.point) }
     }
     
     /// The personal times the reference may read at `node` in the readings of `line`, in a branch its event holds in,
@@ -710,9 +710,26 @@ struct StageTimeReader {
         at node: Int
     ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
         stages.flatMap { key in
-            let line = map.line(of: key)
+            map.personal(at: node, in: key).flatMap { lines(of: key, reading: $0) }
+        }
+    }
+    
+    /// The point, read in the stage, on each line of the stage's reading where that line is the one; once with `nil`
+    /// where the lines are not known.
+    private func lines(
+        of key: StageKey,
+        reading point: PersonalPoint
+    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+        guard let lines = map.lines(of: key) else { return [(point: point, line: nil)] }
+        
+        return lines.map { line in
+            let read = PersonalPoint(
+                node: point.node,
+                origin: point.origin,
+                condition: .all([point.condition, line.condition])
+            )
             
-            return map.personal(at: node, in: key).map { (point: $0, line: line) }
+            return (point: read, line: line.stages)
         }
     }
     

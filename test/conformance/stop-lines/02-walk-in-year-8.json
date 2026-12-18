@@ -1,0 +1,53 @@
+{
+ "rationale": "Tova's c is not scarred in year 7, and the walk of half b is in year 8",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "tova",
+       "key": "scar",
+       "value": true
+      },
+      "stage": "ev_tova_c",
+      "at": {
+       "at": {
+        "year": 7
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_walk",
+    "summary": "ev tova walk",
+    "time": {
+     "at": {
+      "year": 8,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "tova",
+      "stage": "ev_tova_b"
+     }
+    ]
+   }
+  }
+ ]
+}

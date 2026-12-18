@@ -117,9 +117,9 @@ struct KnowerReader {
     private func isOnLine(_ stages: [StageKey], of entity: String, in other: String?, history: History) -> Bool {
         var onLine: Set<StageKey> = []
         for key in history.map.stages(meant: entity, stage: nil, at: nil) {
-            guard let line = history.map.line(of: key) else { return false }
+            guard let lines = history.map.lines(of: key), lines.count == 1 else { return false }
             
-            onLine.formUnion(line[other] ?? [])
+            onLine.formUnion(lines[0].stages[other] ?? [])
         }
         
         return !stages.isEmpty && stages.allSatisfy { onLine.contains($0) }

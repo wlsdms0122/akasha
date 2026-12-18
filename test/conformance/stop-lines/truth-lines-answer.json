@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "Tova's c is scarred in year 7",
+      "truth": "open"
+    },
+    {
+      "label": "Tova's c is not scarred in year 7",
+      "truth": "open"
+    },
+    {
+      "label": "Tova's half a is scarred in year 4",
+      "truth": "true"
+    }
+  ]
+}
