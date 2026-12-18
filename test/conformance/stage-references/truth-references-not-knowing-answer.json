@@ -35,6 +35,18 @@
   {
    "label": "Ren's first half knows of the cut in year 4",
    "truth": "true"
+  },
+  {
+   "label": "Mara is scarred while away",
+   "truth": "true"
+  },
+  {
+   "label": "Ida is angry in month 2 of year 4",
+   "truth": "true"
+  },
+  {
+   "label": "Ida is angry in month 2 of year 6",
+   "truth": "false"
   }
  ]
 }

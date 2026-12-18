@@ -149,6 +149,52 @@
      }
     }
    }
+  },
+  {
+   "label": "Mara is scarred while away",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "scar",
+     "value": true
+    },
+    "at": "ev_mara_away"
+   }
+  },
+  {
+   "label": "Ida is angry in month 2 of year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ida",
+     "key": "angry",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 4,
+      "month": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "Ida is angry in month 2 of year 6",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ida",
+     "key": "angry",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 6,
+      "month": 2
+     }
+    }
+   }
   }
  ]
 }
