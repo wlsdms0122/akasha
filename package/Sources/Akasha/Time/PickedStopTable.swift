@@ -38,9 +38,11 @@ struct PickedStopTable {
     
     /// Each stop node the atom reads, taken in turn: the atom where its stop is picked, or else what it holds with
     /// the node past every instant. A distance that grows without end with the node meets an upper bound never and a
-    /// lower bound always; a granule a node past every instant lies in is not known.
+    /// lower bound always; a granule a node past every instant lies in is not known, nor is a distance with such
+    /// nodes on both of its sides.
     private func reading(_ atom: TimeAtom) -> TimeFormula {
         var read = TimeFormula.atom(atom)
+        var sides: [Int: [PickedStop]] = [:]
         for (node, sign) in signs(of: atom) {
             guard let stop = stops[node] else { continue }
             
@@ -58,9 +60,14 @@ struct PickedStopTable {
             }
             let isMet = sign > 0 ? range.most == nil : range.least == nil
             read = isMet ? .any([read, stop.unpicked]) : .all([read, stop.picked])
+            sides[sign.signum(), default: []].append(stop)
         }
+        guard let rising = sides[1], let falling = sides[-1] else { return read }
         
-        return read
+        let defined = TimeFormula.any([.all(rising.map(\.picked)), .all(falling.map(\.picked))])
+        let undefined = TimeFormula.all([.any(rising.map(\.unpicked)), .any(falling.map(\.unpicked)), .atom(.unknown)])
+        
+        return .any([.all([read, defined]), undefined])
     }
     
     /// By node, the sign it is read with in the atom's distance, for nodes the distance grows or falls with.
