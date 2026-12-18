@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "Nell's fused stage is scarred in year 7",
+   "truth": "false"
+  },
+  {
+   "label": "Nell's fused stage is not scarred in year 7",
+   "truth": "true"
+  },
+  {
+   "label": "Nell's first stage is scarred in year 4",
+   "truth": "true"
+  },
+  {
+   "label": "Nell's fused stage knows the secret of year 2 in year 7",
+   "truth": "true"
+  },
+  {
+   "label": "Ren's merged stage is scarred in year 7",
+   "truth": "true"
+  },
+  {
+   "label": "Ren's merged stage is not scarred in year 7",
+   "truth": "false"
+  },
+  {
+   "label": "Ren's half b is scarred in year 4",
+   "truth": "open"
+  }
+ ]
+}

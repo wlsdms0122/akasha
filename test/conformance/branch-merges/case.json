@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth-h1.json",
+   "status": 0,
+   "answer": "truth-h1-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "truth",
+   "input": "truth-h1.json",
+   "with": "with-heal.json",
+   "status": 0,
+   "answer": "truth-h1-heal-answer.json",
+   "limits_reached": []
+  }
+ ]
+}
