@@ -45,6 +45,10 @@ struct StageMap {
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
     private let picks: StagePickTable
+    /// By the stop's event and then its entity, the pick of the stage the stop belongs to, where it may be one of
+    /// several.
+    private let stopPicks: [String: [String: StagePick]]
+    private let pickedStops: PickedStopTable
     
     /// The readings in `branch`.
     var frames: [StageKey: StageFrame] {
@@ -63,6 +67,7 @@ struct StageMap {
         var froms: [StageKey: [String]] = [:]
         var continuations: [String: [String: [StageKey]]] = [:]
         var holders: [String: [String?]] = [:]
+        var stopFields: [String: [String: JSONPointer]] = [:]
         for record in canon.records {
             if case .entity = record.form {
                 entities.append(record.id)
@@ -70,7 +75,7 @@ struct StageMap {
             guard case let .event(event) = record.form else { continue }
             
             holders[record.id] = branches.filter { event.holds(in: $0) }
-            for effect in event.effects ?? [] {
+            for (index, effect) in (event.effects ?? []).enumerated() {
                 guard case let .exists(entity, change) = effect else { continue }
                 
                 switch change {
@@ -80,6 +85,7 @@ struct StageMap {
                     
                 case let .stop(stage):
                     named[entity, default: []].append((event: record.id, stage: stage))
+                    stopFields[record.id, default: [:]][entity] = JSONPointer().appending("effects").appending(index)
                     
                 case let .laterStart(from, _):
                     let key = StageKey(entity: entity, start: record.id)
@@ -105,7 +111,9 @@ struct StageMap {
             stagesOfEntity[entity] = (first ?? [StageKey(entity: entity, start: nil)]) + later
         }
         
+        let picks = StagePickTable(table: table)
         var stops: [String: [String: [StageKey]]] = [:]
+        var stopPicks: [String: [String: StagePick]] = [:]
         var stopChoices: [String: [String: [[String: StageKey]]]] = [:]
         var lags: [String?: [String: [String: Int]]] = [:]
         var stopped: [String?: Set<StageKey>] = [:]
@@ -140,6 +148,10 @@ struct StageMap {
                 let candidates = chosen.candidates[event] ?? []
                 stops[event, default: [:]][entity] = candidates
                 stopChoices[event, default: [:]][entity] = choices
+                if candidates.count > 1, let field = stopFields[event]?[entity] {
+                    let node = picks.node(at: event, field: field)
+                    stopPicks[event, default: [:]][entity] = StagePick(stages: candidates, node: node)
+                }
                 for branch in holders[event] ?? [] {
                     lags[branch, default: [:]][event, default: [:]][entity] = table.makeNode()
                     stopped[branch, default: []].formUnion(candidatesOfStop[event] ?? [])
@@ -157,6 +169,34 @@ struct StageMap {
                     start: start,
                     stop: stopped[branch]?.contains(key) == true ? table.makeNode() : nil,
                     origin: isFirst ? start ?? table.makeNode() : table.makeNode()
+                )
+            }
+        }
+        
+        // Where no stop belongs to a stage for certain, its stop node lies at the stop picked for it, or past every
+        // instant where none is.
+        var pickedStops: [Int: PickedStop] = [:]
+        for branch in branches {
+            for (key, frame) in readings[branch] ?? [:] {
+                guard let stop = frame.stop else { continue }
+                
+                let held = (named[key.entity] ?? []).compactMap { entry -> [StageKey]? in
+                    guard holders[entry.event]?.contains(branch) == true else { return nil }
+                    
+                    return stops[entry.event]?[key.entity]
+                }
+                guard !held.contains([key]) else { continue }
+                
+                let pickings = (named[key.entity] ?? []).compactMap { entry -> StagePick? in
+                    guard holders[entry.event]?.contains(branch) == true else { return nil }
+                    
+                    return stopPicks[entry.event]?[key.entity].flatMap { $0.stages.contains(key) ? $0 : nil }
+                }
+                pickedStops[stop] = PickedStop(
+                    picked: .any(pickings.map { pick in .all(pick.picking(key).map { .atom($0) }) }),
+                    unpicked: .all(pickings.map { pick in
+                        .any(pick.missing(key).map { atoms in .all(atoms.map { .atom($0) }) })
+                    })
                 )
             }
         }
@@ -214,7 +254,9 @@ struct StageMap {
         self.stopRanks = stopRanks
         self.graphs = graphs
         self.interior = LivedStretchInterior(table: table)
-        self.picks = StagePickTable(table: table)
+        self.picks = picks
+        self.stopPicks = stopPicks
+        self.pickedStops = PickedStopTable(stops: pickedStops)
         readStretches(of: canon, entities: entities, table: table)
     }
     
@@ -266,9 +308,24 @@ struct StageMap {
     }
     
     /// The stage a reference in `event` written at `field` of its record means, among `stages`, those it may mean: one
-    /// node every reading of it reads where they are more than one.
+    /// node every reading of it reads where they are more than one, the pick of the stop where the event holds a stop
+    /// of the entity and no start.
     func pick(of stages: [StageKey], at event: String, field: JSONPointer) -> StagePick {
-        StagePick(stages: stages, node: stages.count > 1 ? picks.node(at: event, field: field) : nil)
+        if let entity = stages.first?.entity, starts[event]?[entity] == nil, let pick = stopPicks[event]?[entity] {
+            return pick
+        }
+        
+        return StagePick(stages: stages, node: stages.count > 1 ? picks.node(at: event, field: field) : nil)
+    }
+    
+    /// The pick of the stage the stop of `entity` in `event` belongs to; none where it may belong to one alone.
+    func stopPick(of entity: String, at event: String) -> StagePick? {
+        stopPicks[event]?[entity]
+    }
+    
+    /// The constraint with each atom that reads a stop node read as it holds in the history (`PickedStopTable`).
+    func reading(_ constraint: TimeConstraint) -> TimeConstraint {
+        pickedStops.reading(constraint)
     }
     
     /// Whether the event holds exactly one start or stop of the entity, which gives the stage a reference there means.

@@ -182,8 +182,9 @@ struct StageTimeReader {
     
     /// Where a reference to `entity` at `event`, holding `from` to `to`, means `stage`, or where it does not. It is
     /// a constant where the reference can mean that stage alone and `named` names it, the event gives it, or `isHeld`,
-    /// as an entry's stage holds its presence; and where it can never mean it. Otherwise it is that the stage holds
-    /// the span, or, negated, that the stage does not hold the span or another one does.
+    /// as an entry's stage holds its presence; and where it can never mean it. In an event whose stop of the entity
+    /// gives it among several, it is the stop's pick. Otherwise it is that the stage holds the span, or, negated, that
+    /// the stage does not hold the span or another one does.
     func meaning(
         _ stage: StageKey,
         by entity: String,
@@ -198,6 +199,9 @@ struct StageTimeReader {
         guard stages.contains(stage) else { return isNegated ? .always : .never }
         if stages.count == 1, named != nil || isHeld || map.fixesStage(of: entity, at: event) {
             return isNegated ? .never : .always
+        }
+        if named == nil, map.fixesStage(of: entity, at: event), let pick = map.stopPick(of: entity, at: event) {
+            return isNegated ? TimeConstraint(alternatives: pick.missing(stage)) : TimeConstraint(pick.picking(stage))
         }
         
         let holding = TimeConstraint(map.holding(stage, from: from, to: to))
@@ -712,10 +716,10 @@ struct StageTimeReader {
         }
     }
     
-    /// Whether the reference means a stage that holds it, one the history picks, as it has no `stage`, the event holds
-    /// no single start or stop of its entity, and it may mean more than one.
+    /// Whether the history picks the stage the reference means, as it has no `stage` and may mean more than one: one
+    /// that holds it, or, in an event that holds the entity's stop alone, the one the stop is picked for.
     private func isPicked(_ reference: EventReference, among stages: [StageKey]) -> Bool {
-        reference.stage == nil && !map.fixesStage(of: reference.entity, at: reference.event) && stages.count > 1
+        reference.stage == nil && stages.count > 1
     }
     
     /// Where the stage holds the reference's instants in every branch its event holds in.
@@ -852,8 +856,9 @@ struct StageTimeReader {
         }))
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`: the stage holds the event in each branch the
-    /// event holds in, the stop of its reading there is the event's end, and the rank there is the stop's (`StageMap`).
+    /// Where the stop of `entity` in `event` is that of the stage `key`: its pick names the stage, the stage holds the
+    /// event in each branch the event holds in, the stop of its reading there is the event's end, and the rank there is
+    /// the stop's (`StageMap`).
     /// The stop's origin there is the reading's, in `atoms`, or, where the reading may hold a lived stretch, the one
     /// after its stretches (`StageMap.lastOrigins(of:in:)`), in `lags`.
     private func stopParts(
@@ -864,7 +869,8 @@ struct StageTimeReader {
         let start = table.node(.event(event, .start))
         let end = table.node(.event(event, .end))
         var lags: [TimeFormula] = []
-        let atoms = map.branches(of: event).flatMap { branch in
+        let picking = map.stopPick(of: entity, at: event)?.picking(key) ?? []
+        let atoms = picking + map.branches(of: event).flatMap { branch in
             var atoms = map.holding(key, in: branch, from: start, to: end)
             guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
             
