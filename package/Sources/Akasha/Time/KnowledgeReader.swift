@@ -460,11 +460,17 @@ struct KnowledgeReader {
         for entity in entities where !except.contains(entity) {
             for key in map.stages(meant: entity, stage: nil, at: nil) {
                 let holding = TimeConstraint(map.holding(key, from: point.node, to: point.node))
-                let read = map.line(of: key).flatMap { line in
-                    map.personal(at: point.node, in: key).reduce(TimeConstraint?.some(.never)) { read, personal in
-                        guard let read, let value = fluent(entity, personal, line) else { return nil }
+                let read = map.lines(of: key).flatMap { lines in
+                    lines.reduce(TimeConstraint?.some(.never)) { read, line in
+                        let personal = map.personal(at: point.node, in: key)
+                        let value = personal.reduce(TimeConstraint?.some(.never)) { value, personal in
+                            guard let value, let read = fluent(entity, personal, line.stages) else { return nil }
+                            
+                            return value.or(read)
+                        }
+                        guard let read, let value else { return nil }
                         
-                        return read.or(value)
+                        return read.or(TimeConstraint(formula: line.condition).and(value))
                     }
                 }
                 if isNegated {
@@ -520,8 +526,15 @@ struct KnowledgeReader {
             }
         }
         for reading in readings {
-            let missed = map.line(of: reading.key).flatMap { missing(reading.entity, reading.key, reading.window, $0) }
-            for form in missed ?? [DefinitionalForm(.unknown)] {
+            let lines = map.lines(of: reading.key) ?? []
+            let missed = lines.compactMap { missing(reading.entity, reading.key, reading.window, $0.stages) }
+            var forms = [DefinitionalForm(.unknown)]
+            if !lines.isEmpty, missed.count == lines.count {
+                forms = lines.count == 1
+                    ? missed[0]
+                    : [zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.holding($1.1)) }]
+            }
+            for form in forms {
                 let outside = form.or(reading.others)
                 let failed = truth.map { DefinitionalForm($0).or(outside) } ?? outside
                 if !failed.constraint.isAlways {
