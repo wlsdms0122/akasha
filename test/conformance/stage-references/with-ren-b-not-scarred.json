@@ -1,0 +1,28 @@
+{
+ "rationale": "Ren's second half is not scarred in year 4",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "ren",
+       "key": "scar",
+       "value": true
+      },
+      "stage": "ev_ren_b",
+      "at": {
+       "at": {
+        "year": 4
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

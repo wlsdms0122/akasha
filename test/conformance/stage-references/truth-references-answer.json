@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "Mara's first stage is scarred in year 4",
+   "truth": "true"
+  },
+  {
+   "label": "Mara's return is scarred in year 10",
+   "truth": "true"
+  },
+  {
+   "label": "Mara is scarred in year 10",
+   "truth": "true"
+  },
+  {
+   "label": "Mara's return knows of the cut in year 10",
+   "truth": "true"
+  },
+  {
+   "label": "Noor is scarred in year 12",
+   "truth": "false"
+  },
+  {
+   "label": "Noor's first stage is scarred in year 12",
+   "truth": "false"
+  },
+  {
+   "label": "Ren's first half is scarred in year 4",
+   "truth": "open"
+  },
+  {
+   "label": "Ren's second half is scarred in year 4",
+   "truth": "open"
+  },
+  {
+   "label": "Ren's first half knows of the cut in year 4",
+   "truth": "open"
+  }
+ ]
+}
