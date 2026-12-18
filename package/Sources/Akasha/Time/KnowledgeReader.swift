@@ -498,7 +498,8 @@ struct KnowledgeReader {
     }
     
     /// Where the fluent `missing` gives fails at every instant of a window, for `entity` or, where it is `nil`, for
-    /// every entity but those of `except`, in each stage the reference may mean there or every stage without an entity.
+    /// every entity but those of `except`, in each stage the reference reads there, in world time or out of it
+    /// (`StageTimeReader.personalReadings(of:stage:in:)`), or every stage without an entity.
     /// `truth`, where the known proposition fails, is disjoined to each constraint. An entity or stage not read is
     /// `.unknown` there.
     private func failing(
@@ -513,7 +514,7 @@ struct KnowledgeReader {
         var readings: [(entity: String, key: StageKey, window: StageWindow, others: DefinitionalForm)] = []
         for other in entity.map({ [$0] }) ?? entities where !except.contains(other) {
             if entity != nil {
-                readings += stageReader.readings(of: other, stage: stage, in: window).map { reading in
+                readings += stageReader.personalReadings(of: other, stage: stage, in: window).map { reading in
                     (entity: other, key: reading.key, window: reading.window, others: reading.others)
                 }
             } else {

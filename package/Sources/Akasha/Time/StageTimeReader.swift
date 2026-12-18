@@ -400,6 +400,20 @@ struct StageTimeReader {
         }
     }
     
+    /// What a reference to `entity` reads at the instants of `window` in its personal order, as knowing, believing and
+    /// fluents are read: each of `readings(of:stage:in:)`, and, where `stage` names none, the stage it reads out of
+    /// world time (`outside(among:in:)`).
+    func personalReadings(
+        of entity: String,
+        stage: String?,
+        in window: StageWindow
+    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
+        let readings = readings(of: entity, stage: stage, in: window)
+        guard stage == nil else { return readings }
+        
+        return readings + outside(among: map.stages(meant: entity, stage: nil, at: nil), in: window)
+    }
+    
     // MARK: - Private
     /// The disjunction with each child held only where none before it does, so that a reading that comes after one
     /// that settled a child is left that child alone; as written where the negation of a child but the last is not
@@ -813,6 +827,70 @@ struct StageTimeReader {
         }
         
         return outside
+    }
+    
+    /// What a reference that may mean any of `stages` reads at the instants of `window` out of world time, as
+    /// `outside(among:at:in:)` reads one: before every start, the first stage run back; past a stop, the stage whose
+    /// stop is not later, with the most personal time at it, the first where several have as much, grown with world
+    /// time from it, or held at it where a start is `from` it. Each reads the instants no stage holds where it is the
+    /// one read, and is not read where its personal time at its stop is read otherwise.
+    private func outside(
+        among stages: [StageKey],
+        in window: StageWindow
+    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
+        let frames = stages.compactMap { key in map.frames[key].map { (key: key, frame: $0) } }
+        var readings: [(key: StageKey, window: StageWindow, others: DefinitionalForm)] = []
+        let starts = frames.compactMap(\.frame.start)
+        if let first = stages.first, let frame = map.frames[first], starts.count == frames.count {
+            let before = starts.map { (node: $0, isInclusive: false) }
+            let read = window.narrowed(after: [], before: before, from: frame.origin)
+            readings.append((key: first, window: read, others: DefinitionalForm(.never)))
+        }
+        let unheld = frames.map { held -> [TimeStretch] in
+            let before = held.frame.start.map { start in
+                TimeStretch(lower: nil, upper: (node: start, isInclusive: false), condition: .always)
+            }
+            let past = held.frame.stop.map { stop in
+                TimeStretch(lower: (node: stop, isInclusive: false), upper: nil, condition: .always)
+            }
+            
+            return [before, past].compactMap { $0 }
+        }
+        let stops = frames.compactMap { held in held.frame.stop.map { (key: held.key, node: $0) } }
+        let atStops = stops.map { stop in
+            map.lastOrigins(of: stop.key, in: map.branch).map { last in
+                PersonalPoint(node: stop.node, origin: last.origin, condition: last.condition)
+            }
+        }
+        for (index, stop) in stops.enumerated() {
+            let past = TimeStretch(lower: (node: stop.node, isInclusive: false), upper: nil, condition: .always)
+            for at in atStops[index] {
+                var groups = zip(frames, unheld).map { $0.key == stop.key ? [past] : $1 }
+                for (other, otherStop) in stops.enumerated() where other != index {
+                    let less = atStops[other].map { $0.isAtMost(at, isStrict: other < index).formula }
+                    groups.append([
+                        TimeStretch(lower: nil, upper: (node: otherStop.node, isInclusive: false), condition: .always),
+                        TimeStretch(lower: nil, upper: nil, condition: TimeConstraint(formula: .any(less)))
+                    ])
+                }
+                let read = window.narrowed(into: groups, from: at.origin)
+                let otherwise = DefinitionalForm(TimeConstraint(formula: at.condition).negation())
+                guard map.isContinued(stop.key) else {
+                    readings.append((key: stop.key, window: read, others: otherwise))
+                    continue
+                }
+                
+                let held = StageWindow(
+                    definitions: window.definitions,
+                    lowers: [(node: stop.node, isInclusive: true)],
+                    uppers: [(node: stop.node, isInclusive: true)],
+                    origin: at.origin
+                )
+                readings.append((key: stop.key, window: held, others: otherwise.or(read.emptiness(reader: reader))))
+            }
+        }
+        
+        return readings
     }
     
     /// The stages of the place in the branch `map` reads.
