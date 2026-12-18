@@ -1,0 +1,23 @@
+{
+ "rationale": "Sena's half a exists in year 8",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "exists": {
+      "entity": "sena",
+      "stage": "ev_sena_a",
+      "at": {
+       "at": {
+        "year": 8
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

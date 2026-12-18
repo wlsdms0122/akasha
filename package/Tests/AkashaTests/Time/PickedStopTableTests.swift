@@ -1,0 +1,122 @@
+//
+//  PickedStopTableTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+/// Atoms that read a stop node no stop may belong to: as written where the stop is picked, and as they hold with the
+/// node past every instant where it is not.
+@Suite("Picked Stop Table Tests")
+struct PickedStopTableTests {
+    // MARK: - Property
+    /// Node 1 is the stop node, node 2 another point, node 3 the pick: picked at 0 or below, unpicked at 1 or above.
+    private static let stop = PickedStop(
+        picked: .atom(.difference(from: 0, to: 3, most: Bound(0))),
+        unpicked: .atom(.difference(from: 3, to: 0, most: Bound(-1)))
+    )
+    private static let atoms: [(TimeAtom, Bool)] = [
+        (.difference(from: 2, to: 1, most: Bound(3)), false),
+        (.difference(from: 1, to: 2, most: Bound(3)), true),
+        (.link(link(from: 2, to: 1, baseFrom: 0, baseTo: 2, least: Bound(1), most: nil)), true),
+        (.link(link(from: 2, to: 1, baseFrom: 0, baseTo: 2, least: nil, most: Bound(1))), false),
+        (.link(link(from: 0, to: 2, baseFrom: 2, baseTo: 1, least: nil, most: Bound(0))), true),
+        (.link(link(from: 0, to: 2, baseFrom: 2, baseTo: 1, least: Bound(0), most: nil)), false)
+    ]
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("an atom on a stop node holds as written where it is picked, else as past every instant", arguments: atoms)
+    func readsAtomAsItsMeaningInTheHistory(atom: TimeAtom, holdsPastEveryInstant: Bool) {
+        // Given
+        let sut = PickedStopTable(stops: [1: Self.stop])
+        
+        // When
+        let read = sut.reading(TimeConstraint([atom])).formula
+        
+        // Then
+        for stopNode in -6...6 {
+            let picked = [0: 0, 1: stopNode, 2: 1, 3: 0]
+            let unpicked = [0: 0, 1: stopNode, 2: 1, 3: 1]
+            #expect(holds(read, at: picked) == holds(.atom(atom), at: picked))
+            #expect(holds(read, at: unpicked) == holdsPastEveryInstant)
+        }
+    }
+    
+    @Test("an atom that reads no picked stop node is kept as written")
+    func keepsAtomOffPickedStops() {
+        // Given
+        let sut = PickedStopTable(stops: [1: Self.stop])
+        let atom = TimeAtom.difference(from: 2, to: 0, most: Bound(3))
+        
+        // When
+        let read = sut.reading(TimeConstraint([atom])).formula
+        
+        // Then
+        guard case let .atom(kept) = read else {
+            Issue.record("expected the atom as written")
+            return
+        }
+        #expect(kept == atom)
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private static func link(
+        from: Int,
+        to: Int,
+        baseFrom: Int,
+        baseTo: Int,
+        least: Bound?,
+        most: Bound?
+    ) -> DifferenceLink {
+        let range = DistanceRange(least: least, most: most)
+        
+        return DifferenceLink(from: from, to: to, baseFrom: baseFrom, baseTo: baseTo, range: range)
+    }
+    
+    /// The formula's value at the placement, `nil` where it rests on a condition the atoms cannot state.
+    private func holds(_ formula: TimeFormula, at values: [Int: Int]) -> Bool? {
+        switch formula {
+        case let .atom(atom):
+            return holds(atom, at: values)
+            
+        case let .conjunction(children):
+            let read = children.map { holds($0, at: values) }
+            
+            return read.contains(false) ? false : read.contains(nil) ? nil : true
+            
+        case let .disjunction(children):
+            let read = children.map { holds($0, at: values) }
+            
+            return read.contains(true) ? true : read.contains(nil) ? nil : false
+        }
+    }
+    
+    private func holds(_ atom: TimeAtom, at values: [Int: Int]) -> Bool? {
+        let value = { (node: Int) in values[node] ?? 0 }
+        switch atom {
+        case let .difference(from, to, most):
+            return isWithin(value(to) - value(from), least: nil, most: most)
+            
+        case let .link(link):
+            let distance = value(link.to) - value(link.from) - (value(link.baseTo) - value(link.baseFrom))
+            
+            return isWithin(distance, least: link.range.least, most: link.range.most)
+            
+        case .never:
+            return false
+            
+        case .alignment, .step, .unknown:
+            return nil
+        }
+    }
+    
+    private func isWithin(_ distance: Int, least: Bound?, most: Bound?) -> Bool {
+        let isAboveLeast = least.map { $0.isStrict ? distance > $0.value : distance >= $0.value } ?? true
+        let isBelowMost = most.map { $0.isStrict ? distance < $0.value : distance <= $0.value } ?? true
+        
+        return isAboveLeast && isBelowMost
+    }
+}
