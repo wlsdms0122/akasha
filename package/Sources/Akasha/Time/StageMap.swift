@@ -180,17 +180,11 @@ struct StageMap {
             for (key, frame) in readings[branch] ?? [:] {
                 guard let stop = frame.stop else { continue }
                 
-                let held = (named[key.entity] ?? []).compactMap { entry -> [StageKey]? in
-                    guard holders[entry.event]?.contains(branch) == true else { return nil }
-                    
-                    return stops[entry.event]?[key.entity]
-                }
-                guard !held.contains([key]) else { continue }
+                let events = (named[key.entity] ?? []).map(\.event).filter { holders[$0]?.contains(branch) == true }
+                guard !events.contains(where: { stops[$0]?[key.entity] == [key] }) else { continue }
                 
-                let pickings = (named[key.entity] ?? []).compactMap { entry -> StagePick? in
-                    guard holders[entry.event]?.contains(branch) == true else { return nil }
-                    
-                    return stopPicks[entry.event]?[key.entity].flatMap { $0.stages.contains(key) ? $0 : nil }
+                let pickings = events.compactMap { event in
+                    stopPicks[event]?[key.entity].flatMap { $0.stages.contains(key) ? $0 : nil }
                 }
                 pickedStops[stop] = PickedStop(
                     picked: .any(pickings.map { pick in .all(pick.picking(key).map { .atom($0) }) }),
@@ -307,11 +301,11 @@ struct StageMap {
         return (stagesOfEntity[entity] ?? []).filter { key in held.allSatisfy { frame(of: key, in: $0) != nil } }
     }
     
-    /// The stage a reference in `event` written at `field` of its record means, among `stages`, those it may mean: one
-    /// node every reading of it reads where they are more than one, the pick of the stop where the event holds a stop
-    /// of the entity and no start.
-    func pick(of stages: [StageKey], at event: String, field: JSONPointer) -> StagePick {
-        if let entity = stages.first?.entity, starts[event]?[entity] == nil, let pick = stopPicks[event]?[entity] {
+    /// The stage a reference in `event` written at `field` of its record, naming `stage`, means, among `stages`, those
+    /// it may mean: one node every reading of it reads where they are more than one, the stop's where it has one
+    /// (`stopPick(meant:stage:at:)`).
+    func pick(of stages: [StageKey], stage: String?, at event: String, field: JSONPointer) -> StagePick {
+        if let entity = stages.first?.entity, let pick = stopPick(meant: entity, stage: stage, at: event) {
             return pick
         }
         
@@ -321,6 +315,14 @@ struct StageMap {
     /// The pick of the stage the stop of `entity` in `event` belongs to; none where it may belong to one alone.
     func stopPick(of entity: String, at event: String) -> StagePick? {
         stopPicks[event]?[entity]
+    }
+    
+    /// The stop's pick a reference to `entity` in `event` naming `stage` reads: where it names none and the event
+    /// holds the entity's stop and no start, as the stage it means is the one the stop belongs to.
+    func stopPick(meant entity: String, stage: String?, at event: String) -> StagePick? {
+        guard stage == nil, starts[event]?[entity] == nil else { return nil }
+        
+        return stopPicks[event]?[entity]
     }
     
     /// The constraint with each atom that reads a stop node read as it holds in the history (`PickedStopTable`).
@@ -704,7 +706,7 @@ struct StageMap {
                     start: table.node(start),
                     end: table.node(end),
                     span: lived,
-                    pick: pick(of: stages, at: record.id, field: field)
+                    pick: pick(of: stages, stage: participant.stage, at: record.id, field: field)
                 )
             }
         }
