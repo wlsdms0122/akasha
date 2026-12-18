@@ -1,0 +1,293 @@
+{
+ "rationale": "tova parts at year 2 into two halves, half a is scarred at year 3, one of the halves, which no record names, ends at year 5, and c starts at year 6 from that end",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "spring",
+      "of": "year",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 6,
+      "to": 11
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 7
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "tova",
+    "kind": "person",
+    "attributes": {
+     "scar": false
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_born",
+    "summary": "ev tova born",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_part",
+    "summary": "ev tova part",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova",
+      "ends": true,
+      "stage": "ev_tova_born"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_a",
+    "summary": "ev tova a",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova",
+      "from": [
+       "ev_tova_part"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_b",
+    "summary": "ev tova b",
+    "time": {
+     "at": {
+      "year": 2,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova",
+      "from": [
+       "ev_tova_part"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_mark",
+    "summary": "ev tova mark",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "tova",
+      "stage": "ev_tova_a",
+      "key": "scar",
+      "value": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_gone",
+    "summary": "ev tova gone",
+    "time": {
+     "at": {
+      "year": 5,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_c",
+    "summary": "ev tova c",
+    "time": {
+     "at": {
+      "year": 6,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tova",
+      "from": [
+       "ev_tova_gone"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tova_walk",
+    "summary": "ev tova walk",
+    "time": {
+     "after": "ev_tova_b"
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "tova",
+      "stage": "ev_tova_b"
+     }
+    ]
+   }
+  }
+ ]
+}

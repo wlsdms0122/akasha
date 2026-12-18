@@ -3,15 +3,15 @@
 //  Akasha
 //
 
-/// The line of each reading of one entity's stages where they may split or merge. Each choice of a stage for every stop
-/// a start is `from` is read on its own, leaving out one that gives a reading two stops or makes one continue itself,
-/// as no history makes it. A line is known where every choice left gives the same one; none is past `stage_choices`
-/// choices, where no choice is left, or where the branch a stop is read in is not known.
+/// The lines of each reading of one entity's stages where they may split or merge. Each choice of a stage for every
+/// stop a start is `from` is read on its own, leaving out one that gives a reading two stops or makes one continue
+/// itself, as no history makes it. None past `stage_choices` choices, where no choice is left, or where the branch a
+/// stop is read in is not known.
 struct StageGraph {
     // MARK: - Property
-    /// By branch and then stage, the line of the stage's reading there: by branch, the stages whose readings there are
-    /// on it. Absent where it is not known.
-    let lines: [String?: [StageKey: [String?: Set<StageKey>]]]
+    /// By branch and then stage, the lines of the stage's reading there, each with the choices that give it: by stop
+    /// with more than one candidate, the stage it belongs to. Absent where they are not known.
+    let lines: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]]
     
     // MARK: - Initializer
     /// `stages` are the entity's stages, `froms` by later stage the events of the stops its start is `from`,
@@ -60,38 +60,36 @@ struct StageGraph {
             }
         }
         
-        var found: [String?: [StageKey: [String?: Set<StageKey>]]]?
-        var differing: [String?: Set<StageKey>] = [:]
+        var found: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]] = [:]
         for choice in 0..<count {
             var chosen = candidates.compactMapValues { $0.count == 1 ? $0[0] : nil }
+            var way: [String: StageKey] = [:]
             var rest = choice
             for (stop, stages) in open {
-                chosen[stop] = stages[rest % stages.count]
+                way[stop] = stages[rest % stages.count]
                 rest /= stages.count
             }
+            chosen.merge(way) { _, open in open }
             guard
                 !Self.holdsTwoStops(chosen, holders: holders),
                 let lines = Self.lines(of: readings, continued: continued, chosen: chosen)
             else {
                 continue
             }
-            guard let first = found else {
-                found = lines
-                continue
-            }
             
-            for reading in readings where first[reading.branch]?[reading.key] != lines[reading.branch]?[reading.key] {
-                differing[reading.branch, default: []].insert(reading.key)
+            for reading in readings {
+                guard let line = lines[reading.branch]?[reading.key] else { continue }
+                
+                var given = found[reading.branch]?[reading.key] ?? []
+                if let index = given.firstIndex(where: { $0.stages == line }) {
+                    given[index].choices.append(way)
+                } else {
+                    given.append((stages: line, choices: [way]))
+                }
+                found[reading.branch, default: [:]][reading.key] = given
             }
         }
-        
-        var lines = found ?? [:]
-        for (branch, keys) in differing {
-            for key in keys {
-                lines[branch]?[key] = nil
-            }
-        }
-        self.lines = lines
+        self.lines = found
     }
     
     // MARK: - Public
