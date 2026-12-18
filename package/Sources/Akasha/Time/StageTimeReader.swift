@@ -200,7 +200,7 @@ struct StageTimeReader {
         if stages.count == 1, named != nil || isHeld || map.fixesStage(of: entity, at: event) {
             return isNegated ? .never : .always
         }
-        if named == nil, map.fixesStage(of: entity, at: event), let pick = map.stopPick(of: entity, at: event) {
+        if let pick = map.stopPick(meant: entity, stage: named, at: event) {
             return isNegated ? TimeConstraint(alternatives: pick.missing(stage)) : TimeConstraint(pick.picking(stage))
         }
         
@@ -245,7 +245,7 @@ struct StageTimeReader {
         let stages = map.stages(meant: reference.entity, stage: reference.stage, at: reference.event)
         guard isPicked(reference, among: stages) else { return lines(of: stages, at: node) }
         
-        let pick = map.pick(of: stages, at: reference.event, field: reference.field)
+        let pick = map.pick(of: stages, stage: reference.stage, at: reference.event, field: reference.field)
         let meanings = meanings(of: pick, holding: { holding($0, over: reference) }, at: node, in: map)
         
         return meanings.map { (point: $0.point, line: map.line(of: $0.key)) }
@@ -281,7 +281,7 @@ struct StageTimeReader {
         }
         guard counted.allSatisfy({ $0.branch == branch }) else { return nil }
         
-        let pick = map.pick(of: stages, at: reference.event, field: reference.field)
+        let pick = map.pick(of: stages, stage: reference.stage, at: reference.event, field: reference.field)
         let holding = { (key: StageKey) in self.holding(key, over: reference) }
         let meanings = meanings(of: pick, holding: holding, at: node, in: map.reading(in: branch))
         let keys = Set(counted.map(\.key))
