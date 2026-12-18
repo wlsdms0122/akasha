@@ -39,8 +39,9 @@ struct StageMap {
     /// By branch and then stage, the rank node of the stage's reading there, for an entity whose stages may continue
     /// themselves.
     private let ranks: [String?: [StageKey: Int]]
-    /// By entity whose stages may split or merge, the lines of its readings.
-    private let graphs: [String: StageGraph]
+    /// By entity whose stages may split or merge, the lines of its readings by branch and stage (`StageGraph`), each
+    /// where the stops it is read over are picked for the stages that give it.
+    private let graphLines: [String: [String?: [StageKey: [StageLine]]]]
     /// By event and then entry index, the lived stretch of each participant entry with `lived`.
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
@@ -197,7 +198,7 @@ struct StageMap {
         
         var ranks: [String?: [StageKey: Int]] = [:]
         var stopRanks: [String?: [String: [String: Int]]] = [:]
-        var graphs: [String: StageGraph] = [:]
+        var graphLines: [String: [String?: [StageKey: [StageLine]]]] = [:]
         for entity in entities {
             let stages = stagesOfEntity[entity] ?? []
             let laterStages = stages.filter { froms[$0] != nil }
@@ -223,14 +224,14 @@ struct StageMap {
                 }
             }
             if isSplit || laterStages.contains(where: { (froms[$0]?.count ?? 0) > 1 }) {
-                graphs[entity] = StageGraph(
+                let graph = StageGraph(
                     stages: stages,
                     branches: branches,
                     froms: froms.filter { $0.key.entity == entity },
                     candidates: stops.compactMapValues { $0[entity] },
-                    picks: stopPicks.compactMapValues { $0[entity] },
                     holders: holders
                 )
+                graphLines[entity] = Self.lines(of: graph, picks: stopPicks.compactMapValues { $0[entity] })
             }
         }
         
@@ -247,7 +248,7 @@ struct StageMap {
         self.continuations = continuations
         self.ranks = ranks
         self.stopRanks = stopRanks
-        self.graphs = graphs
+        self.graphLines = graphLines
         self.interior = LivedStretchInterior(table: table)
         self.picks = picks
         self.stopPicks = stopPicks
@@ -359,8 +360,8 @@ struct StageMap {
     /// stages may split or merge, as `StageGraph` gives. `nil` where they are not known: in a course, a predecessor is
     /// one of several stages, or one is reached twice.
     func lines(of key: StageKey) -> [StageLine]? {
-        if let graph = graphs[key.entity] {
-            return graph.lines[branch]?[key]
+        if let lines = graphLines[key.entity] {
+            return lines[branch]?[key]
         }
         
         let stages = (stagesOfEntity[key.entity] ?? []).filter { frame(of: $0, in: branch) != nil }
@@ -890,6 +891,27 @@ struct StageMap {
         guard let second else { return .never }
         
         return first.isAtMost(second, isStrict: false)
+    }
+    
+    /// The lines of the graph, each where the stops are picked as one of the choices that give it: always where it is
+    /// the reading's only line.
+    private static func lines(
+        of graph: StageGraph,
+        picks: [String: StagePick]
+    ) -> [String?: [StageKey: [StageLine]]] {
+        graph.lines.mapValues { readings in
+            readings.mapValues { lines in
+                lines.map { line in
+                    let ways = line.choices.map { choice in
+                        TimeFormula.all(choice.sorted { $0.key < $1.key }.flatMap { stop, stage in
+                            formulas(picks[stop]?.picking(stage) ?? [])
+                        })
+                    }
+                    
+                    return StageLine(condition: lines.count == 1 ? .always : .any(ways), stages: line.stages)
+                }
+            }
+        }
     }
     
     private static func formulas(_ atoms: [TimeAtom]) -> [TimeFormula] {

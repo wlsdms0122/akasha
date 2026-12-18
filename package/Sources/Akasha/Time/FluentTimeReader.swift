@@ -151,7 +151,7 @@ struct FluentTimeReader {
                 continue
             }
             
-            let read = zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.holding($1.1)) }
+            let read = zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.conjoined($1.1)) }
             constraints += read.constraints
         }
         

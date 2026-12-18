@@ -17,7 +17,7 @@ struct StageLine {
     
     // MARK: - Public
     /// Where the line is the reading's and every one of `forms` holds.
-    func holding(_ forms: [DefinitionalForm]) -> DefinitionalForm {
+    func conjoined(_ forms: [DefinitionalForm]) -> DefinitionalForm {
         forms.reduce(DefinitionalForm(TimeConstraint(formula: condition))) { $0.and($1) }
     }
     
