@@ -125,15 +125,15 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    /// Where the fluent fails at every instant of a window, in each stage the reference may mean there, on the line of
-    /// its reading where that line is the one: before its first change it does not hold, or a change is given at or
-    /// before the window, and each start lies after the window, or a stop at or after it is given at or before the
-    /// window; or another stage holds the instants. A start or stop with more than one reading has the one whose
-    /// condition holds.
+    /// Where the fluent fails at every instant of a window, in each stage the reference reads there, in world time or
+    /// out of it (`StageTimeReader.personalReadings(of:stage:in:)`), on the line of its reading where that line is the
+    /// one: before its first change it does not hold, or a change is given at or before the window, and each start
+    /// lies after the window, or a stop at or after it is given at or before the window; or the stage is not read at
+    /// the instants. A start or stop with more than one reading has the one whose condition holds.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
-        for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
+        for reading in stageReader.personalReadings(of: fluent.entity, stage: stage, in: window) {
             let lines = map.lines(of: reading.key) ?? []
             let missed = lines.compactMap { line in
                 changes(of: fluent, on: line.stages).map { changes in
