@@ -215,83 +215,76 @@ struct StageTimeReader {
         return TimeConstraint(formula: .all(read.atoms.map { .atom($0) } + read.lags))
     }
     
-    /// The personal times a reference to `entity` may read at `node`: in the stage `stage` names, in the one an event's
-    /// single start or stop of it gives, or in any of its stages. Where the entity has more than one stage, a reference
-    /// out of world time may also read a stage's personal time at its stop, where a start in the branch is `from` that
-    /// stop.
-    func readings(of entity: String, stage: String?, at node: Int, event: String?) -> [PersonalPoint] {
-        lines(of: entity, stage: stage, at: node, event: event).map(\.point)
-    }
-    
-    /// The personal times `readings(of:stage:at:event:)` gives, each with the line of its reading (`StageMap`), `nil`
-    /// where that is not known.
+    /// The personal times a proposition's reference to `entity` may read at `node`, each with the line of its reading
+    /// (`StageMap`), `nil` where that is not known: in the stage `stage` names, or as `meanings(of:holding:at:in:)`
+    /// gives where it may mean more than one.
     func lines(
         of entity: String,
         stage: String?,
-        at node: Int,
-        event: String?
+        at node: Int
     ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
-        let stages = map.stages(meant: entity, stage: stage, at: event)
-        var lines = stages.flatMap { key in
-            let line = map.line(of: key)
-            
-            return map.personal(at: node, in: key).map { (point: $0, line: line) }
-        }
-        if stage == nil, stages.count > 1 {
-            lines += stages.flatMap { key in
-                guard let frame = map.frames[key], let stop = frame.stop, map.isContinued(key) else {
-                    return [(point: PersonalPoint, line: [String?: Set<StageKey>]?)]()
-                }
-                
-                let line = map.line(of: key)
-                
-                return map.lastOrigins(of: key, in: map.branch).map { last in
-                    (point: PersonalPoint(node: stop, origin: last.origin, condition: last.condition), line: line)
-                }
-            }
-        }
+        let stages = map.stages(meant: entity, stage: stage, at: nil)
+        guard stage == nil, stages.count > 1 else { return lines(of: stages, at: node) }
         
-        return lines
+        let pick = StagePick(stages: stages, node: nil)
+        let meanings = meanings(of: pick, holding: { map.holding($0, from: node, to: node) }, at: node, in: map)
+        
+        return meanings.map { (point: $0.point, line: map.line(of: $0.key)) }
     }
     
-    /// The personal times a reference to `entity` in `event` may read at `node` in the readings of `line` it counts
-    /// in: each a stage it may mean, read in a branch the event holds in. None where it counts in no reading of the
-    /// line, and `nil` where that is not known: a stage it may mean is on the line in more than one branch, one is on
-    /// it and another is not, or it may mean none.
+    /// The personal times the reference may read at `node`, each with the line of its reading, as
+    /// `readings(of:at:on:)` gives them before the line.
+    func lines(
+        of reference: EventReference,
+        at node: Int
+    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+        let stages = map.stages(meant: reference.entity, stage: reference.stage, at: reference.event)
+        guard isPicked(reference, among: stages) else { return lines(of: stages, at: node) }
+        
+        let pick = map.pick(of: stages, at: reference.event, field: reference.field)
+        let meanings = meanings(of: pick, holding: { holding($0, over: reference) }, at: node, in: map)
+        
+        return meanings.map { (point: $0.point, line: map.line(of: $0.key)) }
+    }
+    
+    /// The personal times the reference may read at `node` in the readings of `line`, in a branch its event holds in,
+    /// and where it is absent from them: where the history picks among its stages, as `meanings(of:holding:at:in:)`
+    /// gives, absent where the pick is off the line. `nil` where not known: it may mean none, a stage on the line in
+    /// two branches, stages on it in different branches, or, with no pick, one on it and another not.
     func readings(
-        of entity: String,
-        stage: String?,
+        of reference: EventReference,
         at node: Int,
-        event: String,
         on line: [String?: Set<StageKey>]
-    ) -> [PersonalPoint]? {
-        let stages = map.stages(meant: entity, stage: stage, at: event)
-        let held = map.branches(of: event)
-        var counted: [(key: StageKey, branch: String?, frame: StageFrame)] = []
+    ) -> (readings: [PersonalPoint], absent: TimeConstraint)? {
+        let stages = map.stages(meant: reference.entity, stage: reference.stage, at: reference.event)
+        let held = map.branches(of: reference.event)
+        var counted: [(key: StageKey, branch: String?)] = []
         for key in stages {
             let branches = held.filter { line[$0]?.contains(key) == true }
             guard branches.count <= 1 else { return nil }
             
-            if let branch = branches.first, let frame = map.frame(of: key, in: branch) {
-                counted.append((key: key, branch: branch, frame: frame))
+            if let branch = branches.first, map.frame(of: key, in: branch) != nil {
+                counted.append((key: key, branch: branch))
             }
         }
-        guard !stages.isEmpty, counted.isEmpty || counted.count == stages.count else { return nil }
-        
-        var readings = counted.flatMap { map.reading(in: $0.branch).personal(at: node, in: $0.key) }
-        if stage == nil, stages.count > 1 {
-            readings += counted.flatMap { counted in
-                guard let stop = counted.frame.stop, map.reading(in: counted.branch).isContinued(counted.key) else {
-                    return [PersonalPoint]()
-                }
-                
-                return map.lastOrigins(of: counted.key, in: counted.branch).map { last in
-                    PersonalPoint(node: stop, origin: last.origin, condition: last.condition)
-                }
-            }
+        guard !stages.isEmpty else { return nil }
+        guard isPicked(reference, among: stages), let branch = counted.first.map(\.branch) else {
+            guard counted.isEmpty || counted.count == stages.count else { return nil }
+            
+            let readings = counted.flatMap { map.reading(in: $0.branch).personal(at: node, in: $0.key) }
+            
+            return (readings: readings, absent: .never)
         }
+        guard counted.allSatisfy({ $0.branch == branch }) else { return nil }
         
-        return readings
+        let pick = map.pick(of: stages, at: reference.event, field: reference.field)
+        let holding = { (key: StageKey) in self.holding(key, over: reference) }
+        let meanings = meanings(of: pick, holding: holding, at: node, in: map.reading(in: branch))
+        let keys = Set(counted.map(\.key))
+        let readings = meanings.filter { keys.contains($0.key) }.map(\.point)
+        let off = meanings.filter { !keys.contains($0.key) }.map(\.point.condition)
+        
+        return (readings: readings, absent: TimeConstraint(formula: .any(off)))
     }
     
     /// A time `at` or a span is read at a node of its own placed in it, which holds where some instant of it does. Its
@@ -705,6 +698,105 @@ struct StageTimeReader {
         }
         
         return groups
+    }
+    
+    /// The personal times a reference meaning one of `stages` reads at `node`, in each, with the line of its reading.
+    private func lines(
+        of stages: [StageKey],
+        at node: Int
+    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+        stages.flatMap { key in
+            let line = map.line(of: key)
+            
+            return map.personal(at: node, in: key).map { (point: $0, line: line) }
+        }
+    }
+    
+    /// Whether the reference means a stage that holds it, one the history picks, as it has no `stage`, the event holds
+    /// no single start or stop of its entity, and it may mean more than one.
+    private func isPicked(_ reference: EventReference, among stages: [StageKey]) -> Bool {
+        reference.stage == nil && !map.fixesStage(of: reference.entity, at: reference.event) && stages.count > 1
+    }
+    
+    /// Where the stage holds the reference's instants in every branch its event holds in.
+    private func holding(_ key: StageKey, over reference: EventReference) -> [TimeAtom] {
+        map.branches(of: reference.event).flatMap { branch in
+            map.holding(key, in: branch, from: reference.from, to: reference.to)
+        }
+    }
+    
+    /// What a reference that may mean any of the pick's stages reads at `node`, in the branch `map` reads, each
+    /// alternative with its stage: the personal time of a stage `holding` holds, where the pick names it, and where
+    /// none is so held, that of the entity out of world time (`outside(among:at:in:)`).
+    private func meanings(
+        of pick: StagePick,
+        holding: (StageKey) -> [TimeAtom],
+        at node: Int,
+        in map: StageMap
+    ) -> [(point: PersonalPoint, key: StageKey)] {
+        var meanings: [(point: PersonalPoint, key: StageKey)] = []
+        for key in pick.stages {
+            let held = (pick.picking(key) + holding(key)).map { TimeFormula.atom($0) }
+            for personal in map.personal(at: node, in: key) {
+                let condition = TimeFormula.all([personal.condition] + held)
+                let point = PersonalPoint(node: node, origin: personal.origin, condition: condition)
+                meanings.append((point: point, key: key))
+            }
+        }
+        let held = TimeConstraint(alternatives: pick.stages.map(holding)).negation().formula
+        let outside = outside(among: pick.stages, at: node, in: map).map { read in
+            let point = read.point
+            let condition = TimeFormula.all([held, point.condition])
+            
+            return (point: PersonalPoint(node: point.node, origin: point.origin, condition: condition), key: read.key)
+        }
+        
+        return meanings + outside
+    }
+    
+    /// What the entity reads at `node` out of world time, among `stages`: the stage, of those whose stop is not later
+    /// than `node`, with the most personal time at its stop, the first where several have as much; at its stop where
+    /// a start in the branch is `from` the stop, else grown by the time since. Where no stop is that early, the first
+    /// stage run back with world time. Each alternative holds where it is the one read.
+    private func outside(
+        among stages: [StageKey],
+        at node: Int,
+        in map: StageMap
+    ) -> [(point: PersonalPoint, key: StageKey)] {
+        let stops = stages.compactMap { key in map.frames[key]?.stop.map { (key: key, node: $0) } }
+        let atStops = stops.map { stop in
+            map.lastOrigins(of: stop.key, in: map.branch).map { last in
+                PersonalPoint(node: stop.node, origin: last.origin, condition: last.condition)
+            }
+        }
+        var outside: [(point: PersonalPoint, key: StageKey)] = []
+        for (index, stop) in stops.enumerated() {
+            let reached = TimeFormula.atom(.difference(from: node, to: stop.node, most: Bound(0)))
+            let isContinued = map.isContinued(stop.key)
+            for at in atStops[index] {
+                var greatest = [at.condition, reached]
+                for (other, otherStop) in stops.enumerated() where other != index {
+                    let later = TimeFormula.atom(.difference(
+                        from: otherStop.node,
+                        to: node,
+                        most: Bound(0, isStrict: true)
+                    ))
+                    let less = atStops[other].map { $0.isAtMost(at, isStrict: other < index).formula }
+                    greatest.append(.any([later] + less))
+                }
+                let read = isContinued ? at.node : node
+                let point = PersonalPoint(node: read, origin: at.origin, condition: .all(greatest))
+                outside.append((point: point, key: stop.key))
+            }
+        }
+        if let first = stages.first, let frame = map.frames[first] {
+            let early = stops.map { stop in
+                TimeFormula.atom(.difference(from: stop.node, to: node, most: Bound(0, isStrict: true)))
+            }
+            outside.append((point: PersonalPoint(node: node, origin: frame.origin, condition: .all(early)), key: first))
+        }
+        
+        return outside
     }
     
     /// The stages of the place in the branch `map` reads.
