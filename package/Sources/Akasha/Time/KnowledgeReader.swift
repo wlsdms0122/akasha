@@ -386,10 +386,14 @@ struct KnowledgeReader {
             guard let line, let found = points(line) else { return unknown }
             
             let meant = TimeConstraint(formula: reading.condition)
-            guard let own = found.first(where: { $0.lapse == node }) else {
+            // The start counts once in each branch of the line its event holds in, and is absent where it is in none.
+            let owns = found.filter { $0.lapse == node }
+            guard let own = owns.first else {
                 reads.append((happens: [.never], fails: meant))
                 continue
             }
+            
+            let absent = owns.dropFirst().reduce(own.absent) { $0.and($1.absent) }
             
             let others = found.filter { $0.kind != .way && $0.lapse != node }.map { point in
                 (readings: point.readings.map { Optional($0) }, given: point.given, absent: point.absent)
@@ -398,7 +402,7 @@ struct KnowledgeReader {
                 .happening(among: others)
             reads.append((
                 happens: [meant] + happening.happens + [own.given],
-                fails: meant.and(happening.fails.or(own.absent))
+                fails: meant.and(happening.fails.or(absent))
             ))
         }
         
