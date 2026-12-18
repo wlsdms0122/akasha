@@ -18,6 +18,14 @@
    "status": 0,
    "answer": "truth-h1-heal-answer.json",
    "limits_reached": []
+  },
+  {
+   "ask": "claims",
+   "input": "claims-oda-h1.json",
+   "with": "with-belief.json",
+   "status": 0,
+   "answer": "claims-oda-h1-answer.json",
+   "limits_reached": []
   }
  ]
 }
