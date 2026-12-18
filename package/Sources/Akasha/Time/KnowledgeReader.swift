@@ -913,9 +913,10 @@ struct KnowledgeReader {
             source: RecordValue? = nil,
             lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
-            guard let read = stageReader.readings(of: reference, at: node, on: line) else { return false }
+            guard let reads = stageReader.readings(of: reference, at: node, on: line) else { return false }
             
-            if !read.readings.isEmpty {
+            let counted = reads.filter { !$0.readings.isEmpty }
+            for read in counted {
                 points.append(KnowingPoint(
                     kind: kind,
                     readings: read.readings,
@@ -924,6 +925,8 @@ struct KnowledgeReader {
                     source: source,
                     lapse: lapse
                 ))
+            }
+            if !counted.isEmpty {
                 definitions += given.definitions + absent.definitions
             }
             
@@ -1065,12 +1068,12 @@ struct KnowledgeReader {
                     from: table.node(.event(id, .start)),
                     to: end
                 )
-                guard let read = stageReader.readings(of: reference, at: end, on: line) else {
+                guard let reads = stageReader.readings(of: reference, at: end, on: line) else {
                     return nil
                 }
                 
-                if !read.readings.isEmpty {
-                    let source = source(id, field: "effects", index: index)
+                let source = source(id, field: "effects", index: index)
+                for read in reads where !read.readings.isEmpty {
                     points.append(KnowingPoint(
                         kind: ends ? .stop : .start,
                         readings: read.readings,

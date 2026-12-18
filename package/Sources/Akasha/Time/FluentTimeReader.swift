@@ -347,16 +347,16 @@ struct FluentTimeReader {
                     from: table.node(.event(id, .start)),
                     to: end
                 )
-                guard let read = stageReader.readings(of: reference, at: end, on: line) else { return nil }
+                guard let reads = stageReader.readings(of: reference, at: end, on: line) else { return nil }
                 
-                if !read.readings.isEmpty {
-                    let value = written.indices.contains(index) ? written[index] : .null
-                    var lapse: (node: Int, lasts: RecordValue)?
-                    if isStart, effect.lasts != nil, case let .object(object) = value, let lasts = object["lasts"] {
-                        let source = RecordValue(id: id, field: pointer.appending("lasts"), value: lasts)
-                        lapse = (node: table.node(.lapse(id, effect: index)), lasts: source)
-                    }
-                    let source = RecordValue(id: id, field: pointer, value: value)
+                let value = written.indices.contains(index) ? written[index] : .null
+                var lapse: (node: Int, lasts: RecordValue)?
+                if isStart, effect.lasts != nil, case let .object(object) = value, let lasts = object["lasts"] {
+                    let source = RecordValue(id: id, field: pointer.appending("lasts"), value: lasts)
+                    lapse = (node: table.node(.lapse(id, effect: index)), lasts: source)
+                }
+                let source = RecordValue(id: id, field: pointer, value: value)
+                for read in reads where !read.readings.isEmpty {
                     changes.append(FluentChange(
                         isStart: isStart,
                         readings: read.readings,
