@@ -460,9 +460,9 @@ struct KnowledgeReader {
         for entity in entities where !except.contains(entity) {
             for key in map.stages(meant: entity, stage: nil, at: nil) {
                 let holding = TimeConstraint(map.holding(key, from: point.node, to: point.node))
+                let personal = map.personal(at: point.node, in: key)
                 let read = map.lines(of: key).flatMap { lines in
                     lines.reduce(TimeConstraint?.some(.never)) { read, line in
-                        let personal = map.personal(at: point.node, in: key)
                         let value = personal.reduce(TimeConstraint?.some(.never)) { value, personal in
                             guard let value, let read = fluent(entity, personal, line.stages) else { return nil }
                             
@@ -532,7 +532,7 @@ struct KnowledgeReader {
             if !lines.isEmpty, missed.count == lines.count {
                 forms = lines.count == 1
                     ? missed[0]
-                    : [zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.holding($1.1)) }]
+                    : [zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.conjoined($1.1)) }]
             }
             for form in forms {
                 let outside = form.or(reading.others)

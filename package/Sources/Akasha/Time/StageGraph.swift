@@ -5,23 +5,23 @@
 
 /// The lines of each reading of one entity's stages where they may split or merge. Each choice of a stage for every
 /// stop a start is `from` is read on its own, leaving out one that gives a reading two stops or makes one continue
-/// itself, as no history makes it; a line holds where the stops' picks are one of the choices that give it. None past
-/// `stage_choices` choices, where no choice is left, or where the branch a stop is read in is not known.
+/// itself, as no history makes it. None past `stage_choices` choices, where no choice is left, or where the branch a
+/// stop is read in is not known.
 struct StageGraph {
     // MARK: - Property
-    /// By branch and then stage, the lines of the stage's reading there. Absent where they are not known.
-    let lines: [String?: [StageKey: [StageLine]]]
+    /// By branch and then stage, the lines of the stage's reading there, each with the choices that give it: by stop
+    /// with more than one candidate, the stage it belongs to. Absent where they are not known.
+    let lines: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]]
     
     // MARK: - Initializer
     /// `stages` are the entity's stages, `froms` by later stage the events of the stops its start is `from`,
-    /// `candidates` by the event of each stop of the entity the stages it may belong to, `picks` by the event of each
-    /// stop with more than one the pick among them, and `holders` by event the branches it holds in.
+    /// `candidates` by the event of each stop of the entity the stages it may belong to, and `holders` by event the
+    /// branches it holds in.
     init(
         stages: [StageKey],
         branches: [String?],
         froms: [StageKey: [String]],
         candidates: [String: [StageKey]],
-        picks: [String: StagePick],
         holders: [String: [String?]]
     ) {
         var readings: [(branch: String?, key: StageKey)] = []
@@ -60,18 +60,16 @@ struct StageGraph {
             }
         }
         
-        // By branch and stage, each line of the reading with the choices of the open stops that give it.
-        var found: [String?: [StageKey: [(line: [String?: Set<StageKey>], ways: [TimeFormula])]]] = [:]
+        var found: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]] = [:]
         for choice in 0..<count {
             var chosen = candidates.compactMapValues { $0.count == 1 ? $0[0] : nil }
-            var way: [TimeFormula] = []
+            var way: [String: StageKey] = [:]
             var rest = choice
             for (stop, stages) in open {
-                let stage = stages[rest % stages.count]
-                chosen[stop] = stage
-                way += (picks[stop]?.picking(stage) ?? []).map { .atom($0) }
+                way[stop] = stages[rest % stages.count]
                 rest /= stages.count
             }
+            chosen.merge(way) { _, open in open }
             guard
                 !Self.holdsTwoStops(chosen, holders: holders),
                 let lines = Self.lines(of: readings, continued: continued, chosen: chosen)
@@ -83,20 +81,15 @@ struct StageGraph {
                 guard let line = lines[reading.branch]?[reading.key] else { continue }
                 
                 var given = found[reading.branch]?[reading.key] ?? []
-                if let index = given.firstIndex(where: { $0.line == line }) {
-                    given[index].ways.append(.all(way))
+                if let index = given.firstIndex(where: { $0.stages == line }) {
+                    given[index].choices.append(way)
                 } else {
-                    given.append((line: line, ways: [.all(way)]))
+                    given.append((stages: line, choices: [way]))
                 }
                 found[reading.branch, default: [:]][reading.key] = given
             }
         }
-        
-        self.lines = found.mapValues { readings in
-            readings.mapValues { given in
-                given.map { StageLine(condition: given.count == 1 ? .always : .any($0.ways), stages: $0.line) }
-            }
-        }
+        self.lines = found
     }
     
     // MARK: - Public
