@@ -3,9 +3,10 @@
 //  Akasha
 //
 
-/// The stage a reference means in a history, among `stages`, the ones it may mean. Where it may mean more than one,
-/// `node`'s distance after node 0 names it: the i-th of `stages` after i - 1 and at most i. Every reading of the
-/// reference reads that node, so all read one stage.
+/// The stage a reference means in a history, among `stages`, the ones it may mean. Where it may mean more than one
+/// and is read more than once, `node`'s distance after node 0 names it: the i-th of `stages` after i - 1 and at most
+/// i, so every reading reads one stage. A reference read once, as a proposition's, has no node: its one reading may
+/// read any of them.
 struct StagePick: Equatable {
     // MARK: - Property
     let stages: [StageKey]

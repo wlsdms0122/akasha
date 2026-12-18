@@ -381,11 +381,13 @@ struct KnowledgeReader {
             from: table.node(.event(event, .start)),
             to: end
         )
-        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let found = points(line) else { return unknown }
+            
+            let meant = TimeConstraint(formula: reading.condition)
             guard let own = found.first(where: { $0.lapse == node }) else {
-                read.append((happens: [.never], fails: .always))
+                reads.append((happens: [.never], fails: meant))
                 continue
             }
             
@@ -394,10 +396,13 @@ struct KnowledgeReader {
             }
             let happening = Lapse(start: reading, point: reading.moved(to: node))
                 .happening(among: others)
-            read.append((happens: happening.happens + [own.given], fails: happening.fails.or(own.absent)))
+            reads.append((
+                happens: [meant] + happening.happens + [own.given],
+                fails: meant.and(happening.fails.or(own.absent))
+            ))
         }
         
-        return Lapse.joined(read)
+        return Lapse.joined(reads)
     }
     
     /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
@@ -423,7 +428,7 @@ struct KnowledgeReader {
         for (reading, line) in lines {
             guard let line, let read = fluent(entity, reading, line) else { return [.unknown] }
             
-            value = value.or(read)
+            value = value.or(TimeConstraint(formula: reading.condition).and(read))
         }
         var result = truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
         guard !result.isAlways else { return [] }

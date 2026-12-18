@@ -65,7 +65,8 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
             
-            result = result.or(value(at: reading, changes: changes, initial: initial, isNegated: isNegated))
+            let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
+            result = result.or(TimeConstraint(formula: reading.condition).and(value))
         }
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -106,26 +107,28 @@ struct FluentTimeReader {
             from: table.node(.event(event, .start)),
             to: end
         )
-        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let changes = changes(of: fluent, on: line) else {
                 return (happens: [.unknown], fails: [.unknown])
             }
             
             let lapse = Lapse(start: reading, point: reading.moved(to: node))
-            read.append(lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
+            let happening = lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
                 (readings: change.readings, given: TimeConstraint.always, absent: change.absent)
-            }))
+            })
+            let meant = TimeConstraint(formula: reading.condition)
+            reads.append((happens: [meant] + happening.happens, fails: meant.and(happening.fails)))
         }
         
-        return Lapse.joined(read)
+        return Lapse.joined(reads)
     }
     
     // MARK: - Private
     /// Where the fluent fails at every instant of a window, in each stage the reference may mean there: before its
     /// first change it does not hold, or a change is given at or before the window, and each start lies after the
     /// window, or a stop at or after it is given at or before the window; or another stage holds the instants. A start
-    /// or stop with more than one reading may have any of them, each a choice the constraint reads on its own.
+    /// or stop with more than one reading has the one whose condition holds.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
@@ -163,14 +166,18 @@ struct FluentTimeReader {
                     continue
                 }
                 
+                var stretch = DefinitionalForm(start.absent)
                 for startReading in start.readings {
-                    stretches += missed(
+                    let read = missed(
                         from: [startReading],
-                        absent: start.absent,
+                        absent: .never,
                         ends: stops + lapses(cutting: index, at: startReading, among: changes),
                         isEndedEarlier: false
                     )
+                    let meant = DefinitionalForm(TimeConstraint(formula: startReading?.condition ?? .always))
+                    stretch = stretch.or(read.reduce(meant) { $0.and($1) })
                 }
+                stretches.append(stretch)
             }
             for stretch in stretches {
                 constraints += stretch.or(reading.others).constraints
