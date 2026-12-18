@@ -1,0 +1,122 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "Nell's fused stage is scarred in year 7",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "nell",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_fuse",
+    "at": {
+     "at": {
+      "year": 7
+     }
+    }
+   }
+  },
+  {
+   "label": "Nell's fused stage is not scarred in year 7",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "nell",
+      "key": "scar",
+      "value": true
+     },
+     "stage": "ev_fuse",
+     "at": {
+      "at": {
+       "year": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Nell's first stage is scarred in year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "nell",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_born",
+    "at": {
+     "at": {
+      "year": 4
+     }
+    }
+   }
+  },
+  {
+   "label": "Nell's fused stage knows the secret of year 2 in year 7",
+   "proposition": {
+    "knows": {
+     "entity": "nell",
+     "stage": "ev_fuse",
+     "event": "ev_secret",
+     "at": "ev_late"
+    }
+   }
+  },
+  {
+   "label": "Ren's merged stage is scarred in year 7",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_m",
+    "at": {
+     "at": {
+      "year": 7
+     }
+    }
+   }
+  },
+  {
+   "label": "Ren's merged stage is not scarred in year 7",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "ren",
+      "key": "scar",
+      "value": true
+     },
+     "stage": "ev_m",
+     "at": {
+      "at": {
+       "year": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Ren's half b is scarred in year 4",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "scar",
+     "value": true
+    },
+    "stage": "ev_b",
+    "at": {
+     "at": {
+      "year": 4
+     }
+    }
+   }
+  }
+ ]
+}
