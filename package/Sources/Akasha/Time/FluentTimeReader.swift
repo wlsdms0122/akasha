@@ -125,66 +125,90 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    /// Where the fluent fails at every instant of a window, in each stage the reference may mean there: before its
-    /// first change it does not hold, or a change is given at or before the window, and each start lies after the
-    /// window, or a stop at or after it is given at or before the window; or another stage holds the instants. A start
-    /// or stop with more than one reading has the one whose condition holds.
+    /// Where the fluent fails at every instant of a window, in each stage the reference may mean there, on the line of
+    /// its reading where that line is the one: before its first change it does not hold, or a change is given at or
+    /// before the window, and each start lies after the window, or a stop at or after it is given at or before the
+    /// window; or another stage holds the instants. A start or stop with more than one reading has the one whose
+    /// condition holds.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
         for reading in stageReader.readings(of: fluent.entity, stage: stage, in: window) {
-            guard let line = map.line(of: reading.key), let changes = changes(of: fluent, on: line) else {
+            let lines = map.lines(of: reading.key) ?? []
+            let missed = lines.compactMap { line in
+                changes(of: fluent, on: line.stages).map { changes in
+                    stretches(of: changes, initial: initial, in: reading.key, over: reading.window).map {
+                        $0.or(reading.others)
+                    }
+                }
+            }
+            guard !lines.isEmpty, missed.count == lines.count else {
                 constraints.append(.unknown)
                 continue
             }
+            guard lines.count > 1 else {
+                constraints += missed[0].flatMap(\.constraints)
+                continue
+            }
             
-            func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
-                changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
-            }
-            func missed(
-                from starts: [PersonalPoint?],
-                absent: TimeConstraint,
-                ends: [(reading: PersonalPoint?, given: TimeConstraint)],
-                isEndedEarlier: Bool
-            ) -> [DefinitionalForm] {
-                map.misses(
-                    reading.window,
-                    in: reading.key,
-                    from: starts,
-                    absent: absent,
-                    ends: ends,
-                    isEndedEarlier: isEndedEarlier,
-                    reader: reader
-                )
-            }
-            let stops = ends(changes.filter { !$0.isStart })
-            var stretches = missed(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
-            let hasLapse = changes.contains { $0.lapse != nil }
-            for (index, start) in changes.enumerated() where start.isStart {
-                guard hasLapse else {
-                    stretches += missed(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
-                    continue
-                }
-                
-                var stretch = DefinitionalForm(start.absent)
-                for startReading in start.readings {
-                    let read = missed(
-                        from: [startReading],
-                        absent: .never,
-                        ends: stops + lapses(cutting: index, at: startReading, among: changes),
-                        isEndedEarlier: false
-                    )
-                    let meant = DefinitionalForm(TimeConstraint(formula: startReading?.condition ?? .always))
-                    stretch = stretch.or(read.reduce(meant) { $0.and($1) })
-                }
-                stretches.append(stretch)
-            }
-            for stretch in stretches {
-                constraints += stretch.or(reading.others).constraints
-            }
+            let read = zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.holding($1.1)) }
+            constraints += read.constraints
         }
         
         return constraints
+    }
+    
+    /// Where the fluent, changing as `changes` give, misses the window in the stage, one form for the stretch before
+    /// its first change and one for each start.
+    private func stretches(
+        of changes: [FluentChange],
+        initial: TimeConstraint,
+        in key: StageKey,
+        over window: StageWindow
+    ) -> [DefinitionalForm] {
+        func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
+            changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
+        }
+        func missed(
+            from starts: [PersonalPoint?],
+            absent: TimeConstraint,
+            ends: [(reading: PersonalPoint?, given: TimeConstraint)],
+            isEndedEarlier: Bool
+        ) -> [DefinitionalForm] {
+            map.misses(
+                window,
+                in: key,
+                from: starts,
+                absent: absent,
+                ends: ends,
+                isEndedEarlier: isEndedEarlier,
+                reader: reader
+            )
+        }
+        let stops = ends(changes.filter { !$0.isStart })
+        var stretches = missed(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
+        let hasLapse = changes.contains { $0.lapse != nil }
+        for (index, start) in changes.enumerated() where start.isStart {
+            guard hasLapse else {
+                stretches += missed(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
+                continue
+            }
+            
+            var stretch = DefinitionalForm(start.absent)
+            for startReading in start.readings {
+                let read = missed(
+                    from: [startReading],
+                    absent: .never,
+                    ends: stops + lapses(cutting: index, at: startReading, among: changes),
+                    isEndedEarlier: false
+                )
+                let meant = DefinitionalForm(TimeConstraint(formula: startReading?.condition ?? .always))
+                stretch = stretch.or(read.reduce(meant) { $0.and($1) })
+            }
+            stretches.append(stretch)
+        }
+        
+        return stretches
     }
     
     /// The lapses that end the stretch from the start at `index` of `changes`, read as `reading`: its own, and that of

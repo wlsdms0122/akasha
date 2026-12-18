@@ -228,6 +228,7 @@ struct StageMap {
                     branches: branches,
                     froms: froms.filter { $0.key.entity == entity },
                     candidates: stops.compactMapValues { $0[entity] },
+                    picks: stopPicks.compactMapValues { $0[entity] },
                     holders: holders
                 )
             }
@@ -354,10 +355,10 @@ struct StageMap {
         lags[branch]?[event]?[entity]
     }
     
-    /// The line of the stage's reading in `branch`: by branch, the stages whose readings there are on it. `nil` where
-    /// it is not known: in a course, a predecessor is one of several stages, or one is reached twice; where the stages
-    /// may split or merge, as `StageGraph` gives.
-    func line(of key: StageKey) -> [String?: Set<StageKey>]? {
+    /// The lines of the stage's reading in `branch`, each where its condition holds: one in a course, and where the
+    /// stages may split or merge, as `StageGraph` gives. `nil` where they are not known: in a course, a predecessor is
+    /// one of several stages, or one is reached twice.
+    func lines(of key: StageKey) -> [StageLine]? {
         if let graph = graphs[key.entity] {
             return graph.lines[branch]?[key]
         }
@@ -392,7 +393,7 @@ struct StageMap {
             line[current.branch, default: []].insert(current.key)
         }
         
-        return line
+        return [StageLine(condition: .always, stages: line)]
     }
     
     /// Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
