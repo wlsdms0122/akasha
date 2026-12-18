@@ -131,127 +131,28 @@ struct RecordTimeReader {
         return containment.run(of: mover)
     }
     
+    /// The record's points and constraints, each read through the stops (`StageMap.reading(_:)`).
     func read(_ record: CanonRecord) -> RecordTime? {
-        switch record.form {
-        case let .event(event):
-            return read(event, of: record)
-            
-        case let .calendar(calendar):
-            return read(calendar, of: record)
-            
-        case let .statement(statement):
-            return read(statement, of: record)
-            
-        case .recurrence:
-            return RecordTime(
-                id: record.id,
-                constrainingValues: constrainingValues(record, fields: ["first", "every", "until"]),
-                points: [.recurrence(record.id)],
-                constraints: recurrences.constraints(of: record.id)
+        read(form: record).map { time in
+            RecordTime(
+                id: time.id,
+                constrainingValues: time.constrainingValues,
+                points: time.points,
+                constraints: time.constraints.map(map.reading)
             )
-            
-        default:
-            return nil
         }
     }
     
-    /// The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
-    /// `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
-    /// every branch. Outside a window is one of several alternatives. Each set of constraints holds in every history
-    /// where the proposition holds, or fails where negated; a condition the atoms cannot state is carried as
-    /// `.unknown`, so a placement found does not prove such a history.
+    /// The constraints a proposition read in `branch` makes in one history, or its negation, as
+    /// `proposition(_:isNegated:in:)` gives them, each read through the stops (`StageMap.reading(_:)`).
     func constraints(of proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
-        switch proposition {
-        case let .when(point, time):
-            let node = reader.node(of: point)
-            
-            return holding(node, in: reader.windows(of: time, for: node), isNegated: isNegated)
-            
-        case let .elapsed(from, to, value):
-            let node = reader.node(of: to)
-            
-            return holding(node, in: [reader.window(placing: value, after: from, for: node)], isNegated: isNegated)
-            
-        case let .precedes(earlier, later):
-            let end = table.node(.event(earlier, .end))
-            let start = table.node(.event(later, .start))
-            
-            return isNegated
-                ? [TimeConstraint([.difference(from: end, to: start, most: Bound(0, isStrict: true))])]
-                : [TimeConstraint([.difference(from: start, to: end, most: Bound(0))])]
-            
-        case let .not(inner):
-            return constraints(of: inner, isNegated: !isNegated, in: branch)
-            
-        case let .holdsIn(named, inner):
-            return constraints(of: inner, isNegated: isNegated, in: named)
-            
-        case let .exists(entity, stage, at):
-            let reader = whereaboutsReaders[branch]
-            
-            return reader?.existing(entity, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
-            
-        case .age, .lived:
-            return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
-            
-        case .did, .says:
-            return eventReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
-            
-        case let .fluent(fluent, stage, at):
-            let reader = fluentReaders[branch]
-            
-            return reader?.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
-            
-        case let .located(entity, stage, place, at):
-            return whereaboutsReaders[branch]?.constraints(
-                of: entity,
-                stage: stage,
-                place: place,
-                at: at,
-                isNegated: isNegated
-            ) ?? [.unknown]
-            
-        case let .knows(entity, stage, knowledge, at, except):
-            guard let knowledgeReader = knowledgeReaders[branch] else { return [.unknown] }
-            
-            // The known proposition's constraint combines under the reading's connectives; its definitions hold beside.
-            var truth: DefinitionalForm?
-            if case let .proposition(inner) = knowledge {
-                truth = DefinitionalForm(conjunction: constraints(of: inner, isNegated: isNegated, in: branch))
-            }
-            
-            return knowledgeReader.constraints(
-                of: entity,
-                stage: stage,
-                knowledge: knowledge,
-                at: at,
-                except: except ?? [],
-                truth: truth?.constraint,
-                isNegated: isNegated
-            ) + (truth?.definitions ?? [])
-            
-        case let .believes(entity, stage, that, at, except):
-            return knowledgeReaders[branch]?.constraints(
-                of: entity,
-                stage: stage,
-                believing: that,
-                at: at,
-                except: except ?? [],
-                isNegated: isNegated
-            ) ?? [.unknown]
-            
-        case let .text(_, .some(truth)):
-            return truth != isNegated ? [] : [.never]
-            
-        case let .text(text, nil):
-            return [choices.reading(in: branch).text(text, isNegated: isNegated)]
-        }
+        self.proposition(proposition, isNegated: isNegated, in: branch).map(map.reading)
     }
     
     /// Where the two stays of the stage fail `travel` in one history read in `branch`, or, negated, where they do not
     /// (`WhereaboutsReader.travelling(_:of:isNegated:)`); `.unknown` where it is not read.
     func travelling(_ pair: StayPair, of key: StageKey, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
-        whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]
+        (whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]).map(map.reading)
     }
     
     /// Where a trip between the two stays of the stage has a travel time of at most `most`, given by `route` where one
@@ -263,7 +164,7 @@ struct RecordTimeReader {
         by route: Int?,
         in branch: String?
     ) -> [TimeConstraint] {
-        whereaboutsReaders[branch]?.carrying(pair, of: key, within: most, by: route) ?? [.unknown]
+        (whereaboutsReaders[branch]?.carrying(pair, of: key, within: most, by: route) ?? [.unknown]).map(map.reading)
     }
     
     /// Where the lapse of `effect`, at `index` of the event, happens for what it stops, read in `branch`, and where it
@@ -273,6 +174,61 @@ struct RecordTimeReader {
         of effect: Effect,
         at event: String,
         index: Int,
+        knowing: Knowledge?,
+        in branch: String?
+    ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        let read = lapse(of: effect, at: event, effect: index, knowing: knowing, in: branch)
+        
+        return (happens: read.happens.map(map.reading), fails: read.fails.map(map.reading))
+    }
+    
+    
+    /// What `read` gives, the positions its readings read, the rules they make and the splits of a course they read
+    /// beyond the records' made for it alone: the readings of one search read one position at one instant and one
+    /// course, and each search starts from the records'.
+    func scoped<Result>(_ read: () -> Result) -> Result {
+        book.scoped { map.scoped(read) }
+    }
+    
+    /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
+    /// reads lies (`PositionBook`), and the choices made while reading them for what no record reads.
+    func noting(
+        _ proposition: Proposition,
+        isNegated: Bool,
+        in branch: String?
+    ) -> (constraints: [TimeConstraint], made: [Choice]) {
+        let noted = choices.noting { book.noting { constraints(of: proposition, isNegated: isNegated, in: branch) } }
+        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
+        // those the records read do.
+        return (constraints: noted.result.result + noted.result.allowed.map(map.reading), made: noted.made)
+    }
+    
+    /// Each change of what the proposition reads, a `fluent` its fluent and a `knows` or `believes` of an entity its
+    /// knowing or believing, each lapse, and no change, with where it is the last at or before the instant the
+    /// proposition reads it at in `branch` (`FluentTimeReader`, `KnowledgeReader`); `nil` where it is not read.
+    func lastChanges(of proposition: Proposition, in branch: String?) -> [LastChange]? {
+        lastChangesRead(of: proposition, in: branch)?.map { last in
+            LastChange(change: last.change, cases: last.cases.map { $0.map(map.reading) })
+        }
+    }
+    
+    /// The choices the records read in `branch`.
+    func choices(in branch: String?) -> [Choice] {
+        choices.reading(in: branch).choices
+    }
+    
+    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`; `.unknown` where it is
+    /// not read.
+    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
+        map.reading(stageReaders[branch]?.stopping(entity, at: event, as: key) ?? .unknown)
+    }
+    
+    // MARK: - Private
+    /// The lapse `lapse(of:at:index:knowing:in:)` reads.
+    private func lapse(
+        of effect: Effect,
+        at event: String,
+        effect index: Int,
         knowing: Knowledge?,
         in branch: String?
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
@@ -308,30 +264,8 @@ struct RecordTimeReader {
         }
     }
     
-    /// What `read` gives, the positions its readings read, the rules they make and the splits of a course they read
-    /// beyond the records' made for it alone: the readings of one search read one position at one instant and one
-    /// course, and each search starts from the records'.
-    func scoped<Result>(_ read: () -> Result) -> Result {
-        book.scoped { map.scoped(read) }
-    }
-    
-    /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
-    /// reads lies (`PositionBook`), and the choices made while reading them for what no record reads.
-    func noting(
-        _ proposition: Proposition,
-        isNegated: Bool,
-        in branch: String?
-    ) -> (constraints: [TimeConstraint], made: [Choice]) {
-        let noted = choices.noting { book.noting { constraints(of: proposition, isNegated: isNegated, in: branch) } }
-        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
-        // those the records read do.
-        return (constraints: noted.result.result + noted.result.allowed, made: noted.made)
-    }
-    
-    /// Each change of what the proposition reads, a `fluent` its fluent and a `knows` or `believes` of an entity its
-    /// knowing or believing, each lapse, and no change, with where it is the last at or before the instant the
-    /// proposition reads it at in `branch` (`FluentTimeReader`, `KnowledgeReader`); `nil` where it is not read.
-    func lastChanges(of proposition: Proposition, in branch: String?) -> [LastChange]? {
+    /// The last changes `lastChanges(of:in:)` reads.
+    private func lastChangesRead(of proposition: Proposition, in branch: String?) -> [LastChange]? {
         switch proposition {
         case let .fluent(fluent, stage, at):
             return fluentReaders[branch]?.lastChanges(of: fluent, stage: stage, at: at)
@@ -347,18 +281,124 @@ struct RecordTimeReader {
         }
     }
     
-    /// The choices the records read in `branch`.
-    func choices(in branch: String?) -> [Choice] {
-        choices.reading(in: branch).choices
+    /// The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
+    /// `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
+    /// every branch. Outside a window is one of several alternatives. Each set of constraints holds in every history
+    /// where the proposition holds, or fails where negated; a condition the atoms cannot state is carried as
+    /// `.unknown`, so a placement found does not prove such a history.
+    private func proposition(_ proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
+        switch proposition {
+        case let .when(point, time):
+            let node = reader.node(of: point)
+            
+            return holding(node, in: reader.windows(of: time, for: node), isNegated: isNegated)
+            
+        case let .elapsed(from, to, value):
+            let node = reader.node(of: to)
+            
+            return holding(node, in: [reader.window(placing: value, after: from, for: node)], isNegated: isNegated)
+            
+        case let .precedes(earlier, later):
+            let end = table.node(.event(earlier, .end))
+            let start = table.node(.event(later, .start))
+            
+            return isNegated
+                ? [TimeConstraint([.difference(from: end, to: start, most: Bound(0, isStrict: true))])]
+                : [TimeConstraint([.difference(from: start, to: end, most: Bound(0))])]
+            
+        case let .not(inner):
+            return self.proposition(inner, isNegated: !isNegated, in: branch)
+            
+        case let .holdsIn(named, inner):
+            return self.proposition(inner, isNegated: isNegated, in: named)
+            
+        case let .exists(entity, stage, at):
+            let reader = whereaboutsReaders[branch]
+            
+            return reader?.existing(entity, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
+            
+        case .age, .lived:
+            return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
+            
+        case .did, .says:
+            return eventReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
+            
+        case let .fluent(fluent, stage, at):
+            let reader = fluentReaders[branch]
+            
+            return reader?.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
+            
+        case let .located(entity, stage, place, at):
+            return whereaboutsReaders[branch]?.constraints(
+                of: entity,
+                stage: stage,
+                place: place,
+                at: at,
+                isNegated: isNegated
+            ) ?? [.unknown]
+            
+        case let .knows(entity, stage, knowledge, at, except):
+            guard let knowledgeReader = knowledgeReaders[branch] else { return [.unknown] }
+            
+            // The known proposition's constraint combines under the reading's connectives; its definitions hold beside.
+            var truth: DefinitionalForm?
+            if case let .proposition(inner) = knowledge {
+                truth = DefinitionalForm(conjunction: self.proposition(inner, isNegated: isNegated, in: branch))
+            }
+            
+            return knowledgeReader.constraints(
+                of: entity,
+                stage: stage,
+                knowledge: knowledge,
+                at: at,
+                except: except ?? [],
+                truth: truth?.constraint,
+                isNegated: isNegated
+            ) + (truth?.definitions ?? [])
+            
+        case let .believes(entity, stage, that, at, except):
+            return knowledgeReaders[branch]?.constraints(
+                of: entity,
+                stage: stage,
+                believing: that,
+                at: at,
+                except: except ?? [],
+                isNegated: isNegated
+            ) ?? [.unknown]
+            
+        case let .text(_, .some(truth)):
+            return truth != isNegated ? [] : [.never]
+            
+        case let .text(text, nil):
+            return [choices.reading(in: branch).text(text, isNegated: isNegated)]
+        }
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`; `.unknown` where it is
-    /// not read.
-    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
-        stageReaders[branch]?.stopping(entity, at: event, as: key) ?? .unknown
+    /// The record's points and constraints as its form gives them.
+    private func read(form record: CanonRecord) -> RecordTime? {
+        switch record.form {
+        case let .event(event):
+            return read(event, of: record)
+            
+        case let .calendar(calendar):
+            return read(calendar, of: record)
+            
+        case let .statement(statement):
+            return read(statement, of: record)
+            
+        case .recurrence:
+            return RecordTime(
+                id: record.id,
+                constrainingValues: constrainingValues(record, fields: ["first", "every", "until"]),
+                points: [.recurrence(record.id)],
+                constraints: recurrences.constraints(of: record.id)
+            )
+            
+        default:
+            return nil
+        }
     }
     
-    // MARK: - Private
     /// Its start, its end not before it, and each presence inside it in the order start, `from`, `to`, end.
     private func read(_ event: Event, of record: CanonRecord) -> RecordTime {
         let start = table.node(.event(record.id, .start))
@@ -421,7 +461,7 @@ struct RecordTimeReader {
             
             constraints += knowledgeReader.constraints(of: event, id: record.id)
             for proposition in knowledgeReader.asserted(by: event) {
-                constraints += self.constraints(of: proposition, isNegated: false, in: branch)
+                constraints += self.proposition(proposition, isNegated: false, in: branch)
             }
         }
         // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
@@ -493,7 +533,7 @@ struct RecordTimeReader {
             constrainingValues: constrainingValues(record, fields: ["holds"]),
             points: points(of: statement.holds),
             constraints: branches.filter { statement.holds(in: $0) }.flatMap { branch in
-                constraints(of: statement.holds, isNegated: false, in: branch)
+                proposition(statement.holds, isNegated: false, in: branch)
             }
         )
     }
