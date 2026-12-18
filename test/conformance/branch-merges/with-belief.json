@@ -1,0 +1,128 @@
+{
+ "rationale": "Oda's first stage stops in h0 and a stage starts from that stop in both branches; Oda then holds a belief for a year, in a stage it does not name",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oda",
+    "kind": "person",
+    "name": "oda"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oda_born",
+    "summary": "ev oda born",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "oda"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oda_x",
+    "summary": "ev oda x",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "oda",
+      "ends": true,
+      "stage": "ev_oda_born"
+     }
+    ],
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oda_y",
+    "summary": "ev oda y",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "oda",
+      "from": [
+       "ev_oda_x"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oda_belief",
+    "summary": "ev oda belief",
+    "time": {
+     "at": {
+      "year": 4,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "oda",
+      "that": {
+       "text": "the sea is warm"
+      },
+      "lasts": {
+       "year": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

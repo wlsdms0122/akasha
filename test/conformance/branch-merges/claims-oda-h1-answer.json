@@ -1,0 +1,30 @@
+{
+  "claims": [
+    {
+      "claim": "ev_oda_belief/0",
+      "entity": "oda",
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 5
+          },
+          "latest": {
+            "day": 1,
+            "hour": 1,
+            "month": 1,
+            "year": 6
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "year": 1
+      },
+      "stops": [],
+      "truth": "open"
+    }
+  ]
+}

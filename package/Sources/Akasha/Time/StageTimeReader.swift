@@ -251,44 +251,39 @@ struct StageTimeReader {
         return meanings.flatMap { lines(of: $0.key, reading: $0.point) }
     }
     
-    /// The personal times the reference may read at `node` in the readings of `line`, in a branch its event holds in,
-    /// and where it is absent from them: where the history picks among its stages, as `meanings(of:holding:at:in:)`
-    /// gives, absent where the pick is off the line. `nil` where not known: it may mean none, a stage on the line in
-    /// two branches, stages on it in different branches, or, with no pick, one on it and another not.
+    /// The personal times the reference may read at `node` on `line`, once for each branch its event holds in where a
+    /// stage it may mean is on the line, as the change counts in each of those readings; with where it is absent from
+    /// them: where the history picks among its stages, as `meanings(of:holding:at:in:)` gives in that branch, absent
+    /// where the pick is off the line there. `nil` where it means no stage.
     func readings(
         of reference: EventReference,
         at node: Int,
         on line: [String?: Set<StageKey>]
-    ) -> (readings: [PersonalPoint], absent: TimeConstraint)? {
+    ) -> [(readings: [PersonalPoint], absent: TimeConstraint)]? {
         let stages = map.stages(meant: reference.entity, stage: reference.stage, at: reference.event)
-        let held = map.branches(of: reference.event)
-        var counted: [(key: StageKey, branch: String?)] = []
-        for key in stages {
-            let branches = held.filter { line[$0]?.contains(key) == true }
-            guard branches.count <= 1 else { return nil }
-            
-            if let branch = branches.first, map.frame(of: key, in: branch) != nil {
-                counted.append((key: key, branch: branch))
-            }
-        }
         guard !stages.isEmpty else { return nil }
-        guard isPicked(reference, among: stages), let branch = counted.first.map(\.branch) else {
-            guard counted.isEmpty || counted.count == stages.count else { return nil }
-            
-            let readings = counted.flatMap { map.reading(in: $0.branch).personal(at: node, in: $0.key) }
-            
-            return (readings: readings, absent: .never)
-        }
-        guard counted.allSatisfy({ $0.branch == branch }) else { return nil }
         
+        let isPicked = isPicked(reference, among: stages)
         let pick = map.pick(of: stages, stage: reference.stage, at: reference.event, field: reference.field)
         let holding = { (key: StageKey) in self.holding(key, over: reference) }
-        let meanings = meanings(of: pick, holding: holding, at: node, in: map.reading(in: branch))
-        let keys = Set(counted.map(\.key))
-        let readings = meanings.filter { keys.contains($0.key) }.map(\.point)
-        let off = meanings.filter { !keys.contains($0.key) }.map(\.point.condition)
+        var reads: [(readings: [PersonalPoint], absent: TimeConstraint)] = []
+        for branch in map.branches(of: reference.event) {
+            let keys = stages.filter { line[branch]?.contains($0) == true && map.frame(of: $0, in: branch) != nil }
+            guard !keys.isEmpty else { continue }
+            
+            let reading = map.reading(in: branch)
+            guard isPicked else {
+                reads.append((readings: keys.flatMap { reading.personal(at: node, in: $0) }, absent: .never))
+                continue
+            }
+            
+            let meanings = meanings(of: pick, holding: holding, at: node, in: reading)
+            let readings = meanings.filter { keys.contains($0.key) }.map(\.point)
+            let off = meanings.filter { !keys.contains($0.key) }.map(\.point.condition)
+            reads.append((readings: readings, absent: TimeConstraint(formula: .any(off))))
+        }
         
-        return (readings: readings, absent: TimeConstraint(formula: .any(off)))
+        return reads
     }
     
     /// A time `at` or a span is read at a node of its own placed in it, which holds where some instant of it does. Its
