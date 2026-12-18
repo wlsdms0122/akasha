@@ -44,6 +44,7 @@ struct StageMap {
     /// By event and then entry index, the lived stretch of each participant entry with `lived`.
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
+    private let picks: StagePickTable
     
     /// The readings in `branch`.
     var frames: [StageKey: StageFrame] {
@@ -213,6 +214,7 @@ struct StageMap {
         self.stopRanks = stopRanks
         self.graphs = graphs
         self.interior = LivedStretchInterior(table: table)
+        self.picks = StagePickTable(table: table)
         readStretches(of: canon, entities: entities, table: table)
     }
     
@@ -261,6 +263,12 @@ struct StageMap {
         let held = branches(of: event)
         
         return (stagesOfEntity[entity] ?? []).filter { key in held.allSatisfy { frame(of: key, in: $0) != nil } }
+    }
+    
+    /// The stage a reference in `event` written at `field` of its record means, among `stages`, those it may mean: one
+    /// node every reading of it reads where they are more than one.
+    func pick(of stages: [StageKey], at event: String, field: JSONPointer) -> StagePick {
+        StagePick(stages: stages, node: stages.count > 1 ? picks.node(at: event, field: field) : nil)
     }
     
     /// Whether the event holds exactly one start or stop of the entity, which gives the stage a reference there means.
@@ -417,17 +425,17 @@ struct StageMap {
         
         let stretches = frame.stretches
         var points = [PersonalPoint(node: node, origin: frame.origin, condition: .all(stretches.map { origins in
-            Self.any(origins.stretch.missing(key) + [Self.notAfter(node, origins.stretch.start)])
+            Self.any(origins.stretch.pick.missing(key) + [Self.notAfter(node, origins.stretch.start)])
         }))]
         for (index, origins) in stretches.enumerated() {
             let stretch = origins.stretch
             let others = stretches.indices.filter { $0 != index }.map { other in
-                Self.any(stretches[other].stretch.missing(key) + [
+                Self.any(stretches[other].stretch.pick.missing(key) + [
                     Self.precedes(other, index, in: stretches),
                     Self.notAfter(node, stretches[other].stretch.start)
                 ])
             }
-            let after = Self.formulas(stretch.picking(key) + Self.notAfter(stretch.end, node))
+            let after = Self.formulas(stretch.pick.picking(key) + Self.notAfter(stretch.end, node))
             points.append(PersonalPoint(node: node, origin: origins.after, condition: .all(after + others)))
             points.append(inside(node, origins, of: key))
         }
@@ -446,27 +454,29 @@ struct StageMap {
         guard let frame = frames[key] else { return [] }
         
         let stretches = frame.stretches
-        let factors = stretches.map { $0.stretch.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
+        let factors = stretches.map { $0.stretch.pick.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
         guard let first = Self.product(factors) else { return nil }
         
         var placements = [(origin: Int?.some(frame.origin), alternatives: first, stretch: LivedStretchOrigins?.none)]
         for (index, origins) in stretches.enumerated() {
             let stretch = origins.stretch
             let others = stretches.indices.filter { $0 != index }.map { other in
-                stretches[other].stretch.missing(key) + [
+                stretches[other].stretch.pick.missing(key) + [
                     Self.precedes(other, index, in: stretches),
                     Self.notAfter(node, stretches[other].stretch.start)
                 ]
             }
-            guard let ways = Self.product([[stretch.picking(key) + Self.notAfter(stretch.end, node)]] + others) else {
+            let reached = stretch.pick.picking(key) + Self.notAfter(stretch.end, node)
+            guard let ways = Self.product([[reached]] + others) else {
                 return nil
             }
             
             placements.append((origin: origins.after, alternatives: ways, stretch: nil))
-            placements.append((origin: interior.read(node, inside: origins), alternatives: [stretch.picking(key) + [
+            let inside = stretch.pick.picking(key) + [
                 .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
                 .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
-            ]], stretch: origins))
+            ]
+            placements.append((origin: interior.read(node, inside: origins), alternatives: [inside], stretch: origins))
         }
         
         return placements
@@ -479,13 +489,14 @@ struct StageMap {
         guard let frame = frame(of: key, in: branch) else { return [] }
         
         let stretches = frame.stretches
-        let none = TimeFormula.all(stretches.map { Self.any($0.stretch.missing(key)) })
+        let none = TimeFormula.all(stretches.map { Self.any($0.stretch.pick.missing(key)) })
         var origins = [(origin: frame.origin, condition: none)]
         for (index, after) in stretches.enumerated() {
             let others = stretches.indices.filter { $0 != index }.map { other in
-                Self.any(stretches[other].stretch.missing(key) + [Self.precedes(other, index, in: stretches)])
+                Self.any(stretches[other].stretch.pick.missing(key) + [Self.precedes(other, index, in: stretches)])
             }
-            origins.append((origin: after.after, condition: .all(Self.formulas(after.stretch.picking(key)) + others)))
+            let picked = Self.formulas(after.stretch.pick.picking(key))
+            origins.append((origin: after.after, condition: .all(picked + others)))
         }
         
         return origins
@@ -514,28 +525,28 @@ struct StageMap {
             range: range
         )
         var before = [TimeFormula.all(Self.formulas(Self.equal(origins.before, frame.origin)) + others.map { other in
-            Self.any(stretches[other].stretch.missing(key) + [Self.precedes(index, other, in: stretches)])
+            Self.any(stretches[other].stretch.pick.missing(key) + [Self.precedes(index, other, in: stretches)])
         })]
         for other in others {
-            let atoms = Self.equal(origins.before, stretches[other].after) + stretches[other].stretch.picking(key)
+            let atoms = Self.equal(origins.before, stretches[other].after) + stretches[other].stretch.pick.picking(key)
                 + Self.precedes(other, index, in: stretches)
             before.append(.all(Self.formulas(atoms) + others.filter { $0 != other }.map { between in
-                Self.any(stretches[between].stretch.missing(key) + [
+                Self.any(stretches[between].stretch.pick.missing(key) + [
                     Self.precedes(between, other, in: stretches),
                     Self.precedes(index, between, in: stretches)
                 ])
             }))
         }
         let apart = others.filter { $0 > index }.map { other in
-            Self.any(stretches[other].stretch.missing(key) + [
+            Self.any(stretches[other].stretch.pick.missing(key) + [
                 Self.precedes(index, other, in: stretches),
                 Self.precedes(other, index, in: stretches)
             ])
         }
         let held = TimeFormula.all(
-            Self.formulas(origins.stretch.picking(key) + [.link(link)]) + [.any(before)] + apart
+            Self.formulas(origins.stretch.pick.picking(key) + [.link(link)]) + [.any(before)] + apart
         )
-        let missing = origins.stretch.missing(key)
+        let missing = origins.stretch.pick.missing(key)
         
         return TimeConstraint(formula: missing.isEmpty ? held : .any([Self.any(missing), held]))
     }
@@ -603,7 +614,7 @@ struct StageMap {
                 )
             }
             let held = ways.reduce(DefinitionalForm(.never)) { $0.or($1) }
-            let missing = TimeConstraint(formula: Self.any(stretch.missing(key))).or(absent)
+            let missing = TimeConstraint(formula: Self.any(stretch.pick.missing(key))).or(absent)
             let course = DefinitionalForm(TimeConstraint(formula: split.course))
             forms.append(DefinitionalForm(missing).or(course.and(gap).and(held)))
         }
@@ -629,14 +640,14 @@ struct StageMap {
                 let end: TimePoint = participant.to == nil
                     ? .event(record.id, .end)
                     : .entry(record.id, index: index, .end)
+                let field = JSONPointer().appending("participants").appending(index)
                 stretches[record.id, default: [:]][index] = LivedStretch(
                     event: record.id,
                     entry: index,
                     start: table.node(start),
                     end: table.node(end),
                     span: lived,
-                    stages: stages,
-                    pick: stages.count > 1 ? table.makeNode() : nil
+                    pick: pick(of: stages, at: record.id, field: field)
                 )
             }
         }
@@ -649,7 +660,9 @@ struct StageMap {
             for key in entities.flatMap({ stagesOfEntity[$0] ?? [] }) {
                 guard let frame = readings[branch]?[key] else { continue }
                 
-                let held = ordered.filter { $0.stages.contains(key) && holders[$0.event]?.contains(branch) == true }
+                let held = ordered.filter { stretch in
+                    stretch.pick.stages.contains(key) && holders[stretch.event]?.contains(branch) == true
+                }
                 guard !held.isEmpty else { continue }
                 
                 readings[branch]?[key] = StageFrame(
@@ -675,7 +688,7 @@ struct StageMap {
         ways: [(atoms: [TimeAtom], uppers: [StageWindow.Edge])]
     )] {
         let stretches = frame.stretches
-        let held = stretches.map { $0.stretch.picking(key) }
+        let held = stretches.map { $0.stretch.pick.picking(key) }
         var ways = stretches.indices.map { index in
             (atoms: held[index], uppers: [(node: stretches[index].stretch.start, isInclusive: true)])
         }
@@ -692,7 +705,7 @@ struct StageMap {
             }
             segments.append((
                 origin: origins.after,
-                absent: origins.stretch.missing(key),
+                absent: origins.stretch.pick.missing(key),
                 lowers: [(node: origins.stretch.end, isInclusive: true)],
                 ways: later + [(atoms: [], uppers: [])]
             ))
@@ -717,7 +730,7 @@ struct StageMap {
         let first = read.split.upper.value
         let last = read.split.lower
         let bounds = Self.formulas(
-            stretch.picking(key) + Self.notAfter(stretch.start, first.node) + Self.notAfter(first.node, last.node)
+            stretch.pick.picking(key) + Self.notAfter(stretch.start, first.node) + Self.notAfter(first.node, last.node)
                 + Self.notAfter(last.node, stretch.end)
         ) + [
             PersonalPoint(node: stretch.start, origin: origins.before).isAtMost(first, isStrict: false).formula,
@@ -737,7 +750,7 @@ struct StageMap {
         let ordered = read.earlier.map { earlier in
             Self.ordered(.point(node: node, origin: read.origin), after: earlier, inside: stretch)
         }
-        let bounds = Self.formulas(stretch.picking(key) + [
+        let bounds = Self.formulas(stretch.pick.picking(key) + [
             .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
             .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
         ]) + [

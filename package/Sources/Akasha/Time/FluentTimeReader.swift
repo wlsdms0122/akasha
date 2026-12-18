@@ -7,7 +7,7 @@
 /// its readings (`StageMap.personal(at:in:)`); failing at every instant of a time `at` is read over its `StageWindow`
 /// (`StageTimeReader.window(of:)`), in a stage with lived stretches over each part and stretch (`StageMap.misses`).
 /// It is not read where the line, or whether a change counts on it, is not known
-/// (`StageTimeReader.readings(of:stage:at:event:on:)`), nor where the time has no window.
+/// (`StageTimeReader.readings(of:at:on:)`), nor where the time has no window.
 struct FluentTimeReader {
     // MARK: - Property
     /// Each event with its `effects` as the record writes them.
@@ -58,14 +58,15 @@ struct FluentTimeReader {
         guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [.unknown] }
         
         let initial = choices.initial(fluent, isNegated: isNegated)
-        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node, event: nil)
+        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
         guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var result = TimeConstraint.never
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
             
-            result = result.or(value(at: reading, changes: changes, initial: initial, isNegated: isNegated))
+            let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
+            result = result.or(TimeConstraint(formula: reading.condition).and(value))
         }
         if let stage {
             let holding = TimeConstraint(map.holding(
@@ -98,26 +99,36 @@ struct FluentTimeReader {
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
-        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
-        for (reading, line) in Lapse.starts(of: fluent.entity, stage: stage, at: event, node: end, in: map) {
+        let reference = EventReference(
+            entity: fluent.entity,
+            stage: stage,
+            event: event,
+            field: JSONPointer().appending("effects").appending(index),
+            from: table.node(.event(event, .start)),
+            to: end
+        )
+        var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let changes = changes(of: fluent, on: line) else {
                 return (happens: [.unknown], fails: [.unknown])
             }
             
             let lapse = Lapse(start: reading, point: reading.moved(to: node))
-            read.append(lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
-                (readings: change.readings, given: TimeConstraint.always, absent: TimeConstraint.never)
-            }))
+            let happening = lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
+                (readings: change.readings, given: TimeConstraint.always, absent: change.absent)
+            })
+            let meant = TimeConstraint(formula: reading.condition)
+            reads.append((happens: [meant] + happening.happens, fails: meant.and(happening.fails)))
         }
         
-        return Lapse.joined(read)
+        return Lapse.joined(reads)
     }
     
     // MARK: - Private
     /// Where the fluent fails at every instant of a window, in each stage the reference may mean there: before its
     /// first change it does not hold, or a change is given at or before the window, and each start lies after the
     /// window, or a stop at or after it is given at or before the window; or another stage holds the instants. A start
-    /// or stop with more than one reading may have any of them, each a choice the constraint reads on its own.
+    /// or stop with more than one reading has the one whose condition holds.
     private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
         var constraints = [TimeConstraint(window.definitions)]
@@ -151,18 +162,22 @@ struct FluentTimeReader {
             let hasLapse = changes.contains { $0.lapse != nil }
             for (index, start) in changes.enumerated() where start.isStart {
                 guard hasLapse else {
-                    stretches += missed(from: start.readings, absent: .never, ends: stops, isEndedEarlier: false)
+                    stretches += missed(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
                     continue
                 }
                 
+                var stretch = DefinitionalForm(start.absent)
                 for startReading in start.readings {
-                    stretches += missed(
+                    let read = missed(
                         from: [startReading],
                         absent: .never,
                         ends: stops + lapses(cutting: index, at: startReading, among: changes),
                         isEndedEarlier: false
                     )
+                    let meant = DefinitionalForm(TimeConstraint(formula: startReading?.condition ?? .always))
+                    stretch = stretch.or(read.reduce(meant) { $0.and($1) })
                 }
+                stretches.append(stretch)
             }
             for stretch in stretches {
                 constraints += stretch.or(reading.others).constraints
@@ -269,9 +284,9 @@ struct FluentTimeReader {
         return result.or(unchanged)
     }
     
-    /// Where some reading of the change meets `constraint`.
+    /// Where some reading of the change meets `constraint`, or the change is absent.
     private func some(of change: FluentChange, _ constraint: (PersonalPoint?) -> TimeConstraint) -> TimeConstraint {
-        change.readings.reduce(TimeConstraint.never) { $0.or(constraint($1)) }
+        change.readings.reduce(change.absent) { $0.or(constraint($1)) }
     }
     
     /// Where `first`'s personal time is at most `second`'s, or less where `isStrict`; `nil` is before every point.
@@ -298,20 +313,19 @@ struct FluentTimeReader {
                 }
                 
                 let isStart = change.isStart && change.fluent == fluent
-                guard
-                    let readings = stageReader.readings(
-                        of: fluent.entity,
-                        stage: effect.stage,
-                        at: table.node(.event(id, .end)),
-                        event: id,
-                        on: line
-                    )
-                else {
-                    return nil
-                }
+                let pointer = JSONPointer().appending("effects").appending(index)
+                let end = table.node(.event(id, .end))
+                let reference = EventReference(
+                    entity: fluent.entity,
+                    stage: effect.stage,
+                    event: id,
+                    field: pointer,
+                    from: table.node(.event(id, .start)),
+                    to: end
+                )
+                guard let read = stageReader.readings(of: reference, at: end, on: line) else { return nil }
                 
-                if !readings.isEmpty {
-                    let pointer = JSONPointer().appending("effects").appending(index)
+                if !read.readings.isEmpty {
                     let value = written.indices.contains(index) ? written[index] : .null
                     var lapse: (node: Int, lasts: RecordValue)?
                     if isStart, effect.lasts != nil, case let .object(object) = value, let lasts = object["lasts"] {
@@ -319,7 +333,13 @@ struct FluentTimeReader {
                         lapse = (node: table.node(.lapse(id, effect: index)), lasts: source)
                     }
                     let source = RecordValue(id: id, field: pointer, value: value)
-                    changes.append(FluentChange(isStart: isStart, readings: readings, source: source, lapse: lapse))
+                    changes.append(FluentChange(
+                        isStart: isStart,
+                        readings: read.readings,
+                        source: source,
+                        absent: read.absent,
+                        lapse: lapse
+                    ))
                 }
             }
         }

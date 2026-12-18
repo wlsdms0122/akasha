@@ -66,19 +66,24 @@ struct KnowledgeReader {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
         var known: [String] = []
-        var ways: [(entity: String, stage: String?, knowledge: Knowledge)] = []
-        for effect in event.effects ?? [] {
+        var ways: [(reference: EventReference, knowledge: Knowledge)] = []
+        func append(_ entity: String, stage: String?, field: JSONPointer, knowledge: Knowledge) {
+            let reference = EventReference(entity: entity, stage: stage, event: id, field: field, from: start, to: end)
+            ways.append((reference: reference, knowledge: knowledge))
+        }
+        for (index, effect) in (event.effects ?? []).enumerated() {
+            let field = JSONPointer().appending("effects").appending(index).appending("from")
             switch effect {
             case let .learns(_, _, .event(learned), from, way, false, _):
                 if let from {
-                    ways.append((entity: from.entity, stage: from.stage, knowledge: .event(learned)))
+                    append(from.entity, stage: from.stage, field: field, knowledge: .event(learned))
                 } else if way == nil {
                     known.append(learned)
                 }
                 
             case let .learns(_, _, .proposition(proposition), from, way, false, _):
                 if let from {
-                    ways.append((entity: from.entity, stage: from.stage, knowledge: .proposition(proposition)))
+                    append(from.entity, stage: from.stage, field: field, knowledge: .proposition(proposition))
                 } else if way == nil {
                     known += named(by: proposition)
                 }
@@ -87,8 +92,9 @@ struct KnowledgeReader {
                 continue
             }
         }
-        for use in event.uses ?? [] {
-            ways.append((entity: use.entity, stage: use.stage, knowledge: use.knowledge))
+        for (index, use) in (event.uses ?? []).enumerated() {
+            let field = JSONPointer().appending("uses").appending(index)
+            append(use.entity, stage: use.stage, field: field, knowledge: use.knowledge)
         }
         
         let bounds = known.map { learned in
@@ -97,9 +103,9 @@ struct KnowledgeReader {
         
         var definitions: [TimeConstraint] = []
         let rested = ways.map { way in
-            let lines = stageReader.lines(of: way.entity, stage: way.stage, at: start, event: id)
+            let lines = stageReader.lines(of: way.reference, at: start)
             
-            return resting(of: way.knowledge, by: way.entity, lines: lines, definitions: &definitions)
+            return resting(of: way.knowledge, by: way.reference.entity, lines: lines, definitions: &definitions)
         }
         
         return bounds + rested + definitions
@@ -367,11 +373,21 @@ struct KnowledgeReader {
         let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
-        var read: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
-        for (reading, line) in Lapse.starts(of: entity, stage: stage, at: event, node: end, in: map) {
+        let reference = EventReference(
+            entity: entity,
+            stage: stage,
+            event: event,
+            field: JSONPointer().appending("effects").appending(index),
+            from: table.node(.event(event, .start)),
+            to: end
+        )
+        var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
+        for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let found = points(line) else { return unknown }
+            
+            let meant = TimeConstraint(formula: reading.condition)
             guard let own = found.first(where: { $0.lapse == node }) else {
-                read.append((happens: [.never], fails: .always))
+                reads.append((happens: [.never], fails: meant))
                 continue
             }
             
@@ -380,10 +396,13 @@ struct KnowledgeReader {
             }
             let happening = Lapse(start: reading, point: reading.moved(to: node))
                 .happening(among: others)
-            read.append((happens: happening.happens + [own.given], fails: happening.fails.or(own.absent)))
+            reads.append((
+                happens: [meant] + happening.happens + [own.given],
+                fails: meant.and(happening.fails.or(own.absent))
+            ))
         }
         
-        return Lapse.joined(read)
+        return Lapse.joined(reads)
     }
     
     /// The fluent `fluent` gives of an entity at a point it may read, with the line of its reading, read at `moment`
@@ -402,14 +421,14 @@ struct KnowledgeReader {
         guard let entity else {
             return some(at: point, except: except, truth: truth, isNegated: isNegated, fluent: fluent)
         }
-        let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
+        let lines = stageReader.lines(of: entity, stage: stage, at: point.node)
         guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var value = TimeConstraint.never
         for (reading, line) in lines {
             guard let line, let read = fluent(entity, reading, line) else { return [.unknown] }
             
-            value = value.or(read)
+            value = value.or(TimeConstraint(formula: reading.condition).and(read))
         }
         var result = truth.map { isNegated ? $0.or(value) : $0.and(value) } ?? value
         guard !result.isAlways else { return [] }
@@ -874,26 +893,21 @@ struct KnowledgeReader {
         var points: [KnowingPoint] = []
         func note(
             _ kind: KnowingKind,
-            stage: String?,
+            _ reference: EventReference,
             at node: Int,
-            event: String,
             given: DefinitionalForm = DefinitionalForm(.always),
             absent: DefinitionalForm = DefinitionalForm(.never),
             source: RecordValue? = nil,
             lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
-            guard
-                let readings = stageReader.readings(of: entity, stage: stage, at: node, event: event, on: line)
-            else {
-                return false
-            }
+            guard let read = stageReader.readings(of: reference, at: node, on: line) else { return false }
             
-            if !readings.isEmpty {
+            if !read.readings.isEmpty {
                 points.append(KnowingPoint(
                     kind: kind,
-                    readings: readings,
+                    readings: read.readings,
                     given: given.constraint,
-                    absent: absent.constraint,
+                    absent: absent.constraint.or(read.absent),
                     source: source,
                     lapse: lapse
                 ))
@@ -910,8 +924,16 @@ struct KnowledgeReader {
             for (index, participant) in (event.participants ?? []).enumerated()
             where participant.entity == entity && participant.knows {
                 let node = participant.from == nil ? start : table.node(.entry(known, index: index, .start))
+                let reference = EventReference(
+                    entity: entity,
+                    stage: participant.stage,
+                    event: known,
+                    field: JSONPointer().appending("participants").appending(index),
+                    from: node,
+                    to: participant.to == nil ? end : table.node(.entry(known, index: index, .end))
+                )
                 let source = source(known, field: "participants", index: index)
-                guard note(.start, stage: participant.stage, at: node, event: known, source: source) else { return nil }
+                guard note(.start, reference, at: node, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -942,15 +964,23 @@ struct KnowledgeReader {
                 else {
                     continue
                 }
+                let field = JSONPointer().appending("effects").appending(index)
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
+                    let reference = EventReference(
+                        entity: entity,
+                        stage: stage,
+                        event: id,
+                        field: field,
+                        from: start,
+                        to: end
+                    )
                     let source = source(id, field: "effects", index: index)
                     guard
                         note(
                             kind,
-                            stage: stage,
+                            reference,
                             at: end,
-                            event: id,
                             given: picked.given,
                             absent: picked.absent,
                             source: source,
@@ -961,15 +991,32 @@ struct KnowledgeReader {
                     }
                 }
                 if let from, from.entity == entity {
-                    guard
-                        note(.way, stage: from.stage, at: start, event: id, given: picked.given, absent: picked.absent)
-                    else {
+                    let reference = EventReference(
+                        entity: entity,
+                        stage: from.stage,
+                        event: id,
+                        field: field.appending("from"),
+                        from: start,
+                        to: end
+                    )
+                    guard note(.way, reference, at: start, given: picked.given, absent: picked.absent) else {
                         return nil
                     }
                 }
             }
-            for use in event.uses ?? [] where use.entity == entity && use.knowledge == knowledge {
-                guard note(.way, stage: use.stage, at: start, event: id) else { return nil }
+            for (index, use) in (event.uses ?? []).enumerated() {
+                guard use.entity == entity, use.knowledge == knowledge else { continue }
+                
+                let field = JSONPointer().appending("uses").appending(index)
+                let reference = EventReference(
+                    entity: entity,
+                    stage: use.stage,
+                    event: id,
+                    field: field,
+                    from: start,
+                    to: end
+                )
+                guard note(.way, reference, at: start) else { return nil }
             }
         }
         
@@ -997,15 +1044,24 @@ struct KnowledgeReader {
                 }
                 
                 let end = table.node(.event(id, .end))
-                guard let readings = stageReader.readings(of: entity, stage: stage, at: end, event: id, on: line) else {
+                let reference = EventReference(
+                    entity: entity,
+                    stage: stage,
+                    event: id,
+                    field: JSONPointer().appending("effects").appending(index),
+                    from: table.node(.event(id, .start)),
+                    to: end
+                )
+                guard let read = stageReader.readings(of: reference, at: end, on: line) else {
                     return nil
                 }
                 
-                if !readings.isEmpty {
+                if !read.readings.isEmpty {
                     let source = source(id, field: "effects", index: index)
                     points.append(KnowingPoint(
                         kind: ends ? .stop : .start,
-                        readings: readings,
+                        readings: read.readings,
+                        absent: read.absent,
                         source: source,
                         lapse: lapse(of: source, effect: index, lasts: lasts)
                     ))
