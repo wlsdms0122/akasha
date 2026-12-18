@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "label": "Sena exists in year 8",
+      "truth": "true"
+    },
+    {
+      "label": "Sena's half a exists in year 8",
+      "truth": "true"
+    },
+    {
+      "label": "Sena is scarred in year 6",
+      "truth": "false"
+    },
+    {
+      "label": "Sena's half a is scarred in year 6",
+      "truth": "false"
+    }
+  ]
+}
