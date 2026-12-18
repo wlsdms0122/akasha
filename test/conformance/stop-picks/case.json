@@ -2,6 +2,7 @@
  "steps": [
   {"batch": "01-world.json", "status": 0},
   {"ask": "truth", "input": "truth-stops.json", "status": 0, "answer": "truth-stops-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-ages.json", "status": 0, "answer": "truth-ages-answer.json", "limits_reached": []},
   {"ask": "truth", "input": "truth-stops.json", "with": "with-a-on.json", "status": 0, "answer": "truth-stops-a-on-answer.json", "limits_reached": []}
  ]
 }
