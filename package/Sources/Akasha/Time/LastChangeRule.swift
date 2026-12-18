@@ -28,7 +28,7 @@ struct LastChangeRule {
     ) -> [LastChange]? {
         guard let point = stageReader.point(of: moment, isNegated: false) else { return nil }
         
-        let lines = stageReader.lines(of: entity, stage: stage, at: point.node, event: nil)
+        let lines = stageReader.lines(of: entity, stage: stage, at: point.node)
         guard !lines.isEmpty else { return nil }
         
         var base = [TimeConstraint(point.atoms)]
@@ -46,7 +46,7 @@ struct LastChangeRule {
             for (change, constraints) in cases(at: reading, among: changes) {
                 guard !constraints.contains(where: \.isNever) else { continue }
                 
-                let cases = [base + constraints]
+                let cases = [base + [TimeConstraint(formula: reading.condition)] + constraints]
                 if let index = found.firstIndex(where: { $0.change == change }) {
                     found[index] = LastChange(change: change, cases: found[index].cases + cases)
                 } else {
