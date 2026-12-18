@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "label": "Sena exists in year 8",
+   "proposition": {
+    "exists": {
+     "entity": "sena",
+     "at": {
+      "at": {
+       "year": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Sena's half a exists in year 8",
+   "proposition": {
+    "exists": {
+     "entity": "sena",
+     "at": {
+      "at": {
+       "year": 8
+      }
+     },
+     "stage": "ev_sena_a"
+    }
+   }
+  },
+  {
+   "label": "Sena is scarred in year 6",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "sena",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 6
+     }
+    }
+   }
+  },
+  {
+   "label": "Sena's half a is scarred in year 6",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "sena",
+     "key": "scar",
+     "value": true
+    },
+    "at": {
+     "at": {
+      "year": 6
+     }
+    },
+    "stage": "ev_sena_a"
+   }
+  }
+ ]
+}

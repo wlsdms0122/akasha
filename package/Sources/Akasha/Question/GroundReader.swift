@@ -289,7 +289,7 @@ struct GroundReader {
             guard let node = history.node(of: referent.point), let at = thing(of: referent.point) else { continue }
             
             let meant = try referent.stages.filter {
-                try side.admits(TimeConstraint(history.map.holding($0, from: node, to: node)))
+                try side.admits(history.map.reading(TimeConstraint(history.map.holding($0, from: node, to: node))))
             }
             readings.append(GroundReading(
                 thing: object([JSONMember(name: "referent", value: object([

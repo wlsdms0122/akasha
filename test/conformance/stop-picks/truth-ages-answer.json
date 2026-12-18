@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "Sena's half b is 7 in year 8",
+      "truth": "false"
+    },
+    {
+      "label": "Sena's half b is 17 in year 8",
+      "truth": "open"
+    }
+  ]
+}
