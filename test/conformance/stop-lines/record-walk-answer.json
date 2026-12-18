@@ -1,0 +1,47 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 2
+    },
+    "latest": {
+      "day": 1,
+      "hour": 1,
+      "month": 1,
+      "year": 5
+    }
+  },
+  "record": {
+    "duration": {
+      "hour": 0
+    },
+    "id": "ev_tova_walk",
+    "participants": [
+      {
+        "entity": "tova",
+        "stage": "ev_tova_b"
+      }
+    ],
+    "summary": "ev tova walk",
+    "time": {
+      "after": "ev_tova_b"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 2
+    },
+    "latest": {
+      "day": 1,
+      "hour": 1,
+      "month": 1,
+      "year": 5
+    }
+  }
+}
