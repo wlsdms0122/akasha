@@ -1,5 +1,5 @@
 {
- "rationale": "sena parts at year 2 into two halves, and one of them, which no record names, ends at year 5 in an event that also scars the half it ends",
+ "rationale": "sena parts at year 2 into two halves, and one of them, which no record names, ends at year 5 in an event that also scars the half it ends and where half b lives ten years of its own time",
  "ops": [
   {
    "op": "put",
@@ -215,6 +215,15 @@
       "entity": "sena",
       "key": "scar",
       "value": true
+     }
+    ],
+    "participants": [
+     {
+      "entity": "sena",
+      "stage": "ev_sena_b",
+      "lived": {
+       "year": 10
+      }
      }
     ]
    }

@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "Sena's half b is 7 in year 8",
+   "proposition": {
+    "age": {
+     "entity": "sena",
+     "value": 7,
+     "at": {
+      "at": {
+       "year": 8
+      }
+     },
+     "stage": "ev_sena_b"
+    }
+   }
+  },
+  {
+   "label": "Sena's half b is 17 in year 8",
+   "proposition": {
+    "age": {
+     "entity": "sena",
+     "value": 17,
+     "at": {
+      "at": {
+       "year": 8
+      }
+     },
+     "stage": "ev_sena_b"
+    }
+   }
+  }
+ ]
+}
