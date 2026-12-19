@@ -51,10 +51,5 @@ enum TripMeans {
     
     // MARK: - Initializer
     // MARK: - Public
-    /// The trip has the means in every history.
-    static func sure(_ means: String) -> TripMeans {
-        .given(means, has: .always, lacks: .never)
-    }
-    
     // MARK: - Private
 }

@@ -152,13 +152,7 @@ struct WhereaboutsReader {
             guard let ending = earlier.ending, let start = later.from else { continue }
             
             let order = TimeConstraint(ending.atoms + [.difference(from: start, to: ending.node, most: Bound(0))])
-            let means = later.means.map { means in
-                TripMeans.given(
-                    means,
-                    has: lying(between: (ending.node, start), among: pair.others, key, isNegated: true),
-                    lacks: lying(between: (ending.node, start), among: pair.others, key, isNegated: false)
-                )
-            } ?? .none
+            let means = means(of: later, after: ending.node, among: pair.others, key)
             let near = nearness(
                 of: later,
                 key,
@@ -237,7 +231,7 @@ struct WhereaboutsReader {
                 let byGeneral = try route.map { isGeneral ? try giving($0, among: general) : .never } ?? .always
                 let alone = try served(within, isNegated: false)
                 var carried = alone.and(byGeneral)
-                if let means = later.means {
+                if case let .given(means, has, lacks) = means(of: later, after: ending.node, among: pair.others, key) {
                     // The greater of the two kinds' least is at most `most` where each is, or has no route serving.
                     let kind = held.filter { travel.routes[$0].means == means }
                     let kindWithin = kind.filter(isWithin)
@@ -248,8 +242,6 @@ struct WhereaboutsReader {
                         .and(try served(kindWithin, isNegated: false).or(try served(kind, isNegated: true)))
                         .and(try served(general, isNegated: false).or(try served(kind, isNegated: false)))
                         .and(byKind)
-                    let has = lying(between: (ending.node, start), among: pair.others, key, isNegated: true)
-                    let lacks = lying(between: (ending.node, start), among: pair.others, key, isNegated: false)
                     carried = lacks.and(carried).or(has.and(both))
                 }
                 result = result.or(order.and(carried))
@@ -690,17 +682,25 @@ struct WhereaboutsReader {
             .or(crossing(stay, key, at: reader.node, isNegated: false))
     }
     
-    /// The means of a trip from the instant at `node` to the stay as `located` reads it: the stay's `means` where no
-    /// other stay of the stage lies between the two.
+    /// The means of a trip from the instant at `node` to the stay as `located` reads it, among the stage's other stays.
     private func located(_ stay: Whereabout, _ key: StageKey, at node: Int) -> TripMeans {
-        guard let means = stay.means, let from = stay.from else { return .none }
-        
-        let others = stays(of: key).filter { $0 != stay }
+        means(of: stay, after: node, among: stays(of: key).filter { $0 != stay }, key)
+    }
+    
+    /// The means of a trip from the instant at `end` to the stay `later`: its `means` where no stay among `others` lies
+    /// between the two.
+    private func means(
+        of later: Whereabout,
+        after end: Int,
+        among others: [Whereabout],
+        _ key: StageKey
+    ) -> TripMeans {
+        guard let means = later.means, let start = later.from else { return .none }
         
         return .given(
             means,
-            has: lying(between: (end: node, start: from), among: others, key, isNegated: true),
-            lacks: lying(between: (end: node, start: from), among: others, key, isNegated: false)
+            has: lying(between: (end: end, start: start), among: others, key, isNegated: true),
+            lacks: lying(between: (end: end, start: start), among: others, key, isNegated: false)
         )
     }
     
@@ -977,8 +977,8 @@ struct WhereaboutsReader {
     /// `nearness` where the stay's place or `place` may move. Each side's trip is read where it is: the place it leaves
     /// at the instant it leaves and the place it arrives at at the instant it arrives, the stay's end or start through
     /// a reader there. It is near where neither place contains the other at either instant and a route the trip may
-    /// take serves it, and each that does reaches `node`. Inside the stay both are read at `node`, where a route that
-    /// may take no time leaves it not known. With a means, the routes of its kind count where the trip has it.
+    /// take serves it, and each that does reaches `node`. Inside the stay both are read at `node`, where the trip holds
+    /// no instant and has no means. With a means, the routes of its kind count where the trip has it.
     private func nearness(
         moving stay: Whereabout,
         _ key: StageKey,
