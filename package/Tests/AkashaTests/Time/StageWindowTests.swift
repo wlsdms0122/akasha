@@ -610,7 +610,10 @@ struct StageWindowTests {
         
         return TimeFormReader(
             table: table,
-            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            frames: [
+                "cal": CalendarFrame(grid: grid, origin: 0, root: (calendar: "cal", offset: 0)),
+                "court": CalendarFrame(grid: court, origin: 0, root: (calendar: "cal", offset: 0))
+            ],
             reference: "cal"
         )
     }

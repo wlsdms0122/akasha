@@ -229,7 +229,7 @@ struct TimeFormReaderTests {
         #expect(windows.first == 744..<748)
         #expect(windows.dropFirst().first == 765..<772)
         #expect(windows.last == 1413..<1416)
-        #expect(shared.allSatisfy { $0.granularity.lattice == Lattice(step: 2160, phase: 0) && $0.origin == 0 })
+        #expect(shared.allSatisfy { $0.granularity.lattice == Lattice(step: 2160, phase: 0) && $0.frame.origin == 0 })
     }
     
     @Test("a window crossing the end of the common period is split there, its rest at the period's start")
@@ -273,12 +273,12 @@ struct TimeFormReaderTests {
         // Given
         let table = PointTable()
         let sut = try reader(table)
-        let grid = try #require(try sut.union(of: try timeForm(#"{"part": "night"}"#))).granularity.grid
+        let frame = try #require(try sut.union(of: try timeForm(#"{"part": "night"}"#))).frame
         let unions = [4_000_000_007, 4_000_000_009].map { per in
             WindowUnion(
                 definitions: [],
-                granularity: Granularity(grid: grid, unit: .cycle(level: 3, per: per, startIndex: 0)),
-                origin: 0,
+                granularity: Granularity(grid: frame.grid, unit: .cycle(level: 3, per: per, startIndex: 0)),
+                frame: frame,
                 count: 1,
                 range: nil,
                 edges: .part(from: 0, to: 1, isToFromEnd: false)
@@ -331,7 +331,10 @@ struct TimeFormReaderTests {
         
         return TimeFormReader(
             table: table,
-            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            frames: [
+                "cal": CalendarFrame(grid: grid, origin: 0, root: (calendar: "cal", offset: 0)),
+                "court": CalendarFrame(grid: court, origin: 0, root: (calendar: "cal", offset: 0))
+            ],
             reference: "cal"
         )
     }

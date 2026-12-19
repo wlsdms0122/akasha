@@ -59,7 +59,7 @@ struct TimePhase {
             return product.partialValue
         }
         
-        var frames: [String: CalendarFrame] = [:]
+        var grids: [String: CalendarGrid] = [:]
         for (id, calendar) in calendars {
             guard
                 let tick = tick(of: id),
@@ -68,20 +68,16 @@ struct TimePhase {
                 continue
             }
             
-            frames[id] = CalendarFrame(grid: grid, origin: id == referenceID ? 0 : table.node(.calendar(id, era: nil)))
+            grids[id] = grid
         }
-        // The node a calendar's start lies a fixed distance past, through each start that is a date: a date's granule
-        // starts a fixed distance past its calendar's start, and the start is placed there exactly.
-        func root(of id: String, visited: Set<String>) -> (node: Int, offset: Int)? {
-            guard let frame = frames[id], !visited.contains(id) else { return nil }
-            guard id != referenceID else { return (node: 0, offset: 0) }
-            guard case let .date(date) = canon.record(id)?.calendar?.start else {
-                return (node: frame.origin, offset: 0)
-            }
-            
+        // The calendar whose start a calendar's start lies a fixed distance past, through each start that is a date: a
+        // date's granule starts a fixed distance past its calendar's start, and the start is placed there exactly.
+        func root(of id: String, visited: Set<String>) -> (calendar: String, offset: Int)? {
+            guard !visited.contains(id) else { return nil }
+            guard case let .date(date) = canon.record(id)?.calendar?.start else { return (calendar: id, offset: 0) }
             guard
                 let calendar = date.calendar ?? referenceID,
-                let grid = frames[calendar]?.grid,
+                let grid = grids[calendar],
                 let base = root(of: calendar, visited: visited.union([id])),
                 let positions = try? grid.positions(of: date).compactMap({ $0 }),
                 let start = try? grid.instant(try grid.start(of: positions)),
@@ -90,12 +86,15 @@ struct TimePhase {
                 return nil
             }
             
-            return (node: base.node, offset: offset)
+            return (calendar: base.calendar, offset: offset)
         }
-        for (id, frame) in frames {
-            guard let root = root(of: id, visited: []) else { continue }
-            
-            frames[id] = CalendarFrame(grid: frame.grid, origin: frame.origin, root: root)
+        var frames: [String: CalendarFrame] = [:]
+        for (id, grid) in grids {
+            frames[id] = CalendarFrame(
+                grid: grid,
+                origin: id == referenceID ? 0 : table.node(.calendar(id, era: nil)),
+                root: root(of: id, visited: []) ?? (calendar: id, offset: 0)
+            )
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)

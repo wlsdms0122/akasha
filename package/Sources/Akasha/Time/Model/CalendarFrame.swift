@@ -9,15 +9,16 @@ struct CalendarFrame {
     // MARK: - Property
     let grid: CalendarGrid
     let origin: Int
-    /// The node its start lies a fixed distance past in every placement, and that distance: that of the calendar it
-    /// starts at a date of, plus where that date starts, and its own start where its start is no date.
-    let root: (node: Int, offset: Int)
+    /// The calendar whose start its start lies a fixed distance past in every placement, and that distance: the root
+    /// of the calendar it starts at a date of, past which it lies as far as that root's distance plus where the date
+    /// starts, or itself at 0 where its start is no date.
+    let root: (calendar: String, offset: Int)
     
     // MARK: - Initializer
-    init(grid: CalendarGrid, origin: Int, root: (node: Int, offset: Int)? = nil) {
+    init(grid: CalendarGrid, origin: Int, root: (calendar: String, offset: Int)) {
         self.grid = grid
         self.origin = origin
-        self.root = root ?? (node: origin, offset: 0)
+        self.root = root
     }
     
     // MARK: - Public
