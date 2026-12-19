@@ -35,6 +35,11 @@ struct Solutions {
         )
     }
     
+    /// Whether a constraint of the networks reads the node: one none reads lies anywhere in every solution.
+    func reads(_ node: Int) -> Bool {
+        node == 0 || nodes.place(of: node) != nil
+    }
+    
     /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. A node in no
     /// component lies anywhere.
     func distance(from: Int, to: Int) -> DistanceRange? {

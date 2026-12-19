@@ -270,8 +270,9 @@ struct History {
     // MARK: - Private
     /// Each personal origin the node may read in the stage (`StageMap.placements(at:in:)`), with the personal time
     /// there over the histories in which it reads that one, and those histories; none in which it reads it is left
-    /// out. Inside a lived stretch the histories hold the course there, so the point's own origin there reads it.
-    /// `nil` where the `stage_choices` limit stops the reading.
+    /// out. Inside a lived stretch the histories hold the course there, so the point's own origin there reads it; an
+    /// entry whose origin no constraint reads may lie anywhere on it, so the course orders the point with the others
+    /// alone. `nil` where the `stage_choices` limit stops the reading.
     private func personalTimes(
         of stage: StageKey,
         atNode node: Int
@@ -281,13 +282,13 @@ struct History {
             return distance(fromNode: frame.origin, toNode: node).map { [(time: $0, origin: frame.origin, held: self)] }
                 ?? []
         }
-        guard let placements = map.placements(at: node, in: stage) else { return nil }
+        guard let placements = map.placements(at: node, in: stage, orderedWith: solutions.reads) else { return nil }
         
         var times: [(time: DistanceRange, origin: Int, held: History)] = []
         for placement in placements {
             let restricted = solutions.holding(SolutionRestriction(placement.alternatives))
-            let course = TimeConstraint(formula: placement.course)
-            let held = holding(course.isAlways || restricted.isEmpty ? restricted : restricted.adding([course]))
+            let condition = TimeConstraint(formula: placement.condition)
+            let held = holding(condition.isAlways || restricted.isEmpty ? restricted : restricted.adding([condition]))
             if let time = held.distance(fromNode: placement.origin, toNode: node) {
                 times.append((time: time, origin: placement.origin, held: held))
             }
