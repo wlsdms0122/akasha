@@ -4,10 +4,10 @@
 //
 
 /// The instants of a time: from the latest of `lowers` to the earliest of `uppers`, a bound itself allowed where
-/// `isInclusive`, in `union` where given, and in a stretch of each of `groups`, read in the personal time of a stage
-/// whose origin is `origin`. `definitions`, which hold in every placement, place the nodes the bounds lean on. A
-/// predicate asks whether an instant lies in a set at a first instant of it there: a bound of the set, of it or of a
-/// stretch, or, in a union, a window start near one, which `reader` places (`TimeFormReader.chain(of:around:)`).
+/// `isInclusive`, in one of `unions` where given, none where they are none, and in a stretch of each of `groups`, read
+/// in the personal time of a stage whose origin is `origin`. `definitions`, which hold in every placement, place the
+/// nodes the bounds lean on. A predicate asks whether an instant lies in a set at a first instant of it there: a bound
+/// of the set, of it or of a stretch, or a window start near one (`TimeFormReader.chain(of:around:)`).
 struct StageWindow {
     // MARK: - Property
     /// A lower bound of a set: the instant at `node`, or the instants just past it where not `isInclusive`.
@@ -17,7 +17,7 @@ struct StageWindow {
     let lowers: [Edge]
     let uppers: [Edge]
     let origin: Int
-    let union: WindowUnion?
+    let unions: [WindowUnion]?
     let groups: [[TimeStretch]]
     /// Whether its instants are ones a stage holds, read over the stage's course (`within(_:)`); otherwise its personal
     /// time runs with world time from `origin` alone, as out of world time.
@@ -25,11 +25,11 @@ struct StageWindow {
     
     /// Whether it is one interval, read by its bounds alone; otherwise it is read at its first instants.
     var isInterval: Bool {
-        union == nil && groups.isEmpty
+        unions == nil && groups.isEmpty
     }
-    /// Whether it has no first instant past which all of it lies: it has no lower bound, nor a union that starts.
+    /// Whether it has no first instant past which all of it lies: it has no lower bound, nor unions that each start.
     private var isBoundless: Bool {
-        lowers.isEmpty && union?.isBoundedBelow != true
+        lowers.isEmpty && unions?.allSatisfy(\.isBoundedBelow) != true
     }
     
     // MARK: - Initializer
@@ -38,7 +38,7 @@ struct StageWindow {
         lowers: [Edge],
         uppers: [Edge],
         origin: Int = 0,
-        union: WindowUnion? = nil,
+        unions: [WindowUnion]? = nil,
         groups: [[TimeStretch]] = [],
         isInStage: Bool = false
     ) {
@@ -46,7 +46,7 @@ struct StageWindow {
         self.lowers = lowers
         self.uppers = uppers
         self.origin = origin
-        self.union = union
+        self.unions = unions
         self.groups = groups
         self.isInStage = isInStage
     }
@@ -61,7 +61,7 @@ struct StageWindow {
             lowers: bounded.lowers,
             uppers: bounded.uppers,
             origin: frame.origin,
-            union: union,
+            unions: unions,
             groups: groups,
             isInStage: true
         )
@@ -74,7 +74,7 @@ struct StageWindow {
             lowers: self.lowers + lowers,
             uppers: self.uppers + uppers,
             origin: origin,
-            union: union,
+            unions: unions,
             groups: groups,
             isInStage: isInStage
         )
@@ -87,7 +87,7 @@ struct StageWindow {
             lowers: lowers,
             uppers: uppers,
             origin: origin,
-            union: union,
+            unions: unions,
             groups: self.groups + groups,
             isInStage: isInStage
         )
@@ -335,7 +335,7 @@ struct StageWindow {
             lowers: lowers + (frame.start.map { [(node: $0, isInclusive: true)] } ?? []),
             uppers: uppers + (frame.stop.map { [(node: $0, isInclusive: true)] } ?? []),
             origin: origin,
-            union: union,
+            unions: unions,
             groups: groups,
             isInStage: isInStage
         )
@@ -421,10 +421,10 @@ struct StageWindow {
     }
     
     /// The instants that may be the first of it in a set whose lower bounds are `firsts`, beside its own and its
-    /// stretches', each with where it lies in the union and in a stretch of each group and where not, and the atoms
-    /// that place them, which hold in every placement: each lower bound, and, in a union, the starts of the windows
-    /// near it (`TimeFormReader.chain(of:around:)`), and of the first window. The union's windows never start earlier
-    /// as their granules move on, so its first instant at or past a bound is the bound or one of those starts.
+    /// stretches', each with where it lies in its unions and in a stretch of each group and where not, and the atoms
+    /// that place them: each lower bound, and, for each union, the starts of the windows near it and of its first
+    /// window. A union's windows never start earlier as their granules move on, so its first instant at or past a bound
+    /// is the bound or one of those starts, and the first instant of them all is the least of those.
     private func candidates(
         from firsts: [Edge],
         reader: TimeFormReader
@@ -438,21 +438,27 @@ struct StageWindow {
         var chains: [WindowChain] = []
         let bounds = lowers + firsts + groups.flatMap { $0.compactMap(\.lower) }
         for first in bounds where seen.insert([first.node, first.isInclusive ? 1 : 0]).inserted {
-            guard let union else {
+            guard let unions else {
                 candidates.append((first: first, inside: .always, outside: .never))
                 continue
             }
             
-            let chain = try reader.chain(of: union, around: first.node)
-            let inside = chain.holding.map { window in
-                TimeFormula.all(window.membership(of: first.node).map { .atom($0) })
+            var inside: [TimeFormula] = []
+            var outside: [TimeFormula] = []
+            for union in unions {
+                let chain = try reader.chain(of: union, around: first.node)
+                inside += chain.holding.map { window in
+                    TimeFormula.all(window.membership(of: first.node).map { .atom($0) })
+                }
+                outside += chain.holding.map { TimeConstraint(alternatives: $0.complement(of: first.node)).formula }
+                chains.append(chain)
             }
-            let outside = chain.holding.map { TimeConstraint(alternatives: $0.complement(of: first.node)).formula }
             candidates.append((first: first, inside: .any(inside), outside: .all(outside)))
-            chains.append(chain)
         }
-        if let union, let earliest = try reader.earliest(of: union) {
-            chains.append(earliest)
+        for union in unions ?? [] {
+            if let earliest = try reader.earliest(of: union) {
+                chains.append(earliest)
+            }
         }
         for chain in chains {
             definitions += chain.definitions

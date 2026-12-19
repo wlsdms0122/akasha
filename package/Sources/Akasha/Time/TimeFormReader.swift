@@ -114,6 +114,87 @@ struct TimeFormReader {
         return WindowChain(definitions: member.definitions + start.atoms, holding: [], starts: [start.start])
     }
     
+    /// The first instant of the window of `union`'s first admitted granule and the end of that of its last, where it
+    /// has a range, and the atoms that place them, which hold in every placement. Its windows are disjoint and in
+    /// order, so it holds the instants between them that the union without its range holds.
+    func bounds(
+        of union: WindowUnion
+    ) throws(TimeOverflow) -> (definitions: [TimeAtom], lower: WindowEdge, upper: WindowEdge)? {
+        guard let range = union.range else { return nil }
+        
+        let unranged = WindowUnion(
+            definitions: [],
+            granularity: union.granularity,
+            origin: union.origin,
+            count: union.count,
+            range: nil,
+            edges: union.edges
+        )
+        let first = try member(of: unranged, at: range.first, end: nil)
+        let last = try member(of: unranged, at: range.last, end: nil)
+        
+        return (
+            definitions: first.definitions + last.definitions,
+            lower: WindowEdge(node: first.lower.node, offset: first.lower.offset, isInclusive: true),
+            upper: last.upper
+        )
+    }
+    
+    /// The instants every one of `unions` holds, each read without its range (`bounds(of:)`): their windows lie at
+    /// fixed instants past one node, so they repeat after the period common to every granularity they read, and each
+    /// stretch they share in one period is a union of one window in each granule of that period. `nil` where their
+    /// calendars' starts lie no fixed distance apart, so they share no period, or where their windows in it pass
+    /// `period_windows`.
+    func intersection(of unions: [WindowUnion]) throws(TimeOverflow) -> [WindowUnion]? {
+        var periodic: [PeriodicUnion] = []
+        var roots = Set<Int>()
+        for union in unions {
+            let read = try self.periodic(union)
+            roots.formUnion(read.roots)
+            periodic.append(read.union)
+        }
+        guard
+            roots.count == 1,
+            let root = roots.first,
+            let grid = frames.values.first(where: { $0.origin == root })?.grid
+        else {
+            ResourceLimits.current.record([.periodWindows])
+            
+            return nil
+        }
+        
+        var period = try Periodicity(count: 1, length: 1).common(with: grid.tick)
+        for granularity in periodic.flatMap(\.granularities) {
+            period = try period.common(with: granularity)
+        }
+        let length = period.length
+        var count = 0
+        for union in periodic {
+            count = (try? count.adding(try union.windowCount(over: length))) ?? .max
+        }
+        guard ResourceLimits.current.allows(count, within: .periodWindows) else { return nil }
+        
+        var shared = [(start: 0, end: length)]
+        for union in periodic {
+            shared = Self.intersecting(shared, try union.windows(from: 0, to: length))
+        }
+        let lattice = Granularity(
+            grid: grid,
+            unit: .cycle(level: grid.levelCount - 1, per: length / grid.tick, startIndex: 0)
+        )
+        
+        return shared.map { window in
+            WindowUnion(
+                definitions: [],
+                granularity: lattice,
+                origin: root,
+                count: 1,
+                range: nil,
+                edges: .part(from: window.start, to: window.end, isToFromEnd: false)
+            )
+        }
+    }
+    
     /// The node whose time less `origin` is `point`'s personal time, and the atoms that place it, which hold in every
     /// placement: `point`'s own node where it is read from `origin`.
     func node(at point: PersonalPoint, from origin: Int) -> (node: Int, atoms: [TimeAtom]) {
@@ -916,6 +997,76 @@ struct TimeFormReader {
         }
         
         return (start: (node: node, conditions: member.conditions, exclusions: member.exclusions), atoms: atoms)
+    }
+    
+    /// `union` at instants past the node its calendar's start lies a fixed distance past, and the nodes the starts of
+    /// the calendars it reads lie fixed distances past: one, or two where its part list's calendar's start lies no
+    /// fixed distance past that node.
+    private func periodic(_ union: WindowUnion) throws(TimeOverflow) -> (union: PeriodicUnion, roots: [Int]) {
+        let root = frames.values.first { $0.origin == union.origin }?.root ?? (node: union.origin, offset: 0)
+        switch union.edges {
+        case let .part(from, to, isToFromEnd):
+            return (
+                union: PeriodicUnion(
+                    granularity: union.granularity,
+                    start: root.offset,
+                    count: union.count,
+                    edges: .part(from: from, to: to, isToFromEnd: isToFromEnd)
+                ),
+                roots: [root.node]
+            )
+            
+        case let .cross(list, offset):
+            let frame = try frame(list.calendar)
+            let unit = try gridUnit(of: list, in: frame.grid)
+            let window = try partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
+            let edges = PeriodicUnion.Edges.cross(
+                offset: offset,
+                granularity: Granularity(grid: frame.grid, unit: unit),
+                start: frame.root.offset,
+                from: try frame.grid.instant(window.from),
+                to: try frame.grid.instant(window.to),
+                isToFromEnd: window.isToFromEnd
+            )
+            
+            return (
+                union: PeriodicUnion(
+                    granularity: union.granularity,
+                    start: root.offset,
+                    count: union.count,
+                    edges: edges
+                ),
+                roots: [root.node, frame.root.node]
+            )
+        }
+    }
+    
+    /// The instants both `first` and `second` hold, each windows disjoint and in order, as such windows, those that
+    /// meet merged into one.
+    private static func intersecting(
+        _ first: [(start: Int, end: Int)],
+        _ second: [(start: Int, end: Int)]
+    ) -> [(start: Int, end: Int)] {
+        var shared: [(start: Int, end: Int)] = []
+        var (index, other) = (0, 0)
+        while index < first.count, other < second.count {
+            let start = max(first[index].start, second[other].start)
+            let end = min(first[index].end, second[other].end)
+            if start < end {
+                if let last = shared.last, last.end == start {
+                    shared[shared.count - 1].end = end
+                } else {
+                    shared.append((start: start, end: end))
+                }
+            }
+            if first[index].end < second[other].end {
+                index += 1
+            } else {
+                other += 1
+            }
+        }
+        
+        return shared
     }
     
     /// The least count of granules at least `shortest` long that together reach `reach`: where every window ends less
