@@ -146,7 +146,7 @@ final class PositionBook {
     
     /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
     /// those made before.
-    func scoped<Result>(_ read: () -> Result) -> Result {
+    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
         let outer = (read: self.read, rules: rules, allowed: allowed, ranks: ranks)
         defer {
             self.read = outer.read
@@ -155,7 +155,7 @@ final class PositionBook {
             ranks = outer.ranks
         }
         
-        return read()
+        return try read()
     }
     
     /// What `read` gives, and where each position it makes at an anchor lies, as `allowing` puts it, in the order

@@ -1,0 +1,342 @@
+{
+ "rationale": "mira, juno and kai, each born at hour 0 of year 1, live 4 years over 10 years in a cave from year 11, each angry from an event at hour 0: mira from year 9 for 3 years, 13 at ev_mira_r in year 13 inside the cave; juno from year 12, inside the cave, for 1 year; kai from year 10 for 6 years",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "attributes": {
+     "mood": "calm"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 9,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "year": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_cave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 86400
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "lived": {
+       "year": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_r",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 13,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mira_r",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 13,
+      "at": "ev_mira_r"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "juno",
+    "kind": "person",
+    "attributes": {
+     "mood": "calm"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_juno_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "juno"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_juno_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 12,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "juno",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "year": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_juno_cave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 86400
+    },
+    "participants": [
+     {
+      "entity": "juno",
+      "lived": {
+       "year": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "kai",
+    "kind": "person",
+    "attributes": {
+     "mood": "calm"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_kai_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "kai"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_kai_anger",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "kai",
+      "key": "mood",
+      "value": "angry",
+      "lasts": {
+       "year": 6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_kai_cave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 86400
+    },
+    "participants": [
+     {
+      "entity": "kai",
+      "lived": {
+       "year": 4
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

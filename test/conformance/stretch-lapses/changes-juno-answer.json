@@ -1,0 +1,62 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 9,
+        "most": 15
+      },
+      "change": "start",
+      "event": "ev_juno_anger",
+      "fluent": {
+        "entity": "juno",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      },
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 12
+          },
+          "latest": {
+            "day": 1,
+            "hour": 1,
+            "month": 1,
+            "year": 23
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "year": 1
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 86399
+        },
+        "most": {
+          "strict": true,
+          "value": 129601
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 1,
+          "hour": 0,
+          "month": 1,
+          "year": 12
+        },
+        "latest": {
+          "day": 1,
+          "hour": 1,
+          "month": 1,
+          "year": 12
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "ask": "changes",
+   "input": "changes-mira.json",
+   "status": 0,
+   "answer": "changes-mira-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "changes",
+   "input": "changes-juno.json",
+   "status": 0,
+   "answer": "changes-juno-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "changes",
+   "input": "changes-kai.json",
+   "status": 0,
+   "answer": "changes-kai-answer.json",
+   "limits_reached": []
+  },
+  {
+   "ask": "truth",
+   "input": "grounds-mira.json",
+   "status": 0,
+   "answer": "grounds-mira-answer.json",
+   "limits_reached": []
+  }
+ ]
+}
