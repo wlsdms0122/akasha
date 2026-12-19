@@ -200,26 +200,22 @@ struct History {
     
     /// Where the point of the lapse of the effect at `index` of the event lies, over the histories in which it has one:
     /// the first instant at which a stage the effect's reference to `entity` may mean, holding the event's end, has the
-    /// personal time the lapse reads (`StageMap.lapsePlacements(at:lapse:start:in:orderedWith:)`). In a stage without
-    /// a lived stretch that is the lapse's own node. `nil` where it has one in none; unbounded where a limit stops the
-    /// reading.
+    /// personal time the lapse reads (`StageMap.lapsePoint(of:start:in:orderedWith:)`). `nil` where it has one in none;
+    /// unbounded where a limit stops the reading.
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let lapse = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
         var joined: DistanceRange?
         for key in map.stages(meant: entity, stage: stage, at: event) {
-            let isStretched = map.frames[key].map { !$0.stretches.isEmpty } ?? false
-            let point = isStretched ? table.makeNode() : lapse
-            let ways = isStretched
-                ? map.lapsePlacements(at: point, lapse: lapse, start: end, in: key, orderedWith: solutions.reads)
-                : [(alternatives: [map.holding(key, from: end, to: lapse)], condition: TimeFormula.always)]
-            guard let ways else { return timeRange(within: DistanceRange(least: nil, most: nil)) }
+            guard let point = map.lapsePoint(of: lapse, start: end, in: key, orderedWith: solutions.reads) else {
+                return timeRange(within: DistanceRange(least: nil, most: nil))
+            }
             
-            for way in ways {
+            for way in point.ways {
                 let restricted = solutions.holding(SolutionRestriction(way.alternatives))
                 let condition = TimeConstraint(formula: way.condition)
                 let held = condition.isAlways || restricted.isEmpty ? restricted : restricted.adding([condition])
-                if let range = held.distance(from: 0, to: point) {
+                if let range = held.distance(from: 0, to: point.node) {
                     joined = joined?.joined(with: range) ?? range
                 }
             }

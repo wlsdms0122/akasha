@@ -54,6 +54,8 @@ struct StageMap {
     /// By event and then entry index, the lived stretch of each participant entry with `lived`.
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
+    /// The world's nodes, of which the point of a lapse across a lived stretch is made.
+    private let table: PointTable
     private let picks: StagePickTable
     /// By the stop's event and then its entity, the pick of the stage the stop belongs to, where it may be one of
     /// several.
@@ -259,6 +261,7 @@ struct StageMap {
         self.stopRanks = stopRanks
         self.graphLines = graphLines
         self.interior = LivedStretchInterior(table: table)
+        self.table = table
         self.picks = picks
         self.stopPicks = stopPicks
         self.pickedStops = PickedStopTable(stops: pickedStops)
@@ -528,19 +531,22 @@ struct StageMap {
         }
     }
     
-    /// The ways the node `point` is the point of a lapse in the stage: the first instant at which the stage has the
-    /// personal time the node `lapse` reads from the origin the start `start` reads there, each with what it holds as
-    /// differences alone and the rest of its condition. The stage holds both, each reads one of its placements, the two
-    /// on one course where both lie inside one lived stretch, and no instant of the stage before `point` has that
-    /// personal time. `nil` where the ways number more than the `stage_choices` limit, which is then recorded.
-    func lapsePlacements(
-        at point: Int,
-        lapse: Int,
+    /// The node that is the point of a lapse in the stage, the first instant at which the stage has the personal time
+    /// the node `lapse` reads from the origin the start `start` reads, and the ways it is, each with what it holds as
+    /// differences alone and the rest of its condition: the stage holds both, each reads one of its placements, the two
+    /// on one course inside one lived stretch, and no instant before the point has that personal time. Without a lived
+    /// stretch it is `lapse`. `nil` where the ways number more than the `stage_choices` limit, which is then recorded.
+    func lapsePoint(
+        of lapse: Int,
         start: Int,
         in key: StageKey,
         orderedWith isHeld: (Int) -> Bool
-    ) -> [(alternatives: [[TimeAtom]], condition: TimeFormula)]? {
-        guard let frame = frames[key] else { return [] }
+    ) -> (node: Int, ways: [(alternatives: [[TimeAtom]], condition: TimeFormula)])? {
+        guard let frame = frames[key], !frame.stretches.isEmpty else {
+            return (node: lapse, ways: [(alternatives: [holding(key, from: start, to: lapse)], condition: .always)])
+        }
+        
+        let point = table.makeNode()
         guard
             let starts = placed(at: start, in: key, orderedWith: isHeld),
             let points = placed(at: point, in: key, orderedWith: isHeld)
@@ -585,7 +591,7 @@ struct StageMap {
             }
         }
         
-        return ways
+        return (node: point, ways: ways)
     }
     
     /// The personal origins a stop of the stage's reading in `branch` may read, each where its condition holds, at or
