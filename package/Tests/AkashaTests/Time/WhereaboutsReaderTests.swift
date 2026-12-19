@@ -80,20 +80,26 @@ struct WhereaboutsReaderTests {
         let records = Self.world + [#"{"type": "entity", "id": "pr_x", "kind": "person"}"#, born]
         let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
         let proposition = try fixture.proposition(Self.located("pr_x", "pl_sea", at: "ev_look"))
-        
-        // When
-        let side = sut.side(of: proposition, isNegated: true, in: "br_a")
-        
-        // Then
-        let position = try #require(side.choices.compactMap { choice -> Int? in
-            guard case let .position(_, _, node) = choice else { return nil }
-            
-            return node
-        }.first)
         let harbor = try #require(sut.places.firstIndex(of: "pl_harbor")) + 1
         let fort = try #require(sut.places.firstIndex(of: "pl_fort")) + 1
-        #expect(try !side.admits(ChoiceTable.position(position, in: harbor...harbor, isNegated: false)))
-        #expect(try side.admits(ChoiceTable.position(position, in: fort...fort, isNegated: false)))
+        
+        // When
+        let admits = try sut.side(of: proposition, isNegated: true, in: "br_a") { side in
+            let position = try #require(side.choices.compactMap { choice -> Int? in
+                guard case let .position(_, _, node) = choice else { return nil }
+                
+                return node
+            }.first)
+            
+            return (
+                harbor: try side.admits(ChoiceTable.position(position, in: harbor...harbor, isNegated: false)),
+                fort: try side.admits(ChoiceTable.position(position, in: fort...fort, isNegated: false))
+            )
+        }
+        
+        // Then
+        #expect(!admits.harbor)
+        #expect(admits.fort)
     }
     
     // MARK: - Public

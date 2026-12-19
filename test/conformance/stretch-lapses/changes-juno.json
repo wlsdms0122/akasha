@@ -1,0 +1,7 @@
+{
+ "fluent": {
+  "kind": "attribute",
+  "entity": "juno",
+  "key": "mood"
+ }
+}

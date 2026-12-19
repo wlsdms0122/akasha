@@ -216,6 +216,25 @@ struct LivedStretchTests {
         #expect(history.ages(of: stage, at: .event("ev_after", .start)) == AgeRange(least: 11, most: 11))
     }
     
+    /// The grudge lasts 30 to 31 years of personal time from year 5 and the cave holds two to three hours of it, so it
+    /// lapses at the cave's end plus the personal time still left: from hour 203037 up to hour 205200.
+    @Test("a lapse across a lived stretch lies at the first instant its stage reaches the lapse's personal time")
+    func placesLapseByPersonalTime() throws {
+        // Given
+        let grudge = TimeFixture.event(
+            "ev_grudge",
+            #"\#(TimeFixture.year(5)), "duration": {"hour": 0}, "effects": [\#(Self.mood("angry", lasting: 30))]"#
+        )
+        let sut = try TimePhase(canon: try fixture.canon(Self.woodcutter + [grudge])).history()
+        
+        // When
+        let range = sut.timeRange(ofLapse: "ev_grudge", effect: 0, of: "wood", stage: nil)
+        
+        // Then
+        #expect(range?.earliest == (try fixture.object(#"{"day": 31, "hour": 21, "month": 3, "year": 94}"#)))
+        #expect(range?.latest == (try fixture.object(#"{"day": 1, "hour": 0, "month": 1, "year": 96}"#)))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// An effect setting the woodcutter's mood, lasting `years` where given.

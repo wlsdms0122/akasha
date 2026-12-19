@@ -1,0 +1,62 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 8,
+        "most": 9
+      },
+      "change": "start",
+      "event": "ev_kai_anger",
+      "fluent": {
+        "entity": "kai",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      },
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 11
+          },
+          "latest": {
+            "day": 1,
+            "hour": 2,
+            "month": 1,
+            "year": 23
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "year": 6
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 77759
+        },
+        "most": {
+          "strict": true,
+          "value": 77762
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 1,
+          "hour": 0,
+          "month": 1,
+          "year": 10
+        },
+        "latest": {
+          "day": 1,
+          "hour": 1,
+          "month": 1,
+          "year": 10
+        }
+      }
+    }
+  ]
+}
