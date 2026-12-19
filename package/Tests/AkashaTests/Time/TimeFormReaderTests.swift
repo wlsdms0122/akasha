@@ -42,6 +42,8 @@ struct TimeFormReaderTests {
             24..<120
         )
     ]
+    /// The forms of `unions` without a range of granules.
+    private static let periodics = unions.filter { !$0.0.contains("offset") }
     
     private let fixture = TimeFixture()
     
@@ -188,6 +190,25 @@ struct TimeFormReaderTests {
         // Then
         #expect(sides.map { isPlaceable($0.inside, table: table) } == isInside)
         #expect(sides.map { isPlaceable($0.outside, table: table) } == isInside.map { !$0 })
+    }
+    
+    @Test("a form's windows listed over its period hold the hours its windows at nodes hold", arguments: periodics)
+    func listsTheWindowsItReads(form: String, windows: [Range<Int>], hours: Range<Int>) throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let union = try #require(try sut.union(of: try timeForm(form)))
+        
+        // When
+        let shared = try #require(try sut.intersection(of: [union, union]))
+        
+        // Then
+        let listed = pieces(shared)
+        let period = try #require(shared.first?.granularity.lattice).step
+        #expect(
+            hours.map { hour in listed.contains { $0.contains(hour % period) } }
+                == hours.map { hour in windows.contains { $0.contains(hour) } }
+        )
     }
     
     @Test("the instants a month 2 and a night share are one window per night in it, split where the month bounds it")
