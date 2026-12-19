@@ -612,11 +612,11 @@ struct StageMap {
         return TimeConstraint(formula: missing.isEmpty ? held : .any([Self.any(missing), held]))
     }
     
-    /// Where no instant of `window`, read in the stage's reading, has a personal time in the stretch that
-    /// `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads, each form a constraint of its own: that
-    /// reading over each segment of the stage outside its lived stretches, from the segment's origin; and inside
-    /// each stretch the stage holds, a split of the course that holds no instant of the window, the course short of
-    /// the start before it and at or past an end from it on wherever the window holds an instant there.
+    /// Where no instant of `window`, read in the stage's reading, or from its origin alone where it is not in the
+    /// stage, has a personal time in the stretch `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads,
+    /// each form a constraint of its own: that reading over each segment of the stage outside its lived stretches, from
+    /// the segment's origin; and inside each stretch the stage holds, a split of the course that holds no instant of
+    /// the window, the course short of the start before it and at or past an end from it on wherever it holds one.
     func misses(
         _ window: StageWindow,
         in key: StageKey,
@@ -629,7 +629,7 @@ struct StageMap {
         func missed(_ bounded: StageWindow) -> DefinitionalForm {
             bounded.misses(from: starts, absent: absent, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
         }
-        guard let frame = frames[key], !frame.stretches.isEmpty else { return [missed(window)] }
+        guard let frame = frames[key], !frame.stretches.isEmpty, window.isInStage else { return [missed(window)] }
         
         var forms = segments(of: frame, in: key).map { segment in
             segment.ways.reduce(DefinitionalForm(TimeConstraint(formula: Self.any(segment.absent)))) { form, way in
@@ -639,7 +639,7 @@ struct StageMap {
             }
         }
         for origins in frame.stretches {
-            let split = split(inside: origins, of: key, isGapped: window.union != nil)
+            let split = split(inside: origins, of: key, isGapped: !window.isInterval)
             let stretch = origins.stretch
             let before = window.narrowed(
                 after: [(node: stretch.start, isInclusive: false)],

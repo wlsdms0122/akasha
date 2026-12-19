@@ -218,6 +218,76 @@ struct StageWindowTests {
         #expect(misread.isEmpty)
     }
     
+    @Test("a window narrowed into groups reads its instants in a stretch of each exactly", arguments: 0..<5)
+    func readsGroupedWindowsExactly(layout: Int) throws {
+        // Given
+        let reader = try reader(PointTable())
+        let (lowers, uppers, groups) = Self.stretches[layout]
+        let stretches = groups.map { $0.map(Self.stretch) }
+        let sut = StageWindow(
+            definitions: [],
+            lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
+            uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
+        ).narrowed(into: Array(stretches.prefix(1)), from: 0)
+        
+        // When
+        let some = sut.meeting(stretches: Array(stretches.dropFirst()), reader: reader)
+        let none = sut.missing(stretches: Array(stretches.dropFirst()), reader: reader)
+        let empty = sut.emptiness(reader: reader)
+        
+        // Then
+        let misread = (0..<(1 << 12)).filter { code in
+            let values = (0..<6).map { (code >> (2 * $0)) & 3 }
+            let meets = isMeeting(lowers, uppers, groups, values)
+            let holds = isMeeting(lowers, uppers, Array(groups.prefix(1)), values)
+            
+            return isMet(some.constraint.formula, values) != meets
+                || isMet(none.constraint.formula, values) == meets
+                || isMet(empty.constraint.formula, values) == holds
+        }
+        #expect(misread.isEmpty)
+    }
+    
+    @Test("a window narrowed into groups lies before or after a point exactly where its instants do", arguments: 0..<5)
+    func ordersGroupedWindowsExactly(layout: Int) throws {
+        // Given
+        let reader = try reader(PointTable())
+        let (lowers, uppers, groups) = Self.stretches[layout]
+        let sut = StageWindow(
+            definitions: [],
+            lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
+            uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
+        ).narrowed(into: groups.map { $0.map(Self.stretch) }, from: 0)
+        let point = PersonalPoint(node: 3, origin: 0)
+        
+        // When
+        let read = [false, true].flatMap { isStrict in
+            [
+                (isBefore: true, isStrict: isStrict, form: sut.precedes(point, isStrict: isStrict, reader: reader)),
+                (isBefore: false, isStrict: isStrict, form: sut.follows(point, isStrict: isStrict, reader: reader))
+            ]
+        }
+        
+        // Then
+        let misread = (0..<(1 << 12)).filter { code in
+            let values = (0..<6).map { (code >> (2 * $0)) & 3 }
+            
+            return read.contains { entry in
+                let isOrdered = (-1...7).allSatisfy { instant in
+                    let at = 2 * values[point.node]
+                    let lies = entry.isBefore
+                        ? (entry.isStrict ? instant < at : instant <= at)
+                        : (entry.isStrict ? at < instant : at <= instant)
+                    
+                    return lies || !isHolding(instant, lowers, uppers, groups, values)
+                }
+                
+                return isMet(entry.form.constraint.formula, values) != isOrdered
+            }
+        }
+        #expect(misread.isEmpty)
+    }
+    
     @Test("a window past a mover is read where its stays put the mover", arguments: 0..<5)
     func readsPastMover(index: Int) throws {
         // Given
@@ -591,14 +661,23 @@ struct StageWindowTests {
         _ groups: [[Stretch]],
         _ values: [Int]
     ) -> Bool {
-        (-1...7).contains { instant in
-            isBetween(instant, lowers, uppers, values) && groups.allSatisfy { group in
-                group.contains { stretch in
-                    let bounds = (stretch.lower.map { [$0] } ?? [], stretch.upper.map { [$0] } ?? [])
-                    
-                    return (!stretch.isConditional || values[5] <= values[4])
-                        && isBetween(instant, bounds.0, bounds.1, values)
-                }
+        (-1...7).contains { isHolding($0, lowers, uppers, groups, values) }
+    }
+    
+    /// Whether the instant lies in the window and in a stretch of each group whose condition holds.
+    private func isHolding(
+        _ instant: Int,
+        _ lowers: [(Int, Bool)],
+        _ uppers: [(Int, Bool)],
+        _ groups: [[Stretch]],
+        _ values: [Int]
+    ) -> Bool {
+        isBetween(instant, lowers, uppers, values) && groups.allSatisfy { group in
+            group.contains { stretch in
+                let bounds = (stretch.lower.map { [$0] } ?? [], stretch.upper.map { [$0] } ?? [])
+                
+                return (!stretch.isConditional || values[5] <= values[4])
+                    && isBetween(instant, bounds.0, bounds.1, values)
             }
         }
     }
