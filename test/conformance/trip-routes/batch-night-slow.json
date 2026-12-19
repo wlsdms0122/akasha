@@ -1,0 +1,30 @@
+{
+ "rationale": "tavi at the keep at hour 1 of day 2: more than 2 hours after the inn",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tavi_keep",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 1
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "keep",
+    "participants": [
+     {
+      "entity": "tavi"
+     }
+    ]
+   }
+  }
+ ]
+}

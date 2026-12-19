@@ -1,0 +1,468 @@
+{
+ "rationale": "a route of 2 hours from the inn to the keep only at night (21 to 3), one of 5 hours from the mill to the tower and one of 1 hour only at night, one by horse of 2 days from the dock to the fort, and a plank of no time from the ship, which sails out to sea on day 1, to the wharf; tavi at the inn at hour 22 of day 1, ren at the dock on day 3 and at the fort by horse on day 5, sol in town on day 6 and at the fort by horse on day 7, ona aboard the ship on day 2 from hour 10 to 14",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "year": 1,
+       "month": 1,
+       "day": 1
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "spring",
+      "of": "year",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     },
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 6,
+      "to": 11
+     },
+     {
+      "name": "weekend",
+      "of": "week",
+      "from": 6,
+      "to": 7
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "keep",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mill",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "tower",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "dock",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "fort",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sea",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbor",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "wharf",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "isle",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pier",
+    "kind": "place",
+    "within": "dock"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship",
+    "kind": "place",
+    "within": "harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "tavi",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ida",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ren",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sol",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ona",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_night",
+    "a": "inn",
+    "b": "keep",
+    "travel": {
+     "hour": 2
+    },
+    "period": [
+     {
+      "part": "night"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_mill_slow",
+    "a": "mill",
+    "b": "tower",
+    "travel": {
+     "hour": 5
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_mill_night",
+    "a": "mill",
+    "b": "tower",
+    "travel": {
+     "hour": 1
+    },
+    "period": [
+     {
+      "part": "night"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_horse",
+    "a": "dock",
+    "b": "fort",
+    "travel": {
+     "day": 2
+    },
+    "means": "horse"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_plank",
+    "a": "ship",
+    "b": "wharf",
+    "travel": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tavi_inn",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 22
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "inn",
+    "participants": [
+     {
+      "entity": "tavi"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ren_dock",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "dock",
+    "participants": [
+     {
+      "entity": "ren"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ren_fort",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ren",
+      "place": "fort",
+      "means": "horse"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sol_town",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "town",
+    "participants": [
+     {
+      "entity": "sol"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sol_fort",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 7,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "sol",
+      "place": "fort",
+      "means": "horse"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ship_out",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "sea"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ona_ship",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 10
+     }
+    },
+    "duration": {
+     "hour": 4
+    },
+    "place": "ship",
+    "participants": [
+     {
+      "entity": "ona"
+     }
+    ]
+   }
+  }
+ ]
+}
