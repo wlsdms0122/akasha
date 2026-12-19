@@ -15,6 +15,8 @@ struct Supervaluation {
     /// Each record that makes a constraint.
     private let records: [RecordTime]
     private let nodeCount: Int
+    /// The world's nodes, which number the nodes a reading makes as every reader numbers them.
+    private let table: PointTable
     
     /// The ids of the records that make a constraint, in ascending code point order.
     var ids: [String] {
@@ -32,6 +34,7 @@ struct Supervaluation {
         self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints))
         self.records = records
         self.nodeCount = table.count
+        self.table = table
     }
     
     // MARK: - Public
@@ -108,27 +111,30 @@ struct Supervaluation {
         }
     }
     
-    /// The histories in which the proposition is true, or false where negated, in `branch`: the solutions of every
-    /// record's constraints with those the proposition or its negation makes, and the choices they make, those read for
-    /// what no record reads numbered as the solutions number them.
-    func side(of proposition: Proposition, isNegated: Bool, in branch: String?) -> HistorySide {
-        let network = TimeNetwork(
-            nodeCount: nodeCount,
-            constraints: records.flatMap(\.constraints)
-        )
-        let read = reader.scoped { reader.noting(proposition, isNegated: isNegated, in: branch) }
-        // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
-        let constraints = read.constraints + read.made.flatMap(\.nodes).map { node in
-            TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
+    /// What `read` gives over the histories in which the proposition is true, or false where negated, in `branch`: the
+    /// solutions of every record's constraints with those the proposition or its negation makes, and the choices they
+    /// make. `read` reads them while the reading's entries inside lived stretches stand, and the nodes the reading
+    /// makes keep the table's numbers, as those entries name them so.
+    func side<Value>(
+        of proposition: Proposition,
+        isNegated: Bool,
+        in branch: String?,
+        reading read: (HistorySide) throws -> Value
+    ) throws -> Value {
+        let value: Result<Value, Error> = reader.scoped {
+            let noted = reader.noting(proposition, isNegated: isNegated, in: branch)
+            let network = TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
+            // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
+            let constraints = noted.constraints + noted.made.flatMap(\.nodes).map { node in
+                TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
+            }
+            let side = network.adding(constraints)
+            let choices = reader.choices(in: branch) + noted.made
+            
+            return Result { try read(HistorySide(network: side, solutions: side.solutions(), choices: choices)) }
         }
-        let numbers = network.numbers(of: constraints)
-        let side = network.adding(constraints)
         
-        return HistorySide(
-            network: side,
-            solutions: side.solutions(),
-            choices: reader.choices(in: branch) + read.made.map { $0.renumbered { numbers[$0] ?? $0 } }
-        )
+        return try value.get()
     }
     
     /// The truth across the histories of `branch` of the proposition that one of `alternatives` and each of
