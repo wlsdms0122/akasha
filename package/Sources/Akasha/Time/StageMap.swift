@@ -9,6 +9,15 @@
 /// the line of every other; else `StageGraph` reads each line. Rank nodes keep a reading out of its own predecessors.
 struct StageMap {
     // MARK: - Property
+    /// A placement of a node in a stage (`placements(at:in:orderedWith:)`), with the lived stretch it lies inside, none
+    /// outside every one.
+    private typealias Placed = (
+        origin: Int,
+        alternatives: [[TimeAtom]],
+        condition: TimeFormula,
+        inside: LivedStretchOrigins?
+    )
+    
     private(set) var branch: String?
     /// Every branch of the world in ascending code point order, or `nil` alone in a world without branches.
     let branches: [String?]
@@ -514,42 +523,69 @@ struct StageMap {
         in key: StageKey,
         orderedWith isHeld: (Int) -> Bool
     ) -> [(origin: Int, alternatives: [[TimeAtom]], condition: TimeFormula)]? {
+        placed(at: node, in: key, orderedWith: isHeld)?.map { placement in
+            (origin: placement.origin, alternatives: placement.alternatives, condition: placement.condition)
+        }
+    }
+    
+    /// The ways the node `point` is the point of a lapse in the stage: the first instant at which the stage has the
+    /// personal time the node `lapse` reads from the origin the start `start` reads there, each with what it holds as
+    /// differences alone and the rest of its condition. The stage holds both, each reads one of its placements, the two
+    /// on one course where both lie inside one lived stretch, and no instant of the stage before `point` has that
+    /// personal time. `nil` where the ways number more than the `stage_choices` limit, which is then recorded.
+    func lapsePlacements(
+        at point: Int,
+        lapse: Int,
+        start: Int,
+        in key: StageKey,
+        orderedWith isHeld: (Int) -> Bool
+    ) -> [(alternatives: [[TimeAtom]], condition: TimeFormula)]? {
         guard let frame = frames[key] else { return [] }
-        
-        let stretches = frame.stretches
-        let factors = stretches.map { $0.stretch.pick.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
-        guard let first = Self.product(factors) else { return nil }
-        
-        var placements = [(origin: frame.origin, alternatives: first, condition: TimeFormula.always)]
-        for (index, origins) in stretches.enumerated() {
-            let stretch = origins.stretch
-            let others = stretches.indices.filter { $0 != index }.map { other in
-                stretches[other].stretch.pick.missing(key) + [
-                    Self.precedes(other, index, in: stretches),
-                    Self.notAfter(node, stretches[other].stretch.start)
-                ]
-            }
-            let reached = stretch.pick.picking(key) + Self.notAfter(stretch.end, node)
-            guard let ways = Self.product([[reached]] + others) else {
-                return nil
-            }
-            
-            placements.append((origin: origins.after, alternatives: ways, condition: .always))
-            let inside = stretch.pick.picking(key) + [
-                .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
-                .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
-            ]
-            let read = interior.read(node, inside: origins)
-            let point = self.inside(
-                node,
-                origins,
-                of: key,
-                read: (origin: read.origin, earlier: read.earlier.filter { isHeld($0.lower.origin) })
-            )
-            placements.append((origin: point.origin, alternatives: [inside], condition: point.condition))
+        guard
+            let starts = placed(at: start, in: key, orderedWith: isHeld),
+            let points = placed(at: point, in: key, orderedWith: isHeld)
+        else {
+            return nil
         }
         
-        return placements
+        let held = holding(key, from: start, to: point)
+        var ways: [(alternatives: [[TimeAtom]], condition: TimeFormula)] = []
+        for read in starts {
+            let reached = PersonalPoint(node: lapse, origin: read.origin)
+            let isEntered = isHeld(read.origin)
+            let own = isEntered ? [] : [CourseEntry.point(node: start, origin: read.origin)]
+            let first = frame.stretches.map { origins in
+                firstness(
+                    of: point,
+                    reaching: reached,
+                    inside: origins,
+                    of: key,
+                    with: read.inside == origins ? own : [],
+                    orderedWith: isHeld
+                )
+            }
+            for placement in points {
+                guard let alternatives = Self.product([read.alternatives, placement.alternatives]) else { return nil }
+                
+                let at = PersonalPoint(node: point, origin: placement.origin)
+                var condition = [
+                    read.condition,
+                    placement.condition,
+                    at.isAtMost(reached, isStrict: false).formula,
+                    reached.isAtMost(at, isStrict: false).formula
+                ] + first
+                if !isEntered, let origins = read.inside, placement.inside == origins {
+                    condition.append(Self.ordered(
+                        .point(node: point, origin: placement.origin),
+                        after: .point(node: start, origin: read.origin),
+                        inside: origins.stretch
+                    ))
+                }
+                ways.append((alternatives: alternatives.map { $0 + held }, condition: .all(condition)))
+            }
+        }
+        
+        return ways
     }
     
     /// The personal origins a stop of the stage's reading in `branch` may read, each where its condition holds, at or
@@ -693,6 +729,85 @@ struct StageMap {
     }
     
     // MARK: - Private
+    /// The placements `placements(at:in:orderedWith:)` gives, each with the lived stretch it lies inside.
+    private func placed(
+        at node: Int,
+        in key: StageKey,
+        orderedWith isHeld: (Int) -> Bool
+    ) -> [Placed]? {
+        guard let frame = frames[key] else { return [] }
+        
+        let stretches = frame.stretches
+        let factors = stretches.map { $0.stretch.pick.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
+        guard let first = Self.product(factors) else { return nil }
+        
+        var placements: [Placed] = [(origin: frame.origin, alternatives: first, condition: .always, inside: nil)]
+        for (index, origins) in stretches.enumerated() {
+            let stretch = origins.stretch
+            let others = stretches.indices.filter { $0 != index }.map { other in
+                stretches[other].stretch.pick.missing(key) + [
+                    Self.precedes(other, index, in: stretches),
+                    Self.notAfter(node, stretches[other].stretch.start)
+                ]
+            }
+            let reached = stretch.pick.picking(key) + Self.notAfter(stretch.end, node)
+            guard let ways = Self.product([[reached]] + others) else {
+                return nil
+            }
+            
+            placements.append((origin: origins.after, alternatives: ways, condition: .always, inside: nil))
+            let inside = stretch.pick.picking(key) + [
+                .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
+                .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
+            ]
+            let read = interior.read(node, inside: origins)
+            let point = self.inside(
+                node,
+                origins,
+                of: key,
+                read: (origin: read.origin, earlier: read.earlier.filter { isHeld($0.lower.origin) })
+            )
+            placements.append(
+                (origin: point.origin, alternatives: [inside], condition: point.condition, inside: origins)
+            )
+        }
+        
+        return placements
+    }
+    
+    /// Where no instant of the stage before `point` has the personal time `reached` from the start of the stretch to
+    /// its end, where the stage holds the stretch: the personal time at its start is below it where the start lies
+    /// before `point`, and so is the course's lower bound at each entry read inside it whose origin `isHeld`, and at
+    /// each of `own`, read there and entered nowhere, where the entry lies inside the stretch before `point`.
+    private func firstness(
+        of point: Int,
+        reaching reached: PersonalPoint,
+        inside origins: LivedStretchOrigins,
+        of key: StageKey,
+        with own: [CourseEntry],
+        orderedWith isHeld: (Int) -> Bool
+    ) -> TimeFormula {
+        let stretch = origins.stretch
+        let missing = stretch.pick.missing(key).map { TimeFormula.all(Self.formulas($0)) }
+        let start = PersonalPoint(node: stretch.start, origin: origins.before)
+        var below = [TimeFormula.any(missing + [Self.below(start, reached, before: point)])]
+        for entry in interior.entries(inside: origins).filter({ isHeld($0.lower.origin) }) + own {
+            let lower = entry.lower
+            var outside: [TimeFormula] = []
+            if case .point = entry {
+                outside = [Self.any([Self.notAfter(lower.node, stretch.start), Self.notAfter(stretch.end, lower.node)])]
+            }
+            below.append(.any(missing + outside + [Self.below(lower, reached, before: point)]))
+        }
+        
+        return .all(below)
+    }
+    
+    /// `point` lies no later than the instant of `read`, or the personal time `read` gives is below `reached`.
+    private static func below(_ read: PersonalPoint, _ reached: PersonalPoint, before point: Int) -> TimeFormula {
+        .any([.all(formulas(notAfter(point, read.node))), read.isAtMost(reached, isStrict: true).formula])
+    }
+    
     /// Reads the lived stretch of each participant entry with `lived`, with the stages the entry may mean and, where
     /// it may mean more than one, its pick node; then gives each reading of a stage the entry may mean, in each branch
     /// the event holds in, the stretch and the personal origins before and after it.

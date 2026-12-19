@@ -86,7 +86,7 @@ struct GroundReader {
     func readings(over side: HistorySide) throws -> [GroundReading] {
         let history = world.history.reading(in: branch).holding(side.solutions)
         
-        let readings = try pointReadings(over: side, history: history)
+        let readings = try pointReadings(over: history)
             + lengthReadings(over: history)
             + side.choices.flatMap { try readings(of: $0, over: side, history: history) }
             + stageReadings(over: side, history: history)
@@ -96,15 +96,15 @@ struct GroundReader {
     
     // MARK: - Private
     /// The range of each point; a lapse's over the histories in which it has a point, `null` where in none.
-    private func pointReadings(over side: HistorySide, history: History) throws -> [GroundReading] {
-        try history.points.compactMap { point in
+    private func pointReadings(over history: History) -> [GroundReading] {
+        history.points.compactMap { point in
             guard let thing = thing(of: point) else { return nil }
             
-            return GroundReading(thing: thing, values: try range(of: point, over: side, in: history))
+            return GroundReading(thing: thing, values: range(of: point, in: history))
         }
     }
     
-    private func range(of point: TimePoint, over side: HistorySide, in history: History) throws -> JSONValue {
+    private func range(of point: TimePoint, in history: History) -> JSONValue {
         guard
             case let .lapse(id, index) = point,
             let effects = world.canon.record(id)?.event?.effects,
@@ -114,11 +114,8 @@ struct GroundReader {
         }
         
         let effect = effects[index]
-        guard let lapse = history.lapse(id, effect: index, of: effect.entity, stage: effect.stage) else { return .null }
         
-        let holding = TimeConstraint(alternatives: lapse.alternatives)
-        
-        return try range(of: lapse.node, where: holding, over: side, history: history)
+        return history.timeRange(ofLapse: id, effect: index, of: effect.entity, stage: effect.stage)?.json ?? .null
     }
     
     /// The length from the first of each two named points to the second, the two in ascending order as JSON text.
