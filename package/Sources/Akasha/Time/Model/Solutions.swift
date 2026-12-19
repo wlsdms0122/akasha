@@ -35,6 +35,11 @@ struct Solutions {
         )
     }
     
+    /// Whether a constraint of the networks reads the node: one none reads lies anywhere in every solution.
+    func reads(_ node: Int) -> Bool {
+        node == 0 || nodes.place(of: node) != nil
+    }
+    
     /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. A node in no
     /// component lies anywhere.
     func distance(from: Int, to: Int) -> DistanceRange? {
@@ -81,6 +86,28 @@ struct Solutions {
         return Solutions(nodes: held.nodes, parts: parts)
     }
     
+    /// The solutions of the networks with the constraints added, each under its restriction too: the components they
+    /// read are joined first, as one constraint may tie them, with each node they read in none, which they alone read.
+    func adding(_ constraints: [TimeConstraint]) -> Solutions {
+        guard !isEmpty else { return self }
+        
+        let read = constraints.flatMap { $0.nodes + $0.defined }.filter { $0 != 0 }
+        let free = read.filter { nodes.place(of: $0) == nil }
+        let held = free.isEmpty && nodes.components(holding: read).count <= 1 ? self : joining(read)
+        guard let component = held.nodes.components(holding: read).first else {
+            let (atoms, choices) = ComponentNetwork.split(constraints)
+            let origin = ComponentNetwork(nodeCount: 1, fixed: atoms, choices: choices, defined: [])
+            
+            return origin.solutions().isEmpty ? Solutions.none(nodeCount: nodes.nodeCount) : held
+        }
+        
+        let numbers = held.nodes.numbers(in: component)
+        var parts = held.parts
+        parts[component] = parts[component].adding(constraints.map { $0.renumbered(numbers) })
+        
+        return Solutions(nodes: held.nodes, parts: parts)
+    }
+    
     /// Each solution found over the components holding `nodes`, one of each component's with one of every other's, with
     /// every node numbered as in the network: every solution where no search was cut. `nil` where they number more
     /// than the `solutions` limit, which is then recorded.
@@ -115,10 +142,11 @@ struct Solutions {
     
     // MARK: - Private
     /// The same solutions with the components holding `read`, and each node of it in none, joined into one, numbered
-    /// after the largest of them, whose nodes keep their numbers.
+    /// after the largest of them, whose nodes keep their numbers; a node of `read` past the count grows it.
     private func joining(_ read: [Int]) -> Solutions {
         let joined = nodes.components(holding: read)
         let free = Set(read.filter { nodes.place(of: $0) == nil }).sorted()
+        let nodeCount = max(nodes.nodeCount, (free.last ?? 0) + 1)
         let base = joined.max { nodes.members[$0].count < nodes.members[$1].count }
         let others = joined.filter { $0 != base }
         let members = (base.map { nodes.members[$0] } ?? [0])
@@ -147,7 +175,7 @@ struct Solutions {
         return Solutions(
             nodes: ComponentNodes(
                 members: kept.map { nodes.members[$0] } + [members],
-                nodeCount: nodes.nodeCount
+                nodeCount: nodeCount
             ),
             parts: kept.map { parts[$0] } + [solutions]
         )

@@ -19,6 +19,8 @@ struct History {
     
     private let solutions: Solutions
     private let nodes: [TimePoint: Int]
+    /// The world's nodes, which makes the nodes a reading adds to the histories.
+    private let table: PointTable
     /// How the reference calendar counts ages; `nil` where they are not counted (see `TimeFormReader.ageCount`).
     private let ageCount: AgeCount?
     /// Whether the world holds a reference calendar, without which no age is counted.
@@ -35,6 +37,7 @@ struct History {
     init(
         solutions: Solutions,
         nodes: [TimePoint: Int],
+        table: PointTable,
         reference: CalendarGrid?,
         map: StageMap,
         stays: StayTable,
@@ -48,6 +51,7 @@ struct History {
         self.travel = travel
         self.solutions = solutions
         self.nodes = nodes
+        self.table = table
         self.reference = reference
         self.ageCount = ageCount
         self.hasReferenceCalendar = hasReferenceCalendar
@@ -60,6 +64,7 @@ struct History {
         History(
             solutions: solutions,
             nodes: nodes,
+            table: table,
             reference: reference,
             map: map.reading(in: branch),
             stays: stays,
@@ -76,6 +81,7 @@ struct History {
         History(
             solutions: solutions,
             nodes: nodes,
+            table: table,
             reference: reference,
             map: map,
             stays: stays,
@@ -167,16 +173,13 @@ struct History {
             let base = ageCount.granularity == nil ? origin : ageBases[origin]
             guard let base else { return nil }
             
-            // From another origin than the stage's, the instant the personal time would reach from the stage's
-            // origin lies the personal time after it, so its distance after the base is that less the base's after
-            // the origin, read as two ranges.
             let counted: DistanceRange?
             if personalOrigin == origin {
                 counted = held.distance(fromNode: base, toNode: node)
             } else if base == origin {
                 counted = personalTime
             } else {
-                counted = held.distance(fromNode: origin, toNode: base).map { personalTime.subtracting($0) }
+                counted = held.distance(after: base, reaching: node, from: personalOrigin, origin: origin)
             }
             guard let counted else { continue }
             
@@ -267,57 +270,52 @@ struct History {
     // MARK: - Private
     /// Each personal origin the node may read in the stage (`StageMap.placements(at:in:)`), with the personal time
     /// there over the histories in which it reads that one, and those histories; none in which it reads it is left
-    /// out. Inside a lived stretch it is the distance from the point's own origin there, within the personal times at
-    /// the stretch's start and end. `nil` where the `stage_choices` limit stops the reading.
+    /// out. Inside a lived stretch the histories hold the course there, so the point's own origin there reads it; an
+    /// entry whose origin no constraint reads may lie anywhere on it, so the course orders the point with the others
+    /// alone. `nil` where the `stage_choices` limit stops the reading.
     private func personalTimes(
         of stage: StageKey,
         atNode node: Int
-    ) -> [(time: DistanceRange, origin: Int?, held: History)]? {
+    ) -> [(time: DistanceRange, origin: Int, held: History)]? {
         guard let frame = map.frames[stage] else { return [] }
         guard !frame.stretches.isEmpty else {
             return distance(fromNode: frame.origin, toNode: node).map { [(time: $0, origin: frame.origin, held: self)] }
                 ?? []
         }
-        guard let placements = map.placements(at: node, in: stage) else { return nil }
+        guard let placements = map.placements(at: node, in: stage, orderedWith: solutions.reads) else { return nil }
         
-        var times: [(time: DistanceRange, origin: Int?, held: History)] = []
+        var times: [(time: DistanceRange, origin: Int, held: History)] = []
         for placement in placements {
-            let held = holding(solutions.holding(SolutionRestriction(placement.alternatives)))
-            guard let stretch = placement.stretch else {
-                if let origin = placement.origin, let time = held.distance(fromNode: origin, toNode: node) {
-                    times.append((time: time, origin: origin, held: held))
-                }
-                continue
+            let restricted = solutions.holding(SolutionRestriction(placement.alternatives))
+            let condition = TimeConstraint(formula: placement.condition)
+            let held = holding(condition.isAlways || restricted.isEmpty ? restricted : restricted.adding([condition]))
+            if let time = held.distance(fromNode: placement.origin, toNode: node) {
+                times.append((time: time, origin: placement.origin, held: held))
             }
-            guard
-                let start = held.distance(fromNode: stretch.before, toNode: stretch.stretch.start),
-                let end = held.distance(fromNode: stretch.after, toNode: stretch.stretch.end)
-            else {
-                continue
-            }
-            
-            let hull = DistanceRange(least: start.least, most: end.most)
-            let own = placement.origin.flatMap { held.distance(fromNode: $0, toNode: node) }
-            times.append((time: own.map { Self.narrower(hull, $0) } ?? hull, origin: placement.origin, held: held))
         }
         
         return times
     }
     
-    /// The tighter bound of the two on each side.
-    private static func narrower(_ first: DistanceRange, _ second: DistanceRange) -> DistanceRange {
-        func greater(_ one: Bound?, _ other: Bound?) -> Bound? {
-            guard let one, let other else { return one ?? other }
-            
-            return one.value != other.value ? (one.value > other.value ? one : other) : (one.isStrict ? one : other)
-        }
-        func lesser(_ one: Bound?, _ other: Bound?) -> Bound? {
-            guard let one, let other else { return one ?? other }
-            
-            return one.value != other.value ? (one.value < other.value ? one : other) : (one.isStrict ? one : other)
-        }
+    /// How far the instant that the personal time at `node`, read from `personalOrigin`, reaches from the stage's
+    /// `origin` lies after `base`, `node - personalOrigin + origin - base`: the distance to a node of its own tied to
+    /// the four, as no distance between two of them gives it.
+    private func distance(
+        after base: Int,
+        reaching node: Int,
+        from personalOrigin: Int,
+        origin: Int
+    ) -> DistanceRange? {
+        let reached = table.makeNode()
+        let link = DifferenceLink(
+            from: node,
+            to: reached,
+            baseFrom: personalOrigin,
+            baseTo: origin,
+            range: DistanceRange(least: Bound(0), most: Bound(0))
+        )
         
-        return DistanceRange(least: greater(first.least, second.least), most: lesser(first.most, second.most))
+        return holding(solutions.adding([TimeConstraint([.link(link)])])).distance(fromNode: base, toNode: reached)
     }
     
     /// The range of a node that lies `range` after node 0, as `timeRange(of:)` writes a point's range.

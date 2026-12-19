@@ -498,27 +498,29 @@ struct StageMap {
             }
             let after = Self.formulas(stretch.pick.picking(key) + Self.notAfter(stretch.end, node))
             points.append(PersonalPoint(node: node, origin: origins.after, condition: .all(after + others)))
-            points.append(inside(node, origins, of: key))
+            points.append(inside(node, origins, of: key, read: interior.origin(of: node, inside: origins)))
         }
         
         return points
     }
     
-    /// The alternatives `personal(at:in:)` gives as differences alone, without the bounds of a point inside a lived
-    /// stretch: each with its origin, the ways it holds, and inside a stretch the stretch, its origin there `nil` where
-    /// no reader has read the point inside it. `nil` where the ways number more than the `stage_choices` limit, which
+    /// The alternatives `personal(at:in:)` gives, each with its origin, the ways it holds as differences alone, and the
+    /// rest of its condition: inside a lived stretch the course there, on one course with each entry read inside it
+    /// whose origin `isHeld`, and `.always` outside every one. The point is read without being entered
+    /// (`LivedStretchInterior.read(_:inside:)`). `nil` where the ways number more than the `stage_choices` limit, which
     /// is then recorded.
     func placements(
         at node: Int,
-        in key: StageKey
-    ) -> [(origin: Int?, alternatives: [[TimeAtom]], stretch: LivedStretchOrigins?)]? {
+        in key: StageKey,
+        orderedWith isHeld: (Int) -> Bool
+    ) -> [(origin: Int, alternatives: [[TimeAtom]], condition: TimeFormula)]? {
         guard let frame = frames[key] else { return [] }
         
         let stretches = frame.stretches
         let factors = stretches.map { $0.stretch.pick.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
         guard let first = Self.product(factors) else { return nil }
         
-        var placements = [(origin: Int?.some(frame.origin), alternatives: first, stretch: LivedStretchOrigins?.none)]
+        var placements = [(origin: frame.origin, alternatives: first, condition: TimeFormula.always)]
         for (index, origins) in stretches.enumerated() {
             let stretch = origins.stretch
             let others = stretches.indices.filter { $0 != index }.map { other in
@@ -532,12 +534,19 @@ struct StageMap {
                 return nil
             }
             
-            placements.append((origin: origins.after, alternatives: ways, stretch: nil))
+            placements.append((origin: origins.after, alternatives: ways, condition: .always))
             let inside = stretch.pick.picking(key) + [
                 .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
                 .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
             ]
-            placements.append((origin: interior.read(node, inside: origins), alternatives: [inside], stretch: origins))
+            let read = interior.read(node, inside: origins)
+            let point = self.inside(
+                node,
+                origins,
+                of: key,
+                read: (origin: read.origin, earlier: read.earlier.filter { isHeld($0.lower.origin) })
+            )
+            placements.append((origin: point.origin, alternatives: [inside], condition: point.condition))
         }
         
         return placements
@@ -802,11 +811,15 @@ struct StageMap {
         return (before: first, after: last, course: .all(bounds + ordered))
     }
     
-    /// The personal time of `node` inside the stretch: between those at its start and end, and on one course with each
-    /// entry read inside it before (`ordered(_:after:inside:)`).
-    private func inside(_ node: Int, _ origins: LivedStretchOrigins, of key: StageKey) -> PersonalPoint {
+    /// The personal time of `node` inside the stretch, read from the origin `read` gives: between those at its start
+    /// and end, and on one course with each entry `read` gives as read inside it before (`ordered(_:after:inside:)`).
+    private func inside(
+        _ node: Int,
+        _ origins: LivedStretchOrigins,
+        of key: StageKey,
+        read: (origin: Int, earlier: [CourseEntry])
+    ) -> PersonalPoint {
         let stretch = origins.stretch
-        let read = interior.origin(of: node, inside: origins)
         let point = PersonalPoint(node: node, origin: read.origin)
         let ordered = read.earlier.map { earlier in
             Self.ordered(.point(node: node, origin: read.origin), after: earlier, inside: stretch)
