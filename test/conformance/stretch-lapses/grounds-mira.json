@@ -1,0 +1,24 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "mira angry in the middle of year 12, inside the cave, decided by where her anger lapses",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "year": 12,
+      "month": 7,
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}
