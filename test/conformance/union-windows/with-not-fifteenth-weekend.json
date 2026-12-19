@@ -1,0 +1,68 @@
+{
+ "rationale": "ida is born on day 5 of year 1 and dies after it, and exists at no instant that is both on a 15th day and in a weekend",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death",
+    "summary": "s",
+    "time": {
+     "after": "ev_birth"
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "ida",
+       "at": [
+        {
+         "at": {
+          "day": 15
+         }
+        },
+        {
+         "part": "weekend"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

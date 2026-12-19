@@ -1,0 +1,107 @@
+{
+ "rationale": "lio at the camp at hour 10 and at the gate at hour 12 of day 10 of month 1; the fast route runs only at night in a month 2, which the trip holds no instant of, so it takes the slow route of 3 days",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "camp",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "gate",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lio",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_camp_fast",
+    "a": "camp",
+    "b": "gate",
+    "travel": {
+     "hour": 1
+    },
+    "period": [
+     {
+      "at": {
+       "month": 2
+      }
+     },
+     {
+      "part": "night"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_camp_slow",
+    "a": "camp",
+    "b": "gate",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lio_camp",
+    "summary": "s",
+    "place": "camp",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 10
+     }
+    },
+    "participants": [
+     {
+      "entity": "lio"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lio_gate",
+    "summary": "s",
+    "place": "gate",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10,
+      "hour": 12
+     }
+    },
+    "participants": [
+     {
+      "entity": "lio"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -41,6 +41,13 @@
    "status": 0
   },
   {
+   "batch": "batch-month-night-period.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "checks",
+   "reasons": "batch-month-night-period-reasons.json"
+  },
+  {
    "ask": "truth",
    "input": "truth.json",
    "status": 0,
