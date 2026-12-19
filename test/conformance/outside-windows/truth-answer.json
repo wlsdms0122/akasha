@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "label": "Mara is scarred in year 7, while away",
+      "truth": "true"
+    },
+    {
+      "label": "Mara knows ev_mara_cut in year 7",
+      "truth": "true"
+    },
+    {
+      "label": "Mara believes x in year 7",
+      "truth": "true"
+    },
+    {
+      "label": "Tavi is calm in year 0, before she is born",
+      "truth": "true"
+    },
+    {
+      "label": "Tavi is angry in year 4, after she is gone",
+      "truth": "true"
+    },
+    {
+      "label": "Tavi is angry in year 5",
+      "truth": "open"
+    },
+    {
+      "label": "Tavi is angry in year 7",
+      "truth": "false"
+    },
+    {
+      "label": "Tavi is angry in a February after she is gone",
+      "truth": "true"
+    },
+    {
+      "label": "Tavi is not 3 in year 4, when she has no age",
+      "truth": "true"
+    },
+    {
+      "label": "Vela is angry after she leaves",
+      "truth": "false"
+    },
+    {
+      "label": "Vela is calm after she leaves",
+      "truth": "true"
+    },
+    {
+      "label": "Vela is angry in year 6",
+      "truth": "false"
+    }
+  ]
+}

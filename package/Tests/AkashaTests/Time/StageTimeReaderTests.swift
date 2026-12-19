@@ -37,16 +37,29 @@ struct StageTimeReaderTests {
         event("ev_birthday", #""time": {"at": {"year": 74, "month": 1, "day": 5, "hour": 0}}"#),
         event("ev_eve", #""time": {"at": {"year": 74, "month": 1, "day": 4, "hour": 23}}"#)
     ]
-    /// Ren is born in year 1, is healed in year 2 in that stage, is cut in year 3 in a stage the cut does not name,
-    /// stops in year 5, and comes back in year 10 from that stop: only the first stage holds the cut.
+    /// Ren, unscarred, is born in year 1, is healed in year 2 in that stage, is cut in year 3 in a stage the cut does
+    /// not name, stops in year 5, and comes back in year 10 from that stop: only the first stage holds the cut.
     private static let returner = [
         TimeFixture.calendar,
-        #"{"type": "entity", "id": "ren", "kind": "person"}"#,
+        unscarred,
         event("ev_birth", #""time": \#(hour(1)), "effects": [{"kind": "exists", "entity": "ren"}]"#),
         event("ev_healed", #""time": \#(hour(2)), "effects": [\#(scar(false, stage: "ev_birth"))]"#),
         event("ev_cut", #""time": \#(hour(3)), "effects": [\#(scar(true))]"#),
         event("ev_stop", #""time": \#(hour(5)), "effects": [{"kind": "exists", "entity": "ren", "ends": true}]"#),
         event("ev_back", #""time": \#(hour(10)), "effects": [{"kind": "exists", "entity": "ren", "from": "ev_stop"}]"#)
+    ]
+    /// Ren, unscarred, is born in year 1, parts in year 2 into half a, and half b, which lives 3 years at its start, is
+    /// cut in year 3 in half a, and the halves stop, a in year 6 and b in year 5: b has the more personal time then.
+    private static let apart = [
+        TimeFixture.calendar,
+        unscarred,
+        event("ev_birth", #""time": \#(hour(1)), "effects": [{"kind": "exists", "entity": "ren"}]"#),
+        event("ev_part", #""time": \#(hour(2)), "effects": [{"kind": "exists", "entity": "ren", "ends": true}]"#),
+        event("ev_a", #""time": \#(hour(2)), "effects": [{"kind": "exists", "entity": "ren", "from": "ev_part"}]"#),
+        event("ev_b", #""time": \#(hour(2)), "effects": [\#(start(from: "ev_part", lived: 3))]"#),
+        event("ev_cut", #""time": \#(hour(3)), "effects": [\#(scar(true, stage: "ev_a"))]"#),
+        event("ev_a_gone", #""time": \#(hour(6)), "effects": [\#(stop("ev_a"))]"#),
+        event("ev_b_gone", #""time": \#(hour(5)), "effects": [\#(stop("ev_b"))]"#)
     ]
     /// Ren is born in year 1, parts at year 2 into two halves from that stop, and is cut in year 3 in a stage the cut
     /// does not name, which either half holds.
@@ -89,6 +102,8 @@ struct StageTimeReaderTests {
             #""time": \#(hour(6)), "branches": ["h1"], "effects": [\#(start(from: "ev_a_gone", "ev_b_gone"))]"#
         )
     ]
+    
+    private static let unscarred = #"{"type": "entity", "id": "ren", "kind": "person", "attributes": {"scar": false}}"#
     
     private let fixture = TimeFixture()
     
@@ -233,6 +248,60 @@ struct StageTimeReaderTests {
         #expect(half == .open)
     }
     
+    @Test("a reference out of world time before every start reads the first stage run back from it")
+    func readsFirstStageRunBack() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.returner)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(Self.scarred(false, year: 0)))
+        
+        // Then
+        #expect(read == .true)
+    }
+    
+    @Test("a reference out of world time past a stop reads that stage, held at it where a start is from it")
+    func readsStageHeldAtStop() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.returner)).supervaluation()
+        
+        // When
+        let scarred = sut.truth(of: try fixture.proposition(Self.scarred(true, year: 7)))
+        let unscarred = sut.truth(of: try fixture.proposition(Self.scarred(false, year: 7)))
+        
+        // Then
+        #expect(scarred == .true)
+        #expect(unscarred == .false)
+    }
+    
+    @Test("a stage read out of world past its stop grows since unless a start is from it", arguments: [false, true])
+    func readsStageGrownPastStop(isBack: Bool) throws {
+        // Given
+        let cut = Self.event("ev_cut", #""time": \#(Self.hour(3)), "effects": [\#(Self.scar(true, lasting: 3))]"#)
+        let records = Self.returner.filter { !$0.contains("ev_cut") && (isBack || !$0.contains("ev_back")) } + [cut]
+        let sut = TimePhase(canon: try fixture.canon(records)).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(Self.scarred(true, year: 8)))
+        
+        // Then
+        #expect(read == (isBack ? .true : .false))
+    }
+    
+    @Test("a reference out of world time past stops reads the stage with the most personal time at its stop")
+    func readsStageWithMostPersonalTime() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.apart)).supervaluation()
+        
+        // When
+        let scarred = sut.truth(of: try fixture.proposition(Self.scarred(true, year: 7)))
+        let unscarred = sut.truth(of: try fixture.proposition(Self.scarred(false, year: 7)))
+        
+        // Then
+        #expect(scarred == .false)
+        #expect(unscarred == .true)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func event(_ id: String, _ fields: String) -> String {
@@ -254,15 +323,26 @@ struct StageTimeReaderTests {
         #"{"kind": "exists", "entity": "ren", "from": [\#(stops.map { #""\#($0)""# }.joined(separator: ", "))]}"#
     }
     
-    /// An attribute `scar` of Ren, in the stage `stage` names where it names one.
-    private static func scar(_ value: Bool, stage: String? = nil) -> String {
+    /// A start of a later stage of Ren from the stop of `stop`, having lived `years` there.
+    private static func start(from stop: String, lived years: Int) -> String {
+        #"{"kind": "exists", "entity": "ren", "from": "\#(stop)", "lived": {"year": \#(years)}}"#
+    }
+    
+    /// An attribute `scar` of Ren, in the stage `stage` names where it names one, lasting `years` where given.
+    private static func scar(_ value: Bool, stage: String? = nil, lasting years: Int? = nil) -> String {
         let named = stage.map { #", "stage": "\#($0)""# } ?? ""
+        let lasting = years.map { #", "lasts": {"year": \#($0)}"# } ?? ""
         
-        return #"{"kind": "attribute", "entity": "ren", "key": "scar", "value": \#(value)\#(named)}"#
+        return #"{"kind": "attribute", "entity": "ren", "key": "scar", "value": \#(value)\#(named)\#(lasting)}"#
     }
     
     /// Ren scarred, in the stage `stage` names, at some instant of a year.
     private static func scarred(stage: String, year: Int) -> String {
         #"{"fluent": \#(scar(true)), "stage": "\#(stage)", "at": {"at": {"year": \#(year)}}}"#
+    }
+    
+    /// Ren's scar `value`, in no stage named, at some instant of a year.
+    private static func scarred(_ value: Bool, year: Int) -> String {
+        #"{"fluent": \#(scar(value)), "at": {"at": {"year": \#(year)}}}"#
     }
 }
