@@ -163,9 +163,16 @@ struct TimeFormReader {
             return nil
         }
         
-        var period = try Periodicity(count: 1, length: 1).common(with: grid.tick)
-        for granularity in periodic.flatMap(\.granularities) {
-            period = try period.common(with: granularity)
+        var period = Periodicity(count: 1, length: 1)
+        do {
+            period = try period.common(with: grid.tick)
+            for granularity in periodic.flatMap(\.granularities) {
+                period = try period.common(with: granularity)
+            }
+        } catch {
+            ResourceLimits.current.record([.periodWindows])
+            
+            return nil
         }
         let length = period.length
         var count = 0

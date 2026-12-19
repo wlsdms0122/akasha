@@ -9,8 +9,8 @@ struct CalendarFrame {
     // MARK: - Property
     let grid: CalendarGrid
     let origin: Int
-    /// The node its start lies a fixed distance past in every placement, and that distance: node 0 where it starts at
-    /// a date of a calendar so placed, as the reference calendar does at 0, and its own start otherwise.
+    /// The node its start lies a fixed distance past in every placement, and that distance: that of the calendar it
+    /// starts at a date of, plus where that date starts, and its own start where its start is no date.
     let root: (node: Int, offset: Int)
     
     // MARK: - Initializer

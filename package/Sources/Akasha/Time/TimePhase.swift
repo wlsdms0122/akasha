@@ -70,28 +70,32 @@ struct TimePhase {
             
             frames[id] = CalendarFrame(grid: grid, origin: id == referenceID ? 0 : table.node(.calendar(id, era: nil)))
         }
-        // Where a calendar's start lies a fixed distance past node 0, through each start that is a date: a date's
-        // granule starts a fixed distance past its calendar's start, and the start is placed there exactly.
-        func root(of id: String, visited: Set<String>) -> Int? {
-            guard id != referenceID else { return 0 }
+        // The node a calendar's start lies a fixed distance past, through each start that is a date: a date's granule
+        // starts a fixed distance past its calendar's start, and the start is placed there exactly.
+        func root(of id: String, visited: Set<String>) -> (node: Int, offset: Int)? {
+            guard let frame = frames[id], !visited.contains(id) else { return nil }
+            guard id != referenceID else { return (node: 0, offset: 0) }
+            guard case let .date(date) = canon.record(id)?.calendar?.start else {
+                return (node: frame.origin, offset: 0)
+            }
+            
             guard
-                !visited.contains(id),
-                case let .date(date) = canon.record(id)?.calendar?.start,
                 let calendar = date.calendar ?? referenceID,
                 let grid = frames[calendar]?.grid,
                 let base = root(of: calendar, visited: visited.union([id])),
                 let positions = try? grid.positions(of: date).compactMap({ $0 }),
-                let start = try? grid.instant(try grid.start(of: positions))
+                let start = try? grid.instant(try grid.start(of: positions)),
+                let offset = try? base.offset.adding(start)
             else {
                 return nil
             }
             
-            return try? base.adding(start)
+            return (node: base.node, offset: offset)
         }
         for (id, frame) in frames {
-            guard let offset = root(of: id, visited: []) else { continue }
+            guard let root = root(of: id, visited: []) else { continue }
             
-            frames[id] = CalendarFrame(grid: frame.grid, origin: frame.origin, root: (node: 0, offset: offset))
+            frames[id] = CalendarFrame(grid: frame.grid, origin: frame.origin, root: root)
         }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
