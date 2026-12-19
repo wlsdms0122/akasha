@@ -54,6 +54,24 @@ struct LivedStretchInteriorTests {
         #expect(read.earlier.first?.lower.origin == earlier.origin)
     }
     
+    @Test("the entries inside a stretch are each point and split read there, in the order first read")
+    func listsEntries() throws {
+        // Given
+        let table = PointTable()
+        let sut = LivedStretchInterior(table: table)
+        let origins = try stretchOrigins(in: table)
+        let point = table.makeNode()
+        let entered = sut.origin(of: point, inside: origins)
+        let split = sut.split(inside: origins, isGapped: false)
+        _ = sut.read(table.makeNode(), inside: origins)
+        
+        // When
+        let entries = sut.entries(inside: origins)
+        
+        // Then
+        #expect(entries == [.point(node: point, origin: entered.origin), split.split])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// A stretch of a year over nodes of `table`, with origins of their own before and after it.

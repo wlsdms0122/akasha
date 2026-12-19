@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "lapse": {
+                "event": "ev_mira_anger",
+                "index": 0
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 1,
+                "hour": 0,
+                "month": 1,
+                "year": 11
+              },
+              "latest": {
+                "day": 1,
+                "hour": 0,
+                "month": 7,
+                "year": 12
+              }
+            }
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "lapse": {
+                "event": "ev_mira_anger",
+                "index": 0
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 1,
+                "hour": 0,
+                "month": 7,
+                "year": 12
+              },
+              "latest": {
+                "day": 1,
+                "hour": 0,
+                "month": 1,
+                "year": 13
+              }
+            }
+          }
+        ]
+      },
+      "label": "mira angry in the middle of year 12, inside the cave, decided by where her anger lapses",
+      "truth": "open"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 7,
+        "most": 8
+      },
+      "change": "start",
+      "event": "ev_mira_anger",
+      "fluent": {
+        "entity": "mira",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "angry"
+      },
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 11
+          },
+          "latest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 13
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "year": 3
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 69119
+        },
+        "most": {
+          "strict": true,
+          "value": 69122
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 1,
+          "hour": 0,
+          "month": 1,
+          "year": 9
+        },
+        "latest": {
+          "day": 1,
+          "hour": 1,
+          "month": 1,
+          "year": 9
+        }
+      }
+    }
+  ]
+}

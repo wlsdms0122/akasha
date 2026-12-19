@@ -135,8 +135,6 @@ struct TruthGrounds {
     /// side's values of its thing differ, ordered by thing.
     private func readings(of item: TruthItem, in branch: String?) -> JSONValue? {
         let proposition = item.proposition
-        let trueSide = world.supervaluation.side(of: proposition, isNegated: false, in: branch)
-        let falseSide = world.supervaluation.side(of: proposition, isNegated: true, in: branch)
         let reader = GroundReader(
             proposition: proposition,
             marks: marks,
@@ -148,9 +146,20 @@ struct TruthGrounds {
                 marks: Dictionary(marks.map { ($0.value, $0.key) }) { first, _ in first }
             )
         )
+        let supervaluation = world.supervaluation
         guard
-            let holding = try? reader.readings(over: trueSide),
-            let failing = try? reader.readings(over: falseSide)
+            let holding = try? supervaluation.side(
+                of: proposition,
+                isNegated: false,
+                in: branch,
+                reading: reader.readings(over:)
+            ),
+            let failing = try? supervaluation.side(
+                of: proposition,
+                isNegated: true,
+                in: branch,
+                reading: reader.readings(over:)
+            )
         else { return nil }
         
         return .object(JSONObject(distinct: [
