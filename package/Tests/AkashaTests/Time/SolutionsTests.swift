@@ -118,6 +118,41 @@ struct SolutionsTests {
         #expect(itself == DistanceRange(least: Bound(0), most: Bound(0)))
     }
     
+    @Test("constraints added to the solutions join the components they tie, under each solution's restriction")
+    func addingKeepsRestriction() throws {
+        // Given
+        let solutions = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second]).solutions()
+        let restricted = solutions.holding(SolutionRestriction([Self.within(1, 5, 6)]))
+        let tie = TimeConstraint(alternatives: [Self.within(2, 4, 6, from: 1), Self.within(2, 14, 16, from: 1)])
+        
+        // When
+        let sut = restricted.adding([tie])
+        
+        // Then
+        #expect(sut.distance(from: 0, to: 1) == DistanceRange(least: Bound(5), most: Bound(6)))
+        #expect(sut.distance(from: 1, to: 2) == DistanceRange(least: Bound(4), most: Bound(16)))
+    }
+    
+    @Test("a node past the count that added constraints define is read over the solutions with them")
+    func addingDefinesNode() throws {
+        // Given
+        let apart = [Self.within(2, 0, 10, from: 1), Self.within(3, 3, 4, from: 2)]
+        let solutions = TimeNetwork(nodeCount: 4, constraints: apart.map { TimeConstraint($0) }).solutions()
+        let reached = DifferenceLink(
+            from: 3,
+            to: 4,
+            baseFrom: 2,
+            baseTo: 1,
+            range: DistanceRange(least: Bound(0), most: Bound(0))
+        )
+        
+        // When
+        let sut = solutions.adding([TimeConstraint([.link(reached)])])
+        
+        // Then
+        #expect(sut.distance(from: 1, to: 4) == DistanceRange(least: Bound(3), most: Bound(4)))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The node held `least` to `most` after `from`.
