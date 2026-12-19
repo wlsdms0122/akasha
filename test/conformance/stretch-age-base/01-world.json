@@ -1,0 +1,109 @@
+{
+ "rationale": "a calendar that counts ages by year from the start of the year holding the birth; mira, born in year 1, lives 4 years over 10 years in a cave from year 11, and ev_late is in year 22",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "age": {
+     "unit": "year"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 11,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 86400
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "lived": {
+       "year": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 22,
+      "month": 1,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

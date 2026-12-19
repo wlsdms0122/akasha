@@ -80,6 +80,17 @@ struct ComponentSolutions {
         )
     }
     
+    /// The solutions of the network with the constraints, whose nodes are numbered in it, added, each under the
+    /// restriction too.
+    func adding(_ constraints: [TimeConstraint]) -> ComponentSolutions {
+        let (atoms, choices) = ComponentNetwork.split(constraints)
+        let defined = constraints.flatMap(\.defined)
+        
+        let added = network.adding(nodes: 0, fixed: atoms, choices: choices, defined: defined)
+        
+        return added.solutions().holding(restriction)
+    }
+    
     /// The solutions of components joined into `network`, each part's nodes numbered there as `numbers` gives them by
     /// their number in the part: each solution of each part with any of every other's, under the restrictions of all.
     /// Where a part's search stopped, or the solutions number more than the `solutions` limit, they are cut, and the

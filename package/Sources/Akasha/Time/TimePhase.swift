@@ -160,6 +160,7 @@ struct TimePhase {
         History(
             solutions: solutions,
             nodes: table.nodes,
+            table: table,
             reference: reference,
             map: map,
             stays: stays,
