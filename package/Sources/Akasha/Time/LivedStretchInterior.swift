@@ -50,6 +50,19 @@ final class LivedStretchInterior {
         return (split: split, earlier: read)
     }
     
+    /// The origin of `node` inside the stretch where a reader has read it there, and the entries read inside it before;
+    /// else a new origin, which no entry holds, and every entry read inside it. Nothing is entered.
+    func read(_ node: Int, inside stretch: LivedStretchOrigins) -> (origin: Int, earlier: [CourseEntry]) {
+        let read = entries[stretch.before] ?? []
+        for (index, entry) in read.enumerated() {
+            guard let origin = Self.origin(of: node, in: entry) else { continue }
+            
+            return (origin: origin, earlier: Array(read[..<index]))
+        }
+        
+        return (origin: table.makeNode(), earlier: read)
+    }
+    
     /// What `read` gives, the splits it reads made for it alone: a split stands for one reading of the course, while
     /// the personal origin of a point is the history's, the one every reading of the point reads.
     func scoped<Result>(_ read: () -> Result) -> Result {
