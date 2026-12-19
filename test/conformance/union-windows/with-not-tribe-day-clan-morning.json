@@ -1,0 +1,149 @@
+{
+ "rationale": "the tribe counts weeks of 7 days from the founding on day 3 of year 1, at an hour not fixed, and the clan counts days from the second day of the tribe's first week; ida, born on day 5 and dying after, exists at no instant that is both on a first day of a tribe week and in a clan morning (6 to 11), the first after her birth lying 174 hours past the founding",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_found",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "tribe",
+    "base": {
+     "calendar": "cal",
+     "unit": "hour",
+     "count": 1
+    },
+    "start": "ev_found",
+    "units": [
+     {
+      "name": "tweek"
+     },
+     {
+      "name": "tday",
+      "per": 7
+     },
+     {
+      "name": "thour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "clan",
+    "base": {
+     "calendar": "tribe",
+     "unit": "thour",
+     "count": 1
+    },
+    "start": {
+     "calendar": "tribe",
+     "tweek": 1,
+     "tday": 2
+    },
+    "units": [
+     {
+      "name": "cday"
+     },
+     {
+      "name": "chour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "clan_morning",
+      "of": "cday",
+      "from": 6,
+      "to": 11
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death",
+    "summary": "s",
+    "time": {
+     "after": "ev_birth"
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ida",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "ida",
+       "at": [
+        {
+         "at": {
+          "calendar": "tribe",
+          "tday": 1
+         }
+        },
+        {
+         "part": {
+          "calendar": "clan",
+          "part": "clan_morning"
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

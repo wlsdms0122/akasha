@@ -247,6 +247,32 @@ struct TimeFormReaderTests {
         #expect(limits.reached == [.periodWindows])
     }
     
+    @Test("unions whose common period passes Int's range are not read, and period_windows is reached")
+    func leavesUnionsPastIntUnread() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let grid = try #require(try sut.union(of: try timeForm(#"{"part": "night"}"#))).granularity.grid
+        let unions = [4_000_000_007, 4_000_000_009].map { per in
+            WindowUnion(
+                definitions: [],
+                granularity: Granularity(grid: grid, unit: .cycle(level: 3, per: per, startIndex: 0)),
+                origin: 0,
+                count: 1,
+                range: nil,
+                edges: .part(from: 0, to: 1, isToFromEnd: false)
+            )
+        }
+        let limits = ResourceLimits()
+        
+        // When
+        let shared = try ResourceLimits.$current.withValue(limits) { try sut.intersection(of: unions) }
+        
+        // Then
+        #expect(shared == nil)
+        #expect(limits.reached == [.periodWindows])
+    }
+    
     @Test("a range of granules is bounded by the first instant of its first window and the end of its last")
     func boundsARangeOfGranules() throws {
         // Given

@@ -7,6 +7,7 @@
   {"ask": "record", "input": "record-ev-death.json", "with": "with-not-fifteenth-weekend.json", "status": 0, "answer": "record-not-fifteenth-weekend-answer.json"},
   {"ask": "record", "input": "record-ev-death.json", "with": "with-fifteenth-weekend.json", "status": 0, "answer": "record-fifteenth-weekend-answer.json"},
   {"ask": "record", "input": "record-ev-death.json", "with": "with-not-range-night-weekend.json", "status": 0, "answer": "record-not-range-night-weekend-answer.json"},
+  {"ask": "record", "input": "record-ev-death.json", "with": "with-not-tribe-day-clan-morning.json", "status": 0, "answer": "record-not-tribe-day-clan-morning-answer.json"},
   {"ask": "record", "input": "record-ev-death.json", "with": "with-not-age-at-night.json", "status": 0, "answer": "record-not-age-at-night-answer.json"},
   {"ask": "record", "input": "record-ev-anger.json", "with": "with-not-angry-at-night.json", "status": 0, "answer": "record-not-angry-at-night-answer.json"},
   {"ask": "record", "input": "record-ev-learn.json", "with": "with-not-knowing-at-night.json", "status": 0, "answer": "record-not-knowing-at-night-answer.json"},
