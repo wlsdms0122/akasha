@@ -70,6 +70,29 @@ struct TimePhase {
             
             frames[id] = CalendarFrame(grid: grid, origin: id == referenceID ? 0 : table.node(.calendar(id, era: nil)))
         }
+        // Where a calendar's start lies a fixed distance past node 0, through each start that is a date: a date's
+        // granule starts a fixed distance past its calendar's start, and the start is placed there exactly.
+        func root(of id: String, visited: Set<String>) -> Int? {
+            guard id != referenceID else { return 0 }
+            guard
+                !visited.contains(id),
+                case let .date(date) = canon.record(id)?.calendar?.start,
+                let calendar = date.calendar ?? referenceID,
+                let grid = frames[calendar]?.grid,
+                let base = root(of: calendar, visited: visited.union([id])),
+                let positions = try? grid.positions(of: date).compactMap({ $0 }),
+                let start = try? grid.instant(try grid.start(of: positions))
+            else {
+                return nil
+            }
+            
+            return try? base.adding(start)
+        }
+        for (id, frame) in frames {
+            guard let offset = root(of: id, visited: []) else { continue }
+            
+            frames[id] = CalendarFrame(grid: frame.grid, origin: frame.origin, root: (node: 0, offset: offset))
+        }
         let formReader = TimeFormReader(table: table, frames: frames, reference: referenceID)
         let stages = StageMap(canon: canon, table: table)
         let containment = PlaceContainment(canon: canon)
