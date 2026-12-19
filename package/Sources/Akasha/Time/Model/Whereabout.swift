@@ -7,7 +7,7 @@
 /// `within` gives from the start of its stage, or a `location` effect for it from the end of its event. A lasting stay
 /// may begin before every instant and last past every one, and it lasts until the earliest start of another move of its
 /// stage, a node of its own the history places.
-struct Whereabout {
+struct Whereabout: Equatable {
     // MARK: - Property
     let entity: String
     /// The stage the entry or effect names, where it names one.
