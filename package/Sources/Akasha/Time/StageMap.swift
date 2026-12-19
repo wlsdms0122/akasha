@@ -504,21 +504,20 @@ struct StageMap {
         return points
     }
     
-    /// The alternatives `personal(at:in:)` gives as differences alone, without the bounds of a point inside a lived
-    /// stretch: each with its origin, the ways it holds, and inside a stretch the stretch, its origin there `nil` where
-    /// no reader has read the point inside it. `nil` where the ways number more than the `stage_choices` limit, which
-    /// is then recorded.
+    /// The alternatives `personal(at:in:)` gives, each with its origin, the ways it holds as differences alone, and the
+    /// rest of its condition: inside a lived stretch the course there, which reads the point inside it, and `.always`
+    /// outside every one. `nil` where the ways number more than the `stage_choices` limit, which is then recorded.
     func placements(
         at node: Int,
         in key: StageKey
-    ) -> [(origin: Int?, alternatives: [[TimeAtom]], stretch: LivedStretchOrigins?)]? {
+    ) -> [(origin: Int, alternatives: [[TimeAtom]], course: TimeFormula)]? {
         guard let frame = frames[key] else { return [] }
         
         let stretches = frame.stretches
         let factors = stretches.map { $0.stretch.pick.missing(key) + [Self.notAfter(node, $0.stretch.start)] }
         guard let first = Self.product(factors) else { return nil }
         
-        var placements = [(origin: Int?.some(frame.origin), alternatives: first, stretch: LivedStretchOrigins?.none)]
+        var placements = [(origin: frame.origin, alternatives: first, course: TimeFormula.always)]
         for (index, origins) in stretches.enumerated() {
             let stretch = origins.stretch
             let others = stretches.indices.filter { $0 != index }.map { other in
@@ -532,12 +531,13 @@ struct StageMap {
                 return nil
             }
             
-            placements.append((origin: origins.after, alternatives: ways, stretch: nil))
+            placements.append((origin: origins.after, alternatives: ways, course: .always))
             let inside = stretch.pick.picking(key) + [
                 .difference(from: node, to: stretch.start, most: Bound(0, isStrict: true)),
                 .difference(from: stretch.end, to: node, most: Bound(0, isStrict: true))
             ]
-            placements.append((origin: interior.read(node, inside: origins), alternatives: [inside], stretch: origins))
+            let point = self.inside(node, origins, of: key)
+            placements.append((origin: point.origin, alternatives: [inside], course: point.condition))
         }
         
         return placements

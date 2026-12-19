@@ -68,11 +68,6 @@ final class LivedStretchInterior {
         return read()
     }
     
-    /// The origin of `node` inside the stretch where a reader has read it there; `nil` where none has.
-    func read(_ node: Int, inside stretch: LivedStretchOrigins) -> Int? {
-        entries[stretch.before]?.lazy.compactMap { Self.origin(of: node, in: $0) }.first
-    }
-    
     // MARK: - Private
     /// The origin of `node` where `entry` is the point read at it.
     private static func origin(of node: Int, in entry: CourseEntry) -> Int? {
