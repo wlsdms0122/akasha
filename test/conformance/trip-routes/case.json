@@ -1,0 +1,51 @@
+{
+ "steps": [
+  {
+   "batch": "01-world.json",
+   "status": 0
+  },
+  {
+   "batch": "batch-night-fast.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "checks",
+   "reasons": "batch-night-fast-reasons.json"
+  },
+  {
+   "batch": "batch-night-before.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "checks",
+   "reasons": "batch-night-before-reasons.json"
+  },
+  {
+   "batch": "batch-night-slow.json",
+   "dryRun": true,
+   "status": 0
+  },
+  {
+   "batch": "batch-mill-day.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "checks",
+   "reasons": "batch-mill-day-reasons.json"
+  },
+  {
+   "batch": "batch-mill-night.json",
+   "dryRun": true,
+   "status": 0
+  },
+  {
+   "batch": "batch-mill-evening.json",
+   "dryRun": true,
+   "status": 0
+  },
+  {
+   "ask": "truth",
+   "input": "truth.json",
+   "status": 0,
+   "answer": "truth-answer.json",
+   "limits_reached": []
+  }
+ ]
+}

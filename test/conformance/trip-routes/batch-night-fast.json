@@ -1,0 +1,30 @@
+{
+ "rationale": "tavi at the keep at hour 23: the trip lies in the night, so it takes the night route of 2 hours",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tavi_keep",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 23
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "keep",
+    "participants": [
+     {
+      "entity": "tavi"
+     }
+    ]
+   }
+  }
+ ]
+}

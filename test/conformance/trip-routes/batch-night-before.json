@@ -1,0 +1,30 @@
+{
+ "rationale": "tavi at the keep at hour 21, before the inn: the trip lies in the night",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tavi_keep",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "hour": 21
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "keep",
+    "participants": [
+     {
+      "entity": "tavi"
+     }
+    ]
+   }
+  }
+ ]
+}
