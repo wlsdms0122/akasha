@@ -279,8 +279,8 @@ struct StageMap {
     
     /// What `read` gives, the splits of the course it reads inside lived stretches made for it alone
     /// (`LivedStretchInterior.scoped(_:)`).
-    func scoped<Result>(_ read: () -> Result) -> Result {
-        interior.scoped(read)
+    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
+        try interior.scoped(read)
     }
     
     /// The branches the event holds in; none for an id that is not an event's.

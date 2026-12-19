@@ -186,8 +186,8 @@ struct RecordTimeReader {
     /// What `read` gives, the positions its readings read, the rules they make and the splits of a course they read
     /// beyond the records' made for it alone: the readings of one search read one position at one instant and one
     /// course, and each search starts from the records'.
-    func scoped<Result>(_ read: () -> Result) -> Result {
-        book.scoped { map.scoped(read) }
+    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
+        try book.scoped { try map.scoped(read) }
     }
     
     /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
