@@ -1,0 +1,157 @@
+{
+ "items": [
+  {
+   "label": "tavi is at the keep at hour 23 of day 1, a night trip shorter than the route",
+   "proposition": {
+    "located": {
+     "entity": "tavi",
+     "place": "keep",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1,
+       "hour": 23
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "tavi is at the keep at hour 20 of day 1",
+   "proposition": {
+    "located": {
+     "entity": "tavi",
+     "place": "keep",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 1,
+       "hour": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ren is at the dock on day 4, a day before the fort by horse",
+   "proposition": {
+    "located": {
+     "entity": "ren",
+     "place": "dock",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 4,
+       "hour": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ren is at the dock on day 2, before the dock",
+   "proposition": {
+    "located": {
+     "entity": "ren",
+     "place": "dock",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2,
+       "hour": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "sol is at the pier at hour 12 of day 6, the town may lie between",
+   "proposition": {
+    "located": {
+     "entity": "sol",
+     "place": "pier",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 6,
+       "hour": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "sol is at the pier at hour 1 of day 7, after the town",
+   "proposition": {
+    "located": {
+     "entity": "sol",
+     "place": "pier",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 7,
+       "hour": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ona is at the wharf aboard the ship, the plank taking no time",
+   "proposition": {
+    "located": {
+     "entity": "ona",
+     "place": "wharf",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2,
+       "hour": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ona is at the isle aboard the ship",
+   "proposition": {
+    "located": {
+     "entity": "ona",
+     "place": "isle",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2,
+       "hour": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ona is at sea aboard the ship",
+   "proposition": {
+    "located": {
+     "entity": "ona",
+     "place": "sea",
+     "at": {
+      "at": {
+       "year": 1,
+       "month": 1,
+       "day": 2,
+       "hour": 12
+      }
+     }
+    }
+   }
+  }
+ ]
+}

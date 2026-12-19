@@ -301,7 +301,7 @@ struct TravelCheck {
             return route.period == nil && !taken.contains(index) && (route.means == nil || means.contains(route.means))
         }
         
-        return TripRoutes(atoms: [], taken: taken, undecided: periodic + travel.fastest(of: unsure))
+        return TripRoutes(condition: .always, taken: taken, undecided: periodic + travel.fastest(of: unsure))
     }
     
     /// The stages the stay's reference may mean in the map's branch: those it may mean that may hold it in some

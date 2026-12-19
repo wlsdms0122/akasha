@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "tavi",
+  "gap": {
+   "strict": true,
+   "value": 2
+  },
+  "needed": 2,
+  "route": "rt_night",
+  "stays": [
+   "ev_tavi_inn",
+   "ev_tavi_keep"
+  ]
+ }
+]
