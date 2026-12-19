@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "tavi is at the keep at hour 23 of day 1, a night trip shorter than the route",
+   "truth": "false"
+  },
+  {
+   "label": "tavi is at the keep at hour 20 of day 1",
+   "truth": "open"
+  },
+  {
+   "label": "ren is at the dock on day 4, a day before the fort by horse",
+   "truth": "false"
+  },
+  {
+   "label": "ren is at the dock on day 2, before the dock",
+   "truth": "open"
+  },
+  {
+   "label": "sol is at the pier at hour 12 of day 6, the town may lie between",
+   "truth": "open"
+  },
+  {
+   "label": "sol is at the pier at hour 1 of day 7, after the town",
+   "truth": "false"
+  },
+  {
+   "label": "ona is at the wharf aboard the ship, the plank taking no time",
+   "truth": "open"
+  },
+  {
+   "label": "ona is at the isle aboard the ship",
+   "truth": "false"
+  },
+  {
+   "label": "ona is at sea aboard the ship",
+   "truth": "true"
+  }
+ ]
+}

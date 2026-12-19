@@ -1,0 +1,55 @@
+{
+ "rationale": "ida at the mill at hour 22 and the tower at hour 23: the night route of 1 hour may be met",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_mill",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 22
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "mill",
+    "participants": [
+     {
+      "entity": "ida"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ida_tower",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 2,
+      "hour": 23
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "tower",
+    "participants": [
+     {
+      "entity": "ida"
+     }
+    ]
+   }
+  }
+ ]
+}
