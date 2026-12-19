@@ -121,7 +121,7 @@ struct Supervaluation {
         in branch: String?,
         reading read: (HistorySide) throws -> Value
     ) throws -> Value {
-        let value: Result<Value, Error> = reader.scoped {
+        try reader.scoped {
             let noted = reader.noting(proposition, isNegated: isNegated, in: branch)
             let network = TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
             // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
@@ -131,10 +131,8 @@ struct Supervaluation {
             let side = network.adding(constraints)
             let choices = reader.choices(in: branch) + noted.made
             
-            return Result { try read(HistorySide(network: side, solutions: side.solutions(), choices: choices)) }
+            return try read(HistorySide(network: side, solutions: side.solutions(), choices: choices))
         }
-        
-        return try value.get()
     }
     
     /// The truth across the histories of `branch` of the proposition that one of `alternatives` and each of

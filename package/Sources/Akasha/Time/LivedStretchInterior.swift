@@ -70,7 +70,7 @@ final class LivedStretchInterior {
     
     /// What `read` gives, the splits it reads made for it alone: a split stands for one reading of the course, while
     /// the personal origin of a point is the history's, the one every reading of the point reads.
-    func scoped<Result>(_ read: () -> Result) -> Result {
+    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
         let outer = entries
         defer {
             for (stretch, inside) in entries {
@@ -83,7 +83,7 @@ final class LivedStretchInterior {
             }
         }
         
-        return read()
+        return try read()
     }
     
     // MARK: - Private
