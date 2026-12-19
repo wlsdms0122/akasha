@@ -198,32 +198,34 @@ struct History {
         return most.value > 0 || most.value == 0 && !most.isStrict
     }
     
-    /// Where the lapse of the effect at `index` of the event lies, over the histories in which it has a point: in which
-    /// a stage the effect's reference to `entity` may mean holds both the event's end and it. `nil` where it has one in
-    /// none.
+    /// Where the point of the lapse of the effect at `index` of the event lies, over the histories in which it has one:
+    /// the first instant at which a stage the effect's reference to `entity` may mean, holding the event's end, has the
+    /// personal time the lapse reads (`StageMap.lapsePlacements(at:lapse:start:in:orderedWith:)`). In a stage without
+    /// a lived stretch that is the lapse's own node. `nil` where it has one in none; unbounded where a limit stops the
+    /// reading.
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
-        guard let lapse = lapse(event, effect: index, of: entity, stage: stage) else { return nil }
+        guard let lapse = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
-        let held = holding(solutions.holding(SolutionRestriction(lapse.alternatives)))
-        guard let range = held.distance(fromNode: 0, toNode: lapse.node) else { return nil }
+        var joined: DistanceRange?
+        for key in map.stages(meant: entity, stage: stage, at: event) {
+            let isStretched = map.frames[key].map { !$0.stretches.isEmpty } ?? false
+            let point = isStretched ? table.makeNode() : lapse
+            let ways = isStretched
+                ? map.lapsePlacements(at: point, lapse: lapse, start: end, in: key, orderedWith: solutions.reads)
+                : [(alternatives: [map.holding(key, from: end, to: lapse)], condition: TimeFormula.always)]
+            guard let ways else { return timeRange(within: DistanceRange(least: nil, most: nil)) }
+            
+            for way in ways {
+                let restricted = solutions.holding(SolutionRestriction(way.alternatives))
+                let condition = TimeConstraint(formula: way.condition)
+                let held = condition.isAlways || restricted.isEmpty ? restricted : restricted.adding([condition])
+                if let range = held.distance(from: 0, to: point) {
+                    joined = joined?.joined(with: range) ?? range
+                }
+            }
+        }
         
-        return held.timeRange(within: range)
-    }
-    
-    /// The node of the lapse of the effect at `index` of the event, and where it has a point: one alternative for each
-    /// stage the effect's reference to `entity` may mean, holding both the event's end and the node. `nil` where
-    /// either is not a point of the records.
-    func lapse(
-        _ event: String,
-        effect index: Int,
-        of entity: String,
-        stage: String?
-    ) -> (node: Int, alternatives: [[TimeAtom]])? {
-        guard let node = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
-        
-        let stages = map.stages(meant: entity, stage: stage, at: event)
-        
-        return (node: node, alternatives: stages.map { map.holding($0, from: end, to: node) })
+        return joined.map { timeRange(within: $0) }
     }
     
     /// Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
