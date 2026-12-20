@@ -1,79 +1,79 @@
 {
- "records": [
-  {
-   "id": "cal",
-   "change": "deleted"
-  },
-  {
-   "id": "ev_a",
-   "change": "replaced",
-   "fields": [
+  "age": [],
+  "fluent": [],
+  "moved": [
     {
-     "field": "time",
-     "change": "removed"
+      "end": {
+        "change": "widened",
+        "new": {
+          "earliest": null,
+          "latest": null
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 1,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      },
+      "id": "ev_a",
+      "put": true,
+      "start": {
+        "change": "widened",
+        "new": {
+          "earliest": null,
+          "latest": null
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 1,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      }
     }
-   ]
-  }
- ],
- "moved": [
-  {
-   "id": "ev_a",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 23
-     }
+  ],
+  "open": [
+    {
+      "change": "opened",
+      "question": {
+        "event": "ev_a",
+        "kind": "time"
+      }
+    }
+  ],
+  "order": [],
+  "records": [
+    {
+      "change": "deleted",
+      "id": "cal"
     },
-    "new": {
-     "earliest": null,
-     "latest": null
-    },
-    "change": "widened"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": null,
-     "latest": null
-    },
-    "change": "widened"
-   }
-  }
- ],
- "order": [],
- "age": [],
- "fluent": [],
- "truth": [],
- "open": [
-  {
-   "question": {
-    "kind": "time",
-    "event": "ev_a"
-   },
-   "change": "opened"
-  }
- ]
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_a"
+    }
+  ],
+  "truth": []
 }

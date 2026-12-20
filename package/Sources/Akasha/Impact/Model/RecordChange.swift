@@ -14,12 +14,12 @@ enum RecordChange: Equatable, Sendable {
         #"change: "added" where only the world after holds it, "deleted" where only the world before does, "#
             + #""replaced" where its two versions are not equal"#,
         "range: for an added event, its range",
-        "fields: for a replaced record, each top-level field that differs, a <field change> \(FieldChange.form)"
+        "fields: for a replaced record, each item that differs, a <field change> \(FieldChange.form)"
     ] + FieldChange.fields.map { "  \($0)" }
     
     /// For an added event, with its range as JSON.
     case added(String, range: JSONValue? = nil)
-    /// With the fields that differ, in ascending code point order of their names.
+    /// With the items that differ, by the top-level field each is in, then by position or key.
     case replaced(String, fields: [FieldChange])
     case deleted(String)
     
@@ -63,12 +63,7 @@ enum RecordChange: Equatable, Sendable {
         case let (.some(old), .some(new)):
             guard old != new else { return nil }
             
-            let kept = old.object.members.compactMap { member in
-                FieldChange(field: member.name, old: member.value, new: new.object[member.name])
-            }
-            let added = new.object.members.filter { old.object[$0.name] == nil }.map { FieldChange.added($0.name) }
-            let fields = (kept + added).sorted { $0.field.utf8.lexicographicallyPrecedes($1.field.utf8) }
-            self = .replaced(id, fields: fields)
+            self = .replaced(id, fields: RecordChange.fields(from: old.object, to: new.object))
         }
     }
     
@@ -79,6 +74,50 @@ enum RecordChange: Equatable, Sendable {
     
     // MARK: - Public
     // MARK: - Private
+    /// The items of the two versions that differ: the entries of an array both hold by position, the members of
+    /// `attributes` both hold by key, and any other top-level field whole.
+    private static func fields(from old: JSONObject, to new: JSONObject) -> [FieldChange] {
+        var fields: [FieldChange] = []
+        for name in names(of: old, new) {
+            let field = JSONPointer().appending(name)
+            switch (old[name], new[name]) {
+            case let (.array(oldEntries)?, .array(newEntries)?):
+                for index in 0..<max(oldEntries.count, newEntries.count) {
+                    let change = FieldChange(
+                        field: field.appending(index),
+                        old: oldEntries.indices.contains(index) ? oldEntries[index] : nil,
+                        new: newEntries.indices.contains(index) ? newEntries[index] : nil
+                    )
+                    if let change {
+                        fields.append(change)
+                    }
+                }
+                
+            case let (.object(oldMembers)?, .object(newMembers)?) where name == "attributes":
+                for key in names(of: oldMembers, newMembers) {
+                    let change = FieldChange(field: field.appending(key), old: oldMembers[key], new: newMembers[key])
+                    if let change {
+                        fields.append(change)
+                    }
+                }
+                
+            case let (oldValue, newValue):
+                if let change = FieldChange(field: field, old: oldValue, new: newValue) {
+                    fields.append(change)
+                }
+            }
+        }
+        
+        return fields
+    }
+    
+    /// The names of the members either object holds, each once, in ascending code point order.
+    private static func names(of old: JSONObject, _ new: JSONObject) -> [String] {
+        let added = new.members.filter { old[$0.name] == nil }.map(\.name)
+        
+        return (old.members.map(\.name) + added).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+    }
+    
     private func entry(_ id: String, change: String, fields: [JSONMember]) -> JSONValue {
         let members = [JSONMember(name: "id", value: .string(id)), JSONMember(name: "change", value: .string(change))]
         

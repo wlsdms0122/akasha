@@ -148,15 +148,14 @@ Ranges, an event's range and ages are [AKASHA-8](../AKASHA-8/SPEC.md#ranges-leng
 
 The **order** of two events *a* and *b* is `"before"` when *a* ends no later than *b* starts in every history, `"after"` when *b* ends no later than *a* starts in every history, and `"open"` otherwise. A pair is written with the lesser id as `a`.
 
-The **fields that differ** between two versions of a record are its top-level fields whose values are not equal, each an entry:
+The **fields that differ** between two versions of a record are its **items** whose values are not equal, each an entry. A record's items are the entries of each of its top-level arrays, each by its position, and the members of its `attributes`, each by its key: each says one thing on its own, as an effect, a participant or the value a key starts with does, and is what a refusal's change and its `constraints` point to. Every other top-level field is one item, and so is an array or `attributes` that only one of the two versions has.
 
 | field | value |
 |---|---|
-| `field` | the field's name |
+| `field` | a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) within the record to the item: `/<name>/<n>` for the entry at position *n* of the array `name`, `/attributes/<key>` for a member of `attributes`, and `/<name>` for any other item |
 | `change` | `"added"` when only the new version has it, `"removed"` when only the old one does, `"changed"` otherwise |
-| `gains`, `loses` | with `"changed"`, for an array of objects each of which, in both versions, has an `entity`: the entity ids only the new version's array holds, and those only the old one's holds, each in ascending code point order. Absent otherwise |
 
-`fields` is ordered by `field`. `records` and `moved` are ordered by `id`, `truth` by its claim's name or statement's id, `order` by `a` and then `b`, `age` by `event`, then `entity`, then `stage`, and `fluent` by `event` and then `holds` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)), compared by code points, each in ascending code point order. `open` is in the order of [AKASHA-6](../AKASHA-6/SPEC.md#open-questions), and an open question appears or goes away when no question of the other world has the same kind and key. Entries that hold `branch` are ordered by it last, after these fields, and an open question is compared with those of the same branch.
+`fields` is ordered by the name of the top-level field each item is in, in ascending code point order, and then by position, or by key in ascending code point order. `records` and `moved` are ordered by `id`, `truth` by its claim's name or statement's id, `order` by `a` and then `b`, `age` by `event`, then `entity`, then `stage`, and `fluent` by `event` and then `holds` written in the compact form ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)), compared by code points, each in ascending code point order. `open` is in the order of [AKASHA-6](../AKASHA-6/SPEC.md#open-questions), and an open question appears or goes away when no question of the other world has the same kind and key. Entries that hold `branch` are ordered by it last, after these fields, and an open question is compared with those of the same branch.
 
 ### Dry run
 
@@ -181,6 +180,12 @@ What a claim and a statement are, and how their truth is computed, is [AKASHA-2]
 **Report only truth changes.** A change can move every date of a whole year without turning any claim, and the author is left to find it.
 
 **Fluent lines for added events.** The `fluent` part once listed added events too, each fluent from `null` to its truth. In round 14 a new event listed every fluent of its participants, about 150 lines a batch, and buried the eight that mattered. An added event is in `records`, and a fluent only changes where there was a value before.
+
+**Top-level fields, with the entities an array gains and loses.** The fields that differ were once the top-level fields, with, for an array whose entries each name an entity, the entities it gains and loses. A change that moves nothing in the histories, such as the value a key starts with dropped by mistake where no event reads the key, showed only as `attributes` changed. Items name the one that differs, and what an array of entities gains and loses is its entries added and removed, so one rule takes the place of two.
+
+**Items paired by what they hold.** The entries of two versions of an array could be paired by content, so that one inserted at the front is one item added and not every entry after it changed. Choosing which entry of the new version is the same as one of the old reads the author's intent, which the records do not give; a position is what the record says, and it is how a refusal's change names an entry.
+
+**Every value that differs, down to its leaves.** A pointer to each innermost value that differs says the most, but an entry inserted at the front of `effects` lists every value of every effect after it, and the line that matters is lost among them, as it was in the fluent lines for added events. An item is the unit that says one thing.
 
 **Knowing as its own part.** Knowing is a fluent ([AKASHA-4](../AKASHA-4/SPEC.md#knowledge-in-one-history)), and so is believing, and two parts that list fluents at events would differ only in name.
 

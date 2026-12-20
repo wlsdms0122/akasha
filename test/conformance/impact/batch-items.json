@@ -1,0 +1,31 @@
+{
+ "rationale": "two aliases renamed, one value changed, one key dropped and one added",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "keeper",
+    "kind": "person",
+    "aliases": [
+     "alias 0",
+     "alias 1",
+     "alias two",
+     "alias 3",
+     "alias 4",
+     "alias 5",
+     "alias 6",
+     "alias 7",
+     "alias 8",
+     "alias 9",
+     "alias ten"
+    ],
+    "attributes": {
+     "mood": "angry",
+     "title": "warden",
+     "a/b": 2
+    }
+   }
+  }
+ ]
+}

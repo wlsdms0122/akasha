@@ -1,3 +1,28 @@
-{"records": [{"id": "city", "change": "deleted"}, {"id": "inn", "change": "added"},
-             {"id": "mara", "change": "replaced", "fields": [{"field": "name", "change": "added"}]}],
- "moved": [], "order": [], "age": [], "fluent": [], "truth": [], "open": []}
+{
+  "age": [],
+  "fluent": [],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "deleted",
+      "id": "city"
+    },
+    {
+      "change": "added",
+      "id": "inn"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/name"
+        }
+      ],
+      "id": "mara"
+    }
+  ],
+  "truth": []
+}

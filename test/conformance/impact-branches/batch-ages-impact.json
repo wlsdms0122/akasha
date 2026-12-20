@@ -1,302 +1,302 @@
 {
- "records": [
-  {
-   "id": "ev_b",
-   "change": "replaced",
-   "fields": [
+  "age": [
     {
-     "field": "time",
-     "change": "added"
-    }
-   ]
-  },
-  {
-   "id": "ev_x",
-   "change": "replaced",
-   "fields": [
+      "branch": "br_a",
+      "entity": "mara",
+      "event": "ev_x",
+      "new": {
+        "least": 6,
+        "most": 6
+      },
+      "old": {
+        "least": 4,
+        "most": 4
+      },
+      "stage": null
+    },
     {
-     "field": "time",
-     "change": "changed"
+      "branch": "br_b",
+      "entity": "mara",
+      "event": "ev_x",
+      "new": {
+        "least": 6,
+        "most": 6
+      },
+      "old": {
+        "least": 4,
+        "most": 4
+      },
+      "stage": null
+    },
+    {
+      "branch": "br_b",
+      "entity": "mara",
+      "event": "ev_y",
+      "new": {
+        "least": 2,
+        "most": 2
+      },
+      "old": null,
+      "stage": null
     }
-   ]
-  },
-  {
-   "id": "ev_y",
-   "change": "added",
-   "range": {
-    "earliest": {
-     "year": 3,
-     "month": 2,
-     "day": 1,
-     "hour": 0
+  ],
+  "fluent": [],
+  "moved": [
+    {
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 5,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 5,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      },
+      "id": "ev_b",
+      "put": true,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 5,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 5,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      }
     },
-    "latest": {
-     "year": 3,
-     "month": 2,
-     "day": 28,
-     "hour": 23
+    {
+      "end": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 2,
+            "year": 7
+          },
+          "latest": {
+            "day": 28,
+            "hour": 23,
+            "month": 2,
+            "year": 7
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 2,
+            "year": 5
+          },
+          "latest": {
+            "day": 28,
+            "hour": 23,
+            "month": 2,
+            "year": 5
+          }
+        }
+      },
+      "id": "ev_x",
+      "put": true,
+      "start": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 2,
+            "year": 7
+          },
+          "latest": {
+            "day": 28,
+            "hour": 23,
+            "month": 2,
+            "year": 7
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 2,
+            "year": 5
+          },
+          "latest": {
+            "day": 28,
+            "hour": 23,
+            "month": 2,
+            "year": 5
+          }
+        }
+      }
     }
-   }
-  }
- ],
- "moved": [
-  {
-   "id": "ev_b",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": null,
-     "latest": null
+  ],
+  "open": [
+    {
+      "branch": "br_a",
+      "change": "closed",
+      "question": {
+        "event": "ev_b",
+        "kind": "time"
+      }
     },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 23
-     }
+    {
+      "branch": "br_b",
+      "change": "closed",
+      "question": {
+        "event": "ev_b",
+        "kind": "time"
+      }
     },
-    "change": "narrowed"
-   },
-   "end": {
-    "old": {
-     "earliest": null,
-     "latest": null
+    {
+      "branch": "br_a",
+      "change": "closed",
+      "question": {
+        "claim": "ev_q/0",
+        "kind": "claim"
+      }
     },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 23
-     }
+    {
+      "branch": "br_b",
+      "change": "closed",
+      "question": {
+        "claim": "ev_q/0",
+        "kind": "claim"
+      }
+    }
+  ],
+  "order": [
+    {
+      "a": "ev_a",
+      "b": "ev_b",
+      "new": "before",
+      "old": "open"
     },
-    "change": "narrowed"
-   }
-  },
-  {
-   "id": "ev_x",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 5,
-      "month": 2,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 5,
-      "month": 2,
-      "day": 28,
-      "hour": 23
-     }
+    {
+      "a": "ev_a",
+      "b": "ev_y",
+      "new": "before",
+      "old": null
     },
-    "new": {
-     "earliest": {
-      "year": 7,
-      "month": 2,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 7,
-      "month": 2,
-      "day": 28,
-      "hour": 23
-     }
+    {
+      "a": "ev_b",
+      "b": "ev_birth",
+      "new": "after",
+      "old": "open"
     },
-    "change": "shifted"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 5,
-      "month": 2,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 5,
-      "month": 2,
-      "day": 28,
-      "hour": 23
-     }
+    {
+      "a": "ev_b",
+      "b": "ev_q",
+      "new": "before",
+      "old": "open"
     },
-    "new": {
-     "earliest": {
-      "year": 7,
-      "month": 2,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 7,
-      "month": 2,
-      "day": 28,
-      "hour": 23
-     }
+    {
+      "a": "ev_b",
+      "b": "ev_x",
+      "new": "before",
+      "old": "open"
     },
-    "change": "shifted"
-   }
-  }
- ],
- "order": [
-  {
-   "a": "ev_a",
-   "b": "ev_b",
-   "old": "open",
-   "new": "before"
-  },
-  {
-   "a": "ev_a",
-   "b": "ev_y",
-   "old": null,
-   "new": "before"
-  },
-  {
-   "a": "ev_b",
-   "b": "ev_birth",
-   "old": "open",
-   "new": "after"
-  },
-  {
-   "a": "ev_b",
-   "b": "ev_q",
-   "old": "open",
-   "new": "before"
-  },
-  {
-   "a": "ev_b",
-   "b": "ev_x",
-   "old": "open",
-   "new": "before"
-  },
-  {
-   "a": "ev_b",
-   "b": "ev_y",
-   "old": null,
-   "new": "before"
-  },
-  {
-   "a": "ev_birth",
-   "b": "ev_y",
-   "old": null,
-   "new": "before"
-  },
-  {
-   "a": "ev_q",
-   "b": "ev_y",
-   "old": null,
-   "new": "before"
-  },
-  {
-   "a": "ev_x",
-   "b": "ev_y",
-   "old": null,
-   "new": "after"
-  }
- ],
- "age": [
-  {
-   "event": "ev_x",
-   "entity": "mara",
-   "stage": null,
-   "old": {
-    "least": 4,
-    "most": 4
-   },
-   "new": {
-    "least": 6,
-    "most": 6
-   },
-   "branch": "br_a"
-  },
-  {
-   "event": "ev_x",
-   "entity": "mara",
-   "stage": null,
-   "old": {
-    "least": 4,
-    "most": 4
-   },
-   "new": {
-    "least": 6,
-    "most": 6
-   },
-   "branch": "br_b"
-  },
-  {
-   "event": "ev_y",
-   "entity": "mara",
-   "stage": null,
-   "old": null,
-   "new": {
-    "least": 2,
-    "most": 2
-   },
-   "branch": "br_b"
-  }
- ],
- "fluent": [],
- "truth": [
-  {
-   "claim": "ev_q/0",
-   "old": "open",
-   "new": "false",
-   "branch": "br_a"
-  },
-  {
-   "claim": "ev_q/0",
-   "old": "open",
-   "new": "false",
-   "branch": "br_b"
-  }
- ],
- "open": [
-  {
-   "question": {
-    "kind": "time",
-    "event": "ev_b"
-   },
-   "change": "closed",
-   "branch": "br_a"
-  },
-  {
-   "question": {
-    "kind": "time",
-    "event": "ev_b"
-   },
-   "change": "closed",
-   "branch": "br_b"
-  },
-  {
-   "question": {
-    "kind": "claim",
-    "claim": "ev_q/0"
-   },
-   "change": "closed",
-   "branch": "br_a"
-  },
-  {
-   "question": {
-    "kind": "claim",
-    "claim": "ev_q/0"
-   },
-   "change": "closed",
-   "branch": "br_b"
-  }
- ]
+    {
+      "a": "ev_b",
+      "b": "ev_y",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_birth",
+      "b": "ev_y",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_q",
+      "b": "ev_y",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_x",
+      "b": "ev_y",
+      "new": "after",
+      "old": null
+    }
+  ],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_b"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_x"
+    },
+    {
+      "change": "added",
+      "id": "ev_y",
+      "range": {
+        "earliest": {
+          "day": 1,
+          "hour": 0,
+          "month": 2,
+          "year": 3
+        },
+        "latest": {
+          "day": 28,
+          "hour": 23,
+          "month": 2,
+          "year": 3
+        }
+      }
+    }
+  ],
+  "truth": [
+    {
+      "branch": "br_a",
+      "claim": "ev_q/0",
+      "new": "false",
+      "old": "open"
+    },
+    {
+      "branch": "br_b",
+      "claim": "ev_q/0",
+      "new": "false",
+      "old": "open"
+    }
+  ]
 }
