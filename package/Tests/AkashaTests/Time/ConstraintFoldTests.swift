@@ -195,7 +195,7 @@ struct ConstraintFoldTests {
     /// Node 2 lies at most `most` after node 1, or at least three after node 0, which both ranges of node 2 meet.
     private static func tie(most: Int) -> TimeConstraint {
         TimeConstraint(alternatives: [
-            [.difference(from: 1, to: 2, most: Bound(most))],
+            [.difference(from: 1, to: 2, most: Bound(BigInteger(most)))],
             [.difference(from: 2, to: 0, most: Bound(-3))]
         ])
     }

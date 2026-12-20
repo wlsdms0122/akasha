@@ -31,7 +31,7 @@ struct DistanceMatrixTests {
         for _ in 0..<60 {
             let from = next(below: Self.count)
             let to = next(below: Self.count)
-            let bound = Bound(next(below: 40) - 4, isStrict: next(below: 2) == 0)
+            let bound = Bound(BigInteger(next(below: 40) - 4), isStrict: next(below: 2) == 0)
             guard from != to else { continue }
             
             // When
@@ -118,20 +118,20 @@ struct DistanceMatrixTests {
         }
     }
     
-    @Test("bounds too large to add exactly are closed over every path")
+    @Test("bounds whose sums pass Int's range are closed exactly over every path")
     func closesLargeBounds() {
         // Given
         var sut = DistanceMatrix(count: 4)
         
         // When
-        _ = sut.tighten(from: 0, to: 1, Bound(1 << 62))
-        _ = sut.tighten(from: 1, to: 2, Bound(1 << 61))
-        _ = sut.tighten(from: 2, to: 3, Bound(1 << 61))
+        _ = sut.tighten(from: 0, to: 1, Bound(BigInteger(1 << 62)))
+        _ = sut.tighten(from: 1, to: 2, Bound(BigInteger(1 << 61)))
+        _ = sut.tighten(from: 2, to: 3, Bound(BigInteger(1 << 61)))
         
         // Then
-        #expect(sut.most(from: 0, to: 2) == Bound((1 << 62) + (1 << 61)))
-        #expect(sut.most(from: 1, to: 3) == Bound(1 << 62))
-        #expect(sut.most(from: 0, to: 3) == nil)
+        #expect(sut.most(from: 0, to: 2) == Bound(BigInteger((1 << 62) + (1 << 61))))
+        #expect(sut.most(from: 1, to: 3) == Bound(BigInteger(1 << 62)))
+        #expect(sut.most(from: 0, to: 3) == Bound(BigInteger(1 << 62) * 2))
     }
     
     @Test("two differences each allowed alone are not allowed together where they close a negative cycle")
@@ -178,7 +178,7 @@ struct DistanceMatrixTests {
             return Int(state >> 33) % limit
         }
         func difference() -> (from: Int, to: Int, most: Bound) {
-            (from: next(below: Self.count), to: next(below: Self.count), most: Bound(next(below: 40) - 20))
+            (from: next(below: Self.count), to: next(below: Self.count), most: Bound(BigInteger(next(below: 40) - 20)))
         }
         
         for _ in 0..<12 {
@@ -228,14 +228,10 @@ struct DistanceMatrixTests {
         for middle in 0..<count {
             for first in 0..<count {
                 for last in 0..<count {
-                    guard
-                        let head = bounds[first][middle],
-                        let tail = bounds[middle][last],
-                        let path = try? head.adding(tail),
-                        path.isTighter(than: bounds[first][last])
-                    else {
-                        continue
-                    }
+                    guard let head = bounds[first][middle], let tail = bounds[middle][last] else { continue }
+                    
+                    let path = head.adding(tail)
+                    guard path.isTighter(than: bounds[first][last]) else { continue }
                     
                     bounds[first][last] = path
                 }

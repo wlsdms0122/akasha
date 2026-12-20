@@ -55,9 +55,9 @@ struct RangeComparison {
     // MARK: - Private
     /// The granules of the reference calendar's last unit its range names, as `History.timeRange(of:)` writes them,
     /// `nil` where unbounded.
-    private func ends(of point: TimePoint, in history: History) -> (earliest: Int?, latest: Int?) {
+    private func ends(of point: TimePoint, in history: History) -> (earliest: BigInteger?, latest: BigInteger?) {
         let range = history.range(of: point)
-        let latest = range?.most.map { most in most.isStrict && most.value > Int.min ? most.value - 1 : most.value }
+        let latest = range?.most.map { most in most.isStrict ? most.value - 1 : most.value }
         
         return (range?.least?.value, latest)
     }
@@ -65,7 +65,7 @@ struct RangeComparison {
     private func cutChange(of point: TimePoint, sharing count: Int) -> RangeChange? {
         let oldEnds = ends(of: point, in: old)
         let newEnds = ends(of: point, in: new)
-        var oldCut: [[Int]?] = []
+        var oldCut: [[BigInteger]?] = []
         for end in [oldEnds.earliest, oldEnds.latest] {
             guard let end else {
                 oldCut.append(nil)
@@ -83,46 +83,43 @@ struct RangeComparison {
     
     /// The positions on the calendar after of the date its granule names in the first `count` units of the calendar
     /// before; `nil` where the calendar after holds no such date, or the calendars share no unit.
-    private func carried(_ instant: Int, count: Int) -> [Int]? {
+    private func carried(_ instant: BigInteger, count: Int) -> [BigInteger]? {
         guard
             count > 0,
             let oldGrid = old.reference,
-            let newGrid = new.reference,
-            let positions = try? oldGrid.positions(holding: oldGrid.own(instant), level: count - 1)
+            let newGrid = new.reference
         else {
             return nil
         }
         
-        var carried: [Int] = []
+        let positions = oldGrid.positions(holding: oldGrid.own(instant), level: count - 1)
+        var carried: [BigInteger] = []
         for (level, position) in positions.enumerated() {
-            let shift = oldGrid.calendar.units[level].first.subtractingReportingOverflow(
-                newGrid.calendar.units[level].first
-            )
-            let moved = position.addingReportingOverflow(shift.partialValue)
-            guard !shift.overflow, !moved.overflow else { return nil }
-            
+            let oldFirst = BigInteger(oldGrid.calendar.units[level].first)
+            let shift = oldFirst - BigInteger(newGrid.calendar.units[level].first)
+            let moved = position + shift
             if level > 0 {
-                let count = newGrid.childCount(level - 1, at: carried[level - 1])
-                guard moved.partialValue >= 0, moved.partialValue < count else { return nil }
+                let count = BigInteger(newGrid.childCount(level - 1, at: carried[level - 1]))
+                guard moved >= 0, moved < count else { return nil }
             }
-            carried.append(moved.partialValue)
+            carried.append(moved)
         }
         
         return carried
     }
     
     /// The positions on the calendar after of its granule in the first `count` units.
-    private func cut(_ instant: Int, count: Int) -> [Int]? {
+    private func cut(_ instant: BigInteger, count: Int) -> [BigInteger]? {
         guard let grid = new.reference else { return nil }
         guard count > 0 else { return [] }
         
-        return try? grid.positions(holding: grid.own(instant), level: count - 1)
+        return grid.positions(holding: grid.own(instant), level: count - 1)
     }
     
     /// Ends compared as positions, `nil` where unbounded.
     private func change(
-        from old: (earliest: [Int]?, latest: [Int]?),
-        to new: (earliest: [Int]?, latest: [Int]?)
+        from old: (earliest: [BigInteger]?, latest: [BigInteger]?),
+        to new: (earliest: [BigInteger]?, latest: [BigInteger]?)
     ) -> RangeChange {
         if lies(new, inside: old) {
             return .narrowed
@@ -135,8 +132,8 @@ struct RangeComparison {
     }
     
     private func lies(
-        _ inner: (earliest: [Int]?, latest: [Int]?),
-        inside outer: (earliest: [Int]?, latest: [Int]?)
+        _ inner: (earliest: [BigInteger]?, latest: [BigInteger]?),
+        inside outer: (earliest: [BigInteger]?, latest: [BigInteger]?)
     ) -> Bool {
         let isAfterStart = outer.earliest.map { bound in
             inner.earliest.map { !$0.lexicographicallyPrecedes(bound) } ?? false

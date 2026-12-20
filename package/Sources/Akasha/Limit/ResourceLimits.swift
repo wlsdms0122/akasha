@@ -39,7 +39,11 @@ final class ResourceLimits: Sendable {
     
     /// Whether `count` is at most the value of `limit`; where it is not, records that work stopped at `limit`.
     func allows(_ count: Int, within limit: ResourceLimit) -> Bool {
-        guard count <= self[limit] else {
+        allows(BigInteger(count), within: limit)
+    }
+    
+    func allows(_ count: BigInteger, within limit: ResourceLimit) -> Bool {
+        guard count <= BigInteger(self[limit]) else {
             hits.withLock { _ = $0.insert(limit) }
             
             return false

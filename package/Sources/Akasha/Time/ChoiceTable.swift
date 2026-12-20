@@ -160,9 +160,9 @@ struct ChoiceTable {
     /// change: it lies after `index` and at most `index + 1`, the last value unbounded above. It names none of them at
     /// most 0, so a key of one value, a relation's in a world without `value`, is `true` after 0, as `truth` reads.
     static func value(_ node: Int, at index: Int, of count: Int) -> TimeConstraint {
-        var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(-index, isStrict: true))]
+        var atoms: [TimeAtom] = [.difference(from: node, to: 0, most: Bound(BigInteger(-index), isStrict: true))]
         if index + 1 < count {
-            atoms.append(.difference(from: 0, to: node, most: Bound(index + 1)))
+            atoms.append(.difference(from: 0, to: node, most: Bound(BigInteger(index + 1))))
         }
         
         return TimeConstraint(atoms)
@@ -192,8 +192,8 @@ struct ChoiceTable {
     /// somewhere no record names where it lies at most 0 or after the last number.
     static func position(_ node: Int, in run: ClosedRange<Int>, isNegated: Bool) -> TimeConstraint {
         let holding = TimeConstraint([
-            .difference(from: node, to: 0, most: Bound(1 - run.lowerBound, isStrict: true)),
-            .difference(from: 0, to: node, most: Bound(run.upperBound))
+            .difference(from: node, to: 0, most: Bound(BigInteger(1 - run.lowerBound), isStrict: true)),
+            .difference(from: 0, to: node, most: Bound(BigInteger(run.upperBound)))
         ])
         
         return isNegated ? holding.negation() : holding

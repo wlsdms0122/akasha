@@ -10,16 +10,16 @@ struct SettledNetwork {
     // MARK: - Property
     /// A point `undo(to:)` returns to.
     typealias SettledMark = (
-        matrix: (changed: Int, isExact: Bool),
+        matrix: Int,
         rounded: [TimeAtom],
-        lattices: [Int: [[Int]: [Int]]]
+        lattices: [BigInteger: [LatticeKey: [Int]]]
     )
     
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
-    /// The nodes aligned to each lattice of starts, by its step and then by `[origin, phase]`.
-    private var lattices: [Int: [[Int]: [Int]]]
+    /// The nodes aligned to each lattice of starts, by its step and then by its origin and phase.
+    private var lattices: [BigInteger: [LatticeKey: [Int]]]
     
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
@@ -79,8 +79,8 @@ struct SettledNetwork {
             rounded += part.network.rounded.map { $0.renumbered(numbers) }
             for (step, groups) in part.network.lattices {
                 for (key, nodes) in groups {
-                    let origin = numbers[key[0]] ?? key[0]
-                    lattices[step, default: [:]][[origin, key[1]], default: []] += nodes.map { numbers[$0] ?? $0 }
+                    let renumbered = LatticeKey(origin: numbers[key.origin] ?? key.origin, phase: key.phase)
+                    lattices[step, default: [:]][renumbered, default: []] += nodes.map { numbers[$0] ?? $0 }
                 }
             }
         }
@@ -159,7 +159,8 @@ struct SettledNetwork {
             case let .alignment(node, origin, granularity):
                 rounded.append(atom)
                 if let lattice = granularity.lattice {
-                    lattices[lattice.step, default: [:]][[origin, lattice.phase], default: []].append(node)
+                    let key = LatticeKey(origin: origin, phase: lattice.phase)
+                    lattices[lattice.step, default: [:]][key, default: []].append(node)
                 }
                 isChanged = true
                 
@@ -230,20 +231,18 @@ struct SettledNetwork {
             
             for node in [link.from, link.to, link.baseFrom, link.baseTo] where held.insert(node).inserted {
                 let range = network.matrix.distance(from: 0, to: node)
-                let instant: Int?
+                let instant: BigInteger
                 if let least = range.least {
-                    instant = least.isStrict ? try? least.value.adding(1) : least.value
+                    instant = least.isStrict ? least.value + 1 : least.value
                 } else if let most = range.most {
-                    instant = most.isStrict ? try? most.value.subtracting(1) : most.value
+                    instant = most.isStrict ? most.value - 1 : most.value
                 } else {
                     instant = 0
                 }
                 guard
-                    let instant,
-                    let back = try? instant.negated(),
                     let pinned = network.settled([
                         .difference(from: 0, to: node, most: Bound(instant)),
-                        .difference(from: node, to: 0, most: Bound(back))
+                        .difference(from: node, to: 0, most: Bound(-instant))
                     ])
                 else {
                     return nil
@@ -308,35 +307,29 @@ struct SettledNetwork {
     /// least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements
     /// pass it, as they do where their end is not a whole instant or is not reached. Changes must be recorded.
     private mutating func reached(from: Int, to: Int, within bound: Bound, least: Bound?) -> Bound {
-        let top: Int? = bound.isStrict ? try? bound.value.subtracting(1) : bound.value
-        guard let top else { return bound }
+        let top = bound.isStrict ? bound.value - 1 : bound.value
         guard !reaches(top, isStrict: bound.isStrict, from: from, to: to) else { return bound }
-        guard var high = try? bound.value.subtracting(1) else { return bound }
         
-        // Without a least, steps that double go down until some placement reaches one.
+        var high = bound.value - 1
+        // Without a least, steps that double go down until some placement reaches one, which they do where one is
+        // shown to exist; where none is, the bound stands.
         var low = least?.value
-        var step = 1
+        guard low != nil || !isMixed || decidedOnStarts() == .found else { return bound }
+        
+        var step: BigInteger = 1
         while low == nil {
-            guard
-                let candidate = try? high.subtracting(step),
-                let below = try? candidate.subtracting(1),
-                let next = try? step.multiplied(by: 2)
-            else {
-                return bound
-            }
-            
+            let candidate = high - step
             if reaches(candidate, isStrict: false, from: from, to: to) {
                 low = candidate
             } else {
-                high = below
-                step = next
+                high = candidate - 1
+                step *= 2
             }
         }
         guard var low, low <= high else { return bound }
         
         while low < high {
-            guard let span = try? high.subtracting(low) else { return bound }
-            
+            let span = high - low
             let middle = low + span / 2 + span % 2
             if reaches(middle, isStrict: false, from: from, to: to) {
                 low = middle
@@ -351,13 +344,11 @@ struct SettledNetwork {
     /// Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
     /// network held to it leaves one, and, where it holds links and alignments or steps, branch and bound does not
     /// refute it. Changes must be recorded.
-    private mutating func reaches(_ value: Int, isStrict: Bool, from: Int, to: Int) -> Bool {
-        guard let back = try? value.negated() else { return true }
-        
+    private mutating func reaches(_ value: BigInteger, isStrict: Bool, from: Int, to: Int) -> Bool {
         let mark = mark
         defer { undo(to: mark) }
         
-        guard settle([.difference(from: to, to: from, most: Bound(back, isStrict: isStrict))]) else { return false }
+        guard settle([.difference(from: to, to: from, most: Bound(-value, isStrict: isStrict))]) else { return false }
         
         return !isMixed || decidedOnStarts() != .empty
     }
@@ -388,20 +379,15 @@ struct SettledNetwork {
         to granularity: Granularity
     ) -> Tightening {
         var result = Tightening.unchanged
-        // A bound past `Int`'s range is left as it is.
-        do {
-            if let least = earliest(of: node, from: origin, in: matrix) {
-                guard let start = try granularity.ceil(least.value, isStrict: least.isStrict) else { return .emptied }
-                
-                result = combine(result, raise(&matrix, node: node, origin: origin, to: start))
-            }
-            if let most = matrix.most(from: origin, to: node) {
-                guard let start = try granularity.floor(most.value, isStrict: most.isStrict) else { return .emptied }
-                
-                result = combine(result, matrix.tighten(from: origin, to: node, Bound(start)))
-            }
-        } catch {
-            return result
+        if let least = earliest(of: node, from: origin, in: matrix) {
+            guard let start = granularity.ceil(least.value, isStrict: least.isStrict) else { return .emptied }
+            
+            result = combine(result, raise(&matrix, node: node, origin: origin, to: start))
+        }
+        if let most = matrix.most(from: origin, to: node) {
+            guard let start = granularity.floor(most.value, isStrict: most.isStrict) else { return .emptied }
+            
+            result = combine(result, matrix.tighten(from: origin, to: node, Bound(start)))
         }
         
         return result
@@ -421,11 +407,11 @@ struct SettledNetwork {
         // Past `granule_steps` starts the bound is carried to the last start reached, which every placement keeps.
         let limits = ResourceLimits.current
         var result = Tightening.unchanged
-        var least: Int?
+        var least: BigInteger?
         if
             let bound = earliest(of: from, from: origin, in: matrix),
-            let start = try? source.ceil(bound.value, isStrict: bound.isStrict),
-            let first = try? step.apply(start)
+            let start = source.ceil(bound.value, isStrict: bound.isStrict),
+            let first = step.apply(start)
         {
             result = combine(result, raise(&matrix, node: to, origin: origin, to: first))
             least = start
@@ -435,22 +421,22 @@ struct SettledNetwork {
             var steps = 0
             while
                 let current = candidate,
-                let image = try? step.apply(current),
+                let image = step.apply(current),
                 isOutside(image, bound, isLower: true),
                 limits.allows(steps + 1, within: .granuleSteps)
             {
                 steps += 1
-                candidate = try? source.next(current)
+                candidate = source.next(current)
             }
             if let candidate {
                 result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate))
             }
         }
-        var most: Int?
+        var most: BigInteger?
         if
             let bound = matrix.most(from: origin, to: from),
-            let start = try? source.floor(bound.value, isStrict: bound.isStrict),
-            let last = try? step.apply(start)
+            let start = source.floor(bound.value, isStrict: bound.isStrict),
+            let last = step.apply(start)
         {
             result = combine(result, matrix.tighten(from: origin, to: to, Bound(last)))
             most = start
@@ -460,12 +446,12 @@ struct SettledNetwork {
             var steps = 0
             while
                 let current = candidate,
-                let image = try? step.apply(current),
+                let image = step.apply(current),
                 isOutside(image, bound, isLower: false),
                 limits.allows(steps + 1, within: .granuleSteps)
             {
                 steps += 1
-                candidate = try? source.previous(current)
+                candidate = source.previous(current)
             }
             if let candidate {
                 result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
@@ -478,25 +464,25 @@ struct SettledNetwork {
     /// A start of the step's source whose image lies before `bound`, the least of its image, where `isLower`, or else
     /// after it, the most: the latest start at or before the bound, or the earliest at or after it, moved away from
     /// it while its image does not; `nil` where none is found within `granule_steps` starts.
-    private static func outside(_ bound: Bound, isLower: Bool, through step: GranuleStep) -> Int? {
+    private static func outside(_ bound: Bound, isLower: Bool, through step: GranuleStep) -> BigInteger? {
         let source = step.source
         let limits = ResourceLimits.current
-        var candidate = try? (isLower ? source.floor(bound.value) : source.ceil(bound.value))
+        var candidate = isLower ? source.floor(bound.value) : source.ceil(bound.value)
         var steps = 0
         while let current = candidate {
-            guard let image = try? step.apply(current) else { return nil }
+            guard let image = step.apply(current) else { return nil }
             guard !isOutside(image, bound, isLower: isLower) else { return current }
             guard limits.allows(steps + 1, within: .granuleSteps) else { return nil }
             
             steps += 1
-            candidate = try? (isLower ? source.previous(current) : source.next(current))
+            candidate = isLower ? source.previous(current) : source.next(current)
         }
         
         return nil
     }
     
     /// Whether `image` lies before `bound`, a least, where `isLower`, or else after it, a most: outside the bound.
-    private static func isOutside(_ image: Int, _ bound: Bound, isLower: Bool) -> Bool {
+    private static func isOutside(_ image: BigInteger, _ bound: Bound, isLower: Bool) -> Bool {
         let isPast = isLower ? image < bound.value : image > bound.value
         
         return isPast || bound.isStrict && image == bound.value
@@ -509,13 +495,13 @@ struct SettledNetwork {
         }
     }
     
-    /// Two nodes on lattices of one step, by `[origin, phase]`, lie their phases' difference apart and a multiple of
-    /// the step more where their origins lie a fixed distance apart, as one origin does from itself; where the
-    /// distance between the origins varies, so does that between the nodes, and it is left to the alignments.
+    /// Two nodes on lattices of one step lie their phases' difference apart and a multiple of the step more where
+    /// their origins lie a fixed distance apart, as one origin does from itself; where the distance between the
+    /// origins varies, so does that between the nodes, and it is left to the alignments.
     private static func tighten(
         _ matrix: inout DistanceMatrix,
-        nodes lattices: [[Int]: [Int]],
-        onStepsOf step: Int
+        nodes lattices: [LatticeKey: [Int]],
+        onStepsOf step: BigInteger
     ) -> Tightening {
         var result = Tightening.unchanged
         for (key, nodes) in lattices {
@@ -524,14 +510,9 @@ struct SettledNetwork {
                 
                 for first in nodes {
                     for second in others where first != second {
-                        guard
-                            let most = matrix.most(from: first, to: second),
-                            let rounded = try? lattice.rounded(most)
-                        else {
-                            continue
-                        }
+                        guard let most = matrix.most(from: first, to: second) else { continue }
                         
-                        result = combine(result, matrix.tighten(from: first, to: second, rounded))
+                        result = combine(result, matrix.tighten(from: first, to: second, lattice.rounded(most)))
                     }
                 }
             }
@@ -540,24 +521,22 @@ struct SettledNetwork {
         return result
     }
     
-    /// The distances a node of the lattice `second` may lie after one of `first`, each by `[origin, phase]`: the
-    /// origins' fixed distance plus the phases' difference, and a multiple of `step`; `nil` where the origins lie no
-    /// fixed distance apart.
+    /// The distances a node of the lattice `second` may lie after one of `first`: the origins' fixed distance plus
+    /// the phases' difference, and a multiple of `step`; `nil` where the origins lie no fixed distance apart.
     private static func difference(
-        from first: [Int],
-        to second: [Int],
-        onStepsOf step: Int,
+        from first: LatticeKey,
+        to second: LatticeKey,
+        onStepsOf step: BigInteger,
         in matrix: DistanceMatrix
     ) -> Lattice? {
-        var distance = 0
-        if first[0] != second[0] {
-            let range = matrix.distance(from: first[0], to: second[0])
+        var distance: BigInteger = 0
+        if first.origin != second.origin {
+            let range = matrix.distance(from: first.origin, to: second.origin)
             guard let least = range.least, let most = range.most, least == most, !most.isStrict else { return nil }
             
             distance = most.value
         }
-        // Each phase lies below the step, so neither sum leaves `Int`'s range.
-        let phase = distance - distance.flooredDivision(by: step) * step + second[1] - first[1]
+        let phase = distance - distance.flooredDivision(by: step) * step + second.phase - first.phase
         
         return Lattice(step: step, phase: phase)
     }
@@ -567,10 +546,13 @@ struct SettledNetwork {
         matrix.distance(from: origin, to: node).least
     }
     
-    private static func raise(_ matrix: inout DistanceMatrix, node: Int, origin: Int, to least: Int) -> Tightening {
-        guard least != Int.min else { return .unchanged }
-        
-        return matrix.tighten(from: node, to: origin, Bound(-least))
+    private static func raise(
+        _ matrix: inout DistanceMatrix,
+        node: Int,
+        origin: Int,
+        to least: BigInteger
+    ) -> Tightening {
+        matrix.tighten(from: node, to: origin, Bound(-least))
     }
     
     private static func combine(_ first: Tightening, _ second: Tightening) -> Tightening {

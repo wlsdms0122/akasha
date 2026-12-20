@@ -17,7 +17,7 @@ struct FitReaderTests {
         TimeFixture.statement("st_month", #"{"when": {"point": "ev_fair", "time": {"at": {"month": 2}}}}"#)
     ]
     /// Hour 0 of day 1 of month 2 of year 1, and of day 4.
-    private static let monthStart = 31 * 24
+    private static let monthStart: BigInteger = 31 * 24
     private static let dayFour = monthStart + 3 * 24
     
     private let fixture = TimeFixture()

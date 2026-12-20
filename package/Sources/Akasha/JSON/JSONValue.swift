@@ -22,6 +22,10 @@ enum JSONValue: Equatable, Sendable {
         self = integer.map { .number(JSONNumber($0)) } ?? .null
     }
     
+    init(_ integer: BigInteger?) {
+        self = integer.map { .number(JSONNumber($0)) } ?? .null
+    }
+    
     // MARK: - Lifecycle
     static func == (lhs: JSONValue, rhs: JSONValue) -> Bool {
         switch (lhs, rhs) {

@@ -7,22 +7,21 @@
 /// lie a multiple of `step` apart.
 struct Lattice: Equatable {
     // MARK: - Property
-    let step: Int
-    let phase: Int
+    let step: BigInteger
+    let phase: BigInteger
     
     // MARK: - Initializer
-    init(step: Int, phase: Int) {
+    init(step: BigInteger, phase: BigInteger) {
         self.step = step
         self.phase = phase - phase.flooredDivision(by: step) * step
     }
     
     // MARK: - Public
     /// The greatest of its instants not past `bound`.
-    func rounded(_ bound: Bound) throws(TimeOverflow) -> Bound {
-        let steps = try bound.value.subtracting(phase).flooredDivision(by: step)
-        var value = try steps.multiplied(by: step).adding(phase)
+    func rounded(_ bound: Bound) -> Bound {
+        var value = (bound.value - phase).flooredDivision(by: step) * step + phase
         if bound.isStrict, value == bound.value {
-            value = try value.subtracting(step)
+            value -= step
         }
         
         return Bound(value)

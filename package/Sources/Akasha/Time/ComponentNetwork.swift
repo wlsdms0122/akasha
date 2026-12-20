@@ -421,10 +421,10 @@ struct ComponentNetwork {
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
     /// or in whole granules, meets every constraint, as `witness()` tries them; a fine one may leave a node between two
     /// instants where a link fails, and holding linked nodes may leave one no whole instant. A network of differences
-    /// and links alone, closed exactly, is its linear relaxation, which settling leaves a real placement, so none is
+    /// and links alone is its linear relaxation, which settling leaves a real placement, so none is
     /// built for it; one of links and alignments or steps, where no atom is `.unknown`, is placed by branch and bound.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
-        if holdsLinearAtoms, network.matrix.isExact {
+        if holdsLinearAtoms {
             return true
         }
         
@@ -568,7 +568,7 @@ struct ComponentNetwork {
         while true {
             // Each check reads cells of the bounds alone, so where none has changed, it would keep it as it is.
             agenda.startScan(since: choices.checked, in: network.matrix)
-            let due = choices.startCheck(changed: agenda.changed, checked: network.matrix.mark.changed)
+            let due = choices.startCheck(changed: agenda.changed, checked: network.matrix.mark)
             var forced: [TimeAtom] = []
             var opened: [SearchChoice] = []
             for slot in due {

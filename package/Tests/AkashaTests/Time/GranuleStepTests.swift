@@ -10,7 +10,7 @@ import Testing
 struct GranuleStepTests {
     // MARK: - Property
     /// A day's start, a span's keys as level and count, its direction, and the start of the day it places.
-    private static let placements: [(Int, [[Int]], TimeDirection, Int)] = [
+    private static let placements: [(BigInteger, [[Int]], TimeDirection, BigInteger)] = [
         (720, [[1, 1]], .after, 744 + 27 * 24),
         (720, [[1, 1], [2, 3]], .after, 1416 + 2 * 24),
         (1416 + 30 * 24, [[1, 1]], .before, 744 + 27 * 24),
@@ -24,14 +24,14 @@ struct GranuleStepTests {
     // MARK: - Initializer
     // MARK: - Test
     @Test("a span places key by key from its coarsest, a finer number clamped to its parent's", arguments: placements)
-    func placesKeyByKey(start: Int, keys: [[Int]], direction: TimeDirection, placed: Int) throws {
+    func placesKeyByKey(start: BigInteger, keys: [[Int]], direction: TimeDirection, placed: BigInteger) throws {
         // Given
         let days = try granularity(level: 2)
-        let spanKeys = keys.map { SpanKey(level: $0[0], count: $0[1]) }
+        let spanKeys = keys.map { SpanKey(level: $0[0], count: BigInteger($0[1])) }
         let sut = GranuleStep.placement(days, keys: spanKeys, direction: direction)
         
         // When
-        let result = try sut.apply(start)
+        let result = sut.apply(start)
         
         // Then
         #expect(result == placed)
@@ -43,8 +43,8 @@ struct GranuleStepTests {
         let sut = GranuleStep.next(try granularity(level: 1))
         
         // When
-        let afterFebruary = try sut.apply(744)
-        let afterMarch = try sut.apply(1416)
+        let afterFebruary = sut.apply(744)
+        let afterMarch = sut.apply(1416)
         
         // Then
         #expect(afterFebruary == 1416)
@@ -54,9 +54,7 @@ struct GranuleStepTests {
     // MARK: - Public
     // MARK: - Private
     private func granularity(level: Int) throws -> Granularity {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
         
         return Granularity(grid: grid, unit: .chain(level: level))
     }

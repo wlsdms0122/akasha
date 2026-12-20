@@ -22,36 +22,26 @@ struct RelaxationBranchAndBound {
     }
     
     // MARK: - Public
-    /// `found` where a branch's model lies on the starts and meets every step, its bounds closed exactly
-    /// (`DistanceMatrix.isExact`); `empty` where every branch is left with no such model; `stopped` where the branches
-    /// pass `relaxation_branches`; `unconfirmed` where a model lies on the starts in bounds not closed exactly, or a
-    /// start leaves `Int`'s range. The network is left as it was; changes must be recorded.
+    /// `found` where a branch's model lies on the starts and meets every step; `empty` where every branch is left with
+    /// no such model; `stopped` where the branches pass `relaxation_branches`. The network is left as it was; changes
+    /// must be recorded.
     func decide(_ network: inout SettledNetwork) -> SearchOutcome {
         let start = network.mark
         defer { network.undo(to: start) }
         
         let limits = ResourceLimits.current
         var branchCount = 0
-        var isUnconfirmed = false
         // The branches of each split left to settle, the next last, with the mark each is settled from.
         var frames: [(branches: [[TimeAtom]], mark: SettledNetwork.SettledMark)] = []
         var isVisiting = true
         while true {
             if isVisiting {
                 isVisiting = false
-                do {
-                    if let branches = try split(network) {
-                        frames.append((branches: branches.reversed(), mark: network.mark))
-                    } else if network.matrix.isExact {
-                        return .found
-                    } else {
-                        isUnconfirmed = true
-                    }
-                } catch {
-                    isUnconfirmed = true
-                }
+                guard let branches = split(network) else { return .found }
+                
+                frames.append((branches: branches.reversed(), mark: network.mark))
             }
-            guard var frame = frames.popLast() else { return isUnconfirmed ? .unconfirmed : .empty }
+            guard var frame = frames.popLast() else { return .empty }
             
             network.undo(to: frame.mark)
             guard let branch = frame.branches.popLast() else { continue }
@@ -68,27 +58,27 @@ struct RelaxationBranchAndBound {
     /// The branches that cut off the relaxation's model where it lies off the starts of an alignment, or of a step's
     /// source, or puts a step's `to` off the image of its `from`; none where the relaxation has no model, and `nil`
     /// where the model meets every alignment and step.
-    private func split(_ network: SettledNetwork) throws(TimeOverflow) -> [[TimeAtom]]? {
+    private func split(_ network: SettledNetwork) -> [[TimeAtom]]? {
         var relaxation = LinearRelaxation(of: network, reading: nodes)
         guard let model = relaxation.model() else { return [] }
         
         for atom in atoms {
             switch atom {
             case let .alignment(node, origin, granularity):
-                if let branches = try Self.split(node, from: origin, onto: granularity, in: model) {
+                if let branches = Self.split(node, from: origin, onto: granularity, in: model) {
                     return branches
                 }
                 
             case let .step(from, to, origin, step):
-                if let branches = try Self.split(from, from: origin, onto: step.source, in: model) {
+                if let branches = Self.split(from, from: origin, onto: step.source, in: model) {
                     return branches
                 }
                 
-                let start = try Self.instant(of: from, from: origin, in: model)
-                let image = try step.apply(start)
+                let start = Self.instant(of: from, from: origin, in: model)
+                let image = step.apply(start)
                 guard image.map({ Rational($0) }) != Self.offset(of: to, from: origin, in: model) else { continue }
                 
-                return try Self.split(from, from: origin, at: start, in: step.source, image: image)
+                return Self.split(from, from: origin, at: start, in: step.source, image: image)
                 
             case .difference, .link, .never, .unknown:
                 continue
@@ -106,19 +96,19 @@ struct RelaxationBranchAndBound {
         from origin: Int,
         onto granularity: Granularity,
         in model: [Int: Rational]
-    ) throws(TimeOverflow) -> [[TimeAtom]]? {
+    ) -> [[TimeAtom]]? {
         let value = offset(of: node, from: origin, in: model)
-        guard let floor = value.floor.intValue, let ceiling = value.ceiling.intValue else { throw TimeOverflow() }
-        if value.isInteger, try granularity.ceil(floor) == floor {
+        let floor = value.floor
+        if value.isInteger, granularity.ceil(floor) == floor {
             return nil
         }
         
         var branches: [[TimeAtom]] = []
-        if let below = try granularity.floor(floor) {
+        if let below = granularity.floor(floor) {
             branches.append([.difference(from: origin, to: node, most: Bound(below))])
         }
-        if let above = try granularity.ceil(ceiling) {
-            branches.append([.difference(from: node, to: origin, most: Bound(try above.negated()))])
+        if let above = granularity.ceil(value.ceiling) {
+            branches.append([.difference(from: node, to: origin, most: Bound(-above))])
         }
         
         return branches
@@ -130,22 +120,22 @@ struct RelaxationBranchAndBound {
     private static func split(
         _ from: Int,
         from origin: Int,
-        at start: Int,
+        at start: BigInteger,
         in source: Granularity,
-        image: Int?
-    ) throws(TimeOverflow) -> [[TimeAtom]] {
+        image: BigInteger?
+    ) -> [[TimeAtom]] {
         var branches: [[TimeAtom]] = []
-        if let previous = try source.previous(start) {
+        if let previous = source.previous(start) {
             branches.append([.difference(from: origin, to: from, most: Bound(previous))])
         }
         if image != nil {
             branches.append([
                 .difference(from: origin, to: from, most: Bound(start)),
-                .difference(from: from, to: origin, most: Bound(try start.negated()))
+                .difference(from: from, to: origin, most: Bound(-start))
             ])
         }
-        if let next = try source.next(start) {
-            branches.append([.difference(from: from, to: origin, most: Bound(try next.negated()))])
+        if let next = source.next(start) {
+            branches.append([.difference(from: from, to: origin, most: Bound(-next))])
         }
         
         return branches
@@ -157,9 +147,7 @@ struct RelaxationBranchAndBound {
     }
     
     /// How far `node` lies after `origin` in the model, a whole instant.
-    private static func instant(of node: Int, from origin: Int, in model: [Int: Rational]) throws(TimeOverflow) -> Int {
-        guard let instant = offset(of: node, from: origin, in: model).floor.intValue else { throw TimeOverflow() }
-        
-        return instant
+    private static func instant(of node: Int, from origin: Int, in model: [Int: Rational]) -> BigInteger {
+        offset(of: node, from: origin, in: model).floor
     }
 }

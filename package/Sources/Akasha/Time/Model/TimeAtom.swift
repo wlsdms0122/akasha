@@ -73,14 +73,11 @@ enum TimeAtom: Equatable {
     // MARK: - Initializer
     // MARK: - Public
     /// The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a
-    /// granule's start or a bound whose negation leaves `Int`'s range. `.never` is not negated: its negation holds in
-    /// every placement (`TimeFormula.negation()`).
+    /// granule's start. `.never` is not negated: its negation holds in every placement (`TimeFormula.negation()`).
     func negation() -> [TimeAtom] {
         switch self {
         case let .difference(from, to, most):
-            guard let value = try? most.value.negated() else { return [.unknown] }
-            
-            return [.difference(from: to, to: from, most: Bound(value, isStrict: !most.isStrict))]
+            return [.difference(from: to, to: from, most: Bound(-most.value, isStrict: !most.isStrict))]
             
         case let .link(link):
             return link.negation().map { .link($0) }

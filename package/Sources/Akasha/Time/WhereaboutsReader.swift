@@ -197,57 +197,52 @@ struct WhereaboutsReader {
         
         let root = reader(at: node, anchor: nil)
         let held = travel.routes.indices.filter { travel.routes[$0].holds(in: travel.branch) }
-        // A route whose numbers leave `Int`'s range lasts more than any `most`.
         func isFaster(_ index: Int) -> Bool {
-            travel.least(ofRoute: index).map { travel.isBelow($0, most) } ?? false
+            travel.isBelow(travel.least(ofRoute: index), most)
         }
         func isWithin(_ index: Int) -> Bool {
-            travel.least(ofRoute: index).map { !travel.isBelow(most, $0) } ?? false
+            !travel.isBelow(most, travel.least(ofRoute: index))
         }
         var result = TimeConstraint.never
-        do {
-            for (earlier, later) in [(pair.first, pair.second), (pair.second, pair.first)] {
-                guard let ending = earlier.ending, let start = later.from else { continue }
-                
-                var order = TimeConstraint(ending.atoms)
-                if let from = earlier.from, let laterEnding = later.ending {
-                    let before = TimeAtom.difference(from: from, to: laterEnding.node, most: Bound(0, isStrict: true))
-                    order = order.and(TimeConstraint(laterEnding.atoms + [before]).negation())
-                }
-                let side = TripSide(leave: ending.node, arrive: start, means: .none, atoms: [])
-                let trip = (stay: root.reading(at: ending.node), place: root.reading(at: start))
-                let places = (earlier.place, later.place)
-                func served(_ routes: [Int], isNegated: Bool) throws(TimeOverflow) -> TimeConstraint {
-                    try self.served(by: routes, places, on: trip, side, isNegated: isNegated)
-                }
-                func giving(_ index: Int, among kind: [Int]) throws(TimeOverflow) -> TimeConstraint {
-                    let faster = kind.filter(isFaster)
-                    
-                    return try served([index], isNegated: false).and(try served(faster, isNegated: true))
-                }
-                let general = held.filter { travel.routes[$0].means == nil }
-                let within = general.filter(isWithin)
-                let isGeneral = route.map { travel.routes[$0].means == nil } ?? true
-                let byGeneral = try route.map { isGeneral ? try giving($0, among: general) : .never } ?? .always
-                let alone = try served(within, isNegated: false)
-                var carried = alone.and(byGeneral)
-                if case let .given(means, has, lacks) = means(of: later, after: ending.node, among: pair.others, key) {
-                    // The greater of the two kinds' least is at most `most` where each is, or has no route serving.
-                    let kind = held.filter { travel.routes[$0].means == means }
-                    let kindWithin = kind.filter(isWithin)
-                    let byKind = try route.map { index in
-                        travel.routes[index].means == means ? try giving(index, among: kind) : byGeneral
-                    } ?? .always
-                    let both = alone.or(try served(general, isNegated: true))
-                        .and(try served(kindWithin, isNegated: false).or(try served(kind, isNegated: true)))
-                        .and(try served(general, isNegated: false).or(try served(kind, isNegated: false)))
-                        .and(byKind)
-                    carried = lacks.and(carried).or(has.and(both))
-                }
-                result = result.or(order.and(carried))
+        for (earlier, later) in [(pair.first, pair.second), (pair.second, pair.first)] {
+            guard let ending = earlier.ending, let start = later.from else { continue }
+            
+            var order = TimeConstraint(ending.atoms)
+            if let from = earlier.from, let laterEnding = later.ending {
+                let before = TimeAtom.difference(from: from, to: laterEnding.node, most: Bound(0, isStrict: true))
+                order = order.and(TimeConstraint(laterEnding.atoms + [before]).negation())
             }
-        } catch {
-            return [.unknown]
+            let side = TripSide(leave: ending.node, arrive: start, means: .none, atoms: [])
+            let trip = (stay: root.reading(at: ending.node), place: root.reading(at: start))
+            let places = (earlier.place, later.place)
+            func served(_ routes: [Int], isNegated: Bool) -> TimeConstraint {
+                self.served(by: routes, places, on: trip, side, isNegated: isNegated)
+            }
+            func giving(_ index: Int, among kind: [Int]) -> TimeConstraint {
+                let faster = kind.filter(isFaster)
+                
+                return served([index], isNegated: false).and(served(faster, isNegated: true))
+            }
+            let general = held.filter { travel.routes[$0].means == nil }
+            let within = general.filter(isWithin)
+            let isGeneral = route.map { travel.routes[$0].means == nil } ?? true
+            let byGeneral = route.map { isGeneral ? giving($0, among: general) : .never } ?? .always
+            let alone = served(within, isNegated: false)
+            var carried = alone.and(byGeneral)
+            if case let .given(means, has, lacks) = means(of: later, after: ending.node, among: pair.others, key) {
+                // The greater of the two kinds' least is at most `most` where each is, or has no route serving.
+                let kind = held.filter { travel.routes[$0].means == means }
+                let kindWithin = kind.filter(isWithin)
+                let byKind = route.map { index in
+                    travel.routes[index].means == means ? giving(index, among: kind) : byGeneral
+                } ?? .always
+                let both = alone.or(served(general, isNegated: true))
+                    .and(served(kindWithin, isNegated: false).or(served(kind, isNegated: true)))
+                    .and(served(general, isNegated: false).or(served(kind, isNegated: false)))
+                    .and(byKind)
+                carried = lacks.and(carried).or(has.and(both))
+            }
+            result = result.or(order.and(carried))
         }
         
         return DefinitionalForm(result, definitions: root.definitions.constraints).constraints
@@ -931,44 +926,40 @@ struct WhereaboutsReader {
         guard limits.allows(periodic.count, within: .periodicRoutes) else { return .unknown }
         
         var result = TimeConstraint.never
-        do {
-            // Inside the stay the trip holds no instant, so it may take no route with a period, and no trip lies on
-            // either side of the instant, so it has no means.
-            let inside = travel.reach(of: try travel.time(between: stay.place, and: place, taking: fixed, means: nil))
-            if inside.isSatisfiable != isNegated {
-                result = result.or(stay.inside(node))
-            }
-            var sides: [TripSide] = []
-            if let ending = stay.ending {
-                sides.append(TripSide(leave: ending.node, arrive: node, means: .none, atoms: ending.atoms))
-            }
-            if let from = stay.from {
-                sides.append(TripSide(leave: node, arrive: from, means: means, atoms: []))
-            }
-            for side in sides {
-                let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
-                for way in tripRoutes(periodic, leave: side.leave, arrive: side.arrive) {
-                    let routes = TripRoutes(
-                        condition: way.condition,
-                        taken: fixed + way.taken,
-                        undecided: way.undecided
-                    )
-                    for (condition, byMeans) in side.means.ways {
-                        let bounds = try reach(stay.place, place, routes: routes, means: byMeans)
-                        let exact = isNegated ? bounds.strongest : bounds.weakest
-                        let surely = distance(from: side.leave, to: side.arrive, within: exact, isNegated: isNegated)
-                        let held = condition.and(way.condition)
-                        result = result.or(held.and(TimeConstraint(side.atoms + [after] + surely)))
-                        if bounds.weakest != bounds.strongest {
-                            let loose = isNegated ? bounds.weakest : bounds.strongest
-                            let gap = distance(from: side.leave, to: side.arrive, within: loose, isNegated: isNegated)
-                            result = result.or(held.and(TimeConstraint(side.atoms + [after] + gap + [.unknown])))
-                        }
+        // Inside the stay the trip holds no instant, so it may take no route with a period, and no trip lies on
+        // either side of the instant, so it has no means.
+        let inside = travel.reach(of: travel.time(between: stay.place, and: place, taking: fixed, means: nil))
+        if inside.isSatisfiable != isNegated {
+            result = result.or(stay.inside(node))
+        }
+        var sides: [TripSide] = []
+        if let ending = stay.ending {
+            sides.append(TripSide(leave: ending.node, arrive: node, means: .none, atoms: ending.atoms))
+        }
+        if let from = stay.from {
+            sides.append(TripSide(leave: node, arrive: from, means: means, atoms: []))
+        }
+        for side in sides {
+            let after = TimeAtom.difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
+            for way in tripRoutes(periodic, leave: side.leave, arrive: side.arrive) {
+                let routes = TripRoutes(
+                    condition: way.condition,
+                    taken: fixed + way.taken,
+                    undecided: way.undecided
+                )
+                for (condition, byMeans) in side.means.ways {
+                    let bounds = reach(stay.place, place, routes: routes, means: byMeans)
+                    let exact = isNegated ? bounds.strongest : bounds.weakest
+                    let surely = distance(from: side.leave, to: side.arrive, within: exact, isNegated: isNegated)
+                    let held = condition.and(way.condition)
+                    result = result.or(held.and(TimeConstraint(side.atoms + [after] + surely)))
+                    if bounds.weakest != bounds.strongest {
+                        let loose = isNegated ? bounds.weakest : bounds.strongest
+                        let gap = distance(from: side.leave, to: side.arrive, within: loose, isNegated: isNegated)
+                        result = result.or(held.and(TimeConstraint(side.atoms + [after] + gap + [.unknown])))
                     }
                 }
             }
-        } catch {
-            return .unknown
         }
         
         return result
@@ -989,8 +980,6 @@ struct WhereaboutsReader {
     ) -> TimeConstraint {
         let node = reader.node
         let routes = travel.routes.indices.filter { travel.routes[$0].holds(in: travel.branch) }
-        guard routes.allSatisfy({ travel.least(ofRoute: $0) != nil }) else { return .unknown }
-        
         // Inside the stay the trip holds no instant and has no means, so a general route with no period that takes no
         // time and serves makes the travel time 0.
         let at = (stay: reader, place: reader)
@@ -1019,36 +1008,32 @@ struct WhereaboutsReader {
         if let from = stay.from {
             sides.append(TripSide(leave: node, arrive: from, means: means, atoms: []))
         }
-        do {
-            for side in sides {
-                let trip = (stay: reader.reading(at: side.leave == node ? side.arrive : side.leave), place: reader)
-                let after = TimeConstraint([
-                    .difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
-                ] + side.atoms)
-                let general = try reaching(
-                    routes.filter { travel.routes[$0].means == nil },
-                    stay.place,
-                    place,
-                    on: trip,
-                    side,
-                    isNegated: isNegated
-                )
-                var near = general
-                if let means = side.means.named, let condition = side.means.condition {
-                    // With a means the travel time is the greater of the two kinds', so either kind's reach is near.
-                    let kind = routes.filter { travel.routes[$0].means == means }
-                    let byKind = try reaching(kind, stay.place, place, on: trip, side, isNegated: isNegated)
-                    near = isNegated ? near.and(condition.lacks.or(byKind)) : near.or(condition.has.and(byKind))
-                }
-                // Where the routes alone decide the side, where its places lie is not read.
-                if isNegated {
-                    result = result.or(near.isAlways ? after : after.and(nesting(stay.place, place, on: trip).or(near)))
-                } else if !near.isNever {
-                    result = result.or(after.and(apart(stay.place, place, on: trip)).and(near))
-                }
+        for side in sides {
+            let trip = (stay: reader.reading(at: side.leave == node ? side.arrive : side.leave), place: reader)
+            let after = TimeConstraint([
+                .difference(from: side.arrive, to: side.leave, most: Bound(0, isStrict: true))
+            ] + side.atoms)
+            let general = reaching(
+                routes.filter { travel.routes[$0].means == nil },
+                stay.place,
+                place,
+                on: trip,
+                side,
+                isNegated: isNegated
+            )
+            var near = general
+            if let means = side.means.named, let condition = side.means.condition {
+                // With a means the travel time is the greater of the two kinds', so either kind's reach is near.
+                let kind = routes.filter { travel.routes[$0].means == means }
+                let byKind = reaching(kind, stay.place, place, on: trip, side, isNegated: isNegated)
+                near = isNegated ? near.and(condition.lacks.or(byKind)) : near.or(condition.has.and(byKind))
             }
-        } catch {
-            return .unknown
+            // Where the routes alone decide the side, where its places lie is not read.
+            if isNegated {
+                result = result.or(near.isAlways ? after : after.and(nesting(stay.place, place, on: trip).or(near)))
+            } else if !near.isNever {
+                result = result.or(after.and(apart(stay.place, place, on: trip)).and(near))
+            }
         }
         
         return result
@@ -1063,7 +1048,7 @@ struct WhereaboutsReader {
         on trip: (stay: ContainmentReader, place: ContainmentReader),
         _ side: TripSide,
         isNegated: Bool
-    ) throws(TimeOverflow) -> TimeConstraint {
+    ) -> TimeConstraint {
         var any = TimeConstraint.never
         var every = TimeConstraint.always
         for index in kind {
@@ -1128,7 +1113,7 @@ struct WhereaboutsReader {
         on trip: (stay: ContainmentReader, place: ContainmentReader),
         _ side: TripSide,
         isNegated: Bool
-    ) throws(TimeOverflow) -> TimeConstraint {
+    ) -> TimeConstraint {
         var result = isNegated ? TimeConstraint.always : .never
         for index in routes {
             if isNegated {
@@ -1235,12 +1220,12 @@ struct WhereaboutsReader {
         _ other: String,
         routes: TripRoutes,
         means: [String?]
-    ) throws(TimeOverflow) -> (weakest: Bound, strongest: Bound) {
+    ) -> (weakest: Bound, strongest: Bound) {
         var weakest = Bound(0)
         var strongest = Bound(0)
         var isFirst = true
         for choice in travel.choices(of: routes, means: means) {
-            let time = try travel.time(between: place, and: other, taking: choice.taken, means: choice.means)
+            let time = travel.time(between: place, and: other, taking: choice.taken, means: choice.means)
             let reach = travel.reach(of: time)
             weakest = isFirst || reach.isTighter(than: weakest) ? reach : weakest
             strongest = isFirst || strongest.isTighter(than: reach) ? reach : strongest

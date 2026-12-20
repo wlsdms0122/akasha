@@ -48,9 +48,7 @@ struct SettledNetworkTests {
     @Test("a distance between two nodes is the range their placements reach, not the gaps between starts")
     func reachesDistanceAcrossStarts() throws {
         // Given
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
         let days = Granularity(grid: grid, unit: .chain(level: 2))
         let sut = try #require(SettledNetwork(count: 4).settled([
             .difference(from: 1, to: 0, most: Bound(-23, isStrict: true)),
@@ -74,9 +72,7 @@ struct SettledNetworkTests {
     @Test("a step bounds its argument by its image's bounds where the argument has none of its own")
     func carriesStepToUnboundedArgument() throws {
         // Given
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
         // Months of 31 days: January at 0 and March at 1416 of each year of 2160 hours.
         let months = Granularity(grid: grid, unit: .chain(level: 1), filter: GranuleFilter(leastChildren: 31))
         let atoms: [TimeAtom] = [
@@ -124,9 +120,7 @@ struct SettledNetworkTests {
     /// Node 1 lies after node 0 within the bounds `origin` gives, the most and the most back; node 3 is a day start
     /// from node 1, and node 2 one from node 0, at or before node 3.
     private func aligned(origin: [Bound]) throws -> [TimeAtom] {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
         let days = Granularity(grid: grid, unit: .chain(level: 2))
         
         return [

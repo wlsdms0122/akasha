@@ -157,6 +157,9 @@ struct SolutionsTests {
     // MARK: - Private
     /// The node held `least` to `most` after `from`.
     private static func within(_ node: Int, _ least: Int, _ most: Int, from: Int = 0) -> [TimeAtom] {
-        [.difference(from: node, to: from, most: Bound(-least)), .difference(from: from, to: node, most: Bound(most))]
+        [
+            .difference(from: node, to: from, most: Bound(BigInteger(-least))),
+            .difference(from: from, to: node, most: Bound(BigInteger(most)))
+        ]
     }
 }

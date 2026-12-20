@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "record", "input": "record-ev-b.json", "status": 0, "answer": "record-ev-b-answer.json"},
+  {"batch": "batch-month-and-day-to-thirty-one-days.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-month-and-day-to-thirty-one-days-reasons.json"},
+  {"batch": "batch-twenty-nine-days-to-month-and-day.json", "dryRun": true, "status": 0}
+ ]
+}

@@ -15,8 +15,8 @@ struct TravelTime {
     let routes: [Route]
     /// The routes' ids, in the order of `routes`.
     let ids: [String]
-    /// By route, the least its `travel` lasts; `nil` where its numbers leave `Int`'s range.
-    private let leasts: [Bound?]
+    /// By route, the least its `travel` lasts.
+    private let leasts: [Bound]
     let containment: PlaceContainment
     
     // MARK: - Initializer
@@ -31,11 +31,7 @@ struct TravelTime {
         self.branch = canon.branches.first
         self.routes = routes
         self.ids = records.map(\.id)
-        self.leasts = routes.map { route in
-            guard let lasting = try? reader.lasting(route.travel) else { return nil }
-            
-            return lasting.least ?? Bound(0)
-        }
+        self.leasts = routes.map { reader.lasting($0.travel).least ?? Bound(0) }
         self.containment = containment
     }
     
@@ -82,16 +78,16 @@ struct TravelTime {
         and other: String,
         taking taken: [Int],
         means: String?
-    ) throws(TimeOverflow) -> Bound? {
+    ) -> Bound? {
         guard !isNested(place, other) else { return Bound(0) }
         
-        return try time(taking: taken, means: means)
+        return time(taking: taken, means: means)
     }
     
     /// The travel time of a trip between two places neither of which contains the other, that may take the routes
     /// `taken`, by `means`; `nil` where there is none.
-    func time(taking taken: [Int], means: String?) throws(TimeOverflow) -> Bound? {
-        let kinds = try leastTravel(of: taken, means: means)
+    func time(taking taken: [Int], means: String?) -> Bound? {
+        let kinds = leastTravel(of: taken, means: means)
         guard let general = kinds.general else { return kinds.byMeans }
         guard let byMeans = kinds.byMeans else { return general }
         
@@ -107,10 +103,10 @@ struct TravelTime {
     
     /// The least id of the routes that give the travel time of a trip between two places neither of which contains
     /// the other, that may take the routes `taken`, by `means`; `nil` where it has none.
-    func route(taking taken: [Int], means: String?) throws(TimeOverflow) -> String? {
-        guard let time = try time(taking: taken, means: means) else { return nil }
+    func route(taking taken: [Int], means: String?) -> String? {
+        guard let time = time(taking: taken, means: means) else { return nil }
         
-        let kinds = try leastTravel(of: taken, means: means)
+        let kinds = leastTravel(of: taken, means: means)
         let giving = taken.filter { index in
             guard leasts[index] == time else { return false }
             
@@ -120,30 +116,25 @@ struct TravelTime {
         return giving.min().map { ids[$0] }
     }
     
-    /// The least the route at `index` of `routes` lasts; `nil` where its numbers leave `Int`'s range.
-    func least(ofRoute index: Int) -> Bound? {
+    /// The least the route at `index` of `routes` lasts.
+    func least(ofRoute index: Int) -> Bound {
         leasts[index]
     }
     
     /// Of the routes at `indices`, the general one with the least `travel` and, for each means, the one with it, the
-    /// least id where several tie, and every one whose numbers leave `Int`'s range. A trip that may take any of them
-    /// has no weaker travel time than with these alone or none of them, since each kind's least alone counts.
+    /// least id where several tie. A trip that may take any of them has no weaker travel time than with these alone or
+    /// none of them, since each kind's least alone counts.
     func fastest(of indices: [Int]) -> [Int] {
         var fastest: [String?: Int] = [:]
-        var overflowing: [Int] = []
         for index in indices.sorted() {
-            guard let least = leasts[index] else {
-                overflowing.append(index)
-                continue
-            }
-            
+            let least = leasts[index]
             let means = routes[index].means
-            if let kept = fastest[means], let keptLeast = leasts[kept], !isBelow(least, keptLeast) { continue }
+            if let kept = fastest[means], !isBelow(least, leasts[kept]) { continue }
             
             fastest[means] = index
         }
         
-        return (Array(fastest.values) + overflowing).sorted()
+        return Array(fastest.values).sorted()
     }
     
     /// Whether a trip may last less under `least` than under `other`.
@@ -156,12 +147,11 @@ struct TravelTime {
     private func leastTravel(
         of taken: [Int],
         means: String?
-    ) throws(TimeOverflow) -> (general: Bound?, byMeans: Bound?) {
+    ) -> (general: Bound?, byMeans: Bound?) {
         var general: Bound?
         var byMeans: Bound?
         for index in taken {
-            guard let least = leasts[index] else { throw TimeOverflow() }
-            
+            let least = leasts[index]
             if routes[index].means == nil {
                 general = general.map { isBelow(least, $0) ? least : $0 } ?? least
             } else if means != nil, routes[index].means == means {

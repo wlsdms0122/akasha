@@ -605,34 +605,26 @@ struct RecordTimeReader {
     }
     
     private func placing(_ node: Int, atStartOf date: CalendarDate) -> TimeConstraint {
-        do {
-            let start = try reader.start(of: date)
-            
-            return TimeConstraint([
-                .difference(from: start.node, to: node, most: Bound(start.offset)),
-                .difference(from: node, to: start.node, most: Bound(try start.offset.negated()))
-            ])
-        } catch {
-            return TimeConstraint([.never])
-        }
+        let start = reader.start(of: date)
+        
+        return TimeConstraint([
+            .difference(from: start.node, to: node, most: Bound(start.offset)),
+            .difference(from: node, to: start.node, most: Bound(-start.offset))
+        ])
     }
     
     /// The end lies after the start by as long as the span or the range lasts.
     private func lasting(_ span: SpanRange, from start: Int, to end: Int) -> TimeConstraint {
-        do {
-            let lasting = try reader.lasting(span)
-            var atoms: [TimeAtom] = []
-            if let least = lasting.least {
-                atoms.append(.difference(from: end, to: start, most: Bound(try least.value.negated())))
-            }
-            if let most = lasting.most {
-                atoms.append(.difference(from: start, to: end, most: most))
-            }
-            
-            return TimeConstraint(atoms)
-        } catch {
-            return TimeConstraint([.never])
+        let lasting = reader.lasting(span)
+        var atoms: [TimeAtom] = []
+        if let least = lasting.least {
+            atoms.append(.difference(from: end, to: start, most: Bound(-least.value)))
         }
+        if let most = lasting.most {
+            atoms.append(.difference(from: start, to: end, most: most))
+        }
+        
+        return TimeConstraint(atoms)
     }
     
     /// From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the

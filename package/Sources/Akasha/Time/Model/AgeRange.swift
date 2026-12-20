@@ -7,11 +7,11 @@
 /// on that side.
 struct AgeRange: Equatable {
     // MARK: - Property
-    let least: Int?
-    let most: Int?
+    let least: BigInteger?
+    let most: BigInteger?
     
     // MARK: - Initializer
-    init(least: Int?, most: Int?) {
+    init(least: BigInteger?, most: BigInteger?) {
         self.least = least
         self.most = most
     }
@@ -28,9 +28,9 @@ struct AgeRange: Equatable {
         let most = counted.most.map { bound in
             let whole = bound.value.flooredDivision(by: length)
             
-            return bound.isStrict && bound.value.isMultiple(of: length) ? whole - 1 : whole
+            return bound.isStrict && (bound.value % length).isZero ? whole - 1 : whole
         }
-        self.init(least: try? least.adding(count.first), most: most.flatMap { try? $0.adding(count.first) })
+        self.init(least: least + count.first, most: most.map { $0 + count.first })
     }
     
     /// Ages at a point whose personal time is `personalTime` in a world without a reference calendar, which counts

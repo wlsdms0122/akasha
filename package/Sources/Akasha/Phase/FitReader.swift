@@ -49,7 +49,7 @@ struct FitReader {
     
     // MARK: - Private
     /// The stretches of a network of differences alone, and the pieces whose search stops, undecided; `nil` where its
-    /// search stops or finds too many, or a cut leaves `Int`'s range.
+    /// search stops or finds too many.
     private func exact(_ node: Int, in network: TimeNetwork, within window: DistanceRange) -> FitAnswer? {
         guard let solutions = network.exhaustiveSolutions() else { return nil }
         // Every tightening holds in every placement, so a search that visits every choice and finds none proves none.
@@ -164,7 +164,7 @@ struct FitReader {
     /// The network of the constraints with each of `held` held where the placement puts it, each atom beyond
     /// differences that then reads no free node met or failed by the placement, and a link whose free node is the point
     /// alone and appears once turned into bounds on it. Where another atom beyond differences reads the point, the
-    /// point is held too. `nil` where the placement puts a node between two instants or a number leaves `Int`'s range.
+    /// point is held too. `nil` where the placement puts a node between two instants.
     private func pinned(
         _ constraints: [TimeConstraint],
         holding nodes: Set<Int>,
@@ -185,7 +185,7 @@ struct FitReader {
             
             var pins: [TimeAtom] = []
             for pinned in held.sorted() {
-                guard let instant = placement.instant(of: pinned), instant != Int.min else { return nil }
+                guard let instant = placement.instant(of: pinned) else { return nil }
                 
                 pins += bounds(holding: pinned, within: DistanceRange(least: Bound(instant), most: Bound(instant)))
             }
@@ -216,7 +216,7 @@ struct FitReader {
     }
     
     /// The link as bounds on `node` with the other nodes it reads where the placement puts them; `nil` where `node` is
-    /// read with a weight of more than one or a number leaves `Int`'s range.
+    /// read with a weight of more than one.
     private func bounds(on node: Int, of link: DifferenceLink, by placement: Placement) -> [TimeAtom]? {
         // How far `to` lies after `from` less how far `baseTo` lies after `baseFrom`, as weights on each node.
         let terms = [(link.to, 1), (link.from, -1), (link.baseTo, -1), (link.baseFrom, 1)]
@@ -224,17 +224,11 @@ struct FitReader {
         guard weight != 0 else { return placement.meets(.link(link)) ? [] : [.never] }
         guard abs(weight) == 1 else { return nil }
         
-        var rest = 0
+        var rest: BigInteger = 0
         for (other, sign) in terms where other != node {
-            guard
-                let instant = placement.instant(of: other),
-                let term = sign == 1 ? instant : try? instant.negated(),
-                let sum = try? rest.adding(term)
-            else {
-                return nil
-            }
+            guard let instant = placement.instant(of: other) else { return nil }
             
-            rest = sum
+            rest += sign == 1 ? instant : -instant
         }
         // The distance is `weight * point + rest`, so where `weight` is 1 the point lies at most the range's most less
         // `rest` after instant 0, and at least its least less `rest`; where it is -1 the two bounds trade places.
@@ -242,14 +236,14 @@ struct FitReader {
         let before = weight == 1 ? (from: node, to: 0) : (from: 0, to: node)
         var atoms: [TimeAtom] = []
         if let most = link.range.most {
-            guard let value = try? most.value.subtracting(rest) else { return nil }
-            
-            atoms.append(.difference(from: after.from, to: after.to, most: Bound(value, isStrict: most.isStrict)))
+            atoms.append(
+                .difference(from: after.from, to: after.to, most: Bound(most.value - rest, isStrict: most.isStrict))
+            )
         }
         if let least = link.range.least {
-            guard let value = try? rest.subtracting(least.value) else { return nil }
-            
-            atoms.append(.difference(from: before.from, to: before.to, most: Bound(value, isStrict: least.isStrict)))
+            atoms.append(
+                .difference(from: before.from, to: before.to, most: Bound(rest - least.value, isStrict: least.isStrict))
+            )
         }
         
         return atoms
@@ -261,22 +255,22 @@ struct FitReader {
         if let most = interval.most {
             atoms.append(.difference(from: 0, to: node, most: most))
         }
-        if let least = interval.least, let value = try? least.value.negated() {
-            atoms.append(.difference(from: node, to: 0, most: Bound(value, isStrict: least.isStrict)))
+        if let least = interval.least {
+            atoms.append(.difference(from: node, to: 0, most: least.negated))
         }
         
         return atoms
     }
     
-    /// The instants at which the outcome of the checks may change, in ascending order; `nil` where one leaves `Int`'s
-    /// range, or the solutions over the nodes the checks read number more than the `solutions` limit.
-    private func cuts(of node: Int, in solutions: Solutions, window: DistanceRange) -> [Int]? {
+    /// The instants at which the outcome of the checks may change, in ascending order; `nil` where the solutions over
+    /// the nodes the checks read number more than the `solutions` limit.
+    private func cuts(of node: Int, in solutions: Solutions, window: DistanceRange) -> [BigInteger]? {
         let history = phase.history(of: solutions)
         let nodes = checkedNodes(of: history).union([node])
         guard let found = solutions.found(over: Array(nodes)) else { return nil }
         
         let travel = history.travel
-        let thresholds = Set([0] + travel.routes.indices.compactMap { travel.least(ofRoute: $0)?.value })
+        let thresholds = Set([BigInteger.zero] + travel.routes.indices.map { travel.least(ofRoute: $0).value })
         var cuts = Set([window.least?.value, window.most?.value].compactMap { $0 })
         for solution in found {
             let range = solution.distance(from: 0, to: node)
@@ -288,15 +282,11 @@ struct FitReader {
                     let toPoint = value(solution.most(from: first, to: node))
                     let afterZero = value(solution.most(from: 0, to: second))
                     for threshold in thresholds {
-                        do {
-                            if let beforeZero, let afterPoint {
-                                cuts.insert(try threshold.subtracting(try beforeZero.adding(afterPoint)))
-                            }
-                            if let toPoint, let afterZero {
-                                cuts.insert(try toPoint.adding(afterZero).subtracting(threshold))
-                            }
-                        } catch {
-                            return nil
+                        if let beforeZero, let afterPoint {
+                            cuts.insert(threshold - (beforeZero + afterPoint))
+                        }
+                        if let toPoint, let afterZero {
+                            cuts.insert(toPoint + afterZero - threshold)
                         }
                     }
                 }
@@ -326,7 +316,7 @@ struct FitReader {
     }
     
     /// The interval cut at each of `cuts` inside it: each cut alone, and each stretch between two, in time order.
-    private func pieces(of interval: DistanceRange, at cuts: [Int]) -> [DistanceRange] {
+    private func pieces(of interval: DistanceRange, at cuts: [BigInteger]) -> [DistanceRange] {
         let inner = cuts.filter { cut in
             (interval.least.map { cut > $0.value } ?? true) && (interval.most.map { cut < $0.value } ?? true)
         }
@@ -354,8 +344,6 @@ struct FitReader {
     /// Whether the world passes the time and checks phases with the point held within `piece`; `nil` where the
     /// search for its solutions stops or finds too many.
     private func isFit(_ node: Int, in piece: DistanceRange, network: TimeNetwork) -> Bool? {
-        guard piece.least.map({ (try? $0.value.negated()) != nil }) ?? true else { return nil }
-        
         let within = TimeConstraint(bounds(holding: node, within: piece))
         let held = network.adding([within])
         guard let solutions = held.exhaustiveSolutions() else { return nil }
@@ -414,19 +402,17 @@ struct FitReader {
     }
     
     /// The instants strictly between the two, unbounded on a side that is `nil`.
-    private func between(_ start: Int?, _ end: Int?) -> DistanceRange {
+    private func between(_ start: BigInteger?, _ end: BigInteger?) -> DistanceRange {
         DistanceRange(least: start.map { Bound($0, isStrict: true) }, most: end.map { Bound($0, isStrict: true) })
     }
     
-    private func instant(_ value: Int) -> DistanceRange {
+    private func instant(_ value: BigInteger) -> DistanceRange {
         DistanceRange(least: Bound(value), most: Bound(value))
     }
     
-    /// A bound's value, `nil` where it is unbounded or held at the least value, as no instant lies there.
-    private func value(_ bound: Bound?) -> Int? {
-        guard let bound, bound.value != Int.min else { return nil }
-        
-        return bound.value
+    /// A bound's value, `nil` where it is unbounded.
+    private func value(_ bound: Bound?) -> BigInteger? {
+        bound?.value
     }
     
     private func isDifference(_ atom: TimeAtom) -> Bool {
@@ -443,18 +429,8 @@ struct FitReader {
     /// is the instant `t` and cell `2t + 1` the instants strictly between `t` and `t + 1`, so a set of instants bounded
     /// by whole instants is a set of cells, and whole intervals of cells are intervals of instants.
     private func cells(of range: DistanceRange) -> DistanceRange? {
-        var least: Bound?
-        var most: Bound?
-        do throws(TimeOverflow) {
-            least = try range.least.map { bound throws(TimeOverflow) in
-                Bound(try bound.value.multiplied(by: 2).adding(bound.isStrict ? 1 : 0))
-            }
-            most = try range.most.map { bound throws(TimeOverflow) in
-                Bound(try bound.value.multiplied(by: 2).subtracting(bound.isStrict ? 1 : 0))
-            }
-        } catch {
-            return nil
-        }
+        let least = range.least.map { Bound($0.value * 2 + ($0.isStrict ? 1 : 0)) }
+        let most = range.most.map { Bound($0.value * 2 - ($0.isStrict ? 1 : 0)) }
         if let least, let most, least.value > most.value {
             return nil
         }
@@ -466,10 +442,12 @@ struct FitReader {
     /// between two, to an instant held, or before it where the last cell lies between two.
     private func written(_ interval: DistanceRange) -> DistanceRange {
         let least = interval.least.map { bound in
-            Bound(bound.value >> 1, isStrict: bound.value & 1 == 1)
+            Bound(bound.value.flooredDivision(by: 2), isStrict: !(bound.value % 2).isZero)
         }
         let most = interval.most.map { bound in
-            Bound((bound.value >> 1) + (bound.value & 1), isStrict: bound.value & 1 == 1)
+            let isBetween = !(bound.value % 2).isZero
+            
+            return Bound(bound.value.flooredDivision(by: 2) + (isBetween ? 1 : 0), isStrict: isBetween)
         }
         
         return DistanceRange(least: least, most: most)
@@ -489,21 +467,12 @@ struct FitReader {
                 let isAfter = cut.least.flatMap { least in piece.most.map { least.value > $0.value } } ?? false
                 guard !isBefore, !isAfter else { return [piece] }
                 
-                // A side past `Int`'s end holds no instant.
                 var left: [DistanceRange] = []
-                if
-                    let least = cut.least,
-                    piece.least.map({ $0.value < least.value }) ?? true,
-                    let end = try? least.value.subtracting(1)
-                {
-                    left.append(DistanceRange(least: piece.least, most: Bound(end)))
+                if let least = cut.least, piece.least.map({ $0.value < least.value }) ?? true {
+                    left.append(DistanceRange(least: piece.least, most: Bound(least.value - 1)))
                 }
-                if
-                    let most = cut.most,
-                    piece.most.map({ most.value < $0.value }) ?? true,
-                    let start = try? most.value.adding(1)
-                {
-                    left.append(DistanceRange(least: Bound(start), most: piece.most))
+                if let most = cut.most, piece.most.map({ most.value < $0.value }) ?? true {
+                    left.append(DistanceRange(least: Bound(most.value + 1), most: piece.most))
                 }
                 
                 return left

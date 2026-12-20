@@ -7,10 +7,10 @@
 struct SpanKey: Equatable {
     // MARK: - Property
     let level: Int
-    let count: Int
+    let count: BigInteger
     
     // MARK: - Initializer
-    init(level: Int, count: Int) {
+    init(level: Int, count: BigInteger) {
         self.level = level
         self.count = count
     }

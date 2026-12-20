@@ -166,7 +166,8 @@ struct PickedStopTableTests {
         }
     }
     
-    private func isWithin(_ distance: Int, least: Bound?, most: Bound?) -> Bool {
+    private func isWithin(_ difference: Int, least: Bound?, most: Bound?) -> Bool {
+        let distance = BigInteger(difference)
         let isAboveLeast = least.map { $0.isStrict ? distance > $0.value : distance >= $0.value } ?? true
         let isBelowMost = most.map { $0.isStrict ? distance < $0.value : distance <= $0.value } ?? true
         

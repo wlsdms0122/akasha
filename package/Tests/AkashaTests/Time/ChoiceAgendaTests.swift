@@ -39,7 +39,7 @@ struct ChoiceAgendaTests {
         var sut = ChoiceAgenda()
         sut.startScan(since: nil, in: matrix)
         let number = sut.track(Self.between, isDropped: true, in: matrix)
-        let checked = matrix.mark.changed
+        let checked = matrix.mark
         let before = Self.verdict(of: Self.between, in: matrix)
         
         // When
@@ -47,7 +47,7 @@ struct ChoiceAgendaTests {
         sut.startScan(since: checked, in: matrix)
         
         // Then
-        #expect(matrix.mark.changed > checked)
+        #expect(matrix.mark > checked)
         #expect(!sut.isChanged(number))
         #expect(Self.verdict(of: Self.between, in: matrix) == before)
     }
@@ -60,7 +60,7 @@ struct ChoiceAgendaTests {
         var sut = ChoiceAgenda()
         sut.startScan(since: nil, in: matrix)
         let number = sut.track(Self.between, isDropped: false, in: matrix)
-        let checked = matrix.mark.changed
+        let checked = matrix.mark
         
         // When
         _ = matrix.tighten(from: 2, to: 1, Bound(-6))
@@ -88,7 +88,7 @@ struct ChoiceAgendaTests {
         sut.undo(to: mark.agenda)
         let retracked = sut.track(Self.between, isDropped: false, in: matrix)
         _ = matrix.tighten(from: 0, to: 3, Bound(10))
-        sut.startScan(since: mark.network.changed, in: matrix)
+        sut.startScan(since: mark.network, in: matrix)
         
         // Then
         #expect(retracked == branched)
@@ -132,7 +132,9 @@ struct ChoiceAgendaTests {
             let from = next(below: 6)
             let to = 1 + (from + next(below: 5)) % 5
             
-            return .difference(from: from, to: to, most: Bound(next(below: 31) - 15, isStrict: next(below: 4) == 0))
+            let most = Bound(BigInteger(next(below: 31) - 15), isStrict: next(below: 4) == 0)
+            
+            return .difference(from: from, to: to, most: most)
         }
         
         var constraints = (1..<6).map { node in
@@ -149,8 +151,8 @@ struct ChoiceAgendaTests {
                     return [difference(), difference()]
                     
                 case 1:
-                    let least = next(below: 7) - 3
-                    let range = DistanceRange(least: Bound(least), most: Bound(least + next(below: 4)))
+                    let least = BigInteger(next(below: 7) - 3)
+                    let range = DistanceRange(least: Bound(least), most: Bound(least + BigInteger(next(below: 4))))
                     
                     return [.link(DifferenceLink(from: 1, to: 2, baseFrom: 3, baseTo: 4, range: range))]
                     
@@ -159,14 +161,14 @@ struct ChoiceAgendaTests {
                 }
             }))
         }
-        let value = next(below: 20)
+        let value = BigInteger(next(below: 20))
         constraints.append(TimeConstraint(
             formula: .disjunction([
                 .conjunction([
                     .atom(.difference(from: 0, to: 6, most: Bound(value))),
                     .atom(.difference(from: 6, to: 0, most: Bound(-value)))
                 ]),
-                .atom(.difference(from: 6, to: 1 + next(below: 5), most: Bound(next(below: 11) - 5)))
+                .atom(.difference(from: 6, to: 1 + next(below: 5), most: Bound(BigInteger(next(below: 11) - 5))))
             ]),
             defined: [6]
         ))

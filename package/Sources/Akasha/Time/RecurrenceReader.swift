@@ -28,12 +28,8 @@ struct RecurrenceReader {
             
             recurrences[record.id] = recurrence
             gates[record.id] = table.makeNode()
-            guard
-                let granules = try? Self.granules(of: recurrence, id: record.id, table: table, reader: reader),
-                granules.conditions.isEmpty
-            else {
-                continue
-            }
+            let granules = Self.granules(of: recurrence, id: record.id, table: table, reader: reader)
+            guard granules.conditions.isEmpty else { continue }
             
             shared[record.id] = granules
         }
@@ -71,16 +67,12 @@ struct RecurrenceReader {
         if let until = recurrence.until {
             held.append(.atom(.difference(from: reader.node(of: until), to: start, most: Bound(0))))
         }
-        do {
-            if let granules = shared[id] {
-                held.append(try windows(of: granules, first: recurrence.first, for: start))
-            } else {
-                let granules = try Self.granules(of: recurrence, id: id, table: table, reader: reader)
-                held.append(Self.all(granules.definitions))
-                held.append(try windows(of: granules, first: recurrence.first, for: start))
-            }
-        } catch {
-            held.append(.never)
+        if let granules = shared[id] {
+            held.append(windows(of: granules, first: recurrence.first, for: start))
+        } else {
+            let granules = Self.granules(of: recurrence, id: id, table: table, reader: reader)
+            held.append(Self.all(granules.definitions))
+            held.append(windows(of: granules, first: recurrence.first, for: start))
         }
         
         return TimeConstraint(formula: .any([
@@ -99,7 +91,7 @@ struct RecurrenceReader {
         of granules: RecurrenceGranules,
         first: Time,
         for start: Int
-    ) throws(TimeOverflow) -> TimeFormula {
+    ) -> TimeFormula {
         var alternatives: [TimeFormula] = []
         if granules.hasFirstWindow {
             alternatives.append(Self.all(reader.windows(of: first, for: start).flatMap { $0.membership(of: start) }))
@@ -109,14 +101,14 @@ struct RecurrenceReader {
             for (starts, ends) in zip(granules.starts, granules.ends) {
                 var atoms = granules.conditions
                 for (granule, (near, far)) in zip(granules.granules, zip(starts, ends)) {
-                    atoms += try reader.window(of: granule, from: near, to: far, for: start).membership(of: start)
+                    atoms += reader.window(of: granule, from: near, to: far, for: start).membership(of: start)
                 }
                 alternatives.append(Self.all(atoms))
             }
             if !granules.rays.isEmpty {
                 var atoms = granules.conditions
                 for (granule, ray) in zip(granules.granules, granules.rays) {
-                    atoms += try self.atoms(placing: start, atOrAfter: ray, of: granule, isExact: isListed)
+                    atoms += self.atoms(placing: start, atOrAfter: ray, of: granule, isExact: isListed)
                 }
                 alternatives.append(Self.all(atoms))
             }
@@ -129,10 +121,10 @@ struct RecurrenceReader {
             grid: grid,
             unit: .cycle(level: grid.levelCount - 1, per: periodicity.length / grid.tick, startIndex: 0)
         )
-        let length = try periodicity.length.negated()
+        let length = -periodicity.length
         for (residue, (starts, ends)) in zip(granules.starts, granules.ends).enumerated() {
             // Occurrence 0 has its own window, so residue 0 starts a length on.
-            let least = residue == 0 && granules.hasFirstWindow ? length : 0
+            let least: BigInteger = residue == 0 && granules.hasFirstWindow ? length : 0
             var atoms = granules.conditions
             var lead: (placed: Int, node: Int)?
             for (granule, (placed, far)) in zip(granules.granules, zip(starts, ends)) {
@@ -148,7 +140,7 @@ struct RecurrenceReader {
                     lead = (placed: placed, node: node)
                 }
                 guard far != placed else {
-                    atoms += try reader.window(of: granule, at: node).membership(of: start)
+                    atoms += reader.window(of: granule, at: node).membership(of: start)
                     continue
                 }
                 
@@ -157,7 +149,7 @@ struct RecurrenceReader {
                     .alignment(node: last, origin: granule.frame.origin, granule.granularity),
                     Self.link(last, from: far, as: node, from: placed)
                 ]
-                atoms += try reader.window(of: granule, from: node, to: last, for: start).membership(of: start)
+                atoms += reader.window(of: granule, from: node, to: last, for: start).membership(of: start)
             }
             alternatives.append(Self.all(atoms))
         }
@@ -172,7 +164,7 @@ struct RecurrenceReader {
         atOrAfter ray: Int,
         of granule: FormGranule,
         isExact: Bool
-    ) throws(TimeOverflow) -> [TimeAtom] {
+    ) -> [TimeAtom] {
         guard isExact, granule.part != nil else { return [.difference(from: point, to: ray, most: Bound(0))] }
         
         let node = table.makeNode()
@@ -180,7 +172,7 @@ struct RecurrenceReader {
         return [
             .alignment(node: node, origin: granule.frame.origin, granule.granularity),
             .difference(from: node, to: ray, most: Bound(0))
-        ] + (try reader.window(of: granule, at: node).membership(of: point))
+        ] + (reader.window(of: granule, at: node).membership(of: point))
     }
     
     /// The granules the windows of `recurrence`'s occurrences are read from, with those placed for each residue or for
@@ -190,58 +182,53 @@ struct RecurrenceReader {
         id: String,
         table: PointTable,
         reader: TimeFormReader
-    ) throws(TimeOverflow) -> RecurrenceGranules {
+    ) -> RecurrenceGranules {
         var granules: [FormGranule] = []
         for form in recurrence.first.forms {
-            if let granule = try reader.granule(of: form, atOrAfterUnitOf: recurrence.every.least) {
+            if let granule = reader.granule(of: form, atOrAfterUnitOf: recurrence.every.least) {
                 granules.append(granule)
             }
         }
         let hasFirstWindow = granules.count < recurrence.first.forms.count
         if granules.isEmpty {
-            granules = [try reader.granule(holding: table.node(.recurrence(id)), inUnitOf: recurrence.every.least)]
+            granules = [reader.granule(holding: table.node(.recurrence(id)), inUnitOf: recurrence.every.least)]
         }
         let grid = granules[0].frame.grid
-        let least = try SpanMeasure(recurrence.every.least, in: grid, isOrdinal: false)
-        let most = try SpanMeasure(recurrence.every.most, in: grid, isOrdinal: false)
+        let least = SpanMeasure(recurrence.every.least, in: grid, isOrdinal: false)
+        let most = SpanMeasure(recurrence.every.most, in: grid, isOrdinal: false)
         let firstListed = hasFirstWindow ? 1 : 0
         let limit = ResourceLimits.current[.occurrenceWindows]
-        var near: Periodicity?
-        var far: Periodicity?
-        if
-            let leastPeriodicity = try? Self.periodicity(of: least, in: grid, reading: granules, reader: reader),
-            let mostPeriodicity = try? Self.periodicity(of: most, in: grid, reading: granules, reader: reader)
-        {
-            near = try? leastPeriodicity.matched(to: mostPeriodicity)
-            far = try? mostPeriodicity.matched(to: leastPeriodicity)
-        }
-        
+        let leastPeriodicity = Self.periodicity(of: least, in: grid, reading: granules, reader: reader)
+        let mostPeriodicity = Self.periodicity(of: most, in: grid, reading: granules, reader: reader)
+        let near = leastPeriodicity.matched(to: mostPeriodicity)
+        let far = mostPeriodicity.matched(to: leastPeriodicity)
         var definitions = granules.flatMap(\.definitions)
-        var windowCount = Int.max
+        // Past `occurrence_windows` where no reach is found within it.
+        var windowCount = BigInteger(limit) + 1
         var periodicity: Periodicity?
         var starts: [[Int]] = []
         var ends: [[Int]] = []
         var rays = granules.map(\.start)
-        if let near, let far, near.length == far.length {
-            windowCount = (try? far.count.adding(firstListed)) ?? .max
-            if windowCount <= limit {
+        if near.length == far.length {
+            windowCount = far.count + BigInteger(firstListed)
+            if windowCount <= BigInteger(limit) {
                 periodicity = far
                 rays = []
-                for residue in 0..<far.count {
-                    let placed = try placing(least, times: residue, from: granules, reader, &definitions)
+                for residue in 0..<Int(far.count) {
+                    let placed = placing(least, times: residue, from: granules, reader, &definitions)
                     starts.append(placed)
                     if recurrence.every.isSingle {
                         ends.append(placed)
                     } else {
-                        ends.append(try placing(most, times: residue, from: granules, reader, &definitions))
+                        ends.append(placing(most, times: residue, from: granules, reader, &definitions))
                     }
                 }
             }
-        } else if let near, let far {
+        } else {
             // Where the windows widen, from some occurrence on each meets the next, so together they hold every
             // instant from that occurrence's start on; where they narrow, from some occurrence on each is empty.
             let isWidening = near.length < far.length
-            let reach = try? Self.reach(
+            let reach = Self.reach(
                 least,
                 most,
                 from: granules,
@@ -253,19 +240,19 @@ struct RecurrenceReader {
             var listed = reach ?? firstListed
             var ray = isWidening ? reach : nil
             if let reach {
-                windowCount = reach + (isWidening ? 1 : 0)
+                windowCount = BigInteger(reach + (isWidening ? 1 : 0))
             }
-            if windowCount > limit {
+            if windowCount > BigInteger(limit) {
                 listed = max(limit - 1, firstListed)
                 ray = listed
             }
             for occurrence in firstListed..<listed {
-                starts.append(try placing(least, times: occurrence, from: granules, reader, &definitions))
-                ends.append(try placing(most, times: occurrence, from: granules, reader, &definitions))
+                starts.append(placing(least, times: occurrence, from: granules, reader, &definitions))
+                ends.append(placing(most, times: occurrence, from: granules, reader, &definitions))
             }
             rays = []
             if let ray {
-                rays = try placing(least, times: ray, from: granules, reader, &definitions)
+                rays = placing(least, times: ray, from: granules, reader, &definitions)
             }
         }
         
@@ -289,13 +276,13 @@ struct RecurrenceReader {
         from granules: [FormGranule],
         _ reader: TimeFormReader,
         _ definitions: inout [TimeAtom]
-    ) throws(TimeOverflow) -> [Int] {
+    ) -> [Int] {
         guard count > 0 else { return granules.map(\.start) }
         
-        let multiplied = try measure.multiplied(by: count)
+        let multiplied = measure.multiplied(by: BigInteger(count))
         var starts: [Int] = []
         for granule in granules {
-            let held = try reader.granule(placing: multiplied, .after, from: granule)
+            let held = reader.granule(placing: multiplied, .after, from: granule)
             starts.append(held.start)
             definitions += held.atoms
         }
@@ -310,12 +297,12 @@ struct RecurrenceReader {
         in grid: CalendarGrid,
         reading granules: [FormGranule],
         reader: TimeFormReader
-    ) throws(TimeOverflow) -> Periodicity {
-        var periodicity = try Periodicity(measure, in: grid)
+    ) -> Periodicity {
+        var periodicity = Periodicity(measure, in: grid)
         for granule in granules {
-            periodicity = try periodicity.common(with: granule.granularity)
-            for granularity in try reader.granularities(of: granule) {
-                periodicity = try periodicity.common(with: granularity)
+            periodicity = periodicity.common(with: granule.granularity)
+            for granularity in reader.granularities(of: granule) {
+                periodicity = periodicity.common(with: granularity)
             }
         }
         
@@ -330,38 +317,42 @@ struct RecurrenceReader {
         _ least: SpanMeasure,
         _ most: SpanMeasure,
         from granules: [FormGranule],
-        count: Int,
+        count: BigInteger,
         isWidening: Bool,
         notBefore first: Int,
         within limit: Int
-    ) throws(TimeOverflow) -> Int? {
+    ) -> Int? {
         var reach = first
         for granule in granules {
             let granularity = granule.granularity
-            let places = try Self.places(of: granularity)
+            let places = Self.places(of: granularity)
             var near = places
             var far = places
-            var run = 0
+            var run: BigInteger = 0
             var found: Int?
-            for occurrence in 0..<(try limit.adding(count)) {
-                let next = try Self.placing(least, times: occurrence + 1, after: places, in: granularity)
+            var occurrence: BigInteger = 0
+            while occurrence < BigInteger(limit) + count {
+                let next = Self.placing(least, times: occurrence + 1, after: places, in: granularity)
                 var holds = true
                 for index in places.indices where holds {
                     guard isWidening else {
                         holds = near[index] > far[index]
                         continue
                     }
-                    guard let following = try granularity.next(far[index]) else { throw TimeOverflow() }
+                    guard let following = granularity.next(far[index]) else {
+                        preconditionFailure("an admitted granule has a next one")
+                    }
                     
                     holds = near[index] <= far[index] && next[index] <= following
                 }
                 run = holds ? run + 1 : 0
                 if run == count {
-                    found = occurrence + 1 - count
+                    found = Int(occurrence + 1 - count)
                     break
                 }
                 near = next
-                far = try Self.placing(most, times: occurrence + 1, after: places, in: granularity)
+                far = Self.placing(most, times: occurrence + 1, after: places, in: granularity)
+                occurrence += 1
             }
             guard let found else { return nil }
             
@@ -375,14 +366,14 @@ struct RecurrenceReader {
     /// `granularity`.
     private static func placing(
         _ measure: SpanMeasure,
-        times count: Int,
-        after starts: [Int],
+        times count: BigInteger,
+        after starts: [BigInteger],
         in granularity: Granularity
-    ) throws(TimeOverflow) -> [Int] {
-        let step = GranuleStep.placement(granularity, keys: try measure.multiplied(by: count).keys, direction: .after)
-        var placed: [Int] = []
+    ) -> [BigInteger] {
+        let step = GranuleStep.placement(granularity, keys: measure.multiplied(by: count).keys, direction: .after)
+        var placed: [BigInteger] = []
         for start in starts {
-            guard let target = try step.apply(start) else { throw TimeOverflow() }
+            guard let target = step.apply(start) else { preconditionFailure("a placement step has an image") }
             
             placed.append(target)
         }
@@ -391,20 +382,21 @@ struct RecurrenceReader {
     }
     
     /// Starts of `granularity` that stand for all where spans place granules after them. Spans place granules one
-    /// granule of the first unit apart from starts that far apart, so those in one stand for all, or for a cycle those
-    /// in its period's common length with it. Below the coarsest unit from which every unit down has an integer `per`,
-    /// every number is held in every granule, so the first start in each granule of that unit stands for the rest.
-    private static func places(of granularity: Granularity) throws(TimeOverflow) -> [Int] {
+    /// granule of the repeating unit (`CalendarGrid.repeatingLevel(through:)`) apart from starts that far apart, so
+    /// those in one stand for all, or for a cycle those in its period's common length with it. Below the coarsest unit
+    /// from which every unit down has an integer `per`, every number is held in every granule, so the first start in
+    /// each granule of that unit stands for the rest.
+    private static func places(of granularity: Granularity) -> [BigInteger] {
         let grid = granularity.grid
         let level = granularity.unit.level
         guard case .chain = granularity.unit else {
-            let first = try grid.instant(grid.lengths[0][0])
-            let length = try Periodicity(count: 1, length: first).common(with: granularity).length
-            var places: [Int] = []
-            var place = try granularity.ceil(0)
+            let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
+            let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
+            var places: [BigInteger] = []
+            var place = granularity.ceil(0)
             while let start = place, start < length {
                 places.append(start)
-                place = try granularity.next(start)
+                place = granularity.next(start)
             }
             
             return places
@@ -414,10 +406,13 @@ struct RecurrenceReader {
         while fixed > 0, case .constant? = grid.calendar.units[fixed].per {
             fixed -= 1
         }
-        var places: [Int] = []
-        for index in 0..<(try grid.descendants(of: 0, at: 0, to: fixed)) {
-            let positions = try grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed)
-            places.append(try grid.instant(try grid.start(of: positions)))
+        var places: [BigInteger] = []
+        let count = grid.descendants(of: grid.repeatingLevel(through: fixed), at: 0, to: fixed)
+        var index: BigInteger = 0
+        while index < count {
+            let positions = grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed)
+            places.append(grid.instant(grid.start(of: positions)))
+            index += 1
         }
         
         return places

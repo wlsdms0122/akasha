@@ -199,7 +199,8 @@ struct TravelCheck {
         }
         var candidates: [Bound] = []
         for index in counted {
-            guard let least = travel.least(ofRoute: index), !candidates.contains(least) else { continue }
+            let least = travel.least(ofRoute: index)
+            guard !candidates.contains(least) else { continue }
             
             candidates.append(least)
         }
@@ -227,8 +228,8 @@ struct TravelCheck {
         return (needed: needed, route: route.map { travel.ids[$0] })
     }
     
-    /// The weakest and the strongest reach over the route sets and means the trip may have; `nil` where a route's
-    /// numbers leave `Int`'s range.
+    /// The weakest and the strongest reach over the route sets and means the trip may have; `nil` where it may have
+    /// none.
     private func reaches(
         of routes: TripRoutes,
         means: [String?],
@@ -236,18 +237,14 @@ struct TravelCheck {
     ) -> (weakest: Bound, strongest: Bound)? {
         var weakest: Bound?
         var strongest: Bound?
-        do {
-            for choice in travel.choices(of: routes, means: means) {
-                let reach = travel.reach(of: try travel.time(taking: choice.taken, means: choice.means))
-                if strongest.map({ $0.isTighter(than: reach) }) ?? true {
-                    strongest = reach
-                }
-                if weakest.map({ reach.isTighter(than: $0) }) ?? true {
-                    weakest = reach
-                }
+        for choice in travel.choices(of: routes, means: means) {
+            let reach = travel.reach(of: travel.time(taking: choice.taken, means: choice.means))
+            if strongest.map({ $0.isTighter(than: reach) }) ?? true {
+                strongest = reach
             }
-        } catch {
-            return nil
+            if weakest.map({ reach.isTighter(than: $0) }) ?? true {
+                weakest = reach
+            }
         }
         guard let weakest, let strongest else { return nil }
         

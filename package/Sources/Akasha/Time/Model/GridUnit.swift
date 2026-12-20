@@ -8,7 +8,7 @@
 enum GridUnit: Equatable {
     // MARK: - Property
     case chain(level: Int)
-    case cycle(level: Int, per: Int, startIndex: Int)
+    case cycle(level: Int, per: BigInteger, startIndex: BigInteger)
     
     var level: Int {
         switch self {
@@ -21,7 +21,7 @@ enum GridUnit: Equatable {
     }
     
     /// How many granules of `level` one granule of it holds, and so lies from one of its starts to the next.
-    var stride: Int {
+    var stride: BigInteger {
         guard case let .cycle(_, per, _) = self else { return 1 }
         
         return per

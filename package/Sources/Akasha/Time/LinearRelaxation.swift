@@ -75,7 +75,7 @@ struct LinearRelaxation {
         let least: Bound?
         switch simplex.minimum(of: term) {
         case let .bounded(optimum):
-            least = Bound(optimum.lowerIntegerBound, isLeast: true)
+            least = Bound(optimum.lowerIntegerBound)
             
         case .unbounded:
             least = nil
@@ -86,7 +86,7 @@ struct LinearRelaxation {
         let most: Bound?
         switch simplex.maximum(of: term) {
         case let .bounded(optimum):
-            most = Bound(optimum.upperIntegerBound, isLeast: false)
+            most = Bound(optimum.upperIntegerBound)
             
         case .unbounded:
             most = nil
@@ -126,12 +126,11 @@ struct LinearRelaxation {
         guard
             let bound,
             let head = matrix.most(from: from, to: 0),
-            let tail = matrix.most(from: 0, to: to),
-            let path = DistanceMatrix.sum(head, tail)
+            let tail = matrix.most(from: 0, to: to)
         else {
             return bound
         }
         
-        return bound.isTighter(than: path) ? bound : nil
+        return bound.isTighter(than: head.adding(tail)) ? bound : nil
     }
 }

@@ -16,13 +16,8 @@ struct DifferenceLink: Equatable {
     
     /// The same condition read from the base: `baseTo - baseFrom - (to - from)` lies within the negated range.
     var reversed: DifferenceLink {
-        // A bound whose negation leaves `Int`'s range is dropped, which only loosens the link.
-        let least = range.most.flatMap { bound in
-            (try? bound.value.negated()).map { Bound($0, isStrict: bound.isStrict) }
-        }
-        let most = range.least.flatMap { bound in
-            (try? bound.value.negated()).map { Bound($0, isStrict: bound.isStrict) }
-        }
+        let least = range.most?.negated
+        let most = range.least?.negated
         
         return DifferenceLink(
             from: baseFrom,
@@ -91,16 +86,11 @@ struct DifferenceLink: Equatable {
     func narrowings(in matrix: some DistanceBounds) -> [(from: Int, to: Int, most: Bound)] {
         let base = matrix.distance(from: baseFrom, to: baseTo)
         var result: [(from: Int, to: Int, most: Bound)] = []
-        if let most = base.most, let extra = range.most, let bound = try? most.adding(extra) {
-            result.append((from: from, to: to, most: bound))
+        if let most = base.most, let extra = range.most {
+            result.append((from: from, to: to, most: most.adding(extra)))
         }
-        if
-            let least = base.least,
-            let extra = range.least,
-            let bound = try? least.adding(extra),
-            let value = try? bound.value.negated()
-        {
-            result.append((from: to, to: from, most: Bound(value, isStrict: bound.isStrict)))
+        if let least = base.least, let extra = range.least {
+            result.append((from: to, to: from, most: least.adding(extra).negated))
         }
         
         return result

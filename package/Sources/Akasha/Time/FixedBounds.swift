@@ -43,7 +43,7 @@ struct FixedBounds: DistanceBounds {
         let tail = to == 0 ? Bound(0) : end.flatMap { groups[$0.group].network.matrix.most(from: 0, to: $0.node) }
         guard let head, let tail else { return nil }
         
-        return Self.sum(head, tail)
+        return head.adding(tail)
     }
     
     /// Settles the atoms, each joining the groups of the nodes it reads into one, as `SettledNetwork(count:joining:)`

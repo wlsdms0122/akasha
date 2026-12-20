@@ -12,7 +12,7 @@ struct WindowMember {
     let conditions: [TimeAtom]
     let exclusions: [[TimeAtom]]
     /// `offset` past `node`: the window's first instant.
-    let lower: (node: Int, offset: Int)
+    let lower: (node: Int, offset: BigInteger)
     let upper: WindowEdge
     
     /// The instants it allows a point.
@@ -31,7 +31,7 @@ struct WindowMember {
         definitions: [TimeAtom],
         conditions: [TimeAtom] = [],
         exclusions: [[TimeAtom]] = [],
-        lower: (node: Int, offset: Int),
+        lower: (node: Int, offset: BigInteger),
         upper: WindowEdge
     ) {
         self.definitions = definitions

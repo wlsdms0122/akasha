@@ -153,13 +153,12 @@ struct RouteQuestionReader {
             guard
                 route.holds(in: travel.branch),
                 route.means == means,
-                periodic || route.period == nil,
-                let least = travel.least(ofRoute: index)
+                periodic || route.period == nil
             else {
                 return nil
             }
             
-            return (ends: route.places, least: least)
+            return (ends: route.places, least: travel.least(ofRoute: index))
         }
         var reached: [String: Bound] = [:]
         let starts = places.filter { containment.contains($0, place) && !containment.contains($0, other) }
@@ -170,7 +169,9 @@ struct RouteQuestionReader {
             var isChanged = false
             for edge in edges {
                 for (from, to) in [(edge.ends[0], edge.ends[1]), (edge.ends[1], edge.ends[0])] {
-                    guard let start = reached[from], let total = try? start.adding(edge.least) else { continue }
+                    guard let start = reached[from] else { continue }
+                    
+                    let total = start.adding(edge.least)
                     guard reached[to].map({ isBelow(total, $0) }) ?? true else { continue }
                     
                     reached[to] = total

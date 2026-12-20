@@ -41,8 +41,8 @@ struct TimePhase {
         let calendars = canon.records.compactMap { record in record.calendar.map { (record.id, $0) } }
         let referenceID = calendars.first { $0.1.base == nil }?.0
         // The length of one granule of a calendar's last unit in granules of the reference calendar's last unit,
-        // through each `base` to it; `nil` past `Int`'s range.
-        func tick(of id: String) -> Int? {
+        // through each `base` to it.
+        func tick(of id: String) -> BigInteger? {
             guard let calendar = canon.record(id)?.calendar else { return nil }
             guard let base = calendar.base else { return 1 }
             guard
@@ -52,41 +52,31 @@ struct TimePhase {
                 return nil
             }
             
-            let unitScale = length.multipliedReportingOverflow(by: scale)
-            let product = unitScale.partialValue.multipliedReportingOverflow(by: base.count)
-            guard !unitScale.overflow, !product.overflow else { return nil }
-            
-            return product.partialValue
+            return length * scale * BigInteger(base.count)
         }
         
         var grids: [String: CalendarGrid] = [:]
         for (id, calendar) in calendars {
-            guard
-                let tick = tick(of: id),
-                let grid = CalendarGrid(calendar: calendar, tick: tick)
-            else {
-                continue
-            }
+            guard let tick = tick(of: id) else { continue }
             
-            grids[id] = grid
+            grids[id] = CalendarGrid(calendar: calendar, tick: tick)
         }
         // The calendar whose start a calendar's start lies a fixed distance past, through each start that is a date: a
         // date's granule starts a fixed distance past its calendar's start, and the start is placed there exactly.
-        func root(of id: String, visited: Set<String>) -> (calendar: String, offset: Int)? {
+        func root(of id: String, visited: Set<String>) -> (calendar: String, offset: BigInteger)? {
             guard !visited.contains(id) else { return nil }
             guard case let .date(date) = canon.record(id)?.calendar?.start else { return (calendar: id, offset: 0) }
             guard
                 let calendar = date.calendar ?? referenceID,
                 let grid = grids[calendar],
-                let base = root(of: calendar, visited: visited.union([id])),
-                let positions = try? grid.positions(of: date).compactMap({ $0 }),
-                let start = try? grid.instant(try grid.start(of: positions)),
-                let offset = try? base.offset.adding(start)
+                let base = root(of: calendar, visited: visited.union([id]))
             else {
                 return nil
             }
             
-            return (calendar: base.calendar, offset: offset)
+            let positions = grid.positions(of: date).compactMap { $0 }
+            
+            return (calendar: base.calendar, offset: base.offset + grid.instant(grid.start(of: positions)))
         }
         var frames: [String: CalendarFrame] = [:]
         for (id, grid) in grids {
@@ -137,7 +127,7 @@ struct TimePhase {
         self.stays = stays
         self.travel = travel
         self.reader = reader
-        let ageCount = try? formReader.ageCount(in: nil)
+        let ageCount = formReader.ageCount(in: nil)
         let bases = ageCount.map { Self.ageBases(of: stages, counted: $0, reader: formReader) } ?? [:]
         self.ageCount = ageCount
         self.hasReferenceCalendar = referenceID != nil
@@ -199,7 +189,7 @@ struct TimePhase {
     
     // MARK: - Private
     /// By personal origin, the granule ages are counted from in each reading of each stage, where `count` has a unit
-    /// (`AgeCount`); none where it has none, or where a granule's placement leaves `Int`'s range.
+    /// (`AgeCount`); none where it has none.
     private static func ageBases(
         of map: StageMap,
         counted count: AgeCount,
@@ -208,7 +198,7 @@ struct TimePhase {
         let origins = Set(map.branches.flatMap { map.reading(in: $0).frames.values.map(\.origin) })
         var bases: [Int: HeldGranule] = [:]
         for origin in origins.sorted() {
-            bases[origin] = try? reader.ageBase(of: origin, counted: count)
+            bases[origin] = reader.ageBase(of: origin, counted: count)
         }
         
         return bases

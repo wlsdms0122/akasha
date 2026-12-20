@@ -122,57 +122,38 @@ struct WorldCalendar: Equatable {
     }
     
     /// The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
-    /// cycle's are `per` times its unit's, which bound it where its unit's granules differ in length. `nil` where a
-    /// length leaves `Int`'s range, which no placement reaches.
-    func lengths(of name: String) -> ClosedRange<Int>? {
+    /// cycle's are `per` times its unit's, which bound it where its unit's granules differ in length.
+    func lengths(of name: String) -> ClosedRange<BigInteger>? {
         if let cycle = cycle(named: name) {
             guard let lengths = lengths(of: cycle.unit) else { return nil }
             
-            let shortest = lengths.lowerBound.multipliedReportingOverflow(by: cycle.per)
-            let longest = lengths.upperBound.multipliedReportingOverflow(by: cycle.per)
-            guard !shortest.overflow, !longest.overflow else { return nil }
+            let per = BigInteger(cycle.per)
             
-            return shortest.partialValue...longest.partialValue
+            return lengths.lowerBound * per...lengths.upperBound * per
         }
-        guard let index = unitIndex(named: name), let lengths = granuleLengths()?[index] else { return nil }
+        guard let index = unitIndex(named: name) else { return nil }
+        
+        let lengths = granuleLengths(in: units.count - 1)[index]
         
         return (lengths.min() ?? 1)...(lengths.max() ?? 1)
     }
     
-    /// Each unit's granule lengths in granules of the last unit, by its number inside its parent from its `first`, or
-    /// one where all are alike. A unit counted by parent is held by a unit counted by one count, so its own granules
-    /// are alike, and a granule's length and inner order follow from its own number alone. `nil` where a length leaves
-    /// `Int`'s range.
-    func granuleLengths() -> [[Int]]? {
-        var lengths = Array(repeating: [1], count: units.count)
-        for index in units.indices.dropLast().reversed() {
+    /// Each unit's granule lengths, down to the unit at `target`, in granules of that unit, by its number inside its
+    /// parent from its `first`, or one where all are alike. A unit counted by parent is held by a unit counted by one
+    /// count, so its own granules are alike, and a granule's length and inner order follow from its own number alone.
+    func granuleLengths(in target: Int) -> [[BigInteger]] {
+        var lengths: [[BigInteger]] = Array(repeating: [1], count: target + 1)
+        for index in (0..<target).reversed() {
             let children = lengths[index + 1]
             switch units[index + 1].per {
             case let .constant(count) where children.count == 1:
-                let length = children[0].multipliedReportingOverflow(by: count)
-                guard !length.overflow else { return nil }
-                
-                lengths[index] = [length.partialValue]
+                lengths[index] = [children[0] * BigInteger(count)]
                 
             case .constant:
-                var sum = 0
-                for child in children {
-                    let next = sum.addingReportingOverflow(child)
-                    guard !next.overflow else { return nil }
-                    
-                    sum = next.partialValue
-                }
-                lengths[index] = [sum]
+                lengths[index] = [children.reduce(0, +)]
                 
             case let .byParent(counts):
-                var byNumber: [Int] = []
-                for count in counts {
-                    let length = children[0].multipliedReportingOverflow(by: count)
-                    guard !length.overflow else { return nil }
-                    
-                    byNumber.append(length.partialValue)
-                }
-                lengths[index] = byNumber
+                lengths[index] = counts.map { children[0] * BigInteger($0) }
                 
             case .none:
                 break
