@@ -82,7 +82,7 @@ struct WorldCopyTests {
         
         // Then
         #expect(sut.changes == [
-            .replaced("b", fields: [.changed("n", entities: nil)]),
+            .replaced("b", fields: [.changed("/n")]),
             .added("c"),
             .deleted("e"),
             .added("\u{E9}")
