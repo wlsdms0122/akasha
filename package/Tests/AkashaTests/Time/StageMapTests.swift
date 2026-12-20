@@ -56,6 +56,24 @@ struct StageMapTests {
         )
     ]
     
+    /// Mara is born on day 1 and leaves and comes back five times, every leaving naming no stage.
+    private static let roundTrips = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+        TimeFixture.event("ev_born", #"\#(TimeFixture.day(1)), "effects": [{"kind": "exists", "entity": "mara"}]"#)
+    ] + (1...5).flatMap { trip in
+        [
+            TimeFixture.event(
+                "ev_gone\(trip)",
+                #"\#(TimeFixture.day(2 * trip)), "effects": [\#(Self.exists(#""ends": true"#))]"#
+            ),
+            TimeFixture.event(
+                "ev_back\(trip)",
+                #"\#(TimeFixture.day(2 * trip + 1)), "effects": [\#(Self.exists(#""from": "ev_gone\#(trip)""#))]"#
+            )
+        ]
+    }
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -165,6 +183,25 @@ struct StageMapTests {
         let back = lines.first { $0.stages == ["br_a": [stages[1], stages[2]], "br_b": [stages[0]]] }
         #expect(first?.condition.atoms == pick.picking(stages[0]))
         #expect(back?.condition.atoms == pick.picking(stages[1]))
+    }
+    
+    @Test("a course whose stops may each end any of its stages has one line for every reading, whatever is picked")
+    func givesCourseLineWhereStopsAreOpen() throws {
+        // Given
+        let canon = try fixture.canon(Self.roundTrips)
+        let sut = StageMap(canon: canon, table: PointTable())
+        let stages = ["ev_born"] + (1...5).map { "ev_back\($0)" }
+        let keys = Set(stages.map { StageKey(entity: "mara", start: $0) })
+        
+        // When
+        let lines = keys.map { sut.lines(of: $0) }
+        
+        // Then
+        for read in lines {
+            #expect(read?.count == 1)
+            #expect(read?.first?.condition.isAlways == true)
+            #expect(read?.first?.stages == [nil: keys])
+        }
     }
     
     // MARK: - Public
