@@ -1,0 +1,40 @@
+{
+ "rationale": "a lived stretch of mira from the start of ev_blink to that same instant, so of no length in world time, and a year in hers: personal time has one value at an instant (AKASHA-8, Personal time), so it cannot grow over no world time and the records allow no history",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_blink",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 7,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "from": {
+       "event": "ev_blink",
+       "point": "start"
+      },
+      "to": {
+       "event": "ev_blink",
+       "point": "start"
+      },
+      "lived": {
+       "year": 1
+      }
+     }
+    ],
+    "duration": {
+     "day": 1
+    }
+   }
+  }
+ ]
+}

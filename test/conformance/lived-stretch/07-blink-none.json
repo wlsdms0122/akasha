@@ -1,0 +1,40 @@
+{
+ "rationale": "the same stretch of under an hour in mira's time, which may be none: a history has her time not grow over it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_blink",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 7,
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "from": {
+       "event": "ev_blink",
+       "point": "start"
+      },
+      "to": {
+       "event": "ev_blink",
+       "point": "start"
+      },
+      "lived": {
+       "hour": 0
+      }
+     }
+    ],
+    "duration": {
+     "day": 1
+    }
+   }
+  }
+ ]
+}

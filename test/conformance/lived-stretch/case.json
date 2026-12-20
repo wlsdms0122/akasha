@@ -37,6 +37,20 @@
     "ev_x",
     "st_x"
    ]
+  },
+  {
+   "batch": "06-blink.json",
+   "dryRun": true,
+   "status": 1,
+   "phase": "time",
+   "ids": [
+    "ev_blink"
+   ]
+  },
+  {
+   "batch": "07-blink-none.json",
+   "dryRun": true,
+   "status": 0
   }
  ]
 }
