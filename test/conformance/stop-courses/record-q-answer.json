@@ -1,0 +1,31 @@
+{
+  "end": {
+    "earliest": {
+      "day": 10,
+      "hour": 0,
+      "month": 1,
+      "year": 1
+    },
+    "latest": null
+  },
+  "record": {
+    "branches": [
+      "br_a"
+    ],
+    "id": "ev_q",
+    "summary": "s",
+    "time": {
+      "after": "ev_born"
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 10,
+      "hour": 0,
+      "month": 1,
+      "year": 1
+    },
+    "latest": null
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "rationale": "ev_q in br_a falls on day 5, when mara's mood in her first stage is still sad",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "branches": [
+     "br_a"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    }
+   }
+  }
+ ]
+}
