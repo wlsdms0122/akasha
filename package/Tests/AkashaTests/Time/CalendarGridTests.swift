@@ -105,9 +105,26 @@ struct CalendarGridTests {
         #expect(positions == [1, 2, nil, nil])
     }
     
+    @Test("the repeating unit is the deepest whose granules are alike, as those of every unit above it are")
+    func findsRepeatingUnit() throws {
+        // Given
+        let sut = try grid(TimeFixture.vast)
+        let civil = try grid()
+        
+        // When
+        let toDays = sut.repeatingLevel(through: 4)
+        let toAeons = sut.repeatingLevel(through: 1)
+        let toHours = civil.repeatingLevel(through: 3)
+        
+        // Then
+        #expect(toDays == 2)
+        #expect(toAeons == 1)
+        #expect(toHours == 0)
+    }
+    
     // MARK: - Public
     // MARK: - Private
-    private func grid() throws -> CalendarGrid {
-        CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+    private func grid(_ text: String = TimeFixture.calendar) throws -> CalendarGrid {
+        CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
     }
 }

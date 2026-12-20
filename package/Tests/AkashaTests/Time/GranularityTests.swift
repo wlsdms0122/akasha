@@ -79,9 +79,27 @@ struct GranularityTests {
         #expect(days.lattice == Lattice(step: 24, phase: 0))
     }
     
+    @Test("a filter searches one parent's granules, where an integer names how many parents there are")
+    func searchesOneParent() throws {
+        // Given
+        let grid = try grid(TimeFixture.vast)
+        let sut = Granularity(grid: grid, unit: .chain(level: 3), filter: GranuleFilter(leastChildren: 31))
+        let none = Granularity(grid: grid, unit: .chain(level: 3), filter: GranuleFilter(leastChildren: 32))
+        
+        // When
+        let ceil = sut.ceil(1)
+        let floor = sut.floor(58)
+        let missing = none.ceil(1)
+        
+        // Then
+        #expect(ceil == 59)
+        #expect(floor == 0)
+        #expect(missing == nil)
+    }
+    
     // MARK: - Public
     // MARK: - Private
-    private func grid() throws -> CalendarGrid {
-        CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+    private func grid(_ text: String = TimeFixture.calendar) throws -> CalendarGrid {
+        CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
     }
 }

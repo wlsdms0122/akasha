@@ -29,6 +29,14 @@ struct TimeFixture {
                    {"name": "court_evening", "of": "court_day", "from": 18, "to": 20}],
          "base": {"calendar": "cal", "unit": "hour", "count": 1}, "start": {"year": 1, "month": 1, "day": 1}}
         """#
+    /// A calendar whose aeons and years hold as many granules as an integer names, over three months of 31, 28 and
+    /// 31 days: the granules of each unit down to the year are alike, and months differ.
+    static let vast = #"""
+        {"type": "calendar", "id": "vast",
+         "units": [{"name": "epoch"}, {"name": "aeon", "per": 9007199254740991},
+                   {"name": "year", "per": 9007199254740991}, {"name": "month", "per": 3},
+                   {"name": "day", "per": [31, 28, 31]}]}
+        """#
     
     private let parser = JSONParser()
     

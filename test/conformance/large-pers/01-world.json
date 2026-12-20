@@ -1,0 +1,136 @@
+{
+ "rationale": "a calendar whose aeons and years hold as many granules as an integer names, with a range of days after an event, a daily recurrence, one every one or two months, and an occurrence of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "epoch"
+     },
+     {
+      "name": "aeon",
+      "per": 9007199254740991
+     },
+     {
+      "name": "year",
+      "per": 9007199254740991
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": {
+     "at": {
+      "epoch": 1,
+      "aeon": 1,
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "least": {
+       "day": 1
+      },
+      "most": {
+       "day": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_d",
+    "summary": "s",
+    "first": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "day": 0
+     }
+    },
+    "every": {
+     "day": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_m",
+    "summary": "s",
+    "first": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "day": 0
+     }
+    },
+    "every": {
+     "least": {
+      "month": 1
+     },
+     "most": {
+      "month": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_o",
+    "summary": "s",
+    "time": {
+     "at": {
+      "epoch": 1,
+      "aeon": 1,
+      "year": 1,
+      "month": 3,
+      "day": 1
+     }
+    },
+    "occurrence_of": "rc_m"
+   }
+  }
+ ]
+}

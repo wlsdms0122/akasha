@@ -1,0 +1,50 @@
+{
+  "end": {
+    "earliest": {
+      "aeon": 1,
+      "day": 2,
+      "epoch": 1,
+      "month": 1,
+      "year": 1
+    },
+    "latest": {
+      "aeon": 1,
+      "day": 3,
+      "epoch": 1,
+      "month": 1,
+      "year": 1
+    }
+  },
+  "record": {
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+      "after": "ev_a",
+      "offset": {
+        "least": {
+          "day": 1
+        },
+        "most": {
+          "day": 2
+        }
+      }
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "aeon": 1,
+      "day": 2,
+      "epoch": 1,
+      "month": 1,
+      "year": 1
+    },
+    "latest": {
+      "aeon": 1,
+      "day": 3,
+      "epoch": 1,
+      "month": 1,
+      "year": 1
+    }
+  }
+}
