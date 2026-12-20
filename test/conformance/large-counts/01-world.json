@@ -1,0 +1,90 @@
+{
+ "rationale": "events in the first and last years an integer names, one lasting that many years from year 1, and one that many years after its end: their hours pass Int's range",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_far",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 9007199254740991
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_early",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": -9007199254740991
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_long",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1
+     }
+    },
+    "duration": {
+     "year": 9007199254740991
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "s",
+    "time": {
+     "after": "ev_long",
+     "offset": {
+      "year": 9007199254740991
+     }
+    }
+   }
+  }
+ ]
+}

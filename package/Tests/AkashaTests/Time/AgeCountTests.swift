@@ -18,8 +18,8 @@ struct AgeCountTests {
         let sut = AgeCount(length: 10, first: 1, granularity: nil, calendarOrigin: 0)
         
         // When
-        let first = try sut.distances(at: 1)
-        let third = try sut.distances(at: 3)
+        let first = sut.distances(at: 1)
+        let third = sut.distances(at: 3)
         
         // Then
         #expect(first == 0..<10)
@@ -32,24 +32,22 @@ struct AgeCountTests {
         let sut = AgeCount(length: 10, first: 1, granularity: nil, calendarOrigin: 0)
         
         // When
-        let below = try sut.distances(at: 0)
+        let below = sut.distances(at: 0)
         
         // Then
         #expect(below == nil)
     }
     
-    @Test("an age whose distances leave Int's range throws")
-    func overflowThrows() {
+    @Test("an age whose distances pass Int's range has them exactly")
+    func distancesPastIntsRange() {
         // Given
-        let sut = AgeCount(length: Int.max, first: 0, granularity: nil, calendarOrigin: 0)
+        let sut = AgeCount(length: BigInteger(Int.max), first: 0, granularity: nil, calendarOrigin: 0)
         
         // When
-        let thrown = #expect(throws: TimeOverflow.self) {
-            try sut.distances(at: 2)
-        }
+        let distances = sut.distances(at: 2)
         
         // Then
-        #expect(thrown != nil)
+        #expect(distances == BigInteger(Int.max) * 2..<BigInteger(Int.max) * 3)
     }
     
     // MARK: - Public

@@ -367,7 +367,7 @@ struct StageWindowTests {
                     .difference(from: upper, to: lower, most: Bound(0)),
                     isLowerFree
                         ? .difference(from: free, to: 0, most: Bound(0))
-                        : .difference(from: 0, to: free, most: Bound(cap))
+                        : .difference(from: 0, to: free, most: Bound(BigInteger(cap)))
                 ]
                 let none = sut.emptiness(reader: reader)
                 let constraints = [TimeConstraint(pins + held)] + none.constraints
@@ -593,20 +593,17 @@ struct StageWindowTests {
             return !windows.contains { max(lower, $0.lowerBound) < min(upper, $0.upperBound) }
         }
         
-        return DistanceRange(least: missing.min().map { Bound($0) }, most: missing.max().map { Bound($0) })
+        return DistanceRange(
+            least: missing.min().map { Bound(BigInteger($0)) },
+            most: missing.max().map { Bound(BigInteger($0)) }
+        )
     }
     
     /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.
     private func reader(_ table: PointTable) throws -> TimeFormReader {
         let canon = try fixture.canon([TimeFixture.calendar, TimeFixture.court])
-        guard
-            let reference = canon.record("cal")?.calendar,
-            let grid = CalendarGrid(calendar: reference, tick: 1),
-            let calendar = canon.record("court")?.calendar,
-            let court = CalendarGrid(calendar: calendar, tick: 1)
-        else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try #require(canon.record("cal")?.calendar), tick: 1)
+        let court = CalendarGrid(calendar: try #require(canon.record("court")?.calendar), tick: 1)
         
         return TimeFormReader(
             table: table,
@@ -632,7 +629,7 @@ struct StageWindowTests {
     
     /// The union of windows the form `text` names.
     private func union(of text: String, reader: TimeFormReader) throws -> WindowUnion? {
-        try time(text).forms.compactMap { try reader.union(of: $0) }.first
+        try time(text).forms.compactMap { reader.union(of: $0) }.first
     }
     
     /// Whether a placement meets every one of `constraints`.
@@ -643,8 +640,8 @@ struct StageWindowTests {
     /// The atoms that place `node` at `instant`.
     private func pin(_ node: Int, at instant: Int) -> [TimeAtom] {
         [
-            .difference(from: 0, to: node, most: Bound(instant)),
-            .difference(from: node, to: 0, most: Bound(-instant))
+            .difference(from: 0, to: node, most: Bound(BigInteger(instant))),
+            .difference(from: node, to: 0, most: Bound(BigInteger(-instant)))
         ]
     }
     
@@ -707,7 +704,7 @@ struct StageWindowTests {
     private func isMet(_ formula: TimeFormula, _ values: [Int]) -> Bool {
         switch formula {
         case let .atom(.difference(from, to, most)):
-            let distance = values[to] - values[from]
+            let distance = BigInteger(values[to] - values[from])
             
             return most.isStrict ? distance < most.value : distance <= most.value
             

@@ -18,9 +18,7 @@ struct FoundNetworksTests {
     @Test("a network with the same bounds is found only where it rounds by the same atoms")
     func comparesRoundedAtoms() throws {
         // Given
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
         let days = Granularity(grid: grid, unit: .chain(level: 2))
         let pinned: [TimeAtom] = [
             .difference(from: 0, to: 1, most: Bound(0)),

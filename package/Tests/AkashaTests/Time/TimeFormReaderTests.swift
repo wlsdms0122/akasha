@@ -56,7 +56,7 @@ struct TimeFormReaderTests {
         let sut = try reader(table)
         
         // When
-        let granule = try sut.granule(of: try timeForm(form), atOrAfterUnitOf: try self.span(span))
+        let granule = sut.granule(of: try timeForm(form), atOrAfterUnitOf: try self.span(span))
         
         // Then
         #expect((granule != nil) == isNaming)
@@ -69,7 +69,7 @@ struct TimeFormReaderTests {
         let sut = try reader(table)
         
         // When
-        let granule = try sut.granule(
+        let granule = sut.granule(
             of: try timeForm(#"{"at": {"year": 1, "month": 2, "day": 3}}"#),
             atOrAfterUnitOf: try span(#"{"month": 1}"#)
         )
@@ -108,7 +108,7 @@ struct TimeFormReaderTests {
         let point = table.makeNode()
         
         // When
-        let window = try sut.window(of: granule, at: start)
+        let window = sut.window(of: granule, at: start)
         
         // Then
         let atoms = pin(start, at: 4 * 24) + window.membership(of: point)
@@ -130,13 +130,13 @@ struct TimeFormReaderTests {
         let grid = granule.frame.grid
         
         // When
-        let month = try sut.granule(
-            placing: try SpanMeasure(try span(#"{"month": 1}"#), in: grid, isOrdinal: false),
+        let month = sut.granule(
+            placing: SpanMeasure(try span(#"{"month": 1}"#), in: grid, isOrdinal: false),
             .after,
             from: granule
         )
-        let year = try sut.granule(
-            placing: try SpanMeasure(try span(#"{"year": 1}"#), in: grid, isOrdinal: false),
+        let year = sut.granule(
+            placing: SpanMeasure(try span(#"{"year": 1}"#), in: grid, isOrdinal: false),
             .after,
             from: granule
         )
@@ -155,8 +155,8 @@ struct TimeFormReaderTests {
         let point = table.makeNode()
         
         // When
-        let month = try sut.granule(holding: point, inUnitOf: try span(#"{"month": 1}"#))
-        let week = try sut.granule(holding: point, inUnitOf: try span(#"{"week": 1}"#))
+        let month = sut.granule(holding: point, inUnitOf: try span(#"{"month": 1}"#))
+        let week = sut.granule(holding: point, inUnitOf: try span(#"{"week": 1}"#))
         
         // Then
         let atoms = pin(point, at: 1000) + month.definitions + week.definitions
@@ -206,7 +206,7 @@ struct TimeFormReaderTests {
         let listed = pieces(shared)
         let period = try #require(shared.first?.granularity.lattice).step
         #expect(
-            hours.map { hour in listed.contains { $0.contains(hour % period) } }
+            hours.map { hour in listed.contains { $0.contains(BigInteger(hour) % period) } }
                 == hours.map { hour in windows.contains { $0.contains(hour) } }
         )
     }
@@ -261,15 +261,15 @@ struct TimeFormReaderTests {
         let limits = ResourceLimits([.periodWindows: 10])
         
         // When
-        let shared = try ResourceLimits.$current.withValue(limits) { try sut.intersection(of: unions) }
+        let shared = ResourceLimits.$current.withValue(limits) { sut.intersection(of: unions) }
         
         // Then
         #expect(shared == nil)
         #expect(limits.reached == [.periodWindows])
     }
     
-    @Test("unions whose common period passes Int's range are not read, and period_windows is reached")
-    func leavesUnionsPastIntUnread() throws {
+    @Test("unions with more windows than period_windows over a common period past Int's range are not read")
+    func leavesUnionsPastWindowsUnread() throws {
         // Given
         let table = PointTable()
         let sut = try reader(table)
@@ -287,7 +287,7 @@ struct TimeFormReaderTests {
         let limits = ResourceLimits()
         
         // When
-        let shared = try ResourceLimits.$current.withValue(limits) { try sut.intersection(of: unions) }
+        let shared = ResourceLimits.$current.withValue(limits) { sut.intersection(of: unions) }
         
         // Then
         #expect(shared == nil)
@@ -320,14 +320,8 @@ struct TimeFormReaderTests {
     /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.
     private func reader(_ table: PointTable) throws -> TimeFormReader {
         let canon = try fixture.canon([TimeFixture.calendar, TimeFixture.court])
-        guard
-            let reference = canon.record("cal")?.calendar,
-            let grid = CalendarGrid(calendar: reference, tick: 1),
-            let calendar = canon.record("court")?.calendar,
-            let court = CalendarGrid(calendar: calendar, tick: 1)
-        else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try #require(canon.record("cal")?.calendar), tick: 1)
+        let court = CalendarGrid(calendar: try #require(canon.record("court")?.calendar), tick: 1)
         
         return TimeFormReader(
             table: table,
@@ -357,7 +351,7 @@ struct TimeFormReaderTests {
     }
     
     /// The windows of unions each one window per granule from its start, as instants from the granule's start.
-    private func pieces(_ unions: [WindowUnion]) -> [Range<Int>] {
+    private func pieces(_ unions: [WindowUnion]) -> [Range<BigInteger>] {
         unions.compactMap { union in
             guard case let .part(from, to, false) = union.edges else { return nil }
             
@@ -378,8 +372,8 @@ struct TimeFormReaderTests {
     
     private func pin(_ node: Int, at instant: Int) -> [TimeAtom] {
         [
-            .difference(from: 0, to: node, most: Bound(instant)),
-            .difference(from: node, to: 0, most: Bound(-instant))
+            .difference(from: 0, to: node, most: Bound(BigInteger(instant))),
+            .difference(from: node, to: 0, most: Bound(BigInteger(-instant)))
         ]
     }
     
@@ -389,7 +383,7 @@ struct TimeFormReaderTests {
             .distance(from: 0, to: node)
     }
     
-    private func exactly(_ instant: Int) -> DistanceRange {
+    private func exactly(_ instant: BigInteger) -> DistanceRange {
         DistanceRange(least: Bound(instant), most: Bound(instant))
     }
 }

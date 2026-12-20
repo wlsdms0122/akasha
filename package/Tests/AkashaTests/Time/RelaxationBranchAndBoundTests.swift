@@ -156,9 +156,7 @@ struct RelaxationBranchAndBoundTests {
     // MARK: - Private
     /// The ticks and the pairs of `calendar`.
     private func granularities() throws -> [Granularity] {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(Self.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
+        let grid = CalendarGrid(calendar: try fixture.calendar(Self.calendar), tick: 1)
         
         return [Granularity(grid: grid, unit: .chain(level: 2)), Granularity(grid: grid, unit: .chain(level: 1))]
     }
@@ -166,7 +164,10 @@ struct RelaxationBranchAndBoundTests {
     /// Nodes 1 to `nodes` at 0 to `most` after node 0.
     private static func within(_ most: Int, nodes: Int) -> [TimeAtom] {
         (1...nodes).flatMap { node -> [TimeAtom] in
-            [.difference(from: node, to: 0, most: Bound(0)), .difference(from: 0, to: node, most: Bound(most))]
+            [
+                .difference(from: node, to: 0, most: Bound(0)),
+                .difference(from: 0, to: node, most: Bound(BigInteger(most)))
+            ]
         }
     }
     
@@ -181,7 +182,7 @@ struct RelaxationBranchAndBoundTests {
         let kinds = (0..<count).map { _ in Int.random(in: 0...1, using: &generator) }
         let node = { (generator: inout SeededGenerator) in Int.random(in: 0...count, using: &generator) }
         let bound = { (generator: inout SeededGenerator) in
-            Bound(Int.random(in: -6...6, using: &generator), isStrict: Bool.random(using: &generator))
+            Bound(BigInteger(Int.random(in: -6...6, using: &generator)), isStrict: Bool.random(using: &generator))
         }
         var atoms = within(12, nodes: count)
         atoms += kinds.enumerated().map { .alignment(node: $0.offset + 1, origin: 0, granularities[$0.element]) }
@@ -192,7 +193,7 @@ struct RelaxationBranchAndBoundTests {
             let sides = Int.random(in: 0...2, using: &generator)
             let least = bound(&generator)
             let isEqual = Bool.random(using: &generator)
-            let top = isEqual ? least.value : Int.random(in: least.value...6, using: &generator)
+            let top = isEqual ? least.value : BigInteger(Int.random(in: Int(least.value)...6, using: &generator))
             let most = isEqual ? Bound(top) : Bound(top, isStrict: Bool.random(using: &generator))
             atoms.append(.link(DifferenceLink(
                 from: node(&generator),
@@ -241,8 +242,8 @@ struct RelaxationBranchAndBoundTests {
         for (from, to) in system.read where !placements.isEmpty {
             let distances = placements.map { $0[to] - $0[from] }
             let expected = DistanceRange(
-                least: distances.min().map { Bound($0) },
-                most: distances.max().map { Bound($0) }
+                least: distances.min().map { Bound(BigInteger($0)) },
+                most: distances.max().map { Bound(BigInteger($0)) }
             )
             let distance = settled.distance(from: from, to: to)
             if distance != expected {
@@ -281,7 +282,9 @@ struct RelaxationBranchAndBoundTests {
         }
     }
     
-    private static func isWithin(_ value: Int, most: Bound) -> Bool {
-        value < most.value || value == most.value && !most.isStrict
+    private static func isWithin(_ difference: Int, most: Bound) -> Bool {
+        let value = BigInteger(difference)
+        
+        return value < most.value || value == most.value && !most.isStrict
     }
 }

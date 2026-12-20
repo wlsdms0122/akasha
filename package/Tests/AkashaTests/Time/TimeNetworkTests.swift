@@ -399,7 +399,7 @@ struct TimeNetworkTests {
                 let from = 1 + next(below: 4)
                 let to = 1 + (from + next(below: 3)) % 4
                 
-                let most = Bound(next(below: 21) - 10, isStrict: next(below: 2) == 0)
+                let most = Bound(BigInteger(next(below: 21) - 10), isStrict: next(below: 2) == 0)
                 
                 return [.difference(from: from, to: to, most: most)]
             }))
@@ -432,13 +432,13 @@ struct TimeNetworkTests {
             
             return [
                 TimeConstraint([
-                    .difference(from: node - 1, to: node, most: Bound(width)),
+                    .difference(from: node - 1, to: node, most: Bound(BigInteger(width))),
                     .difference(from: node, to: node - 1, most: Bound(0))
                 ]),
                 TimeConstraint(alternatives: [0, width].map { step in
                     [
-                        .difference(from: node - 1, to: node, most: Bound(step)),
-                        .difference(from: node, to: node - 1, most: Bound(-step))
+                        .difference(from: node - 1, to: node, most: Bound(BigInteger(step))),
+                        .difference(from: node, to: node - 1, most: Bound(BigInteger(-step)))
                     ]
                 })
             ]
@@ -450,7 +450,7 @@ struct TimeNetworkTests {
         let result = ResourceLimits.$current.withValue(limits) { sut.solutions().distance(from: 0, to: links) }
         
         // Then
-        #expect(result == DistanceRange(least: Bound(0), most: Bound((1 << links) - 1)))
+        #expect(result == DistanceRange(least: Bound(0), most: Bound(BigInteger((1 << links) - 1))))
         #expect(limits.reached.isEmpty)
     }
     
@@ -466,14 +466,14 @@ struct TimeNetworkTests {
                 TimeConstraint([.difference(from: node, to: node - 1, most: Bound(0))]),
                 TimeConstraint(alternatives: [0, width].map { step in
                     [
-                        .difference(from: node - 1, to: node, most: Bound(step)),
-                        .difference(from: node, to: node - 1, most: Bound(-step))
+                        .difference(from: node - 1, to: node, most: Bound(BigInteger(step))),
+                        .difference(from: node, to: node - 1, most: Bound(BigInteger(-step)))
                     ]
                 })
             ]
         }
         constraints.append(TimeConstraint(alternatives: [budget, budget - 1].map { most in
-            [.difference(from: 0, to: links, most: Bound(most))]
+            [.difference(from: 0, to: links, most: Bound(BigInteger(most)))]
         }))
         let sut = TimeNetwork(nodeCount: links + 1, constraints: constraints)
         let limits = ResourceLimits([.visits: 3_000])
@@ -484,7 +484,7 @@ struct TimeNetworkTests {
         // Then
         #expect(limits.reached == [.visits])
         #expect(result?.least == Bound(0))
-        #expect(result?.most.map { !$0.isTighter(than: Bound(budget)) } == true)
+        #expect(result?.most.map { !$0.isTighter(than: Bound(BigInteger(budget))) } == true)
     }
     
     @Test("A search branching on thousands of choices, each in the last, finds a placement", .timeLimit(.minutes(1)))

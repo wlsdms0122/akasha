@@ -12,7 +12,7 @@ struct TimePhaseTests {
     private static let mara = #"{"type": "entity", "id": "mara", "kind": "person"}"#
     
     /// Times whose numbers leave `Int`'s range, which no placement meets.
-    private static let overflows = [
+    private static let largeCounts = [
         #""time": {"at": {"year": 9007199254740991}}"#,
         #""time": {"at": {"year": -9007199254740991}}"#,
         #""time": {"at": {"year": 1}}, "duration": {"year": 9007199254740991}"#,
@@ -47,8 +47,8 @@ struct TimePhaseTests {
         #expect(range.latest == fixture.date(1, 1, 3, 23))
     }
     
-    @Test("a number past Int's range admits no history, and only its record is in the set", arguments: overflows)
-    func refusesOverflows(fields: String) throws {
+    @Test("granule counts past Int's range are counted exactly and leave a history", arguments: largeCounts)
+    func acceptsLargeCounts(fields: String) throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon([
             TimeFixture.calendar,
@@ -57,10 +57,8 @@ struct TimePhaseTests {
         ]))
         
         // When
-        let refusal = #expect(throws: PhaseRefusal<TimeReason>.self) { try sut.history() }
-        
         // Then
-        #expect(refusal?.reasons.map(\.id) == ["ev_a"])
+        #expect(throws: Never.self) { try sut.history() }
     }
     
     @Test("a world whose calendars have no age makes no node or constraint to count ages from")

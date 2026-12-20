@@ -71,7 +71,7 @@ struct StageCoverTests {
     private func isMet(_ formula: TimeFormula, _ values: [Int]) -> Bool {
         switch formula {
         case let .atom(.difference(from, to, most)):
-            let distance = values[to] - values[from]
+            let distance = BigInteger(values[to] - values[from])
             
             return most.isStrict ? distance < most.value : distance <= most.value
             

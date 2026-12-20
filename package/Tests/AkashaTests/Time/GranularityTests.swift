@@ -19,11 +19,11 @@ struct GranularityTests {
         let sut = Granularity(grid: try grid(), unit: .chain(level: 1))
         
         // When
-        let floor = try sut.floor(800)
-        let ceil = try sut.ceil(745)
-        let onStart = try sut.ceil(744)
-        let strictCeil = try sut.ceil(744, isStrict: true)
-        let strictFloor = try sut.floor(744, isStrict: true)
+        let floor = sut.floor(800)
+        let ceil = sut.ceil(745)
+        let onStart = sut.ceil(744)
+        let strictCeil = sut.ceil(744, isStrict: true)
+        let strictFloor = sut.floor(744, isStrict: true)
         
         // Then
         #expect(floor == 744)
@@ -39,9 +39,9 @@ struct GranularityTests {
         let sut = Granularity(grid: try grid(), unit: .chain(level: 1), filter: GranuleFilter(leastChildren: 31))
         
         // When
-        let ceil = try sut.ceil(745)
-        let floor = try sut.floor(1415)
-        let next = try sut.next(1416)
+        let ceil = sut.ceil(745)
+        let floor = sut.floor(1415)
+        let next = sut.next(1416)
         
         // Then
         #expect(ceil == 1416)
@@ -55,8 +55,8 @@ struct GranularityTests {
         let sut = Granularity(grid: try grid(), unit: .cycle(level: 2, per: 7, startIndex: 0))
         
         // When
-        let ceil = try sut.ceil(1)
-        let floor = try sut.floor(-1)
+        let ceil = sut.ceil(1)
+        let floor = sut.floor(-1)
         
         // Then
         #expect(ceil == 168)
@@ -71,7 +71,7 @@ struct GranularityTests {
         let sut = Granularity(grid: try grid(), unit: .chain(level: 1))
         
         // When
-        let lengths = try sut.lengths()
+        let lengths = sut.lengths()
         
         // Then
         #expect(lengths == 672...744)
@@ -82,10 +82,6 @@ struct GranularityTests {
     // MARK: - Public
     // MARK: - Private
     private func grid() throws -> CalendarGrid {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
-        
-        return grid
+        CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
     }
 }

@@ -96,7 +96,7 @@ struct TrailedChoicesTests {
     /// A choice of a difference from node 0 to each node, at most the node itself; with `isDefinition`, a definition.
     private static func choice(_ nodes: Int..., isDefinition: Bool = false) -> SearchChoice {
         SearchChoice(
-            nodes.map { .atom(.difference(from: 0, to: $0, most: Bound($0))) },
+            nodes.map { .atom(.difference(from: 0, to: $0, most: Bound(BigInteger($0)))) },
             isDefinition: isDefinition
         )
     }

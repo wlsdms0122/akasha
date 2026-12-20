@@ -121,10 +121,6 @@ struct TimeConstraintTests {
     }
     
     private func grid() throws -> CalendarGrid {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
-        
-        return grid
+        CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
     }
 }

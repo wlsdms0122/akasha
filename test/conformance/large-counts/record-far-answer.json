@@ -1,0 +1,40 @@
+{
+  "end": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 9007199254740991
+    },
+    "latest": {
+      "day": 31,
+      "hour": 23,
+      "month": 3,
+      "year": 9007199254740991
+    }
+  },
+  "record": {
+    "id": "ev_far",
+    "summary": "s",
+    "time": {
+      "at": {
+        "year": 9007199254740991
+      }
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 1,
+      "hour": 0,
+      "month": 1,
+      "year": 9007199254740991
+    },
+    "latest": {
+      "day": 31,
+      "hour": 23,
+      "month": 3,
+      "year": 9007199254740991
+    }
+  }
+}

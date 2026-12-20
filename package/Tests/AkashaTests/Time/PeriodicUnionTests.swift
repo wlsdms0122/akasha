@@ -24,7 +24,7 @@ struct PeriodicUnionTests {
         )
         
         // When
-        let windows = try sut.windows(from: 24, to: 72)
+        let windows = sut.windows(from: 24, to: 72)
         
         // Then
         #expect(windows.map { $0.start..<$0.end } == [21..<28, 45..<52, 69..<76])
@@ -41,7 +41,7 @@ struct PeriodicUnionTests {
         )
         
         // When
-        let windows = try sut.windows(from: 24, to: 72)
+        let windows = sut.windows(from: 24, to: 72)
         
         // Then
         #expect(windows.map { $0.start..<$0.end } == [26..<33, 50..<57])
@@ -66,7 +66,7 @@ struct PeriodicUnionTests {
         )
         
         // When
-        let windows = try sut.windows(from: 744, to: 1416)
+        let windows = sut.windows(from: 744, to: 1416)
         
         // Then
         #expect(windows.map { $0.start..<$0.end } == [746..<753])
@@ -84,7 +84,7 @@ struct PeriodicUnionTests {
         )
         
         // When
-        let count = try sut.windowCount(over: 2160)
+        let count = sut.windowCount(over: 2160)
         
         // Then
         #expect(count == 93)
@@ -93,10 +93,6 @@ struct PeriodicUnionTests {
     // MARK: - Public
     // MARK: - Private
     private func grid() throws -> CalendarGrid {
-        guard let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1) else {
-            throw TimeOverflow()
-        }
-        
-        return grid
+        CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
     }
 }
