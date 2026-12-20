@@ -355,6 +355,11 @@ struct StageMap {
         pickedStops.reading(constraint)
     }
     
+    /// Where the stop node of a reading lies at a stop, so that instants lie past it (`PickedStopTable`).
+    func lying(_ stop: Int) -> TimeConstraint {
+        pickedStops.lying(stop)
+    }
+    
     /// Whether the event holds exactly one start or stop of the entity, which gives the stage a reference there means.
     func fixesStage(of entity: String, at event: String) -> Bool {
         (starts[event]?[entity] == nil) != (stops[event]?[entity] == nil)

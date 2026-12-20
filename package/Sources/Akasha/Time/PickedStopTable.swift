@@ -22,6 +22,11 @@ struct PickedStopTable {
         return TimeConstraint(formula: reading(constraint.formula), defined: constraint.defined)
     }
     
+    /// Where the stop node lies at a stop: where the stop is picked for its stage, and always for a node not in it.
+    func lying(_ node: Int) -> TimeConstraint {
+        stops[node].map { TimeConstraint(formula: $0.picked) } ?? .always
+    }
+    
     // MARK: - Private
     private func reading(_ formula: TimeFormula) -> TimeFormula {
         switch formula {
