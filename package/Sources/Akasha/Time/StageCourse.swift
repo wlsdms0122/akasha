@@ -10,8 +10,8 @@
 struct StageCourse {
     // MARK: - Property
     /// By branch and then stage, the line of the stage's reading there; `nil` where the stages are not one course: a
-    /// reading in some branch reaches no root or more than one, or a root continues a stop of several stages or of a
-    /// stage on its line already.
+    /// stage starts `from` several stops or two stages sharing a branch start `from` one, a reading in some branch
+    /// reaches no root or more than one, or a root continues a stop of several stages or of a stage on its line.
     let lines: [String?: [StageKey: [String?: Set<StageKey>]]]?
     
     // MARK: - Initializer
@@ -36,6 +36,26 @@ struct StageCourse {
             }
             
             return held.count == 1 ? (branch: held[0], stages: candidates[stop] ?? []) : (branch: branch, stages: [])
+        }
+        
+        var continuing: [String: [[String?]]] = [:]
+        for (key, stops) in froms {
+            for stop in stops {
+                continuing[stop, default: []].append(key.start.flatMap { holders[$0] } ?? [])
+            }
+        }
+        let mayMerge = froms.values.contains { $0.count > 1 }
+        let maySplit = continuing.values.contains { held in
+            held.indices.contains { index in
+                held[(index + 1)...].contains { other in other.contains { held[index].contains($0) } }
+            }
+        }
+        guard
+            !mayMerge,
+            !maySplit
+        else {
+            self.lines = nil
+            return
         }
         
         var lines: [String?: [StageKey: [String?: Set<StageKey>]]] = [:]

@@ -79,6 +79,7 @@ struct StageMap {
         var named: [String: [(event: String, stage: String?)]] = [:]
         var continued: [String: [String: Set<String>]] = [:]
         var froms: [StageKey: [String]] = [:]
+        var fromsOfEntity: [String: [StageKey: [String]]] = [:]
         var continuations: [String: [String: [StageKey]]] = [:]
         var holders: [String: [String?]] = [:]
         var stopFields: [String: [String: JSONPointer]] = [:]
@@ -110,6 +111,7 @@ struct StageMap {
                         continuations[stop, default: [:]][entity, default: []].append(key)
                     }
                     froms[key] = from
+                    fromsOfEntity[entity, default: [:]][key] = from
                 }
             }
         }
@@ -129,6 +131,7 @@ struct StageMap {
         var stops: [String: [String: [StageKey]]] = [:]
         var stopPicks: [String: [String: StagePick]] = [:]
         var stopChoices: [String: [String: [[String: StageKey]]]] = [:]
+        var candidatesOfEntity: [String: [String: [StageKey]]] = [:]
         var lags: [String?: [String: [String: Int]]] = [:]
         var stopped: [String?: Set<StageKey>] = [:]
         for entity in entities {
@@ -161,6 +164,7 @@ struct StageMap {
             for (event, choices) in chosen.choices {
                 let candidates = chosen.candidates[event] ?? []
                 stops[event, default: [:]][entity] = candidates
+                candidatesOfEntity[entity, default: [:]][event] = candidates
                 stopChoices[event, default: [:]][entity] = choices
                 if candidates.count > 1, let field = stopFields[event]?[entity] {
                     let node = picks.node(at: event, field: field)
@@ -215,24 +219,15 @@ struct StageMap {
         for entity in entities {
             let stages = stagesOfEntity[entity] ?? []
             let laterStages = stages.filter { froms[$0] != nil }
-            let isSplit = (continued[entity] ?? [:]).values.contains { starts in
-                let held = starts.sorted().map { holders[$0] ?? [] }
-                
-                return held.indices.contains { index in
-                    held[(index + 1)...].contains { other in other.contains { held[index].contains($0) } }
-                }
-            }
-            let ofEntity = froms.filter { $0.key.entity == entity }
-            let candidates = stops.compactMapValues { $0[entity] }
-            let course = isSplit || laterStages.contains(where: { (froms[$0]?.count ?? 0) > 1 })
-                ? nil
-                : StageCourse(
-                    stages: stages,
-                    branches: branches,
-                    froms: ofEntity,
-                    candidates: candidates,
-                    holders: holders
-                ).lines
+            let ofEntity = fromsOfEntity[entity] ?? [:]
+            let candidates = candidatesOfEntity[entity] ?? [:]
+            let course = StageCourse(
+                stages: stages,
+                branches: branches,
+                froms: ofEntity,
+                candidates: candidates,
+                holders: holders
+            ).lines
             if let course {
                 linesOfEntity[entity] = course.mapValues { lines in
                     lines.mapValues { [StageLine(condition: .always, stages: $0)] }
