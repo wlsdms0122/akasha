@@ -5,9 +5,9 @@
 
 /// The stages of the world's entities and the nodes of their readings, read once from every record's `exists` effects,
 /// so the constraints each record makes name the same nodes. A reading is a stage read in one branch, its stop and
-/// origin nodes of its own. Where each start is `from` one stop of one stage and no stop is continued twice, the
-/// readings that reach one root are one course, each on the line of every other; else `StageGraph` reads each line,
-/// one for each choice of stages. Rank nodes keep a reading out of its own predecessors.
+/// origin nodes of its own. Where no stage may split or merge, the readings that reach one root are one course, each on
+/// the line of every other; where they may, or a course's line hangs on the stage a stop is picked for, `StageGraph`
+/// reads each line, one for each choice of stages. Rank nodes keep a reading out of its own predecessors.
 struct StageMap {
     // MARK: - Property
     /// A placement of a node in a stage (`placements(at:in:orderedWith:)`), with the lived stretch it lies inside, none
@@ -49,9 +49,9 @@ struct StageMap {
     /// By branch and then stage, the rank node of the stage's reading there, for an entity whose stages may continue
     /// themselves.
     private let ranks: [String?: [StageKey: Int]]
-    /// By entity whose stages may split or merge, the lines of its readings by branch and stage (`StageGraph`), each
+    /// By entity whose stages are not one course, the lines of its readings by branch and stage (`StageGraph`), each
     /// where the stops it is read over are picked for the stages that give it.
-    private let graphLines: [String: [String?: [StageKey: [StageLine]]]]
+    private var graphLines: [String: [String?: [StageKey: [StageLine]]]]
     /// By event and then entry index, the lived stretch of each participant entry with `lived`.
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
@@ -235,20 +235,16 @@ struct StageMap {
                     held[(index + 1)...].contains { other in other.contains { held[index].contains($0) } }
                 }
             }
-            let isCourse = !isSplit && laterStages.allSatisfy { later in
-                let from = froms[later] ?? []
-                
-                return from.count == 1 && stops[from[0]]?[entity]?.count == 1
-            }
-            if !isCourse {
-                let graph = StageGraph(
+            if isSplit || laterStages.contains(where: { (froms[$0]?.count ?? 0) > 1 }) {
+                graphLines[entity] = Self.graphLines(
+                    of: entity,
                     stages: stages,
                     branches: branches,
-                    froms: froms.filter { $0.key.entity == entity },
-                    candidates: stops.compactMapValues { $0[entity] },
-                    holders: holders
+                    froms: froms,
+                    stops: stops,
+                    holders: holders,
+                    picks: stopPicks
                 )
-                graphLines[entity] = Self.lines(of: graph, picks: stopPicks.compactMapValues { $0[entity] })
             }
         }
         
@@ -271,6 +267,17 @@ struct StageMap {
         self.picks = picks
         self.stopPicks = stopPicks
         self.pickedStops = PickedStopTable(stops: pickedStops)
+        for entity in entities where self.graphLines[entity] == nil && !isCourse(entity) {
+            self.graphLines[entity] = Self.graphLines(
+                of: entity,
+                stages: stagesOfEntity[entity] ?? [],
+                branches: branches,
+                froms: froms,
+                stops: stops,
+                holders: holders,
+                picks: stopPicks
+            )
+        }
         readStretches(of: canon, entities: entities, table: table)
     }
     
@@ -375,44 +382,13 @@ struct StageMap {
     }
     
     /// The lines of the stage's reading in `branch`, each where its condition holds: one in a course, and elsewhere as
-    /// `StageGraph` gives. `nil` where they are not known: where `StageGraph` gives none, or a course reaches a reading
-    /// twice.
+    /// `StageGraph` gives. `nil` where they are not known (`StageGraph`).
     func lines(of key: StageKey) -> [StageLine]? {
         if let lines = graphLines[key.entity] {
             return lines[branch]?[key]
         }
         
-        let stages = (stagesOfEntity[key.entity] ?? []).filter { frame(of: $0, in: branch) != nil }
-        let roots = stages.filter { isRoot($0, in: branch) }
-        var root = roots.first
-        var course = stages
-        if roots.count != 1 {
-            root = self.root(of: key, in: branch, visited: [])
-            course = []
-            for stage in stages {
-                guard let other = self.root(of: stage, in: branch, visited: []) else { return nil }
-                
-                if other == root {
-                    course.append(stage)
-                }
-            }
-        }
-        guard var current = root.map({ (key: $0, branch: branch) }) else { return nil }
-        
-        var line: [String?: Set<StageKey>] = [branch: Set(course)]
-        while let predecessor = predecessors(of: current.key, in: current.branch).first {
-            guard
-                predecessor.stages.count == 1,
-                line[predecessor.branch]?.contains(predecessor.stages[0]) != true
-            else {
-                return nil
-            }
-            
-            current = (key: predecessor.stages[0], branch: predecessor.branch)
-            line[current.branch, default: []].insert(current.key)
-        }
-        
-        return [StageLine(condition: .always, stages: line)]
+        return courseLines(of: key, in: branch)
     }
     
     /// Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
@@ -741,6 +717,51 @@ struct StageMap {
     }
     
     // MARK: - Private
+    /// The one line of the reading in `branch` where its stages are one course; `nil` where they are not: a reading
+    /// reaches two roots, or its root continues a stop that may belong to several stages, or one is reached twice.
+    private func courseLines(of key: StageKey, in branch: String?) -> [StageLine]? {
+        let stages = (stagesOfEntity[key.entity] ?? []).filter { frame(of: $0, in: branch) != nil }
+        let roots = stages.filter { isRoot($0, in: branch) }
+        var root = roots.first
+        var course = stages
+        if roots.count != 1 {
+            root = self.root(of: key, in: branch, visited: [])
+            course = []
+            for stage in stages {
+                guard let other = self.root(of: stage, in: branch, visited: []) else { return nil }
+                
+                if other == root {
+                    course.append(stage)
+                }
+            }
+        }
+        guard var current = root.map({ (key: $0, branch: branch) }) else { return nil }
+        
+        var line: [String?: Set<StageKey>] = [branch: Set(course)]
+        while let predecessor = predecessors(of: current.key, in: current.branch).first {
+            guard
+                predecessor.stages.count == 1,
+                line[predecessor.branch]?.contains(predecessor.stages[0]) != true
+            else {
+                return nil
+            }
+            
+            current = (key: predecessor.stages[0], branch: predecessor.branch)
+            line[current.branch, default: []].insert(current.key)
+        }
+        
+        return [StageLine(condition: .always, stages: line)]
+    }
+    
+    /// Whether the entity's stages are one course in every branch, so that every reading has its course line.
+    private func isCourse(_ entity: String) -> Bool {
+        branches.allSatisfy { branch in
+            (stagesOfEntity[entity] ?? []).allSatisfy { key in
+                frame(of: key, in: branch) == nil || courseLines(of: key, in: branch) != nil
+            }
+        }
+    }
+    
     /// The placements `placements(at:in:orderedWith:)` gives, each with the lived stretch it lies inside.
     private func placed(
         at node: Int,
@@ -1031,6 +1052,27 @@ struct StageMap {
         guard let second else { return .never }
         
         return first.isAtMost(second, isStrict: false)
+    }
+    
+    /// The lines of the entity's readings `StageGraph` gives, each where the stops are picked as one of its choices.
+    private static func graphLines(
+        of entity: String,
+        stages: [StageKey],
+        branches: [String?],
+        froms: [StageKey: [String]],
+        stops: [String: [String: [StageKey]]],
+        holders: [String: [String?]],
+        picks: [String: [String: StagePick]]
+    ) -> [String?: [StageKey: [StageLine]]] {
+        let graph = StageGraph(
+            stages: stages,
+            branches: branches,
+            froms: froms.filter { $0.key.entity == entity },
+            candidates: stops.compactMapValues { $0[entity] },
+            holders: holders
+        )
+        
+        return lines(of: graph, picks: picks.compactMapValues { $0[entity] })
     }
     
     /// The lines of the graph, each where the stops are picked as one of the choices that give it: always where it is
