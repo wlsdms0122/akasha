@@ -12,14 +12,14 @@ struct SettledNetwork {
     typealias SettledMark = (
         matrix: Int,
         rounded: [TimeAtom],
-        lattices: [BigInteger: [[BigInteger]: [Int]]]
+        lattices: [BigInteger: [LatticeKey: [Int]]]
     )
     
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
     private var rounded: [TimeAtom]
-    /// The nodes aligned to each lattice of starts, by its step and then by `[origin, phase]`.
-    private var lattices: [BigInteger: [[BigInteger]: [Int]]]
+    /// The nodes aligned to each lattice of starts, by its step and then by its origin and phase.
+    private var lattices: [BigInteger: [LatticeKey: [Int]]]
     
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
@@ -79,9 +79,8 @@ struct SettledNetwork {
             rounded += part.network.rounded.map { $0.renumbered(numbers) }
             for (step, groups) in part.network.lattices {
                 for (key, nodes) in groups {
-                    let node = Int(key[0])
-                    let origin = BigInteger(numbers[node] ?? node)
-                    lattices[step, default: [:]][[origin, key[1]], default: []] += nodes.map { numbers[$0] ?? $0 }
+                    let renumbered = LatticeKey(origin: numbers[key.origin] ?? key.origin, phase: key.phase)
+                    lattices[step, default: [:]][renumbered, default: []] += nodes.map { numbers[$0] ?? $0 }
                 }
             }
         }
@@ -160,7 +159,8 @@ struct SettledNetwork {
             case let .alignment(node, origin, granularity):
                 rounded.append(atom)
                 if let lattice = granularity.lattice {
-                    lattices[lattice.step, default: [:]][[BigInteger(origin), lattice.phase], default: []].append(node)
+                    let key = LatticeKey(origin: origin, phase: lattice.phase)
+                    lattices[lattice.step, default: [:]][key, default: []].append(node)
                 }
                 isChanged = true
                 
@@ -495,12 +495,12 @@ struct SettledNetwork {
         }
     }
     
-    /// Two nodes on lattices of one step, by `[origin, phase]`, lie their phases' difference apart and a multiple of
-    /// the step more where their origins lie a fixed distance apart, as one origin does from itself; where the
-    /// distance between the origins varies, so does that between the nodes, and it is left to the alignments.
+    /// Two nodes on lattices of one step lie their phases' difference apart and a multiple of the step more where
+    /// their origins lie a fixed distance apart, as one origin does from itself; where the distance between the
+    /// origins varies, so does that between the nodes, and it is left to the alignments.
     private static func tighten(
         _ matrix: inout DistanceMatrix,
-        nodes lattices: [[BigInteger]: [Int]],
+        nodes lattices: [LatticeKey: [Int]],
         onStepsOf step: BigInteger
     ) -> Tightening {
         var result = Tightening.unchanged
@@ -521,23 +521,22 @@ struct SettledNetwork {
         return result
     }
     
-    /// The distances a node of the lattice `second` may lie after one of `first`, each by `[origin, phase]`: the
-    /// origins' fixed distance plus the phases' difference, and a multiple of `step`; `nil` where the origins lie no
-    /// fixed distance apart.
+    /// The distances a node of the lattice `second` may lie after one of `first`: the origins' fixed distance plus
+    /// the phases' difference, and a multiple of `step`; `nil` where the origins lie no fixed distance apart.
     private static func difference(
-        from first: [BigInteger],
-        to second: [BigInteger],
+        from first: LatticeKey,
+        to second: LatticeKey,
         onStepsOf step: BigInteger,
         in matrix: DistanceMatrix
     ) -> Lattice? {
         var distance: BigInteger = 0
-        if first[0] != second[0] {
-            let range = matrix.distance(from: Int(first[0]), to: Int(second[0]))
+        if first.origin != second.origin {
+            let range = matrix.distance(from: first.origin, to: second.origin)
             guard let least = range.least, let most = range.most, least == most, !most.isStrict else { return nil }
             
             distance = most.value
         }
-        let phase = distance - distance.flooredDivision(by: step) * step + second[1] - first[1]
+        let phase = distance - distance.flooredDivision(by: step) * step + second.phase - first.phase
         
         return Lattice(step: step, phase: phase)
     }
