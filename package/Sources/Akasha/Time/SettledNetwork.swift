@@ -311,8 +311,11 @@ struct SettledNetwork {
         guard !reaches(top, isStrict: bound.isStrict, from: from, to: to) else { return bound }
         
         var high = bound.value - 1
-        // Without a least, steps that double go down until some placement reaches one.
+        // Without a least, steps that double go down until some placement reaches one, which they do where one is
+        // shown to exist; where none is, the bound stands.
         var low = least?.value
+        guard low != nil || !isMixed || decidedOnStarts() == .found else { return bound }
+        
         var step: BigInteger = 1
         while low == nil {
             let candidate = high - step
