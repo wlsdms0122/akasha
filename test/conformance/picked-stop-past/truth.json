@@ -1,0 +1,51 @@
+{
+ "items": [
+  {
+   "label": "q_after",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "nyx",
+      "key": "mood",
+      "value": "happy"
+     },
+     "at": {
+      "after": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "label": "stage_b_after",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "nyx",
+      "key": "mood",
+      "value": "happy"
+     },
+     "stage": "ev_nb",
+     "at": {
+      "after": "ev_x"
+     }
+    }
+   }
+  },
+  {
+   "label": "pos_after",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "nyx",
+     "key": "mood",
+     "value": "happy"
+    },
+    "at": {
+     "after": "ev_x"
+    }
+   }
+  }
+ ]
+}
