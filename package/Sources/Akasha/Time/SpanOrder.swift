@@ -5,8 +5,8 @@
 
 /// Whether two spans make an ordered range: from no granule does the first place past the second, and from some granule
 /// the two place different granules. It is decided on one granule of the spans' unit inside each granule of `fixed` in
-/// one granule of the first unit, which stand for all: `fixed` is the coarsest unit from which every unit down to the
-/// spans' unit has an integer `per`.
+/// one granule of the repeating unit (`CalendarGrid.repeatingLevel(through:)`), which stand for all: `fixed` is the
+/// coarsest unit from which every unit down to the spans' unit has an integer `per`.
 struct SpanOrder {
     // MARK: - Property
     private let grid: CalendarGrid
@@ -26,7 +26,7 @@ struct SpanOrder {
             fixed -= 1
         }
         let granularity = Granularity(grid: grid, unit: least.unit)
-        let count = grid.descendants(of: 0, at: 0, to: fixed)
+        let count = grid.descendants(of: grid.repeatingLevel(through: fixed), at: 0, to: fixed)
         var differs = false
         var index: BigInteger = 0
         while index < count {

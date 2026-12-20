@@ -382,15 +382,16 @@ struct RecurrenceReader {
     }
     
     /// Starts of `granularity` that stand for all where spans place granules after them. Spans place granules one
-    /// granule of the first unit apart from starts that far apart, so those in one stand for all, or for a cycle those
-    /// in its period's common length with it. Below the coarsest unit from which every unit down has an integer `per`,
-    /// every number is held in every granule, so the first start in each granule of that unit stands for the rest.
+    /// granule of the repeating unit (`CalendarGrid.repeatingLevel(through:)`) apart from starts that far apart, so
+    /// those in one stand for all, or for a cycle those in its period's common length with it. Below the coarsest unit
+    /// from which every unit down has an integer `per`, every number is held in every granule, so the first start in
+    /// each granule of that unit stands for the rest.
     private static func places(of granularity: Granularity) -> [BigInteger] {
         let grid = granularity.grid
         let level = granularity.unit.level
         guard case .chain = granularity.unit else {
-            let first = grid.instant(grid.lengths[0][0])
-            let length = Periodicity(count: 1, length: first).common(with: granularity).length
+            let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
+            let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
             var places: [BigInteger] = []
             var place = granularity.ceil(0)
             while let start = place, start < length {
@@ -406,7 +407,7 @@ struct RecurrenceReader {
             fixed -= 1
         }
         var places: [BigInteger] = []
-        let count = grid.descendants(of: 0, at: 0, to: fixed)
+        let count = grid.descendants(of: grid.repeatingLevel(through: fixed), at: 0, to: fixed)
         var index: BigInteger = 0
         while index < count {
             let positions = grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed)

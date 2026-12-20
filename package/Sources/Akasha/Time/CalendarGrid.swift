@@ -81,6 +81,18 @@ struct CalendarGrid: Equatable {
         return length(level, at: position, in: target)
     }
     
+    /// The deepest unit down to `level` whose granules are alike, as those of every unit above it are. Every unit
+    /// above it counts by one count, so a span moves a start by the same length from each of its granules: spans
+    /// place granules one of its granules apart from starts that far apart.
+    func repeatingLevel(through level: Int) -> Int {
+        var repeating = 0
+        while repeating < level, isAlike(repeating + 1) {
+            repeating += 1
+        }
+        
+        return repeating
+    }
+    
     /// The fewest granules of `level` after which they repeat: each granule holds as many children as the one that
     /// many after it, and its children and all below them follow from how many it holds, a count being read by the
     /// number inside the parent. Where they differ, the next unit counts by parent, so `level` has one count, every
