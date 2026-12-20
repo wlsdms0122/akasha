@@ -11,18 +11,23 @@ struct CalendarGrid: Equatable {
     // MARK: - Property
     let calendar: WorldCalendar
     let tick: BigInteger
+    /// The calendar's granule lengths in each unit, by that unit's level.
+    private let lengthTables: [[[BigInteger]]]
+    
     /// Each unit's granule lengths in the calendar's own last unit, by number inside the parent or one where alike.
-    let lengths: [[BigInteger]]
+    var lengths: [[BigInteger]] {
+        lengthTables[levelCount - 1]
+    }
     
     var levelCount: Int {
-        lengths.count
+        lengthTables.count
     }
     
     // MARK: - Initializer
     init(calendar: WorldCalendar, tick: BigInteger) {
         self.calendar = calendar
         self.tick = tick
-        self.lengths = calendar.granuleLengths()
+        self.lengthTables = calendar.units.indices.map { calendar.granuleLengths(in: $0) }
     }
     
     // MARK: - Public
@@ -33,7 +38,7 @@ struct CalendarGrid: Equatable {
     
     /// The length of the granule at `position` inside its parent, in the calendar's own last unit.
     func length(_ level: Int, at position: BigInteger) -> BigInteger {
-        isAlike(level) ? lengths[level][0] : lengths[level][Int(position)]
+        length(level, at: position, in: levelCount - 1)
     }
     
     /// How many granules of the unit after `level` the granule at `position` holds.
@@ -52,85 +57,28 @@ struct CalendarGrid: Equatable {
     
     /// The position at `level` of the granule holding `own`.
     func positions(holding own: BigInteger, level: Int) -> [BigInteger] {
-        let top = lengths[0][0]
-        let first = own.flooredDivision(by: top)
-        var rest = own - first * top
-        var positions = [first]
-        for current in stride(from: 1, through: level, by: 1) {
-            let count = BigInteger(childCount(current - 1, at: positions[current - 1]))
-            var child: BigInteger = 0
-            if isAlike(current) {
-                child = min(rest / lengths[current][0], count - 1)
-                rest -= child * lengths[current][0]
-            } else {
-                while child < count - 1, rest >= lengths[current][Int(child)] {
-                    rest -= lengths[current][Int(child)]
-                    child += 1
-                }
-            }
-            positions.append(child)
-        }
-        
-        return positions
+        positions(holding: own, level: level, in: levelCount - 1)
     }
     
     /// The start of the granule at `positions`, in its own last unit.
     func start(of positions: [BigInteger]) -> BigInteger {
-        var own = positions[0] * lengths[0][0]
-        for level in positions.indices.dropFirst() {
-            own += offset(before: positions[level], level: level)
-        }
-        
-        return own
+        count(before: positions, in: levelCount - 1)
     }
     
     /// The granules of `level` counted from the one at position 0 of the first unit's granule 0.
     func index(of positions: [BigInteger]) -> BigInteger {
-        let level = positions.count - 1
-        var index = positions[0] * descendants(of: 0, at: 0, to: level)
-        for current in positions.indices.dropFirst() {
-            for sibling in 0..<Int(positions[current]) {
-                index += descendants(of: current, at: BigInteger(sibling), to: level)
-            }
-        }
-        
-        return index
+        count(before: positions, in: positions.count - 1)
     }
     
     func positions(ofIndex index: BigInteger, level: Int) -> [BigInteger] {
-        let perFirst = descendants(of: 0, at: 0, to: level)
-        let first = index.flooredDivision(by: perFirst)
-        var rest = index - first * perFirst
-        var positions = [first]
-        for current in stride(from: 1, through: level, by: 1) {
-            let count = childCount(current - 1, at: positions[current - 1])
-            var child = 0
-            while child < count - 1 {
-                let held = descendants(of: current, at: BigInteger(child), to: level)
-                guard rest >= held else { break }
-                
-                rest -= held
-                child += 1
-            }
-            positions.append(BigInteger(child))
-        }
-        
-        return positions
+        positions(holding: index, level: level, in: level)
     }
     
     /// How many granules of `target` the granule of `level` at `position` holds.
     func descendants(of level: Int, at position: BigInteger, to target: Int) -> BigInteger {
         guard level < target else { return 1 }
         
-        let count = childCount(level, at: position)
-        guard !isAlike(level + 1) else { return BigInteger(count) * descendants(of: level + 1, at: 0, to: target) }
-        
-        var sum: BigInteger = 0
-        for child in 0..<count {
-            sum += descendants(of: level + 1, at: BigInteger(child), to: target)
-        }
-        
-        return sum
+        return length(level, at: position, in: target)
     }
     
     /// The fewest granules of `level` after which they repeat: each granule holds as many children as the one that
@@ -152,9 +100,7 @@ struct CalendarGrid: Equatable {
     
     /// The length of the granules before `position` inside one parent.
     func offset(before position: BigInteger, level: Int) -> BigInteger {
-        guard !isAlike(level) else { return position * lengths[level][0] }
-        
-        return lengths[level][0..<Int(position)].reduce(0, +)
+        offset(before: position, level: level, in: levelCount - 1)
     }
     
     /// A chain unit by its level, or a cycle with the index of the granule of its unit its `start` names. `name` is a
@@ -201,4 +147,54 @@ struct CalendarGrid: Equatable {
     }
     
     // MARK: - Private
+    /// The length of the granule of `level` at `position` inside its parent, in granules of `target`.
+    private func length(_ level: Int, at position: BigInteger, in target: Int) -> BigInteger {
+        let lengths = lengthTables[target][level]
+        
+        return lengths.count == 1 ? lengths[0] : lengths[Int(position)]
+    }
+    
+    /// The length of the granules of `level` before `position` inside one parent, in granules of `target`.
+    private func offset(before position: BigInteger, level: Int, in target: Int) -> BigInteger {
+        let lengths = lengthTables[target][level]
+        guard lengths.count > 1 else { return position * lengths[0] }
+        
+        return lengths[0..<Int(position)].reduce(0, +)
+    }
+    
+    /// The granules of `target` before the granule at `positions`, from position 0 of the first unit's granule 0.
+    private func count(before positions: [BigInteger], in target: Int) -> BigInteger {
+        var count = positions[0] * lengthTables[target][0][0]
+        for level in positions.indices.dropFirst() {
+            count += offset(before: positions[level], level: level, in: target)
+        }
+        
+        return count
+    }
+    
+    /// The positions down to `level` of the granule holding the granule of `target` that has `count` granules of
+    /// `target` before it from position 0 of the first unit's granule 0.
+    private func positions(holding count: BigInteger, level: Int, in target: Int) -> [BigInteger] {
+        let lengths = lengthTables[target]
+        let top = lengths[0][0]
+        let first = count.flooredDivision(by: top)
+        var rest = count - first * top
+        var positions = [first]
+        for current in stride(from: 1, through: level, by: 1) {
+            let children = BigInteger(childCount(current - 1, at: positions[current - 1]))
+            var child: BigInteger = 0
+            if lengths[current].count == 1 {
+                child = min(rest / lengths[current][0], children - 1)
+                rest -= child * lengths[current][0]
+            } else {
+                while child < children - 1, rest >= lengths[current][Int(child)] {
+                    rest -= lengths[current][Int(child)]
+                    child += 1
+                }
+            }
+            positions.append(child)
+        }
+        
+        return positions
+    }
 }

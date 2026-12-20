@@ -133,17 +133,17 @@ struct WorldCalendar: Equatable {
         }
         guard let index = unitIndex(named: name) else { return nil }
         
-        let lengths = granuleLengths()[index]
+        let lengths = granuleLengths(in: units.count - 1)[index]
         
         return (lengths.min() ?? 1)...(lengths.max() ?? 1)
     }
     
-    /// Each unit's granule lengths in granules of the last unit, by its number inside its parent from its `first`, or
-    /// one where all are alike. A unit counted by parent is held by a unit counted by one count, so its own granules
-    /// are alike, and a granule's length and inner order follow from its own number alone.
-    func granuleLengths() -> [[BigInteger]] {
-        var lengths: [[BigInteger]] = Array(repeating: [1], count: units.count)
-        for index in units.indices.dropLast().reversed() {
+    /// Each unit's granule lengths, down to the unit at `target`, in granules of that unit, by its number inside its
+    /// parent from its `first`, or one where all are alike. A unit counted by parent is held by a unit counted by one
+    /// count, so its own granules are alike, and a granule's length and inner order follow from its own number alone.
+    func granuleLengths(in target: Int) -> [[BigInteger]] {
+        var lengths: [[BigInteger]] = Array(repeating: [1], count: target + 1)
+        for index in (0..<target).reversed() {
             let children = lengths[index + 1]
             switch units[index + 1].per {
             case let .constant(count) where children.count == 1:
