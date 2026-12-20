@@ -1,93 +1,91 @@
 {
- "records": [
-  {
-   "id": "ev_tale",
-   "change": "replaced",
-   "fields": [
+  "age": [],
+  "fluent": [],
+  "moved": [
     {
-     "field": "effects",
-     "change": "changed",
-     "gains": [],
-     "loses": []
-    },
-    {
-     "field": "time",
-     "change": "changed"
+      "end": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 13
+          },
+          "latest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 13
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 12
+          },
+          "latest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 12
+          }
+        }
+      },
+      "id": "ev_tale",
+      "put": true,
+      "start": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 13
+          },
+          "latest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 13
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 12
+          },
+          "latest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 12
+          }
+        }
+      }
     }
-   ]
-  }
- ],
- "moved": [
-  {
-   "id": "ev_tale",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 12,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 12,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 13,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 13,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     }
-    },
-    "change": "shifted"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 12,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 12,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 13,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 13,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     }
-    },
-    "change": "shifted"
-   }
-  }
- ],
- "order": [],
- "age": [],
- "fluent": [],
- "truth": [],
- "open": []
+  ],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/effects/0"
+        },
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_tale"
+    }
+  ],
+  "truth": []
 }

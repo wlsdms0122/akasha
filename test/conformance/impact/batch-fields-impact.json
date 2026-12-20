@@ -1,90 +1,82 @@
 {
- "records": [
-  {
-   "id": "e1",
-   "change": "replaced",
-   "fields": [
+  "age": [],
+  "fluent": [],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
     {
-     "field": "involves",
-     "change": "changed",
-     "gains": [
-      "c"
-     ],
-     "loses": [
-      "b"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e2",
-   "change": "replaced",
-   "fields": [
-    {
-     "field": "involves",
-     "change": "changed",
-     "gains": [
-      "a"
-     ],
-     "loses": []
-    }
-   ]
-  },
-  {
-   "id": "e3",
-   "change": "replaced",
-   "fields": [
-    {
-     "field": "participants",
-     "change": "changed",
-     "gains": [],
-     "loses": []
-    }
-   ]
-  },
-  {
-   "id": "e4",
-   "change": "replaced",
-   "fields": [
-    {
-     "field": "effects",
-     "change": "changed"
-    }
-   ]
-  },
-  {
-   "id": "e5",
-   "change": "replaced",
-   "fields": [
-    {
-     "field": "time",
-     "change": "changed"
-    }
-   ]
-  },
-  {
-   "id": "inn",
-   "change": "replaced",
-   "fields": [
-    {
-     "field": "aliases",
-     "change": "changed"
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/involves/0"
+        },
+        {
+          "change": "added",
+          "field": "/involves/2"
+        }
+      ],
+      "id": "e1"
     },
     {
-     "field": "attributes",
-     "change": "added"
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/involves/0"
+        }
+      ],
+      "id": "e2"
     },
     {
-     "field": "name",
-     "change": "removed"
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/participants/0"
+        }
+      ],
+      "id": "e3"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/effects/1"
+        }
+      ],
+      "id": "e4"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "e5"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/aliases/1"
+        },
+        {
+          "change": "added",
+          "field": "/attributes"
+        },
+        {
+          "change": "removed",
+          "field": "/name"
+        }
+      ],
+      "id": "inn"
     }
-   ]
-  }
- ],
- "moved": [],
- "order": [],
- "age": [],
- "fluent": [],
- "truth": [],
- "open": []
+  ],
+  "truth": []
 }

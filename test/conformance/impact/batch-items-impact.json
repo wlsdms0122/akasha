@@ -1,0 +1,40 @@
+{
+  "age": [],
+  "fluent": [],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/aliases/2"
+        },
+        {
+          "change": "changed",
+          "field": "/aliases/10"
+        },
+        {
+          "change": "changed",
+          "field": "/attributes/a~1b"
+        },
+        {
+          "change": "changed",
+          "field": "/attributes/mood"
+        },
+        {
+          "change": "removed",
+          "field": "/attributes/rank"
+        },
+        {
+          "change": "added",
+          "field": "/attributes/title"
+        }
+      ],
+      "id": "keeper"
+    }
+  ],
+  "truth": []
+}

@@ -23,6 +23,8 @@
   {"batch": "batch-belief.json", "dryRun": true, "status": 0, "impact": "batch-belief-impact.json"},
   {"batch": "09-world.json", "status": 0},
   {"batch": "batch-open.json", "dryRun": true, "status": 0, "impact": "batch-open-impact.json"},
-  {"batch": "batch-same-key.json", "dryRun": true, "status": 0, "impact": "batch-same-key-impact.json"}
+  {"batch": "batch-same-key.json", "dryRun": true, "status": 0, "impact": "batch-same-key-impact.json"},
+  {"batch": "10-world.json", "status": 0},
+  {"batch": "batch-items.json", "dryRun": true, "status": 0, "impact": "batch-items-impact.json"}
  ]
 }

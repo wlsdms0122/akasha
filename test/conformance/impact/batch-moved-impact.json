@@ -1,236 +1,236 @@
 {
- "records": [
-  {
-   "id": "ev_a",
-   "change": "replaced",
-   "fields": [
+  "age": [],
+  "fluent": [],
+  "moved": [
     {
-     "field": "time",
-     "change": "changed"
-    }
-   ]
-  },
-  {
-   "id": "ev_d",
-   "change": "replaced",
-   "fields": [
+      "end": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 3,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 3,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 1,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      },
+      "id": "ev_a",
+      "put": true,
+      "start": {
+        "change": "shifted",
+        "new": {
+          "earliest": {
+            "day": 3,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 3,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 1,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      }
+    },
     {
-     "field": "time",
-     "change": "changed"
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 3,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      },
+      "id": "ev_c",
+      "put": false,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 3,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      }
+    },
+    {
+      "end": {
+        "change": "widened",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 5,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 5,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      },
+      "id": "ev_d",
+      "put": true,
+      "start": {
+        "change": "widened",
+        "new": {
+          "earliest": {
+            "day": 1,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 31,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 5,
+            "hour": 0,
+            "month": 1,
+            "year": 1
+          },
+          "latest": {
+            "day": 5,
+            "hour": 23,
+            "month": 1,
+            "year": 1
+          }
+        }
+      }
     }
-   ]
-  }
- ],
- "moved": [
-  {
-   "id": "ev_a",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 23
-     }
+  ],
+  "open": [],
+  "order": [
+    {
+      "a": "ev_a",
+      "b": "ev_d",
+      "new": "open",
+      "old": "before"
+    }
+  ],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_a"
     },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 23
-     }
-    },
-    "change": "shifted"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 23
-     }
-    },
-    "change": "shifted"
-   }
-  },
-  {
-   "id": "ev_c",
-   "put": false,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "change": "narrowed"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 3,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "change": "narrowed"
-   }
-  },
-  {
-   "id": "ev_d",
-   "put": true,
-   "start": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "change": "widened"
-   },
-   "end": {
-    "old": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 5,
-      "hour": 23
-     }
-    },
-    "new": {
-     "earliest": {
-      "year": 1,
-      "month": 1,
-      "day": 1,
-      "hour": 0
-     },
-     "latest": {
-      "year": 1,
-      "month": 1,
-      "day": 31,
-      "hour": 23
-     }
-    },
-    "change": "widened"
-   }
-  }
- ],
- "order": [
-  {
-   "a": "ev_a",
-   "b": "ev_d",
-   "old": "before",
-   "new": "open"
-  }
- ],
- "age": [],
- "fluent": [],
- "truth": [],
- "open": []
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_d"
+    }
+  ],
+  "truth": []
 }

@@ -1,0 +1,31 @@
+{
+ "rationale": "an entity with eleven aliases and three starting values, one under a key holding a slash",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "keeper",
+    "kind": "person",
+    "aliases": [
+     "alias 0",
+     "alias 1",
+     "alias 2",
+     "alias 3",
+     "alias 4",
+     "alias 5",
+     "alias 6",
+     "alias 7",
+     "alias 8",
+     "alias 9",
+     "alias 10"
+    ],
+    "attributes": {
+     "mood": "calm",
+     "rank": 2,
+     "a/b": 1
+    }
+   }
+  }
+ ]
+}
