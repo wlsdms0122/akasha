@@ -324,7 +324,7 @@ struct StageWindowTests {
                 definitions: [],
                 lowers: set.lowers.map { (node: bounds[$0.0], isInclusive: $0.1) },
                 uppers: set.uppers.map { (node: bounds[$0.0], isInclusive: $0.1) },
-                union: union
+                unions: [union]
             )
             
             return (set: set, none: sut.emptiness(reader: reader), some: sut.meeting(stretches: [], reader: reader))
@@ -361,7 +361,7 @@ struct StageWindowTests {
                     definitions: [],
                     lowers: [(node: lower, isInclusive: true)],
                     uppers: [(node: upper, isInclusive: false)],
-                    union: union
+                    unions: [union]
                 )
                 let held: [TimeAtom] = pin(fixed, at: hour) + [
                     .difference(from: upper, to: lower, most: Bound(0)),
@@ -398,7 +398,7 @@ struct StageWindowTests {
             PersonalPoint(node: second, origin: 0, condition: .atom(.difference(from: choice, to: 0, most: Bound(-1))))
         ]
         let ends = [(reading: Optional(PersonalPoint(node: end, origin: 0)), given: TimeConstraint.always)]
-        let nights = StageWindow(definitions: union.definitions, lowers: [], uppers: [], union: union)
+        let nights = StageWindow(definitions: union.definitions, lowers: [], uppers: [], unions: [union])
         let interval = StageWindow(
             definitions: [],
             lowers: [(node: lower, isInclusive: true)],
@@ -455,7 +455,7 @@ struct StageWindowTests {
                         definitions: [],
                         lowers: set.lowers.map { (node: bounds[$0.0], isInclusive: $0.1) },
                         uppers: set.uppers.map { (node: bounds[$0.0], isInclusive: $0.1) },
-                        union: union
+                        unions: [union]
                     )
                     // The point is read in its own personal time where it is odd, its node shifted with its origin.
                     let node = point.isMultiple(of: 2) ? bounds[point] : table.makeNode()
@@ -509,7 +509,7 @@ struct StageWindowTests {
                 definitions: [],
                 lowers: [(node: point, isInclusive: true)],
                 uppers: [(node: point, isInclusive: true)],
-                union: union
+                unions: [union]
             )
             let pins = zip(anchor + [point], [30, 30, hour]).flatMap { pin($0, at: $1) }
             
@@ -610,7 +610,10 @@ struct StageWindowTests {
         
         return TimeFormReader(
             table: table,
-            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            frames: [
+                "cal": CalendarFrame(grid: grid, origin: 0, root: (calendar: "cal", offset: 0)),
+                "court": CalendarFrame(grid: court, origin: 0, root: (calendar: "cal", offset: 0))
+            ],
             reference: "cal"
         )
     }

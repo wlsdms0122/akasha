@@ -314,9 +314,10 @@ struct StageTimeReader {
     }
     
     /// The instants a time `at` allows: each edge of each form bounds them, at a node of its own where it lies at an
-    /// offset from its node, and a form that is a union of windows (`WindowUnion`), as a partial date or a part list in
-    /// any granule is, holds them. `nil` for an anchor, for two such unions, whose first common instant past a bound no
-    /// few candidates hold, and for any other form not one interval. A span's are those between its points.
+    /// offset from its node, and each form that is a union of windows (`WindowUnion`) holds them; two or more such hold
+    /// those they share, ranges as bounds (`TimeFormReader.bounds(of:)`), the rest over their common period
+    /// (`TimeFormReader.intersection(of:)`). `nil` for an anchor, for unions not read together, and for any other form
+    /// not one interval. A span's are those between its points.
     func window(of moment: Moment) -> StageWindow? {
         if case let .span(from, to) = moment {
             return StageWindow(
@@ -331,7 +332,8 @@ struct StageTimeReader {
         var definitions: [TimeAtom] = []
         var lowers: [(node: Int, isInclusive: Bool)] = []
         var uppers: [(node: Int, isInclusive: Bool)] = []
-        var union: WindowUnion?
+        var unions: [WindowUnion] = []
+        var edges: [(edge: WindowEdge, isLower: Bool)] = []
         for form in time.forms {
             let described: WindowUnion?
             do {
@@ -340,9 +342,7 @@ struct StageTimeReader {
                 return nil
             }
             if let described {
-                guard union == nil else { return nil }
-                
-                union = described
+                unions.append(described)
                 definitions += described.definitions
                 continue
             }
@@ -357,20 +357,43 @@ struct StageTimeReader {
             }
             
             definitions += window.definitions
-            for (edge, isLower) in [(window.lower, true), (window.upper, false)] {
-                guard let edge else { continue }
-                guard let placed = placing(edge) else { return nil }
-                
-                definitions += placed.atoms
-                if isLower {
-                    lowers.append((node: placed.node, isInclusive: edge.isInclusive))
-                } else {
-                    uppers.append((node: placed.node, isInclusive: edge.isInclusive))
+            edges += [(window.lower, true), (window.upper, false)].compactMap { edge, isLower in
+                edge.map { (edge: $0, isLower: isLower) }
+            }
+        }
+        let holdsUnions = !unions.isEmpty
+        if unions.count > 1 {
+            do {
+                for union in unions {
+                    guard let bounds = try reader.bounds(of: union) else { continue }
+                    
+                    definitions += bounds.definitions
+                    edges += [(edge: bounds.lower, isLower: true), (edge: bounds.upper, isLower: false)]
                 }
+                guard let shared = try reader.intersection(of: unions) else { return nil }
+                
+                unions = shared
+            } catch {
+                return nil
+            }
+        }
+        for (edge, isLower) in edges {
+            guard let placed = placing(edge) else { return nil }
+            
+            definitions += placed.atoms
+            if isLower {
+                lowers.append((node: placed.node, isInclusive: edge.isInclusive))
+            } else {
+                uppers.append((node: placed.node, isInclusive: edge.isInclusive))
             }
         }
         
-        return StageWindow(definitions: definitions, lowers: lowers, uppers: uppers, union: union)
+        return StageWindow(
+            definitions: definitions,
+            lowers: lowers,
+            uppers: uppers,
+            unions: holdsUnions ? unions : nil
+        )
     }
     
     /// Each stage a reference to `entity` may mean at an instant of `window`, with the window read in it, and where

@@ -24,6 +24,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     /// Windows one occurrence's constraint lists, past which those it leaves out give way to the instants at or after
     /// the earliest of their starts.
     case occurrenceWindows = "occurrence_windows"
+    /// Windows of the unions of one time's forms listed over their common period, past which two or more of them are
+    /// not read together.
+    case periodWindows = "period_windows"
     /// Branches one network's linear relaxation is split into on granule starts before its placements on them are
     /// left undecided.
     case relaxationBranches = "relaxation_branches"
@@ -54,7 +57,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
         case .tighteningRounds:
             return 2_000
             
-        case .granuleSteps, .relaxationBranches:
+        case .granuleSteps, .relaxationBranches, .periodWindows:
             return 4_096
             
         case .occurrenceWindows:
@@ -88,6 +91,9 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             
         case .occurrenceWindows:
             return "windows one occurrence of a recurrence is held to"
+            
+        case .periodWindows:
+            return "windows the forms of one time are listed over in their common period"
             
         case .relaxationBranches:
             return "branches one network's linear relaxation is split into on granule starts"

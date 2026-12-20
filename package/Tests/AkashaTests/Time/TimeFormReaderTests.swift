@@ -42,6 +42,8 @@ struct TimeFormReaderTests {
             24..<120
         )
     ]
+    /// The forms of `unions` without a range of granules.
+    private static let periodics = unions.filter { !$0.0.contains("offset") }
     
     private let fixture = TimeFixture()
     
@@ -190,6 +192,129 @@ struct TimeFormReaderTests {
         #expect(sides.map { isPlaceable($0.outside, table: table) } == isInside.map { !$0 })
     }
     
+    @Test("a form's windows listed over its period hold the hours its windows at nodes hold", arguments: periodics)
+    func listsTheWindowsItReads(form: String, windows: [Range<Int>], hours: Range<Int>) throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let union = try #require(try sut.union(of: try timeForm(form)))
+        
+        // When
+        let shared = try #require(try sut.intersection(of: [union, union]))
+        
+        // Then
+        let listed = pieces(shared)
+        let period = try #require(shared.first?.granularity.lattice).step
+        #expect(
+            hours.map { hour in listed.contains { $0.contains(hour % period) } }
+                == hours.map { hour in windows.contains { $0.contains(hour) } }
+        )
+    }
+    
+    @Test("the instants a month 2 and a night share are one window per night in it, split where the month bounds it")
+    func intersectsUnionsOverTheirCommonPeriod() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let unions = try [#"{"at": {"month": 2}}"#, #"{"part": "night"}"#].map { form in
+            try #require(try sut.union(of: try timeForm(form)))
+        }
+        
+        // When
+        let shared = try #require(try sut.intersection(of: unions))
+        
+        // Then
+        let windows = pieces(shared)
+        #expect(windows.count == 29)
+        #expect(windows.first == 744..<748)
+        #expect(windows.dropFirst().first == 765..<772)
+        #expect(windows.last == 1413..<1416)
+        #expect(shared.allSatisfy { $0.granularity.lattice == Lattice(step: 2160, phase: 0) && $0.frame.origin == 0 })
+    }
+    
+    @Test("a window crossing the end of the common period is split there, its rest at the period's start")
+    func splitsAWindowAtThePeriod() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let forms = [
+            #"{"at": {"day": 31}, "part": {"calendar": "court", "part": "court_night"}}"#,
+            #"{"part": "night"}"#
+        ]
+        let unions = try forms.map { form in try #require(try sut.union(of: try timeForm(form))) }
+        
+        // When
+        let shared = try #require(try sut.intersection(of: unions))
+        
+        // Then
+        #expect(pieces(shared) == [0..<4, 741..<748, 2157..<2160])
+    }
+    
+    @Test("forms whose windows in their common period pass period_windows are not read, and the limit is reached")
+    func leavesUnionsPastTheLimitUnread() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let unions = try [#"{"at": {"month": 2}}"#, #"{"part": "night"}"#].map { form in
+            try #require(try sut.union(of: try timeForm(form)))
+        }
+        let limits = ResourceLimits([.periodWindows: 10])
+        
+        // When
+        let shared = try ResourceLimits.$current.withValue(limits) { try sut.intersection(of: unions) }
+        
+        // Then
+        #expect(shared == nil)
+        #expect(limits.reached == [.periodWindows])
+    }
+    
+    @Test("unions whose common period passes Int's range are not read, and period_windows is reached")
+    func leavesUnionsPastIntUnread() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let frame = try #require(try sut.union(of: try timeForm(#"{"part": "night"}"#))).frame
+        let unions = [4_000_000_007, 4_000_000_009].map { per in
+            WindowUnion(
+                definitions: [],
+                granularity: Granularity(grid: frame.grid, unit: .cycle(level: 3, per: per, startIndex: 0)),
+                frame: frame,
+                count: 1,
+                range: nil,
+                edges: .part(from: 0, to: 1, isToFromEnd: false)
+            )
+        }
+        let limits = ResourceLimits()
+        
+        // When
+        let shared = try ResourceLimits.$current.withValue(limits) { try sut.intersection(of: unions) }
+        
+        // Then
+        #expect(shared == nil)
+        #expect(limits.reached == [.periodWindows])
+    }
+    
+    @Test("a range of granules is bounded by the first instant of its first window and the end of its last")
+    func boundsARangeOfGranules() throws {
+        // Given
+        let table = PointTable()
+        let sut = try reader(table)
+        let form = #"{"after": "ev_anchor", "offset": {"least": {"day": 1}, "most": {"day": 2}}, "part": "night"}"#
+        let union = try #require(try sut.union(of: try timeForm(form)))
+        let anchor = pin(table.node(.event("ev_anchor", .start)), at: 30)
+            + pin(table.node(.event("ev_anchor", .end)), at: 30)
+        
+        // When
+        let bounds = try #require(try sut.bounds(of: union))
+        
+        // Then
+        let atoms = anchor + union.definitions + bounds.definitions
+        #expect(distance(to: bounds.lower.node, table: table, atoms: atoms) == exactly(69 - bounds.lower.offset))
+        #expect(distance(to: bounds.upper.node, table: table, atoms: atoms) == exactly(100 - bounds.upper.offset))
+        #expect(bounds.lower.isInclusive)
+        #expect(!bounds.upper.isInclusive)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// A reader of the fixture's calendar, the reference, and of the court calendar on its hours.
@@ -206,7 +331,10 @@ struct TimeFormReaderTests {
         
         return TimeFormReader(
             table: table,
-            frames: ["cal": CalendarFrame(grid: grid, origin: 0), "court": CalendarFrame(grid: court, origin: 0)],
+            frames: [
+                "cal": CalendarFrame(grid: grid, origin: 0, root: (calendar: "cal", offset: 0)),
+                "court": CalendarFrame(grid: court, origin: 0, root: (calendar: "cal", offset: 0))
+            ],
             reference: "cal"
         )
     }
@@ -226,6 +354,15 @@ struct TimeFormReaderTests {
         ])
         
         return try #require(canon.record("ev_placed")?.event?.time)
+    }
+    
+    /// The windows of unions each one window per granule from its start, as instants from the granule's start.
+    private func pieces(_ unions: [WindowUnion]) -> [Range<Int>] {
+        unions.compactMap { union in
+            guard case let .part(from, to, false) = union.edges else { return nil }
+            
+            return from..<to
+        }
     }
     
     /// Whether a placement meets every one of `constraints`.

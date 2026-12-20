@@ -55,12 +55,18 @@ struct ImpactReaderTests {
             )
         ]
         let puts: Set<String> = ["bo", "st_calm"]
-        let sut = ImpactReader(before: try history(before), after: try history(after), puts: puts)
+        let limits = ResourceLimits([.periodWindows: 1])
+        let sut = ImpactReader(
+            before: try history(before),
+            after: try ResourceLimits.$current.withValue(limits) { try history(after) },
+            puts: puts
+        )
         
         // When
         let impact = sut.impact(of: try changes(before, after))
         
         // Then
+        #expect(limits.reached == [.periodWindows])
         #expect(writer.write(impact.json).contains(#"{"claim":"ev_talk/0","new":"undecided","old":"open"}"#))
     }
     

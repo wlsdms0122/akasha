@@ -4,7 +4,7 @@
 //
 
 /// The instants of a time form that are a union of windows, one in each admitted granule of `granularity` (those its
-/// filter admits, where it has one), counted in the calendar whose origin is `origin`: every one, or those starting
+/// filter admits, where it has one), counted from the start of `frame`'s calendar: every one, or those starting
 /// from `range`'s `first` node to its `last`, both included. `edges` places each window from its granule's start; the
 /// windows' starts and ends never move back as the granule moves on, and each reaches into fewer than `count`
 /// admitted granules. `definitions` place the nodes `range` leans on and hold in every placement.
@@ -20,7 +20,7 @@ struct WindowUnion {
     
     let definitions: [TimeAtom]
     let granularity: Granularity
-    let origin: Int
+    let frame: CalendarFrame
     let count: Int
     let range: (first: Int, last: Int)?
     let edges: Edges
@@ -34,14 +34,14 @@ struct WindowUnion {
     init(
         definitions: [TimeAtom],
         granularity: Granularity,
-        origin: Int,
+        frame: CalendarFrame,
         count: Int,
         range: (first: Int, last: Int)?,
         edges: Edges
     ) {
         self.definitions = definitions
         self.granularity = granularity
-        self.origin = origin
+        self.frame = frame
         self.count = count
         self.range = range
         self.edges = edges
