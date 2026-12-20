@@ -5,8 +5,9 @@
 
 /// The stages of the world's entities and the nodes of their readings, read once from every record's `exists` effects,
 /// so the constraints each record makes name the same nodes. A reading is a stage read in one branch, its stop and
-/// origin nodes of its own. Where no stage may split or merge, the readings that reach one root are one course, each on
-/// the line of every other; else `StageGraph` reads each line. Rank nodes keep a reading out of its own predecessors.
+/// origin nodes of its own. Where each start is `from` one stop of one stage and no stop is continued twice, the
+/// readings that reach one root are one course, each on the line of every other; else `StageGraph` reads each line,
+/// one for each choice of stages. Rank nodes keep a reading out of its own predecessors.
 struct StageMap {
     // MARK: - Property
     /// A placement of a node in a stage (`placements(at:in:orderedWith:)`), with the lived stretch it lies inside, none
@@ -234,7 +235,12 @@ struct StageMap {
                     held[(index + 1)...].contains { other in other.contains { held[index].contains($0) } }
                 }
             }
-            if isSplit || laterStages.contains(where: { (froms[$0]?.count ?? 0) > 1 }) {
+            let isCourse = !isSplit && laterStages.allSatisfy { later in
+                let from = froms[later] ?? []
+                
+                return from.count == 1 && stops[from[0]]?[entity]?.count == 1
+            }
+            if !isCourse {
                 let graph = StageGraph(
                     stages: stages,
                     branches: branches,
@@ -368,9 +374,9 @@ struct StageMap {
         lags[branch]?[event]?[entity]
     }
     
-    /// The lines of the stage's reading in `branch`, each where its condition holds: one in a course, and where the
-    /// stages may split or merge, as `StageGraph` gives. `nil` where they are not known: in a course, a predecessor is
-    /// one of several stages, or one is reached twice.
+    /// The lines of the stage's reading in `branch`, each where its condition holds: one in a course, and elsewhere as
+    /// `StageGraph` gives. `nil` where they are not known: where `StageGraph` gives none, or a course reaches a reading
+    /// twice.
     func lines(of key: StageKey) -> [StageLine]? {
         if let lines = graphLines[key.entity] {
             return lines[branch]?[key]
