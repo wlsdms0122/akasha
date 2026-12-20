@@ -14,8 +14,8 @@ struct RecurrenceGranules {
     let hasFirstWindow: Bool
     /// How many windows one occurrence's constraint lists: one for each residue or each window listed, one for the
     /// rays, and occurrence 0's own.
-    let windowCount: Int
-    /// `nil` where the windows are listed, or where `windowCount` is past `occurrence_windows` or past `Int`'s range.
+    let windowCount: BigInteger
+    /// `nil` where the windows are listed, or where `windowCount` is past `occurrence_windows`.
     let periodicity: Periodicity?
     /// By residue below `periodicity.count`, or by window listed in the order of the occurrences, the start of the
     /// granule `least` places from each of `granules`, in their order.
@@ -35,7 +35,7 @@ struct RecurrenceGranules {
     init(
         granules: [FormGranule],
         hasFirstWindow: Bool,
-        windowCount: Int,
+        windowCount: BigInteger,
         periodicity: Periodicity?,
         starts: [[Int]],
         ends: [[Int]],

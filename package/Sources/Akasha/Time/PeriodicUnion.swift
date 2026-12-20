@@ -11,16 +11,23 @@ struct PeriodicUnion {
     /// Where a window lies in the granule starting at an instant.
     enum Edges {
         /// From `from` past the granule's start up to `to` past its start, or past its end where `isToFromEnd`.
-        case part(from: Int, to: Int, isToFromEnd: Bool)
+        case part(from: BigInteger, to: BigInteger, isToFromEnd: Bool)
         /// The first window of a part, from `from` past a granule of `granularity` up to `to` past it or past its end
         /// where `isToFromEnd`, starting at or after `offset` past the granule's start; that calendar starts `start`
         /// past the node.
-        case cross(offset: Int, granularity: Granularity, start: Int, from: Int, to: Int, isToFromEnd: Bool)
+        case cross(
+            offset: BigInteger,
+            granularity: Granularity,
+            start: BigInteger,
+            from: BigInteger,
+            to: BigInteger,
+            isToFromEnd: Bool
+        )
     }
     
     let granularity: Granularity
-    let start: Int
-    let count: Int
+    let start: BigInteger
+    let count: BigInteger
     let edges: Edges
     
     /// The granularities whose starts place its windows.
@@ -31,7 +38,7 @@ struct PeriodicUnion {
     }
     
     // MARK: - Initializer
-    init(granularity: Granularity, start: Int, count: Int, edges: Edges) {
+    init(granularity: Granularity, start: BigInteger, count: BigInteger, edges: Edges) {
         self.granularity = granularity
         self.start = start
         self.count = count
@@ -41,30 +48,31 @@ struct PeriodicUnion {
     // MARK: - Public
     /// At most how many of its windows meet a stretch `length` long: one for each shortest granule in it, and those
     /// that reach into it from before.
-    func windowCount(over length: Int) throws(TimeOverflow) -> Int {
-        try (length / (try granularity.lengths().lowerBound)).adding(count).adding(1)
+    func windowCount(over length: BigInteger) -> BigInteger {
+        length / granularity.lengths().lowerBound + count + 1
     }
     
     /// Its windows that hold an instant from `lower` up to and not including `upper`, in order, as instants past the
     /// node; they are disjoint, and their starts and ends never move back as their granules move on.
-    func windows(from lower: Int, to upper: Int) throws(TimeOverflow) -> [(start: Int, end: Int)] {
-        let local = try lower.subtracting(start)
-        guard var granule = try granularity.floor(local) else { return [] }
+    func windows(from lower: BigInteger, to upper: BigInteger) -> [(start: BigInteger, end: BigInteger)] {
+        guard var granule = granularity.floor(lower - start) else { return [] }
         
-        for _ in 0..<count {
-            guard let previous = try granularity.previous(granule) else { break }
+        var stepped: BigInteger = 0
+        while stepped < count {
+            guard let previous = granularity.previous(granule) else { break }
             
             granule = previous
+            stepped += 1
         }
-        var windows: [(start: Int, end: Int)] = []
+        var windows: [(start: BigInteger, end: BigInteger)] = []
         while true {
-            let window = try self.window(at: granule)
+            let window = self.window(at: granule)
             guard window.start < upper else { break }
             
             if window.end > lower {
                 windows.append(window)
             }
-            guard let next = try granularity.next(granule) else { break }
+            guard let next = granularity.next(granule) else { break }
             
             granule = next
         }
@@ -74,27 +82,27 @@ struct PeriodicUnion {
     
     // MARK: - Private
     /// The window of the granule starting at `granule`, an instant from its calendar's start, as instants past the
-    /// node.
-    private func window(at granule: Int) throws(TimeOverflow) -> (start: Int, end: Int) {
+    /// node. A granularity that admits a granule admits one within every granule of its first unit, so every granule
+    /// it reads has a next one.
+    private func window(at granule: BigInteger) -> (start: BigInteger, end: BigInteger) {
         switch edges {
         case let .part(from, to, isToFromEnd):
-            let end = isToFromEnd ? try granularity.next(granule) : granule
-            guard let end else { throw TimeOverflow() }
+            guard let end = isToFromEnd ? granularity.next(granule) : granule else {
+                preconditionFailure("an admitted granule has a next one")
+            }
             
-            return (start: try start.adding(granule).adding(from), end: try start.adding(end).adding(to))
+            return (start: start + granule + from, end: start + end + to)
             
         case let .cross(offset, other, otherStart, from, to, isToFromEnd):
-            let formStart = try start.adding(granule).adding(offset)
-            let earliest = try formStart.subtracting(otherStart).subtracting(from)
-            guard let crossGranule = try other.ceil(earliest) else { throw TimeOverflow() }
+            let earliest = start + granule + offset - otherStart - from
+            guard
+                let crossGranule = other.ceil(earliest),
+                let end = isToFromEnd ? other.next(crossGranule) : crossGranule
+            else {
+                preconditionFailure("an admitted granule has a next one")
+            }
             
-            let end = isToFromEnd ? try other.next(crossGranule) : crossGranule
-            guard let end else { throw TimeOverflow() }
-            
-            return (
-                start: try otherStart.adding(crossGranule).adding(from),
-                end: try otherStart.adding(end).adding(to)
-            )
+            return (start: otherStart + crossGranule + from, end: otherStart + end + to)
         }
     }
 }

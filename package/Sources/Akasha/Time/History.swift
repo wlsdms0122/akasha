@@ -320,13 +320,13 @@ struct History {
     private func timeRange(within range: DistanceRange?) -> TimeRange {
         let earliest = range?.least.flatMap { date(holding: $0.value) }
         let latest = range?.most.flatMap { most in
-            date(holding: most.isStrict && most.value > Int.min ? most.value - 1 : most.value)
+            date(holding: most.isStrict ? most.value - 1 : most.value)
         }
         
         return TimeRange(earliest: earliest, latest: latest)
     }
     
-    private func date(holding instant: Int) -> JSONObject? {
-        try? reference?.date(holding: instant)
+    private func date(holding instant: BigInteger) -> JSONObject? {
+        reference?.date(holding: instant)
     }
 }

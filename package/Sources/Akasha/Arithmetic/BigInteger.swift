@@ -5,7 +5,7 @@
 
 /// An integer of any size. A value within `Int`'s range is held as an `Int`; any other as a sign and a magnitude of
 /// 32-bit words, the least significant first, with no leading zero word.
-struct BigInteger: Hashable, Comparable, CustomStringConvertible {
+struct BigInteger: Hashable, Comparable, SignedNumeric, ExpressibleByIntegerLiteral, CustomStringConvertible {
     // MARK: - Property
     static let zero = BigInteger(0)
     static let one = BigInteger(1)
@@ -56,6 +56,24 @@ struct BigInteger: Hashable, Comparable, CustomStringConvertible {
     // MARK: - Initializer
     init(_ value: Int) {
         self.storage = .small(value)
+    }
+    
+    init(integerLiteral value: Int) {
+        self.init(value)
+    }
+    
+    init?<Source: BinaryInteger>(exactly source: Source) {
+        if let value = Int(exactly: source) {
+            self.init(value)
+            return
+        }
+        
+        var magnitude: [UInt32] = []
+        for word in source.magnitude.words {
+            let value = UInt64(word)
+            magnitude.append(contentsOf: [UInt32(truncatingIfNeeded: value), UInt32(truncatingIfNeeded: value >> 32)])
+        }
+        self.init(isNegative: source < 0, magnitude: magnitude)
     }
     
     private init(isNegative: Bool, magnitude: [UInt32]) {
@@ -125,6 +143,20 @@ struct BigInteger: Hashable, Comparable, CustomStringConvertible {
         return lhs + -rhs
     }
     
+    static func *= (lhs: inout BigInteger, rhs: BigInteger) {
+        lhs = lhs * rhs
+    }
+    
+    /// The quotient rounded toward zero; `rhs` is not zero.
+    static func / (lhs: BigInteger, rhs: BigInteger) -> BigInteger {
+        lhs.quotientAndRemainder(dividingBy: rhs).quotient
+    }
+    
+    /// The remainder of `/`, which has the sign of `lhs`.
+    static func % (lhs: BigInteger, rhs: BigInteger) -> BigInteger {
+        lhs.quotientAndRemainder(dividingBy: rhs).remainder
+    }
+    
     static func * (lhs: BigInteger, rhs: BigInteger) -> BigInteger {
         if case let .small(left) = lhs.storage, case let .small(right) = rhs.storage {
             let (product, overflow) = left.multipliedReportingOverflow(by: right)
@@ -149,6 +181,13 @@ struct BigInteger: Hashable, Comparable, CustomStringConvertible {
             BigInteger(isNegative: isNegative != divisor.isNegative, magnitude: quotient),
             BigInteger(isNegative: isNegative, magnitude: remainder)
         )
+    }
+    
+    /// The quotient rounded toward negative infinity; `divisor` is positive.
+    func flooredDivision(by divisor: BigInteger) -> BigInteger {
+        let (quotient, remainder) = quotientAndRemainder(dividingBy: divisor)
+        
+        return remainder.signum < 0 ? quotient - .one : quotient
     }
     
     /// The greatest common divisor of the magnitudes, zero where both are zero.

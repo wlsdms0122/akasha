@@ -17,17 +17,20 @@ struct SpanMeasure {
     }
     
     /// The span's unit and keys, its finest number one less where `isOrdinal`.
-    init(_ span: Span, in grid: CalendarGrid, isOrdinal: Bool) throws(TimeOverflow) {
+    /// The span is of the calendar, as the shape phase holds it.
+    init(_ span: Span, in grid: CalendarGrid, isOrdinal: Bool) {
         var chainKeys: [SpanKey] = []
-        var cycle: (unit: GridUnit, count: Int)?
+        var cycle: (unit: GridUnit, count: BigInteger)?
         for member in span.object.members where member.name != "calendar" {
-            guard case let .number(number) = member.value, let count = number.integer else { throw TimeOverflow() }
+            guard case let .number(number) = member.value, let count = number.integer else {
+                preconditionFailure("a span's member is not an integer")
+            }
             
-            let unit = try grid.unit(named: member.name)
+            let unit = grid.unit(named: member.name)
             if case .cycle = unit {
-                cycle = (unit, count)
+                cycle = (unit, BigInteger(count))
             } else {
-                chainKeys.append(SpanKey(level: unit.level, count: count))
+                chainKeys.append(SpanKey(level: unit.level, count: BigInteger(count)))
             }
         }
         chainKeys.sort { $0.level < $1.level }
@@ -37,26 +40,21 @@ struct SpanMeasure {
             cycle = (current.unit, current.count - 1)
         }
         guard let cycle else {
-            guard let finest = chainKeys.last else { throw TimeOverflow() }
+            guard let finest = chainKeys.last else { preconditionFailure("a span holds no unit") }
             
             self.init(unit: .chain(level: finest.level), keys: chainKeys)
             return
         }
         
-        let cycleKey = SpanKey(level: cycle.unit.level, count: try cycle.count.multiplied(by: cycle.unit.stride))
+        let cycleKey = SpanKey(level: cycle.unit.level, count: cycle.count * cycle.unit.stride)
         let unit = chainKeys.last.map { GridUnit.chain(level: $0.level) } ?? cycle.unit
         self.init(unit: unit, keys: [cycleKey] + chainKeys)
     }
     
     // MARK: - Public
     /// The span with each number times `factor`.
-    func multiplied(by factor: Int) throws(TimeOverflow) -> SpanMeasure {
-        var multiplied: [SpanKey] = []
-        for key in keys {
-            multiplied.append(SpanKey(level: key.level, count: try key.count.multiplied(by: factor)))
-        }
-        
-        return SpanMeasure(unit: unit, keys: multiplied)
+    func multiplied(by factor: BigInteger) -> SpanMeasure {
+        SpanMeasure(unit: unit, keys: keys.map { SpanKey(level: $0.level, count: $0.count * factor) })
     }
     
     // MARK: - Private

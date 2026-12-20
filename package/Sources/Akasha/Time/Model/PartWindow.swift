@@ -8,12 +8,12 @@
 /// granule is where the granule's own length is not known.
 struct PartWindow: Equatable {
     // MARK: - Property
-    let from: Int
-    let to: Int
+    let from: BigInteger
+    let to: BigInteger
     let isToFromEnd: Bool
     
     // MARK: - Initializer
-    init(from: Int, to: Int, isToFromEnd: Bool) {
+    init(from: BigInteger, to: BigInteger, isToFromEnd: Bool) {
         self.from = from
         self.to = to
         self.isToFromEnd = isToFromEnd

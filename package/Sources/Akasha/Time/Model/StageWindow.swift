@@ -350,8 +350,7 @@ struct StageWindow {
         reader: TimeFormReader,
         inside: (Edge) -> TimeFormula
     ) -> DefinitionalForm {
-        guard let read = try? candidates(from: firsts, reader: reader) else { return DefinitionalForm(.unknown) }
-        
+        let read = candidates(from: firsts, reader: reader)
         var alternatives = read.candidates.map { candidate in
             TimeFormula.all(
                 [candidate.inside] + Self.lying(candidate.first, after: lowers, before: uppers).map { .atom($0) }
@@ -374,8 +373,7 @@ struct StageWindow {
         reader: TimeFormReader,
         outside: (Edge) -> TimeFormula
     ) -> DefinitionalForm {
-        guard let read = try? candidates(from: firsts, reader: reader) else { return DefinitionalForm(.unknown) }
-        
+        let read = candidates(from: firsts, reader: reader)
         var conjuncts = read.candidates.map { candidate in
             let beyond = Self.lying(candidate.first, after: lowers, before: uppers).flatMap { $0.negation() }
             
@@ -428,7 +426,7 @@ struct StageWindow {
     private func candidates(
         from firsts: [Edge],
         reader: TimeFormReader
-    ) throws(TimeOverflow) -> (
+    ) -> (
         definitions: [TimeAtom],
         candidates: [(first: Edge, inside: TimeFormula, outside: TimeFormula)]
     ) {
@@ -446,7 +444,7 @@ struct StageWindow {
             var inside: [TimeFormula] = []
             var outside: [TimeFormula] = []
             for union in unions {
-                let chain = try reader.chain(of: union, around: first.node)
+                let chain = reader.chain(of: union, around: first.node)
                 inside += chain.holding.map { window in
                     TimeFormula.all(window.membership(of: first.node).map { .atom($0) })
                 }
@@ -456,7 +454,7 @@ struct StageWindow {
             candidates.append((first: first, inside: .any(inside), outside: .all(outside)))
         }
         for union in unions ?? [] {
-            if let earliest = try reader.earliest(of: union) {
+            if let earliest = reader.earliest(of: union) {
                 chains.append(earliest)
             }
         }

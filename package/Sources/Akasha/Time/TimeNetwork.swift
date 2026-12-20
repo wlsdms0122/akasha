@@ -114,11 +114,8 @@ struct TimeNetwork {
         }
         let outcome = SearchOutcome(allOf: outcomes)
         guard outcome == .found else { return (outcome: outcome, placement: nil) }
-        guard let placement = Placement(count: nodeCount, joining: placements) else {
-            return (outcome: .unconfirmed, placement: nil)
-        }
         
-        return (outcome: .found, placement: placement)
+        return (outcome: .found, placement: Placement(count: nodeCount, joining: placements))
     }
     
     /// The network with the constraints added. Nodes from `nodeCount` on are read by the added constraints alone, so

@@ -51,17 +51,15 @@ struct FitQuestion: Question {
         let grid = reader.reference
         var window = DistanceRange(least: nil, most: nil)
         if let from {
-            guard let grid, let instants = try? granule(of: from, in: grid) else {
-                throw QuestionRefusal(reasons: [QuestionReason(field: "/from", problem: .form)])
-            }
+            guard let grid else { throw QuestionRefusal(reasons: [QuestionReason(field: "/from", problem: .form)]) }
             
+            let instants = granule(of: from, in: grid)
             window = DistanceRange(least: Bound(instants.start), most: window.most)
         }
         if let to {
-            guard let grid, let instants = try? granule(of: to, in: grid) else {
-                throw QuestionRefusal(reasons: [QuestionReason(field: "/to", problem: .form)])
-            }
+            guard let grid else { throw QuestionRefusal(reasons: [QuestionReason(field: "/to", problem: .form)]) }
             
+            let instants = granule(of: to, in: grid)
             window = DistanceRange(least: window.least, most: Bound(instants.end, isStrict: true))
         }
         
@@ -97,15 +95,15 @@ struct FitQuestion: Question {
         return (date: date, isRead: true)
     }
     
-    /// The first instant of the date's granule and the first after it.
-    private func granule(of date: CalendarDate, in grid: CalendarGrid) throws(TimeOverflow) -> (start: Int, end: Int) {
-        let positions = try grid.positions(of: date).compactMap { $0 }
-        guard let last = positions.last else { throw TimeOverflow() }
+    /// The first instant of the date's granule and the first after it. The date is checked, so it names a unit.
+    private func granule(of date: CalendarDate, in grid: CalendarGrid) -> (start: BigInteger, end: BigInteger) {
+        let positions = grid.positions(of: date).compactMap { $0 }
+        guard let last = positions.last else { preconditionFailure("a checked date names a unit") }
         
-        let start = try grid.start(of: positions)
-        let end = try start.adding(grid.length(positions.count - 1, at: last))
+        let start = grid.start(of: positions)
+        let end = start + grid.length(positions.count - 1, at: last)
         
-        return (start: try grid.instant(start), end: try grid.instant(end))
+        return (start: grid.instant(start), end: grid.instant(end))
     }
     
     private func written(_ stretch: DistanceRange, in grid: CalendarGrid?) -> JSONValue {
@@ -118,7 +116,7 @@ struct FitQuestion: Question {
     /// An end of a stretch as JSON: the date of the granule of the reference calendar's last unit that starts at the
     /// bound's instant, strict where the point cannot lie at that instant; `null` where unbounded.
     private func end(_ bound: Bound?, in grid: CalendarGrid?) -> JSONValue {
-        guard let bound, let date = try? grid?.date(holding: bound.value) else { return .null }
+        guard let bound, let date = grid?.date(holding: bound.value) else { return .null }
         
         return .object(JSONObject(distinct: [
             JSONMember(name: "date", value: .object(date)),

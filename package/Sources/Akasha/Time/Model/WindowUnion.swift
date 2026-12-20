@@ -13,15 +13,15 @@ struct WindowUnion {
     /// Where a window lies in the granule starting at a node.
     enum Edges {
         /// From `from` past the granule's start up to `to` past its start, or past its end where `isToFromEnd`.
-        case part(from: Int, to: Int, isToFromEnd: Bool)
+        case part(from: BigInteger, to: BigInteger, isToFromEnd: Bool)
         /// The first window of a part list of another calendar starting at or after `offset` past the granule's start.
-        case cross(PartList, offset: Int)
+        case cross(PartList, offset: BigInteger)
     }
     
     let definitions: [TimeAtom]
     let granularity: Granularity
     let frame: CalendarFrame
-    let count: Int
+    let count: BigInteger
     let range: (first: Int, last: Int)?
     let edges: Edges
     
@@ -35,7 +35,7 @@ struct WindowUnion {
         definitions: [TimeAtom],
         granularity: Granularity,
         frame: CalendarFrame,
-        count: Int,
+        count: BigInteger,
         range: (first: Int, last: Int)?,
         edges: Edges
     ) {

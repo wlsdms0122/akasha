@@ -9,11 +9,11 @@
 /// `length` long.
 struct Periodicity: Equatable {
     // MARK: - Property
-    let count: Int
-    let length: Int
+    let count: BigInteger
+    let length: BigInteger
     
     // MARK: - Initializer
-    init(count: Int, length: Int) {
+    init(count: BigInteger, length: BigInteger) {
         self.count = count
         self.length = length
     }
@@ -22,67 +22,58 @@ struct Periodicity: Equatable {
     /// every granule of the unit and of the units after it, the later keys' units, onto a granule alike, all by one
     /// length, so it comes out of every later key unchanged. `count` is the least number that makes each key's number
     /// times it such a multiple: 1 where every key's unit has granules alike, as days of one length do.
-    init(_ measure: SpanMeasure, in grid: CalendarGrid) throws(TimeOverflow) {
-        var count = 1
-        var periods: [Int] = []
+    init(_ measure: SpanMeasure, in grid: CalendarGrid) {
+        var count: BigInteger = 1
+        var periods: [BigInteger] = []
         for key in measure.keys {
-            let period = try grid.period(of: key.level)
+            let period = grid.period(of: key.level)
             periods.append(period)
-            count = try Self.leastCommonMultiple(count, period / Self.greatestCommonDivisor(key.count, period))
+            count = Self.leastCommonMultiple(count, period / BigInteger.gcd(key.count, period))
         }
-        var length = 0
+        var length: BigInteger = 0
         for (key, period) in zip(measure.keys, periods) {
-            let divisor = Self.greatestCommonDivisor(key.count, period)
-            let periodsMoved = try (key.count / divisor).multiplied(by: count / (period / divisor))
-            let periodLength = try grid.start(of: try grid.positions(ofIndex: period, level: key.level))
-            length = try length.adding(try periodsMoved.multiplied(by: periodLength))
+            let divisor = BigInteger.gcd(key.count, period)
+            let periodsMoved = key.count / divisor * (count / (period / divisor))
+            let periodLength = grid.start(of: grid.positions(ofIndex: period, level: key.level))
+            length += periodsMoved * periodLength
         }
         
-        self.init(count: count, length: try grid.instant(length))
+        self.init(count: count, length: grid.instant(length))
     }
     
     // MARK: - Public
     /// `count` and `length` each times `factor`: the granules repeat after that many as well.
-    func multiplied(by factor: Int) throws(TimeOverflow) -> Periodicity {
-        Periodicity(count: try count.multiplied(by: factor), length: try length.multiplied(by: factor))
+    func multiplied(by factor: BigInteger) -> Periodicity {
+        Periodicity(count: count * factor, length: length * factor)
     }
     
     /// The least multiple of it whose length is a multiple of `length` too, the length after which the granules of
     /// another granularity a window reads repeat.
-    func common(with length: Int) throws(TimeOverflow) -> Periodicity {
-        try multiplied(by: length / Self.greatestCommonDivisor(self.length, length))
+    func common(with length: BigInteger) -> Periodicity {
+        multiplied(by: length / BigInteger.gcd(self.length, length))
     }
     
     /// The least multiple of it that moves every start of `granularity` onto one of its starts alike: its unit's
     /// granules repeat after its period and its starts after its stride, so both repeat after their least common
     /// multiple, which the filter of a partial date admits alike since it reads only how many children a granule holds.
-    func common(with granularity: Granularity) throws(TimeOverflow) -> Periodicity {
+    func common(with granularity: Granularity) -> Periodicity {
         let grid = granularity.grid
         let level = granularity.unit.level
-        let granules = try Self.leastCommonMultiple(try grid.period(of: level), granularity.unit.stride)
-        let own = try grid.start(of: try grid.positions(ofIndex: granules, level: level))
+        let granules = Self.leastCommonMultiple(grid.period(of: level), granularity.unit.stride)
+        let own = grid.start(of: grid.positions(ofIndex: granules, level: level))
         
-        return try common(with: try grid.instant(own))
+        return common(with: grid.instant(own))
     }
     
     /// It at the least count that `other.count` divides as well, so that two spans placed after one granule, as a
     /// range's `least` and `most` are, repeat together.
-    func matched(to other: Periodicity) throws(TimeOverflow) -> Periodicity {
-        try multiplied(by: try Self.leastCommonMultiple(count, other.count) / count)
+    func matched(to other: Periodicity) -> Periodicity {
+        multiplied(by: Self.leastCommonMultiple(count, other.count) / count)
     }
     
     // MARK: - Private
-    /// Of two non-negative numbers not both 0.
-    private static func greatestCommonDivisor(_ first: Int, _ second: Int) -> Int {
-        var (larger, smaller) = (first, second)
-        while smaller != 0 {
-            (larger, smaller) = (smaller, larger % smaller)
-        }
-        
-        return larger
-    }
-    
-    private static func leastCommonMultiple(_ first: Int, _ second: Int) throws(TimeOverflow) -> Int {
-        try (first / greatestCommonDivisor(first, second)).multiplied(by: second)
+    /// Of two positive numbers.
+    private static func leastCommonMultiple(_ first: BigInteger, _ second: BigInteger) -> BigInteger {
+        first / BigInteger.gcd(first, second) * second
     }
 }

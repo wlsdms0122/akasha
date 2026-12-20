@@ -77,6 +77,15 @@ struct JSONNumber: Comparable, Sendable {
         )
     }
     
+    init(_ integer: BigInteger) {
+        self.init(
+            isNegative: integer.signum < 0,
+            significand: Array(integer.magnitude.description.utf8),
+            exponent: 0,
+            isWrittenAsInteger: true
+        )
+    }
+    
     private init(isNegative: Bool, significand: [UInt8], exponent: Int, isWrittenAsInteger: Bool) {
         let zero = UInt8(ascii: "0")
         var digits = Array(significand.drop { $0 == zero })

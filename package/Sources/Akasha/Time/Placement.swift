@@ -9,33 +9,26 @@
 /// above the number of nodes, every cycle of bounds some real placement meets is met still.
 struct Placement {
     // MARK: - Property
-    private let scale: Int
-    private let values: [Int]
+    private let scale: BigInteger
+    private let values: [BigInteger]
     
     /// Whether every node lies on a whole instant.
     var isWhole: Bool {
-        values.allSatisfy { $0 % scale == 0 }
+        values.allSatisfy { ($0 % scale).isZero }
     }
     
     // MARK: - Initializer
-/// The earliest placement within the network's bounds; `nil` where a number leaves `Int`'s range or the network
-/// leaves a node no earliest start. A node that may lie ever earlier is first held no earlier than one before the
-/// least the nodes bounded below let it, which bounds none of them more tightly, and the hold is settled onto a network
-/// that rounds, as rounding may move it. With `isWhole`, bounds are read in whole granules, and a cycle of strict
-/// bounds that real placements meet may then be missed.
+/// The earliest placement within the network's bounds; `nil` where the network leaves a node no earliest start. A node
+/// that may lie ever earlier is first held no earlier than one before the least the nodes bounded below let it, which
+/// bounds none of them more tightly, and the hold is settled onto a network that rounds, as rounding may move it. With
+/// `isWhole`, bounds are read in whole granules, and a cycle of strict bounds that real placements meet may then be
+/// missed.
     init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
         let starts = (0..<count).map { network.matrix.most(from: $0, to: 0) }
         var held: [Int: Bound] = [:]
         for node in 1..<max(count, 1) where starts[node] == nil {
-            guard
-                let earliest = Placement.earliest(of: node, in: network.matrix, starts: starts),
-                let most = try? earliest.negated()
-            else {
-                return nil
-            }
-            
-            held[node] = Bound(most)
+            held[node] = Bound(-Placement.earliest(of: node, in: network.matrix, starts: starts))
         }
         var matrix = network.matrix
         if !network.holdsDifferencesAlone, !held.isEmpty {
@@ -46,47 +39,34 @@ struct Placement {
             held = [:]
         }
         
-        let scale = isWhole ? 1 : count + 1
-        var distances: [Int] = []
+        let scale = BigInteger(isWhole ? 1 : count + 1)
+        var distances: [BigInteger] = []
         // Paths of more bounds may count more strict ones, so the shortest path to node 0 is found over every path. A
         // path from a node bounded below that is longer than its direct bound is a whole granule longer, more steps
         // than it has strict bounds, so only bounds on paths as short as the direct one are followed from it.
-        var edges: [[(next: Int, weight: Int)]] = []
+        var edges: [[(next: Int, weight: BigInteger)]] = []
         let backs = (0..<count).map { matrix.most(from: $0, to: 0) }
         for node in 0..<count {
             let heldBound = held[node]
-            guard
-                let direct = heldBound ?? backs[node],
-                let weight = Placement.weight(of: direct, scale: scale)
-            else {
-                return nil
-            }
+            guard let direct = heldBound ?? backs[node] else { return nil }
             
-            var followed: [(next: Int, weight: Int)] = []
+            var followed: [(next: Int, weight: BigInteger)] = []
             for next in 1..<max(count, 1) where next != node {
                 guard let bound = matrix.most(from: node, to: next) else { continue }
                 
                 if heldBound == nil {
-                    guard
-                        let back = backs[next],
-                        bound.value.addingReportingOverflow(back.value) == (direct.value, false)
-                    else {
-                        continue
-                    }
+                    guard let back = backs[next], bound.value + back.value == direct.value else { continue }
                 }
-                guard let weight = Placement.weight(of: bound, scale: scale) else { return nil }
-                
-                followed.append((next: next, weight: weight))
+                followed.append((next: next, weight: Placement.weight(of: bound, scale: scale)))
             }
-            distances.append(weight)
+            distances.append(Placement.weight(of: direct, scale: scale))
             edges.append(followed)
         }
         for _ in 0..<count {
             var isChanged = false
             for node in 0..<count {
                 for edge in edges[node] {
-                    guard let path = try? edge.weight.adding(distances[edge.next]) else { return nil }
-                    
+                    let path = edge.weight + distances[edge.next]
                     if path < distances[node] {
                         distances[node] = path
                         isChanged = true
@@ -95,32 +75,25 @@ struct Placement {
             }
             guard isChanged else { break }
         }
-        guard distances.first == 0, let values = try? distances.map({ try $0.negated() }) else { return nil }
+        guard distances.first == 0 else { return nil }
         
         self.scale = scale
-        self.values = values
+        self.values = distances.map { -$0 }
     }
     
     /// The placements of networks that share node 0 alone, joined into one of `count` nodes: each part's node at its
     /// number there, the node `nodes` gives, lies where the part's placement puts it, and a node in no part at node 0.
-    /// `nil` where a number leaves `Int`'s range.
-    init?(count: Int, joining parts: [(placement: Placement, nodes: [Int])]) {
-        var scale = 1
+    init(count: Int, joining parts: [(placement: Placement, nodes: [Int])]) {
+        var scale: BigInteger = 1
         for part in parts {
-            let product = (scale / Placement.divisor(scale, part.placement.scale))
-                .multipliedReportingOverflow(by: part.placement.scale)
-            guard !product.overflow else { return nil }
-            
-            scale = product.partialValue
+            scale = scale / BigInteger.gcd(scale, part.placement.scale) * part.placement.scale
         }
         
-        var values = [Int](repeating: 0, count: count)
+        var values = [BigInteger](repeating: 0, count: count)
         for part in parts {
             let factor = scale / part.placement.scale
             for (number, node) in part.nodes.enumerated() {
-                guard let value = try? part.placement.values[number].multiplied(by: factor) else { return nil }
-                
-                values[node] = value
+                values[node] = part.placement.values[number] * factor
             }
         }
         
@@ -130,7 +103,7 @@ struct Placement {
     
     // MARK: - Public
     /// How many instants the node lies after node 0; `nil` where it lies between two.
-    func instant(of node: Int) -> Int? {
+    func instant(of node: Int) -> BigInteger? {
         instant(from: 0, to: node)
     }
     
@@ -166,23 +139,17 @@ struct Placement {
         case let .alignment(node, origin, granularity):
             guard let instant = instant(from: origin, to: node) else { return false }
             
-            return (try? granularity.ceil(instant)) == instant
+            return granularity.ceil(instant) == instant
             
         case let .step(from, to, origin, step):
             guard let start = instant(from: origin, to: from), let image = instant(from: origin, to: to) else {
                 return false
             }
             
-            return (try? step.source.ceil(start)) == start && (try? step.apply(start)) == image
+            return step.source.ceil(start) == start && step.apply(start) == image
             
         case let .link(link):
-            guard
-                let first = distance(from: link.from, to: link.to),
-                let base = distance(from: link.baseFrom, to: link.baseTo),
-                let difference = try? first.subtracting(base)
-            else {
-                return false
-            }
+            let difference = distance(from: link.from, to: link.to) - distance(from: link.baseFrom, to: link.baseTo)
             
             return isWithin(difference, least: link.range.least) && isWithin(difference, most: link.range.most)
             
@@ -192,20 +159,15 @@ struct Placement {
     }
     
     // MARK: - Private
-    /// The greatest common divisor of two positive numbers.
-    private static func divisor(_ first: Int, _ second: Int) -> Int {
-        second == 0 ? first : divisor(second, first % second)
-    }
-    
     /// The instant a node bounded below by no other is held no earlier than: one less than the least each node bounded
     /// below, node 0 among them, lets it lie, or 0 where none bounds it above. `starts` holds the most node 0 lies
     /// after each node.
-    private static func earliest(of node: Int, in matrix: DistanceMatrix, starts: [Bound?]) -> Int? {
-        var least: Int?
+    private static func earliest(of node: Int, in matrix: DistanceMatrix, starts: [Bound?]) -> BigInteger {
+        var least: BigInteger?
         for other in 0..<matrix.count where other != node {
             guard let back = starts[other], let most = matrix.most(from: other, to: node) else { continue }
-            guard let value = try? most.value.subtracting(back.value).subtracting(1) else { return nil }
             
+            let value = most.value - back.value - 1
             least = least.map { min($0, value) } ?? value
         }
         
@@ -213,34 +175,37 @@ struct Placement {
     }
     
     /// A bound in steps of one `scale`th of a granule, a strict one a step short.
-    private static func weight(of bound: Bound, scale: Int) -> Int? {
-        guard let value = try? bound.value.multiplied(by: scale) else { return nil }
+    private static func weight(of bound: Bound, scale: BigInteger) -> BigInteger {
+        let value = bound.value * scale
         
-        return bound.isStrict ? try? value.subtracting(1) : value
+        return bound.isStrict ? value - 1 : value
     }
     
     /// How far `to` lies after `from`, in steps.
-    private func distance(from: Int, to: Int) -> Int? {
-        try? values[to].subtracting(values[from])
+    private func distance(from: Int, to: Int) -> BigInteger {
+        values[to] - values[from]
     }
     
     /// How far `to` lies after `from`, in granules; `nil` where it is not a whole number of them.
-    private func instant(from: Int, to: Int) -> Int? {
-        guard let distance = distance(from: from, to: to), distance % scale == 0 else { return nil }
+    private func instant(from: Int, to: Int) -> BigInteger? {
+        let (quotient, remainder) = distance(from: from, to: to).quotientAndRemainder(dividingBy: scale)
+        guard remainder.isZero else { return nil }
         
-        return distance / scale
+        return quotient
     }
     
-    private func isWithin(_ distance: Int?, most: Bound?) -> Bool {
+    private func isWithin(_ distance: BigInteger, most: Bound?) -> Bool {
         guard let most else { return true }
-        guard let distance, let limit = try? most.value.multiplied(by: scale) else { return false }
+        
+        let limit = most.value * scale
         
         return most.isStrict ? distance < limit : distance <= limit
     }
     
-    private func isWithin(_ distance: Int?, least: Bound?) -> Bool {
+    private func isWithin(_ distance: BigInteger, least: Bound?) -> Bool {
         guard let least else { return true }
-        guard let distance, let limit = try? least.value.multiplied(by: scale) else { return false }
+        
+        let limit = least.value * scale
         
         return least.isStrict ? distance > limit : distance >= limit
     }

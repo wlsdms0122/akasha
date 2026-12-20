@@ -6,34 +6,33 @@
 import Synchronization
 
 /// The tightest bound between every two nodes that a set of bounds gives over every path (a minimal simple temporal
-/// network). A path whose bound falls below `Int`'s range is held at its least value, strict, which no placement of two
-/// points within world time crosses. While every bound lies within `exactLimit` of zero, three bounds add up within
-/// `Int`'s range, so a new bound closes only the rows and columns it shortens. Changes can be recorded and undone, so a
+/// network), so a new bound closes only the rows and columns it shortens. Changes can be recorded and undone, so a
 /// search can settle branches onto one matrix instead of a copy for each.
 struct DistanceMatrix: DistanceBounds {
     // MARK: - Property
-    private static let exactLimit = 1 << 60
-    
     private static let unbounded: UInt8 = 0
     private static let bounded: UInt8 = 1
     private static let strict: UInt8 = 2
+    /// Added to a bounded kind whose value lies past `Int`'s range, held in `wideValues`.
+    private static let wide: UInt8 = 4
     /// The storage of the matrix last released, whose pages are in memory already, for the next owned copy to fill.
     private static let released = Mutex<(values: [Int], kinds: [UInt8])?>(nil)
     
     private(set) var count: Int
-    /// At `from * count + to`, the value of the most `to` lies after `from`, where `kinds` holds it bounded.
+    /// At `from * count + to`, the value of the most `to` lies after `from`, where `kinds` holds it bounded and not
+    /// wide.
     private var values: [Int]
+    /// By the index of a cell `kinds` holds wide, the value of its bound.
+    private var wideValues: [Int: BigInteger]
     /// At `from * count + to`, whether `to` is bounded after `from`, and whether strictly: with `values`, near half the
     /// size of an optional bound.
     private var kinds: [UInt8]
-    /// Whether every bound set lies within `exactLimit` of zero.
-    private(set) var isExact: Bool
     /// Each cell changed while recording, with its bound before; `nil` where changes are not recorded.
     private var changes: [(index: Int, bound: Bound?)]?
     
     /// The point `undo(to:)` returns to.
-    var mark: (changed: Int, isExact: Bool) {
-        (changed: changes?.count ?? 0, isExact: isExact)
+    var mark: Int {
+        changes?.count ?? 0
     }
     
     /// The same bounds, with no changes recorded.
@@ -62,8 +61,8 @@ struct DistanceMatrix: DistanceBounds {
         
         self.count = count
         self.values = [Int](repeating: 0, count: count * count)
+        self.wideValues = [:]
         self.kinds = kinds
-        self.isExact = true
         self.changes = nil
     }
     
@@ -72,7 +71,6 @@ struct DistanceMatrix: DistanceBounds {
     /// one lies before the other is the most it lies before node 0 and the other after it.
     init(count: Int, joining parts: [(matrix: DistanceMatrix, nodes: [Int])]) {
         self.init(count: count)
-        isExact = parts.allSatisfy(\.matrix.isExact)
         for (index, part) in parts.enumerated() {
             for (from, row) in part.nodes.enumerated() {
                 for (to, column) in part.nodes.enumerated() {
@@ -82,12 +80,9 @@ struct DistanceMatrix: DistanceBounds {
                 
                 for (other, joined) in parts.enumerated() where other != index {
                     for (to, column) in joined.nodes.enumerated() where column != 0 {
-                        guard let tail = joined.matrix.most(from: 0, to: to), let path = Self.sum(head, tail) else {
-                            continue
-                        }
+                        guard let tail = joined.matrix.most(from: 0, to: to) else { continue }
                         
-                        store(path, at: row * count + column)
-                        isExact = isExact && Self.isExact(path)
+                        store(head.adding(tail), at: row * count + column)
                     }
                 }
             }
@@ -144,9 +139,6 @@ struct DistanceMatrix: DistanceBounds {
         var matrix = unrecorded
         for (index, bound) in zip(changes.indices, changes.bounds) {
             matrix.store(bound, at: index)
-            if let bound, !DistanceMatrix.isExact(bound) {
-                matrix.isExact = false
-            }
         }
         
         return matrix
@@ -156,12 +148,7 @@ struct DistanceMatrix: DistanceBounds {
     mutating func tighten(from: Int, to: Int, _ bound: Bound) -> Tightening {
         guard bound.isTighter(than: cell(at: from * count + to)) else { return .unchanged }
         
-        if isExact, DistanceMatrix.isExact(bound) {
-            closeExactly(from: from, to: to, bound)
-        } else {
-            isExact = false
-            close(from: from, to: to, bound)
-        }
+        close(from: from, to: to, bound)
         guard cell(at: from * count + from)?.isSatisfiable ?? true else { return .emptied }
         
         return .tightened
@@ -173,15 +160,14 @@ struct DistanceMatrix: DistanceBounds {
     }
     
     /// Takes back every change recorded since `mark`.
-    mutating func undo(to mark: (changed: Int, isExact: Bool)) {
+    mutating func undo(to mark: Int) {
         guard var changes else { return }
         
-        while changes.count > mark.changed {
+        while changes.count > mark {
             let change = changes.removeLast()
             store(change.bound, at: change.index)
         }
         self.changes = changes
-        isExact = mark.isExact
     }
     
     /// The same bounds with `added` nodes more, each bounded from no other.
@@ -219,6 +205,9 @@ struct DistanceMatrix: DistanceBounds {
         var matrix = self
         matrix.values = storage.values
         matrix.kinds = storage.kinds
+        matrix.wideValues = Dictionary(uniqueKeysWithValues: wideValues.map { index, value in
+            (key: index / count * grown + index % count, value: value)
+        })
         matrix.count = grown
         matrix.changes = nil
         
@@ -229,6 +218,7 @@ struct DistanceMatrix: DistanceBounds {
     mutating func release() {
         let storage = (values: values, kinds: kinds)
         values = []
+        wideValues = [:]
         kinds = []
         count = 0
         changes = nil
@@ -236,42 +226,27 @@ struct DistanceMatrix: DistanceBounds {
     }
     
     // MARK: - Private
-    /// Closes every path through the new bound, over every row and column.
+    /// Closes every path through the new bound over the rows and columns it shortens.
     private mutating func close(from: Int, to: Int, _ bound: Bound) {
-        for first in 0..<count {
-            guard
-                let head = cell(at: first * count + from),
-                let through = DistanceMatrix.sum(head, bound)
-            else {
-                continue
-            }
-            
-            for last in 0..<count {
-                guard
-                    let tail = cell(at: to * count + last),
-                    let path = DistanceMatrix.sum(through, tail)
-                else {
-                    continue
-                }
-                
-                set(first * count + last, to: path)
-            }
+        if
+            wideValues.isEmpty,
+            let value = bound.value.intValue,
+            closeNarrowly(from: from, to: to, value, bound.isStrict)
+        {
+            return
         }
-    }
-    
-    /// Closes every path through the new bound over the rows and columns it shortens, as no sum leaves `Int`'s range.
-    private mutating func closeExactly(from: Int, to: Int, _ bound: Bound) {
+        
         var rows: [(row: Int, through: Bound)] = []
         var columns: [(column: Int, tail: Bound)] = []
         for node in 0..<count {
             if let head = cell(at: node * count + from) {
-                let through = Bound(head.value + bound.value, isStrict: head.isStrict || bound.isStrict)
+                let through = head.adding(bound)
                 if through.isTighter(than: cell(at: node * count + to)) {
                     rows.append((row: node, through: through))
                 }
             }
             if let tail = cell(at: to * count + node) {
-                let reach = Bound(bound.value + tail.value, isStrict: bound.isStrict || tail.isStrict)
+                let reach = bound.adding(tail)
                 if reach.isTighter(than: cell(at: from * count + node)) {
                     columns.append((column: node, tail: tail))
                 }
@@ -279,16 +254,71 @@ struct DistanceMatrix: DistanceBounds {
         }
         for (row, through) in rows {
             for (column, tail) in columns {
-                let path = Bound(through.value + tail.value, isStrict: through.isStrict || tail.isStrict)
-                if set(row * count + column, to: path), !DistanceMatrix.isExact(path) {
-                    isExact = false
-                }
+                set(row * count + column, to: through.adding(tail))
             }
         }
     }
     
-    private static func isExact(_ bound: Bound) -> Bool {
-        (-exactLimit...exactLimit).contains(bound.value)
+    /// `close(from:to:_:)` in `Int` where every value is held in `values`: `false`, changing nothing, where a path
+    /// through the bound leaves `Int`'s range before any cell is set. A sum of a row and a column that leaves it is set
+    /// exactly.
+    private mutating func closeNarrowly(from: Int, to: Int, _ value: Int, _ isStrict: Bool) -> Bool {
+        var rows: [(row: Int, through: Int, isStrict: Bool)] = []
+        var columns: [(column: Int, tail: Int, isStrict: Bool)] = []
+        for node in 0..<count {
+            let headKind = kinds[node * count + from]
+            if headKind != DistanceMatrix.unbounded {
+                let (through, isOverflow) = values[node * count + from].addingReportingOverflow(value)
+                guard !isOverflow else { return false }
+                
+                let isThroughStrict = isStrict || headKind == DistanceMatrix.strict
+                if isTighter(through, isThroughStrict, thanCellAt: node * count + to) {
+                    rows.append((row: node, through: through, isStrict: isThroughStrict))
+                }
+            }
+            let tailKind = kinds[to * count + node]
+            if tailKind != DistanceMatrix.unbounded {
+                let tail = values[to * count + node]
+                let (reach, isOverflow) = value.addingReportingOverflow(tail)
+                guard !isOverflow else { return false }
+                
+                let isTailStrict = tailKind == DistanceMatrix.strict
+                if isTighter(reach, isStrict || isTailStrict, thanCellAt: from * count + node) {
+                    columns.append((column: node, tail: tail, isStrict: isTailStrict))
+                }
+            }
+        }
+        for row in rows {
+            for column in columns {
+                let index = row.row * count + column.column
+                let isPathStrict = row.isStrict || column.isStrict
+                let (path, isOverflow) = row.through.addingReportingOverflow(column.tail)
+                guard !isOverflow else {
+                    set(index, to: Bound(BigInteger(row.through) + BigInteger(column.tail), isStrict: isPathStrict))
+                    continue
+                }
+                guard isTighter(path, isPathStrict, thanCellAt: index) else { continue }
+                
+                if changes != nil {
+                    let before = cell(at: index)
+                    changes?.append((index: index, bound: before))
+                }
+                kinds[index] = isPathStrict ? DistanceMatrix.strict : DistanceMatrix.bounded
+                values[index] = path
+            }
+        }
+        
+        return true
+    }
+    
+    /// Whether a bound of `value` is tighter than the cell's, which `values` holds.
+    private func isTighter(_ value: Int, _ isStrict: Bool, thanCellAt index: Int) -> Bool {
+        let kind = kinds[index]
+        guard kind != DistanceMatrix.unbounded else { return true }
+        
+        let held = values[index]
+        
+        return value < held || value == held && isStrict && kind != DistanceMatrix.strict
     }
     
     /// Sets the cell to `bound` where it is tighter, recording the change; `false` where it is not.
@@ -307,17 +337,33 @@ struct DistanceMatrix: DistanceBounds {
         let kind = kinds[index]
         guard kind != DistanceMatrix.unbounded else { return nil }
         
-        return Bound(values[index], isStrict: kind == DistanceMatrix.strict)
+        let isStrict = kind & DistanceMatrix.strict != 0
+        guard kind & DistanceMatrix.wide != 0, let value = wideValues[index] else {
+            return Bound(BigInteger(values[index]), isStrict: isStrict)
+        }
+        
+        return Bound(value, isStrict: isStrict)
     }
     
     private mutating func store(_ bound: Bound?, at index: Int) {
+        if kinds[index] & DistanceMatrix.wide != 0 {
+            wideValues[index] = nil
+        }
         guard let bound else {
             kinds[index] = DistanceMatrix.unbounded
             values[index] = 0
             return
         }
         
-        kinds[index] = bound.isStrict ? DistanceMatrix.strict : DistanceMatrix.bounded
-        values[index] = bound.value
+        let kind = bound.isStrict ? DistanceMatrix.strict : DistanceMatrix.bounded
+        guard let value = bound.value.intValue else {
+            kinds[index] = kind | DistanceMatrix.wide
+            values[index] = 0
+            wideValues[index] = bound.value
+            return
+        }
+        
+        kinds[index] = kind
+        values[index] = value
     }
 }

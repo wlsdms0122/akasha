@@ -335,20 +335,13 @@ struct StageTimeReader {
         var unions: [WindowUnion] = []
         var edges: [(edge: WindowEdge, isLower: Bool)] = []
         for form in time.forms {
-            let described: WindowUnion?
-            do {
-                described = try reader.union(of: form)
-            } catch {
-                return nil
-            }
-            if let described {
+            if let described = reader.union(of: form) {
                 unions.append(described)
                 definitions += described.definitions
                 continue
             }
             let window = reader.window(of: form, for: probe)
             guard
-                window.isComplementable,
                 window.conditions.isEmpty,
                 window.exclusions.isEmpty,
                 !window.definitions.contains(where: { $0.mentions(probe) })
@@ -363,23 +356,18 @@ struct StageTimeReader {
         }
         let holdsUnions = !unions.isEmpty
         if unions.count > 1 {
-            do {
-                for union in unions {
-                    guard let bounds = try reader.bounds(of: union) else { continue }
-                    
-                    definitions += bounds.definitions
-                    edges += [(edge: bounds.lower, isLower: true), (edge: bounds.upper, isLower: false)]
-                }
-                guard let shared = try reader.intersection(of: unions) else { return nil }
+            for union in unions {
+                guard let bounds = reader.bounds(of: union) else { continue }
                 
-                unions = shared
-            } catch {
-                return nil
+                definitions += bounds.definitions
+                edges += [(edge: bounds.lower, isLower: true), (edge: bounds.upper, isLower: false)]
             }
+            guard let shared = reader.intersection(of: unions) else { return nil }
+            
+            unions = shared
         }
         for (edge, isLower) in edges {
-            guard let placed = placing(edge) else { return nil }
-            
+            let placed = placing(edge)
             definitions += placed.atoms
             if isLower {
                 lowers.append((node: placed.node, isInclusive: edge.isInclusive))
@@ -485,17 +473,15 @@ struct StageTimeReader {
         return spans
     }
     
-    /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0; `nil` where the offset
-    /// has no negation in `Int`'s range.
-    private func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom])? {
+    /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0.
+    private func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom]) {
         guard edge.offset != 0 else { return (node: edge.node, atoms: []) }
-        guard let back = try? edge.offset.negated() else { return nil }
         
         let node = table.makeNode()
         
         return (node: node, atoms: [
             .difference(from: edge.node, to: node, most: Bound(edge.offset)),
-            .difference(from: node, to: edge.node, most: Bound(back))
+            .difference(from: node, to: edge.node, most: Bound(-edge.offset))
         ])
     }
     
@@ -535,12 +521,10 @@ struct StageTimeReader {
         case let .age(entity, stage, value, at, calendar):
             guard let window = window(of: at) else { return nil }
             // No age is below the first granule's, so that one fails everywhere.
-            guard value >= reader.firstAge(in: calendar) else { return [] }
+            guard BigInteger(value) >= reader.firstAge(in: calendar) else { return [] }
             guard
-                let count = try? reader.ageCount(in: calendar),
-                let distances = try? count.distances(at: value),
-                let backLeast = try? distances.lowerBound.negated(),
-                let backMost = try? distances.upperBound.negated()
+                let count = reader.ageCount(in: calendar),
+                let distances = count.distances(at: BigInteger(value))
             else {
                 return [.unknown]
             }
@@ -548,21 +532,15 @@ struct StageTimeReader {
             var constraints = [TimeConstraint(window.definitions)]
             for reading in readings(of: entity, stage: stage, in: window) {
                 let origin = reading.window.origin
-                let held: HeldGranule?
-                do {
-                    held = try reader.ageBase(of: origin, counted: count)
-                } catch {
-                    constraints.append(.unknown)
-                    continue
-                }
+                let held = reader.ageBase(of: origin, counted: count)
                 let base = held?.start ?? origin
                 let young = table.makeNode()
                 let old = table.makeNode()
                 constraints.append(TimeConstraint((held?.atoms ?? []) + [
                     .difference(from: base, to: young, most: Bound(distances.lowerBound)),
-                    .difference(from: young, to: base, most: Bound(backLeast)),
+                    .difference(from: young, to: base, most: Bound(-distances.lowerBound)),
                     .difference(from: base, to: old, most: Bound(distances.upperBound)),
-                    .difference(from: old, to: base, most: Bound(backMost))
+                    .difference(from: old, to: base, most: Bound(-distances.upperBound))
                 ]))
                 // The first granule counted from before the personal origin holds the age from the origin on, as
                 // personal time below 0 has none.
@@ -1018,13 +996,7 @@ struct StageTimeReader {
                 map.holding(key, in: $0, from: stretch.start, to: stretch.end)
             }
         })]
-        let range: DistanceRange
-        do {
-            range = try reader.lasting(stretch.span)
-        } catch {
-            return [.never]
-        }
-        
+        let range = reader.lasting(stretch.span)
         for branch in branches {
             for key in stretch.pick.stages {
                 guard let index = map.frame(of: key, in: branch)?.stretches.firstIndex(where: { $0.stretch == stretch })
@@ -1049,14 +1021,7 @@ struct StageTimeReader {
         from stops: [String],
         lived: SpanRange?
     ) -> [TimeConstraint] {
-        let range: DistanceRange
-        do {
-            range = try lived.map { span throws(TimeOverflow) in try reader.lasting(span) }
-                ?? DistanceRange(least: Bound(0), most: Bound(0))
-        } catch {
-            return [TimeConstraint([.never])]
-        }
-        
+        let range = lived.map { reader.lasting($0) } ?? DistanceRange(least: Bound(0), most: Bound(0))
         var atoms: [TimeAtom] = []
         var greatest: [TimeConstraint] = []
         for branch in map.branches(of: event) {
@@ -1118,7 +1083,7 @@ struct StageTimeReader {
         case let .age(entity, stage, value, at, calendar):
             guard
                 let point = point(of: at, isNegated: isNegated),
-                let count = try? reader.ageCount(in: calendar)
+                let count = reader.ageCount(in: calendar)
             else {
                 return .unknown
             }
@@ -1202,42 +1167,38 @@ struct StageTimeReader {
         guard let origin = map.frames[key]?.origin else { return (atoms: [.unknown], definitions: []) }
         
         let node = point.node
-        do {
-            guard let distances = try count.distances(at: value) else { return (atoms: [.never], definitions: []) }
-            
-            let held = try reader.ageBase(of: origin, counted: count)
-            let base = held?.start ?? origin
-            var atoms: [TimeAtom]
-            if point.origin == origin {
-                atoms = [
-                    .difference(from: node, to: base, most: Bound(try distances.lowerBound.negated())),
-                    .difference(from: base, to: node, most: Bound(distances.upperBound, isStrict: true))
-                ]
-            } else if held == nil {
-                atoms = [
-                    .difference(from: node, to: point.origin, most: Bound(try distances.lowerBound.negated())),
-                    .difference(from: point.origin, to: node, most: Bound(distances.upperBound, isStrict: true))
-                ]
-            } else {
-                atoms = [.link(DifferenceLink(
-                    from: point.origin,
-                    to: node,
-                    baseFrom: origin,
-                    baseTo: base,
-                    range: DistanceRange(
-                        least: Bound(distances.lowerBound),
-                        most: Bound(distances.upperBound, isStrict: true)
-                    )
-                ))]
-            }
-            if held != nil {
-                atoms.append(.difference(from: node, to: point.origin, most: Bound(0)))
-            }
-            
-            return (atoms: atoms, definitions: held?.atoms ?? [])
-        } catch {
-            return (atoms: [.never], definitions: [])
+        guard let distances = count.distances(at: BigInteger(value)) else { return (atoms: [.never], definitions: []) }
+        
+        let held = reader.ageBase(of: origin, counted: count)
+        let base = held?.start ?? origin
+        var atoms: [TimeAtom]
+        if point.origin == origin {
+            atoms = [
+                .difference(from: node, to: base, most: Bound(-distances.lowerBound)),
+                .difference(from: base, to: node, most: Bound(distances.upperBound, isStrict: true))
+            ]
+        } else if held == nil {
+            atoms = [
+                .difference(from: node, to: point.origin, most: Bound(-distances.lowerBound)),
+                .difference(from: point.origin, to: node, most: Bound(distances.upperBound, isStrict: true))
+            ]
+        } else {
+            atoms = [.link(DifferenceLink(
+                from: point.origin,
+                to: node,
+                baseFrom: origin,
+                baseTo: base,
+                range: DistanceRange(
+                    least: Bound(distances.lowerBound),
+                    most: Bound(distances.upperBound, isStrict: true)
+                )
+            ))]
         }
+        if held != nil {
+            atoms.append(.difference(from: node, to: point.origin, most: Bound(0)))
+        }
+        
+        return (atoms: atoms, definitions: held?.atoms ?? [])
     }
     
     /// Personal time at `to` less that at `from`, each in a stage holding its point, lasts as long as the span: a
@@ -1251,13 +1212,7 @@ struct StageTimeReader {
         _ value: SpanRange,
         isNegated: Bool
     ) -> TimeConstraint {
-        let range: DistanceRange
-        do {
-            range = try reader.lasting(value)
-        } catch {
-            return isNegated ? .unknown : .never
-        }
-        
+        let range = reader.lasting(value)
         let stages = map.stages(meant: entity, stage: stage, at: nil)
         let atFrom = stages.map { map.personal(at: from, in: $0) }
         let atTo = stages.map { map.personal(at: to, in: $0) }
@@ -1303,9 +1258,7 @@ struct StageTimeReader {
             atoms.append(.difference(from: from, to: to, most: most))
         }
         if let least = range.least {
-            guard let value = try? least.value.negated() else { return [.never] }
-            
-            atoms.append(.difference(from: to, to: from, most: Bound(value, isStrict: least.isStrict)))
+            atoms.append(.difference(from: to, to: from, most: Bound(-least.value, isStrict: least.isStrict)))
         }
         
         return atoms

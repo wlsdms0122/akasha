@@ -24,8 +24,8 @@ struct StagePick: Equatable {
         guard let node, let index = stages.firstIndex(of: key) else { return [] }
         
         return [
-            .difference(from: 0, to: node, most: Bound(index + 1)),
-            .difference(from: node, to: 0, most: Bound(-index, isStrict: true))
+            .difference(from: 0, to: node, most: Bound(BigInteger(index + 1))),
+            .difference(from: node, to: 0, most: Bound(BigInteger(-index), isStrict: true))
         ]
     }
     

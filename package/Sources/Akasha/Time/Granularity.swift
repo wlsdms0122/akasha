@@ -15,17 +15,10 @@ struct Granularity: Equatable {
     var lattice: Lattice? {
         guard filter == nil, grid.isAlike(unit.level) else { return nil }
         
-        guard
-            let step = try? grid.instant(grid.lengths[unit.level][0]).multiplied(by: unit.stride),
-            let phase = try? start(ofIndex: firstIndex)
-        else {
-            return nil
-        }
-        
-        return Lattice(step: step, phase: phase)
+        return Lattice(step: grid.instant(grid.lengths[unit.level][0]) * unit.stride, phase: start(ofIndex: firstIndex))
     }
     
-    private var firstIndex: Int {
+    private var firstIndex: BigInteger {
         guard case let .cycle(_, _, startIndex) = unit else { return 0 }
         
         return startIndex
@@ -41,72 +34,71 @@ struct Granularity: Equatable {
     // MARK: - Public
     /// The shortest and the longest of its granules, in reference granules. A cycle's are `per` times its unit's,
     /// which bound it where its unit's granules differ.
-    func lengths() throws(TimeOverflow) -> ClosedRange<Int> {
+    func lengths() -> ClosedRange<BigInteger> {
         let level = grid.lengths[unit.level]
-        let shortest = try grid.instant(try (level.min() ?? 1).multiplied(by: unit.stride))
-        let longest = try grid.instant(try (level.max() ?? 1).multiplied(by: unit.stride))
         
-        return shortest...longest
+        return grid.instant((level.min() ?? 1) * unit.stride)...grid.instant((level.max() ?? 1) * unit.stride)
     }
     
     /// The latest start not after `instant`, or before it where `isStrict`; `nil` where none is admitted.
-    func floor(_ instant: Int, isStrict: Bool = false) throws(TimeOverflow) -> Int? {
-        var index = try containingIndex(grid.own(instant))
-        if isStrict, try start(ofIndex: index) == instant {
-            index = try index.subtracting(unit.stride)
+    func floor(_ instant: BigInteger, isStrict: Bool = false) -> BigInteger? {
+        var index = containingIndex(grid.own(instant))
+        if isStrict, start(ofIndex: index) == instant {
+            index -= unit.stride
         }
         
-        return try admitted(from: index, by: -unit.stride)
+        return admitted(from: index, by: -unit.stride)
     }
     
     /// The earliest start not before `instant`, or after it where `isStrict`.
-    func ceil(_ instant: Int, isStrict: Bool = false) throws(TimeOverflow) -> Int? {
-        var index = try containingIndex(grid.own(instant))
-        let start = try start(ofIndex: index)
+    func ceil(_ instant: BigInteger, isStrict: Bool = false) -> BigInteger? {
+        var index = containingIndex(grid.own(instant))
+        let start = start(ofIndex: index)
         if start < instant || isStrict && start == instant {
-            index = try index.adding(unit.stride)
+            index += unit.stride
         }
         
-        return try admitted(from: index, by: unit.stride)
+        return admitted(from: index, by: unit.stride)
     }
     
     /// The admitted start after or before the start `boundary`.
-    func next(_ boundary: Int) throws(TimeOverflow) -> Int? {
-        try ceil(boundary, isStrict: true)
+    func next(_ boundary: BigInteger) -> BigInteger? {
+        ceil(boundary, isStrict: true)
     }
     
-    func previous(_ boundary: Int) throws(TimeOverflow) -> Int? {
-        try floor(boundary, isStrict: true)
+    func previous(_ boundary: BigInteger) -> BigInteger? {
+        floor(boundary, isStrict: true)
     }
     
     /// The index among the granules of `unit.level` of the first one of the granule of `unit` holding `own`.
-    func containingIndex(_ own: Int) throws(TimeOverflow) -> Int {
-        let index = try grid.index(of: try grid.positions(holding: own, level: unit.level))
-        let offset = try index.subtracting(firstIndex).flooredDivision(by: unit.stride)
+    func containingIndex(_ own: BigInteger) -> BigInteger {
+        let index = grid.index(of: grid.positions(holding: own, level: unit.level))
         
-        return try firstIndex.adding(try offset.multiplied(by: unit.stride))
+        return firstIndex + (index - firstIndex).flooredDivision(by: unit.stride) * unit.stride
     }
     
-    func start(ofIndex index: Int) throws(TimeOverflow) -> Int {
-        try grid.instant(try grid.start(of: try grid.positions(ofIndex: index, level: unit.level)))
+    func start(ofIndex index: BigInteger) -> BigInteger {
+        grid.instant(grid.start(of: grid.positions(ofIndex: index, level: unit.level)))
     }
     
     // MARK: - Private
     /// The first start from the granule `index` on, in steps of `step`, that the filter admits. A filter admits a
     /// granule within every granule of the first unit or never, so a search past that many finds none.
-    private func admitted(from index: Int, by step: Int) throws(TimeOverflow) -> Int? {
-        let limit = filter == nil ? 1 : try grid.descendants(of: 0, at: 0, to: unit.level).adding(1)
+    private func admitted(from index: BigInteger, by step: BigInteger) -> BigInteger? {
+        let limit = filter == nil ? 1 : grid.descendants(of: 0, at: 0, to: unit.level) + 1
         var index = index
-        for _ in 0..<limit {
-            let positions = try grid.positions(ofIndex: index, level: unit.level)
+        var searched: BigInteger = 0
+        while searched < limit {
+            searched += 1
+            let positions = grid.positions(ofIndex: index, level: unit.level)
             if let filter, unit.level + 1 < grid.levelCount {
                 guard filter.admits(childCount: grid.childCount(unit.level, at: positions[unit.level])) else {
-                    index = try index.adding(step)
+                    index += step
                     continue
                 }
             }
             
-            return try grid.instant(try grid.start(of: positions))
+            return grid.instant(grid.start(of: positions))
         }
         
         return nil

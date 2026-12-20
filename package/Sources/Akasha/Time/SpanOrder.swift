@@ -17,7 +17,7 @@ struct SpanOrder {
     }
     
     // MARK: - Public
-    func isOrderedRange(from least: SpanMeasure, to most: SpanMeasure) throws(TimeOverflow) -> Bool {
+    func isOrderedRange(from least: SpanMeasure, to most: SpanMeasure) -> Bool {
         guard least.unit == most.unit else { return false }
         
         let level = least.unit.level
@@ -26,17 +26,18 @@ struct SpanOrder {
             fixed -= 1
         }
         let granularity = Granularity(grid: grid, unit: least.unit)
-        let count = try grid.descendants(of: 0, at: 0, to: fixed)
+        let count = grid.descendants(of: 0, at: 0, to: fixed)
         var differs = false
-        for index in 0..<count {
-            let positions = try grid.positions(ofIndex: index, level: fixed)
-                + Array(repeating: 0, count: level - fixed)
-            let start = try grid.instant(try grid.start(of: positions))
+        var index: BigInteger = 0
+        while index < count {
+            let positions = grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed)
+            let start = grid.instant(grid.start(of: positions))
+            index += 1
             for direction in [TimeDirection.after, .before] {
                 let near = GranuleStep.placement(granularity, keys: least.keys, direction: direction)
                 let far = GranuleStep.placement(granularity, keys: most.keys, direction: direction)
-                guard let nearStart = try near.apply(start), let farStart = try far.apply(start) else {
-                    throw TimeOverflow()
+                guard let nearStart = near.apply(start), let farStart = far.apply(start) else {
+                    preconditionFailure("a placement step places a start from every start")
                 }
                 guard direction == .after ? nearStart <= farStart : nearStart >= farStart else { return false }
                 
