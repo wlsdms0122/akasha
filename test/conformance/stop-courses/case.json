@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "record", "input": "record-q.json", "status": 0, "answer": "record-q-answer.json", "limits_reached": []},
+  {"batch": "02-q-on-day-5.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_q", "ev_set", "st"]}
+ ]
+}

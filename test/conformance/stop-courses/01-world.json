@@ -1,0 +1,238 @@
+{
+ "rationale": "mara is born on day 1; in br_b she leaves on 1-2-9, and in br_a a stage of her starts on day 3 from that leaving; in br_a a stop on day 30 may end either stage, and a stage starts on day 31 from it. Her mood is sad until day 10, when it turns happy in her first stage; the canon says it is happy in her first stage at ev_q in br_a",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_a"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_b"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person",
+    "attributes": {
+     "mood": "sad"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leave",
+    "summary": "s",
+    "branches": [
+     "br_b"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_back",
+    "summary": "s",
+    "branches": [
+     "br_a"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_leave"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_go",
+    "summary": "s",
+    "branches": [
+     "br_a"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 30
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_next",
+    "summary": "s",
+    "branches": [
+     "br_a"
+    ],
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 31
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_go"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_set",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "stage": "ev_born",
+      "key": "mood",
+      "value": "happy"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_q",
+    "summary": "s",
+    "branches": [
+     "br_a"
+    ],
+    "time": {
+     "after": "ev_born"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "branches": [
+     "br_a"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "happy"
+     },
+     "stage": "ev_born",
+     "at": "ev_q"
+    }
+   }
+  }
+ ]
+}

@@ -6,7 +6,8 @@
 import Testing
 @testable import Akasha
 
-/// The ages over a window of a stage with lived stretches, against an enumeration of the histories.
+/// The ages over a window of a stage with lived stretches, against an enumeration of the histories, and the lines of
+/// readings in a course.
 @Suite("Stage Map Tests")
 struct StageMapTests {
     // MARK: - Property
@@ -27,6 +28,33 @@ struct StageMapTests {
     }
     /// The parts of a tick a history may add to a recorded start or length.
     private static let parts = [0, 0.3, 0.6, 0.9]
+    
+    /// Mara is born on day 1; in br_b she leaves on day 9 of month 2, and in br_a a stage of her starts on day 3 from
+    /// that leaving; in br_a a stop on day 30 may end either stage, and a stage starts on day 31 from it.
+    private static let course = [
+        TimeFixture.calendar,
+        #"{"type": "branch", "id": "br_a"}"#,
+        #"{"type": "branch", "id": "br_b"}"#,
+        #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+        TimeFixture.event("ev_born", #"\#(TimeFixture.day(1)), "effects": [{"kind": "exists", "entity": "mara"}]"#),
+        TimeFixture.event(
+            "ev_leave",
+            #""branches": ["br_b"], "time": {"at": {"year": 1, "month": 2, "day": 9}}, "effects": "#
+                + #"[\#(Self.exists(#""ends": true"#))]"#
+        ),
+        TimeFixture.event(
+            "ev_back",
+            #""branches": ["br_a"], \#(TimeFixture.day(3)), "effects": [\#(Self.exists(#""from": "ev_leave""#))]"#
+        ),
+        TimeFixture.event(
+            "ev_go",
+            #""branches": ["br_a"], \#(TimeFixture.day(30)), "effects": [\#(Self.exists(#""ends": true"#))]"#
+        ),
+        TimeFixture.event(
+            "ev_next",
+            #""branches": ["br_a"], \#(TimeFixture.day(31)), "effects": [\#(Self.exists(#""from": "ev_go""#))]"#
+        )
+    ]
     
     private let fixture = TimeFixture()
     
@@ -120,8 +148,31 @@ struct StageMapTests {
         #expect(read[1].count > 1)
     }
     
+    @Test("a reading continuing a stop that may end either of two stages has a line for each, where it is picked")
+    func givesLinePerStopPick() throws {
+        // Given
+        let canon = try fixture.canon(Self.course)
+        let sut = StageMap(canon: canon, table: PointTable()).reading(in: "br_a")
+        let pick = try #require(sut.stopPick(of: "mara", at: "ev_go"))
+        let stages = ["ev_born", "ev_back", "ev_next"].map { StageKey(entity: "mara", start: $0) }
+        
+        // When
+        let lines = try #require(sut.lines(of: stages[2]))
+        
+        // Then
+        #expect(lines.count == 2)
+        let first = lines.first { $0.stages == ["br_a": [stages[0], stages[2]]] }
+        let back = lines.first { $0.stages == ["br_a": [stages[1], stages[2]], "br_b": [stages[0]]] }
+        #expect(first?.condition.atoms == pick.picking(stages[0]))
+        #expect(back?.condition.atoms == pick.picking(stages[1]))
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    private static func exists(_ change: String) -> String {
+        #"{"kind": "exists", "entity": "mara", \#(change)}"#
+    }
+    
     /// The calendar, the woodcutter born at instant 0 and each stretch, an event at a month's start that he sits
     /// through.
     private func records(_ stretches: [Stretch]) -> [String] {
