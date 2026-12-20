@@ -83,9 +83,11 @@ struct Granularity: Equatable {
     
     // MARK: - Private
     /// The first start from the granule `index` on, in steps of `step`, that the filter admits. A filter admits a
-    /// granule within every granule of the first unit or never, so a search past that many finds none.
+    /// granule by how many children it holds, which its number inside its parent gives; every parent holds as many
+    /// granules where those counts differ, so steps run through the numbers they reach within that many.
     private func admitted(from index: BigInteger, by step: BigInteger) -> BigInteger? {
-        let limit = filter == nil ? 1 : grid.descendants(of: 0, at: 0, to: unit.level) + 1
+        let parentCount = unit.level == 0 ? 1 : grid.childCount(unit.level - 1, at: 0)
+        let limit = filter == nil ? 1 : BigInteger(parentCount)
         var index = index
         var searched: BigInteger = 0
         while searched < limit {
