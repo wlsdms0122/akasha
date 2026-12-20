@@ -6,7 +6,8 @@
 import Testing
 @testable import Akasha
 
-/// The line of each reading where an entity's stages are one course, and none where a reading reaches two roots.
+/// The line of each reading where an entity's stages are one course, and none where a stage merges or a reading
+/// reaches two roots.
 @Suite("Stage Course Tests")
 struct StageCourseTests {
     // MARK: - Property
@@ -46,6 +47,26 @@ struct StageCourseTests {
             froms: [back: ["ev_gone"]],
             candidates: ["ev_gone": [born, arrived]],
             holders: ["ev_born": [nil], "ev_arrive": [nil], "ev_back": [nil], "ev_gone": [nil]]
+        )
+        
+        // When
+        let lines = sut.lines
+        
+        // Then
+        #expect(lines == nil)
+    }
+    
+    @Test("a stage started from two stops gives no course")
+    func givesNoCourseWhereStageMerges() {
+        // Given
+        let born = StageKey(entity: "mara", start: "ev_born")
+        let back = StageKey(entity: "mara", start: "ev_back")
+        let sut = StageCourse(
+            stages: [born, back],
+            branches: [nil],
+            froms: [back: ["ev_gone", "ev_lost"]],
+            candidates: ["ev_gone": [born], "ev_lost": [born]],
+            holders: ["ev_born": [nil], "ev_back": [nil], "ev_gone": [nil], "ev_lost": [nil]]
         )
         
         // When
