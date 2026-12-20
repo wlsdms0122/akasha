@@ -1,0 +1,245 @@
+{
+ "rationale": "nyx is born on day 1 and leaves on day 4; three later stages start from that leaving on days 5, 6 and 7; a stop on day 10 names no stage, so it may end any of the three, but the stage from day 5 still exists on day 20, so it ends the stage from day 6 or the one from day 7; mood turns happy on day 8 in the stage from day 5",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "nyx",
+    "kind": "person",
+    "attributes": {
+     "mood": "sad"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_na",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_s1",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx",
+      "stage": "ev_na",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_nb",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx",
+      "from": "ev_s1"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_nc",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx",
+      "from": "ev_s1"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_nd",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 7
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx",
+      "from": "ev_s1"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ns",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "nyx",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_happy",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 8
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "nyx",
+      "stage": "ev_nb",
+      "key": "mood",
+      "value": "happy"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_x",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_far",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "exists": {
+      "entity": "nyx",
+      "stage": "ev_nb",
+      "at": "ev_x"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "q_after",
+      "truth": "open"
+    },
+    {
+      "label": "stage_b_after",
+      "truth": "false"
+    },
+    {
+      "label": "pos_after",
+      "truth": "open"
+    }
+  ]
+}

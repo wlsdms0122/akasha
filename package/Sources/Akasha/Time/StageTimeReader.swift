@@ -874,7 +874,7 @@ struct StageTimeReader {
                 TimeStretch(lower: nil, upper: (node: start, isInclusive: false), condition: .always)
             }
             let past = held.frame.stop.map { stop in
-                TimeStretch(lower: (node: stop, isInclusive: false), upper: nil, condition: .always)
+                TimeStretch(lower: (node: stop, isInclusive: false), upper: nil, condition: map.lying(stop))
             }
             
             return [before, past].compactMap { $0 }
@@ -886,7 +886,11 @@ struct StageTimeReader {
             }
         }
         for (index, stop) in stops.enumerated() {
-            let past = TimeStretch(lower: (node: stop.node, isInclusive: false), upper: nil, condition: .always)
+            let past = TimeStretch(
+                lower: (node: stop.node, isInclusive: false),
+                upper: nil,
+                condition: map.lying(stop.node)
+            )
             for at in atStops[index] {
                 var groups = zip(frames, unheld).map { $0.key == stop.key ? [past] : $1 }
                 for (other, otherStop) in stops.enumerated() where other != index {

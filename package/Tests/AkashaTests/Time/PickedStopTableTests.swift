@@ -94,6 +94,21 @@ struct PickedStopTableTests {
         #expect(kept == atom)
     }
     
+    @Test("a stop node lies at a stop where it is picked, and a node of no picked stop always")
+    func givesWhereStopNodeLies() {
+        // Given
+        let sut = PickedStopTable(stops: [1: Self.stop])
+        
+        // When
+        let stop = sut.lying(1).formula
+        let other = sut.lying(2)
+        
+        // Then
+        #expect(holds(stop, at: [0: 0, 3: 0]) == true)
+        #expect(holds(stop, at: [0: 0, 3: 1]) == false)
+        #expect(other.isAlways)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func link(
