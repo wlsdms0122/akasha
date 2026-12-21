@@ -36,6 +36,33 @@ struct PlacementCellsTests {
         }
     }
     
+    @Test("placed starts differ least and most at vertices", arguments: PlacementCellsTests.nested)
+    func boundsDifferencesAtVertices(calendar text: String) throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
+        let level = grid.levelCount - 1
+        let granules = everyGranule(of: grid, at: level)
+        var state: UInt64 = 23
+        
+        for _ in 0..<100 {
+            let near = placement(at: level, in: grid, &state)
+            let far = placement(at: level, in: grid, &state)
+            let pairs = [(near, far), (near.next(at: level), far), (near, far.next(at: level))]
+            let placements = [near, far, near.next(at: level), far.next(at: level)]
+            let sut = PlacementCells(grid: grid, level: level, placements: placements)
+            
+            // When
+            let vertices = sut.vertices()
+            
+            // Then
+            for (first, second) in pairs {
+                let atVertices = differences(first, second, over: vertices, in: grid)
+                let atEveryGranule = differences(first, second, over: granules, in: grid)
+                #expect(atVertices.least == atEveryGranule.least && atVertices.most == atEveryGranule.most)
+            }
+        }
+    }
+    
     @Test("a year of 10^15 months has vertices where a year and five months on clamps or crosses")
     func countsFewVertices() throws {
         // Given
@@ -86,6 +113,36 @@ struct PlacementCellsTests {
         }
         
         return SpanPlacement(grid: grid, keys: keys, direction: random(&state, below: 2) == 0 ? .after : .before)
+    }
+    
+    /// The positions of every granule of `level` in the first granule of the repeating unit, its numbers below the
+    /// coarsest from which every unit down has an integer `per` at 0.
+    private func everyGranule(of grid: CalendarGrid, at level: Int) -> [[BigInteger]] {
+        var fixed = level
+        while fixed > 0, case .constant? = grid.calendar.units[fixed].per {
+            fixed -= 1
+        }
+        let count = grid.descendants(of: grid.repeatingLevel(through: fixed), at: 0, to: fixed)
+        var granules: [[BigInteger]] = []
+        var index: BigInteger = 0
+        while index < count {
+            granules.append(grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed))
+            index += 1
+        }
+        
+        return granules
+    }
+    
+    /// The least and the greatest of the start `first` places less the one `second` places, over `granules`.
+    private func differences(
+        _ first: SpanPlacement,
+        _ second: SpanPlacement,
+        over granules: [[BigInteger]],
+        in grid: CalendarGrid
+    ) -> (least: BigInteger?, most: BigInteger?) {
+        let values = granules.map { grid.start(of: first.placed(from: $0)) - grid.start(of: second.placed(from: $0)) }
+        
+        return (least: values.min(), most: values.max())
     }
     
     /// The levels between the repeating unit and the coarsest from which every unit down has an integer `per`,
