@@ -596,9 +596,10 @@ struct StageMap {
     }
     
     /// Where the stage's reading in `branch` holds the lived stretch at `index` of its stretches, personal time grows
-    /// over it by a length lasting `range`; the origin before it is the reading's where no other stretch the stage
-    /// holds precedes it, and else the origin after the one each other preceding it precedes; and no stretch after
-    /// it among the reading's that the stage holds overlaps it.
+    /// over it by a length lasting `range`, and by none where it lasts no world time, as it has one value at an
+    /// instant; the origin before it is the reading's where no other stretch the stage holds precedes it, and else the
+    /// origin after the one each other preceding it precedes; and no stretch after it among the reading's that the
+    /// stage holds overlaps it.
     func stretching(
         _ key: StageKey,
         in branch: String?,
@@ -636,8 +637,12 @@ struct StageMap {
                 Self.precedes(other, index, in: stretches)
             ])
         }
+        let lasting = Self.any([
+            [.difference(from: origins.stretch.end, to: origins.stretch.start, most: Bound(0, isStrict: true))],
+            Self.equal(origins.before, origins.after)
+        ])
         let held = TimeFormula.all(
-            Self.formulas(origins.stretch.pick.picking(key) + [.link(link)]) + [.any(before)] + apart
+            Self.formulas(origins.stretch.pick.picking(key) + [.link(link)]) + [lasting, .any(before)] + apart
         )
         let missing = origins.stretch.pick.missing(key)
         
