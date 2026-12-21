@@ -309,10 +309,8 @@ struct RecurrenceReader {
         return periodicity
     }
     
-    /// The first occurrence, not before `first`, from which on the windows from each of `granules` wherever it lies,
-    /// each from the granule `least` places to the one `most` places, all meet the next where `isWidening`, and are all
-    /// empty where not; `nil` where it is past `limit`. The windows `count` occurrences apart lie a length apart at
-    /// each end, the far end's the longer where they widen, so where `count` occurrences in a row do so, all after do.
+    /// The first occurrence, not before `first`, from which on the windows from each of `granules` wherever it lies
+    /// all meet the next where `isWidening`, and are all empty where not (`OccurrenceReach`); `nil` where past `limit`.
     private static func reach(
         _ least: SpanMeasure,
         _ most: SpanMeasure,
@@ -322,100 +320,16 @@ struct RecurrenceReader {
         notBefore first: Int,
         within limit: Int
     ) -> Int? {
+        let occurrences = OccurrenceReach(least: least, most: most, isWidening: isWidening)
         var reach = first
         for granule in granules {
-            let granularity = granule.granularity
-            let places = Self.places(of: granularity)
-            var near = places
-            var far = places
-            var run: BigInteger = 0
-            var found: Int?
-            var occurrence: BigInteger = 0
-            while occurrence < BigInteger(limit) + count {
-                let next = Self.placing(least, times: occurrence + 1, after: places, in: granularity)
-                var holds = true
-                for index in places.indices where holds {
-                    guard isWidening else {
-                        holds = near[index] > far[index]
-                        continue
-                    }
-                    guard let following = granularity.next(far[index]) else {
-                        preconditionFailure("an admitted granule has a next one")
-                    }
-                    
-                    holds = near[index] <= far[index] && next[index] <= following
-                }
-                run = holds ? run + 1 : 0
-                if run == count {
-                    found = Int(occurrence + 1 - count)
-                    break
-                }
-                near = next
-                far = Self.placing(most, times: occurrence + 1, after: places, in: granularity)
-                occurrence += 1
-            }
+            let found = occurrences.reach(in: granule.granularity, count: count, within: limit)
             guard let found else { return nil }
             
             reach = max(reach, found)
         }
         
         return reach
-    }
-    
-    /// The starts of the granules `measure`, each number times `count`, places after each of `starts`, starts of
-    /// `granularity`.
-    private static func placing(
-        _ measure: SpanMeasure,
-        times count: BigInteger,
-        after starts: [BigInteger],
-        in granularity: Granularity
-    ) -> [BigInteger] {
-        let step = GranuleStep.placement(granularity, keys: measure.multiplied(by: count).keys, direction: .after)
-        var placed: [BigInteger] = []
-        for start in starts {
-            guard let target = step.apply(start) else { preconditionFailure("a placement step has an image") }
-            
-            placed.append(target)
-        }
-        
-        return placed
-    }
-    
-    /// Starts of `granularity` that stand for all where spans place granules after them. Spans place granules one
-    /// granule of the repeating unit (`CalendarGrid.repeatingLevel(through:)`) apart from starts that far apart, so
-    /// those in one stand for all, or for a cycle those in its period's common length with it. Below the coarsest unit
-    /// from which every unit down has an integer `per`, every number is held in every granule, so the first start in
-    /// each granule of that unit stands for the rest.
-    private static func places(of granularity: Granularity) -> [BigInteger] {
-        let grid = granularity.grid
-        let level = granularity.unit.level
-        guard case .chain = granularity.unit else {
-            let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
-            let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
-            var places: [BigInteger] = []
-            var place = granularity.ceil(0)
-            while let start = place, start < length {
-                places.append(start)
-                place = granularity.next(start)
-            }
-            
-            return places
-        }
-        
-        var fixed = level
-        while fixed > 0, case .constant? = grid.calendar.units[fixed].per {
-            fixed -= 1
-        }
-        var places: [BigInteger] = []
-        let count = grid.descendants(of: grid.repeatingLevel(through: fixed), at: 0, to: fixed)
-        var index: BigInteger = 0
-        while index < count {
-            let positions = grid.positions(ofIndex: index, level: fixed) + Array(repeating: 0, count: level - fixed)
-            places.append(grid.instant(grid.start(of: positions)))
-            index += 1
-        }
-        
-        return places
     }
     
     /// Holds `node` as far after `placed` as `base` lies after `basePlaced`.
