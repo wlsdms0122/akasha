@@ -4,6 +4,7 @@
   {"ask": "record", "input": "record-far.json", "status": 0, "answer": "record-far-answer.json"},
   {"ask": "record", "input": "record-early.json", "status": 0, "answer": "record-early-answer.json"},
   {"ask": "record", "input": "record-long.json", "status": 0, "answer": "record-long-answer.json"},
-  {"ask": "record", "input": "record-later.json", "status": 0, "answer": "record-later-answer.json"}
+  {"ask": "record", "input": "record-later.json", "status": 0, "answer": "record-later-answer.json"},
+  {"ask": "between", "input": "between-span.json", "status": 0, "answer": "between-span-answer.json"}
  ]
 }
