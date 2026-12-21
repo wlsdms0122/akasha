@@ -143,9 +143,11 @@ struct BatchApplier<Validator: RecordValidator> {
         let history = try histories(of: copy, reasons: reasons)
         let changed = copy
         let impact = {
-            let before = world.records.allSatisfy { recordReasons(of: $0, in: world).isEmpty }
-                ? validator.history(of: world)
-                : nil
+            let before = {
+                world.records.allSatisfy { recordReasons(of: $0, in: world).isEmpty }
+                    ? validator.history(of: world)
+                    : nil
+            }
             
             return validator.impact(of: changed.changes, puts: batch.puts, before: before, after: history)
         }

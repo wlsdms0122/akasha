@@ -10,6 +10,8 @@ struct Rule: Equatable {
     static let fields = [
         #""text": <string>, a rule of the world in the author's words; Akasha does not read it"#
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["text"]
     
     let text: String
     

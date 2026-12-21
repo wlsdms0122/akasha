@@ -66,5 +66,32 @@ enum RecordForm: Equatable {
     }
     
     // MARK: - Public
+    /// The top-level fields Akasha computes nothing from, which are for people: two versions of a record that differ
+    /// in these alone leave every history as it was.
+    var unreadFields: Set<String> {
+        switch self {
+        case .entity:
+            return Entity.unreadFields
+            
+        case .event:
+            return Event.unreadFields
+            
+        case .rule:
+            return Rule.unreadFields
+            
+        case .branch:
+            return Branch.unreadFields
+            
+        case .calendar:
+            return WorldCalendar.unreadFields
+            
+        case .recurrence:
+            return Recurrence.unreadFields
+            
+        case .statement, .route, .question:
+            return []
+        }
+    }
+    
     // MARK: - Private
 }

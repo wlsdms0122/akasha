@@ -27,6 +27,12 @@ protocol RecordValidator {
     /// The histories of a world as stored, held to every phase; `nil` where it does not pass one.
     func history(of world: WorldCopy) -> History?
     /// The impact of an accepted batch: `changes` its records part, `puts` the ids of the records it puts, and `before`
-    /// the histories of the world before it, `nil` where that world does not pass the phases.
-    func impact(of changes: [RecordChange], puts: Set<String>, before: History?, after: History) -> Impact
+    /// the histories of the world before it, `nil` where that world does not pass the phases, read only where the
+    /// impact needs them.
+    func impact(
+        of changes: [RecordChange],
+        puts: Set<String>,
+        before: @escaping () -> History?,
+        after: History
+    ) -> Impact
 }

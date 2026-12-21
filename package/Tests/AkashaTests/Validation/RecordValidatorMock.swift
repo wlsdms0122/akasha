@@ -62,7 +62,12 @@ final class RecordValidatorMock: RecordValidator {
         world.records
     }
     
-    func impact(of changes: [RecordChange], puts: Set<String>, before: [Record]?, after: [Record]) -> Impact {
+    func impact(
+        of changes: [RecordChange],
+        puts: Set<String>,
+        before: @escaping () -> [Record]?,
+        after: [Record]
+    ) -> Impact {
         Impact(records: changes)
     }
     

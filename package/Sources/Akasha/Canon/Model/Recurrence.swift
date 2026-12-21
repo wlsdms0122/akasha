@@ -15,6 +15,8 @@ struct Recurrence: Equatable {
         #""branches"?: [<branch id>], as for an event"#,
         #"An occurrence is recorded as an event with "occurrence_of" only where something is said about it."#
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["summary"]
     
     let summary: String
     /// Where the first occurrence starts.

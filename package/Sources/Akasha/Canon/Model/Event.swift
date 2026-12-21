@@ -23,6 +23,8 @@ struct Event: Equatable {
         #""occurrence_of"?: <recurrence id>, it is an occurrence of the recurrence"#,
         #""branches"?: [<branch id>], at least one, each once: it holds in these branches alone"#
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["summary"]
     
     let summary: String
     let place: String?

@@ -81,7 +81,7 @@ struct CanonValidator: RecordValidator {
     func impact(
         of changes: [RecordChange],
         puts: Set<String>,
-        before: WorldHistory?,
+        before: @escaping () -> WorldHistory?,
         after: WorldHistory
     ) -> Impact {
         ImpactReader(before: before, after: after, puts: puts).impact(of: changes)
