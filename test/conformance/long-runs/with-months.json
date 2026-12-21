@@ -1,0 +1,44 @@
+{
+ "rationale": "A recurrence every one to two months from the day of ev_a, and an occurrence a month after ev_a: occurrence 1 starts from the first day of that month to the first of the next, so in any day of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rc_m",
+    "summary": "s",
+    "first": {
+     "at": {
+      "aeon": 1,
+      "year": 2,
+      "month": 5,
+      "day": 1
+     }
+    },
+    "every": {
+     "least": {
+      "month": 1
+     },
+     "most": {
+      "month": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_m",
+    "summary": "s",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "month": 1
+     }
+    },
+    "occurrence_of": "rc_m"
+   }
+  }
+ ]
+}

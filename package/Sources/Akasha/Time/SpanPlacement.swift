@@ -31,6 +31,20 @@ struct SpanPlacement {
         walk(from: positions, moving: level).room
     }
     
+    /// The placement of the granule after the one it places, its granules being of the unit at `level`, at or after
+    /// the unit of every key.
+    func next(at level: Int) -> SpanPlacement {
+        let step: BigInteger = direction == .after ? 1 : -1
+        var keys = keys
+        if let last = keys.last, last.level == level {
+            keys[keys.count - 1] = SpanKey(level: level, count: last.count + step)
+        } else {
+            keys.append(SpanKey(level: level, count: step))
+        }
+        
+        return SpanPlacement(grid: grid, keys: keys, direction: direction)
+    }
+    
     // MARK: - Private
     /// The placed positions, and the room of the number at `level` where given: a number that grows with it stops at
     /// its parent's last, and one kept below a last stops there, and is that last on past it.
