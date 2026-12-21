@@ -34,6 +34,8 @@ Every JSON text Akasha reads, a batch, a question's input, a value stored in a w
 
 An **integer** is a JSON number written without a fraction or an exponent, from -(2^53 - 1) to 2^53 - 1. Any other number where a form requires an integer is not of that form, and refuses at the shape phase.
 
+That range bounds the integers Akasha reads. An integer Akasha writes, in an answer or an impact, is the exact value, which may lie outside it: one computed from integers read, such as a length counted in hours between events in years near 2^53 - 1, can lie far past it. It is written in decimal ([AKASHA-7](../AKASHA-7/SPEC.md#text-forms)).
+
 Two JSON values are **equal** when they are equal after parsing: numbers by value, strings by their code points, arrays by their elements in order, and objects when they hold the same names with equal values. Values of two JSON types are not equal. Wherever the specification compares values, records or fields, this is the comparison.
 
 ### Batches
@@ -195,6 +197,10 @@ What a claim and a statement are, and how their truth is computed, is [AKASHA-2]
 
 **Report every minimal conflicting set.** There can be many, and finding them all grows exponentially with the records involved. One set, found in a fixed order, is enough to act on and is the same for every implementation.
 
+**Answers held to the range read.** An answer could be held to the range of integers a record gives, refusing or rounding a value past it. A value computed from integers read can lie past it wherever counting moves to a finer unit or adds, so an exact range ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) of a world every record of which is in range could not be written.
+
+**Integers past that range written as strings.** A reader that holds numbers as IEEE doubles would keep them exact, but one field would hold a number or a string by the size of its value, and every reader would take both.
+
 ## Notes
 
 **Note.** The deletion filter solves the time network once per record that adds a constraint, so a refusal costs that many solves more than an acceptance. It is paid only on refusal.
@@ -208,5 +214,7 @@ What a claim and a statement are, and how their truth is computed, is [AKASHA-2]
 **Note.** Whoever writes records for the author is expected to run a revision as a dry run first and show its impact before applying it. That is a practice of the tools around Akasha, so no rule here requires it.
 
 **Note.** A record reads what it names, by its id or by an event selector, which reads the events it picks ([AKASHA-5](../AKASHA-5/SPEC.md#effects)), and every record of a kind it ranges over. A `knows` or `believes` without `entity` reads every entity. A `text` proposition without `truth` reads every record holding the same string, as they share one value ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). A `public` event is known by every entity ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)). A place a `location` effect moves may lie in any place, and the travel check of a stay in a place that may move reads every route ([AKASHA-11](../AKASHA-11/SPEC.md#whereabouts-in-one-history)). Calendars and branches are read by every record without being named, and so is what they name. A reading that every history must meet joins the records it reads: a record's ids and selectors, one `text` without `truth`, every route for a place that may move and every place for one a `location` effect moves, and a `knows` or `believes` without `entity` that a statement, a `learns` effect or a `uses` entry asserts. So the records other than calendars and branches fall into **parts**, each the records a chain of such readings joins, and the histories of one part combine with those of every other freely, as the components of the time network do one level down (the Notes of [AKASHA-8](../AKASHA-8/SPEC.md#notes)). An entry of `age`, `fluent`, `truth` or `open` reads the records of its part, the calendars, the branches and the parts of what they name, and besides them only what a reading no history must meet ranges over: a claim with a `knows` or `believes` without `entity` reads every part, and knowing a `public` event reads the event's part. So a batch changes only the entries that read a part holding a record it puts or deletes, in the world before or the world after, and may change any entry where it puts or deletes a calendar, a branch or a record of the part of one they name, or where a history of either world is not found, as `open` needs a history found on each side, a placement of every point of every part ([AKASHA-2](../AKASHA-2/SPEC.md#truth)); the impact need read no other. `moved` and `order` compare points that may lie in different parts, as the distance between two components is read from both.
+
+**Note.** RFC 8259 leaves the range of numbers to the reader, and a reader that holds them as IEEE doubles keeps every integer of that range exact, so a record means the same to every such reader. An integer Akasha writes may lie past it, so a program that reads answers takes integers as exact integers.
 
 **Note.** In standard terms, a history is a model of the records, `open` is the indeterminate value of supervaluation over the histories, `undecided` is a solver's `unknown`, and a minimal conflicting set is a minimal unsatisfiable subset (MUS) taken by record.
