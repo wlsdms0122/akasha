@@ -1,0 +1,47 @@
+{
+  "end": {
+    "earliest": {
+      "aeon": 1,
+      "day": 9,
+      "month": 5,
+      "year": 2
+    },
+    "latest": {
+      "aeon": 1,
+      "day": 11,
+      "month": 5,
+      "year": 2
+    }
+  },
+  "record": {
+    "id": "ev_w",
+    "occurrence_of": "rc_w",
+    "summary": "s",
+    "time": {
+      "after": "ev_a",
+      "offset": {
+        "least": {
+          "day": 7
+        },
+        "most": {
+          "day": 10
+        }
+      }
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "aeon": 1,
+      "day": 9,
+      "month": 5,
+      "year": 2
+    },
+    "latest": {
+      "aeon": 1,
+      "day": 10,
+      "month": 5,
+      "year": 2
+    }
+  }
+}
