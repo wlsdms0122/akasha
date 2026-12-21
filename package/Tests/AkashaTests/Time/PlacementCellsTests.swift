@@ -22,7 +22,7 @@ struct PlacementCellsTests {
         
         for _ in 0..<100 {
             let placement = placement(at: level, in: grid, &state)
-            let sut = PlacementCells(grid: grid, level: level, placements: [placement])
+            let sut = PlacementCells(grid: grid, unit: .chain(level: level), placements: [placement])
             
             // When
             let vertices = sut.vertices()
@@ -49,7 +49,7 @@ struct PlacementCellsTests {
             let far = placement(at: level, in: grid, &state)
             let pairs = [(near, far), (near.next(at: level), far), (near, far.next(at: level))]
             let placements = [near, far, near.next(at: level), far.next(at: level)]
-            let sut = PlacementCells(grid: grid, level: level, placements: placements)
+            let sut = PlacementCells(grid: grid, unit: .chain(level: level), placements: placements)
             
             // When
             let vertices = sut.vertices()
@@ -63,13 +63,40 @@ struct PlacementCellsTests {
         }
     }
     
+    @Test("a cycle's vertices bound how far placed granules lie from its starts", arguments: PlacementCellsTests.nested)
+    func boundsCycleDifferencesAtVertices(calendar text: String) throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
+        var state: UInt64 = 41
+        
+        for trial in 0..<80 {
+            let level = grid.levelCount - 1 - trial % 2
+            let per = BigInteger([2, 3, 5, 7][random(&state, below: 4)])
+            let start = BigInteger(random(&state, below: 20))
+            let unit = GridUnit.cycle(level: level, per: per, startIndex: start)
+            let granularity = Granularity(grid: grid, unit: unit)
+            let starts = everyStart(of: granularity)
+            let near = placement(at: level, in: grid, &state)
+            let far = placement(at: level, in: grid, &state)
+            let sut = PlacementCells(grid: grid, unit: unit, placements: [near, far])
+            
+            // When
+            let vertices = sut.vertices()
+            
+            // Then
+            let atVertices = differences(near, far, from: vertices, in: granularity)
+            let atEveryStart = differences(near, far, from: starts, in: granularity)
+            #expect(atVertices.map { [$0.min(), $0.max()] } == atEveryStart.map { [$0.min(), $0.max()] })
+        }
+    }
+    
     @Test("a year of 10^15 months has vertices where a year and five months on clamps or crosses")
     func countsFewVertices() throws {
         // Given
         let grid = CalendarGrid(calendar: try fixture.calendar(Self.manyMonths), tick: 1)
         let keys = [SpanKey(level: 1, count: 1), SpanKey(level: 2, count: 5)]
         let placement = SpanPlacement(grid: grid, keys: keys, direction: .after)
-        let sut = PlacementCells(grid: grid, level: 3, placements: [placement])
+        let sut = PlacementCells(grid: grid, unit: .chain(level: 3), placements: [placement])
         
         // When
         let vertices = sut.vertices()
@@ -143,6 +170,48 @@ struct PlacementCellsTests {
         let values = granules.map { grid.start(of: first.placed(from: $0)) - grid.start(of: second.placed(from: $0)) }
         
         return (least: values.min(), most: values.max())
+    }
+    
+    /// The positions of every start of a cycle within the common length of its period and a granule of the repeating
+    /// unit, from which on its starts and the granules of every unit repeat.
+    private func everyStart(of granularity: Granularity) -> [[BigInteger]] {
+        let grid = granularity.grid
+        let level = granularity.unit.level
+        let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
+        let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
+        var starts: [[BigInteger]] = []
+        var start = granularity.ceil(0)
+        while let current = start, current < length {
+            starts.append(grid.positions(holding: grid.own(current), level: level))
+            start = granularity.next(current)
+        }
+        
+        return starts
+    }
+    
+    /// From each of `starts`, the granules `near` places less those `far` places, and less the granules from the one
+    /// `far` places to the next start of the cycle.
+    private func differences(
+        _ near: SpanPlacement,
+        _ far: SpanPlacement,
+        from starts: [[BigInteger]],
+        in granularity: Granularity
+    ) -> [[BigInteger]] {
+        let grid = granularity.grid
+        let level = granularity.unit.level
+        var placed: [BigInteger] = []
+        var following: [BigInteger] = []
+        for positions in starts {
+            let nearIndex = grid.index(of: near.placed(from: positions))
+            let farPositions = far.placed(from: positions)
+            let farStart = grid.instant(grid.start(of: farPositions))
+            guard let next = granularity.next(farStart) else { continue }
+            
+            placed.append(nearIndex - grid.index(of: farPositions))
+            following.append(nearIndex - grid.index(of: grid.positions(holding: grid.own(next), level: level)))
+        }
+        
+        return [placed, following]
     }
     
     /// The levels between the repeating unit and the coarsest from which every unit down has an integer `per`,

@@ -22,7 +22,7 @@ struct SpanOrder {
         let directions = [TimeDirection.after, .before]
         let nears = directions.map { SpanPlacement(grid: grid, keys: least.keys, direction: $0) }
         let fars = directions.map { SpanPlacement(grid: grid, keys: most.keys, direction: $0) }
-        let cells = PlacementCells(grid: grid, level: least.unit.level, placements: nears + fars)
+        let cells = PlacementCells(grid: grid, unit: least.unit, placements: nears + fars)
         var differs = false
         for positions in cells.vertices() {
             for (direction, (near, far)) in zip(directions, zip(nears, fars)) {
