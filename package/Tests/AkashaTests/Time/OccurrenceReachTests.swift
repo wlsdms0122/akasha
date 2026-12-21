@@ -49,6 +49,44 @@ struct OccurrenceReachTests {
         #expect(outcomes.contains(true) && outcomes.contains(false))
     }
     
+    @Test("windows meet or are empty as from every start of a cycle", arguments: OccurrenceReachTests.nested)
+    func holdsAsFromEveryStart(calendar text: String) throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
+        var state: UInt64 = 47
+        var outcomes: [Bool] = []
+        
+        for trial in 0..<60 {
+            let level = grid.levelCount - 1 - trial % 2
+            let per = BigInteger([2, 3, 5, 7][random(&state, below: 4)])
+            let start = BigInteger(random(&state, below: 20))
+            let granularity = Granularity(grid: grid, unit: .cycle(level: level, per: per, startIndex: start))
+            let granules = everyStart(of: granularity)
+            let least = measure(at: level, &state)
+            let most = measure(at: level, &state)
+            let isWidening = random(&state, below: 2) == 0
+            let sut = OccurrenceReach(least: least, most: most, isWidening: isWidening)
+            
+            for occurrence in (0..<4).map({ BigInteger($0) }) {
+                // When
+                let holds = sut.holds(at: occurrence, in: granularity)
+                
+                // Then
+                let expected = holdsOnEvery(
+                    granules,
+                    least: least,
+                    most: most,
+                    times: occurrence,
+                    isWidening: isWidening,
+                    in: granularity
+                )
+                #expect(holds == expected)
+                outcomes.append(holds)
+            }
+        }
+        #expect(outcomes.contains(true) && outcomes.contains(false))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// Calendars below whose repeating unit numbers take few values or run long.
@@ -93,6 +131,23 @@ struct OccurrenceReachTests {
         }
         
         return granules
+    }
+    
+    /// The positions of every start of a cycle within the common length of its period and a granule of the repeating
+    /// unit, from which on its starts and the granules of every unit repeat.
+    private func everyStart(of granularity: Granularity) -> [[BigInteger]] {
+        let grid = granularity.grid
+        let level = granularity.unit.level
+        let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
+        let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
+        var starts: [[BigInteger]] = []
+        var start = granularity.ceil(0)
+        while let current = start, current < length {
+            starts.append(grid.positions(holding: grid.own(current), level: level))
+            start = granularity.next(current)
+        }
+        
+        return starts
     }
     
     /// Whether from each of `granules` the window of the occurrence `occurrence` meets the next one's where
