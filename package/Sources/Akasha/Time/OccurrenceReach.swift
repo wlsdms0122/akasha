@@ -65,28 +65,14 @@ struct OccurrenceReach {
     }
     
     // MARK: - Private
-    /// The positions of granules of `granularity` that stand for all where `placements` place granules after them. For
-    /// a chain, the vertices of `PlacementCells` cut by each placement and by it one granule on, as the granule after
-    /// a placed one is. For a cycle, the starts within the common length of its period and a granule of the repeating
-    /// unit (`CalendarGrid.repeatingLevel(through:)`): spans place granules that far apart from starts that far apart.
+    /// The positions of granules of `granularity` that stand for all where `placements` place granules after them: the
+    /// vertices of `PlacementCells` cut by each placement and by it one granule on, as the granule after a placed one
+    /// is. For a cycle, the start after a placed granule is the start it is placed from a whole number of strides on,
+    /// so on starts a stride apart in each number it too moves affinely.
     private func places(of granularity: Granularity, placing placements: [SpanPlacement]) -> [[BigInteger]] {
-        let grid = granularity.grid
         let level = granularity.unit.level
-        guard case .chain = granularity.unit else {
-            let repeating = grid.instant(grid.lengths[grid.repeatingLevel(through: level)][0])
-            let length = Periodicity(count: 1, length: repeating).common(with: granularity).length
-            var places: [[BigInteger]] = []
-            var place = granularity.ceil(0)
-            while let start = place, start < length {
-                places.append(grid.positions(holding: grid.own(start), level: level))
-                place = granularity.next(start)
-            }
-            
-            return places
-        }
-        
         let cut = placements + placements.map { $0.next(at: level) }
         
-        return PlacementCells(grid: grid, level: level, placements: cut).vertices()
+        return PlacementCells(grid: granularity.grid, unit: granularity.unit, placements: cut).vertices()
     }
 }
