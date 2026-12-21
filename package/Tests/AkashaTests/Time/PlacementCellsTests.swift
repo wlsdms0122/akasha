@@ -1,0 +1,157 @@
+//
+//  PlacementCellsTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+@Suite("Placement Cells Tests")
+struct PlacementCellsTests {
+    // MARK: - Property
+    private let fixture = TimeFixture()
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("a placement moves starts affinely between neighbouring vertices", arguments: PlacementCellsTests.nested)
+    func placesAffinelyOnCells(calendar text: String) throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(text), tick: 1)
+        let level = grid.levelCount - 1
+        var state: UInt64 = 11
+        
+        for _ in 0..<100 {
+            let placement = placement(at: level, in: grid, &state)
+            let sut = PlacementCells(grid: grid, level: level, placements: [placement])
+            
+            // When
+            let vertices = sut.vertices()
+            
+            // Then
+            for run in runs(of: grid, at: level) {
+                for (from, to) in edges(of: vertices, along: run) {
+                    #expect(isAffine(placement, from: from, to: to, along: run, in: grid))
+                }
+            }
+        }
+    }
+    
+    @Test("a year of 10^15 months has vertices where a year and five months on clamps or crosses")
+    func countsFewVertices() throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(Self.manyMonths), tick: 1)
+        let keys = [SpanKey(level: 1, count: 1), SpanKey(level: 2, count: 5)]
+        let placement = SpanPlacement(grid: grid, keys: keys, direction: .after)
+        let sut = PlacementCells(grid: grid, level: 3, placements: [placement])
+        
+        // When
+        let vertices = sut.vertices()
+        
+        // Then
+        #expect(vertices.count == 12)
+        #expect(vertices.contains([0, 1, 6, 0]))
+        #expect(vertices.contains([0, 1, 7, 0]))
+        #expect(vertices.contains([0, 1, 12, 0]))
+        #expect(vertices.contains([0, 1, 999_999_999_999_999, 0]))
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    /// Calendars below whose repeating unit numbers take few values or run long.
+    private static let nested = [
+        #"""
+        {"type": "calendar", "id": "c1", "units": [{"name": "aeon"}, {"name": "year", "per": 3},
+         {"name": "month", "per": [12, 30, 5]}, {"name": "day", "per": 4}]}
+        """#,
+        #"""
+        {"type": "calendar", "id": "c2", "units": [{"name": "aeon"}, {"name": "year", "per": 2},
+         {"name": "month", "per": [7, 3]}, {"name": "day", "per": 2}, {"name": "hour", "per": [5, 9]}]}
+        """#,
+        #"""
+        {"type": "calendar", "id": "c3", "units": [{"name": "aeon"}, {"name": "year", "per": 2},
+         {"name": "month", "per": [6, 2]}, {"name": "week", "per": 5}, {"name": "day", "per": 3},
+         {"name": "hour", "per": [4, 7, 2]}]}
+        """#
+    ]
+    /// Three years to an aeon, of 12, 10^15 and 12 months of 30 days.
+    private static let manyMonths = #"""
+        {"type": "calendar", "id": "many", "units": [{"name": "aeon"}, {"name": "year", "per": 3},
+         {"name": "month", "per": [12, 1000000000000000, 12]}, {"name": "day", "per": 30}]}
+        """#
+    
+    private func placement(at level: Int, in grid: CalendarGrid, _ state: inout UInt64) -> SpanPlacement {
+        var keys: [SpanKey] = []
+        for current in 0...level where current == level || random(&state, below: 2) == 0 {
+            keys.append(SpanKey(level: current, count: BigInteger(random(&state, below: current == 0 ? 3 : 80))))
+        }
+        
+        return SpanPlacement(grid: grid, keys: keys, direction: random(&state, below: 2) == 0 ? .after : .before)
+    }
+    
+    /// The levels between the repeating unit and the coarsest from which every unit down has an integer `per`,
+    /// whose next unit has an integer `per`.
+    private func runs(of grid: CalendarGrid, at level: Int) -> [Int] {
+        var fixed = level
+        while fixed > 0, case .constant? = grid.calendar.units[fixed].per {
+            fixed -= 1
+        }
+        
+        return (grid.repeatingLevel(through: fixed) + 1...fixed).filter { current in
+            guard current + 1 < grid.levelCount, case .byParent? = grid.calendar.units[current + 1].per else {
+                return true
+            }
+            
+            return false
+        }
+    }
+    
+    /// Each pair of vertices alike but at `run`, with no vertex between them there.
+    private func edges(of vertices: [[BigInteger]], along run: Int) -> [([BigInteger], [BigInteger])] {
+        var lines: [[BigInteger]: [BigInteger]] = [:]
+        for vertex in vertices {
+            var key = vertex
+            key[run] = -1
+            lines[key, default: []].append(vertex[run])
+        }
+        var edges: [([BigInteger], [BigInteger])] = []
+        for (key, numbers) in lines {
+            let sorted = Array(Set(numbers)).sorted()
+            for (low, high) in zip(sorted, sorted.dropFirst()) {
+                var from = key
+                var to = key
+                from[run] = low
+                to[run] = high
+                edges.append((from, to))
+            }
+        }
+        
+        return edges
+    }
+    
+    /// Whether the placed start less the start changes by the same length at each step from `from` to `to`.
+    private func isAffine(
+        _ placement: SpanPlacement,
+        from: [BigInteger],
+        to: [BigInteger],
+        along run: Int,
+        in grid: CalendarGrid
+    ) -> Bool {
+        var steps: Set<BigInteger> = []
+        var point = from
+        var previous = grid.start(of: placement.placed(from: point)) - grid.start(of: point)
+        while point[run] < to[run] {
+            point[run] += 1
+            let current = grid.start(of: placement.placed(from: point)) - grid.start(of: point)
+            steps.insert(current - previous)
+            previous = current
+        }
+        
+        return steps.count <= 1
+    }
+    
+    private func random(_ state: inout UInt64, below bound: Int) -> Int {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        
+        return Int((state >> 33) % UInt64(bound))
+    }
+}
