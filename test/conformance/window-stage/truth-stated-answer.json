@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "label": "mira is at the harbour at some instant of days 0 to 20: on day 1 she is one alone",
+      "truth": "true"
+    },
+    {
+      "label": "mira is angry at some instant of days 0 to 20",
+      "truth": "true"
+    },
+    {
+      "label": "mira knows the bell at some instant of days 0 to 20",
+      "truth": "true"
+    },
+    {
+      "label": "mira is 2 at some instant of days 0 to 20",
+      "truth": "true"
+    },
+    {
+      "label": "mira is 5 at some instant of day 5: the one of her birth is, the other is 12",
+      "truth": "true"
+    },
+    {
+      "label": "mira is angry at some instant of day 5",
+      "truth": "true"
+    },
+    {
+      "label": "mira is calm at some instant of day 5",
+      "truth": "false"
+    },
+    {
+      "label": "mira is calm at noon of day 5",
+      "truth": "false"
+    },
+    {
+      "label": "mira knows the bell at some instant of day 5: both of her do",
+      "truth": "true"
+    },
+    {
+      "label": "mira knows the lamp at some instant of day 5",
+      "truth": "false"
+    },
+    {
+      "label": "joss is at the harbour at some instant of day 2: the ferry is one alone",
+      "truth": "true"
+    },
+    {
+      "label": "joss is at the harbour as the ride of day 5 starts",
+      "truth": "false"
+    },
+    {
+      "label": "joss is at sea as the ride of day 5 starts",
+      "truth": "true"
+    },
+    {
+      "label": "the ferry is at sea at some instant of day 5",
+      "truth": "true"
+    }
+  ]
+}

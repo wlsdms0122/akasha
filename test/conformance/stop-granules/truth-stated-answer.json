@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "tavi knows the meeting at a dawn before it",
+      "truth": "false"
+    },
+    {
+      "label": "tavi knows the meeting at dawn on day 9",
+      "truth": "false"
+    },
+    {
+      "label": "tavi knows the meeting as it ends",
+      "truth": "true"
+    }
+  ]
+}
