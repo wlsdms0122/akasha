@@ -120,6 +120,22 @@ struct PeriodicityTests {
         #expect(Set(try shifts(measure, in: grid, by: sut.count)) == [sut.length])
     }
     
+    @Test("a step repeats after its common periodicity from every start of its source")
+    func repeatsWithStep() throws {
+        // Given
+        let grid = try grid("cal")
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        let step = GranuleStep.placement(days, keys: [SpanKey(level: 1, count: 1)], direction: .after)
+        
+        // When
+        let sut = Periodicity(count: 1, length: 1).common(with: step)
+        
+        // Then
+        let starts = (0..<90).map { BigInteger($0 * 24) }
+        #expect(sut.length == 2160)
+        #expect(starts.allSatisfy { step.apply($0 + sut.length) == step.apply($0).map { $0 + sut.length } })
+    }
+    
     @Test("a range's two spans matched to each other repeat after one count, each by its own length")
     func matchesRange() throws {
         // Given
