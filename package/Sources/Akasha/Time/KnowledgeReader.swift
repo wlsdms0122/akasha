@@ -418,7 +418,7 @@ struct KnowledgeReader {
         guard let entity else {
             return some(at: point, except: except, truth: truth, isNegated: isNegated, fluent: fluent)
         }
-        let lines = stageReader.lines(of: entity, stage: stage, at: point.node)
+        let (lines, agreement) = stageReader.lines(of: entity, stage: stage, at: point.node)
         guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var value = TimeConstraint.never
@@ -439,7 +439,7 @@ struct KnowledgeReader {
             result = isNegated ? holding.negation().or(result) : holding.and(result)
         }
         
-        return [TimeConstraint(point.atoms).and(result)]
+        return [TimeConstraint(point.atoms).and(result).and(agreement)]
     }
     
     /// Some entity but those of `except` holds the fluent read in a stage of it that holds the point: one alternative

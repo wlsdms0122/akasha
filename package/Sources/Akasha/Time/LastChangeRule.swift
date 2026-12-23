@@ -28,10 +28,10 @@ struct LastChangeRule {
     ) -> [LastChange]? {
         guard let point = stageReader.point(of: moment, isNegated: false) else { return nil }
         
-        let lines = stageReader.lines(of: entity, stage: stage, at: point.node)
+        let (lines, agreement) = stageReader.lines(of: entity, stage: stage, at: point.node)
         guard !lines.isEmpty else { return nil }
         
-        var base = [TimeConstraint(point.atoms)]
+        var base = [TimeConstraint(point.atoms), agreement]
         if let stage {
             base.append(TimeConstraint(map.holding(
                 StageKey(entity: entity, start: stage),

@@ -24,8 +24,8 @@ struct ChoiceTable {
     private let knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]]
     /// By branch and entity, then what is believed in the order the records name it.
     private let beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]]
-    /// By branch, each proposition the records state whose reference may mean several stages
-    /// (`Proposition.pickedEntity`), with the node of its truth.
+    /// By branch, each proposition the records state over a window in which its reference may mean several stages
+    /// (`Proposition.windowEntity`), with the node of its truth.
     private let propositions: [String?: [(proposition: Proposition, truth: Int)]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each.
@@ -139,8 +139,8 @@ struct ChoiceTable {
     }
     
     /// Where the proposition holds, or where it does not, as one truth that each reading of it reads; `nil` where the
-    /// records do not state it or it reads no stage the history picks. Each reading of either side leaves the pick
-    /// free, as nothing else reads the pick of the proposition's own reference, so the truth is all that ties them.
+    /// records do not state it over a window in which its reference may mean several stages. A side read over a window
+    /// leaves the pick at its instants free, so the truth ties the two.
     func truth(of proposition: Proposition, isNegated: Bool) -> TimeConstraint? {
         propositions[branch]?.first { $0.proposition == proposition }.map { truth(of: $0.truth, isNegated: isNegated) }
     }
@@ -363,7 +363,7 @@ struct ChoiceTable {
             }
         }
         func noteProposition(_ proposition: Proposition) {
-            if let entity = proposition.pickedEntity, map.stages(meant: entity, stage: nil, at: nil).count > 1,
+            if let entity = proposition.windowEntity, map.stages(meant: entity, stage: nil, at: nil).count > 1,
                !propositions.contains(where: { $0.proposition == proposition }) {
                 propositions.append((proposition: proposition, truth: table.makeNode()))
             }

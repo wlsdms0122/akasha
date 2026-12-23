@@ -34,7 +34,7 @@ struct TruthGrounds {
             + #"{"value": <value>}], {"value": <value>} where it holds with that value, true where it holds without "#
             + "one, false where it does not hold",
         #"  {"referent": {"entity": <id>, "at": <anchor>}}: the stage a reference without stage means at the "#
-            + "point; [<id> | null], the stages that hold the point, by the event of their start, null for a first "
+            + "point; [<id> | null], the stages it means there, by the event of their start, null for a first "
             + "stage with none recorded",
         #"  {"stop": {"entity": <id>, "event": <id>}}: the stage a stop without stage belongs to; [<id> | null], "#
             + "written the same way",

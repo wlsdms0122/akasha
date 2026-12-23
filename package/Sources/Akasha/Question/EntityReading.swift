@@ -57,13 +57,11 @@ struct EntityReading {
     }
     
     /// The stages, read in the branch of `history`, that the reading may mean at `point`, the one `stage` names where
-    /// it is in the branch, or else any of the entity's there, each with the histories in which it holds the point.
+    /// it is in the branch, or else any of the entity's there, each with the histories in which it means it.
     func stages(in history: History, at point: TimePoint) -> [(key: StageKey, held: History)] {
         guard let node = history.node(of: point) else { return [] }
         
-        return history.map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
-            history.holding(key, at: node).map { (key: key, held: $0) }
-        }
+        return history.meanings(of: entity, stage: stage, at: node)
     }
     
     // MARK: - Private

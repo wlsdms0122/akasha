@@ -235,6 +235,27 @@ struct History {
         }
     }
     
+    /// The stages, read in the map's branch, that a reference to the entity at the instant `node` may mean in some
+    /// history, the one `stage` names or else any that holds the instant, each with the histories in which it means it:
+    /// where a record reads the entity's stage at an instant, those whose pick there names it (`StageMap.pick`).
+    func meanings(of entity: String, stage: String?, at node: Int) -> [(key: StageKey, held: History)] {
+        let stages = map.stages(meant: entity, stage: stage, at: nil)
+        guard stage == nil, stages.count > 1, map.isPicked(entity) else {
+            return stages.compactMap { key in holding(key, at: node).map { (key: key, held: $0) } }
+        }
+        
+        return map.scoped {
+            let (pick, agreement) = map.pick(of: entity, stage: nil, at: node)
+            
+            return stages.compactMap { key in
+                let meant = TimeConstraint(pick.picking(key) + map.holding(key, from: node, to: node))
+                let held = solutions.adding([agreement, meant].map(map.reading))
+                
+                return held.isEmpty ? nil : (key: key, held: holding(held))
+            }
+        }
+    }
+    
     /// Each pair of the stage's stays, read in the map's branch, that mean it alone, with the stage's other stays; the
     /// stay a place's `within` gives is of its stage.
     func pairs(of key: StageKey) -> [StayPair] {
