@@ -1,0 +1,22 @@
+{
+ "rationale": "she is 12 at the same noon, which is the one of her arrival",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_twelve",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 12,
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

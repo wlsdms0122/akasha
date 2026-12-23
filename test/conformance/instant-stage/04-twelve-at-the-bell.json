@@ -1,0 +1,22 @@
+{
+ "rationale": "the bell rings at the instant of noon, so it is the same pick",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_twelve",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 12,
+      "at": {
+       "event": "ev_bell",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

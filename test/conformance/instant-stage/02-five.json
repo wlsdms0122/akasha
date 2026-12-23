@@ -1,0 +1,22 @@
+{
+ "rationale": "at noon on day 5 she is 5, which is the one of her birth",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_five",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 5,
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

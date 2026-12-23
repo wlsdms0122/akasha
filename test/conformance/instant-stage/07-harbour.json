@@ -1,0 +1,22 @@
+{
+ "rationale": "the boat at noon is the one moored",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_moored",
+    "holds": {
+     "located": {
+      "entity": "boat",
+      "place": "harbour",
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

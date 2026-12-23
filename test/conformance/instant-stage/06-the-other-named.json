@@ -1,0 +1,23 @@
+{
+ "rationale": "a stage named is that one, whatever the instant picks",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_other",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 12,
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      },
+      "stage": "ev_arrive_mira"
+     }
+    }
+   }
+  }
+ ]
+}

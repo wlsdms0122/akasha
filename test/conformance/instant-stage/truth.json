@@ -1,0 +1,97 @@
+{
+ "items": [
+  {
+   "label": "is 5",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 5,
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "is 12",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 12,
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "is not 12",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "mira",
+      "value": 12,
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "is 12 at the bell",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 12,
+     "at": {
+      "event": "ev_bell",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "is 12 at dusk",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 12,
+     "at": {
+      "event": "ev_dusk",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "joss at the harbour",
+   "proposition": {
+    "located": {
+     "entity": "joss",
+     "place": "harbour",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "joss at sea",
+   "proposition": {
+    "located": {
+     "entity": "joss",
+     "place": "sea",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "entity": "mira",
+ "at": {
+  "event": "ev_noon",
+  "point": "start"
+ }
+}
