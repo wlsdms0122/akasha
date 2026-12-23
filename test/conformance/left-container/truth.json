@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "cart in chest at ev_dawn",
+   "proposition": {
+    "located": {
+     "entity": "cart",
+     "place": "chest",
+     "at": "ev_dawn"
+    }
+   }
+  },
+  {
+   "label": "cart in chest at ev_noon",
+   "proposition": {
+    "located": {
+     "entity": "cart",
+     "place": "chest",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "chest in cart at ev_noon",
+   "proposition": {
+    "located": {
+     "entity": "chest",
+     "place": "cart",
+     "at": "ev_noon"
+    }
+   }
+  }
+ ]
+}

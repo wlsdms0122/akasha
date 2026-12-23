@@ -1,0 +1,25 @@
+{
+  "places": [
+    {
+      "place": "hall",
+      "stays": [
+        "ev_apart"
+      ],
+      "truth": "open"
+    },
+    {
+      "place": "port",
+      "stays": [
+        "ev_apart"
+      ],
+      "truth": "open"
+    },
+    {
+      "place": "town",
+      "stays": [
+        "ev_apart"
+      ],
+      "truth": "open"
+    }
+  ]
+}

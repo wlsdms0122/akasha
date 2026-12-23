@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "label": "cart in port at ev_noon",
+   "proposition": {
+    "located": {
+     "entity": "cart",
+     "place": "port",
+     "at": "ev_noon"
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

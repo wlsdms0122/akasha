@@ -1,0 +1,19 @@
+{
+ "rationale": "At noon the cart stands in the chest",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_stowed",
+    "holds": {
+     "located": {
+      "entity": "cart",
+      "place": "chest",
+      "at": "ev_noon"
+     }
+    }
+   }
+  }
+ ]
+}

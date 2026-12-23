@@ -1,0 +1,25 @@
+{
+  "places": [
+    {
+      "place": "cart",
+      "stays": [
+        "ev_noon"
+      ],
+      "truth": "true"
+    },
+    {
+      "place": "chest",
+      "stays": [
+        "ev_noon"
+      ],
+      "truth": "true"
+    },
+    {
+      "place": "port",
+      "stays": [
+        "ev_noon"
+      ],
+      "truth": "true"
+    }
+  ]
+}
