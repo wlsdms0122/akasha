@@ -1,0 +1,29 @@
+{
+ "rationale": "the stay within gives ends as the only move starts",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sail",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 5
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "barge",
+      "place": "isle"
+     }
+    ]
+   }
+  }
+ ]
+}

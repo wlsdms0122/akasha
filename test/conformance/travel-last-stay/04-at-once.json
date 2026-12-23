@@ -1,0 +1,60 @@
+{
+ "rationale": "with no route from the harbor to the cape only being at both at once is ruled out, as at the instant of a move that takes no time",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leap",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "cape"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_leap",
+    "holds": {
+     "precedes": {
+      "a": "ev_leap",
+      "b": "ev_leap"
+     }
+    }
+   }
+  }
+ ]
+}

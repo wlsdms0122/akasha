@@ -157,7 +157,7 @@ struct Whereabout: Equatable {
         func isBefore(_ stay: Whereabout) -> Bool {
             guard stay.event != event else { return !stay.isLocation }
             
-            return stay.to.map { history.mayPrecede($0, start) } ?? false
+            return stay.ending.map { history.holding($0.atoms)?.mayPrecede($0.node, start) ?? false } ?? false
         }
         func isAfter(_ stay: Whereabout) -> Bool {
             stay.event == event && stay.isLocation || stay.from.map { history.mayPrecede(end, $0) } ?? false

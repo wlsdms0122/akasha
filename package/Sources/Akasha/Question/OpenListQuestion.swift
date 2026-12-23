@@ -22,8 +22,9 @@ struct OpenListQuestion: Question {
         #"  {"kind": "route", "entity": <id>, "places": [<id>, <id>], "trips": [{"stays": [<id>, <id>], "#
             + #""gap": <bound>}], "known": <integer>}: by what route the entity got between the two places, in less "#
             + "time than the shortest recorded route takes; trips each pair of its stays that raises it, by the "
-            + "events that give them, with gap the most time between them, and known the shortest recorded route "
-            + "time in granules of the reference calendar's last unit",
+            + "records that give them, an event or the place whose within gives a lasting one, with gap the most "
+            + "time between them, and known the shortest recorded route time in granules of the reference calendar's "
+            + "last unit",
         #"  {"kind": "claim", "claim": <name>}: a claim whose truth is "open""#
     ]
     

@@ -5,9 +5,9 @@
 
 /// Reads the `route` open questions of a branch: each entity and two places with the pairs of stays of one stage there
 /// whose time between is less, in every history, than the shortest recorded route time of the trip, read as the
-/// `travel` check reads stays and stages. A pair is left out where that time is not decided, where an explained move
-/// of the stage may lie between them, and where, past a mover, either place may contain the other when the trip leaves
-/// or arrives; of pairs with different times the least is written.
+/// `travel` check reads stays and stages. A pair is left out where that time is not decided, and where in some history
+/// an explained move lies between them or either place contains the other when the trip leaves or arrives; of pairs
+/// with different times the least is written.
 struct RouteQuestionReader {
     // MARK: - Property
     private let world: WorldHistory
@@ -27,36 +27,22 @@ struct RouteQuestionReader {
     // MARK: - Public
     func questions(in branch: String?) -> [OpenQuestionEntry] {
         let history = world.history.reading(in: branch)
-        var found: [[String]: (trips: [(stays: [String], gap: Bound)], known: Bound)] = [:]
+        var found: [[String]: (trips: [(stays: [String], gap: Bound)], events: [String], known: Bound)] = [:]
         for entity in history.stays.entities {
             for key in history.map.stages(meant: entity, stage: nil, at: nil) {
-                let stays = history.stays.stays(of: key, in: history.map)
-                let fixed = stays.indices.filter { history.meanings(of: stays[$0].reference).map(\.key) == [key] }
-                let moves = stays.filter(\.isExplained).map(Whereabout.init)
-                for (position, firstIndex) in fixed.enumerated() {
-                    for secondIndex in fixed[(position + 1)...] {
-                        let (first, second) = (stays[firstIndex], stays[secondIndex])
-                        let others = stays.indices.filter { $0 != firstIndex && $0 != secondIndex }.map { stays[$0] }
-                        guard let (gap, known) = question(
-                            (first: first, second: second),
-                            others: others,
-                            moves: moves,
-                            in: history,
-                            branch: branch
-                        )
-                        else {
-                            continue
-                        }
-                        
-                        let places = sorted([first.place, second.place])
-                        let trip = (stays: sorted([first.event, second.event]), gap: gap)
-                        var entry = found[[entity] + places] ?? (trips: [], known: known)
-                        if !entry.trips.contains(where: { $0.stays == trip.stays }) {
-                            entry.trips.append(trip)
-                        }
-                        entry.known = isBelow(known, entry.known) ? known : entry.known
-                        found[[entity] + places] = entry
+                for pair in history.pairs(of: key) {
+                    guard let (gap, known) = question(pair, of: key, in: history) else { continue }
+                    
+                    let (first, second) = pair.stays
+                    let places = sorted([first.place, second.place])
+                    let trip = (stays: sorted([first.source, second.source]), gap: gap)
+                    var entry = found[[entity] + places] ?? (trips: [], events: [], known: known)
+                    if !entry.trips.contains(where: { $0.stays == trip.stays }) {
+                        entry.trips.append(trip)
+                        entry.events += [first.event, second.event].compactMap { $0 }
                     }
+                    entry.known = isBelow(known, entry.known) ? known : entry.known
+                    found[[entity] + places] = entry
                 }
             }
         }
@@ -66,7 +52,7 @@ struct RouteQuestionReader {
                 kind: .route,
                 key: key,
                 json: json(of: key, trips: entry.trips, known: entry.known),
-                events: entry.trips.flatMap(\.stays)
+                events: entry.events
             )
         }
     }
@@ -100,26 +86,17 @@ struct RouteQuestionReader {
     }
     
     /// The most time between the pair and its shortest recorded route time, where the time is less than it in every
-    /// history and none of `moves`, the explained moves of the stage, may lie between the two.
+    /// history and no history has the trip need no route.
     private func question(
-        _ pair: (first: Stay, second: Stay),
-        others: [Stay],
-        moves: [Whereabout],
-        in history: History,
-        branch: String?
+        _ pair: StayPair,
+        of key: StageKey,
+        in history: History
     ) -> (Bound, Bound)? {
-        let (first, second) = pair
-        let between = (first: Whereabout(first), second: Whereabout(second))
-        guard
-            !history.travel.isNested(first.place, second.place),
-            !moves.contains(where: { $0.mayLie(between: between, in: history) }),
-            let gap = gap(pair, in: history)
-        else {
-            return nil
-        }
+        let (first, second) = pair.stays
+        guard !history.travel.isNested(first.place, second.place), let gap = pair.gap(in: history) else { return nil }
         
         var times: [Bound?] = []
-        for means in means(pair, others: others, in: history) {
+        for means in pair.means(in: history) {
             for isPeriodicTaken in [false, true] {
                 times.append(shortestRouteTime(
                     between: first.place,
@@ -133,7 +110,13 @@ struct RouteQuestionReader {
         guard let known = times.first ?? nil, times.allSatisfy({ $0 == known }) else { return nil }
         
         let reach = history.travel.reach(of: known)
-        guard !reach.isTighter(than: gap), isApart(pair, in: history, branch: branch) else { return nil }
+        guard !reach.isTighter(than: gap) else { return nil }
+        
+        let isExplained = (pair.others + [first, second]).contains(where: \.isExplained)
+        if isExplained || !containment.isStatic(first.place) || !containment.isStatic(second.place) {
+            let outcome = world.supervaluation.outcome(ofExplaining: pair, of: key, in: history.map.branch)
+            guard outcome == .empty else { return nil }
+        }
         
         return (gap, known)
     }
@@ -183,70 +166,6 @@ struct RouteQuestionReader {
         let ends = places.filter { containment.contains($0, other) && !containment.contains($0, place) }
         
         return ends.compactMap { reached[$0] }.min { isBelow($0, $1) }
-    }
-    
-    /// The most time between the two stays over the histories: the greatest of 0 and the distance from the end of
-    /// either to the start of the other; `nil` where it is unbounded.
-    private func gap(_ pair: (first: Stay, second: Stay), in history: History) -> Bound? {
-        guard
-            let after = history.distance(fromNode: pair.first.to, toNode: pair.second.from)?.most,
-            let before = history.distance(fromNode: pair.second.to, toNode: pair.first.from)?.most
-        else {
-            return nil
-        }
-        
-        return [after, before].reduce(Bound(0)) { most, bound in most.isTighter(than: bound) ? bound : most }
-    }
-    
-    /// Whether neither place of the pair contains the other, in every history, at each instant the trip between them
-    /// may leave or arrive; read only where a mover lies on the `within` chain of either.
-    private func isApart(_ pair: (first: Stay, second: Stay), in history: History, branch: String?) -> Bool {
-        let (first, second) = pair
-        guard !containment.isStatic(first.place) || !containment.isStatic(second.place) else { return true }
-        
-        var nodes = [first.to, second.from, second.to, first.from]
-        if history.mustPrecede(first.to, second.from) {
-            nodes = [first.to, second.from]
-        } else if history.mustPrecede(second.to, first.from) {
-            nodes = [second.to, first.from]
-        }
-        for node in nodes {
-            guard let point = history.point(of: node) else { return false }
-            
-            for (place, other) in [(first.place, second.place), (second.place, first.place)] {
-                let located = Proposition.located(entity: other, stage: nil, place: place, at: .span(point, point))
-                guard world.supervaluation.truth(of: located, in: branch) == .false else { return false }
-            }
-        }
-        
-        return true
-    }
-    
-    /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
-    /// later's `means` where no other stay may lie between and none where the later has none; otherwise none or the
-    /// `means` of either.
-    private func means(_ pair: (first: Stay, second: Stay), others: [Stay], in history: History) -> [String?] {
-        var order: (earlier: Stay, later: Stay)?
-        if history.mustPrecede(pair.first.to, pair.second.from) {
-            order = (earlier: pair.first, later: pair.second)
-        } else if history.mustPrecede(pair.second.to, pair.first.from) {
-            order = (earlier: pair.second, later: pair.first)
-        }
-        guard let order else {
-            var means: [String?] = [nil]
-            for byMeans in [pair.first.means, pair.second.means] where byMeans != nil && !means.contains(byMeans) {
-                means.append(byMeans)
-            }
-            
-            return means
-        }
-        guard let means = order.later.means else { return [nil] }
-        
-        let isAlone = others.allSatisfy { other in
-            !history.mayPrecede(order.earlier.to, other.from) || !history.mayPrecede(other.to, order.later.from)
-        }
-        
-        return isAlone ? [means] : [nil, means]
     }
     
     private func sorted(_ ids: [String]) -> [String] {

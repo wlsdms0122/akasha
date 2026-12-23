@@ -187,6 +187,32 @@ struct WhereaboutsReader {
         return DefinitionalForm(result, definitions: root.definitions.constraints).constraints
     }
     
+    /// Where the trip between the two stays of the stage needs no route: an explained move lies between them, or one of
+    /// their places contains the other at the instant the trip leaves or the instant it arrives, in each order where
+    /// the earlier ends by the later's start, and where they share an instant, at an end of either both hold.
+    func explaining(_ pair: StayPair, of key: StageKey) -> [TimeConstraint] {
+        let (first, second) = (pair.first, pair.second)
+        let ends = [first.from, first.to, second.from, second.to].compactMap { $0 }
+        guard let node = ends.first else { return [.unknown] }
+        
+        let root = reader(at: node, anchor: nil)
+        var result = crossing(pair.stays, key, isNegated: false)
+        for (earlier, later) in [(first, second), (second, first)] {
+            guard let ending = earlier.ending, let start = later.from else { continue }
+            
+            let order = TimeConstraint(ending.atoms + [.difference(from: start, to: ending.node, most: Bound(0))])
+            let trip = (stay: root.reading(at: ending.node), place: root.reading(at: start))
+            result = result.or(order.and(nesting(earlier.place, later.place, on: trip)))
+        }
+        for end in ends {
+            let reader = root.reading(at: end)
+            let nested = nesting(first.place, second.place, on: (stay: reader, place: reader))
+            result = result.or(first.inside(end).and(second.inside(end)).and(nested))
+        }
+        
+        return DefinitionalForm(result, definitions: root.definitions.constraints).constraints
+    }
+    
     /// Where a trip between the two stays of the stage has a travel time of at most `most` by the routes that serve it,
     /// and, given `route`, that route gives it. A trip leaves one stay's end and arrives at the other's start, in each
     /// order where the other does not end before the first starts, so either way where they share an instant. Read for
