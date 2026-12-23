@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The pick node of each reference, one for every reading of it.
+/// The pick node of each reference, one for every reading of it, and of an entity at each instant.
 @Suite("Stage Pick Table Tests")
 struct StagePickTableTests {
     // MARK: - Property
@@ -28,6 +28,73 @@ struct StagePickTableTests {
         // Then
         #expect(first == again)
         #expect(Set([first, other, elsewhere]).count == 3)
+    }
+    
+    @Test("an entity read twice at one instant reads one node, and in another branch another")
+    func givesOneNodePerInstant() {
+        // Given
+        let table = PointTable()
+        let sut = StagePickTable(table: table)
+        let noon = table.makeNode()
+        
+        // When
+        let first = sut.node(of: "mira", at: noon, in: "a")
+        let again = sut.node(of: "mira", at: noon, in: "a")
+        let elsewhere = sut.node(of: "mira", at: noon, in: "b")
+        let other = sut.node(of: "joss", at: noon, in: "a")
+        
+        // Then
+        #expect(first.node == again.node)
+        #expect(Set([first.node, elsewhere.node, other.node]).count == 3)
+    }
+    
+    @Test("picks at two nodes of one instant name one stage, and at two instants any two")
+    func agreesAtOneInstant() {
+        // Given
+        let table = PointTable()
+        let sut = StagePickTable(table: table)
+        let (noon, bell) = (table.makeNode(), table.makeNode())
+        let first = StageKey(entity: "mira", start: "ev_birth")
+        let later = StageKey(entity: "mira", start: "ev_arrive")
+        func isFound(_ constraints: [TimeConstraint]) -> Bool {
+            TimeNetwork(nodeCount: table.count, constraints: constraints).outcome == .found
+        }
+        
+        // When
+        let atNoon = sut.node(of: "mira", at: noon, in: nil)
+        let atBell = sut.node(of: "mira", at: bell, in: nil)
+        
+        // Then
+        let picked = [
+            atNoon.agreement,
+            atBell.agreement,
+            TimeConstraint(StagePick(stages: [first, later], node: atNoon.node).picking(first)),
+            TimeConstraint(StagePick(stages: [first, later], node: atBell.node).picking(later))
+        ]
+        let isTogether = TimeConstraint([
+            .difference(from: noon, to: bell, most: Bound(0)),
+            .difference(from: bell, to: noon, most: Bound(0))
+        ])
+        #expect(isFound(picked))
+        #expect(!isFound(picked + [isTogether]))
+    }
+    
+    @Test("a pick at an instant made in a scope is dropped after it, and one made before is kept")
+    func dropsPicksOfScope() {
+        // Given
+        let table = PointTable()
+        let sut = StagePickTable(table: table)
+        let (noon, bell) = (table.makeNode(), table.makeNode())
+        let kept = sut.node(of: "mira", at: noon, in: nil).node
+        
+        // When
+        let scoped = sut.scoped { sut.node(of: "mira", at: noon, in: nil).node }
+        sut.scoped { _ = sut.node(of: "joss", at: bell, in: nil) }
+        
+        // Then
+        #expect(scoped == kept)
+        #expect(sut.isRead("mira", in: nil))
+        #expect(!sut.isRead("joss", in: nil))
     }
     
     // MARK: - Public
