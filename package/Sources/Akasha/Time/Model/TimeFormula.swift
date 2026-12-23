@@ -76,6 +76,20 @@ enum TimeFormula: Hashable, Sendable {
         }
     }
     
+    /// The formula with every `.unknown` failing, which holds where it is known to.
+    var certain: TimeFormula {
+        switch self {
+        case let .atom(atom):
+            return atom.isUnknown ? .never : self
+            
+        case let .conjunction(children):
+            return .all(children.map(\.certain))
+            
+        case let .disjunction(children):
+            return .any(children.map(\.certain))
+        }
+    }
+    
     // MARK: - Initializer
     // MARK: - Public
     /// Where every formula holds: nested conjunctions flattened, those that always hold dropped, and never where one

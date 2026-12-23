@@ -1,0 +1,26 @@
+{
+ "rationale": "The older Mira is told of the fall on the 10th",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_told",
+    "summary": "Mira hears of the fall",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "mira",
+      "stage": "ev_mira_back",
+      "of": "ev_fall"
+     }
+    ]
+   }
+  }
+ ]
+}

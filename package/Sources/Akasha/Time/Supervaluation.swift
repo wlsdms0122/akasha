@@ -205,6 +205,18 @@ struct Supervaluation {
         reader.stopping(entity, at: event, as: key, in: branch)
     }
     
+    /// Where the histories of `branch` give an instant at which the entity came to know what is known through no
+    /// recorded way.
+    func coming(to knowledge: Knowledge, by entity: String, in branch: String?) -> TimeConstraint {
+        reader.coming(to: knowledge, by: entity, in: branch)
+    }
+    
+    /// Where the histories of `branch` give an instant at which the entity came to believe the proposition through no
+    /// recorded way.
+    func coming(believing proposition: Proposition, by entity: String, in branch: String?) -> TimeConstraint {
+        reader.coming(believing: proposition, by: entity, in: branch)
+    }
+    
     // MARK: - Private
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
     /// with no history, `false` where the first is, and `open` where both find one.

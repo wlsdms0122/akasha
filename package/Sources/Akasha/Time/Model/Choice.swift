@@ -13,10 +13,10 @@ enum Choice {
     case initial(FluentKey, values: [JSONValue?], node: Int)
     /// The stage's position at the anchor's point.
     case position(StageKey, at: TimePoint, node: Int)
-    /// Whether, and at which instant, the entity came to know through no recorded way.
-    case knowing(entity: String, knowledge: Knowledge, instant: UnrecordedInstant)
-    /// Whether, and at which instant, the entity came to believe the proposition through no recorded way.
-    case believing(entity: String, proposition: Proposition, instant: UnrecordedInstant)
+    /// Whether, and at which instant, the entity came to know in the branch through no recorded way.
+    case knowing(entity: String, knowledge: Knowledge, branch: String?, instant: UnrecordedInstant)
+    /// Whether, and at which instant, the entity came to believe the proposition in the branch through no recorded way.
+    case believing(entity: String, proposition: Proposition, branch: String?, instant: UnrecordedInstant)
     /// Whether the stage took part in the event, in `role` where one is given.
     case participation(StageKey, event: String, role: String?, truth: Int)
     /// An instant of the event at which the stage was there where it took part, and its position then.
@@ -28,7 +28,7 @@ enum Choice {
         case let .text(_, node), let .initial(_, _, node), let .position(_, _, node), let .participation(_, _, _, node):
             return [node]
             
-        case let .knowing(_, _, instant), let .believing(_, _, instant):
+        case let .knowing(_, _, _, instant), let .believing(_, _, _, instant):
             return [instant.node, instant.truth, instant.stage]
             
         case let .presence(_, _, instant, position):
@@ -50,11 +50,15 @@ enum Choice {
         case let .position(key, point, node):
             return .position(key, at: point, node: number(node))
             
-        case let .knowing(entity, knowledge, instant):
-            return .knowing(entity: entity, knowledge: knowledge, instant: instant.renumbered(number))
+        case let .knowing(entity, knowledge, branch, instant):
+            let instant = instant.renumbered(number)
             
-        case let .believing(entity, proposition, instant):
-            return .believing(entity: entity, proposition: proposition, instant: instant.renumbered(number))
+            return .knowing(entity: entity, knowledge: knowledge, branch: branch, instant: instant)
+            
+        case let .believing(entity, proposition, branch, instant):
+            let instant = instant.renumbered(number)
+            
+            return .believing(entity: entity, proposition: proposition, branch: branch, instant: instant)
             
         case let .participation(key, event, role, truth):
             return .participation(key, event: event, role: role, truth: number(truth))

@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "the first to climb out is at supper",
+      "truth": "open"
+    },
+    {
+      "label": "the second to climb out is at supper",
+      "truth": "open"
+    }
+  ]
+}

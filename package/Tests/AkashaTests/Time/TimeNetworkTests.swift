@@ -296,6 +296,64 @@ struct TimeNetworkTests {
         #expect(sut.hasHistory)
     }
     
+    @Test("a placement is found past a way whose placements meet only an unknown condition")
+    func passesUnknown() {
+        // Given
+        let late = TimeConstraint(alternatives: [[.unknown], [.difference(from: 1, to: 0, most: Bound(-5))]])
+        let sut = TimeNetwork(nodeCount: 2, constraints: [Self.apart, late])
+        
+        // When
+        let (outcome, witness) = (sut.outcome, sut.witness())
+        
+        // Then
+        #expect(outcome == .found)
+        #expect(witness.outcome == .found)
+        #expect(witness.placement?.meets([.difference(from: 1, to: 0, most: Bound(-5))]) == true)
+    }
+    
+    @Test("a way that leaves differences and links alone is found, though another holds an unknown condition")
+    func linksBesideUnknown() {
+        // Given
+        let thirds = [(0, 1, 1, 2), (1, 2, 2, 3)].map { from, to, baseFrom, baseTo in
+            TimeConstraint([.link(DifferenceLink(
+                from: from,
+                to: to,
+                baseFrom: baseFrom,
+                baseTo: baseTo,
+                range: DistanceRange(least: Bound(0), most: Bound(0))
+            ))])
+        }
+        let whole = TimeConstraint([
+            .difference(from: 0, to: 3, most: Bound(1)),
+            .difference(from: 3, to: 0, most: Bound(-1))
+        ])
+        let sut = TimeNetwork(nodeCount: 4, constraints: thirds + [whole, TimeConstraint(alternatives: [
+            [.difference(from: 1, to: 2, most: Bound(5))],
+            [.unknown]
+        ])])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
+    @Test("a search past unknown ways that runs out of visits names the limit")
+    func passingUnknownStops() {
+        // Given
+        let late = TimeConstraint(alternatives: [[.unknown], [.difference(from: 1, to: 0, most: Bound(-6))]])
+        let sut = TimeNetwork(nodeCount: 6, constraints: [Self.apart, late.or(Self.broken)])
+        let limits = ResourceLimits([.visits: 3])
+        
+        // When
+        let outcome = ResourceLimits.$current.withValue(limits) { sut.outcome }
+        
+        // Then
+        #expect(outcome == .unconfirmed)
+        #expect(limits.reached == [.visits])
+    }
+    
     @Test("a network no placement meets is left with none, though it holds an unknown condition")
     func unknownKeepsEmpty() {
         // Given

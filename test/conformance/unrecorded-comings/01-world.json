@@ -1,0 +1,116 @@
+{
+ "rationale": "Mira leaves on the 13th and arrives on the 4th; the city falls on the 6th and the bell rings on the 8th",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "name": "Mira"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_born",
+    "summary": "Mira is born",
+    "time": {
+     "at": {
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_leaves",
+    "summary": "Mira steps into the well",
+    "time": {
+     "at": {
+      "day": 13
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_back",
+    "summary": "Mira climbs out of the well",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "from": "ev_mira_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "The city falls",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "The bell rings",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    }
+   }
+  }
+ ]
+}

@@ -218,6 +218,35 @@ struct KnowledgeReader {
         }
     }
     
+    /// Where a history gives an instant at which the entity came to know what is known through no recorded way
+    /// (`coming(of:instant:named:points:)`). `truth` is where the known proposition holds, as none gives one where it
+    /// fails, and `nil` for an event. With the definitions its points read.
+    func coming(to knowledge: Knowledge, by entity: String, truth: TimeConstraint?) -> TimeConstraint {
+        guard hasInstant(knowledge) else { return .never }
+        
+        let named: [String]
+        switch knowledge {
+        case let .event(event):
+            named = [event]
+            
+        case let .proposition(proposition):
+            named = self.named(by: proposition)
+        }
+        var definitions: [TimeConstraint] = []
+        let came = coming(of: entity, instant: choices.instant(of: knowledge, by: entity), named: named) {
+            points(of: knowledge, by: entity, on: $0, definitions: &definitions)
+        }
+        
+        return definitions.reduce(truth?.and(came) ?? came) { $0.and($1) }
+    }
+    
+    /// Where a history gives an instant at which the entity came to believe the proposition through no recorded way.
+    func coming(believing proposition: Proposition, by entity: String) -> TimeConstraint {
+        coming(of: entity, instant: choices.instant(believing: proposition, by: entity), named: []) {
+            points(believing: proposition, by: entity, on: $0)
+        }
+    }
+    
     /// Each start and stop of the entity knowing what is known, each lapse, and no change, with where it is the last at
     /// the instant read at `moment`, in a stage the reference may mean there, and the definitions its points read in
     /// each case; `nil` where it is not read.
@@ -1096,6 +1125,38 @@ struct KnowledgeReader {
         }
         
         return (readings: readings, absent: TimeConstraint(formula: .any(absent)))
+    }
+    
+    /// Where there is an instant of coming to know or believe: in the stage its node names, which holds it, not before
+    /// the start of any event in `named`, and before the first change `points` gives on the stage's line, in personal
+    /// order. `.unknown` where the line or a change on it is not read.
+    private func coming(
+        of entity: String,
+        instant coming: UnrecordedInstant,
+        named: [String],
+        points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
+    ) -> TimeConstraint {
+        var first = TimeConstraint.never
+        for (branch, key) in map.readingsOnLines(of: entity) {
+            guard let lines = map.reading(in: branch).lines(of: key) else { return .unknown }
+            
+            let instants = instants(of: entity, at: coming, on: [branch: [key]]).readings
+            for line in lines {
+                guard let changes = points(line.stages) else { return .unknown }
+                
+                for instant in instants {
+                    first = first.or(
+                        TimeConstraint(formula: .all([line.condition, instant.condition]))
+                            .and(unchanged(at: instant, points: changes, isNegated: false))
+                    )
+                }
+            }
+        }
+        let bounds = TimeConstraint(named.map { event in
+            .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
+        })
+        
+        return choices.truth(of: coming.truth, isNegated: false).and(bounds).and(first)
     }
     
     /// Whether a history of the branch read in may give an instant of coming to know it through no recorded way: not

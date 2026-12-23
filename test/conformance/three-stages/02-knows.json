@@ -1,0 +1,23 @@
+{
+ "rationale": "The Mira who first climbs out knows of the supper at the bell",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_knows",
+    "holds": {
+     "knows": {
+      "entity": "mira",
+      "stage": "ev_first_back",
+      "event": "ev_supper",
+      "at": {
+       "event": "ev_bell",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

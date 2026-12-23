@@ -1,0 +1,19 @@
+{
+ "branch": "br_told",
+ "items": [
+  {
+   "label": "knows of the fall at the bell where she is told",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_fall",
+     "at": {
+      "event": "ev_bell",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

@@ -189,15 +189,15 @@ struct RecordTimeReader {
     }
     
     
-    /// What `read` gives, the positions its readings read, the rules they make and the splits of a course they read
-    /// beyond the records' made for it alone: the readings of one search read one position at one instant and one
-    /// course, and each search starts from the records'.
+    /// What `read` gives, the choices and positions its readings read, the rules they make and the splits of a course
+    /// they read beyond the records' made for it alone: the readings of one search read one choice, one position at one
+    /// instant and one course, and each search starts from the records'.
     func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        try book.scoped { try map.scoped(read) }
+        try choices.scoped { try book.scoped { try map.scoped(read) } }
     }
     
     /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
-    /// reads lies (`PositionBook`), and the choices made while reading them for what no record reads.
+    /// reads lies (`PositionBook`), and the choices they read that no record reads.
     func noting(
         _ proposition: Proposition,
         isNegated: Bool,
@@ -216,6 +216,26 @@ struct RecordTimeReader {
         lastChangesRead(of: proposition, in: branch)?.map { last in
             LastChange(change: last.change, cases: last.cases.map { $0.map(map.reading) })
         }
+    }
+    
+    /// Where the histories of `branch` give an instant at which the entity came to know what is known through no
+    /// recorded way (`KnowledgeReader.coming(to:by:truth:)`).
+    func coming(to knowledge: Knowledge, by entity: String, in branch: String?) -> TimeConstraint {
+        guard let reader = knowledgeReaders[branch] else { return .unknown }
+        guard case let .proposition(proposition) = knowledge else {
+            return map.reading(reader.coming(to: knowledge, by: entity, truth: nil))
+        }
+        
+        let holding = self.proposition(proposition, isNegated: false, in: branch)
+        let truth = holding.reduce(TimeConstraint.always) { $0.and($1) }
+        
+        return map.reading(reader.coming(to: knowledge, by: entity, truth: truth))
+    }
+    
+    /// Where the histories of `branch` give an instant at which the entity came to believe the proposition through no
+    /// recorded way.
+    func coming(believing proposition: Proposition, by entity: String, in branch: String?) -> TimeConstraint {
+        map.reading(knowledgeReaders[branch]?.coming(believing: proposition, by: entity) ?? .unknown)
     }
     
     /// The choices the records read in `branch`.

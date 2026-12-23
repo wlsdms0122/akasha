@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "label": "believes at the bell that the king lives",
+   "proposition": {
+    "believes": {
+     "entity": "mira",
+     "that": {
+      "text": "the king lives"
+     },
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "knows of the fall at the bell",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_fall",
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "knows at the bell that the gate is open",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "that": {
+      "text": "the gate is open"
+     },
+     "at": "ev_bell"
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

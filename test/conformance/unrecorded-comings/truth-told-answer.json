@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              false,
+              true
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              true
+            ]
+          }
+        ]
+      },
+      "label": "knows of the fall at the bell",
+      "truth": "open"
+    }
+  ]
+}

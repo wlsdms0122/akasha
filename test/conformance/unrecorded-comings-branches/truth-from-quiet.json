@@ -1,0 +1,22 @@
+{
+ "branch": "br_quiet",
+ "items": [
+  {
+   "label": "knows of the fall at the bell where she is told",
+   "proposition": {
+    "in": "br_told",
+    "holds": {
+     "knows": {
+      "entity": "mira",
+      "event": "ev_fall",
+      "at": {
+       "event": "ev_bell",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

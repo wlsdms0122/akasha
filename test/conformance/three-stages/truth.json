@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "the first to climb out is at supper",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_first_back",
+     "event": "ev_supper"
+    }
+   }
+  },
+  {
+   "label": "the second to climb out is at supper",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_second_back",
+     "event": "ev_supper"
+    }
+   }
+  }
+ ]
+}
