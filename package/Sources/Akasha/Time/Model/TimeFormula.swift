@@ -5,8 +5,8 @@
 
 /// Atoms joined by conjunction and disjunction as a reading writes them, never multiplied out. An empty conjunction
 /// holds in every placement and an empty disjunction in none. Built through `all(_:)` and `any(_:)`, no conjunction
-/// holds a conjunction or an empty disjunction, no disjunction holds a disjunction or an empty conjunction, and neither
-/// holds one child alone.
+/// holds a conjunction or an empty disjunction, no disjunction holds a disjunction or an empty conjunction, neither
+/// holds one child alone, and a step in pieces is the disjunction of its pieces.
 enum TimeFormula: Hashable, Sendable {
     // MARK: - Property
     case atom(TimeAtom)
@@ -90,6 +90,9 @@ enum TimeFormula: Hashable, Sendable {
             case .disjunction where formula.isNever:
                 return .never
                 
+            case let .atom(atom):
+                children.append(atom.pieces.map { pieces in .disjunction(pieces.map { .atom($0) }) } ?? formula)
+                
             default:
                 children.append(formula)
             }
@@ -109,6 +112,9 @@ enum TimeFormula: Hashable, Sendable {
                 
             case .conjunction where formula.isAlways:
                 return .always
+                
+            case let .atom(atom):
+                children += atom.pieces.map { pieces in pieces.map { .atom($0) } } ?? [formula]
                 
             default:
                 children.append(formula)

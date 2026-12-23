@@ -1,0 +1,45 @@
+{
+  "end": {
+    "earliest": {
+      "day": 28,
+      "hour": 0,
+      "month": 2,
+      "year": 1
+    },
+    "latest": {
+      "day": 28,
+      "hour": 23,
+      "month": 2,
+      "year": 1
+    }
+  },
+  "record": {
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+      "after": {
+        "event": "ev_a",
+        "point": "start"
+      },
+      "offset": {
+        "hour": 0,
+        "month": 1
+      }
+    },
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 28,
+      "hour": 0,
+      "month": 2,
+      "year": 1
+    },
+    "latest": {
+      "day": 28,
+      "hour": 23,
+      "month": 2,
+      "year": 1
+    }
+  }
+}

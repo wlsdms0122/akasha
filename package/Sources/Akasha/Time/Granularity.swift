@@ -10,10 +10,12 @@ struct Granularity: Hashable {
     let grid: CalendarGrid
     let unit: GridUnit
     let filter: GranuleFilter?
+    /// Where given, granules of a unit before it, and it admits the starts inside them alone.
+    let runs: GranuleRuns?
     
     /// Where every granule has one length and every start is admitted.
     var lattice: Lattice? {
-        guard filter == nil, grid.isAlike(unit.level) else { return nil }
+        guard filter == nil, runs == nil, grid.isAlike(unit.level) else { return nil }
         
         return Lattice(step: grid.instant(grid.lengths[unit.level][0]) * unit.stride, phase: start(ofIndex: firstIndex))
     }
@@ -25,17 +27,19 @@ struct Granularity: Hashable {
     }
     
     // MARK: - Initializer
-    init(grid: CalendarGrid, unit: GridUnit, filter: GranuleFilter? = nil) {
+    init(grid: CalendarGrid, unit: GridUnit, filter: GranuleFilter? = nil, runs: GranuleRuns? = nil) {
         self.grid = grid
         self.unit = unit
         self.filter = filter
+        self.runs = runs
     }
     
     // MARK: - Public
-    /// By its unit and filter alone, as a world's granularities differ in little else.
+    /// By its unit, filter and runs alone, as a world's granularities differ in little else.
     func hash(into hasher: inout Hasher) {
         hasher.combine(unit)
         hasher.combine(filter)
+        hasher.combine(runs)
     }
     
     /// The shortest and the longest of its granules, in reference granules. A cycle's are `per` times its unit's,
@@ -88,10 +92,27 @@ struct Granularity: Hashable {
     }
     
     // MARK: - Private
+    /// The first start inside `runs` from the granule `index` on, or back where `isBack`.
+    private func start(inside runs: GranuleRuns, from index: BigInteger, isBack: Bool) -> BigInteger {
+        let positions = grid.positions(ofIndex: index, level: unit.level)
+        let parent = grid.index(of: Array(positions[0...runs.level]))
+        let admitted = isBack ? runs.last(through: parent) : runs.first(from: parent)
+        guard admitted != parent else { return grid.instant(grid.start(of: positions)) }
+        guard isBack else { return grid.instant(grid.start(of: grid.positions(ofIndex: admitted, level: runs.level))) }
+        
+        let after = grid.instant(grid.start(of: grid.positions(ofIndex: admitted + 1, level: runs.level)))
+        
+        return start(ofIndex: containingIndex(grid.own(after)) - unit.stride)
+    }
+    
     /// The first start from the granule `index` on, in steps of `step`, that the filter admits. A filter admits a
     /// granule by how many children it holds, which its number inside its parent gives; every parent holds as many
     /// granules where those counts differ, so steps run through the numbers they reach within that many.
     private func admitted(from index: BigInteger, by step: BigInteger) -> BigInteger? {
+        if let runs {
+            return start(inside: runs, from: index, isBack: step < 0)
+        }
+        
         let parentCount = unit.level == 0 ? 1 : grid.childCount(unit.level - 1, at: 0)
         let limit = filter == nil ? 1 : BigInteger(parentCount)
         var index = index

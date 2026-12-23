@@ -97,6 +97,32 @@ struct GranularityTests {
         #expect(missing == nil)
     }
     
+    @Test("runs admit the starts inside their granules alone")
+    func roundsToStartsInsideRuns() throws {
+        // Given
+        let grid = try grid()
+        let sut = Granularity(
+            grid: grid,
+            unit: .chain(level: 3),
+            runs: GranuleRuns(level: 2, period: 90, runs: [28...30])
+        )
+        
+        // When
+        let ceil = sut.ceil(5)
+        let inside = sut.ceil(700, isStrict: true)
+        let next = sut.next(743)
+        let floor = sut.floor(800)
+        let previous = sut.previous(672)
+        
+        // Then
+        #expect(ceil == 672)
+        #expect(inside == 701)
+        #expect(next == 2832)
+        #expect(floor == 743)
+        #expect(previous == -1417)
+        #expect(sut.lattice == nil)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func grid(_ text: String = TimeFixture.calendar) throws -> CalendarGrid {

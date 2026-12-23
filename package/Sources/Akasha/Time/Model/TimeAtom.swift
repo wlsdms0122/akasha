@@ -76,6 +76,13 @@ enum TimeAtom: Hashable {
         }
     }
     
+    /// For a step in pieces, the steps of which one holds where it does.
+    var pieces: [TimeAtom]? {
+        guard case let .step(from, to, origin, .pieces(steps)) = self else { return nil }
+        
+        return steps.map { .step(from: from, to: to, origin: origin, $0) }
+    }
+    
     // MARK: - Initializer
     // MARK: - Public
     /// The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a

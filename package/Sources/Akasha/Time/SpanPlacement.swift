@@ -45,14 +45,57 @@ struct SpanPlacement {
         return SpanPlacement(grid: grid, keys: keys, direction: direction)
     }
     
+    /// The granules of the unit at `level`, which no key is after, in classes by how far past its parent's last each
+    /// number of theirs is where a key keeps it: of two granules of one class, or any two inside them, the placement
+    /// moves neither past the other. A single class is every granule; `nil` past `granule_steps` of the numbers read.
+    func classes(at level: Int) -> [GranuleRuns]? {
+        let limits = ResourceLimits.current
+        let repeating = grid.repeatingLevel(through: level)
+        let parents = grid.descendants(of: repeating, at: 0, to: level - 1)
+        let period = grid.descendants(of: repeating, at: 0, to: level)
+        var order: [[BigInteger]] = []
+        var runs: [[BigInteger]: [ClosedRange<BigInteger>]] = [:]
+        var index: BigInteger = 0
+        var reads: BigInteger = 0
+        var parent: BigInteger = 0
+        while parent < parents {
+            var positions = grid.positions(ofIndex: parent, level: level - 1) + [0]
+            let end = index + BigInteger(grid.childCount(level - 1, at: positions[level - 1]))
+            while index < end {
+                reads += 1
+                guard limits.allows(reads, within: .granuleSteps) else { return nil }
+                
+                let walk = walk(from: positions, moving: level)
+                // Each number past a last is a class of its own.
+                let last = walk.isMoving ? min(index + (walk.room ?? 0), end - 1) : index
+                if runs[walk.excess] == nil {
+                    order.append(walk.excess)
+                }
+                if let run = runs[walk.excess]?.last, run.upperBound == index - 1 {
+                    runs[walk.excess]?.removeLast()
+                    runs[walk.excess, default: []].append(run.lowerBound...last)
+                } else {
+                    runs[walk.excess, default: []].append(index...last)
+                }
+                positions[level] += last + 1 - index
+                index = last + 1
+            }
+            parent += 1
+        }
+        
+        return order.map { GranuleRuns(level: level, period: period, runs: runs[$0] ?? []) }
+    }
+    
     // MARK: - Private
-    /// The placed positions, and the room of the number at `level` where given: a number that grows with it stops at
-    /// its parent's last, and one kept below a last stops there, and is that last on past it.
+    /// The placed positions; how far past its parent's last each number a key keeps is, key by key; and the room of
+    /// the number at `level` where given, and whether it still moves the one placed: a number that grows with it stops
+    /// at its parent's last, and one kept below a last stops there, and is that last on past it.
     private func walk(
         from positions: [BigInteger],
         moving level: Int?
-    ) -> (positions: [BigInteger], room: BigInteger?) {
+    ) -> (positions: [BigInteger], excess: [BigInteger], room: BigInteger?, isMoving: Bool) {
         var positions = positions
+        var excess: [BigInteger] = []
         var isMoving = level != nil
         var room: BigInteger?
         for key in keys {
@@ -71,12 +114,13 @@ struct SpanPlacement {
                         isMoving = false
                     }
                 }
+                excess.append(max(positions[current] - last, 0))
                 placed.append(min(positions[current], last))
             }
             positions = placed
         }
         
-        return (positions: positions, room: room)
+        return (positions: positions, excess: excess, room: room, isMoving: isMoving)
     }
     
     /// The last number at `level` inside the parent `positions` names down to the level before it.
