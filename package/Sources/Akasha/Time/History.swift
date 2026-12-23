@@ -92,6 +92,15 @@ struct History {
         )
     }
     
+    /// These histories where each of the differences holds; `nil` where in none.
+    func holding(_ atoms: [TimeAtom]) -> History? {
+        guard !atoms.isEmpty else { return self }
+        
+        let restricted = solutions.holding(SolutionRestriction([atoms]))
+        
+        return restricted.isEmpty ? nil : holding(restricted)
+    }
+    
     /// How far `to` lies after `from`, in granules of the reference calendar's last unit; `nil` where either is not a
     /// point of the records.
     func distance(from: TimePoint, to: TimePoint) -> DistanceRange? {
@@ -179,7 +188,7 @@ struct History {
                 let start = base == origin ? personalOrigin : base
                 counted = history.countedTime(personalTime, at: node, from: start, origin: personalOrigin, ageCount)
             } else {
-                counted = history.restricted(to: [.difference(from: node, to: personalOrigin, most: Bound(0))])?
+                counted = history.holding([.difference(from: node, to: personalOrigin, most: Bound(0))])?
                     .distance(after: base, reaching: node, from: personalOrigin, origin: origin)
             }
             guard let counted else { continue }
@@ -220,9 +229,26 @@ struct History {
         let pick = map.pick(by: reference)
         
         return stages.compactMap { key in
-            let holding = isGiven ? [] : map.holding(key, over: reference)
+            let held = isGiven ? [] : map.holding(key, over: reference)
             
-            return restricted(to: pick.picking(key) + holding).map { (key: key, held: $0) }
+            return holding(pick.picking(key) + held).map { (key: key, held: $0) }
+        }
+    }
+    
+    /// Each pair of the stage's stays, read in the map's branch, that mean it alone, with the stage's other stays; the
+    /// stay a place's `within` gives is of its stage.
+    func pairs(of key: StageKey) -> [StayPair] {
+        let stays = stays.whereabouts(of: key, in: map)
+        let fixed = stays.indices.filter { index in
+            stays[index].reference.map { meanings(of: $0).map(\.key) == [key] } ?? true
+        }
+        
+        return fixed.enumerated().flatMap { position, first in
+            fixed[(position + 1)...].map { second in
+                let others = stays.indices.filter { $0 != first && $0 != second }.map { stays[$0] }
+                
+                return StayPair(first: stays[first], second: stays[second], others: others)
+            }
         }
     }
     
@@ -230,7 +256,7 @@ struct History {
     func holding(_ key: StageKey, at node: Int) -> History? {
         guard map.frames[key] != nil else { return nil }
         
-        return restricted(to: map.holding(key, from: node, to: node))
+        return holding(map.holding(key, from: node, to: node))
     }
     
     /// Whether the entity's stop in the event belongs to the stage in some history.
@@ -244,9 +270,9 @@ struct History {
         }
         
         let picking = map.stopPick(of: key.entity, at: event)?.picking(key) ?? []
-        let holding = map.branches(of: event).flatMap { map.holding(key, in: $0, from: start, to: end) }
+        let held = map.branches(of: event).flatMap { map.holding(key, in: $0, from: start, to: end) }
         
-        return restricted(to: picking + holding) != nil
+        return holding(picking + held) != nil
     }
     
     /// Where the point of the lapse of the effect at `index` of the event lies, over the histories in which it has one:
@@ -307,13 +333,6 @@ struct History {
     }
     
     // MARK: - Private
-    /// These histories where each of the differences holds; `nil` where in none.
-    private func restricted(to atoms: [TimeAtom]) -> History? {
-        let restricted = solutions.holding(SolutionRestriction([atoms]))
-        
-        return restricted.isEmpty ? nil : holding(restricted)
-    }
-    
     /// How far `node` lies after `base`, from which ages are counted, in the histories in which the personal time from
     /// `origin`, `personalTime` over all of them, is not below 0; `nil` where in none. The base lies at the origin or
     /// starts the granule that holds it. So where personal time is below 0 the count is at most the first age, and the
@@ -333,7 +352,7 @@ struct History {
             return DistanceRange(least: Bound(0), most: whole.most)
         }
         
-        return restricted(to: [.difference(from: node, to: origin, most: Bound(0))])?
+        return holding([.difference(from: node, to: origin, most: Bound(0))])?
             .distance(fromNode: base, toNode: node)
     }
     

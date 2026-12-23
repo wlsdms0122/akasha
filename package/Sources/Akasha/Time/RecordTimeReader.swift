@@ -155,6 +155,12 @@ struct RecordTimeReader {
         (whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]).map(map.reading)
     }
     
+    /// Where the trip between the two stays of the stage needs no route, read in `branch`
+    /// (`WhereaboutsReader.explaining(_:of:)`); `.unknown` where it is not read.
+    func explaining(_ pair: StayPair, of key: StageKey, in branch: String?) -> [TimeConstraint] {
+        (whereaboutsReaders[branch]?.explaining(pair, of: key) ?? [.unknown]).map(map.reading)
+    }
+    
     /// Where a trip between the two stays of the stage has a travel time of at most `most`, given by `route` where one
     /// is given, read in `branch` (`WhereaboutsReader.carrying(_:of:within:by:)`); `.unknown` where it is not read.
     func carrying(

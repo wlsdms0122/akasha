@@ -96,6 +96,12 @@ struct Supervaluation {
         }
     }
     
+    /// Whether some history of `branch` has the trip between the two stays of the stage need no route
+    /// (`RecordTimeReader.explaining(_:of:in:)`).
+    func outcome(ofExplaining pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {
+        reader.scoped { search.outcome(adding: reader.explaining(pair, of: key, in: branch)) }
+    }
+    
     /// Whether some history of `branch` that also meets `added` has a trip between the two stays of the stage with a
     /// travel time of at most `most`, given by `route` where one is given (`RecordTimeReader.carrying`).
     func outcome(
