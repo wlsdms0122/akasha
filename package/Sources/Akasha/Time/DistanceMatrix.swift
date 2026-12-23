@@ -35,6 +35,17 @@ struct DistanceMatrix: DistanceBounds {
         changes?.count ?? 0
     }
     
+    /// Each bound between two nodes as a difference.
+    var differences: [TimeAtom] {
+        (0..<count).flatMap { from in
+            (0..<count).compactMap { to in
+                guard from != to else { return nil }
+                
+                return most(from: from, to: to).map { .difference(from: from, to: to, most: $0) }
+            }
+        }
+    }
+    
     /// The same bounds, with no changes recorded.
     var unrecorded: DistanceMatrix {
         var matrix = self
@@ -132,6 +143,24 @@ struct DistanceMatrix: DistanceBounds {
         }
         
         return true
+    }
+    
+    /// The bounds between every two of `nodes`, each numbered by its place there, recording none: the bounds are
+    /// closed, so these hold every path between those nodes.
+    func projected(onto nodes: [Int]) -> DistanceMatrix {
+        var matrix = DistanceMatrix(count: nodes.count)
+        for (row, from) in nodes.enumerated() {
+            for (column, to) in nodes.enumerated() {
+                let (index, source) = (row * nodes.count + column, from * count + to)
+                matrix.values[index] = values[source]
+                matrix.kinds[index] = kinds[source]
+                if kinds[source] & DistanceMatrix.wide != 0 {
+                    matrix.wideValues[index] = wideValues[source]
+                }
+            }
+        }
+        
+        return matrix
     }
     
     /// The same bounds with `changes` made, recording none.

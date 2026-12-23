@@ -112,6 +112,15 @@ struct Placement {
         atoms.allSatisfy(meets)
     }
     
+    /// Whether the distance between every two nodes the bounds hold lies within them.
+    func meets(_ bounds: DistanceMatrix) -> Bool {
+        (0..<bounds.count).allSatisfy { from in
+            (0..<bounds.count).allSatisfy { to in
+                isWithin(distance(from: from, to: to), most: bounds.most(from: from, to: to))
+            }
+        }
+    }
+    
     /// Whether the constraint holds.
     func meets(_ constraint: TimeConstraint) -> Bool {
         meets(constraint.formula)
