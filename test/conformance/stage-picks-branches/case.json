@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-later-in-b.json", "status": 0},
+  {"ask": "truth", "input": "truth-a.json", "status": 0, "answer": "truth-a-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-b.json", "status": 0, "answer": "truth-b-answer.json", "limits_reached": []},
+  {"batch": "03-first-in-a.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_feast", "st_first"]}
+ ]
+}

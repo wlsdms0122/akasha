@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "label": "the later stage at the feast",
+      "truth": "true"
+    },
+    {
+      "label": "the first stage at the feast",
+      "truth": "false"
+    },
+    {
+      "label": "mira is 13 at noon",
+      "truth": "true"
+    },
+    {
+      "label": "mira is not 13 at noon",
+      "truth": "false"
+    }
+  ]
+}

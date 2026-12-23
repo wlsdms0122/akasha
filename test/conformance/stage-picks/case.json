@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "02-later-at-the-feast.json", "status": 0, "impact": "impact-feast.json"},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-feast-answer.json", "limits_reached": []},
+  {"batch": "03-first-at-the-feast.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_feast", "st_first"]},
+  {"batch": "04-joss-learns.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_tell", "st_feast"]},
+  {"batch": "05-the-rest.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-rest-answer.json", "limits_reached": []}
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "rationale": "the first stage swore, was not taken to the mill and does not know the feast, and mira, whichever stage that means, is 13 at noon: 10 days to her leaving and 3 and a half since her arrival",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_age",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 13,
+      "at": "ev_noon"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mill",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "mira",
+       "stage": "ev_birth",
+       "place": "mill",
+       "at": {
+        "event": "ev_move",
+        "point": "end"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_oath",
+    "holds": {
+     "says": {
+      "entity": "mira",
+      "stage": "ev_birth",
+      "event": "ev_oath",
+      "that": {
+       "text": "the well is dry"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_unknown",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mira",
+       "stage": "ev_birth",
+       "event": "ev_feast",
+       "at": "ev_noon"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

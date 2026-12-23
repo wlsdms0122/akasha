@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "label": "the later stage at the feast",
+      "truth": "open"
+    },
+    {
+      "label": "the first stage at the feast",
+      "truth": "open"
+    },
+    {
+      "label": "the later stage swore",
+      "truth": "open"
+    },
+    {
+      "label": "the first stage swore",
+      "truth": "open"
+    },
+    {
+      "label": "the later stage at the mill",
+      "truth": "open"
+    },
+    {
+      "label": "the first stage at the mill",
+      "truth": "open"
+    },
+    {
+      "label": "mira is 13 at noon",
+      "truth": "open"
+    },
+    {
+      "label": "mira is not 13 at noon",
+      "truth": "open"
+    },
+    {
+      "label": "the later stage knows the feast",
+      "truth": "true"
+    },
+    {
+      "label": "the first stage knows the feast",
+      "truth": "open"
+    }
+  ]
+}
