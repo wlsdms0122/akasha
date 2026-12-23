@@ -242,18 +242,6 @@
     "false": [
      {
       "of": {
-       "came": {
-        "entity": "oren",
-        "knows": "ev_fall"
-       }
-      },
-      "values": {
-       "earliest": null,
-       "latest": null
-      }
-     },
-     {
-      "of": {
        "comes": {
         "entity": "oren",
         "knows": "ev_fall"
@@ -322,23 +310,6 @@
      }
     ],
     "true": [
-     {
-      "of": {
-       "came": {
-        "entity": "oren",
-        "knows": "ev_fall"
-       }
-      },
-      "values": {
-       "earliest": {
-        "day": 20,
-        "hour": 0,
-        "month": 1,
-        "year": 1
-       },
-       "latest": null
-      }
-     },
      {
       "of": {
        "comes": {

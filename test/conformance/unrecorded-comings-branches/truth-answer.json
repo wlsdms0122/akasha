@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 8,
+                "hour": 0
+              },
+              "latest": {
+                "day": 10,
+                "hour": 23
+              }
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              false,
+              true
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 6,
+                "hour": 0
+              },
+              "latest": {
+                "day": 8,
+                "hour": 23
+              }
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              true
+            ]
+          }
+        ]
+      },
+      "label": "knows of the fall at the bell where she is told",
+      "truth": "open"
+    }
+  ]
+}

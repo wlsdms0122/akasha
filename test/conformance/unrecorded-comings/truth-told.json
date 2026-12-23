@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "label": "knows of the fall at the bell",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_fall",
+     "at": "ev_bell"
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

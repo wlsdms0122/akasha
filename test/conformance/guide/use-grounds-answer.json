@@ -84,7 +84,11 @@
         "month": 6,
         "year": 320
        },
-       "latest": null
+       "latest": {
+        "day": 20,
+        "month": 6,
+        "year": 320
+       }
       }
      },
      {

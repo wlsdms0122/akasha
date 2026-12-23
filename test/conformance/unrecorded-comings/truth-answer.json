@@ -1,0 +1,235 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "came": {
+                "believes": {
+                  "text": "the king lives"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 4,
+                "hour": 0
+              },
+              "latest": null
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "believes": {
+                  "text": "the king lives"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": [
+              false,
+              true
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "came": {
+                "believes": {
+                  "text": "the king lives"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 1,
+                "hour": 0
+              },
+              "latest": {
+                "day": 13,
+                "hour": 23
+              }
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "believes": {
+                  "text": "the king lives"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": [
+              true
+            ]
+          }
+        ]
+      },
+      "label": "believes at the bell that the king lives",
+      "truth": "open"
+    },
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 6,
+                "hour": 0
+              },
+              "latest": null
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              false,
+              true
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 6,
+                "hour": 0
+              },
+              "latest": {
+                "day": 13,
+                "hour": 23
+              }
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": "ev_fall"
+              }
+            },
+            "values": [
+              true
+            ]
+          }
+        ]
+      },
+      "label": "knows of the fall at the bell",
+      "truth": "open"
+    },
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": {
+                  "text": "the gate is open"
+                }
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 4,
+                "hour": 0
+              },
+              "latest": null
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": {
+                  "text": "the gate is open"
+                }
+              }
+            },
+            "values": [
+              false,
+              true
+            ]
+          },
+          {
+            "of": {
+              "text": "the gate is open"
+            },
+            "values": [
+              false,
+              true
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "came": {
+                "entity": "mira",
+                "knows": {
+                  "text": "the gate is open"
+                }
+              }
+            },
+            "values": {
+              "earliest": {
+                "day": 1,
+                "hour": 0
+              },
+              "latest": {
+                "day": 13,
+                "hour": 23
+              }
+            }
+          },
+          {
+            "of": {
+              "comes": {
+                "entity": "mira",
+                "knows": {
+                  "text": "the gate is open"
+                }
+              }
+            },
+            "values": [
+              true
+            ]
+          },
+          {
+            "of": {
+              "text": "the gate is open"
+            },
+            "values": [
+              true
+            ]
+          }
+        ]
+      },
+      "label": "knows at the bell that the gate is open",
+      "truth": "open"
+    }
+  ]
+}
