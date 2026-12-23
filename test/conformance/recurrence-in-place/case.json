@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-occurrences.json", "status": 0},
+  {"ask": "record", "input": "record-ev_day.json", "status": 0, "answer": "record-ev_day-answer.json", "limits_reached": []},
+  {"ask": "record", "input": "record-ev_hour.json", "status": 0, "answer": "record-ev_hour-answer.json", "limits_reached": []},
+  {"batch": "03-next.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_next", "rc_day"]},
+  {"batch": "04-noon.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_noon", "rc_hour"]},
+  {"batch": "05-second.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_second", "rc_year"]},
+  {"batch": "06-early.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_early", "rc_widening"]}
+ ]
+}

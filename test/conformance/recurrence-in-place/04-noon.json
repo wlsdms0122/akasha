@@ -1,0 +1,21 @@
+{
+ "rationale": "nor in another hour of the day",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_noon",
+    "summary": "s",
+    "occurrence_of": "rc_hour",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 5,
+      "hour": 12
+     }
+    }
+   }
+  }
+ ]
+}

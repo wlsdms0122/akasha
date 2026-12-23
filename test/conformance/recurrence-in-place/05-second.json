@@ -1,0 +1,19 @@
+{
+ "rationale": "nor in another year",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_second",
+    "summary": "s",
+    "occurrence_of": "rc_year",
+    "time": {
+     "at": {
+      "year": 2
+     }
+    }
+   }
+  }
+ ]
+}

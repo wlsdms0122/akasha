@@ -212,7 +212,8 @@ struct RecurrenceReader {
         if near.length == far.length {
             windowCount = far.count + BigInteger(firstListed)
             if windowCount <= BigInteger(limit) {
-                periodicity = far
+                // Where the span moves nothing, every occurrence has the one window listed.
+                periodicity = far.length > 0 ? far : nil
                 rays = []
                 for residue in 0..<Int(far.count) {
                     let placed = placing(least, times: residue, from: granules, reader, &definitions)
