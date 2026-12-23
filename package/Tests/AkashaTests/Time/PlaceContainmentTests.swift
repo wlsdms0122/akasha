@@ -80,6 +80,32 @@ struct PlaceContainmentTests {
         #expect(runs == [[1...1], [4...4], [5...6], [7...9], [8...8]])
     }
     
+    @Test("the places that contain a place at every instant stop at the first mover above it, that mover among them")
+    func findsFixedContainers() throws {
+        // Given
+        let sut = PlaceContainment(canon: try fixture.canon(Self.harbour))
+        
+        // When
+        let containers = ["crate", "cabin", "raft", "quay"].map { sut.fixedContainers(of: $0) }
+        
+        // Then
+        #expect(containers == [["raft"], ["ship"], [], []])
+    }
+    
+    @Test("a place excluded takes with it the places in it with no mover between, not those a mover may take out")
+    func excludesPlacesNoMoverTakesOut() throws {
+        // Given
+        let sut = PlaceContainment(canon: try fixture.canon(Self.harbour))
+        
+        // When
+        let pieces = sut.pieces(of: "quay", excluding: "sea")
+        
+        // Then
+        #expect(pieces.map(\.run) == [1...1, 2...3, 4...4, 5...6, 7...9])
+        #expect(pieces.map(\.mover) == [nil, "barge", nil, "raft", "ship"])
+        #expect(pieces.map(\.isInside) == [true, false, false, false, false])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func place(_ id: String, within: String?) -> String {

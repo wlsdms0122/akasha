@@ -110,18 +110,18 @@ struct SupervaluationTests {
         #expect(read == truth)
     }
     
-    @Test("the places a mover contains are its own tree, itself among them, and a place no event moves has none")
+    @Test("a mover contains the places in it with no mover between, itself among them, and a place no event moves none")
     func readsPlacesMoverContains() throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(Self.voyage)).supervaluation()
         
         // When
         let contained = ["ship", "cabin", "sea"].map { mover in
-            sut.contained(by: mover).map { run in run.map { sut.places[$0 - 1] } }
+            sut.contained(by: mover).flatMap { run in run.map { sut.places[$0 - 1] } }
         }
         
         // Then
-        #expect(contained == [["ship", "cabin"], nil, nil])
+        #expect(contained == [["ship", "cabin"], [], []])
     }
     
     // MARK: - Public
