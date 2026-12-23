@@ -55,14 +55,35 @@ struct Periodicity: Equatable {
     
     /// The least multiple of it that moves every start of `granularity` onto one of its starts alike: its unit's
     /// granules repeat after its period and its starts after its stride, so both repeat after their least common
-    /// multiple, which the filter of a partial date admits alike since it reads only how many children a granule holds.
+    /// multiple, which the filter of a partial date admits alike since it reads only how many children a granule holds,
+    /// and its runs after their own.
     func common(with granularity: Granularity) -> Periodicity {
         let grid = granularity.grid
         let level = granularity.unit.level
         let granules = Self.leastCommonMultiple(grid.period(of: level), granularity.unit.stride)
-        let own = grid.start(of: grid.positions(ofIndex: granules, level: level))
+        let common = common(with: grid.instant(grid.start(of: grid.positions(ofIndex: granules, level: level))))
+        guard let runs = granularity.runs else { return common }
         
-        return common(with: grid.instant(own))
+        let own = grid.start(of: grid.positions(ofIndex: runs.period, level: runs.level))
+        
+        return common.common(with: grid.instant(own))
+    }
+    
+    /// The least multiple of it that is a whole number of the first unit's granules where `step` places by a span, and
+    /// moves every start of its source onto one alike: those granules are alike, so from a start that much later the
+    /// step reaches one that much later.
+    func common(with step: GranuleStep) -> Periodicity {
+        let common = common(with: step.source)
+        switch step {
+        case .next:
+            return common
+            
+        case let .placement(granularity, _, _):
+            return common.common(with: granularity.grid.instant(granularity.grid.length(0, at: 0)))
+            
+        case let .pieces(steps):
+            return steps.reduce(common) { $0.common(with: $1) }
+        }
     }
     
     /// It at the least count that `other.count` divides as well, so that two spans placed after one granule, as a

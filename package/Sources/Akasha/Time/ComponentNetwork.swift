@@ -322,6 +322,16 @@ struct ComponentNetwork: Hashable {
                     first = first ?? placement
                 }
             }
+            guard first == nil, network.isUnanchored else { continue }
+            
+            for isWhole in [false, true] {
+                guard let placement = network.periodicPlacement(isWhole: isWhole), isMet(by: placement) else {
+                    continue
+                }
+                guard !placement.isWhole else { return (outcome: .found, placement: placement) }
+                
+                first = first ?? placement
+            }
         }
         
         return (outcome: first == nil ? .unconfirmed : .found, placement: first)
@@ -501,7 +511,7 @@ struct ComponentNetwork: Hashable {
                 }
             }
         }
-        guard network.isMixed, holdsKnownAtoms else { return false }
+        guard network.isOpen, holdsKnownAtoms else { return false }
         
         var decided = network
         decided.record()
@@ -566,7 +576,7 @@ struct ComponentNetwork: Hashable {
                             }
                         }
                         let isBounded = compared.map { found.contains(bounding: $0, as: network) } ?? false
-                        let isRefuted = !isBounded && network.isMixed
+                        let isRefuted = !isBounded && network.isOpen
                             && network.decidedOnStarts() == .empty
                         if !isBounded, !isRefuted {
                             guard isWitness || found.count + 1 <= limits[.solutions] else {

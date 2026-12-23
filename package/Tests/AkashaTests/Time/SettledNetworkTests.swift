@@ -147,8 +147,116 @@ struct SettledNetworkTests {
         #expect(zip(distances, reached).allSatisfy { $0 == $1.map { Bound(BigInteger($0)) } })
     }
     
+    @Test("undated nodes have a placement exactly where one of them has one on some day of a period")
+    func decidesUndatedNodes() throws {
+        // Given
+        var generator = SeededGenerator(seed: 11)
+        let networks = try (0..<200).compactMap { _ in
+            SettledNetwork(count: 5).settled(try undated(using: &generator))
+        }
+        
+        // When
+        let outcomes = networks.map { network in
+            var sut = network
+            sut.record()
+            
+            return sut.decidedOnStarts()
+        }
+        
+        // Then
+        // Years of 90 days and weeks repeat together after 630 days.
+        let isPlaced = networks.map { network in
+            (0..<630).contains { day in
+                let start = BigInteger(day * 24)
+                
+                return network.settled([
+                    .difference(from: 0, to: 1, most: Bound(start)),
+                    .difference(from: 1, to: 0, most: Bound(-start))
+                ]) != nil
+            }
+        }
+        #expect(outcomes == isPlaced.map { $0 ? .found : .empty })
+        #expect(isPlaced.filter { $0 }.count > 10)
+        #expect(isPlaced.filter { !$0 }.count > 10)
+    }
+    
+    @Test("undated groups before and after a dated node are placed to meet the bounds between them")
+    func placesGroupsAroundDatedNode() throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        let months = Granularity(grid: grid, unit: .chain(level: 1))
+        // Node 1 starts a month a year or more on, node 2 a day more than 100 days after it, and node 3 a month two
+        // years or more before node 0.
+        let atoms: [TimeAtom] = [
+            .alignment(node: 1, origin: 0, months),
+            .difference(from: 1, to: 0, most: Bound(-2161)),
+            .alignment(node: 2, origin: 0, days),
+            .difference(from: 2, to: 1, most: Bound(-2400, isStrict: true)),
+            .alignment(node: 3, origin: 0, months),
+            .difference(from: 0, to: 3, most: Bound(-4320, isStrict: true))
+        ]
+        let sut = try #require(SettledNetwork(count: 4).settled(atoms))
+        
+        // When
+        let placement = try #require(sut.periodicPlacement(isWhole: true))
+        
+        // Then
+        #expect(placement.meets(atoms))
+    }
+    
+    @Test("a node bounded on one side alone that no start fits is refused without naming a limit")
+    func refusesHalfBoundedNodes() throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+        let months = Granularity(grid: grid, unit: .chain(level: 1))
+        let sut = SettledNetwork(count: 3)
+        let limits = ResourceLimits()
+        
+        // When
+        // Two month starts 30 days apart, where months last 31 and 28 days.
+        let settled = ResourceLimits.$current.withValue(limits) {
+            sut.settled([
+                .difference(from: 1, to: 0, most: Bound(0)),
+                .alignment(node: 1, origin: 0, months),
+                .alignment(node: 2, origin: 0, months),
+                .difference(from: 1, to: 2, most: Bound(720)),
+                .difference(from: 2, to: 1, most: Bound(-720))
+            ])
+        }
+        
+        // Then
+        #expect(settled == nil)
+        #expect(limits.reached.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// Nodes 1 to 4 on starts of days, weeks, months or months of 31 days, node 1 on days, each within some days of the
+    /// one before it, and bounded from node 0 on neither side.
+    private func undated(using generator: inout SeededGenerator) throws -> [TimeAtom] {
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        let others = [
+            days,
+            Granularity(grid: grid, unit: grid.unit(named: "week")),
+            Granularity(grid: grid, unit: .chain(level: 1)),
+            Granularity(grid: grid, unit: .chain(level: 1), filter: GranuleFilter(leastChildren: 31))
+        ]
+        var atoms: [TimeAtom] = [.alignment(node: 1, origin: 0, days)]
+        for node in 2...4 {
+            let least = Int.random(in: 0...35, using: &generator)
+            let most = least + Int.random(in: 0...6, using: &generator)
+            atoms += [
+                .alignment(node: node, origin: 0, others[Int.random(in: 0..<others.count, using: &generator)]),
+                .difference(from: node - 1, to: node, most: Bound(BigInteger(most * 24))),
+                .difference(from: node, to: node - 1, most: Bound(BigInteger(-least * 24)))
+            ]
+        }
+        
+        return atoms
+    }
+    
     /// Node 1 lies after node 0 within the bounds `origin` gives, the most and the most back; node 3 is a day start
     /// from node 1, and node 2 one from node 0, at or before node 3.
     private func aligned(origin: [Bound]) throws -> [TimeAtom] {

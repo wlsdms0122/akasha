@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "between", "input": "between-a-b.json", "status": 0, "answer": "between-a-b-answer.json", "limits_reached": []},
+  {"ask": "between", "input": "between-f-g.json", "status": 0, "answer": "between-f-g-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-elapsed.json", "status": 0, "answer": "truth-elapsed-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-day-31.json", "status": 0, "answer": "truth-day-31-answer.json", "limits_reached": []},
+  {"batch": "02-no-start-fits.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_c", "ev_d"]},
+  {"batch": "03-none-after-a-date.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_c", "ev_d"]}
+ ]
+}

@@ -76,6 +76,20 @@ enum TimeAtom: Hashable {
         }
     }
     
+    /// The nodes it holds only where they move together: a step's two ends or a link's nodes.
+    var tied: [Int]? {
+        switch self {
+        case let .step(from, to, _, _):
+            return [from, to]
+            
+        case .link:
+            return nodes
+            
+        case .difference, .alignment, .never, .unknown:
+            return nil
+        }
+    }
+    
     /// For a step in pieces, the steps of which one holds where it does.
     var pieces: [TimeAtom]? {
         guard case let .step(from, to, origin, .pieces(steps)) = self else { return nil }

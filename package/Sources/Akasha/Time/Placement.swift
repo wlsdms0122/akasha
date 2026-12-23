@@ -18,11 +18,11 @@ struct Placement {
     }
     
     // MARK: - Initializer
-/// The earliest placement within the network's bounds; `nil` where the network leaves a node no earliest start. A node
-/// that may lie ever earlier is first held no earlier than one before the least the nodes bounded below let it, which
-/// bounds none of them more tightly, and the hold is settled onto a network that rounds, as rounding may move it. With
-/// `isWhole`, bounds are read in whole granules, and a cycle of strict bounds that real placements meet may then be
-/// missed.
+    /// The earliest placement within the network's bounds; `nil` where the network leaves a node no earliest start. A
+    /// node that may lie ever earlier is first held no earlier than one before the least the nodes bounded below let
+    /// it, which bounds none of them more tightly, and the hold is settled onto a network that rounds, as rounding may
+    /// move it. With `isWhole`, bounds are read in whole granules, and a cycle of strict bounds that real placements
+    /// meet may then be missed.
     init?(within network: SettledNetwork, isWhole: Bool = false) {
         let count = network.matrix.count
         let starts = (0..<count).map { network.matrix.most(from: $0, to: 0) }
@@ -101,10 +101,52 @@ struct Placement {
         self.values = values
     }
     
+    private init(scale: BigInteger, values: [BigInteger]) {
+        self.scale = scale
+        self.values = values
+    }
+    
     // MARK: - Public
     /// How many instants the node lies after node 0; `nil` where it lies between two.
     func instant(of node: Int) -> BigInteger? {
         instant(from: 0, to: node)
+    }
+    
+    /// The placement with each of `components` moved by a multiple of `period` to meet the bounds of `matrix` between
+    /// them: those after node 0's no earlier than those from it on let them, in order, then those before it no later
+    /// than all after them do.
+    func moved(_ components: StrongComponents, by period: BigInteger, within matrix: DistanceMatrix) -> Placement {
+        let step = period * scale
+        let members = components.members
+        var values = values
+        for index in members.indices.dropFirst(components.anchor + 1) {
+            var periods: BigInteger?
+            for node in members[index] {
+                for other in members[components.anchor..<index].joined() {
+                    guard let most = matrix.most(from: node, to: other) else { continue }
+                    
+                    let least = values[other] - values[node] - Placement.weight(of: most, scale: scale)
+                    let moves = -(-least).flooredDivision(by: step)
+                    periods = periods.map { max($0, moves) } ?? moves
+                }
+            }
+            members[index].forEach { values[$0] += (periods ?? 0) * step }
+        }
+        for index in members.indices.prefix(components.anchor).reversed() {
+            var periods: BigInteger?
+            for node in members[index] {
+                for other in members[(index + 1)...].joined() {
+                    guard let most = matrix.most(from: other, to: node) else { continue }
+                    
+                    let room = values[other] - values[node] + Placement.weight(of: most, scale: scale)
+                    let moves = room.flooredDivision(by: step)
+                    periods = periods.map { min($0, moves) } ?? moves
+                }
+            }
+            members[index].forEach { values[$0] += (periods ?? 0) * step }
+        }
+        
+        return Placement(scale: scale, values: values)
     }
     
     /// Whether every atom holds.

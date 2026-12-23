@@ -1,0 +1,47 @@
+{
+ "rationale": "the same after a dated event, where the two are bounded on one side alone",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "s",
+    "time": [
+     {
+      "after": "ev_0"
+     },
+     {
+      "at": {
+       "month": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "time": [
+     {
+      "after": {
+       "event": "ev_c",
+       "point": "start"
+      },
+      "offset": {
+       "month": 1
+      }
+     },
+     {
+      "at": {
+       "month": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
