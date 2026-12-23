@@ -1,0 +1,27 @@
+{
+ "rationale": "ev_a on day 28 after hour 10 puts ev_b no earlier than hour 10",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_a",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_a",
+       "point": "start"
+      },
+      "time": {
+       "at": {
+        "year": 1,
+        "month": 1,
+        "day": 28
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

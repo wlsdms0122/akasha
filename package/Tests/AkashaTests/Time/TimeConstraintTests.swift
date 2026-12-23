@@ -20,6 +20,30 @@ struct TimeConstraintTests {
     
     // MARK: - Initializer
     // MARK: - Test
+    @Test("a step in pieces is held as the disjunction of its pieces")
+    func holdsPiecesAsDisjunction() throws {
+        // Given
+        let grid = try grid()
+        let steps = [0...27, 28...30].map { run in
+            GranuleStep.next(Granularity(
+                grid: grid,
+                unit: .chain(level: 3),
+                runs: GranuleRuns(level: 2, period: 90, runs: [run])
+            ))
+        }
+        let bound = TimeAtom.difference(from: 0, to: 1, most: Bound(5))
+        let step = TimeAtom.step(from: 1, to: 2, origin: 0, .pieces(steps))
+        let pieces = steps.map { TimeFormula.atom(.step(from: 1, to: 2, origin: 0, $0)) }
+        
+        // When
+        let sut = TimeConstraint([bound, step])
+        let alternatives = TimeConstraint(alternatives: [[bound], [step]])
+        
+        // Then
+        #expect(sut.formula == .conjunction([.atom(bound), .disjunction(pieces)]))
+        #expect(alternatives.formula == .disjunction([.atom(bound)] + pieces))
+    }
+    
     @Test("the negation of a granule's start is a condition the atoms cannot state")
     func alignmentNegationIsUnknown() throws {
         // Given

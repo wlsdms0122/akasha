@@ -51,6 +51,29 @@ struct GranuleStepTests {
         #expect(afterMarch == 2160)
     }
     
+    @Test("a map in pieces is each piece's on the starts its source admits")
+    func placesByPiece() throws {
+        // Given
+        let grid = try granularity(level: 3).grid
+        let keys = [SpanKey(level: 1, count: 1), SpanKey(level: 3, count: 0)]
+        let placement = SpanPlacement(grid: grid, keys: [keys[0]], direction: .after)
+        let classes = try #require(placement.classes(at: 2))
+        let sut = GranuleStep.pieces(classes.map { runs in
+            let hours = Granularity(grid: grid, unit: .chain(level: 3), runs: runs)
+            
+            return .placement(hours, keys: keys, direction: .after)
+        })
+        
+        // When
+        let kept = sut.apply(27 * 24 + 10)
+        let clamped = sut.apply(29 * 24 + 3)
+        
+        // Then
+        #expect(classes.count == 4)
+        #expect(kept == 1402)
+        #expect(clamped == 1395)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func granularity(level: Int) throws -> Granularity {

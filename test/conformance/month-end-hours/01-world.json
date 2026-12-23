@@ -1,0 +1,87 @@
+{
+ "rationale": "ev_a lies in the first month after hour 10 of its day 28, and ev_b a month and no hours after ev_a: from days 29 to 31 the month ends on day 28, where ev_a's hour is kept, so ev_b may be earlier than from day 28",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 3
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31
+      ]
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_0",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 28,
+      "hour": 10
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "s",
+    "time": [
+     {
+      "at": {
+       "year": 1,
+       "month": 1
+      }
+     },
+     {
+      "after": "ev_0"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "s",
+    "time": {
+     "after": {
+      "event": "ev_a",
+      "point": "start"
+     },
+     "offset": {
+      "month": 1,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "rationale": "ev_b at hour 3 of day 28, as from hour 3 of day 29, 30 or 31",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_b",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_b",
+       "point": "start"
+      },
+      "time": {
+       "at": {
+        "year": 1,
+        "month": 2,
+        "day": 28,
+        "hour": 3
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

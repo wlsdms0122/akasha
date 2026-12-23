@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "hour 3",
+      "truth": "open"
+    },
+    {
+      "label": "day 27",
+      "truth": "false"
+    }
+  ]
+}
