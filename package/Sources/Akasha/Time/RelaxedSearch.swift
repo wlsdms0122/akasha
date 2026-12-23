@@ -45,8 +45,7 @@ struct RelaxedSearch {
     // MARK: - Public
     /// The outcome of the search over every record, or, where it stops, `empty` where a part has none left.
     func outcome(adding added: [TimeConstraint]) -> SearchOutcome {
-        let read = added.flatMap { $0.nodes + $0.defined }
-        let outcome = network.projected(by: projections, onto: read).adding(added).outcome
+        let outcome = network.outcome(adding: added, by: projections)
         guard outcome == .stopped else { return outcome }
         
         var part: Set<Int> = []

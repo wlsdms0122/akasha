@@ -29,13 +29,13 @@ struct ComponentProjection {
     
     // MARK: - Public
     /// The network projected onto the nodes every projection holds and `nodes`, and its nodes by their number there.
-    func network(onto nodes: [Int]) -> (nodes: [Int], network: ComponentNetwork) {
-        let read = Set(nodes).subtracting(core)
-        guard !read.isEmpty else { return (nodes: core, network: network) }
+    func component(onto nodes: [Int]) -> (nodes: [Int], component: ProjectedComponent) {
+        let read = Set(nodes).subtracting(core).sorted()
+        guard !read.isEmpty else { return (nodes: core, component: ProjectedComponent(core: network)) }
         
-        let held = core + read.sorted()
+        let border = matrix.border(of: read, around: core)
         
-        return (nodes: held, network: network.holding(matrix.projected(onto: held)))
+        return (nodes: core + read, component: ProjectedComponent(core: network, border: border))
     }
     
     // MARK: - Private

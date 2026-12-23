@@ -6,7 +6,7 @@
 /// A network settled under a set of atoms: the bounds its differences leave, with links held only where its linear
 /// relaxation has a real placement, tightened again by each alignment, step, link and lattice of starts it holds until
 /// nothing changes. Changes made in place can be recorded and undone.
-struct SettledNetwork {
+struct SettledNetwork: Hashable {
     // MARK: - Property
     /// A point `undo(to:)` returns to.
     typealias SettledMark = (
@@ -87,15 +87,40 @@ struct SettledNetwork {
     }
     
     // MARK: - Public
+    /// Whether both hold the same bounds and settle the same atoms, whose alignments give the lattices.
+    static func == (network: SettledNetwork, other: SettledNetwork) -> Bool {
+        network.matrix == other.matrix && network.rounded == other.rounded
+    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(matrix)
+    }
+    
     /// How far `to` lies after `from` over the network's placements. Without links, every node's least bound from node
-    /// 0 is a placement, and so is its most (each atom is min-closed and max-closed); a bound between two other nodes
-    /// is lowered to the furthest a placement reaches, found by settling the network held past it, as granule starts
-    /// leave gaps. With links alone, it is the optima of the linear relaxation; with links and alignments or steps,
-    /// each end is drawn in from the optima to the furthest a placement reaches, settled and decided on the starts.
+    /// 0 is a placement, and so is its most (each atom is min-closed and max-closed); every other distance is read from
+    /// the network projected onto the two nodes and those its atoms read (`DistanceProblem`), as settling it held past
+    /// an end reads the bounds between those alone.
     func distance(from: Int, to: Int) -> DistanceRange {
-        let bounds = matrix.distance(from: from, to: to)
-        guard !rounded.isEmpty, from != to else { return bounds }
+        guard !rounded.isEmpty, from != to, from != 0 && to != 0 || rounded.contains(where: \.isLink) else {
+            return matrix.distance(from: from, to: to)
+        }
         
+        let held = Set([0, from, to] + rounded.flatMap(\.nodes)).sorted()
+        let problem = DistanceProblem(
+            network: projected(onto: held),
+            from: held.firstIndex(of: from) ?? 0,
+            to: held.firstIndex(of: to) ?? 0
+        )
+        
+        return ResourceLimits.current.answer(to: problem)
+    }
+    
+    /// How far `to` lies after `from` over the placements: the bounds between them lowered to the furthest a placement
+    /// reaches, found by settling the network held past it, as granule starts leave gaps. With links alone, it is the
+    /// optima of the linear relaxation; with links and alignments or steps, each end is drawn in from the optima to the
+    /// furthest a placement reaches, settled and decided on the starts.
+    func reachedDistance(from: Int, to: Int) -> DistanceRange {
+        let bounds = matrix.distance(from: from, to: to)
         let links = links
         var optimum: DistanceRange?
         if !links.isEmpty {
@@ -105,15 +130,10 @@ struct SettledNetwork {
         if let optimum, links.count == rounded.count {
             return optimum
         }
-        // A bound from or to node 0 is reached without links; with links and alignments or steps it need not be.
-        guard optimum != nil || from != 0 && to != 0 else { return bounds }
         
         let outer = optimum.map(bounds.intersected) ?? bounds
-        // Settling the network held past an end reads the bounds between the two nodes and those its atoms read alone.
-        let held = Set([0, from, to] + rounded.flatMap(\.nodes)).sorted()
-        var network = projected(onto: held)
+        var network = self
         network.record()
-        let (from, to) = (held.firstIndex(of: from) ?? 0, held.firstIndex(of: to) ?? 0)
         let most = outer.most.map { network.reached(from: from, to: to, within: $0, least: outer.least) }
         let least = outer.least.map { least in
             let reversed = network.reached(from: to, to: from, within: least.negated, least: most.map(\.negated))

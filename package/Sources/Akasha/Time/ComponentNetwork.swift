@@ -8,7 +8,7 @@
 /// rest one child at a time. Each tightening holds in every placement and differences and links are decided exactly,
 /// but the bounds may admit no placement on the granules. A definition's nodes stand for no choice of a history, so a
 /// search for solutions branches on it only where the bounds rule out its first child.
-struct ComponentNetwork {
+struct ComponentNetwork: Hashable {
     // MARK: - Property
     let nodeCount: Int
     /// The atoms outside every disjunction, but for the differences `bounds` stands for.
@@ -101,6 +101,22 @@ struct ComponentNetwork {
     }
     
     // MARK: - Public
+    /// Whether both hold the same constraints over the same bounds, so that a search over either is the other's.
+    static func == (network: ComponentNetwork, other: ComponentNetwork) -> Bool {
+        network.nodeCount == other.nodeCount
+            && network.base == other.base
+            && network.bounds == other.bounds
+            && network.added == other.added
+            && network.fixed == other.fixed
+            && network.choices == other.choices
+            && network.defined == other.defined
+    }
+    
+    /// By its size alone, as few networks are held together and the constraints added to one tell its searches apart.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(nodeCount)
+    }
+    
     /// The atoms outside every disjunction of the constraints, and each disjunction outside every other as a choice; a
     /// definition's disjunction is a definition's choice.
     static func split(_ constraints: [TimeConstraint]) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
@@ -369,12 +385,14 @@ struct ComponentNetwork {
         )
     }
     
-    /// The projection with the bounds `matrix` holds, whose first nodes are its own, in place of its own.
-    func holding(_ matrix: DistanceMatrix) -> ComponentNetwork {
-        ComponentNetwork(
-            nodeCount: matrix.count,
-            base: base?.holding(matrix),
-            bounds: matrix,
+    /// The projection with the nodes of `border` more, bounded as it gives.
+    func bordered(by border: MatrixBorder) -> ComponentNetwork {
+        let bounds = bounds?.bordered(by: border)
+        
+        return ComponentNetwork(
+            nodeCount: nodeCount + border.count,
+            base: bounds.flatMap { base?.holding($0) },
+            bounds: bounds,
             added: (nodes: 0, atoms: []),
             fixed: fixed,
             choices: choices,

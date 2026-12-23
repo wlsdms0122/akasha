@@ -6,7 +6,7 @@
 /// How far one point may lie after another, in granules of the reference calendar's last unit: at most `value`, or
 /// less than it where `isStrict`. Instants are real, so a bound may be strict, as a granule ends just before the next
 /// begins.
-struct Bound: Equatable {
+struct Bound: Hashable {
     // MARK: - Property
     let value: BigInteger
     let isStrict: Bool

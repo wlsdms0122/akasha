@@ -5,7 +5,7 @@
 
 /// A disjunction of a time constraint, as `TimeNetwork`'s search holds it while it drops the children the bounds rule
 /// out: a choice point, one branch for each child left.
-struct SearchChoice {
+struct SearchChoice: Equatable {
     // MARK: - Property
     let disjuncts: [TimeFormula]
     /// Whether it is a definition (`TimeConstraint.defined`) and its first child, which reads the nodes it defines

@@ -6,7 +6,7 @@
 /// The granules of a unit that hold at least `leastChildren` granules of the next unit, or, where `isNegated`, those
 /// that hold fewer: the parents in which a partial date's number is there, as a 30th day is only in months of 30 days
 /// or more.
-struct GranuleFilter: Equatable {
+struct GranuleFilter: Hashable {
     // MARK: - Property
     let leastChildren: Int
     let isNegated: Bool
