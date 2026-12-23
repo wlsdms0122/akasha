@@ -66,6 +66,13 @@ enum FieldChange: Equatable, Sendable {
     }
     
     // MARK: - Public
+    /// Whether the item lies in the top-level field `name`: is it, or an entry or a member of it.
+    func isIn(_ name: String) -> Bool {
+        let pointer = JSONPointer().appending(name).text
+        
+        return field == pointer || field.hasPrefix(pointer + "/")
+    }
+    
     // MARK: - Private
     private func entry(_ field: String, change: String) -> JSONValue {
         let members = [

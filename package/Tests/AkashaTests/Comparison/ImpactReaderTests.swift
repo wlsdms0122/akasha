@@ -19,7 +19,7 @@ struct ImpactReaderTests {
     func readsRecordsAlone() throws {
         // Given
         let after = [TimeFixture.calendar, TimeFixture.event("ev_a", TimeFixture.day(1))]
-        let sut = ImpactReader(before: nil, after: try history(after), puts: ["ev_a"])
+        let sut = ImpactReader(before: { nil }, after: try history(after), puts: ["ev_a"])
         
         // When
         let impact = sut.impact(of: try changes([TimeFixture.calendar], after))
@@ -56,8 +56,9 @@ struct ImpactReaderTests {
         ]
         let puts: Set<String> = ["bo", "st_calm"]
         let limits = ResourceLimits([.periodWindows: 1])
+        let old = try history(before)
         let sut = ImpactReader(
-            before: try history(before),
+            before: { old },
             after: try ResourceLimits.$current.withValue(limits) { try history(after) },
             puts: puts
         )
@@ -68,6 +69,69 @@ struct ImpactReaderTests {
         // Then
         #expect(limits.reached == [.periodWindows])
         #expect(writer.write(impact.json).contains(#"{"claim":"ev_talk/0","new":"undecided","old":"open"}"#))
+    }
+    
+    @Test("records replaced in fields Akasha computes nothing from reach nothing, and the world before is not read")
+    func readsRecordsAloneWhereFieldsAreUnread() throws {
+        // Given
+        let fields = #"\#(TimeFixture.day(1)), "participants": [{"entity": "ana"}]"#
+        let before = [
+            TimeFixture.calendar,
+            #"{"type": "entity", "id": "ana", "kind": "person", "name": "Ana"}"#,
+            #"{"type": "event", "id": "ev_a", "summary": "Ana comes", \#(fields)}"#
+        ]
+        let after = [
+            TimeFixture.calendar,
+            #"{"type": "entity", "id": "ana", "kind": "person", "name": "Anna", "aliases": ["Annie"]}"#,
+            #"{"type": "event", "id": "ev_a", "summary": "Anna comes home", \#(fields)}"#
+        ]
+        var reads = 0
+        let old = try history(before)
+        let sut = ImpactReader(
+            before: {
+                reads += 1
+                return old
+            },
+            after: try history(after),
+            puts: ["ana", "ev_a"]
+        )
+        
+        // When
+        let impact = sut.impact(of: try changes(before, after))
+        
+        // Then
+        #expect(reads == 0)
+        #expect(writer.write(impact.json) == (try expected(#"""
+            {"records": [{"id": "ana", "change": "replaced",
+                          "fields": [{"field": "/aliases", "change": "added"},
+                                     {"field": "/name", "change": "changed"}]},
+                         {"id": "ev_a", "change": "replaced", "fields": [{"field": "/summary", "change": "changed"}]}],
+             "moved": [], "order": [], "age": [], "fluent": [], "truth": [], "open": []}
+            """#)))
+    }
+    
+    @Test("a record replaced in a field Akasha reads has the world before read")
+    func readsWorldBeforeWhereFieldIsRead() throws {
+        // Given
+        let before = [TimeFixture.calendar, TimeFixture.event("ev_a", TimeFixture.day(1))]
+        let after = [TimeFixture.calendar, TimeFixture.event("ev_a", TimeFixture.day(2))]
+        var reads = 0
+        let old = try history(before)
+        let sut = ImpactReader(
+            before: {
+                reads += 1
+                return old
+            },
+            after: try history(after),
+            puts: ["ev_a"]
+        )
+        
+        // When
+        let impact = sut.impact(of: try changes(before, after))
+        
+        // Then
+        #expect(reads == 1)
+        #expect(impact.moved.map(\.id) == ["ev_a"])
     }
     
     // MARK: - Public

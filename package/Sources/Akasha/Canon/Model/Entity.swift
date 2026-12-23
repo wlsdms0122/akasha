@@ -16,6 +16,8 @@ struct Entity: Equatable {
         #""relations"?: [{"relation": <string>, "b": <entity id>, "value"?: <value but null>}], it is relation of b "#
             + "before any event changes it"
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["name", "aliases"]
     
     static let placeKind = "place"
     

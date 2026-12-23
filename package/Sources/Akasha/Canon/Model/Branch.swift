@@ -12,6 +12,8 @@ struct Branch: Equatable {
         #"An event, statement, route or recurrence with "branches" holds in those alone, and every other record in "#
             + "every branch."
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["summary"]
     
     let summary: String?
     

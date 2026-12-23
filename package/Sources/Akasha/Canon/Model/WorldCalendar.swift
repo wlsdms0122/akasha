@@ -33,6 +33,8 @@ struct WorldCalendar: Equatable {
         "Every unit, cycle, part and era has its own name, and no unit or cycle is named era, calendar, least or "
             + "most."
     ]
+    /// Its fields Akasha computes nothing from, which are for people.
+    static let unreadFields: Set<String> = ["epoch"]
     
     /// At least one.
     let units: [CalendarUnit]
