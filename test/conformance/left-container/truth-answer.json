@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "cart in chest at ev_dawn",
+      "truth": "false"
+    },
+    {
+      "label": "cart in chest at ev_noon",
+      "truth": "open"
+    },
+    {
+      "label": "chest in cart at ev_noon",
+      "truth": "false"
+    }
+  ]
+}

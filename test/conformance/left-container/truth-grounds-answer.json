@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "position": {
+                "at": {
+                  "event": "ev_noon",
+                  "point": "start"
+                },
+                "entity": "cart",
+                "stage": null
+              }
+            },
+            "values": [
+              "town",
+              null
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "position": {
+                "at": {
+                  "event": "ev_noon",
+                  "point": "start"
+                },
+                "entity": "cart",
+                "stage": null
+              }
+            },
+            "values": [
+              "chest",
+              "port"
+            ]
+          }
+        ]
+      },
+      "label": "cart in port at ev_noon",
+      "truth": "open"
+    }
+  ]
+}

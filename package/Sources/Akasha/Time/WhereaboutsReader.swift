@@ -72,12 +72,48 @@ struct WhereaboutsReader {
             return [.unknown]
         }
         
-        var anchor: TimePoint?
-        if case let .anchor(given) = moment {
-            anchor = .event(given.event, given.point == .start ? .start : .end)
-        }
+        let anchor = anchor(of: moment)
         
         return located(entity, stage: stage, place: place, at: point, anchor: anchor, isNegated: isNegated).constraints
+    }
+    
+    /// Where the stay is what puts the entity in `place` at `moment`: the reference to the entity means the stage
+    /// `key` there, the stay is of it and holds the instant, and `place` contains the stay's place then. With the
+    /// definitions of the nodes the reading makes; `.unknown` where it is not read.
+    func putting(
+        _ stay: Whereabout,
+        of key: StageKey,
+        stage: String?,
+        in place: String,
+        at moment: Moment
+    ) -> [TimeConstraint] {
+        guard
+            let point = stageReader.point(of: moment, isNegated: false),
+            containment.run(of: place) != nil
+        else {
+            return [.unknown]
+        }
+        
+        let (pick, agreement) = map.pick(of: key.entity, stage: stage, at: point.node)
+        guard pick.stages.contains(key) else { return [.never] }
+        
+        let reader = reader(at: point.node, anchor: anchor(of: moment))
+        let position = reader.position(of: key)
+        let put: TimeConstraint
+        switch fixed(place, stay, key, within: reader) {
+        case true?:
+            put = meaning(stay, key, isNegated: false).and(stay.inside(point.node))
+            
+        case false?:
+            return [.never]
+            
+        case nil:
+            put = putting(stay, key, in: place, within: reader, isNegated: false)
+        }
+        let meant = TimeConstraint(point.atoms + stageReader.meaning(key, by: pick, at: point.node))
+        let result = meant.and(put).and(position?.agreement ?? .always).and(agreement)
+        
+        return DefinitionalForm(result, definitions: reader.definitions.constraints).constraints
     }
     
     /// Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
@@ -579,6 +615,13 @@ struct WhereaboutsReader {
             
             return .all(sets)
         })
+    }
+    
+    /// The point the moment names; `nil` for a time.
+    private func anchor(of moment: Moment) -> TimePoint? {
+        guard case let .anchor(anchor) = moment else { return nil }
+        
+        return .event(anchor.event, anchor.point == .start ? .start : .end)
     }
     
     /// The event's point whose node `node` is; `nil` for any other.

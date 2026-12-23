@@ -1,0 +1,153 @@
+{
+ "rationale": "The chest leaves the cart for the port, and later the cart is hauled to the port",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place",
+    "name": "Town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "port",
+    "kind": "place",
+    "name": "Port"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cart",
+    "kind": "place",
+    "name": "Cart"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "chest",
+    "kind": "place",
+    "name": "Chest",
+    "within": "cart"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "name": "Mira"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hauled",
+    "summary": "The cart is hauled to the port",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "day": 2
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "port"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_unloaded",
+    "summary": "The chest is carried to the port",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "chest",
+      "place": "port"
+     }
+    ],
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_noon",
+    "summary": "Mira rides in the cart",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira"
+     }
+    ],
+    "place": "cart",
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dawn",
+    "summary": "The sun rises",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 12
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "places": [
+    {
+      "place": "cart",
+      "stays": [
+        "ev_ride"
+      ],
+      "truth": "true"
+    },
+    {
+      "place": "port",
+      "stays": [
+        "ev_land"
+      ],
+      "truth": "true"
+    }
+  ]
+}

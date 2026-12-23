@@ -1,0 +1,336 @@
+{
+ "rationale": "A cart is brought to the port on the third day, and two Miras stand apart on the fifth",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place",
+    "name": "Town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "name": "Hall",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "port",
+    "kind": "place",
+    "name": "Port"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cart",
+    "kind": "place",
+    "name": "Cart"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person",
+    "name": "Mira"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "rena",
+    "kind": "person",
+    "name": "Rena"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sela",
+    "kind": "person",
+    "name": "Sela"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "teo",
+    "kind": "person",
+    "name": "Teo"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_born",
+    "summary": "Mira is born",
+    "time": {
+     "at": {
+      "day": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_leaves",
+    "summary": "Mira steps into the well",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_back",
+    "summary": "Mira climbs out of the well",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "from": "ev_mira_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quiet",
+    "summary": "Nothing happens",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ride",
+    "summary": "Rena sits in the cart",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "rena"
+     }
+    ],
+    "place": "cart"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_brought",
+    "summary": "The cart is brought to the port",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "port"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_land",
+    "summary": "Rena reaches the port",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "rena",
+      "place": "port"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_watch",
+    "summary": "Sela keeps watch in the hall",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "sela"
+     }
+    ],
+    "place": "hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_first",
+    "summary": "A dog barks",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_second",
+    "summary": "A door slams",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_apart",
+    "summary": "One Mira stands in the hall and the other at the port",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 8
+     }
+    },
+    "participants": [
+     {
+      "entity": "mira",
+      "stage": "ev_mira_born",
+      "place": "hall"
+     },
+     {
+      "entity": "mira",
+      "stage": "ev_mira_back",
+      "place": "port"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "The bell rings",
+    "time": {
+     "at": {
+      "day": 7,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_teo",
+    "holds": {
+     "located": {
+      "entity": "teo",
+      "place": "port",
+      "at": "ev_bell"
+     }
+    }
+   }
+  }
+ ]
+}

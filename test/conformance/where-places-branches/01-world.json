@@ -1,0 +1,151 @@
+{
+ "rationale": "The cart is brought to the port in one branch and to the hall in the other",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "kept",
+    "summary": "The cart goes to the port"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "lost",
+    "summary": "The cart goes to the hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place",
+    "name": "Town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "name": "Hall",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "port",
+    "kind": "place",
+    "name": "Port"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cart",
+    "kind": "place",
+    "name": "Cart"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_to_port",
+    "summary": "The cart is brought to the port",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "port"
+     }
+    ],
+    "branches": [
+     "kept"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_to_hall",
+    "summary": "The cart is brought to the hall",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "hall"
+     }
+    ],
+    "branches": [
+     "lost"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "The bell rings",
+    "time": {
+     "at": {
+      "day": 7
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_port",
+    "holds": {
+     "located": {
+      "entity": "cart",
+      "place": "port",
+      "at": "ev_bell"
+     }
+    },
+    "branches": [
+     "kept"
+    ]
+   }
+  }
+ ]
+}

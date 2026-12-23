@@ -95,7 +95,8 @@ struct ContainmentReader {
     }
     
     /// Where the position `position` names is a place `place` contains at the instant, or, negated, where it is not
-    /// one. The places `excluded` contains in its tree are out: no history puts a place inside itself.
+    /// one. The places `excluded` contains with no mover between are out: no history puts a place inside itself, and
+    /// one a mover on the way puts there is ruled out by the ranks (`WhereaboutsReader.ranked(_:of:at:)`).
     func position(_ position: Int, in place: String, excluding excluded: String?, isNegated: Bool) -> TimeConstraint {
         guard !containment.movers.isEmpty else {
             guard let run = containment.run(of: place) else { return .unknown }

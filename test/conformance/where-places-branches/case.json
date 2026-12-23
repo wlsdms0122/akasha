@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "where", "input": "where-kept.json", "status": 0, "answer": "where-kept-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-lost.json", "status": 0, "answer": "where-lost-answer.json", "limits_reached": []}
+ ]
+}

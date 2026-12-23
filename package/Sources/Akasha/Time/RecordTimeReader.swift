@@ -123,12 +123,11 @@ struct RecordTimeReader {
     }
     
     // MARK: - Public
-    /// The numbers of the places a mover contains, itself among them: a position of the mover there is read as in no
-    /// place (`ContainmentReader.position(_:in:excluding:isNegated:)`). `nil` for a place that is not a mover.
-    func contained(by mover: String) -> ClosedRange<Int>? {
-        guard containment.movers.contains(mover) else { return nil }
-        
-        return containment.run(of: mover)
+    /// The runs of numbers of the places a mover contains with no other mover between, itself among them: a position of
+    /// the mover there is read as in no place (`ContainmentReader.position(_:in:excluding:isNegated:)`). None for a
+    /// place that is not a mover.
+    func contained(by mover: String) -> [ClosedRange<Int>] {
+        containment.movers.contains(mover) ? containment.fixedRuns(of: mover) : []
     }
     
     /// The record's points and constraints, each read through the stops (`StageMap.reading(_:)`).
@@ -153,6 +152,21 @@ struct RecordTimeReader {
     /// (`WhereaboutsReader.travelling(_:of:isNegated:)`); `.unknown` where it is not read.
     func travelling(_ pair: StayPair, of key: StageKey, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
         (whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]).map(map.reading)
+    }
+    
+    /// Where the stay is what puts the entity in `place` at `moment`, read in `branch`
+    /// (`WhereaboutsReader.putting(_:of:stage:in:at:)`); `.unknown` where it is not read.
+    func putting(
+        _ stay: Whereabout,
+        of key: StageKey,
+        stage: String?,
+        in place: String,
+        at moment: Moment,
+        in branch: String?
+    ) -> [TimeConstraint] {
+        let reader = whereaboutsReaders[branch]
+        
+        return (reader?.putting(stay, of: key, stage: stage, in: place, at: moment) ?? [.unknown]).map(map.reading)
     }
     
     /// Where the trip between the two stays of the stage needs no route, read in `branch`

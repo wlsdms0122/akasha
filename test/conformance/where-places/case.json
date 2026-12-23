@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "where", "input": "where-cart.json", "status": 0, "answer": "where-cart-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-cart-before.json", "status": 0, "answer": "where-cart-before-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-hall.json", "status": 0, "answer": "where-hall-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-teo.json", "status": 0, "answer": "where-teo-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-sela-between.json", "status": 0, "answer": "where-sela-between-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-rena.json", "status": 0, "answer": "where-rena-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-mira.json", "status": 0, "answer": "where-mira-answer.json", "limits_reached": []},
+  {"ask": "where", "input": "where-mira-back.json", "status": 0, "answer": "where-mira-back-answer.json", "limits_reached": []}
+ ]
+}

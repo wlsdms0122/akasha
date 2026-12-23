@@ -1,0 +1,11 @@
+{
+  "places": [
+    {
+      "place": "port",
+      "stays": [
+        "ev_apart"
+      ],
+      "truth": "true"
+    }
+  ]
+}
