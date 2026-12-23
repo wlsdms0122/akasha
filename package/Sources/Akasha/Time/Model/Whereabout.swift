@@ -111,6 +111,24 @@ struct Whereabout: Equatable {
         return TimeConstraint(alternatives: alternatives)
     }
     
+    /// The instants the stay holds, as `inside(_:)` reads them.
+    func instants() -> InstantSet {
+        let lower = from.map { (node: $0, isInclusive: true) }
+        let whole = TimeStretch(lower: lower, upper: nil, condition: .always)
+        guard let to else { return .stretch(whole) }
+        
+        let ended = TimeStretch(lower: lower, upper: (node: to, isInclusive: true), condition: .always)
+        guard let isCut else { return .stretch(ended) }
+        
+        return .any([
+            .stretch(ended),
+            .all([.stretch(whole), .condition(
+                holds: ChoiceTable.truth(of: isCut, isNegated: true),
+                fails: ChoiceTable.truth(of: isCut, isNegated: false)
+            )])
+        ])
+    }
+    
     /// The instants the stay does not hold, as `outside(_:)` reads them: those before it begins and after it ends.
     func outsideStretches() -> [TimeStretch] {
         var stretches: [TimeStretch] = []

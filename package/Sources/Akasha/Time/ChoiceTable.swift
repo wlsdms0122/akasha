@@ -24,9 +24,6 @@ struct ChoiceTable {
     private let knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]]
     /// By branch and entity, then what is believed in the order the records name it.
     private let beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]]
-    /// By branch, each proposition the records state over a window in which its reference may mean several stages
-    /// (`Proposition.windowEntity`), with the node of its truth.
-    private let propositions: [String?: [(proposition: Proposition, truth: Int)]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each.
     private let participations: [String: [StageKey: [String?: Int]]]
@@ -77,7 +74,6 @@ struct ChoiceTable {
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
         var knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]] = [:]
         var beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]] = [:]
-        var propositions: [String?: [(proposition: Proposition, truth: Int)]] = [:]
         var participations: [String: [StageKey: [String?: Int]]] = [:]
         var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
         for branch in map.branches {
@@ -94,7 +90,6 @@ struct ChoiceTable {
             positions[branch] = read.positions
             knowings[branch] = read.knowings
             beliefs[branch] = read.beliefs
-            propositions[branch] = read.propositions
             presences[branch] = read.presences
         }
         
@@ -106,7 +101,6 @@ struct ChoiceTable {
         self.positions = positions
         self.knowings = knowings
         self.beliefs = beliefs
-        self.propositions = propositions
         self.participations = participations
         self.presences = presences
     }
@@ -136,13 +130,6 @@ struct ChoiceTable {
         }
         
         return truth(of: node, isNegated: isNegated)
-    }
-    
-    /// Where the proposition holds, or where it does not, as one truth that each reading of it reads; `nil` where the
-    /// records do not state it over a window in which its reference may mean several stages. A side read over a window
-    /// leaves the pick at its instants free, so the truth ties the two.
-    func truth(of proposition: Proposition, isNegated: Bool) -> TimeConstraint? {
-        propositions[branch]?.first { $0.proposition == proposition }.map { truth(of: $0.truth, isNegated: isNegated) }
     }
     
     /// Where the fluent holds before its first change, or where it does not: of the fluents of its key, the one whose
@@ -306,7 +293,6 @@ struct ChoiceTable {
         positions: [StageKey: [TimePoint: Int]],
         knowings: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]],
         beliefs: [String: [(proposition: Proposition, instant: UnrecordedInstant)]],
-        propositions: [(proposition: Proposition, truth: Int)],
         presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
         var texts: [[UInt8]: Int] = [:]
@@ -315,7 +301,6 @@ struct ChoiceTable {
         var positions: [StageKey: [TimePoint: Int]] = [:]
         var knowings: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]] = [:]
         var beliefs: [String: [(proposition: Proposition, instant: UnrecordedInstant)]] = [:]
-        var propositions: [(proposition: Proposition, truth: Int)] = []
         var presences: [StageKey: [String: (instant: Int, position: Int)]] = [:]
         let entities = canon.records.filter { $0.entity != nil }.map(\.id)
         func noteFluent(_ fluent: Fluent) {
@@ -363,10 +348,6 @@ struct ChoiceTable {
             }
         }
         func noteProposition(_ proposition: Proposition) {
-            if let entity = proposition.windowEntity, map.stages(meant: entity, stage: nil, at: nil).count > 1,
-               !propositions.contains(where: { $0.proposition == proposition }) {
-                propositions.append((proposition: proposition, truth: table.makeNode()))
-            }
             switch proposition {
             case let .text(text, nil):
                 if texts[Array(text.utf8)] == nil {
@@ -454,7 +435,6 @@ struct ChoiceTable {
             positions: positions,
             knowings: knowings,
             beliefs: beliefs,
-            propositions: propositions,
             presences: presences
         )
     }

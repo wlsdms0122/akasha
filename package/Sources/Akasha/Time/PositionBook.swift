@@ -20,8 +20,6 @@ final class PositionBook {
         agreement: DefinitionalForm,
         allowed: TimeConstraint
     )
-    /// Where a rule binds no position or the position meets it, with the definitions of the nodes that reads.
-    typealias Meeting = (PositionRule, Int, TimePoint?, Int) -> DefinitionalForm
     
     private let choices: ChoiceTable
     private let table: PointTable
@@ -45,7 +43,7 @@ final class PositionBook {
     // MARK: - Public
     /// The node of the position in `branch` of the stage at the instant `node`, or at `anchor`'s point, `given` where
     /// none is read there yet, where it agrees with each other position of the stage read before it and meets each
-    /// rule made before it, as `meeting` reads a rule, and `allowed`, where `allowing` puts one the records do not
+    /// rule made before it, and `allowed`, where `allowing` puts one the records do not
     /// read, which holds whether or not the stage holds the instant. `nil` where the position decides nothing.
     func position(
         of key: StageKey,
@@ -53,8 +51,7 @@ final class PositionBook {
         anchor: TimePoint?,
         given: Int? = nil,
         in branch: String?,
-        allowing: (Int, Int) -> TimeConstraint,
-        meeting: Meeting
+        allowing: (Int, Int) -> TimeConstraint
     ) -> Entry? {
         guard isPositioned(key) else { return nil }
         
@@ -81,7 +78,7 @@ final class PositionBook {
         // A rule reads positions too, which find this one, made, before it meets the rules.
         for made in rules[branch]?[key] ?? [] {
             let unbound = DefinitionalForm(ChoiceTable.truth(of: made.node, isNegated: true))
-            agreement = agreement.and(unbound.or(meeting(made.rule, node, anchor, position)))
+            agreement = agreement.and(unbound.or(made.rule.meeting(node, anchor, position)))
         }
         known[index].agreement = agreement
         read[branch]?[key]?[index] = known[index]
@@ -119,14 +116,13 @@ final class PositionBook {
     }
     
     /// Makes `rule` bind every position of the stage in `branch` where a truth node of its own is true: a position
-    /// read later meets it there, as `meeting` reads it. The constraints that the node is true and that the positions
+    /// read later meets it there. The constraints that the node is true and that the positions
     /// read so far meet the rule, with the definitions that reads; none for a stage whose position decides nothing
     /// (`isPositioned(_:)`).
     func binding(
         _ key: StageKey,
         in branch: String?,
-        by rule: PositionRule,
-        meeting: Meeting
+        by rule: PositionRule
     ) -> [TimeConstraint] {
         guard isPositioned(key) else { return [] }
         
@@ -138,7 +134,7 @@ final class PositionBook {
         // The positions the rule reads while it binds these are read after it is made, and meet it.
         var result = DefinitionalForm(ChoiceTable.truth(of: node, isNegated: false))
         for entry in known {
-            result = result.and(meeting(rule, entry.instant, entry.anchor, entry.position))
+            result = result.and(rule.meeting(entry.instant, entry.anchor, entry.position))
         }
         
         return result.constraints

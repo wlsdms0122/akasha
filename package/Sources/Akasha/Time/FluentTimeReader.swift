@@ -53,32 +53,13 @@ struct FluentTimeReader {
     /// The constraint the proposition makes, or its negation; `.unknown` where it is not read.
     func constraints(of fluent: Fluent, stage: String?, at moment: Moment, isNegated: Bool) -> [TimeConstraint] {
         if isNegated, case .time = moment {
-            return stageReader.window(of: moment).map { failing(fluent, stage: stage, over: $0) } ?? [.unknown]
+            guard let window = stageReader.window(of: moment) else { return [.unknown] }
+            
+            return failing(fluent, stage: stage, at: moment, over: window)
         }
         guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [.unknown] }
         
-        let initial = choices.initial(fluent, isNegated: isNegated)
-        let (lines, agreement) = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
-        guard !lines.isEmpty || stage != nil else { return [.unknown] }
-        
-        var result = TimeConstraint.never
-        for (reading, line) in lines {
-            guard let line, let changes = changes(of: fluent, on: line) else { return [.unknown] }
-            
-            let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
-            result = result.or(TimeConstraint(formula: reading.condition).and(value))
-        }
-        if let stage {
-            let holding = TimeConstraint(map.holding(
-                StageKey(entity: fluent.entity, start: stage),
-                from: point.node,
-                to: point.node
-            ))
-            let held = holding.and(result)
-            result = isNegated ? holding.negation().or(held) : held
-        }
-        
-        return [TimeConstraint(point.atoms).and(result).and(agreement)]
+        return [constraint(of: fluent, stage: stage, at: point, isNegated: isNegated)]
     }
     
     /// Each change of the fluent, each lapse, and no change, with where it is the fluent's last change at the instant
@@ -118,111 +99,96 @@ struct FluentTimeReader {
     }
     
     // MARK: - Private
-    /// Where the fluent fails at every instant of a window, in each stage the reference reads there, in world time or
-    /// out of it (`StageTimeReader.personalReadings(of:stage:in:)`), on the line of its reading where that line is the
-    /// one: before its first change it does not hold, or a change is given at or before the window, and each start
-    /// lies after the window, or a stop at or after it is given at or before the window; or the stage is not read at
-    /// the instants. A start or stop with more than one reading has the one whose condition holds.
-    private func failing(_ fluent: Fluent, stage: String?, over window: StageWindow) -> [TimeConstraint] {
+    /// The constraint the fluent makes at the instant `point`, or its negation; `.unknown` where it is not read.
+    private func constraint(
+        of fluent: Fluent,
+        stage: String?,
+        at point: StagePoint,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let initial = choices.initial(fluent, isNegated: isNegated)
+        let (lines, agreement) = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
+        guard !lines.isEmpty || stage != nil else { return .unknown }
+        
+        var result = TimeConstraint.never
+        for (reading, line) in lines {
+            guard let line, let changes = changes(of: fluent, on: line) else { return .unknown }
+            
+            let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
+            result = result.or(TimeConstraint(formula: reading.condition).and(value))
+        }
+        if let stage {
+            let holding = TimeConstraint(map.holding(
+                StageKey(entity: fluent.entity, start: stage),
+                from: point.node,
+                to: point.node
+            ))
+            let held = holding.and(result)
+            result = isNegated ? holding.negation().or(held) : held
+        }
+        
+        return TimeConstraint(point.atoms).and(result).and(agreement)
+    }
+    
+    /// Where the fluent fails at every instant of a window, in the stage the reference reads at each, in world time or
+    /// out of it (`StageTimeReader.failing`).
+    private func failing(
+        _ fluent: Fluent,
+        stage: String?,
+        at moment: Moment,
+        over window: StageWindow
+    ) -> [TimeConstraint] {
         let initial = choices.initial(fluent, isNegated: true)
-        var constraints = [TimeConstraint(window.definitions)]
-        for reading in stageReader.personalReadings(of: fluent.entity, stage: stage, in: window) {
-            let lines = map.lines(of: reading.key) ?? []
-            let missed = lines.compactMap { line in
+        let forms = stageReader.failing(
+            of: fluent.entity,
+            stage: stage,
+            at: moment,
+            over: window,
+            isReadOutside: true
+        ) { key in
+            let lines = map.lines(of: key) ?? []
+            let read = lines.compactMap { line in
                 changes(of: fluent, on: line.stages).map { changes in
-                    stretches(of: changes, initial: initial, in: reading.key, over: reading.window).map {
-                        $0.or(reading.others)
-                    }
+                    (line: line, held: stretches(of: changes, initial: initial))
                 }
             }
-            guard !lines.isEmpty, missed.count == lines.count else {
-                constraints.append(.unknown)
-                continue
-            }
-            guard lines.count > 1 else {
-                constraints += missed[0].flatMap(\.constraints)
-                continue
-            }
             
-            let read = zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.conjoined($1.1)) }
-            constraints += read.constraints
+            return read.count == lines.count ? read : nil
+        } failing: { node in
+            let point = StagePoint(node: node, atoms: [])
+            
+            return DefinitionalForm(constraint(of: fluent, stage: stage, at: point, isNegated: true))
         }
         
-        return constraints
+        return [TimeConstraint(window.definitions)] + forms.flatMap(\.constraints)
     }
     
-    /// Where the fluent, changing as `changes` give, misses the window in the stage, one form for the stretch before
-    /// its first change and one for each start.
-    private func stretches(
-        of changes: [FluentChange],
-        initial: TimeConstraint,
-        in key: StageKey,
-        over window: StageWindow
-    ) -> [DefinitionalForm] {
-        func ends(_ changes: [FluentChange]) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
-            changes.flatMap { change in change.readings.map { (reading: $0, given: TimeConstraint.always) } }
+    /// The personal times at which the fluent, changing as `changes` give, holds: before its first change where it does
+    /// then, `initial` where it does not, and from each start to the first stop at or after it, its own lapse, or that
+    /// of a start not before it, which a lapse of an earlier start never ends. Each start pre-empts the lapses of those
+    /// before it, so a lapse ends it where it happens.
+    private func stretches(of changes: [FluentChange], initial: TimeConstraint) -> [PersonalStretch] {
+        func point(_ change: FluentChange) -> PersonalStretch.Point {
+            (readings: change.readings, absent: change.absent)
         }
-        func missed(
-            from starts: [PersonalPoint?],
-            absent: TimeConstraint,
-            ends: [(reading: PersonalPoint?, given: TimeConstraint)],
-            isEndedEarlier: Bool
-        ) -> [DefinitionalForm] {
-            map.misses(
-                window,
-                in: key,
-                from: starts,
-                absent: absent,
-                ends: ends,
-                isEndedEarlier: isEndedEarlier,
-                reader: reader
-            )
-        }
-        let stops = ends(changes.filter { !$0.isStart })
-        var stretches = missed(from: [nil], absent: initial, ends: ends(changes), isEndedEarlier: true)
-        let hasLapse = changes.contains { $0.lapse != nil }
-        for (index, start) in changes.enumerated() where start.isStart {
-            guard hasLapse else {
-                stretches += missed(from: start.readings, absent: start.absent, ends: stops, isEndedEarlier: false)
-                continue
-            }
-            
-            var stretch = DefinitionalForm(start.absent)
-            for startReading in start.readings {
-                let read = missed(
-                    from: [startReading],
-                    absent: .never,
-                    ends: stops + lapses(cutting: index, at: startReading, among: changes),
-                    isEndedEarlier: false
-                )
-                let meant = DefinitionalForm(TimeConstraint(formula: startReading?.condition ?? .always))
-                stretch = stretch.or(read.reduce(meant) { $0.and($1) })
-            }
-            stretches.append(stretch)
-        }
+        let stops = changes.filter { !$0.isStart }.map { PersonalStretch.End.change(point($0), given: .always) }
+        let before = PersonalStretch(
+            start: (readings: [nil], absent: initial),
+            ends: changes.map { .change(point($0), given: .always) },
+            isEndedEarlier: true
+        )
         
-        return stretches
-    }
-    
-    /// The lapses that end the stretch from the start at `index` of `changes`, read as `reading`: its own, and that of
-    /// each start not before it, which a lapse of an earlier start never does. Each start pre-empts the lapses of those
-    /// before it, so this holds where the lapse happens.
-    private func lapses(
-        cutting index: Int,
-        at reading: PersonalPoint?,
-        among changes: [FluentChange]
-    ) -> [(reading: PersonalPoint?, given: TimeConstraint)] {
-        var lapses: [(reading: PersonalPoint?, given: TimeConstraint)] = []
-        for (other, change) in changes.enumerated() where change.lapse != nil {
-            for otherReading in other == index ? [reading] : change.readings {
-                guard let lapse = change.lapse(at: otherReading) else { continue }
+        return [before] + changes.enumerated().filter(\.element.isStart).map { index, start in
+            let lapses = changes.enumerated().compactMap { other, change -> PersonalStretch.End? in
+                guard change.lapse != nil else { return nil }
                 
-                let given = other == index ? TimeConstraint.always : compare(reading, otherReading, isStrict: false)
-                lapses.append((reading: lapse, given: given))
+                let lapse = (readings: change.readings.map { change.lapse(at: $0) }, absent: change.absent)
+                
+                return other == index ? .own(lapse) : .lapse(lapse, from: point(change), given: .always)
             }
+            
+            return PersonalStretch(start: point(start), ends: stops + lapses)
         }
-        
-        return lapses
     }
     
     /// Where the fluent holds at `point` under some choice of a reading for each change, or, negated, where it fails.

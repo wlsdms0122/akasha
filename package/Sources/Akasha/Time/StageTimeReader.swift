@@ -373,48 +373,89 @@ struct StageTimeReader {
         )
     }
     
-    /// Each stage a reference to `entity` may mean at an instant of `window`, with the window read in it, and where
-    /// another of those stages holds an instant of that, which the reference may mean there instead. Never where
-    /// `stage` names the stage.
-    func readings(
+    /// Where a proposition of personal time whose reference names `entity` fails at every instant of the window of
+    /// `moment`: in each stage the reference may mean where one alone may, and otherwise in the one a history means at
+    /// each instant (`SharedStageReader`); and, where `isReadOutside`, out of world time (`outside(among:in:)`).
+    /// `holding` gives the personal times it holds at in a stage on each line of its reading, `nil` where they are not
+    /// read, and `failing` where it fails at the instant of a node.
+    func failing(
         of entity: String,
         stage: String?,
-        in window: StageWindow
-    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
+        at moment: Moment,
+        over window: StageWindow,
+        isReadOutside: Bool,
+        holding: (StageKey) -> [(line: StageLine, held: [PersonalStretch])]?,
+        failing: @escaping (Int) -> DefinitionalForm
+    ) -> [DefinitionalForm] {
         let stages = map.stages(meant: entity, stage: stage, at: nil)
-        
-        return stages.compactMap { key in
-            guard let frame = map.frames[key] else { return nil }
+        let held = stages.map { (key: $0, lines: holding($0)) }
+        let outside = !isReadOutside || stage != nil ? [] : outside(among: stages, in: window).flatMap { reading in
+            let lines = held.first { $0.key == reading.key }?.lines
             
-            let read = window.within(frame)
-            var others = DefinitionalForm(.never)
-            if stage == nil {
-                for other in stages where other != key {
-                    guard let otherFrame = map.frames[other] else { continue }
-                    
-                    others = others.or(read.meeting(otherFrame, reader: reader))
-                }
+            return missed(reading.window, in: reading.key, holding: lines).map { $0.or(reading.otherwise) }
+        }
+        guard stage == nil, stages.count > 1 else {
+            return outside + held.flatMap { key, lines in
+                map.frames[key].map { missed(window.within($0), in: key, holding: lines) } ?? []
+            }
+        }
+        
+        var sets: [StageKey: InstantSet] = [:]
+        var unplaced: [(key: StageKey, missed: (InstantSet) -> [DefinitionalForm])] = []
+        var definitions: [TimeConstraint] = []
+        for (key, lines) in held {
+            guard let frame = map.frames[key] else { continue }
+            guard let lines, !lines.isEmpty, frame.stretches.isEmpty else {
+                unplaced.append((key: key, missed: { [self] set in
+                    missed(window.within(frame).narrowed(into: set, from: frame.origin), in: key, holding: lines)
+                }))
+                continue
             }
             
-            return (key: key, window: read, others: others)
+            let placer = PersonalPointPlacer(origin: frame.origin, reader: reader, table: table)
+            sets[key] = .cases(lines.map { line, stretches in
+                (condition: line.condition, set: .any(stretches.map { $0.instants(placed: placer.placed) }))
+            }, absent: .never)
+            definitions += placer.definitions
         }
+        let rule = WindowRule(
+            truth: table.makeNode(),
+            entities: [entity],
+            moment: moment,
+            window: window,
+            held: { [sets] choice in choice[entity].flatMap { sets[$0] } ?? .none },
+            unplaced: unplaced,
+            reader: reader,
+            failing: failing
+        )
+        let forms = SharedStageReader(map: map, reader: reader).constraints(binding: rule)
+        
+        return outside + forms + [DefinitionalForm(.always, definitions: definitions)]
     }
     
-    /// What a reference to `entity` reads at the instants of `window` in its personal order, as knowing, believing and
-    /// fluents are read: each of `readings(of:stage:in:)`, and, where `stage` names none, the stage it reads out of
-    /// world time (`outside(among:in:)`).
-    func personalReadings(
-        of entity: String,
-        stage: String?,
-        in window: StageWindow
-    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
-        let readings = readings(of: entity, stage: stage, in: window)
-        guard stage == nil else { return readings }
+    /// Where a proposition fails at every instant of a window read in one stage, on the line of its reading where that
+    /// line is the one, as `holding` gives the personal times it holds at on each; `.unknown` where they are not read.
+    func missed(
+        _ window: StageWindow,
+        in key: StageKey,
+        holding lines: [(line: StageLine, held: [PersonalStretch])]?
+    ) -> [DefinitionalForm] {
+        guard let lines, !lines.isEmpty else { return [DefinitionalForm(.unknown)] }
         
-        return readings + outside(among: map.stages(meant: entity, stage: nil, at: nil), in: window)
+        let missed = lines.map { read in
+            read.held.flatMap { map.misses(window, in: key, $0, reader: reader) }
+        }
+        guard lines.count > 1 else { return missed[0] }
+        
+        return [zip(lines, missed).reduce(DefinitionalForm(.never)) { $0.or($1.0.line.conjoined($1.1)) }]
     }
     
     // MARK: - Private
+    /// The instants one of the stages of `frames` holds.
+    private static func held(by frames: [StageFrame]) -> InstantSet {
+        .any(frames.map { InstantSet($0) })
+    }
+    
     /// The disjunction with each child held only where none before it does, so that a reading that comes after one
     /// that settled a child is left that child alone; as written where the negation of a child but the last is not
     /// exact.
@@ -476,8 +517,8 @@ struct StageTimeReader {
     
     /// Where `exists` or `age` fails at every instant of a window; `nil` for any other proposition or `at`, which
     /// `reading` reads. A place exists only where the places that contain it do: no instant of the window lies in a
-    /// stage it may mean and of each place up its chain to the first mover (`StageWindow.missing(each:)`), nor past it
-    /// in a stretch of `stretches(past:apart:passed:)`. An age fails where no instant's personal time lies in its
+    /// stage it may mean and of each place up its chain to the first mover (`StageWindow.missing(_:reader:)`), nor past
+    /// it in each set of `instants(past:apart:passed:)`. An age fails where no instant's personal time lies in its
     /// granule, in each stage the reference may mean (`StageMap.misses`).
     private func failing(_ proposition: Proposition) -> [TimeConstraint]? {
         switch proposition {
@@ -497,13 +538,13 @@ struct StageTimeReader {
             else {
                 let missed = chain.isEmpty
                     ? frames.map { window.within($0).emptiness(reader: reader) }
-                    : [window.missing(each: [frames] + chain, reader: reader)]
+                    : [window.missing(.all(([frames] + chain).map(Self.held(by:))), reader: reader)]
                 
                 return [TimeConstraint(window.definitions)] + missed.flatMap(\.constraints)
             }
             
-            let held = ([frames] + chain).map { $0.map(TimeStretch.init) }
-            let missed = window.missing(stretches: held + stretches(past: mover, apart: []), reader: reader)
+            let held = ([frames] + chain).map(Self.held(by:))
+            let missed = window.missing(.all(held + instants(past: mover, apart: [])), reader: reader)
             
             return [TimeConstraint(window.definitions)] + missed.constraints
             
@@ -518,35 +559,34 @@ struct StageTimeReader {
                 return [.unknown]
             }
             
-            var constraints = [TimeConstraint(window.definitions)]
-            for reading in readings(of: entity, stage: stage, in: window) {
-                let origin = reading.window.origin
+            var definitions = window.definitions
+            let forms = failing(of: entity, stage: stage, at: at, over: window, isReadOutside: false) { key in
+                guard let origin = map.frames[key]?.origin else { return nil }
+                
                 let held = reader.ageBase(of: origin, counted: count)
                 let base = held?.start ?? origin
                 let young = table.makeNode()
                 let old = table.makeNode()
-                constraints.append(TimeConstraint((held?.atoms ?? []) + [
+                definitions += (held?.atoms ?? []) + [
                     .difference(from: base, to: young, most: Bound(distances.lowerBound)),
                     .difference(from: young, to: base, most: Bound(-distances.lowerBound)),
                     .difference(from: base, to: old, most: Bound(distances.upperBound)),
                     .difference(from: old, to: base, most: Bound(-distances.upperBound))
-                ]))
+                ]
                 // The first granule counted from before the personal origin holds the age from the origin on, as
                 // personal time below 0 has none.
                 let start = base != origin && distances.lowerBound == 0 ? origin : young
-                let missed = map.misses(
-                    reading.window,
-                    in: reading.key,
-                    from: [PersonalPoint(node: start, origin: origin)],
-                    absent: .never,
-                    ends: [(reading: PersonalPoint(node: old, origin: origin), given: .always)],
-                    isEndedEarlier: false,
-                    reader: reader
+                let aged = PersonalStretch(
+                    start: (readings: [PersonalPoint(node: start, origin: origin)], absent: .never),
+                    ends: [.own((readings: [PersonalPoint(node: old, origin: origin)], absent: .never))]
                 )
-                constraints += missed.flatMap { $0.or(reading.others).constraints }
+                
+                return [(line: StageLine(condition: .always, stages: [:]), held: [aged])]
+            } failing: { node in
+                DefinitionalForm(aging(proposition, at: StagePoint(node: node, atoms: []), isNegated: true))
             }
             
-            return constraints
+            return [TimeConstraint(definitions)] + forms.flatMap(\.constraints)
             
         default:
             return nil
@@ -669,38 +709,37 @@ struct StageTimeReader {
         return constraints
     }
     
-    /// Past the mover, the groups an instant lies in a stretch of each of where every place that contains the mover
-    /// there exists: for each stay of its stages and each place up the stay's place's chain to the next mover, `apart`,
-    /// the stay not of the stage or not holding, or a stage of the place; and so on past the next mover. A free mover's
-    /// position puts it in a place that exists, or in none. A walk back to a mover on it is a cycle at the instants
-    /// its stays share, which no history has (`WhereaboutsReader.cycles(at:)`), so it adds no group.
-    private func stretches(
+    /// Past the mover, the sets an instant lies in each of where every place that contains the mover there exists: for
+    /// each stay of its stages and each place up the stay's place's chain to the next mover, `apart`, the stay not of
+    /// the stage or not holding, or a stage of the place; and so on past the next mover. A free mover's position puts
+    /// it in a place that exists, or in none. A walk back to a mover on it is a cycle at the instants its stays share,
+    /// which no history has (`WhereaboutsReader.cycles(at:)`), so it adds no set.
+    private func instants(
         past mover: String,
-        apart: [TimeStretch],
+        apart: [InstantSet],
         passed: Set<String> = []
-    ) -> [[TimeStretch]] {
+    ) -> [InstantSet] {
         guard !passed.contains(mover) else { return [] }
         
-        var groups: [[TimeStretch]] = []
+        var sets: [InstantSet] = []
         for key in map.stages(meant: mover, stage: nil, at: nil) {
             // A stay at the mover itself puts it in no other place.
             for stay in stays.whereabouts(of: key, in: map) where stay.place != mover {
-                let unmeant = meaning(stay, of: key, isNegated: true)
-                var away = apart + stay.outsideStretches()
-                if !unmeant.isNever {
-                    away.append(TimeStretch(lower: nil, upper: nil, condition: unmeant))
-                }
+                let away = apart + stay.outsideStretches().map(InstantSet.stretch) + [.condition(
+                    holds: meaning(stay, of: key, isNegated: true),
+                    fails: meaning(stay, of: key, isNegated: false)
+                )]
                 for container in [stay.place] + containers(of: stay.place) where !isTimeless(container) {
                     let frames = map.stages(meant: container, stage: nil, at: nil).compactMap { map.frames[$0] }
-                    groups.append(away + frames.map(TimeStretch.init))
+                    sets.append(.any(away + [Self.held(by: frames)]))
                 }
                 if case let .mover(next) = containment.climb(from: stay.place, to: nil) {
-                    groups += stretches(past: next, apart: away, passed: passed.union([mover]))
+                    sets += instants(past: next, apart: away, passed: passed.union([mover]))
                 }
             }
         }
         
-        return groups
+        return sets
     }
     
     /// The personal times a reference meaning one of `stages` reads at `node`, in each, with the line of its reading.
@@ -816,20 +855,20 @@ struct StageTimeReader {
     /// `outside(among:at:in:)` reads one: before every start, the first stage run back; past a stop, the stage whose
     /// stop is not later, with the most personal time at it, the first where several have as much, grown with world
     /// time from it, or held at it where a start is `from` it. Each reads the instants no stage holds where it is the
-    /// one read, and is not read where its personal time at its stop is read otherwise.
+    /// one read, `otherwise` where its personal time at its stop is read otherwise.
     private func outside(
         among stages: [StageKey],
         in window: StageWindow
-    ) -> [(key: StageKey, window: StageWindow, others: DefinitionalForm)] {
+    ) -> [(key: StageKey, window: StageWindow, otherwise: DefinitionalForm)] {
         let frames = stages.compactMap { key in map.frames[key].map { (key: key, frame: $0) } }
-        var readings: [(key: StageKey, window: StageWindow, others: DefinitionalForm)] = []
+        var readings: [(key: StageKey, window: StageWindow, otherwise: DefinitionalForm)] = []
         let starts = frames.compactMap(\.frame.start)
         if let first = stages.first, let frame = map.frames[first], starts.count == frames.count {
             let before = starts.map { (node: $0, isInclusive: false) }
             let read = window.narrowed(after: [], before: before, from: frame.origin)
-            readings.append((key: first, window: read, others: DefinitionalForm(.never)))
+            readings.append((key: first, window: read, otherwise: DefinitionalForm(.never)))
         }
-        let unheld = frames.map { held -> [TimeStretch] in
+        let unheld = frames.map { held -> InstantSet in
             let before = held.frame.start.map { start in
                 TimeStretch(lower: nil, upper: (node: start, isInclusive: false), condition: .always)
             }
@@ -837,7 +876,7 @@ struct StageTimeReader {
                 TimeStretch(lower: (node: stop, isInclusive: false), upper: nil, condition: map.lying(stop))
             }
             
-            return [before, past].compactMap { $0 }
+            return .any([before, past].compactMap { $0.map(InstantSet.stretch) })
         }
         let stops = frames.compactMap { held in held.frame.stop.map { (key: held.key, node: $0) } }
         let atStops = stops.map { stop in
@@ -852,18 +891,21 @@ struct StageTimeReader {
                 condition: map.lying(stop.node)
             )
             for at in atStops[index] {
-                var groups = zip(frames, unheld).map { $0.key == stop.key ? [past] : $1 }
+                var sets = zip(frames, unheld).map { $0.key == stop.key ? .stretch(past) : $1 }
                 for (other, otherStop) in stops.enumerated() where other != index {
                     let less = atStops[other].map { $0.isAtMost(at, isStrict: other < index).formula }
-                    groups.append([
-                        TimeStretch(lower: nil, upper: (node: otherStop.node, isInclusive: false), condition: .always),
-                        TimeStretch(lower: nil, upper: nil, condition: TimeConstraint(formula: .any(less)))
-                    ])
+                    let early = TimeStretch(
+                        lower: nil,
+                        upper: (node: otherStop.node, isInclusive: false),
+                        condition: .always
+                    )
+                    let least = TimeConstraint(formula: .any(less))
+                    sets.append(.any([.stretch(early), .condition(holds: least, fails: least.negation())]))
                 }
-                let read = window.narrowed(into: groups, from: at.origin)
+                let read = window.narrowed(into: .all(sets), from: at.origin)
                 let otherwise = DefinitionalForm(TimeConstraint(formula: at.condition).negation())
                 guard map.isContinued(stop.key) else {
-                    readings.append((key: stop.key, window: read, others: otherwise))
+                    readings.append((key: stop.key, window: read, otherwise: otherwise))
                     continue
                 }
                 
@@ -873,7 +915,7 @@ struct StageTimeReader {
                     uppers: [(node: stop.node, isInclusive: true)],
                     origin: at.origin
                 )
-                readings.append((key: stop.key, window: held, others: otherwise.or(read.emptiness(reader: reader))))
+                readings.append((key: stop.key, window: held, otherwise: otherwise.or(read.emptiness(reader: reader))))
             }
         }
         
@@ -1062,41 +1104,10 @@ struct StageTimeReader {
     /// proposition fails in it. `age` and `lived` fail out of world time. `unknown` where this stage cannot state it.
     private func reading(_ proposition: Proposition, isNegated: Bool) -> TimeConstraint {
         switch proposition {
-        case let .age(entity, stage, value, at, calendar):
-            guard
-                let point = point(of: at, isNegated: isNegated),
-                let count = reader.ageCount(in: calendar)
-            else {
-                return .unknown
-            }
+        case let .age(_, _, _, at, _):
+            guard let point = point(of: at, isNegated: isNegated) else { return .unknown }
             
-            let (pick, agreement) = map.pick(of: entity, stage: stage, at: point.node)
-            var definitions: [TimeAtom] = []
-            var guards: [TimeFormula] = []
-            var bodies: [[TimeAtom]] = []
-            for key in pick.stages {
-                let holding = meaning(key, by: pick, at: point.node).map { TimeFormula.atom($0) }
-                for (index, personal) in map.personal(at: point.node, in: key).enumerated() {
-                    let aged = aging(key, at: personal, value, count)
-                    if index == 0 {
-                        definitions += aged.definitions
-                    }
-                    guards.append(.all(holding + [personal.condition]))
-                    bodies.append(aged.atoms)
-                }
-            }
-            let picked = picking(
-                guards,
-                bodies: bodies,
-                point: point,
-                isNegated: isNegated,
-                outside: TimeConstraint(alternatives: pick.stages.map {
-                    map.holding($0, from: point.node, to: point.node)
-                }).negation()
-            ).and(agreement)
-            
-            // The bases ages are counted from hold on either side.
-            return definitions.isEmpty ? picked : TimeConstraint(definitions).and(picked)
+            return aging(proposition, at: point, isNegated: isNegated)
             
         case let .lived(entity, stage, from, to, value):
             return living(
@@ -1111,6 +1122,44 @@ struct StageTimeReader {
         default:
             return .unknown
         }
+    }
+    
+    /// Where an `age` proposition holds at the instant `point`, or fails, in the stage its reference means there.
+    private func aging(_ proposition: Proposition, at point: StagePoint, isNegated: Bool) -> TimeConstraint {
+        guard
+            case let .age(entity, stage, value, _, calendar) = proposition,
+            let count = reader.ageCount(in: calendar)
+        else {
+            return .unknown
+        }
+        
+        let (pick, agreement) = map.pick(of: entity, stage: stage, at: point.node)
+        var definitions: [TimeAtom] = []
+        var guards: [TimeFormula] = []
+        var bodies: [[TimeAtom]] = []
+        for key in pick.stages {
+            let holding = meaning(key, by: pick, at: point.node).map { TimeFormula.atom($0) }
+            for (index, personal) in map.personal(at: point.node, in: key).enumerated() {
+                let aged = aging(key, at: personal, value, count)
+                if index == 0 {
+                    definitions += aged.definitions
+                }
+                guards.append(.all(holding + [personal.condition]))
+                bodies.append(aged.atoms)
+            }
+        }
+        let picked = picking(
+            guards,
+            bodies: bodies,
+            point: point,
+            isNegated: isNegated,
+            outside: TimeConstraint(alternatives: pick.stages.map {
+                map.holding($0, from: point.node, to: point.node)
+            }).negation()
+        ).and(agreement)
+        
+        // The bases ages are counted from hold on either side.
+        return definitions.isEmpty ? picked : TimeConstraint(definitions).and(picked)
     }
     
     /// One alternative for each stage the reference may mean: the reference means the stage at the point (`guards`) and
