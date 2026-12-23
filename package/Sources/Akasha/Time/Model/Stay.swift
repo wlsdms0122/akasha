@@ -7,10 +7,8 @@
 /// over its presence, or by one `location` effect at the event's end.
 struct Stay {
     // MARK: - Property
-    let entity: String
-    /// The stage the entry or effect names, where it names one.
-    let stage: String?
-    let event: String
+    /// The entry's or the effect's reference to the entity, over the presence or, for an effect, over the event.
+    let reference: EventReference
     let place: String
     let from: Int
     let to: Int
@@ -20,11 +18,17 @@ struct Stay {
     /// Whether the `location` effect that gives it has `way`, an explained move.
     let isExplained: Bool
     
+    var entity: String {
+        reference.entity
+    }
+    
+    var event: String {
+        reference.event
+    }
+    
     // MARK: - Initializer
     init(
-        entity: String,
-        stage: String?,
-        event: String,
+        reference: EventReference,
         place: String,
         from: Int,
         to: Int,
@@ -32,9 +36,7 @@ struct Stay {
         isLocation: Bool,
         isExplained: Bool
     ) {
-        self.entity = entity
-        self.stage = stage
-        self.event = event
+        self.reference = reference
         self.place = place
         self.from = from
         self.to = to

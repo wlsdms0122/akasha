@@ -1,0 +1,39 @@
+{
+ "rationale": "stated in br_b alone: the later stage at the feast, and mira 13 at noon",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_feast",
+    "holds": {
+     "did": {
+      "entity": "mira",
+      "stage": "ev_arrive",
+      "event": "ev_feast"
+     }
+    },
+    "branches": [
+     "br_b"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_age",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 13,
+      "at": "ev_noon"
+     }
+    },
+    "branches": [
+     "br_b"
+    ]
+   }
+  }
+ ]
+}

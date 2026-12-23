@@ -373,14 +373,7 @@ struct KnowledgeReader {
         let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
-        let reference = EventReference(
-            entity: entity,
-            stage: stage,
-            event: event,
-            field: JSONPointer().appending("effects").appending(index),
-            from: table.node(.event(event, .start)),
-            to: end
-        )
+        let reference = EventReference(entity: entity, stage: stage, effect: index, in: event, table: table)
         var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let found = points(line) else { return unknown }
@@ -595,7 +588,7 @@ struct KnowledgeReader {
     /// may have any of them, each a choice the constraint reads on its own. `nil` where the points are not read.
     private func stretches(
         points: [KnowingPoint]?,
-        instant coming: (node: Int, truth: Int),
+        instant coming: UnrecordedInstant,
         named: [String],
         hasInstant: Bool = true,
         by entity: String,
@@ -641,18 +634,17 @@ struct KnowledgeReader {
         }
         guard hasInstant else { return result }
         
-        let instants = instants(of: entity, at: coming.node, on: line)
-        let held = instants.map(\.holding).reduce(TimeConstraint.never) { $0.or($1) }
+        let instants = instants(of: entity, at: coming, on: line)
         let bounds = TimeConstraint(named.map { event in
             .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
         })
         let absent = choices.truth(of: coming.truth, isNegated: true)
-            .or(held.negation())
+            .or(instants.absent)
             .or(bounds.negation())
         result += map.misses(
             window,
             in: key,
-            from: instants.map(\.reading),
+            from: instants.readings,
             absent: absent,
             ends: ends([.start, .stop]),
             isEndedEarlier: true,
@@ -715,9 +707,8 @@ struct KnowledgeReader {
                     result = result.or(change.given.and(compare(reading, way, isStrict: false)))
                 }
             }
-            for instant in instants(of: entity, at: coming.node, on: line) {
-                let reached = compare(instant.reading, way, isStrict: false)
-                result = result.or(exists.and(instant.holding).and(bounds).and(reached))
+            for instant in instants(of: entity, at: coming, on: line).readings {
+                result = result.or(exists.and(bounds).and(compare(instant, way, isStrict: false)))
             }
         }
         
@@ -770,7 +761,7 @@ struct KnowledgeReader {
     /// `named` the events whose starts that instant is not before.
     private func fluent(
         points: [KnowingPoint]?,
-        instant coming: (node: Int, truth: Int),
+        instant coming: UnrecordedInstant,
         named: [String],
         hasInstant: Bool = true,
         by entity: String,
@@ -780,23 +771,20 @@ struct KnowledgeReader {
     ) -> TimeConstraint? {
         guard let points else { return nil }
         
-        let instants = instants(of: entity, at: coming.node, on: line)
+        let instants = instants(of: entity, at: coming, on: line)
         let bounds = TimeConstraint(named.map { event in
             .difference(from: coming.node, to: table.node(.event(event, .start)), most: Bound(0))
         })
         let exists = hasInstant
             ? choices.truth(of: coming.truth, isNegated: isNegated)
             : (isNegated ? TimeConstraint.always : .never)
-        guard !instants.isEmpty, points.allSatisfy({ !$0.readings.isEmpty }) else { return nil }
+        guard !instants.readings.isEmpty, points.allSatisfy({ !$0.readings.isEmpty }) else { return nil }
         
-        var initial = TimeConstraint.never
-        for instant in instants {
-            if isNegated {
-                initial = initial.or(exists.or(instant.holding.and(compare(point, instant.reading, isStrict: true))))
-            } else {
-                let reached = compare(instant.reading, point, isStrict: false)
-                initial = initial.or(exists.and(instant.holding).and(bounds).and(reached))
-            }
+        var initial = isNegated ? exists.or(instants.absent) : .never
+        for instant in instants.readings {
+            initial = isNegated
+                ? initial.or(compare(point, instant, isStrict: true))
+                : initial.or(exists.and(bounds).and(compare(instant, point, isStrict: false)))
         }
         let unchanged = unchanged(at: point, points: points, isNegated: isNegated)
         let changed = changed(at: point, points: points, isNegated: isNegated)
@@ -940,21 +928,12 @@ struct KnowledgeReader {
         if case let .event(known) = knowledge {
             guard let event = records[known] else { return nil }
             
-            let start = table.node(.event(known, .start))
             let end = table.node(.event(known, .end))
             for (index, participant) in (event.participants ?? []).enumerated()
             where participant.entity == entity && participant.knows {
-                let node = participant.from == nil ? start : table.node(.entry(known, index: index, .start))
-                let reference = EventReference(
-                    entity: entity,
-                    stage: participant.stage,
-                    event: known,
-                    field: JSONPointer().appending("participants").appending(index),
-                    from: node,
-                    to: participant.to == nil ? end : table.node(.entry(known, index: index, .end))
-                )
+                let reference = EventReference(participant, at: index, in: known, table: table)
                 let source = source(known, field: "participants", index: index)
-                guard note(.start, reference, at: node, source: source) else { return nil }
+                guard note(.start, reference, at: reference.from, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -988,14 +967,7 @@ struct KnowledgeReader {
                 let field = JSONPointer().appending("effects").appending(index)
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
-                    let reference = EventReference(
-                        entity: entity,
-                        stage: stage,
-                        event: id,
-                        field: field,
-                        from: start,
-                        to: end
-                    )
+                    let reference = EventReference(entity: entity, stage: stage, effect: index, in: id, table: table)
                     let source = source(id, field: "effects", index: index)
                     guard
                         note(
@@ -1065,14 +1037,7 @@ struct KnowledgeReader {
                 }
                 
                 let end = table.node(.event(id, .end))
-                let reference = EventReference(
-                    entity: entity,
-                    stage: stage,
-                    event: id,
-                    field: JSONPointer().appending("effects").appending(index),
-                    from: table.node(.event(id, .start)),
-                    to: end
-                )
+                let reference = EventReference(entity: entity, stage: stage, effect: index, in: id, table: table)
                 guard let reads = stageReader.readings(of: reference, at: end, on: line) else {
                     return nil
                 }
@@ -1121,25 +1086,33 @@ struct KnowledgeReader {
         )
     }
     
-    /// The instant at `node` read in each reading of the line, and where that reading holds it.
+    /// The instant of coming to know or believe read in each reading of the line, where that reading is the one the
+    /// history gives it in, among those the branch read in may read, and holds it; with where it is one off the line.
     private func instants(
         of entity: String,
-        at node: Int,
+        at coming: UnrecordedInstant,
         on line: [String?: Set<StageKey>]
-    ) -> [(reading: PersonalPoint, holding: TimeConstraint)] {
-        map.branches.flatMap { branch in
-            let read = map.reading(in: branch)
+    ) -> (readings: [PersonalPoint], absent: TimeConstraint) {
+        let candidates = map.readingsOnLines(of: entity)
+        var readings: [PersonalPoint] = []
+        var absent: [TimeFormula] = []
+        for (index, (branch, key)) in candidates.enumerated() {
+            let picked = candidates.count > 1
+                ? ChoiceTable.value(coming.stage, at: index, of: candidates.count)
+                : .always
+            let holding = TimeConstraint(map.holding(key, in: branch, from: coming.node, to: coming.node))
+            let given = picked.and(holding).formula
+            guard line[branch]?.contains(key) == true else {
+                absent.append(given)
+                continue
+            }
             
-            return read.stages(meant: entity, stage: nil, at: nil).flatMap { key in
-                guard line[branch]?.contains(key) == true else {
-                    return [(reading: PersonalPoint, holding: TimeConstraint)]()
-                }
-                
-                let holding = TimeConstraint(map.holding(key, in: branch, from: node, to: node))
-                
-                return read.personal(at: node, in: key).map { (reading: $0, holding: holding) }
+            readings += map.reading(in: branch).personal(at: coming.node, in: key).map { point in
+                PersonalPoint(node: point.node, origin: point.origin, condition: .all([given, point.condition]))
             }
         }
+        
+        return (readings: readings, absent: TimeConstraint(formula: .any(absent)))
     }
     
     /// Whether a history of the branch read in may give an instant of coming to know it through no recorded way: not

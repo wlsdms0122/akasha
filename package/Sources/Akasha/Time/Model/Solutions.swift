@@ -66,6 +66,41 @@ struct Solutions {
         return after.subtracting(before)
     }
     
+    /// Whether some solution is found in which the node `to` lies not before the node `start` and less than `length`
+    /// after the node `from`. Where `to` lies in another component than those two, whatever they do, it is first held
+    /// at each end of its range, which some solution reaches or comes as near to as is asked, so that their component
+    /// alone is read. A component whose search for the solutions was cut tells none.
+    func reaches(_ to: Int, notBefore start: Int, within length: BigInteger, of from: Int) -> Bool {
+        func isHeld(_ atoms: [TimeAtom]) -> Bool {
+            let read = nodes.components(holding: atoms.flatMap(\.nodes))
+            guard read.allSatisfy({ parts[$0].cut == nil }) else { return false }
+            
+            return !holding(SolutionRestriction([atoms])).isEmpty
+        }
+        
+        let component = nodes.place(of: to)?.component
+        if let component, !nodes.components(holding: [from, start]).contains(component) {
+            let range = distance(from: 0, to: to)
+            if let most = range?.most, isHeld([
+                .difference(from: 0, to: start, most: most),
+                .difference(from: from, to: 0, most: Bound(length - most.value, isStrict: !most.isStrict))
+            ]) {
+                return true
+            }
+            if let least = range?.least, isHeld([
+                .difference(from: 0, to: start, most: Bound(least.value)),
+                .difference(from: from, to: 0, most: Bound(length - least.value, isStrict: true))
+            ]) {
+                return true
+            }
+        }
+        
+        return isHeld([
+            .difference(from: to, to: start, most: Bound(0)),
+            .difference(from: from, to: to, most: Bound(length, isStrict: true))
+        ])
+    }
+    
     /// The solutions, each under the restriction too: the components its atoms read are joined first, as one
     /// alternative may tie them.
     func holding(_ restriction: SolutionRestriction) -> Solutions {

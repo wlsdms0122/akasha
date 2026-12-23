@@ -10,12 +10,10 @@
 struct Whereabout: Equatable {
     // MARK: - Property
     let entity: String
-    /// The stage the entry or effect names, where it names one.
-    let stage: String?
+    /// The reference to the entity of the entry or effect that gives it; `nil` for the stay a place's `within` gives.
+    let reference: EventReference?
     /// The stage a lasting stay is of; `nil` for a stay an event gives.
     let key: StageKey?
-    /// The event that gives it; `nil` for the stay a place's `within` gives.
-    let event: String?
     let place: String
     /// Its first instant; `nil` where it begins before every instant.
     let from: Int?
@@ -28,6 +26,11 @@ struct Whereabout: Equatable {
     let isLocation: Bool
     /// Whether the `location` effect that gives it has `way`.
     let isExplained: Bool
+    
+    /// The event that gives it; `nil` for the stay a place's `within` gives.
+    var event: String? {
+        reference?.event
+    }
     
     /// The record that gives it: its event, or the place whose `within` gives it.
     var source: String {
@@ -51,9 +54,8 @@ struct Whereabout: Equatable {
     // MARK: - Initializer
     init(_ stay: Stay) {
         self.entity = stay.entity
-        self.stage = stay.stage
+        self.reference = stay.reference
         self.key = nil
-        self.event = stay.event
         self.place = stay.place
         self.from = stay.from
         self.to = stay.to
@@ -66,9 +68,8 @@ struct Whereabout: Equatable {
     /// A lasting stay of the stage `key`, given by the `location` effect `stay` or, without one, by `within`.
     init(lasting key: StageKey, at place: String, given stay: Stay?, from: Int?, to: Int?, isCut: Int?) {
         self.entity = key.entity
-        self.stage = stay?.stage
+        self.reference = stay?.reference
         self.key = key
-        self.event = stay?.event
         self.place = place
         self.from = from
         self.to = to

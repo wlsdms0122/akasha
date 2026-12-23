@@ -1,0 +1,19 @@
+{
+ "rationale": "of her two stages the later one was at the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_feast",
+    "holds": {
+     "did": {
+      "entity": "mira",
+      "stage": "ev_arrive",
+      "event": "ev_feast"
+     }
+    }
+   }
+  }
+ ]
+}

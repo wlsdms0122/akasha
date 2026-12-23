@@ -1,0 +1,22 @@
+{
+ "rationale": "br_a decides the same entry for the first stage, which leaves no history",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_first",
+    "holds": {
+     "did": {
+      "entity": "mira",
+      "stage": "ev_birth",
+      "event": "ev_feast"
+     }
+    },
+    "branches": [
+     "br_a"
+    ]
+   }
+  }
+ ]
+}

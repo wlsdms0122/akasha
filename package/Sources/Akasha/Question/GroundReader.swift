@@ -199,7 +199,7 @@ struct GroundReader {
             
             return [GroundReading(thing: thing, values: try positions(of: node, of: key.entity, over: side))]
             
-        case let .knowing(entity, knowledge, instant, truth):
+        case let .knowing(entity, knowledge, instant):
             let known: JSONValue?
             switch knowledge {
             case let .event(event):
@@ -212,14 +212,14 @@ struct GroundReader {
             
             let subject = [member("entity", entity), JSONMember(name: "knows", value: known)]
             
-            return try coming(subject, instant: instant, truth: truth, over: side, history: history)
+            return try coming(subject, instant: instant.node, truth: instant.truth, over: side, history: history)
             
-        case let .believing(entity, proposition, instant, truth):
+        case let .believing(entity, proposition, instant):
             guard let believed = written.json(of: proposition) else { return [] }
             
             let subject = [member("entity", entity), JSONMember(name: "believes", value: believed)]
             
-            return try coming(subject, instant: instant, truth: truth, over: side, history: history)
+            return try coming(subject, instant: instant.node, truth: instant.truth, over: side, history: history)
             
         case let .participation(key, event, role, truth):
             let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0)] } ?? [])

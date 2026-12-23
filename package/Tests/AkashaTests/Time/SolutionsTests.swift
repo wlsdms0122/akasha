@@ -104,6 +104,27 @@ struct SolutionsTests {
         #expect(sut.distance(from: 0, to: 2) == DistanceRange(least: Bound(10), most: Bound(11)))
     }
     
+    @Test("a node reaches within a length of another only in a solution that has it not before a third")
+    func reachesNotBefore() throws {
+        // Given
+        let later = TimeConstraint(alternatives: [(2, 3), (10, 11)].map { Self.within(1, $0, $1) })
+        let earlier = TimeConstraint(Self.within(2, 5, 6))
+        let tied = TimeConstraint(Self.within(3, 1, 2, from: 1))
+        let sut = TimeNetwork(nodeCount: 5, constraints: [later, earlier, tied]).solutions()
+        
+        // When
+        let near = sut.reaches(1, notBefore: 2, within: 4, of: 2)
+        let far = sut.reaches(1, notBefore: 2, within: 5, of: 2)
+        let isTied = sut.reaches(3, notBefore: 1, within: 1, of: 1)
+        let free = sut.reaches(1, notBefore: 4, within: 1, of: 4)
+        
+        // Then
+        #expect(!near)
+        #expect(far)
+        #expect(!isTied)
+        #expect(free)
+    }
+    
     @Test("a node no constraint reads lies anywhere, and at no distance from itself")
     func freeNode() throws {
         // Given

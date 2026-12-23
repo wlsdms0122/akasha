@@ -1,0 +1,47 @@
+{
+ "branch": "br_b",
+ "items": [
+  {
+   "label": "the later stage at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_arrive",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "the first stage at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_birth",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "mira is 13 at noon",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 13,
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "mira is not 13 at noon",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "mira",
+      "value": 13,
+      "at": "ev_noon"
+     }
+    }
+   }
+  }
+ ]
+}

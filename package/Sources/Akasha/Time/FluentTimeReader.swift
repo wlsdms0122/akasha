@@ -99,14 +99,7 @@ struct FluentTimeReader {
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
-        let reference = EventReference(
-            entity: fluent.entity,
-            stage: stage,
-            event: event,
-            field: JSONPointer().appending("effects").appending(index),
-            from: table.node(.event(event, .start)),
-            to: end
-        )
+        let reference = EventReference(entity: fluent.entity, stage: stage, effect: index, in: event, table: table)
         var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let changes = changes(of: fluent, on: line) else {

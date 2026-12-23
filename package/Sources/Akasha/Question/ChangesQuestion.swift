@@ -3,9 +3,9 @@
 //  Akasha
 //
 
-/// The `changes` question. The ages and the time lived are joined over the stages the reference may mean that may hold
-/// the event's end, `null` where none may. The time lived is `null` where any of them reaches back to a first stage
-/// whose start is not recorded.
+/// The `changes` question. The ages and the time lived are joined over the stages the reference may mean, each over the
+/// histories in which it means that stage and the stage holds the event's end, `null` where none does. The time lived
+/// is `null` where any of them reaches back to a first stage whose start is not recorded.
 struct ChangesQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -70,8 +70,12 @@ struct ChangesQuestion: Question {
                         at: record.id,
                         fluent: fluent,
                         isStart: change.isStart,
-                        stage: effect.stage,
-                        of: change.fluent.entity,
+                        reference: history.reference(
+                            to: change.fluent.entity,
+                            stage: effect.stage,
+                            effect: index,
+                            in: record.id
+                        ),
                         in: history,
                         lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : [],
                         picked: picked
@@ -96,19 +100,16 @@ struct ChangesQuestion: Question {
         at event: String,
         fluent: JSONValue,
         isStart: Bool,
-        stage: String?,
-        of entity: String,
+        reference: EventReference,
         in history: History,
         lapse: [JSONMember],
         picked: Truth
     ) -> JSONValue {
         let point = TimePoint.event(event, .end)
-        let stages = history.node(of: point).map { node in
-            history.map.stages(meant: entity, stage: stage, at: event).filter { key in
-                history.mayHold(key, from: node, to: node)
-            }
-        } ?? []
-        let ages = stages.compactMap { history.ages(of: $0, at: point) }
+        let stages = history.meanings(of: reference, isHeld: false).compactMap { key, held in
+            held.holding(key, at: reference.to).map { (key: key, held: $0) }
+        }
+        let ages = stages.compactMap { $0.held.ages(of: $0.key, at: point) }
         let joined = ages.first.map { first in ages.dropFirst().reduce(first) { $0.joined(with: $1) } }
         
         return selection.entry([
@@ -117,17 +118,17 @@ struct ChangesQuestion: Question {
             JSONMember(name: "change", value: .string(isStart ? "start" : "stop")),
             JSONMember(name: "range", value: history.timeRange(of: point).json),
             JSONMember(name: "ages", value: AgeRange.json(of: joined)),
-            JSONMember(name: "lived", value: lived(of: entity, in: stages, at: point, history: history))
+            JSONMember(name: "lived", value: lived(in: stages, at: point))
         ] + lapse, picked: picked)
     }
     
     /// The time lived at the point in any of the stages, as a length; `null` where there is none or a stage reaches
     /// back to a first stage whose start is not recorded.
-    private func lived(of entity: String, in stages: [StageKey], at point: TimePoint, history: History) -> JSONValue {
-        guard !stages.isEmpty, stages.allSatisfy({ hasRecordedStart($0, in: history.map, visited: []) }) else {
+    private func lived(in stages: [(key: StageKey, held: History)], at point: TimePoint) -> JSONValue {
+        guard !stages.isEmpty, stages.allSatisfy({ hasRecordedStart($0.key, in: $0.held.map, visited: []) }) else {
             return .null
         }
-        let times = stages.compactMap { history.personalTime(of: $0, at: point) }
+        let times = stages.compactMap { $0.held.personalTime(of: $0.key, at: point) }
         guard let first = times.first, times.count == stages.count else { return .null }
         
         let joined = times.dropFirst().reduce(first) { $0.joined(with: $1) }

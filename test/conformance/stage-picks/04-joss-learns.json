@@ -1,0 +1,32 @@
+{
+ "rationale": "a learns effect asserts what is learned",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_tell",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 8,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "joss",
+      "that": {
+       "did": {
+        "entity": "mira",
+        "stage": "ev_birth",
+        "event": "ev_feast"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -30,6 +30,24 @@ indirect enum Proposition: Equatable {
     case holdsIn(branch: String, proposition: Proposition)
     case text(String, truth: Bool?)
     
+    /// The entity its reference without `stage` means a stage of, where its value may turn on which one; `nil` for
+    /// `exists`, which any stage that holds the instant makes `true`.
+    var pickedEntity: String? {
+        switch self {
+        case let .knows(entity, nil, _, _, _), let .believes(entity, nil, _, _, _):
+            return entity
+            
+        case let .located(entity, nil, _, _), let .age(entity, nil, _, _, _), let .lived(entity, nil, _, _, _):
+            return entity
+            
+        case let .fluent(fluent, nil, _):
+            return fluent.entity
+            
+        default:
+            return nil
+        }
+    }
+    
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
         guard let field, var object = reader.object(field) else { return nil }

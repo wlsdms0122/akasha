@@ -37,33 +37,29 @@ struct StayTable {
             guard let event = record.event else { continue }
             
             let id = record.id
-            let start = table.node(.event(id, .start))
-            let end = table.node(.event(id, .end))
             for (index, participant) in (event.participants ?? []).enumerated() {
                 guard let place = participant.place ?? event.place else { continue }
                 
+                let reference = EventReference(participant, at: index, in: id, table: table)
                 stays[participant.entity, default: []].append(Stay(
-                    entity: participant.entity,
-                    stage: participant.stage,
-                    event: id,
+                    reference: reference,
                     place: place,
-                    from: participant.from == nil ? start : table.node(.entry(id, index: index, .start)),
-                    to: participant.to == nil ? end : table.node(.entry(id, index: index, .end)),
+                    from: reference.from,
+                    to: reference.to,
                     means: nil,
                     isLocation: false,
                     isExplained: false
                 ))
             }
-            for effect in event.effects ?? [] {
+            for (index, effect) in (event.effects ?? []).enumerated() {
                 guard case let .location(entity, stage, place, way, means) = effect else { continue }
                 
+                let reference = EventReference(entity: entity, stage: stage, effect: index, in: id, table: table)
                 stays[entity, default: []].append(Stay(
-                    entity: entity,
-                    stage: stage,
-                    event: id,
+                    reference: reference,
                     place: place,
-                    from: end,
-                    to: end,
+                    from: reference.to,
+                    to: reference.to,
                     means: means,
                     isLocation: true,
                     isExplained: way != nil
@@ -84,7 +80,7 @@ struct StayTable {
                     let moves = (stays[mover] ?? []).filter { stay in
                         stay.isLocation
                             && reading.branches(of: stay.event).contains(branch)
-                            && reading.stages(meant: mover, stage: stay.stage, at: stay.event).contains(key)
+                            && reading.stages(meant: stay.reference).contains(key)
                     }
                     let frame = reading.frame(of: key, in: branch)
                     let within = containment.parent(of: mover) ?? mover
@@ -110,7 +106,7 @@ struct StayTable {
     func stays(of key: StageKey, in map: StageMap) -> [Stay] {
         (stays[key.entity] ?? []).filter { stay in
             map.branches(of: stay.event).contains(map.branch)
-                && map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).contains(key)
+                && map.stages(meant: stay.reference).contains(key)
         }
     }
     

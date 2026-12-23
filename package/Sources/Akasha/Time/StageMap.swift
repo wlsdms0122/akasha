@@ -326,15 +326,21 @@ struct StageMap {
         return (stagesOfEntity[entity] ?? []).filter { key in held.allSatisfy { frame(of: key, in: $0) != nil } }
     }
     
-    /// The stage a reference in `event` written at `field` of its record, naming `stage`, means, among `stages`, those
-    /// it may mean: one node every reading of it reads where they are more than one, the stop's where it has one
-    /// (`stopPick(meant:stage:at:)`).
-    func pick(of stages: [StageKey], stage: String?, at event: String, field: JSONPointer) -> StagePick {
-        if let entity = stages.first?.entity, let pick = stopPick(meant: entity, stage: stage, at: event) {
+    func stages(meant reference: EventReference) -> [StageKey] {
+        stages(meant: reference.entity, stage: reference.stage, at: reference.event)
+    }
+    
+    /// The stage the reference means, among those it may mean: one node every reading of it reads where they are more
+    /// than one, the stop's where it has one (`stopPick(meant:stage:at:)`).
+    func pick(by reference: EventReference) -> StagePick {
+        if let pick = stopPick(meant: reference.entity, stage: reference.stage, at: reference.event) {
             return pick
         }
         
-        return StagePick(stages: stages, node: stages.count > 1 ? picks.node(at: event, field: field) : nil)
+        let stages = stages(meant: reference)
+        let node = stages.count > 1 ? picks.node(at: reference.event, field: reference.field) : nil
+        
+        return StagePick(stages: stages, node: node)
     }
     
     /// The pick of the stage the stop of `entity` in `event` belongs to; none where it may belong to one alone.
@@ -388,6 +394,22 @@ struct StageMap {
     /// `StageGraph` gives. `nil` where they are not known (`StageGraph`).
     func lines(of key: StageKey) -> [StageLine]? {
         linesOfEntity[key.entity]?[branch]?[key]
+    }
+    
+    /// The readings of the entity's stages on the lines of those in `branch`, by branch and then in the order of its
+    /// stages: every reading of the entity where a line is not known.
+    func readingsOnLines(of entity: String) -> [(branch: String?, key: StageKey)] {
+        let stages = stagesOfEntity[entity] ?? []
+        let lines = stages.filter { frame(of: $0, in: branch) != nil }.map { lines(of: $0) }
+        let isKnown = lines.allSatisfy { $0 != nil }
+        let held = lines.flatMap { $0 ?? [] }
+        
+        return branches.flatMap { read in
+            stages.filter { key in
+                frame(of: key, in: read) != nil
+                    && (!isKnown || held.contains { $0.stages[read]?.contains(key) == true })
+            }.map { (branch: read, key: $0) }
+        }
     }
     
     /// Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
@@ -462,6 +484,11 @@ struct StageMap {
         }
         
         return atoms
+    }
+    
+    /// Where the stage holds the reference's instants in every branch its event holds in.
+    func holding(_ key: StageKey, over reference: EventReference) -> [TimeAtom] {
+        branches(of: reference.event).flatMap { holding(key, in: $0, from: reference.from, to: reference.to) }
     }
     
     /// The lived stretch of the event's participant entry at `entry`; none where the entry has no `lived`.
@@ -810,21 +837,14 @@ struct StageMap {
             for (index, participant) in (event.participants ?? []).enumerated() {
                 guard let lived = participant.lived else { continue }
                 
-                let stages = stages(meant: participant.entity, stage: participant.stage, at: record.id)
-                let start: TimePoint = participant.from == nil
-                    ? .event(record.id, .start)
-                    : .entry(record.id, index: index, .start)
-                let end: TimePoint = participant.to == nil
-                    ? .event(record.id, .end)
-                    : .entry(record.id, index: index, .end)
-                let field = JSONPointer().appending("participants").appending(index)
+                let reference = EventReference(participant, at: index, in: record.id, table: table)
                 stretches[record.id, default: [:]][index] = LivedStretch(
                     event: record.id,
                     entry: index,
-                    start: table.node(start),
-                    end: table.node(end),
+                    start: reference.from,
+                    end: reference.to,
                     span: lived,
-                    pick: pick(of: stages, stage: participant.stage, at: record.id, field: field)
+                    pick: pick(by: reference)
                 )
             }
         }

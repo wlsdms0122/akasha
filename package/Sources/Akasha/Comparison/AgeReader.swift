@@ -6,8 +6,7 @@
 /// Reads an impact's `age` in one branch.
 ///
 /// An entry before is the one of the event before with the same entity and `stage`, matched in their order, or, where
-/// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start. A
-/// reference that may mean several stages has its ages joined over those that have ages at the point.
+/// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start.
 struct AgeReader {
     // MARK: - Property
     private let before: WorldHistory
@@ -82,16 +81,26 @@ struct AgeReader {
         participant.entity == other.entity && participant.stage == other.stage
     }
     
-    /// Its ages at the start of the presence of the entry at `index`, or, without one, at the event's start.
+    /// Its ages at the start of the presence of the entry at `index`, or, without one, at the event's start, in each
+    /// stage the reference means over the histories in which it means it.
     private func ages(in history: History, event: String, participant: Participant, index: Int?) -> AgeRange? {
-        let point: TimePoint
-        if let index, participant.from != nil {
-            point = .entry(event, index: index, .start)
-        } else {
-            point = .event(event, .start)
+        guard let index else {
+            guard let start = history.node(of: .event(event, .start)) else { return nil }
+            
+            let stages = history.map.stages(meant: participant.entity, stage: participant.stage, at: event)
+            
+            return joined(stages.compactMap { key in
+                history.holding(key, at: start)?.ages(of: key, at: .event(event, .start))
+            })
         }
-        let stages = history.map.stages(meant: participant.entity, stage: participant.stage, at: event)
-        let ranges = stages.compactMap { history.ages(of: $0, at: point) }
+        
+        let reference = history.reference(of: participant, at: index, in: event)
+        let point: TimePoint = participant.from == nil ? .event(event, .start) : .entry(event, index: index, .start)
+        
+        return joined(history.meanings(of: reference).compactMap { $0.held.ages(of: $0.key, at: point) })
+    }
+    
+    private func joined(_ ranges: [AgeRange]) -> AgeRange? {
         guard let first = ranges.first else { return nil }
         
         return ranges.dropFirst().reduce(first) { $0.joined(with: $1) }

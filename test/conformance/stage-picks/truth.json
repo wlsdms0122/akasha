@@ -1,0 +1,122 @@
+{
+ "items": [
+  {
+   "label": "the later stage at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_arrive",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "the first stage at the feast",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "stage": "ev_birth",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "the later stage swore",
+   "proposition": {
+    "says": {
+     "entity": "mira",
+     "stage": "ev_arrive",
+     "event": "ev_oath",
+     "that": {
+      "text": "the well is dry"
+     }
+    }
+   }
+  },
+  {
+   "label": "the first stage swore",
+   "proposition": {
+    "says": {
+     "entity": "mira",
+     "stage": "ev_birth",
+     "event": "ev_oath",
+     "that": {
+      "text": "the well is dry"
+     }
+    }
+   }
+  },
+  {
+   "label": "the later stage at the mill",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "stage": "ev_arrive",
+     "place": "mill",
+     "at": {
+      "event": "ev_move",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "the first stage at the mill",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "stage": "ev_birth",
+     "place": "mill",
+     "at": {
+      "event": "ev_move",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is 13 at noon",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 13,
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "mira is not 13 at noon",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "mira",
+      "value": 13,
+      "at": "ev_noon"
+     }
+    }
+   }
+  },
+  {
+   "label": "the later stage knows the feast",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "stage": "ev_arrive",
+     "event": "ev_feast",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "the first stage knows the feast",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "stage": "ev_birth",
+     "event": "ev_feast",
+     "at": "ev_noon"
+    }
+   }
+  }
+ ]
+}

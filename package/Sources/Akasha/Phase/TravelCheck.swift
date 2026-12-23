@@ -110,7 +110,7 @@ struct TravelCheck {
     /// Each pair of the stage's stays that mean it alone in the branch, with the stage's other stays.
     private func pairs(of key: StageKey, in map: StageMap) -> [StayPair] {
         let stays = history.stays.whereabouts(of: key, in: map)
-        let fixed = stays.indices.filter { index in stages(of: stays[index], in: map) == [key] }
+        let fixed = stays.indices.filter { index in stages(of: stays[index]) == [key] }
         var pairs: [StayPair] = []
         for (position, first) in fixed.enumerated() {
             for second in fixed[(position + 1)...] {
@@ -301,24 +301,12 @@ struct TravelCheck {
         return TripRoutes(condition: .always, taken: taken, undecided: periodic + travel.fastest(of: unsure))
     }
     
-    /// The stages the stay's reference may mean in the map's branch: those it may mean that may hold it in some
-    /// history. A lasting stay is read at the end of the event that gives it, and the one a `within` gives is of its
-    /// stage alone.
-    private func stages(of stay: Whereabout, in map: StageMap) -> [StageKey] {
-        guard let event = stay.event else { return stay.key.map { [$0] } ?? [] }
+    /// The stages the stay's reference may mean in some history (`History.meanings(of:)`); the one a `within` gives is
+    /// of its stage alone.
+    private func stages(of stay: Whereabout) -> [StageKey] {
+        guard let reference = stay.reference else { return stay.key.map { [$0] } ?? [] }
         
-        let end = history.node(of: .event(event, .end))
-        let from = stay.isLasting ? end : stay.from
-        let to = stay.isLasting ? end : stay.to
-        
-        return map.stages(meant: stay.entity, stage: stay.stage, at: event).filter { key in
-            guard let frame = map.frame(of: key, in: map.branch) else { return false }
-            
-            let isStarted = frame.start.map { mayPrecede($0, from) } ?? true
-            let isUnstopped = frame.stop.map { mayPrecede(to, $0) } ?? true
-            
-            return isStarted && isUnstopped
-        }
+        return history.meanings(of: reference).map(\.key)
     }
     
     /// The most time between the two stays over the histories, as a length's `most`; `nil` where it is unbounded. A

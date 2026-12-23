@@ -163,7 +163,7 @@ struct History {
         guard let times = personalTimes(of: stage, atNode: node) else { return AgeRange(least: nil, most: nil) }
         
         var joined: AgeRange?
-        for (personalTime, personalOrigin, held) in times {
+        for (personalTime, personalOrigin, history) in times {
             guard hasReferenceCalendar else {
                 joined = AgeRange(uncountedAt: personalTime).map { joined?.joined(with: $0) ?? $0 } ?? joined
                 continue
@@ -173,13 +173,14 @@ struct History {
             let base = ageCount.granularity == nil ? origin : ageBases[origin]
             guard let base else { return nil }
             
+            // The entity has an age only in the histories in which its personal time is not below 0.
             let counted: DistanceRange?
-            if personalOrigin == origin {
-                counted = held.distance(fromNode: base, toNode: node)
-            } else if base == origin {
-                counted = personalTime
+            if personalOrigin == origin || base == origin {
+                let start = base == origin ? personalOrigin : base
+                counted = history.countedTime(personalTime, at: node, from: start, origin: personalOrigin, ageCount)
             } else {
-                counted = held.distance(after: base, reaching: node, from: personalOrigin, origin: origin)
+                counted = history.restricted(to: [.difference(from: node, to: personalOrigin, most: Bound(0))])?
+                    .distance(after: base, reaching: node, from: personalOrigin, origin: origin)
             }
             guard let counted else { continue }
             
@@ -198,21 +199,72 @@ struct History {
         return most.value > 0 || most.value == 0 && !most.isStrict
     }
     
+    /// The reference of the entry at `index` of the event's `participants`.
+    func reference(of participant: Participant, at index: Int, in event: String) -> EventReference {
+        EventReference(participant, at: index, in: event, table: table)
+    }
+    
+    /// The reference to the entity of the event's effect at `index`.
+    func reference(to entity: String, stage: String?, effect index: Int, in event: String) -> EventReference {
+        EventReference(entity: entity, stage: stage, effect: index, in: event, table: table)
+    }
+    
+    /// The stages the reference may mean in some history, each with the histories in which it means it
+    /// (`StageTimeReader.meaning(_:by:isHeld:isNegated:)`): those of its pick, in which the stage holds it where the
+    /// reference or its event names none.
+    func meanings(of reference: EventReference, isHeld: Bool = true) -> [(key: StageKey, held: History)] {
+        let stages = map.stages(meant: reference)
+        let isGiven = reference.stage != nil || map.fixesStage(of: reference.entity, at: reference.event)
+        guard stages.count > 1 || !isHeld && !isGiven else { return stages.map { (key: $0, held: self) } }
+        
+        let pick = map.pick(by: reference)
+        
+        return stages.compactMap { key in
+            let holding = isGiven ? [] : map.holding(key, over: reference)
+            
+            return restricted(to: pick.picking(key) + holding).map { (key: key, held: $0) }
+        }
+    }
+    
+    /// The histories in which the stage, read in the map's branch, holds the instant at `node`; `nil` where none does.
+    func holding(_ key: StageKey, at node: Int) -> History? {
+        guard map.frames[key] != nil else { return nil }
+        
+        return restricted(to: map.holding(key, from: node, to: node))
+    }
+    
+    /// Whether the entity's stop in the event belongs to the stage in some history.
+    func mayStop(_ key: StageKey, at event: String) -> Bool {
+        guard
+            map.stopStages(of: key.entity, at: event).contains(key),
+            let start = nodes[.event(event, .start)],
+            let end = nodes[.event(event, .end)]
+        else {
+            return false
+        }
+        
+        let picking = map.stopPick(of: key.entity, at: event)?.picking(key) ?? []
+        let holding = map.branches(of: event).flatMap { map.holding(key, in: $0, from: start, to: end) }
+        
+        return restricted(to: picking + holding) != nil
+    }
+    
     /// Where the point of the lapse of the effect at `index` of the event lies, over the histories in which it has one:
-    /// the first instant at which a stage the effect's reference to `entity` may mean, holding the event's end, has the
-    /// personal time the lapse reads (`StageMap.lapsePoint(of:start:in:orderedWith:)`). `nil` where it has one in none;
-    /// unbounded where a limit stops the reading.
+    /// the first instant at which the stage the effect's reference to `entity` means has the personal time
+    /// the lapse reads (`StageMap.lapsePoint(of:start:in:orderedWith:)`). `nil` where it has one in none; unbounded
+    /// where a limit stops the reading.
     func timeRange(ofLapse event: String, effect index: Int, of entity: String, stage: String?) -> TimeRange? {
         guard let lapse = nodes[.lapse(event, effect: index)], let end = nodes[.event(event, .end)] else { return nil }
         
+        let reference = reference(to: entity, stage: stage, effect: index, in: event)
         var joined: DistanceRange?
-        for key in map.stages(meant: entity, stage: stage, at: event) {
+        for (key, meant) in meanings(of: reference, isHeld: false) {
             guard let point = map.lapsePoint(of: lapse, start: end, in: key, orderedWith: solutions.reads) else {
                 return timeRange(within: DistanceRange(least: nil, most: nil))
             }
             
             for way in point.ways {
-                let restricted = solutions.holding(SolutionRestriction(way.alternatives))
+                let restricted = meant.solutions.holding(SolutionRestriction(way.alternatives))
                 let condition = TimeConstraint(formula: way.condition)
                 let held = condition.isAlways || restricted.isEmpty ? restricted : restricted.adding([condition])
                 if let range = held.distance(from: 0, to: point.node) {
@@ -222,17 +274,6 @@ struct History {
         }
         
         return joined.map { timeRange(within: $0) }
-    }
-    
-    /// Whether the stage, read in the map's branch, may hold the instants from the node `from` to the node `to` in
-    /// some history, as `mayFollow` tells it; a stage not in the branch holds none.
-    func mayHold(_ key: StageKey, from: Int, to: Int) -> Bool {
-        guard let frame = map.frames[key] else { return false }
-        
-        let isAfterStart = frame.start.map { mayFollow(fromNode: $0, toNode: from) } ?? true
-        let isBeforeStop = frame.stop.map { mayFollow(fromNode: to, toNode: $0) } ?? true
-        
-        return isAfterStart && isBeforeStop
     }
     
     /// The point's node; `nil` where it is not a point of the records.
@@ -266,6 +307,36 @@ struct History {
     }
     
     // MARK: - Private
+    /// These histories where each of the differences holds; `nil` where in none.
+    private func restricted(to atoms: [TimeAtom]) -> History? {
+        let restricted = solutions.holding(SolutionRestriction([atoms]))
+        
+        return restricted.isEmpty ? nil : holding(restricted)
+    }
+    
+    /// How far `node` lies after `base`, from which ages are counted, in the histories in which the personal time from
+    /// `origin`, `personalTime` over all of them, is not below 0; `nil` where in none. The base lies at the origin or
+    /// starts the granule that holds it. So where personal time is below 0 the count is at most the first age, and the
+    /// most over every history is that over these; and where one of these has the first age, it has the least.
+    private func countedTime(
+        _ personalTime: DistanceRange,
+        at node: Int,
+        from base: Int,
+        origin: Int,
+        _ count: AgeCount
+    ) -> DistanceRange? {
+        guard personalTime.most?.isSatisfiable ?? true, let whole = distance(fromNode: base, toNode: node) else {
+            return nil
+        }
+        guard personalTime.least.map({ $0.value < 0 }) ?? true, solutions.reads(origin) else { return whole }
+        guard !solutions.reaches(node, notBefore: origin, within: count.length, of: base) else {
+            return DistanceRange(least: Bound(0), most: whole.most)
+        }
+        
+        return restricted(to: [.difference(from: node, to: origin, most: Bound(0))])?
+            .distance(fromNode: base, toNode: node)
+    }
+    
     /// Each personal origin the node may read in the stage (`StageMap.placements(at:in:)`), with the personal time
     /// there over the histories in which it reads that one, and those histories; none in which it reads it is left
     /// out. Inside a lived stretch the histories hold the course there, so the point's own origin there reads it; an

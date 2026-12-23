@@ -47,8 +47,10 @@ struct WhereQuestion: Question {
         guard let node = history.node(of: point) else { return [] }
         
         let containment = PlaceContainment(canon: world.canon)
-        let stays = reading.stages(in: history, at: point).flatMap { key in
-            history.stays.stays(of: key, in: history.map)
+        let stays = reading.stages(in: history, at: point).flatMap { key, held in
+            history.stays.stays(of: key, in: history.map).filter { stay in
+                held.meanings(of: stay.reference).contains { $0.key == key }
+            }
         }.filter { stay in
             history.mayFollow(fromNode: stay.from, toNode: node) && history.mayFollow(fromNode: node, toNode: stay.to)
         }

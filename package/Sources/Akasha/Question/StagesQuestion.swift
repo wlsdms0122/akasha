@@ -58,21 +58,15 @@ struct StagesQuestion: Question {
             guard let event = record.event, event.holds(in: history.map.branch) else { continue }
             
             let id = record.id
-            let start = history.node(of: .event(id, .start))
-            let end = history.node(of: .event(id, .end))
             let isStop = event.stageChanges(of: entity).contains { !$0.isStart }
-            if isStop, history.map.stopStages(of: entity, at: id).contains(key), let start, let end,
-                history.mayHold(key, from: start, to: end) {
+            if isStop, history.mayStop(key, at: id) {
                 stops.append(id)
             }
             for (index, participant) in (event.participants ?? []).enumerated() {
-                guard participant.entity == entity, participant.lived != nil else { continue }
-                let meant = history.map.stages(meant: entity, stage: participant.stage, at: id)
-                guard meant.contains(key) else { continue }
+                guard participant.entity == entity, participant.lived != nil, !lived.contains(id) else { continue }
                 
-                let from = participant.from == nil ? start : history.node(of: .entry(id, index: index, .start))
-                let to = participant.to == nil ? end : history.node(of: .entry(id, index: index, .end))
-                if let from, let to, history.mayHold(key, from: from, to: to), !lived.contains(id) {
+                let reference = history.reference(of: participant, at: index, in: id)
+                if history.meanings(of: reference).contains(where: { $0.key == key }) {
                     lived.append(id)
                 }
             }
