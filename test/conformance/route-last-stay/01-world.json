@@ -1,0 +1,244 @@
+{
+ "rationale": "the ship comes to the harbor and sails to the isle in 5 hours, the barge, in the harbor from the first, in as many, and so does the raft the tide had washed in, which explains nothing after it; the storm explains the skiff: the routes over the cape take 20",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbor",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "isle",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cape",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "barge",
+    "kind": "place",
+    "within": "harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_a",
+    "a": "harbor",
+    "b": "cape",
+    "travel": {
+     "hour": 10
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_b",
+    "a": "cape",
+    "b": "isle",
+    "travel": {
+     "hour": 10
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_out",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 5
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "isle"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sail",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 5
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "barge",
+      "place": "isle"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "raft",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "skiff",
+    "kind": "place",
+    "within": "harbor"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_drift",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "raft",
+      "place": "harbor",
+      "way": "washed in by the tide"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_paddle",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 5
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "raft",
+      "place": "isle"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 5
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "skiff",
+      "place": "isle",
+      "way": "thrown over by a storm"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-too-soon.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "02-too-soon-reasons.json", "limits_reached": []},
+  {"batch": "03-from-within.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "03-from-within-reasons.json", "limits_reached": []},
+  {"batch": "04-at-once.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "04-at-once-reasons.json", "limits_reached": []},
+  {"batch": "05-both-last.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "05-both-last-reasons.json", "limits_reached": []},
+  {"batch": "06-in-time.json", "dryRun": true, "status": 0, "limits_reached": []}
+ ]
+}

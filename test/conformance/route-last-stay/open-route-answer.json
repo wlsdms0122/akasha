@@ -1,0 +1,67 @@
+{
+  "questions": [
+    {
+      "entity": "barge",
+      "kind": "route",
+      "known": 20,
+      "places": [
+        "harbor",
+        "isle"
+      ],
+      "trips": [
+        {
+          "gap": {
+            "strict": true,
+            "value": 6
+          },
+          "stays": [
+            "barge",
+            "ev_sail"
+          ]
+        }
+      ]
+    },
+    {
+      "entity": "raft",
+      "kind": "route",
+      "known": 20,
+      "places": [
+        "harbor",
+        "isle"
+      ],
+      "trips": [
+        {
+          "gap": {
+            "strict": true,
+            "value": 6
+          },
+          "stays": [
+            "ev_drift",
+            "ev_paddle"
+          ]
+        }
+      ]
+    },
+    {
+      "entity": "ship",
+      "kind": "route",
+      "known": 20,
+      "places": [
+        "harbor",
+        "isle"
+      ],
+      "trips": [
+        {
+          "gap": {
+            "strict": true,
+            "value": 6
+          },
+          "stays": [
+            "ev_in",
+            "ev_out"
+          ]
+        }
+      ]
+    }
+  ]
+}

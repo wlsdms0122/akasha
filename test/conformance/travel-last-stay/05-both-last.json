@@ -1,0 +1,53 @@
+{
+ "rationale": "each move starts before the other ends, so neither ends the stay the other gives, and both last",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_long",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 72
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_short",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 2
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "cape"
+     }
+    ]
+   }
+  }
+ ]
+}
