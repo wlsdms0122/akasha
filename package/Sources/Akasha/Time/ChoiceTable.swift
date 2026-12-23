@@ -6,7 +6,7 @@
 /// The finite choices a history makes that more than one record may read, one node each, whose distance after node 0
 /// names the choice: a truth is `true` after node 0, and the i-th of a key's values, or the place numbered i, after i -
 /// 1 and at most i. So every constraint that reads a choice reads the same one, and dropping a record drops what it
-/// reads, not the choice. What no record reads gets fresh nodes, which `noting(_:)` gives.
+/// reads, not the choice. What no record reads gets its nodes where it is first read, which `noting(_:)` gives.
 struct ChoiceTable {
     // MARK: - Property
     /// The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
@@ -29,7 +29,7 @@ struct ChoiceTable {
     private let participations: [String: [StageKey: [String?: Int]]]
     /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
-    /// The choices made for what no record reads, while a reader notes them.
+    /// The choices made for what no record reads.
     private let log = ChoiceLog()
     
     /// The choices the records read in `branch`, each once.
@@ -45,10 +45,14 @@ struct ChoiceTable {
             choices += points.map { .position(key, at: $0.key, node: $0.value) }
         }
         for (entity, known) in knowings[branch] ?? [:] {
-            choices += known.map { .knowing(entity: entity, knowledge: $0.knowledge, instant: $0.instant) }
+            choices += known.map {
+                .knowing(entity: entity, knowledge: $0.knowledge, branch: branch, instant: $0.instant)
+            }
         }
         for (entity, believed) in beliefs[branch] ?? [:] {
-            choices += believed.map { .believing(entity: entity, proposition: $0.proposition, instant: $0.instant) }
+            choices += believed.map {
+                .believing(entity: entity, proposition: $0.proposition, branch: branch, instant: $0.instant)
+            }
         }
         for (event, stages) in participations {
             for (key, roles) in stages where presences[branch]?[key]?[event] != nil {
@@ -114,19 +118,24 @@ struct ChoiceTable {
         return choices
     }
     
-    /// What `read` gives, and the choices made while it reads for what no record reads, in the order made: such a
-    /// choice gets nodes of its own each time it is read.
+    /// What `read` gives, and the choices it reads that no record reads, in the order first read.
     func noting<Result>(_ read: () -> Result) -> (result: Result, made: [Choice]) {
         log.noting(read)
     }
     
+    /// What `read` gives, the choices it reads that no record reads made for it alone.
+    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
+        try log.scoped(read)
+    }
+    
     /// Where the `text` proposition without `truth` holds, or where it does not.
     func text(_ text: String, isNegated: Bool) -> TimeConstraint {
-        guard let node = texts[branch]?[Array(text.utf8)] else {
-            let node = table.makeNode()
-            log.note(.text(text, truth: node))
+        let node = texts[branch]?[Array(text.utf8)] ?? made { choice in
+            guard case let .text(other, _) = choice else { return false }
             
-            return truth(of: node, isNegated: isNegated)
+            return other.utf8.elementsEqual(text.utf8)
+        } making: {
+            .text(text, truth: table.makeNode())
         }
         
         return truth(of: node, isNegated: isNegated)
@@ -137,7 +146,13 @@ struct ChoiceTable {
     func initial(_ fluent: Fluent, isNegated: Bool) -> TimeConstraint {
         let key = fluent.key
         let given = values[key] ?? key.values
-        let node = keys[branch]?[key] ?? made(.initial(key, values: given, node: table.makeNode()))
+        let node = keys[branch]?[key] ?? made { choice in
+            guard case let .initial(other, _, _) = choice else { return false }
+            
+            return other == key
+        } making: {
+            .initial(key, values: given, node: table.makeNode())
+        }
         guard let index = given.firstIndex(of: fluent.value) else {
             // Another value lies where none the records give does, among other choices, and may be this one or not,
             // so the negation holds in every placement.
@@ -173,7 +188,13 @@ struct ChoiceTable {
         }
         guard let point else { return table.makeNode() }
         
-        return made(.position(stage, at: point, node: table.makeNode()))
+        return made { choice in
+            guard case let .position(other, at, _) = choice else { return false }
+            
+            return other == stage && at == point
+        } making: {
+            .position(stage, at: point, node: table.makeNode())
+        }
     }
     
     /// Where the position the node names is one of the places numbered `run`, or where it is not.
@@ -198,8 +219,17 @@ struct ChoiceTable {
             return known.instant
         }
         
+        let read = log.first { _, choice -> UnrecordedInstant? in
+            guard case let .knowing(knower, known, branch, instant) = choice else { return nil }
+            
+            return knower == entity && known == knowledge && branch == self.branch ? instant : nil
+        }
+        if let read {
+            return read
+        }
+        
         let instant = UnrecordedInstant(table: table)
-        log.note(.knowing(entity: entity, knowledge: knowledge, instant: instant))
+        log.add(.knowing(entity: entity, knowledge: knowledge, branch: branch, instant: instant), in: branch)
         
         return instant
     }
@@ -210,8 +240,17 @@ struct ChoiceTable {
             return believed.instant
         }
         
+        let read = log.first { _, choice -> UnrecordedInstant? in
+            guard case let .believing(believer, believed, branch, instant) = choice else { return nil }
+            
+            return believer == entity && believed == proposition && branch == self.branch ? instant : nil
+        }
+        if let read {
+            return read
+        }
+        
         let instant = UnrecordedInstant(table: table)
-        log.note(.believing(entity: entity, proposition: proposition, instant: instant))
+        log.add(.believing(entity: entity, proposition: proposition, branch: branch, instant: instant), in: branch)
         
         return instant
     }
@@ -219,8 +258,24 @@ struct ChoiceTable {
     /// The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
     /// participant entries has.
     func participation(of stage: StageKey, at event: String, role: String?) -> Int {
-        participations[event]?[stage]?[role]
-            ?? made(.participation(stage, event: event, role: role, truth: table.makeNode()))
+        if let node = participations[event]?[stage]?[role] {
+            return node
+        }
+        
+        // Every branch shares the choice.
+        let read = log.first { _, choice -> Int? in
+            guard case let .participation(key, at, named, truth) = choice else { return nil }
+            
+            return key == stage && at == event && named == role ? truth : nil
+        }
+        if let read {
+            return read
+        }
+        
+        let node = table.makeNode()
+        log.add(.participation(stage, event: event, role: role, truth: node), in: branch)
+        
+        return node
     }
     
     /// The nodes of an instant of the event at which the stage, where it took part, was there, and of its position
@@ -230,8 +285,17 @@ struct ChoiceTable {
             return presence
         }
         
+        let read = log.first { branch, choice -> (instant: Int, position: Int)? in
+            guard case let .presence(key, at, instant, position) = choice, branch == self.branch else { return nil }
+            
+            return key == stage && at == event ? (instant: instant, position: position) : nil
+        }
+        if let read {
+            return read
+        }
+        
         let (instant, position) = (table.makeNode(), table.makeNode())
-        log.note(.presence(stage, event: event, instant: instant, position: position))
+        log.add(.presence(stage, event: event, instant: instant, position: position), in: branch)
         
         return (instant: instant, position: position)
     }
@@ -270,9 +334,15 @@ struct ChoiceTable {
     }
     
     // MARK: - Private
-    /// The node of a choice made of one node for what no record reads, noted in the log.
-    private func made(_ choice: Choice) -> Int {
-        log.note(choice)
+    /// The node of the choice of one node in the branch that `isRead` takes, for what no record reads, as `make` makes
+    /// it where none was made.
+    private func made(_ isRead: (Choice) -> Bool, making make: () -> Choice) -> Int {
+        if let node = log.first({ $0 == branch && isRead($1) ? $1.nodes[0] : nil }) {
+            return node
+        }
+        
+        let choice = make()
+        log.add(choice, in: branch)
         
         return choice.nodes[0]
     }

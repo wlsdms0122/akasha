@@ -199,7 +199,7 @@ struct GroundReader {
             
             return [GroundReading(thing: thing, values: try positions(of: node, of: key.entity, over: side))]
             
-        case let .knowing(entity, knowledge, instant):
+        case let .knowing(entity, knowledge, branch, instant):
             let known: JSONValue?
             switch knowledge {
             case let .event(event):
@@ -211,15 +211,17 @@ struct GroundReader {
             guard let known else { return [] }
             
             let subject = [member("entity", entity), JSONMember(name: "knows", value: known)]
+            let came = world.supervaluation.coming(to: knowledge, by: entity, in: branch)
             
-            return try coming(subject, instant: instant.node, truth: instant.truth, over: side, history: history)
+            return try coming(subject, at: instant, where: came, over: side, history: history)
             
-        case let .believing(entity, proposition, instant):
+        case let .believing(entity, proposition, branch, instant):
             guard let believed = written.json(of: proposition) else { return [] }
             
             let subject = [member("entity", entity), JSONMember(name: "believes", value: believed)]
+            let came = world.supervaluation.coming(believing: proposition, by: entity, in: branch)
             
-            return try coming(subject, instant: instant.node, truth: instant.truth, over: side, history: history)
+            return try coming(subject, at: instant, where: came, over: side, history: history)
             
         case let .participation(key, event, role, truth):
             let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0)] } ?? [])
@@ -256,24 +258,27 @@ struct GroundReader {
     }
     
     /// `comes`, whether the entity came to know or believe through no recorded way, and `came`, the range of the
-    /// instant it came so over the histories in which it did.
+    /// instant it came so over the histories in which it did, those `came` holds in.
     private func coming(
         _ subject: [JSONMember],
-        instant: Int,
-        truth: Int,
+        at instant: UnrecordedInstant,
+        where came: TimeConstraint,
         over side: HistorySide,
         history: History
     ) throws -> [GroundReading] {
-        let holding = ChoiceTable.truth(of: truth, isNegated: false)
+        // A history that gives no instant is one whose truth node is false.
+        let values = try [(false, ChoiceTable.truth(of: instant.truth, isNegated: true)), (true, came)]
+            .filter { try side.admits($0.1) }
+            .map { JSONValue.bool($0.0) }
         
         return [
             GroundReading(
                 thing: object([JSONMember(name: "comes", value: object(subject))]),
-                values: try truths(of: truth, over: side)
+                values: .array(values)
             ),
             GroundReading(
                 thing: object([JSONMember(name: "came", value: object(subject))]),
-                values: try range(of: instant, where: holding, over: side, history: history)
+                values: try range(of: instant.node, where: came, over: side, history: history)
             )
         ]
     }
@@ -324,8 +329,8 @@ struct GroundReader {
         return readings
     }
     
-    /// The readings with each thing read more than once, as a choice a reading of the proposition makes anew each
-    /// time, read once: lists of values joined, other values the first.
+    /// The readings with each thing read more than once, as a choice an `in` reads in a branch beside its own, read
+    /// once: lists of values joined, other values the first.
     private func merged(_ readings: [GroundReading]) -> [GroundReading] {
         var merged: [GroundReading] = []
         var indices: [String: Int] = [:]
