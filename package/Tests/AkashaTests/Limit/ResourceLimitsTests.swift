@@ -71,6 +71,23 @@ struct ResourceLimitsTests {
         #expect(sut.reached.isEmpty)
     }
     
+    @Test("a problem is solved once under the same limits, and again under renewed ones, which record what it stops at")
+    func answersOnce() {
+        // Given
+        let sut = ResourceLimits([.visits: 1])
+        let renewed = sut.renewed
+        let problem = CountedProblem()
+        
+        // When
+        let answers = [sut, sut, renewed].map { limits in
+            ResourceLimits.$current.withValue(limits) { limits.answer(to: problem) }
+        }
+        
+        // Then
+        #expect(answers == [1, 1, 2])
+        #expect([sut, renewed].map(\.reached) == [[.visits], [.visits]])
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

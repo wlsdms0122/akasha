@@ -209,6 +209,24 @@ struct DistanceMatrixTests {
         }
     }
     
+    @Test("bounds projected onto some nodes and bordered with others are those projected onto both")
+    func bordersAsProjecting() {
+        // Given
+        var sut = DistanceMatrix(count: 5)
+        let wide = BigInteger(Int.max) * 4
+        let bounds: [(Int, Int, BigInteger)] = [(0, 1, 7), (1, 3, wide), (3, 4, -2), (4, 2, 5), (2, 0, 0)]
+        for (from, to, most) in bounds {
+            _ = sut.tighten(from: from, to: to, Bound(most, isStrict: from == 3))
+        }
+        
+        // When
+        let bordered = sut.projected(onto: [0, 3]).bordered(by: sut.border(of: [1, 2], around: [0, 3]))
+        
+        // Then
+        #expect(bordered == sut.projected(onto: [0, 3, 1, 2]))
+        #expect(bordered.most(from: 2, to: 1) == Bound(wide))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func unbounded() -> [[Bound?]] {
