@@ -34,13 +34,10 @@ struct PositionBookTests {
         #"{"located": {"entity": "mira", "place": "pl_ship", "at": {"event": "ev_a", "point": "start"}}}"#
     )
     
-    /// A rule, which the tests read as `inFirstPlace(_:_:_:_:)` does.
-    private static let rule = PositionRule(
-        place: "pl_harbor",
-        window: StageWindow(definitions: [], lowers: [], uppers: []),
-        missed: .never,
-        chain: []
-    )
+    /// That each position is the place numbered 1.
+    private let inFirstPlace = PositionRule { _, _, position in
+        DefinitionalForm(ChoiceTable.position(position, in: 1...1, isNegated: false))
+    }
     
     private let fixture = TimeFixture()
     
@@ -193,7 +190,7 @@ struct PositionBookTests {
         
         // When
         let bound = read.sut.scoped {
-            let binding = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: Self.inFirstPlace)
+            let binding = read.sut.binding(read.ship, in: nil, by: inFirstPlace)
             
             return (binding: binding, later: position(read.sut, read.ship, at: node, anchor: nil))
         }
@@ -212,18 +209,16 @@ struct PositionBookTests {
         // Given
         let read = try reading()
         let node = read.table.node(.event("ev_a", .start))
-        let meeting = Self.defining(read.table)
         
         // When
         let bound = read.sut.scoped {
-            let binding = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: meeting)
+            let binding = read.sut.binding(read.ship, in: nil, by: Self.defining(read.table))
             let later = read.sut.position(
                 of: read.ship,
                 at: node,
                 anchor: nil,
                 in: nil,
-                allowing: Self.anywhere,
-                meeting: meeting
+                allowing: Self.anywhere
             )
             
             return (binding: binding, later: later)
@@ -248,7 +243,7 @@ struct PositionBookTests {
         
         // When
         let other = read.sut.scoped {
-            _ = read.sut.binding(read.ship, in: nil, by: Self.rule, meeting: Self.inFirstPlace)
+            _ = read.sut.binding(read.ship, in: nil, by: inFirstPlace)
             
             return position(read.sut, read.ship, at: start, anchor: nil)
         }
@@ -319,16 +314,10 @@ struct PositionBookTests {
         ChoiceTable.position(position, in: 2...2, isNegated: false)
     }
     
-    /// That the position is the place numbered 1, wherever the rule binds it.
-    private static func inFirstPlace(_ rule: PositionRule, _ node: Int, _ anchor: TimePoint?, _ position: Int)
-        -> DefinitionalForm {
-        DefinitionalForm(ChoiceTable.position(position, in: 1...1, isNegated: false))
-    }
-    
     /// That the position is the place numbered 1 where a truth node of its own is true, which a definition beside it
     /// stands for, wherever the rule binds it.
-    private static func defining(_ table: PointTable) -> PositionBook.Meeting {
-        { _, _, _, position in
+    private static func defining(_ table: PointTable) -> PositionRule {
+        PositionRule { _, _, position in
             let node = table.makeNode()
             let definition = TimeConstraint(
                 formula: .any([
@@ -363,8 +352,7 @@ struct PositionBookTests {
         return (sut: sut, ship: ship, table: table, choices: choices, anchored: anchored)
     }
     
-    /// The position the book reads, the rules it meets read as `inFirstPlace(_:_:_:_:)` reads them and a position it
-    /// makes lying where `allowing` puts it.
+    /// The position the book reads, one it makes lying where `allowing` puts it.
     private func position(
         _ book: PositionBook,
         _ key: StageKey,
@@ -372,7 +360,7 @@ struct PositionBookTests {
         anchor: TimePoint?,
         allowing: (Int, Int) -> TimeConstraint = Self.anywhere
     ) -> (node: Int, agreement: TimeConstraint, allowed: TimeConstraint)? {
-        book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing, meeting: Self.inFirstPlace)
+        book.position(of: key, at: node, anchor: anchor, in: nil, allowing: allowing)
             .map { (node: $0.position, agreement: $0.agreement.constraint, allowed: $0.allowed) }
     }
     

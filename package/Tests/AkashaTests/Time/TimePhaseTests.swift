@@ -81,7 +81,7 @@ struct TimePhaseTests {
         // Then
         // The counts of the records' own constraints, atoms and nodes, which the reading of ages leaves as they are.
         let atoms = sut.constraints.flatMap(\.formula.atoms)
-        #expect(sut.constraints.count == 10)
+        #expect(sut.constraints.count == 9)
         #expect(atoms.count == 27)
         #expect(sut.network().nodeCount == 10)
     }

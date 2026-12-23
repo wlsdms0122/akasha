@@ -38,7 +38,7 @@ struct ChoiceAgendaTests {
         matrix.record()
         var sut = ChoiceAgenda()
         sut.startScan(since: nil, in: matrix)
-        let number = sut.track(Self.between, isDropped: true, in: matrix)
+        let number = sut.track(Self.between, in: matrix)
         let checked = matrix.mark
         let before = Self.verdict(of: Self.between, in: matrix)
         
@@ -59,7 +59,7 @@ struct ChoiceAgendaTests {
         matrix.record()
         var sut = ChoiceAgenda()
         sut.startScan(since: nil, in: matrix)
-        let number = sut.track(Self.between, isDropped: false, in: matrix)
+        let number = sut.track(Self.between, in: matrix)
         let checked = matrix.mark
         
         // When
@@ -78,15 +78,15 @@ struct ChoiceAgendaTests {
         matrix.record()
         var sut = ChoiceAgenda()
         sut.startScan(since: nil, in: matrix)
-        let kept = sut.track(Self.between, isDropped: false, in: matrix)
+        let kept = sut.track(Self.between, in: matrix)
         let mark = (network: matrix.mark, agenda: sut.mark)
         _ = matrix.tighten(from: 2, to: 1, Bound(-6))
-        let branched = sut.track(Self.near, isDropped: false, in: matrix)
+        let branched = sut.track(Self.near, in: matrix)
         
         // When
         matrix.undo(to: mark.network)
         sut.undo(to: mark.agenda)
-        let retracked = sut.track(Self.between, isDropped: false, in: matrix)
+        let retracked = sut.track(Self.between, in: matrix)
         _ = matrix.tighten(from: 0, to: 3, Bound(10))
         sut.startScan(since: mark.network, in: matrix)
         

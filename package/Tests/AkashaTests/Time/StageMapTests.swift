@@ -155,10 +155,11 @@ struct StageMapTests {
             uppers: [(node: table.makeNode(), isInclusive: true)]
         )
         let reader = TimeFormReader(table: table, frames: [:], reference: nil)
+        let whole = PersonalStretch(start: (readings: [nil], absent: .never), ends: [])
         
         // When
         let read = [window, window.within(frame)].map { window in
-            sut.misses(window, in: key, from: [nil], absent: .never, ends: [], isEndedEarlier: true, reader: reader)
+            sut.misses(window, in: key, whole, reader: reader)
         }
         
         // Then
