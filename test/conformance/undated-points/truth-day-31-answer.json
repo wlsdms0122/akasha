@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "in a second month",
+      "truth": "false"
+    },
+    {
+      "label": "in a third month",
+      "truth": "open"
+    }
+  ]
+}

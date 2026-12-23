@@ -1,0 +1,42 @@
+{
+ "rationale": "ev_c lies in a first month and ev_d in the month after it, which is no first month in any year",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "s",
+    "time": {
+     "at": {
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "s",
+    "time": [
+     {
+      "after": {
+       "event": "ev_c",
+       "point": "start"
+      },
+      "offset": {
+       "month": 1
+      }
+     },
+     {
+      "at": {
+       "month": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

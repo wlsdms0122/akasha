@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "label": "in a second month",
+      "proposition": {
+        "when": {
+          "point": {
+            "event": "ev_e",
+            "point": "start"
+          },
+          "time": {
+            "at": {
+              "month": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "in a third month",
+      "proposition": {
+        "when": {
+          "point": {
+            "event": "ev_e",
+            "point": "start"
+          },
+          "time": {
+            "at": {
+              "month": 3
+            }
+          }
+        }
+      }
+    }
+  ]
+}

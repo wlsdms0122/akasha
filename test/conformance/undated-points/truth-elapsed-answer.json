@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "61 days",
+      "truth": "open"
+    },
+    {
+      "label": "62 days",
+      "truth": "false"
+    },
+    {
+      "label": "59 days from a second month",
+      "truth": "false"
+    }
+  ]
+}
