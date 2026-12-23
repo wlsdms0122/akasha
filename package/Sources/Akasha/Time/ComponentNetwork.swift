@@ -30,12 +30,17 @@ struct ComponentNetwork: Hashable {
     private let holdsLinearAtoms: Bool
     private let memo = SearchMemo()
     
-    /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
-    /// no placement found.
+    /// Whether a placement is found, none is left, the search stops before either, or no network it settles leaves a
+    /// placement found.
     var outcome: SearchOutcome {
         let (found, stop) = searched(isWitness: true)
         
-        return memo.outcome(under: ResourceLimits.current) { outcome(of: found, isComplete: stop == nil) }
+        return memo.outcome(under: ResourceLimits.current) {
+            let outcome = outcome(of: found, isComplete: stop == nil)
+            guard outcome == .unconfirmed, let certain else { return outcome }
+            
+            return certain.isSettled(where: certain.isPlaced) ? .found : .unconfirmed
+        }
     }
     
     /// Whether a placement may be left: a search stopped at the `visits` limit, or a network settled, counts as leaving
@@ -64,6 +69,26 @@ struct ComponentNetwork: Hashable {
     private var holdsKnownAtoms: Bool {
         !fixed.contains(where: \.isUnknown)
             && choices.allSatisfy { $0.disjuncts.allSatisfy { !$0.atoms.contains(where: \.isUnknown) } }
+    }
+    
+    /// The network with every `.unknown` failing, so that its placements are those known to meet every constraint;
+    /// `nil` where an atom outside every disjunction is one, as none then is.
+    private var certain: ComponentNetwork? {
+        guard !fixed.contains(where: \.isUnknown) else { return nil }
+        guard !holdsKnownAtoms else { return self }
+        
+        let choices = choices.map(\.certain)
+        
+        return ComponentNetwork(
+            nodeCount: nodeCount,
+            base: base,
+            bounds: bounds,
+            added: added,
+            fixed: fixed,
+            choices: choices,
+            defined: defined,
+            holdsLinearAtoms: Self.areLinear(fixed, choices)
+        )
     }
     
     // MARK: - Initializer
@@ -282,7 +307,7 @@ struct ComponentNetwork: Hashable {
                 }
             }
             let choices = [restriction.choice] + (past.isEmpty ? [] : [SearchChoice(past, isDefinition: false)])
-            let held = searched(isWitness: true, choosing: choices)
+            let held = searched(isWitness: true, choosing: choices) { _ in true }
             if let network = held.found.all.first {
                 let reached = network.distance(from: from, to: to)
                 range = range?.joined(with: reached) ?? reached
@@ -300,41 +325,22 @@ struct ComponentNetwork: Hashable {
         }
     }
     
-    /// The outcome of a search for a placement, `.found` only where one is built, and that placement. Each network the
-    /// search settles is tried as it is and with the nodes its links read held first, and in each a placement read
-    /// finely and one read in whole granules; the first that lies on whole instants is given, or else the first that
-    /// meets every constraint.
+    /// The outcome of a search for a placement, `.found` only where one is built, and that placement: within the first
+    /// network the search settles that leaves one built (`placement(within:)`).
     func witness() -> (outcome: SearchOutcome, placement: Placement?) {
         let (found, stop) = searched(isWitness: true)
-        guard !found.isEmpty else { return (outcome: stop == nil ? .empty : .stopped, placement: nil) }
+        guard let network = found.all.first else { return (outcome: stop == nil ? .empty : .stopped, placement: nil) }
         
-        var first: Placement?
-        for network in found.all {
-            for isPinned in [false, true] {
-                guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
+        var placement = placement(within: network)
+        if placement == nil, let certain {
+            _ = certain.isSettled { network in
+                placement = certain.placement(within: network)
                 
-                for isWhole in [false, true] {
-                    guard let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) else {
-                        continue
-                    }
-                    guard !placement.isWhole else { return (outcome: .found, placement: placement) }
-                    
-                    first = first ?? placement
-                }
-            }
-            guard first == nil, network.isUnanchored else { continue }
-            
-            for isWhole in [false, true] {
-                guard let placement = network.periodicPlacement(isWhole: isWhole), isMet(by: placement) else {
-                    continue
-                }
-                guard !placement.isWhole else { return (outcome: .found, placement: placement) }
-                
-                first = first ?? placement
+                return placement != nil
             }
         }
         
-        return (outcome: first == nil ? .unconfirmed : .found, placement: first)
+        return (outcome: placement == nil ? .unconfirmed : .found, placement: placement)
     }
     
     /// The network with `nodes` more and the atoms, choices and definitions added, settled onto this one. Where this
@@ -432,7 +438,7 @@ struct ComponentNetwork: Hashable {
     /// left to what reads them. Each runs once for the work running now (`SearchMemo`).
     private func searched(isWitness: Bool) -> (found: FoundNetworks, stop: ResourceLimit?) {
         let (found, stop) = memo.searched(isWitness: isWitness, under: ResourceLimits.current) {
-            searched(isWitness: isWitness, choosing: [])
+            searched(isWitness: isWitness, choosing: []) { _ in true }
         }
         if isWitness, let stop {
             ResourceLimits.current.record([stop])
@@ -441,10 +447,23 @@ struct ComponentNetwork: Hashable {
         return (found: found, stop: stop)
     }
     
-    /// The search `searched(isWitness:)` runs, over the network held to `choices` too.
+    /// Whether the search settles a network that meets `predicate`, passing over those that do not; the limit it stops
+    /// at is recorded.
+    private func isSettled(where predicate: (SettledNetwork) -> Bool) -> Bool {
+        let (found, stop) = searched(isWitness: true, choosing: [], accepting: predicate)
+        if let stop {
+            ResourceLimits.current.record([stop])
+        }
+        
+        return !found.isEmpty
+    }
+    
+    /// The search `searched(isWitness:)` runs, over the network held to `choices` too. A search for a witness passes
+    /// over each network it settles that `isAccepted` does not take.
     private func searched(
         isWitness: Bool,
-        choosing choices: [SearchChoice]
+        choosing choices: [SearchChoice],
+        accepting isAccepted: (SettledNetwork) -> Bool
     ) -> (found: FoundNetworks, stop: ResourceLimit?) {
         guard var network = base?.owned(growingBy: added.nodes), network.settle(added.atoms) else {
             return (found: FoundNetworks(start: nil), stop: nil)
@@ -462,6 +481,7 @@ struct ComponentNetwork: Hashable {
             choices: choices + self.choices,
             compared: !isFinding || defined.isEmpty ? nil : (0..<network.matrix.count).filter { !defined.contains($0) },
             isWitness: isWitness,
+            isAccepted: isAccepted,
             found: &found,
             visits: &visits,
             stop: &stop
@@ -490,6 +510,35 @@ struct ComponentNetwork: Hashable {
             network: self,
             cut: (outer: root.map { [$0] } ?? [], limit: stop)
         )
+    }
+    
+    /// A placement built within the network that meets every constraint; `nil` where none is. The network is tried as
+    /// it is and with the nodes its links read held first, and in each a placement read finely and one read in whole
+    /// granules; the first that lies on whole instants is given, or else the first that meets every constraint.
+    private func placement(within network: SettledNetwork) -> Placement? {
+        var first: Placement?
+        for isPinned in [false, true] {
+            guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
+            
+            for isWhole in [false, true] {
+                guard let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) else {
+                    continue
+                }
+                guard !placement.isWhole else { return placement }
+                
+                first = first ?? placement
+            }
+        }
+        guard first == nil, network.isUnanchored else { return first }
+        
+        for isWhole in [false, true] {
+            guard let placement = network.periodicPlacement(isWhole: isWhole), isMet(by: placement) else { continue }
+            guard !placement.isWhole else { return placement }
+            
+            first = first ?? placement
+        }
+        
+        return first
     }
     
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
@@ -526,8 +575,8 @@ struct ComponentNetwork: Hashable {
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
-    /// or, with `isWitness`, a placement is found. Branches are settled onto `network` and the open choices in place
-    /// and undone, held on a stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without
+    /// or, with `isWitness`, a network accepted is found. Branches are settled onto `network` and the open choices in
+    /// place and undone, held on a stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without
     /// `isWitness`, definitions left alone are settled to their first child, and where that leaves no placement, the
     /// first in conflict is branched on. A network of links and alignments or steps with none on the starts is dropped.
     private func search(
@@ -535,6 +584,7 @@ struct ComponentNetwork: Hashable {
         choices: [SearchChoice],
         compared: [Int]?,
         isWitness: Bool,
+        isAccepted: (SettledNetwork) -> Bool,
         found: inout FoundNetworks,
         visits: inout Int,
         stop: inout ResourceLimit?
@@ -578,7 +628,7 @@ struct ComponentNetwork: Hashable {
                         let isBounded = compared.map { found.contains(bounding: $0, as: network) } ?? false
                         let isRefuted = !isBounded && network.isOpen
                             && network.decidedOnStarts() == .empty
-                        if !isBounded, !isRefuted {
+                        if !isBounded, !isRefuted, !isWitness || isAccepted(network.unrecorded) {
                             guard isWitness || found.count + 1 <= limits[.solutions] else {
                                 stop = .solutions
                                 

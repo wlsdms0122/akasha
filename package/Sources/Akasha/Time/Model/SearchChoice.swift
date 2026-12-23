@@ -17,6 +17,13 @@ struct SearchChoice: Equatable {
         disjuncts.flatMap { $0.atoms.flatMap(\.nodes) }
     }
     
+    /// The choice of the ways its children are known to hold (`TimeFormula.certain`).
+    var certain: SearchChoice {
+        let known = filter { !$0.isLoose }
+        
+        return SearchChoice(known.disjuncts.map(\.certain), isDefinition: known.isDefinition)
+    }
+    
     // MARK: - Initializer
     init(_ disjuncts: [TimeFormula], isDefinition: Bool) {
         self.disjuncts = disjuncts
