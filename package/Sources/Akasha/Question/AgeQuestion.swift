@@ -5,9 +5,6 @@
 
 /// `age`: the entity's ages at an anchor's point or a time, joined over the stages the reading may mean there, `null`
 /// where none may.
-///
-/// Each stage's ages are taken over every history, not only those where the reading means that stage, so where the
-/// stages leave the age open they may be wider than the exact ones.
 struct AgeQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -34,8 +31,8 @@ struct AgeQuestion: Question {
             var ages: AgeRange?
             if let placed {
                 let history = placed.world.history.reading(in: branch)
-                let ranges = reading.stages(in: history, at: placed.point).compactMap { key in
-                    history.ages(of: key, at: placed.point)
+                let ranges = reading.stages(in: history, at: placed.point).compactMap { key, held in
+                    held.ages(of: key, at: placed.point)
                 }
                 ages = ranges.first.map { first in ranges.dropFirst().reduce(first) { $0.joined(with: $1) } }
             }

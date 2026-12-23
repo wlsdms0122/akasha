@@ -56,13 +56,13 @@ struct EntityReading {
         return (world: marked, point: .event(id, .start))
     }
     
-    /// The stages, read in the branch of `history`, that the reading may mean at `point` and that may hold it in some
-    /// history: the one `stage` names where it is in the branch, or else any of the entity's there.
-    func stages(in history: History, at point: TimePoint) -> [StageKey] {
+    /// The stages, read in the branch of `history`, that the reading may mean at `point`, the one `stage` names where
+    /// it is in the branch, or else any of the entity's there, each with the histories in which it holds the point.
+    func stages(in history: History, at point: TimePoint) -> [(key: StageKey, held: History)] {
         guard let node = history.node(of: point) else { return [] }
         
-        return history.map.stages(meant: entity, stage: stage, at: nil).filter { key in
-            history.mayHold(key, from: node, to: node)
+        return history.map.stages(meant: entity, stage: stage, at: nil).compactMap { key in
+            history.holding(key, at: node).map { (key: key, held: $0) }
         }
     }
     

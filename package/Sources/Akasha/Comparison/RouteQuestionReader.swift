@@ -31,7 +31,7 @@ struct RouteQuestionReader {
         for entity in history.stays.entities {
             for key in history.map.stages(meant: entity, stage: nil, at: nil) {
                 let stays = history.stays.stays(of: key, in: history.map)
-                let fixed = stays.indices.filter { stages(of: stays[$0], in: history) == [key] }
+                let fixed = stays.indices.filter { history.meanings(of: stays[$0].reference).map(\.key) == [key] }
                 let moves = stays.filter(\.isExplained).map(Whereabout.init)
                 for (position, firstIndex) in fixed.enumerated() {
                     for secondIndex in fixed[(position + 1)...] {
@@ -183,13 +183,6 @@ struct RouteQuestionReader {
         let ends = places.filter { containment.contains($0, other) && !containment.contains($0, place) }
         
         return ends.compactMap { reached[$0] }.min { isBelow($0, $1) }
-    }
-    
-    /// The stages the stay's reference may mean in the branch read that may hold it.
-    private func stages(of stay: Stay, in history: History) -> [StageKey] {
-        history.map.stages(meant: stay.entity, stage: stay.stage, at: stay.event).filter { key in
-            history.mayHold(key, from: stay.from, to: stay.to)
-        }
     }
     
     /// The most time between the two stays over the histories: the greatest of 0 and the distance from the end of

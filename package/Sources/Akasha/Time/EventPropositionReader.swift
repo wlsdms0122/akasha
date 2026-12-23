@@ -3,10 +3,9 @@
 //  Akasha
 //
 
-/// Reads `did` and `says` in `branch`. With `stage`, which stage each entry or effect means is a choice each constraint
-/// reads on its own. Of an event with `others`, `did` of an entity none of its entries has is the history's choice
-/// (`ChoiceTable`), which holds only together with an instant of the event at which the stage is located at the event's
-/// place, and fails freely.
+/// Reads `did` and `says` in `branch`. Of an event with `others`, `did` of an entity none of its entries has is the
+/// history's choice (`ChoiceTable`), which holds only together with an instant of the event at which the stage is
+/// located at the event's place, and fails freely.
 struct EventPropositionReader {
     // MARK: - Property
     private let events: [String: Event]
@@ -72,8 +71,6 @@ struct EventPropositionReader {
         guard event.holds(in: branch) else { return [constant(false, isNegated: isNegated)] }
         guard let entity else { return [constant(true, isNegated: isNegated)] }
         
-        let start = table.node(.event(id, .start))
-        let end = table.node(.event(id, .end))
         let participants = event.participants ?? []
         if event.hasOthers, !participants.contains(where: { $0.entity == entity }) {
             return taking(entity, stage: stage, event: id, place: event.place, role: role, isNegated: isNegated)
@@ -86,11 +83,7 @@ struct EventPropositionReader {
             
             means.append(stageReader.meaning(
                 StageKey(entity: entity, start: stage),
-                by: entity,
-                named: participant.stage,
-                at: id,
-                from: participant.from == nil ? start : table.node(.entry(id, index: index, .start)),
-                to: participant.to == nil ? end : table.node(.entry(id, index: index, .end)),
+                by: EventReference(participant, at: index, in: id, table: table),
                 isHeld: true,
                 isNegated: isNegated
             ))
@@ -138,20 +131,14 @@ struct EventPropositionReader {
         guard let event = events[id] else { return .unknown }
         guard event.holds(in: branch) else { return constant(false, isNegated: isNegated) }
         
-        let start = table.node(.event(id, .start))
-        let end = table.node(.event(id, .end))
         var means: [TimeConstraint] = []
-        for effect in event.effects ?? [] {
+        for (index, effect) in (event.effects ?? []).enumerated() {
             guard case let .says(speaker, named, _, claim) = effect, speaker == entity, claim == that else { continue }
             guard let stage else { return constant(true, isNegated: isNegated) }
             
             means.append(stageReader.meaning(
                 StageKey(entity: entity, start: stage),
-                by: entity,
-                named: named,
-                at: id,
-                from: start,
-                to: end,
+                by: EventReference(entity: entity, stage: named, effect: index, in: id, table: table),
                 isHeld: false,
                 isNegated: isNegated
             ))
