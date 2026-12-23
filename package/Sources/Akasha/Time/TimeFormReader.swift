@@ -1149,16 +1149,46 @@ struct TimeFormReader {
         
         let target = table.makeNode()
         let granule = following(target, in: granularity, origin: origin)
-        let step = GranuleStep.placement(granularity, keys: measure.keys, direction: direction)
+        let step = step(placing: measure.keys, in: granularity, direction)
         let isAfter = direction == .after
         let atoms = granule.atoms + [
             .alignment(node: target, origin: origin, granularity),
-            .step(from: start, to: target, origin: origin, step),
+            step.map { .step(from: start, to: target, origin: origin, $0) } ?? .unknown,
             .difference(from: start, to: target, most: Bound(isAfter ? most : -least)),
             .difference(from: target, to: start, most: Bound(isAfter ? -least : most))
         ]
         
         return HeldGranule(start: target, end: granule.end, atoms: atoms)
+    }
+    
+    /// The placement of `keys` from the starts of `granularity`. A number past its parent's last goes back to that
+    /// last, so where a finer number is kept under it, the granule placed moves back as the start moves on: it is then
+    /// given in pieces, one for each class of the granules of the deepest unit where that may be
+    /// (`SpanPlacement.classes(at:)`); `nil` where they are not read within the limits.
+    private func step(
+        placing keys: [SpanKey],
+        in granularity: Granularity,
+        _ direction: TimeDirection
+    ) -> GranuleStep? {
+        let grid = granularity.grid
+        guard
+            let first = keys.first(where: { $0.count != 0 }),
+            let level = grid.varyingLevel(after: first.level, before: granularity.unit.level)
+        else {
+            return .placement(granularity, keys: keys, direction: direction)
+        }
+        
+        let coarse = SpanPlacement(grid: grid, keys: keys.filter { $0.level <= level }, direction: direction)
+        guard let classes = coarse.classes(at: level) else { return nil }
+        guard classes.count > 1 else { return .placement(granularity, keys: keys, direction: direction) }
+        
+        return .pieces(classes.map { runs in
+            .placement(
+                Granularity(grid: grid, unit: granularity.unit, runs: runs),
+                keys: keys,
+                direction: direction
+            )
+        })
     }
     
     /// The window of a part list in a granule of `unit`, `length` long where known: each part but the last narrows

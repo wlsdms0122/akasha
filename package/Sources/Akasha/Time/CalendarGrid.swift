@@ -93,6 +93,19 @@ struct CalendarGrid: Equatable {
         return repeating
     }
     
+    /// The deepest unit after `level` and before `unit` that counts its granules by their parent's number, so that a
+    /// number kept from one parent may be past the last of another; `nil` where every one counts by one count.
+    func varyingLevel(after level: Int, before unit: Int) -> Int? {
+        (0..<unit).last { $0 > level && isCountedByParent($0) }
+    }
+    
+    /// Whether the unit at `level` counts its granules by their parent's number.
+    func isCountedByParent(_ level: Int) -> Bool {
+        guard level < levelCount, case .byParent? = calendar.units[level].per else { return false }
+        
+        return true
+    }
+    
     /// The fewest granules of `level` after which they repeat: each granule holds as many children as the one that
     /// many after it, and its children and all below them follow from how many it holds, a count being read by the
     /// number inside the parent. Where they differ, the next unit counts by parent, so `level` has one count, every

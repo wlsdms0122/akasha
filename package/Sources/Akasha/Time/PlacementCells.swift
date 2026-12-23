@@ -35,7 +35,7 @@ struct PlacementCells {
         var points = [Array(repeating: BigInteger(0), count: level + 1)]
         var runs: [Int] = []
         for current in stride(from: repeating + 1, through: fixed, by: 1) {
-            guard isCountedByParent(current + 1) else {
+            guard grid.isCountedByParent(current + 1) else {
                 runs.append(current)
                 continue
             }
@@ -129,13 +129,6 @@ struct PlacementCells {
         }
         
         return shifts
-    }
-    
-    /// Whether the unit at `level` counts its granules by their parent's number.
-    private func isCountedByParent(_ level: Int) -> Bool {
-        guard level < grid.levelCount, case .byParent? = grid.calendar.units[level].per else { return false }
-        
-        return true
     }
     
     private static func replacing(_ level: Int, of positions: [BigInteger], with number: BigInteger) -> [BigInteger] {
