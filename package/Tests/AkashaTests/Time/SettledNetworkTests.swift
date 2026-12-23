@@ -115,6 +115,38 @@ struct SettledNetworkTests {
         #expect(distance == DistanceRange(least: Bound(0), most: Bound(3, isStrict: true)))
     }
     
+    @Test("a distance is the furthest whole instant the network held past it still settles at, in random networks")
+    func reachesAsSettling() throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        var generator = SeededGenerator(seed: 7)
+        let networks = (0..<60).compactMap { _ in
+            let chain = (1..<7).flatMap { node in
+                [(node, node + 1), (node + 1, node)].map { from, to in
+                    let most = BigInteger(Int.random(in: 0...40, using: &generator))
+                    
+                    return TimeAtom.difference(from: from, to: to, most: Bound(most))
+                }
+            }
+            let ends: [TimeAtom] = (1..<8).flatMap { node in
+                [.difference(from: 0, to: node, most: Bound(120)), .difference(from: node, to: 0, most: Bound(0))]
+            }
+            
+            return SettledNetwork(count: 8).settled(chain + ends + [2, 6].map { .alignment(node: $0, origin: 0, days) })
+        }
+        
+        // When
+        let distances = networks.map { sut in sut.distance(from: 1, to: 7).most }
+        
+        // Then
+        let reached = networks.map { network in
+            (-120...120).last { network.settled([.difference(from: 7, to: 1, most: Bound(BigInteger(-$0)))]) != nil }
+        }
+        #expect(networks.count > 20)
+        #expect(zip(distances, reached).allSatisfy { $0 == $1.map { Bound(BigInteger($0)) } })
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// Node 1 lies after node 0 within the bounds `origin` gives, the most and the most back; node 3 is a day start
