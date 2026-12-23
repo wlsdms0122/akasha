@@ -125,6 +125,16 @@ struct PlaceContainment {
         containers[place] ?? []
     }
     
+    /// The places that contain `place` other than itself at every instant of every history, the nearest first: those
+    /// its climb up `within` meets up to the first mover, that mover among them.
+    func fixedContainers(of place: String) -> [String] {
+        guard !movers.contains(place) else { return [] }
+        
+        let chain = containers(of: place)
+        
+        return chain.firstIndex(where: movers.contains).map { Array(chain[...$0]) } ?? chain
+    }
+    
     /// The places that contain `place` other than itself at some instant of some history: those on its `within`
     /// chain, and past each mover on it the places of the mover's stays and what may contain them in turn. Past a
     /// mover a `location` effect moves, whose position may lie anywhere, every other place.
@@ -188,7 +198,7 @@ struct PlaceContainment {
         for (index, other) in places.enumerated() {
             let number = index + 1
             var piece = PlacePiece(run: number...number, mover: nil, isInside: false)
-            if !(skipped?.contains(number) ?? false) {
+            if !skipped.contains(where: { $0.contains(number) }) {
                 switch climb(from: other, to: place) {
                 case .reached:
                     piece = PlacePiece(run: number...number, mover: nil, isInside: true)

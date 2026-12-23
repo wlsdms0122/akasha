@@ -96,6 +96,28 @@ struct Supervaluation {
         }
     }
     
+    /// Whether some history of `branch` has the stay put the entity in `place` at `moment`, the reference to it meaning
+    /// the stay's stage `key` there (`RecordTimeReader.putting(_:of:stage:in:at:in:)`).
+    func outcome(
+        ofPutting stay: Whereabout,
+        of key: StageKey,
+        stage: String?,
+        in place: String,
+        at moment: Moment,
+        in branch: String?
+    ) -> SearchOutcome {
+        reader.scoped {
+            search.outcome(adding: reader.putting(stay, of: key, stage: stage, in: place, at: moment, in: branch))
+        }
+    }
+    
+    /// Whether some history of `branch` has each of the propositions false.
+    func outcome(ofFailing propositions: [Proposition], in branch: String?) -> SearchOutcome {
+        reader.scoped {
+            search.outcome(adding: propositions.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) })
+        }
+    }
+    
     /// Whether some history of `branch` has the trip between the two stays of the stage need no route
     /// (`RecordTimeReader.explaining(_:of:in:)`).
     func outcome(ofExplaining pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {

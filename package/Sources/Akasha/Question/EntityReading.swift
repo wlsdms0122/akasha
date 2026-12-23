@@ -11,8 +11,9 @@ struct EntityReading {
     let entity: String
     let stage: String?
     let moment: Moment
+    /// The world with the view's marks placed.
+    let world: WorldHistory
     
-    private let world: WorldHistory
     /// The marks of the view, already placed in the histories of `world`.
     private let marks: [Mark]
     /// The time as written, where `at` is one.
@@ -39,11 +40,13 @@ struct EntityReading {
     }
     
     // MARK: - Public
-    /// The world whose histories place the point read at, and the point; `nil` where a time allows no instant in any
-    /// history.
-    func placed() -> (world: WorldHistory, point: TimePoint)? {
+    /// The world whose histories place the point read at, those of `world` in which a time allows some instant, with
+    /// the point and the anchor that names it; `nil` where a time allows none in any history.
+    func placed() -> (world: WorldHistory, point: TimePoint, moment: Moment)? {
         if case let .anchor(anchor) = moment {
-            return (world: world, point: .event(anchor.event, anchor.point == .start ? .start : .end))
+            let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
+            
+            return (world: world, point: point, moment: moment)
         }
         guard let time else { return nil }
         
@@ -53,7 +56,7 @@ struct EntityReading {
             return nil
         }
         
-        return (world: marked, point: .event(id, .start))
+        return (world: marked, point: .event(id, .start), moment: .anchor(Anchor(event: id, point: .start)))
     }
     
     /// The stages, read in the branch of `history`, that the reading may mean at `point`, the one `stage` names where

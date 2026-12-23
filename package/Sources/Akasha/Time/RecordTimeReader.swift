@@ -154,6 +154,21 @@ struct RecordTimeReader {
         (whereaboutsReaders[branch]?.travelling(pair, of: key, isNegated: isNegated) ?? [.unknown]).map(map.reading)
     }
     
+    /// Where the stay is what puts the entity in `place` at `moment`, read in `branch`
+    /// (`WhereaboutsReader.putting(_:of:stage:in:at:)`); `.unknown` where it is not read.
+    func putting(
+        _ stay: Whereabout,
+        of key: StageKey,
+        stage: String?,
+        in place: String,
+        at moment: Moment,
+        in branch: String?
+    ) -> [TimeConstraint] {
+        let reader = whereaboutsReaders[branch]
+        
+        return (reader?.putting(stay, of: key, stage: stage, in: place, at: moment) ?? [.unknown]).map(map.reading)
+    }
+    
     /// Where the trip between the two stays of the stage needs no route, read in `branch`
     /// (`WhereaboutsReader.explaining(_:of:)`); `.unknown` where it is not read.
     func explaining(_ pair: StayPair, of key: StageKey, in branch: String?) -> [TimeConstraint] {
