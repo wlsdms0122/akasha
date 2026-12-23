@@ -5,8 +5,9 @@
 
 import Synchronization
 
-/// The resource limits one command works under: the value of each limit, and the limits some work stopped at, which the
-/// command's output names as `limits_reached`.
+/// The resource limits one command works under: the value of each limit, the limits some work stopped at, which the
+/// command's output names as `limits_reached`, and the answers of the searches run under them, as a search's answer
+/// depends on them.
 final class ResourceLimits: Sendable {
     // MARK: - Property
     // The limits of the work running now. A command sets its own for all the work it does.
@@ -14,6 +15,8 @@ final class ResourceLimits: Sendable {
     
     private let values: [ResourceLimit: Int]
     private let hits = Mutex<Set<ResourceLimit>>([])
+    /// By the type of the problems, the `ProblemMemo` of those solved.
+    private let memos = Mutex<[ObjectIdentifier: any Sendable]>([:])
     
     /// The limits some work stopped at, in ascending order of their names; empty where no work stopped.
     var reached: [ResourceLimit] {
@@ -27,7 +30,7 @@ final class ResourceLimits: Sendable {
     }
     
     // MARK: - Public
-    /// The same limits, with no work stopped at any of them yet.
+    /// The same limits, with no work stopped at any of them and no search answered yet.
     var renewed: ResourceLimits {
         ResourceLimits(values)
     }
@@ -50,6 +53,24 @@ final class ResourceLimits: Sendable {
         }
         
         return true
+    }
+    
+    /// The answer of `problem` under these limits, which are the current ones: solved the first time it is asked for,
+    /// when each limit its search stops at is recorded.
+    func answer<Problem: SearchProblem>(to problem: Problem) -> Problem.Answer {
+        let memo = memos.withLock { memos in
+            let key = ObjectIdentifier(Problem.self)
+            if let memo = memos[key] as? ProblemMemo<Problem> {
+                return memo
+            }
+            
+            let memo = ProblemMemo<Problem>()
+            memos[key] = memo
+            
+            return memo
+        }
+        
+        return memo.answer(to: problem)
     }
     
     /// Records that work stopped at each of `limits`.

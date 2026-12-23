@@ -5,7 +5,7 @@
 
 /// A unit whose granules a point may be held to: a unit of the chain by its level, or a cycle of `per` granules of
 /// the chain unit at `level`, one of which begins at that unit's granule `startIndex`.
-enum GridUnit: Equatable {
+enum GridUnit: Hashable {
     // MARK: - Property
     case chain(level: Int)
     case cycle(level: Int, per: BigInteger, startIndex: BigInteger)

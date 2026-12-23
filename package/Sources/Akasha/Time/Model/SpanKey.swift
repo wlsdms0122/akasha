@@ -4,7 +4,7 @@
 //
 
 /// One key of a span as granules of a chain unit: a cycle's key counts `per` granules of its unit for each cycle.
-struct SpanKey: Equatable {
+struct SpanKey: Hashable {
     // MARK: - Property
     let level: Int
     let count: BigInteger

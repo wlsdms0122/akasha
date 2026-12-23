@@ -5,7 +5,7 @@
 
 /// A time constraint: a formula of atoms kept as written. Choosing among the ways a disjunction can hold is the
 /// search's work (`TimeNetwork`), so building one never multiplies them out.
-struct TimeConstraint: Sendable {
+struct TimeConstraint: Hashable, Sendable {
     // MARK: - Property
     let formula: TimeFormula
     /// The nodes it defines, where it is a definition: a disjunction whose first child reads them alone, nodes that

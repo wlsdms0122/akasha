@@ -8,7 +8,7 @@ import Synchronization
 /// The tightest bound between every two nodes that a set of bounds gives over every path (a minimal simple temporal
 /// network), so a new bound closes only the rows and columns it shortens. Changes can be recorded and undone, so a
 /// search can settle branches onto one matrix instead of a copy for each.
-struct DistanceMatrix: DistanceBounds {
+struct DistanceMatrix: DistanceBounds, Hashable {
     // MARK: - Property
     private static let unbounded: UInt8 = 0
     private static let bounded: UInt8 = 1
@@ -101,6 +101,16 @@ struct DistanceMatrix: DistanceBounds {
     }
     
     // MARK: - Public
+    /// Whether both hold the same bounds, whatever changes either records.
+    static func == (matrix: DistanceMatrix, other: DistanceMatrix) -> Bool {
+        matrix.count == other.count && matrix.values == other.values && matrix.kinds == other.kinds
+            && matrix.wideValues == other.wideValues
+    }
+    
+    func hash(into hasher: inout Hasher) {
+        values.withUnsafeBytes { hasher.combine(bytes: $0) }
+    }
+    
     func most(from: Int, to: Int) -> Bound? {
         cell(at: from * count + to)
     }
@@ -157,6 +167,48 @@ struct DistanceMatrix: DistanceBounds {
                 if kinds[source] & DistanceMatrix.wide != 0 {
                     matrix.wideValues[index] = wideValues[source]
                 }
+            }
+        }
+        
+        return matrix
+    }
+    
+    /// The border that adds `nodes` to the bounds projected onto `core`, each node numbered by its place there and
+    /// those of `core` first.
+    func border(of nodes: [Int], around core: [Int]) -> MatrixBorder {
+        let held = core + nodes
+        var values: [Int] = []
+        var kinds: [UInt8] = []
+        var wideValues: [Int: BigInteger] = [:]
+        values.reserveCapacity(held.count * held.count - core.count * core.count)
+        kinds.reserveCapacity(held.count * held.count - core.count * core.count)
+        for (row, from) in held.enumerated() {
+            for to in held[(row < core.count ? core.count : 0)...] {
+                let source = from * count + to
+                if self.kinds[source] & DistanceMatrix.wide != 0 {
+                    wideValues[values.count] = self.wideValues[source]
+                }
+                values.append(self.values[source])
+                kinds.append(self.kinds[source])
+            }
+        }
+        
+        return MatrixBorder(count: nodes.count, values: values, kinds: kinds, wideValues: wideValues)
+    }
+    
+    /// The same bounds with the nodes of `border` more, recording none.
+    func bordered(by border: MatrixBorder) -> DistanceMatrix {
+        var matrix = owned(growingBy: border.count)
+        var position = 0
+        for row in 0..<matrix.count {
+            for column in (row < count ? count : 0)..<matrix.count {
+                let index = row * matrix.count + column
+                matrix.values[index] = border.values[position]
+                matrix.kinds[index] = border.kinds[position]
+                if border.kinds[position] & DistanceMatrix.wide != 0 {
+                    matrix.wideValues[index] = border.wideValues[position]
+                }
+                position += 1
             }
         }
         

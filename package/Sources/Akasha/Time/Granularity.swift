@@ -5,7 +5,7 @@
 
 /// The starts of the granules of one unit of a calendar, those `filter` admits where it is given, as instants from
 /// the calendar's start in granules of the reference calendar's last unit. A point held to it lies on one of them.
-struct Granularity: Equatable {
+struct Granularity: Hashable {
     // MARK: - Property
     let grid: CalendarGrid
     let unit: GridUnit
@@ -32,6 +32,12 @@ struct Granularity: Equatable {
     }
     
     // MARK: - Public
+    /// By its unit and filter alone, as a world's granularities differ in little else.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(unit)
+        hasher.combine(filter)
+    }
+    
     /// The shortest and the longest of its granules, in reference granules. A cycle's are `per` times its unit's,
     /// which bound it where its unit's granules differ.
     func lengths() -> ClosedRange<BigInteger> {

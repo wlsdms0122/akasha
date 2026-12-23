@@ -27,10 +27,9 @@ struct ComponentProjectionTests {
         // When
         let outcomes = cases.map { records, added in
             let whole = TimeNetwork(nodeCount: 9, constraints: records)
-            let read = added.flatMap(\.nodes)
-            let sut = whole.projected(by: whole.projections, onto: read)
+            let sut = whole.projections
             
-            return (whole: whole.adding(added).outcome, projected: sut.adding(added).outcome)
+            return (whole: whole.adding(added).outcome, projected: whole.outcome(adding: added, by: sut))
         }
         
         // Then
@@ -54,11 +53,11 @@ struct ComponentProjectionTests {
         let sut = try #require(ComponentProjection(of: network))
         
         // When
-        let projected = sut.network(onto: [5, 2])
+        let projected = sut.component(onto: [5, 2])
         
         // Then
         #expect(projected.nodes == [0, 2, 5])
-        #expect(projected.network.root?.matrix.most(from: 1, to: 2) == Bound(15))
+        #expect(projected.component.network.root?.matrix.most(from: 1, to: 2) == Bound(15))
     }
     
     // MARK: - Public

@@ -6,7 +6,7 @@
 /// How far one point lies after another over the histories the records allow, as a length is written: `least` the
 /// greatest number no distance is below and `most` the least none is above, each strict where no history reaches it,
 /// `nil` where unbounded on that side.
-struct DistanceRange: Equatable {
+struct DistanceRange: Hashable {
     // MARK: - Property
     let least: Bound?
     let most: Bound?

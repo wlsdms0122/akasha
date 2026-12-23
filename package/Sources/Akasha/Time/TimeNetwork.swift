@@ -50,6 +50,23 @@ struct TimeNetwork {
         self = empty.joining(constraints, nodeCount: nodeCount)
     }
     
+    /// The network of separate components, their nodes numbered one component after another, node 0 being 0 in each,
+    /// with any node up to `nodeCount` in none.
+    init(nodeCount: Int, components: [ComponentNetwork]) {
+        var count = 1
+        let members = components.map { component in
+            defer { count += component.nodeCount - 1 }
+            
+            return [0] + (count..<count + component.nodeCount - 1)
+        }
+        
+        self.init(
+            nodeCount: nodeCount,
+            nodes: ComponentNodes(members: members, nodeCount: nodeCount),
+            components: components
+        )
+    }
+    
     private init(nodeCount: Int, nodes: ComponentNodes, components: [ComponentNetwork]) {
         self.nodeCount = nodeCount
         self.nodes = nodes
@@ -123,25 +140,60 @@ struct TimeNetwork {
         return (outcome: .found, placement: Placement(count: nodeCount, joining: placements))
     }
     
-    /// The network with each component that holds any of `read` projected by its projection of `projections` onto those
-    /// of them it holds. Constraints that read no other of its nodes leave a placement added to it exactly where they
-    /// leave one added to this network.
-    func projected(by projections: [ComponentProjection?], onto read: [Int]) -> TimeNetwork {
-        var members = nodes.members
-        var networks = components
-        for component in nodes.components(holding: read) {
-            guard let projection = projections[component] else { continue }
+    /// The outcome of the network with the constraints added, searched over the components they read alone, each
+    /// projected by its projection of `projections` onto the nodes they read (`PlacementProblem`), beside the outcome
+    /// of every other component. Constraints that read no other node of a component leave a placement added to its
+    /// projection exactly where they leave one added to it.
+    func outcome(adding constraints: [TimeConstraint], by projections: [ComponentProjection?]) -> SearchOutcome {
+        let reached = nodes.components(holding: constraints.flatMap { $0.nodes + $0.defined })
+        var outcomes: [SearchOutcome] = []
+        for (index, component) in components.enumerated() where !reached.contains(index) {
+            let outcome = component.outcome
+            guard outcome != .empty else { return .empty }
             
-            let places = read.compactMap { nodes.place(of: $0) }.filter { $0.component == component }
-            let (held, network) = projection.network(onto: places.map(\.node))
-            members[component] = held.map { nodes.members[component][$0] }
-            networks[component] = network
+            outcomes.append(outcome)
         }
         
-        return TimeNetwork(
-            nodeCount: nodeCount,
-            nodes: ComponentNodes(members: members, nodeCount: nodeCount),
-            components: networks
+        let problem = problem(adding: constraints, by: projections)
+        outcomes.append(ResourceLimits.current.answer(to: problem))
+        
+        return SearchOutcome(allOf: outcomes)
+    }
+    
+    /// The search for a placement of the components the constraints read with them added, each component projected by
+    /// its projection of `projections` onto the nodes they read. The nodes in no component are numbered after theirs,
+    /// those of this network ascending and then the others in the order they are first read, as `adding(_:)` numbers
+    /// them.
+    func problem(adding constraints: [TimeConstraint], by projections: [ComponentProjection?]) -> PlacementProblem {
+        let read = constraints.flatMap { $0.nodes + $0.defined }
+        var count = 1
+        var numbers: [Int: Int] = [:]
+        var parts: [ProjectedComponent] = []
+        for component in nodes.components(holding: read) {
+            let members = nodes.members[component]
+            let places = read.compactMap { nodes.place(of: $0) }.filter { $0.component == component }
+            let part = projections[component]?.component(onto: places.map(\.node))
+                ?? (nodes: Array(members.indices), component: ProjectedComponent(core: components[component]))
+            for node in part.nodes.dropFirst() {
+                numbers[members[node]] = count
+                count += 1
+            }
+            parts.append(part.component)
+        }
+        for node in Set(read.filter { $0 != 0 && $0 < nodeCount && numbers[$0] == nil }).sorted() {
+            numbers[node] = count
+            count += 1
+        }
+        var next = count
+        for node in read where node >= nodeCount && numbers[node] == nil {
+            numbers[node] = next
+            next += 1
+        }
+        
+        return PlacementProblem(
+            nodeCount: count,
+            components: parts,
+            constraints: constraints.map { $0.renumbered(numbers) }
         )
     }
     
