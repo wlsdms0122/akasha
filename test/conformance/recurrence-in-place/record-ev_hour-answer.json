@@ -1,0 +1,28 @@
+{
+  "end": {
+    "earliest": {
+      "day": 5,
+      "hour": 7,
+      "year": 1
+    },
+    "latest": null
+  },
+  "record": {
+    "id": "ev_hour",
+    "occurrence_of": "rc_hour",
+    "summary": "s",
+    "type": "event"
+  },
+  "start": {
+    "earliest": {
+      "day": 5,
+      "hour": 7,
+      "year": 1
+    },
+    "latest": {
+      "day": 5,
+      "hour": 7,
+      "year": 1
+    }
+  }
+}

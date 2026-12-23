@@ -1,0 +1,69 @@
+{
+ "rationale": "one occurrence of each, and one placed by nothing else",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_day",
+    "summary": "s",
+    "occurrence_of": "rc_day"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hour",
+    "summary": "s",
+    "occurrence_of": "rc_hour"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_on_day",
+    "summary": "s",
+    "occurrence_of": "rc_day",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 5,
+      "hour": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "s",
+    "occurrence_of": "rc_widening",
+    "time": {
+     "at": {
+      "year": 3,
+      "day": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in_year",
+    "summary": "s",
+    "occurrence_of": "rc_year",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 9
+     }
+    }
+   }
+  }
+ ]
+}
