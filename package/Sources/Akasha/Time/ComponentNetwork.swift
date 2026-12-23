@@ -214,9 +214,9 @@ struct ComponentNetwork: Hashable {
         }
     }
     
-    /// The network under each choice of children that leaves a placement. A search that finds more than
-    /// `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one found, so
-    /// the network without the choices, which holds in every placement, then holds them all with those found.
+    /// The network under each choice of children the bounds leave open that leaves a placement. A search that finds
+    /// more than `solutions` of them, or stops, leaves choices unvisited whose placements may lie outside every one
+    /// found, so the network without the choices, which holds in every placement, then holds them all with those found.
     func solutions() -> ComponentSolutions {
         let (found, stop) = searched(isWitness: false)
         
@@ -231,9 +231,9 @@ struct ComponentNetwork: Hashable {
         return (solutions: solutions(of: found, stop: stop), outcome: outcome)
     }
     
-    /// Every solution, each the network under one choice of children that leaves a placement, whose placements
-    /// together are exactly the network's on every node but the defined nodes, where it holds differences alone;
-    /// `nil` where the search finds more than `solutions` of them or stops, as it then leaves choices unvisited.
+    /// Every solution, each the network under one choice of the children left open that leaves a placement, whose
+    /// placements together are exactly the network's on every node but the defined nodes, where it holds differences
+    /// alone; `nil` where the search finds more than `solutions` of them or stops, as choices are then left unvisited.
     func exhaustiveSolutions() -> ComponentSolutions? {
         let (found, stop) = searched(isWitness: false)
         if let stop {
@@ -555,7 +555,7 @@ struct ComponentNetwork: Hashable {
                 }
                 
                 visits += 1
-                if propagate(&network, choices: &open, agenda: &agenda, isWitness: isWitness) {
+                if propagate(&network, choices: &open, agenda: &agenda) {
                     if let slot = open.firstFewest(allowsDefinitions: isWitness) {
                         // A child that holds `.unknown` in every way places no proof, so the others are tried first.
                         let disjuncts = open.choice(at: slot).disjuncts
@@ -631,15 +631,14 @@ struct ComponentNetwork: Hashable {
     }
     
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
-    /// disjunctions added as choices, until none is; also drops each definition, and with `isWitness` each choice, one
-    /// of whose children the bounds meet. `false` where a choice is left with no child or settling leaves no placement,
-    /// with the network and the choices then part changed. A choice checked where no cell its check reads has changed
-    /// since is kept as it is, unchecked.
+    /// disjunctions added as choices, until none is; also drops each choice one of whose children the bounds meet, as
+    /// every placement within them then meets it. `false` where a choice is left with no child or settling leaves no
+    /// placement, with the network and the choices then part changed. A choice checked where no cell its check reads
+    /// has changed since is kept as it is, unchecked.
     private func propagate(
         _ network: inout SettledNetwork,
         choices: inout TrailedChoices,
-        agenda: inout ChoiceAgenda,
-        isWitness: Bool
+        agenda: inout ChoiceAgenda
     ) -> Bool {
         while true {
             // Each check reads cells of the bounds alone, so where none has changed, it would keep it as it is.
@@ -649,8 +648,7 @@ struct ComponentNetwork: Hashable {
             var opened: [SearchChoice] = []
             for slot in due {
                 let choice = choices.choice(at: slot)
-                let isDropped = isWitness || choice.isDefinition
-                if isDropped, choice.disjuncts.contains(where: { Self.isMet($0, in: network.matrix) }) {
+                if choice.disjuncts.contains(where: { Self.isMet($0, in: network.matrix) }) {
                     choices.remove(at: slot)
                     continue
                 }
@@ -672,7 +670,7 @@ struct ComponentNetwork: Hashable {
                     
                 default:
                     let number = choices.number(at: slot)
-                        ?? agenda.track(kept, isDropped: isDropped, in: network.matrix)
+                        ?? agenda.track(kept, in: network.matrix)
                     choices.keep(kept, number: number, at: slot)
                 }
             }

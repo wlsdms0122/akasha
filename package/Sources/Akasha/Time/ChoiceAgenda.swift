@@ -71,16 +71,14 @@ struct ChoiceAgenda {
     }
     
     /// Tracks the choice under a new number, read by each cell its check reads in `ComponentNetwork.propagate`:
-    /// whether each child is allowed, and with `isDropped`, whether one is met.
-    mutating func track(_ choice: SearchChoice, isDropped: Bool, in matrix: DistanceMatrix) -> Int {
+    /// whether each child is allowed, and whether one is met.
+    mutating func track(_ choice: SearchChoice, in matrix: DistanceMatrix) -> Int {
         let number = stamps.count
         stamps.append(0)
         var cells: [Int] = []
         for disjunct in choice.disjuncts {
             Self.appendAllowedReads(of: disjunct, in: matrix, to: &cells)
-            if isDropped {
-                Self.appendMetReads(of: disjunct, in: matrix, to: &cells)
-            }
+            Self.appendMetReads(of: disjunct, in: matrix, to: &cells)
         }
         cells.sort()
         for (position, cell) in cells.enumerated() where position == 0 || cells[position - 1] != cell {
