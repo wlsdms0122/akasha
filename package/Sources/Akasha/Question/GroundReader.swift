@@ -381,7 +381,7 @@ struct GroundReader {
         // A position in a place the entity contains is read as in none, which the side then admits too.
         let contained = world.supervaluation.contained(by: entity)
         var found: [JSONValue] = try places.indices
-            .filter { !(contained?.contains($0 + 1) ?? false) }
+            .filter { index in !contained.contains { $0.contains(index + 1) } }
             .filter { try side.admits(ChoiceTable.position(node, in: ($0 + 1)...($0 + 1), isNegated: false)) }
             .map { .string(places[$0]) }
         if try side.admits(ChoiceTable.position(node, in: 1...places.count, isNegated: true)) {

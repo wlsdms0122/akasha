@@ -181,9 +181,9 @@ struct PlaceContainment {
     }
     
     /// The numbered places in runs that `place` contains alike at an instant (`PlacePiece`), in the order of their
-    /// numbers; the places `excluded` contains in its tree lie out of it.
+    /// numbers; the places `excluded` contains with no mover between (`fixedRuns(of:)`) lie out of it.
     func pieces(of place: String, excluding excluded: String?) -> [PlacePiece] {
-        let skipped = excluded.flatMap { runs[$0] }
+        let skipped = excluded.map(fixedRuns) ?? []
         var pieces: [PlacePiece] = []
         for (index, other) in places.enumerated() {
             let number = index + 1

@@ -38,8 +38,8 @@ struct Supervaluation {
     }
     
     // MARK: - Public
-    /// The numbers of the places a mover contains, itself among them (`RecordTimeReader.contained(by:)`).
-    func contained(by mover: String) -> ClosedRange<Int>? {
+    /// The runs of numbers of the places a mover contains whatever moves (`RecordTimeReader.contained(by:)`).
+    func contained(by mover: String) -> [ClosedRange<Int>] {
         reader.contained(by: mover)
     }
     
