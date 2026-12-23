@@ -287,20 +287,12 @@ struct RecordTimeReader {
         }
     }
     
-    /// The constraints `reading(_:isNegated:in:)` gives, with the truth of the proposition in `branch` where every
-    /// reading of it shares one (`ChoiceTable.truth(of:isNegated:)`).
-    private func proposition(_ proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
-        let truth = choices.reading(in: branch).truth(of: proposition, isNegated: isNegated)
-        
-        return (truth.map { [$0] } ?? []) + reading(proposition, isNegated: isNegated, in: branch)
-    }
-    
     /// The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
     /// `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
     /// every branch. Outside a window is one of several alternatives. Each set of constraints holds in every history
     /// where the proposition holds, or fails where negated; a condition the atoms cannot state is carried as
     /// `.unknown`, so a placement found does not prove such a history.
-    private func reading(_ proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
+    private func proposition(_ proposition: Proposition, isNegated: Bool, in branch: String?) -> [TimeConstraint] {
         switch proposition {
         case let .when(point, time):
             let node = reader.node(of: point)

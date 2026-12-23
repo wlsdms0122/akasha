@@ -5,15 +5,19 @@
 
 /// The pick node of each reference that may mean more than one stage, made when first read, so every reading of the
 /// reference reads one node: of a reference in an event, by the event and where its record writes it, and of the
-/// references read at an instant, one for the entity there. A class, as every reader of one world adds to one table; a
-/// search drops the picks at instants it makes (`scoped(_:)`).
+/// references read at an instant, one for the entity there, which meets each rule of a proposition that fails over a
+/// window, made before or after it. A class, as every reader of one world adds to one table; a search drops the picks
+/// at instants and the rules it makes (`scoped(_:)`).
 final class StagePickTable {
     // MARK: - Property
     private let table: PointTable
     /// By event and then the reference's JSON Pointer in the event's record.
     private var nodes: [String: [String: Int]] = [:]
-    /// By branch and entity, the pick at each instant read so far, each where it agrees with those before it.
+    /// By branch and entity, the pick at each instant read so far, each where it agrees with those before it and meets
+    /// the rules made before it.
     private var picks: [String?: [String: [(instant: Int, node: Int, agreement: TimeConstraint)]]] = [:]
+    /// By branch, in the order made.
+    private var rules: [String?: [WindowRule]] = [:]
     
     // MARK: - Initializer
     init(table: PointTable) {
@@ -33,7 +37,8 @@ final class StagePickTable {
     }
     
     /// The node of the stage a reference to `entity` without `stage` means in `branch` at the instant `instant`, where
-    /// it agrees with each pick of the entity read there before it, as a history picks one stage at one instant.
+    /// it agrees with each pick of the entity read there before it, as a history picks one stage at one instant, and
+    /// meets each rule that reads the entity.
     func node(of entity: String, at instant: Int, in branch: String?) -> (node: Int, agreement: TimeConstraint) {
         let known = picks[branch]?[entity] ?? []
         if let found = known.first(where: { $0.instant == instant }) {
@@ -41,23 +46,43 @@ final class StagePickTable {
         }
         
         let node = table.makeNode()
-        let agreement = known.reduce(TimeConstraint.always) { agreement, other in
+        var agreement = known.reduce(TimeConstraint.always) { agreement, other in
             agreement.and(Self.agreement(instant, node, other.instant, other.node))
         }
         picks[branch, default: [:]][entity, default: []].append((instant: instant, node: node, agreement: agreement))
+        // A rule reads picks too, which find this one, made, before it meets the rules.
+        for rule in rules[branch] ?? [] where rule.entities.contains(entity) {
+            agreement = rule.meeting(instant).constraints.reduce(agreement) { $0.and($1) }
+        }
+        picks[branch]?[entity]?[known.count].agreement = agreement
         
         return (node: node, agreement: agreement)
     }
     
-    /// Whether a pick of the entity is read at an instant of `branch`.
+    /// Whether a pick of the entity is read at an instant of `branch`, or a rule there reads one.
     func isRead(_ entity: String, in branch: String?) -> Bool {
-        picks[branch]?[entity] != nil
+        picks[branch]?[entity] != nil || rules[branch]?.contains { $0.entities.contains(entity) } == true
     }
     
-    /// What `read` gives, the picks at instants it reads made for it alone: the table keeps those made before.
+    /// Makes `rule` bind every pick of its entities in `branch`: a pick read later meets it. The rules made before it,
+    /// and where each pick read so far meets it.
+    func binding(_ rule: WindowRule, in branch: String?) -> (earlier: [WindowRule], met: [DefinitionalForm]) {
+        let earlier = rules[branch] ?? []
+        let known = rule.entities.sorted().flatMap { picks[branch]?[$0] ?? [] }.map(\.instant)
+        rules[branch, default: []].append(rule)
+        var seen = Set<Int>()
+        
+        return (earlier: earlier, met: known.filter { seen.insert($0).inserted }.map(rule.meeting))
+    }
+    
+    /// What `read` gives, the picks at instants it reads and the rules it makes made for it alone: the table keeps
+    /// those made before.
     func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        let outer = picks
-        defer { picks = outer }
+        let outer = (picks: picks, rules: rules)
+        defer {
+            picks = outer.picks
+            rules = outer.rules
+        }
         
         return try read()
     }

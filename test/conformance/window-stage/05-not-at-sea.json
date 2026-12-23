@@ -1,0 +1,25 @@
+{
+ "rationale": "nor is the ferry at sea on day 5, but one of the two ferries is the one of the ride",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_no_sea",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "ferry",
+       "place": "sea",
+       "at": {
+        "at": {
+         "day": 5
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

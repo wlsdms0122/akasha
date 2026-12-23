@@ -9,6 +9,8 @@ final class PointTable {
     // MARK: - Property
     private(set) var count = 1
     private(set) var nodes: [TimePoint: Int] = [:]
+    /// The point of each node that has one.
+    private(set) var points: [Int: TimePoint] = [:]
     
     // MARK: - Initializer
     init() {}
@@ -21,6 +23,7 @@ final class PointTable {
         
         let node = makeNode()
         nodes[point] = node
+        points[node] = point
         
         return node
     }

@@ -1,0 +1,27 @@
+{
+ "rationale": "nor is she angry then: the one of her birth is, so no history is left",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_not_angry",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mira",
+       "key": "mood",
+       "value": "angry"
+      },
+      "at": {
+       "at": {
+        "day": 5
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

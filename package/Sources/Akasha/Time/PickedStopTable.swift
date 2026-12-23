@@ -27,6 +27,12 @@ struct PickedStopTable {
         stops[node].map { TimeConstraint(formula: $0.picked) } ?? .always
     }
     
+    /// Where the stop node lies past every instant: where no stop is picked for its stage, and never for a node not in
+    /// it.
+    func unpicked(_ node: Int) -> TimeConstraint {
+        stops[node].map { TimeConstraint(formula: $0.unpicked) } ?? .never
+    }
+    
     // MARK: - Private
     private func reading(_ formula: TimeFormula) -> TimeFormula {
         switch formula {

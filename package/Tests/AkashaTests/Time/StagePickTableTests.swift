@@ -97,6 +97,48 @@ struct StagePickTableTests {
         #expect(!sut.isRead("joss", in: nil))
     }
     
+    @Test("a rule binds the picks read before and after it, where its truth node is true, and none in the next scope")
+    func bindsPicksByRule() throws {
+        // Given
+        let table = PointTable()
+        let sut = StagePickTable(table: table)
+        let (noon, bell) = (table.makeNode(), table.makeNode())
+        let known = sut.node(of: "mira", at: noon, in: nil).node
+        let stages = ["ev_birth", "ev_arrive"].map { StageKey(entity: "mira", start: $0) }
+        let truth = table.makeNode()
+        // Fails where the pick is the first stage, in a window of every instant.
+        let rule = WindowRule(
+            truth: truth,
+            entities: ["mira"],
+            moment: .anchor(Anchor(event: "ev_noon", point: .start)),
+            window: StageWindow(definitions: [], lowers: [], uppers: []),
+            held: { _ in .none },
+            reader: TimeFormReader(table: table, frames: [:], reference: nil)
+        ) { node in
+            let pick = sut.node(of: "mira", at: node, in: nil).node
+            
+            return DefinitionalForm(TimeConstraint(StagePick(stages: stages, node: pick).picking(stages[0])))
+        }
+        func isFound(_ node: Int, _ constraints: [TimeConstraint], isBinding: Bool) -> Bool {
+            let picked = TimeConstraint(StagePick(stages: stages, node: node).picking(stages[1]))
+            let bound = ChoiceTable.truth(of: truth, isNegated: !isBinding)
+            
+            return TimeNetwork(nodeCount: table.count, constraints: constraints + [picked, bound]).outcome == .found
+        }
+        
+        // When
+        let read = sut.scoped { (met: sut.binding(rule, in: nil).met, later: sut.node(of: "mira", at: bell, in: nil)) }
+        let next = sut.node(of: "mira", at: bell, in: nil)
+        
+        // Then
+        let met = read.met.flatMap(\.constraints)
+        #expect(!isFound(known, met, isBinding: true))
+        #expect(isFound(known, met, isBinding: false))
+        #expect(!isFound(read.later.node, [read.later.agreement], isBinding: true))
+        #expect(isFound(read.later.node, [read.later.agreement], isBinding: false))
+        #expect(isFound(next.node, [next.agreement], isBinding: true))
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

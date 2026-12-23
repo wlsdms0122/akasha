@@ -1,0 +1,25 @@
+{
+ "rationale": "at no instant of day 5 does the mira meant know the lamp, so she is the one of her birth all day",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_no_lamp",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mira",
+       "event": "ev_lamp",
+       "at": {
+        "at": {
+         "day": 5
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

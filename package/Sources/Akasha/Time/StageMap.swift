@@ -62,7 +62,7 @@ struct StageMap {
     /// By the stop's event and then its entity, the pick of the stage the stop belongs to, where it may be one of
     /// several.
     private let stopPicks: [String: [String: StagePick]]
-    private let pickedStops: PickedStopTable
+    let pickedStops: PickedStopTable
     
     /// The readings in `branch`.
     var frames: [StageKey: StageFrame] {
@@ -354,9 +354,15 @@ struct StageMap {
         return (pick: StagePick(stages: stages, node: read.node), agreement: read.agreement)
     }
     
-    /// Whether a record reads the stage a reference to `entity` without `stage` means at an instant.
+    /// Whether a record reads the stage a reference to `entity` without `stage` means at an instant or over a window.
     func isPicked(_ entity: String) -> Bool {
         picks.isRead(entity, in: branch)
+    }
+    
+    /// Makes `rule` bind every pick of its entities in the map's branch (`StagePickTable.binding(_:in:)`): the rules
+    /// before it, and where the picks read so far meet it.
+    func binding(_ rule: WindowRule) -> (earlier: [WindowRule], met: [DefinitionalForm]) {
+        picks.binding(rule, in: branch)
     }
     
     /// The pick of the stage the stop of `entity` in `event` belongs to; none where it may belong to one alone.
@@ -693,21 +699,18 @@ struct StageMap {
     }
     
     /// Where no instant of `window`, read in the stage's reading, or from its origin alone where it is not in the
-    /// stage, has a personal time in the stretch `StageWindow.misses(from:absent:ends:isEndedEarlier:reader:)` reads,
-    /// each form a constraint of its own: that reading over each segment of the stage outside its lived stretches, from
-    /// the segment's origin; and inside each stretch the stage holds, a split of the course that holds no instant of
-    /// the window, the course short of the start before it and at or past an end from it on wherever it holds one.
+    /// stage, has a personal time in `held`, each form a constraint of its own: that reading over each segment of the
+    /// stage outside its lived stretches, from the segment's origin; and inside each stretch the stage holds, a split
+    /// of the course that holds no instant of the window, the course short of the start before it and at or past an end
+    /// from it on wherever it holds one.
     func misses(
         _ window: StageWindow,
         in key: StageKey,
-        from starts: [PersonalPoint?],
-        absent: TimeConstraint,
-        ends: [(reading: PersonalPoint?, given: TimeConstraint)],
-        isEndedEarlier: Bool,
+        _ held: PersonalStretch,
         reader: TimeFormReader
     ) -> [DefinitionalForm] {
         func missed(_ bounded: StageWindow) -> DefinitionalForm {
-            bounded.misses(from: starts, absent: absent, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
+            bounded.misses(held, reader: reader)
         }
         guard let frame = frames[key], !frame.stretches.isEmpty, window.isInStage else { return [missed(window)] }
         
@@ -736,16 +739,16 @@ struct StageMap {
                 before: [(node: split.after.node, isInclusive: false)],
                 from: origins.before
             ).emptiness(reader: reader)
-            let ways = starts.map { start in
+            let ways = held.start.readings.enumerated().map { index, start in
                 var whole = TimeConstraint.never
                 var reached = TimeConstraint.never
-                for end in ends {
+                for end in held.ends(from: index) {
                     let past = end.reading.map { $0.isAtMost(split.after, isStrict: false) } ?? .always
-                    if isEndedEarlier {
-                        whole = whole.or(end.given.and(Self.compare(end.reading, start)))
+                    if held.isEndedEarlier {
+                        whole = whole.or(end.given.and(PersonalPoint.compare(end.reading, start)))
                         reached = reached.or(end.given.and(past))
                     } else {
-                        reached = reached.or(end.given.and(Self.compare(start, end.reading)).and(past))
+                        reached = reached.or(end.given.and(PersonalPoint.compare(start, end.reading)).and(past))
                     }
                 }
                 let short = start.map { split.before.isAtMost($0, isStrict: true) } ?? .never
@@ -754,10 +757,10 @@ struct StageMap {
                     before.or(DefinitionalForm(short)).and(after.or(DefinitionalForm(reached)))
                 )
             }
-            let held = ways.reduce(DefinitionalForm(.never)) { $0.or($1) }
-            let missing = TimeConstraint(formula: Self.any(stretch.pick.missing(key))).or(absent)
+            let read = ways.reduce(DefinitionalForm(.never)) { $0.or($1) }
+            let missing = TimeConstraint(formula: Self.any(stretch.pick.missing(key))).or(held.start.absent)
             let course = DefinitionalForm(TimeConstraint(formula: split.course))
-            forms.append(DefinitionalForm(missing).or(course.and(gap).and(held)))
+            forms.append(DefinitionalForm(window.crossing.or(missing)).or(course.and(gap).and(read)))
         }
         
         return forms
@@ -1039,14 +1042,6 @@ struct StageMap {
         guard ResourceLimits.current.allows(count, within: .stageChoices) else { return nil }
         
         return factors.reduce([[]]) { ways, factor in ways.flatMap { way in factor.map { way + $0 } } }
-    }
-    
-    /// Where `first`'s personal time is at most `second`'s; `nil` is before every point.
-    private static func compare(_ first: PersonalPoint?, _ second: PersonalPoint?) -> TimeConstraint {
-        guard let first else { return .always }
-        guard let second else { return .never }
-        
-        return first.isAtMost(second, isStrict: false)
     }
     
     /// The lines of the graph, each where the stops are picked as one of the choices that give it: always where it is

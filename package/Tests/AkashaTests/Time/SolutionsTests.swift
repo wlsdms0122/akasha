@@ -21,6 +21,27 @@ struct SolutionsTests {
     
     // MARK: - Initializer
     // MARK: - Test
+    @Test("a choice one of whose children the bounds of a branch meet splits none of its solutions")
+    func splitsNoMetChoice() throws {
+        // Given
+        let early = TimeAtom.difference(from: 0, to: 1, most: Bound(5))
+        let late = TimeAtom.difference(from: 1, to: 0, most: Bound(-10))
+        let sut = TimeNetwork(nodeCount: 3, constraints: [
+            TimeConstraint(alternatives: [[early], [late]]),
+            // Where node 1 is early, its first child holds already.
+            TimeConstraint(alternatives: [
+                [.difference(from: 0, to: 1, most: Bound(8))],
+                [.difference(from: 0, to: 2, most: Bound(3))]
+            ])
+        ])
+        
+        // When
+        let solutions = try #require(sut.exhaustiveSolutions()?.found(over: [1, 2]))
+        
+        // Then
+        #expect(solutions.count == 2)
+    }
+    
     @Test("components are searched each on its own, so their solutions count apart against the limit")
     func componentsCountApart() throws {
         // Given

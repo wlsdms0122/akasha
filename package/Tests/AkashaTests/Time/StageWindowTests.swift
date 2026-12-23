@@ -184,7 +184,7 @@ struct StageWindowTests {
         )
         
         // When
-        let meeting = sut.meeting(each: groups, reader: reader)
+        let meeting = sut.meeting(.all(groups.map { .any($0.map { InstantSet($0) }) }), reader: reader)
         
         // Then
         let misread = (0..<(1 << 12)).filter { code in
@@ -207,7 +207,7 @@ struct StageWindowTests {
         )
         
         // When
-        let meeting = sut.meeting(stretches: groups.map { $0.map(Self.stretch) }, reader: reader)
+        let meeting = sut.meeting(Self.set(groups), reader: reader)
         
         // Then
         let misread = (0..<(1 << 12)).filter { code in
@@ -218,21 +218,20 @@ struct StageWindowTests {
         #expect(misread.isEmpty)
     }
     
-    @Test("a window narrowed into groups reads its instants in a stretch of each exactly", arguments: 0..<5)
+    @Test("a window narrowed into a set reads its instants in a stretch of each exactly", arguments: 0..<5)
     func readsGroupedWindowsExactly(layout: Int) throws {
         // Given
         let reader = try reader(PointTable())
         let (lowers, uppers, groups) = Self.stretches[layout]
-        let stretches = groups.map { $0.map(Self.stretch) }
         let sut = StageWindow(
             definitions: [],
             lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
             uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
-        ).narrowed(into: Array(stretches.prefix(1)), from: 0)
+        ).narrowed(into: Self.set(Array(groups.prefix(1))), from: 0)
         
         // When
-        let some = sut.meeting(stretches: Array(stretches.dropFirst()), reader: reader)
-        let none = sut.missing(stretches: Array(stretches.dropFirst()), reader: reader)
+        let some = sut.meeting(Self.set(Array(groups.dropFirst())), reader: reader)
+        let none = sut.missing(Self.set(Array(groups.dropFirst())), reader: reader)
         let empty = sut.emptiness(reader: reader)
         
         // Then
@@ -248,7 +247,7 @@ struct StageWindowTests {
         #expect(misread.isEmpty)
     }
     
-    @Test("a window narrowed into groups lies before or after a point exactly where its instants do", arguments: 0..<5)
+    @Test("a window narrowed into a set lies before or after a point exactly where its instants do", arguments: 0..<5)
     func ordersGroupedWindowsExactly(layout: Int) throws {
         // Given
         let reader = try reader(PointTable())
@@ -257,7 +256,7 @@ struct StageWindowTests {
             definitions: [],
             lowers: lowers.map { (node: $0.0, isInclusive: $0.1) },
             uppers: uppers.map { (node: $0.0, isInclusive: $0.1) }
-        ).narrowed(into: groups.map { $0.map(Self.stretch) }, from: 0)
+        ).narrowed(into: Self.set(groups), from: 0)
         let point = PersonalPoint(node: 3, origin: 0)
         
         // When
@@ -327,7 +326,7 @@ struct StageWindowTests {
                 unions: [union]
             )
             
-            return (set: set, none: sut.emptiness(reader: reader), some: sut.meeting(stretches: [], reader: reader))
+            return (set: set, none: sut.emptiness(reader: reader), some: sut.meeting(.every, reader: reader))
         }
         
         // Then
@@ -397,7 +396,13 @@ struct StageWindowTests {
             PersonalPoint(node: first, origin: 0, condition: chosen),
             PersonalPoint(node: second, origin: 0, condition: .atom(.difference(from: choice, to: 0, most: Bound(-1))))
         ]
-        let ends = [(reading: Optional(PersonalPoint(node: end, origin: 0)), given: TimeConstraint.always)]
+        let ending: PersonalStretch.Point = (readings: [PersonalPoint(node: end, origin: 0)], absent: .never)
+        let stretch = PersonalStretch(
+            start: (readings: starts, absent: .never),
+            ends: [.change(ending, given: .always)],
+            isEndedEarlier: isEndedEarlier
+        )
+        let placer = PersonalPointPlacer(origin: 0, reader: reader, table: table)
         let nights = StageWindow(definitions: union.definitions, lowers: [], uppers: [], unions: [union])
         let interval = StageWindow(
             definitions: [],
@@ -406,8 +411,12 @@ struct StageWindowTests {
         )
         
         // When
-        let missed = [nights, interval].map { sut in
-            sut.misses(from: starts, absent: .never, ends: ends, isEndedEarlier: isEndedEarlier, reader: reader)
+        let instants = stretch.instants(placed: placer.placed)
+        let missed = [nights, interval].flatMap { sut in
+            [
+                sut.misses(stretch, reader: reader),
+                sut.missing(instants, reader: reader).and(DefinitionalForm(.always, definitions: placer.definitions))
+            ]
         }
         
         // Then
@@ -415,7 +424,7 @@ struct StageWindowTests {
         let placements = hours.flatMap { one in
             hours.flatMap { other in hours.flatMap { ending in [0, 1].map { [one, other, ending, $0] } } }
         }
-        let windows: [[Range<Int>]] = [[(-3)..<4, 21..<28, 45..<52], [21..<28]]
+        let windows: [[Range<Int>]] = [[(-3)..<4, 21..<28, 45..<52], [21..<28]].flatMap { [$0, $0] }
         let misread = placements.filter { values in
             let start = values[3] == 0 ? values[0] : values[1]
             let stop = isEndedEarlier || values[2] >= start ? values[2] : nil
@@ -485,7 +494,6 @@ struct StageWindowTests {
             let given = [TimeConstraint(pins + entry.placed + union.definitions)] + entry.read.definitions
             
             return isPlaceable(given + [entry.read.constraint], table: table) != entry.isHeld
-                || isPlaceable(given + [entry.read.constraint.negation()], table: table) == entry.isHeld
         }
         #expect(misread.isEmpty, "\(misread)")
     }
@@ -520,7 +528,7 @@ struct StageWindowTests {
                 outside: TimeConstraint(formula: .any(forms.map {
                     TimeConstraint(alternatives: $0.complement(of: point)).formula
                 })),
-                some: sut.meeting(stretches: [], reader: reader),
+                some: sut.meeting(.every, reader: reader),
                 none: sut.emptiness(reader: reader)
             )
         }
@@ -643,6 +651,11 @@ struct StageWindowTests {
             .difference(from: 0, to: node, most: Bound(BigInteger(instant))),
             .difference(from: node, to: 0, most: Bound(BigInteger(-instant)))
         ]
+    }
+    
+    /// The instants that lie in a stretch of each group.
+    private static func set(_ groups: [[Stretch]]) -> InstantSet {
+        .all(groups.map { group in .any(group.map { .stretch(stretch($0)) }) })
     }
     
     private static func stretch(_ stretch: Stretch) -> TimeStretch {

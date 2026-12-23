@@ -1,0 +1,217 @@
+{
+ "items": [
+  {
+   "label": "mira is at the harbour at some instant of days 0 to 20: on day 1 she is one alone",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "harbour",
+     "at": [
+      {
+       "after": "ev_mira_born"
+      },
+      {
+       "before": "ev_late"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "mira is angry at some instant of days 0 to 20",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": [
+     {
+      "after": "ev_mira_born"
+     },
+     {
+      "before": "ev_late"
+     }
+    ]
+   }
+  },
+  {
+   "label": "mira knows the bell at some instant of days 0 to 20",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_bell",
+     "at": [
+      {
+       "after": "ev_mira_born"
+      },
+      {
+       "before": "ev_late"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "mira is 2 at some instant of days 0 to 20",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 2,
+     "at": [
+      {
+       "after": "ev_mira_born"
+      },
+      {
+       "before": "ev_late"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "mira is 5 at some instant of day 5: the one of her birth is, the other is 12",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 5,
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is angry at some instant of day 5",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is calm at some instant of day 5",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "mira is calm at noon of day 5",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "event": "ev_noon",
+     "point": "start"
+    }
+   }
+  },
+  {
+   "label": "mira knows the bell at some instant of day 5: both of her do",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_bell",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira knows the lamp at some instant of day 5",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_lamp",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "joss is at the harbour at some instant of day 2: the ferry is one alone",
+   "proposition": {
+    "located": {
+     "entity": "joss",
+     "place": "harbour",
+     "at": {
+      "at": {
+       "day": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "joss is at the harbour as the ride of day 5 starts",
+   "proposition": {
+    "located": {
+     "entity": "joss",
+     "place": "harbour",
+     "at": {
+      "event": "ev_ride",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "joss is at sea as the ride of day 5 starts",
+   "proposition": {
+    "located": {
+     "entity": "joss",
+     "place": "sea",
+     "at": {
+      "event": "ev_ride",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the ferry is at sea at some instant of day 5",
+   "proposition": {
+    "located": {
+     "entity": "ferry",
+     "place": "sea",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  }
+ ]
+}

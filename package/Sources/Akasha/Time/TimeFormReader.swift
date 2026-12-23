@@ -12,12 +12,20 @@ struct TimeFormReader {
     /// The world's calendars, by id.
     private let frames: [String: CalendarFrame]
     private let reference: String?
+    /// The stops that lie past every instant in some history, near which no granule lies then.
+    private let stops: PickedStopTable
     
     // MARK: - Initializer
-    init(table: PointTable, frames: [String: CalendarFrame], reference: String?) {
+    init(
+        table: PointTable,
+        frames: [String: CalendarFrame],
+        reference: String?,
+        stops: PickedStopTable = PickedStopTable(stops: [:])
+    ) {
         self.table = table
         self.frames = frames
         self.reference = reference
+        self.stops = stops
     }
     
     // MARK: - Public
@@ -216,21 +224,52 @@ struct TimeFormReader {
         }
     }
     
-    /// The node whose time less `origin` is `point`'s personal time, and the atoms that place it, which hold in every
-    /// placement: `point`'s own node where it is read from `origin`.
-    func node(at point: PersonalPoint, from origin: Int) -> (node: Int, atoms: [TimeAtom]) {
-        guard point.origin != origin else { return (node: point.node, atoms: []) }
+    /// The node whose time less `origin` is `point`'s personal time, and the constraint that places it, which holds in
+    /// every placement: `point`'s own node where it is read from `origin`. A point at a stop that lies past every
+    /// instant leaves it free.
+    func node(at point: PersonalPoint, from origin: Int) -> (node: Int, definition: TimeConstraint) {
+        guard point.origin != origin else { return (node: point.node, definition: .always) }
         
         let node = table.makeNode()
-        let link = DifferenceLink(
+        let placed = TimeConstraint(placing(node, at: point, from: origin))
+        
+        let definition = stops.unpicked(point.node).or(placed)
+        
+        return (node: node, definition: TimeConstraint(formula: definition.formula))
+    }
+    
+    /// A node at the instant of `node`, for the granules near it to be counted from, and the constraint that places it,
+    /// which holds in every placement: one of its own, free where `node` is a stop that lies past every instant.
+    func instant(of node: Int) -> (node: Int, definition: TimeConstraint) {
+        let unpicked = stops.unpicked(node)
+        guard !unpicked.isNever else { return (node: node, definition: .always) }
+        
+        let instant = table.makeNode()
+        
+        let definition = unpicked.or(TimeConstraint([
+            .difference(from: node, to: instant, most: Bound(0)),
+            .difference(from: instant, to: node, most: Bound(0))
+        ]))
+        
+        return (node: instant, definition: TimeConstraint(formula: definition.formula))
+    }
+    
+    /// Where the time of `node` less `origin` is `point`'s personal time.
+    func placing(_ node: Int, at point: PersonalPoint, from origin: Int) -> [TimeAtom] {
+        guard point.origin != origin else {
+            return [
+                .difference(from: point.node, to: node, most: Bound(0)),
+                .difference(from: node, to: point.node, most: Bound(0))
+            ]
+        }
+        
+        return [.link(DifferenceLink(
             from: origin,
             to: node,
             baseFrom: point.origin,
             baseTo: point.node,
             range: DistanceRange(least: Bound(0), most: Bound(0))
-        )
-        
-        return (node: node, atoms: [.link(link)])
+        ))]
     }
     
     /// The granule the span places after the one holding `anchor`, or for a range the granules from the one its

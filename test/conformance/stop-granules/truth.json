@@ -1,0 +1,56 @@
+{
+ "items": [
+  {
+   "label": "tavi knows the meeting at a dawn before it",
+   "proposition": {
+    "knows": {
+     "entity": "tavi",
+     "event": "ev_meeting",
+     "at": [
+      {
+       "after": "ev_tavi_back"
+      },
+      {
+       "before": "ev_meeting"
+      },
+      {
+       "part": "dawn"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "tavi knows the meeting at dawn on day 9",
+   "proposition": {
+    "knows": {
+     "entity": "tavi",
+     "event": "ev_meeting",
+     "at": [
+      {
+       "at": {
+        "day": 9
+       }
+      },
+      {
+       "part": "dawn"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "tavi knows the meeting as it ends",
+   "proposition": {
+    "knows": {
+     "entity": "tavi",
+     "event": "ev_meeting",
+     "at": {
+      "event": "ev_meeting",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

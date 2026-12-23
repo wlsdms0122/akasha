@@ -1,0 +1,31 @@
+{
+ "rationale": "no tavi knows of the meeting at a dawn before it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_unaware",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "tavi",
+       "event": "ev_meeting",
+       "at": [
+        {
+         "after": "ev_tavi_back"
+        },
+        {
+         "before": "ev_meeting"
+        },
+        {
+         "part": "dawn"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}
