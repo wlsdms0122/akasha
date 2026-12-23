@@ -35,6 +35,11 @@ struct TimeNetwork {
         components.allSatisfy(\.hasHistory)
     }
     
+    /// The projection of each component; `nil` for one whose atoms outside every disjunction leave no placement.
+    var projections: [ComponentProjection?] {
+        components.map { ComponentProjection(of: $0) }
+    }
+    
     // MARK: - Initializer
     init(nodeCount: Int, constraints: [TimeConstraint]) {
         let empty = TimeNetwork(
@@ -116,6 +121,28 @@ struct TimeNetwork {
         guard outcome == .found else { return (outcome: outcome, placement: nil) }
         
         return (outcome: .found, placement: Placement(count: nodeCount, joining: placements))
+    }
+    
+    /// The network with each component that holds any of `read` projected by its projection of `projections` onto those
+    /// of them it holds. Constraints that read no other of its nodes leave a placement added to it exactly where they
+    /// leave one added to this network.
+    func projected(by projections: [ComponentProjection?], onto read: [Int]) -> TimeNetwork {
+        var members = nodes.members
+        var networks = components
+        for component in nodes.components(holding: read) {
+            guard let projection = projections[component] else { continue }
+            
+            let places = read.compactMap { nodes.place(of: $0) }.filter { $0.component == component }
+            let (held, network) = projection.network(onto: places.map(\.node))
+            members[component] = held.map { nodes.members[component][$0] }
+            networks[component] = network
+        }
+        
+        return TimeNetwork(
+            nodeCount: nodeCount,
+            nodes: ComponentNodes(members: members, nodeCount: nodeCount),
+            components: networks
+        )
     }
     
     /// The network with the constraints added. Nodes from `nodeCount` on are read by the added constraints alone, so

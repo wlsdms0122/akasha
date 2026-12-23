@@ -19,6 +19,8 @@ struct RelaxedSearch {
     private let readers: [Int: [Int]]
     /// Every record's constraints, settled once.
     private let network: TimeNetwork
+    /// The projections of its components, which the search over every record adds constraints to.
+    private let projections: [ComponentProjection?]
     
     // MARK: - Initializer
     init(nodeCount: Int, records: [[TimeConstraint]]) {
@@ -30,17 +32,21 @@ struct RelaxedSearch {
             }
         }
         
+        let network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap { $0 })
+        
         self.nodeCount = nodeCount
         self.records = records
         self.nodes = nodes
         self.readers = readers
-        self.network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap { $0 })
+        self.network = network
+        self.projections = network.projections
     }
     
     // MARK: - Public
     /// The outcome of the search over every record, or, where it stops, `empty` where a part has none left.
     func outcome(adding added: [TimeConstraint]) -> SearchOutcome {
-        let outcome = network.adding(added).outcome
+        let read = added.flatMap { $0.nodes + $0.defined }
+        let outcome = network.projected(by: projections, onto: read).adding(added).outcome
         guard outcome == .stopped else { return outcome }
         
         var part: Set<Int> = []

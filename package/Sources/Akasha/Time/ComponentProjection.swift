@@ -1,0 +1,42 @@
+//
+//  ComponentProjection.swift
+//  Akasha
+//
+
+/// A component's network projected onto fewer nodes: node 0, those its choices and its atoms but differences read, and
+/// those asked for. The bounds between any nodes of a settled network are closed, so values of those nodes that meet
+/// the bounds between them extend to every node, and constraints that read those nodes alone leave a placement of the
+/// projection exactly where they leave one of the network.
+struct ComponentProjection {
+    // MARK: - Property
+    /// The nodes of the network every projection of it holds, node 0 first.
+    private let core: [Int]
+    /// The bounds of the network.
+    private let matrix: DistanceMatrix
+    /// The network projected onto `core`.
+    private let network: ComponentNetwork
+    
+    // MARK: - Initializer
+    /// `nil` where the network's atoms outside every disjunction leave no placement.
+    init?(of network: ComponentNetwork) {
+        let core = network.heldNodes
+        guard let matrix = network.root?.matrix, let projected = network.projected(onto: core) else { return nil }
+        
+        self.core = core
+        self.matrix = matrix
+        self.network = projected
+    }
+    
+    // MARK: - Public
+    /// The network projected onto the nodes every projection holds and `nodes`, and its nodes by their number there.
+    func network(onto nodes: [Int]) -> (nodes: [Int], network: ComponentNetwork) {
+        let read = Set(nodes).subtracting(core)
+        guard !read.isEmpty else { return (nodes: core, network: network) }
+        
+        let held = core + read.sorted()
+        
+        return (nodes: held, network: network.holding(matrix.projected(onto: held)))
+    }
+    
+    // MARK: - Private
+}

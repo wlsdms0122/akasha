@@ -109,10 +109,11 @@ struct SettledNetwork {
         guard optimum != nil || from != 0 && to != 0 else { return bounds }
         
         let outer = optimum.map(bounds.intersected) ?? bounds
-        var network = owned(growingBy: 0)
-        defer { network.release() }
-        
+        // Settling the network held past an end reads the bounds between the two nodes and those its atoms read alone.
+        let held = Set([0, from, to] + rounded.flatMap(\.nodes)).sorted()
+        var network = projected(onto: held)
         network.record()
+        let (from, to) = (held.firstIndex(of: from) ?? 0, held.firstIndex(of: to) ?? 0)
         let most = outer.most.map { network.reached(from: from, to: to, within: $0, least: outer.least) }
         let least = outer.least.map { least in
             let reversed = network.reached(from: to, to: from, within: least.negated, least: most.map(\.negated))
@@ -271,6 +272,25 @@ struct SettledNetwork {
         matrix.undo(to: mark.matrix)
         rounded = mark.rounded
         lattices = mark.lattices
+    }
+    
+    /// The network projected onto `nodes`, each numbered by its place there, which hold every node its alignments,
+    /// steps and links read.
+    func projected(onto nodes: [Int]) -> SettledNetwork {
+        let numbers = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($0.element, $0.offset) })
+        var network = self
+        network.matrix = matrix.projected(onto: nodes)
+        network.rounded = rounded.map { $0.renumbered(numbers) }
+        network.lattices = lattices.mapValues { groups in
+            Dictionary(uniqueKeysWithValues: groups.map { key, aligned in
+                (
+                    key: LatticeKey(origin: numbers[key.origin] ?? key.origin, phase: key.phase),
+                    value: aligned.map { numbers[$0] ?? $0 }
+                )
+            })
+        }
+        
+        return network
     }
     
     /// The network with the bounds `matrix` holds, settled under the same atoms.

@@ -11,7 +11,7 @@
 struct ComponentNetwork {
     // MARK: - Property
     let nodeCount: Int
-    /// The atoms outside every disjunction.
+    /// The atoms outside every disjunction, but for the differences `bounds` stands for.
     let fixed: [TimeAtom]
     /// Each disjunction outside every other.
     let choices: [SearchChoice]
@@ -21,6 +21,8 @@ struct ComponentNetwork {
     /// The network settled under the atoms outside every disjunction but those `added` holds; `nil` where they leave no
     /// placement.
     private let base: SettledNetwork?
+    /// The bounds that stand for the differences a projection leaves out of `fixed`; `nil` where `fixed` holds each.
+    private let bounds: DistanceMatrix?
     /// The nodes past `base`'s and the atoms outside every disjunction that added constraints bring, settled onto a
     /// grown copy of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
     private let added: (nodes: Int, atoms: [TimeAtom])
@@ -44,6 +46,13 @@ struct ComponentNetwork {
         return stop != nil || !found.isEmpty
     }
     
+    /// Node 0 and the nodes the choices and the atoms of `fixed` but differences read, ascending.
+    var heldNodes: [Int] {
+        let atoms = fixed.filter { !$0.isDifference }
+        
+        return Set([0] + atoms.flatMap(\.nodes) + choices.flatMap(\.nodes)).sorted()
+    }
+    
     /// The network settled under the atoms outside every disjunction; `nil` where they leave no placement.
     var root: SettledNetwork? {
         guard var root = base?.grown(by: added.nodes) else { return nil }
@@ -62,6 +71,7 @@ struct ComponentNetwork {
         self.init(
             nodeCount: nodeCount,
             base: SettledNetwork(count: nodeCount).settled(fixed),
+            bounds: nil,
             added: (nodes: 0, atoms: []),
             fixed: fixed,
             choices: choices,
@@ -73,6 +83,7 @@ struct ComponentNetwork {
     private init(
         nodeCount: Int,
         base: SettledNetwork?,
+        bounds: DistanceMatrix?,
         added: (nodes: Int, atoms: [TimeAtom]),
         fixed: [TimeAtom],
         choices: [SearchChoice],
@@ -81,6 +92,7 @@ struct ComponentNetwork {
     ) {
         self.nodeCount = nodeCount
         self.base = base
+        self.bounds = bounds
         self.added = added
         self.fixed = fixed
         self.choices = choices
@@ -306,6 +318,7 @@ struct ComponentNetwork {
         ComponentNetwork(
             nodeCount: nodeCount + nodes,
             base: root,
+            bounds: bounds,
             added: (nodes: nodes, atoms: fixed),
             fixed: fixed + self.fixed,
             choices: choices.filter { !$0.isDefinition } + self.choices + choices.filter(\.isDefinition),
@@ -329,12 +342,45 @@ struct ComponentNetwork {
         var defined = defined
         for other in others {
             let numbers = Dictionary(uniqueKeysWithValues: other.numbers.enumerated().map { ($0.offset, $0.element) })
-            fixed += other.network.fixed.map { $0.renumbered(numbers) }
+            fixed += (other.network.fixed + (other.network.bounds?.differences ?? [])).map { $0.renumbered(numbers) }
             choices += other.network.choices.map { $0.renumbered(numbers) }
             defined += other.network.defined.compactMap { numbers[$0] }
         }
         
         return adding(nodes: nodes, fixed: fixed, choices: choices, defined: defined)
+    }
+    
+    /// The network projected onto `nodes`, each numbered by its place there, which hold `heldNodes`
+    /// (`ComponentProjection`); `nil` where the atoms outside every disjunction leave no placement.
+    func projected(onto nodes: [Int]) -> ComponentNetwork? {
+        guard let network = root?.projected(onto: nodes) else { return nil }
+        
+        let numbers = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($0.element, $0.offset) })
+        
+        return ComponentNetwork(
+            nodeCount: nodes.count,
+            base: network,
+            bounds: network.matrix,
+            added: (nodes: 0, atoms: []),
+            fixed: fixed.filter { !$0.isDifference }.map { $0.renumbered(numbers) },
+            choices: choices.map { $0.renumbered(numbers) },
+            defined: defined.compactMap { numbers[$0] },
+            holdsLinearAtoms: holdsLinearAtoms
+        )
+    }
+    
+    /// The projection with the bounds `matrix` holds, whose first nodes are its own, in place of its own.
+    func holding(_ matrix: DistanceMatrix) -> ComponentNetwork {
+        ComponentNetwork(
+            nodeCount: matrix.count,
+            base: base?.holding(matrix),
+            bounds: matrix,
+            added: (nodes: 0, atoms: []),
+            fixed: fixed,
+            choices: choices,
+            defined: defined,
+            holdsLinearAtoms: holdsLinearAtoms
+        )
     }
     
     // MARK: - Private
@@ -446,7 +492,9 @@ struct ComponentNetwork {
     }
     
     private func isMet(by placement: Placement) -> Bool {
-        placement.meets(fixed) && choices.allSatisfy { $0.disjuncts.contains(where: placement.meets) }
+        placement.meets(fixed)
+            && bounds.map { placement.meets($0) } != false
+            && choices.allSatisfy { $0.disjuncts.contains(where: placement.meets) }
     }
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,

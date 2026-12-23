@@ -50,6 +50,12 @@ enum TimeAtom: Equatable {
         }
     }
     
+    var isDifference: Bool {
+        guard case .difference = self else { return false }
+        
+        return true
+    }
+    
     /// The nodes the condition reads.
     var nodes: [Int] {
         switch self {
