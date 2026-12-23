@@ -46,6 +46,20 @@ struct SettledNetwork: Hashable {
         !links.isEmpty && !alignmentsAndSteps.isEmpty
     }
     
+    /// Whether some node its alignments, steps and links read is not bounded on both sides of node 0. Where no
+    /// placement is left, rounds then find nothing to tighten or tighten without end, so whether one is left is decided
+    /// with such nodes held within one period (`heldWithinPeriod(_:)`).
+    var isUnanchored: Bool {
+        rounded.contains { atom in
+            atom.nodes.contains { !matrix.isBounded(from: 0, to: $0) || !matrix.isBounded(from: $0, to: 0) }
+        }
+    }
+    
+    /// Whether the bounds may leave no placement on the starts though it is settled.
+    var isOpen: Bool {
+        isMixed || isUnanchored
+    }
+    
     /// The point `undo(to:)` returns to.
     var mark: SettledMark {
         (matrix: matrix.mark, rounded: rounded, lattices: lattices)
@@ -208,7 +222,15 @@ struct SettledNetwork: Hashable {
         let limits = ResourceLimits.current
         var rounds = 0
         var isTightened = true
-        while isTightened, limits.allows(rounds + 1, within: .tighteningRounds) {
+        while isTightened {
+            guard rounds < limits[.tighteningRounds] else {
+                // A node bounded on one side alone moves on for ever where no placement is left.
+                guard !isUnanchored || hasPlacementWithinPeriod else { return false }
+                
+                limits.record([.tighteningRounds])
+                break
+            }
+            
             rounds += 1
             isTightened = false
             for atom in rounded {
@@ -276,10 +298,38 @@ struct SettledNetwork: Hashable {
         return network
     }
     
-    /// Whether it has a placement on the starts, decided by branch and bound over its linear relaxation
-    /// (`RelaxationBranchAndBound`). It is left as it was; changes must be recorded.
+    /// Whether it has a placement on the starts, read over the nodes its alignments, steps and links read, each strong
+    /// component held within one period (`heldWithinPeriod(_:)`): by its earliest placement or, for a mixed network, by
+    /// branch and bound over its linear relaxation (`RelaxationBranchAndBound`). It is left as it was; changes must be
+    /// recorded.
     mutating func decidedOnStarts() -> SearchOutcome {
-        RelaxationBranchAndBound(atoms: alignmentsAndSteps).decide(&self)
+        let search = RelaxationBranchAndBound(atoms: alignmentsAndSteps)
+        guard isUnanchored else { return search.decide(&self) }
+        
+        let network = projected(onto: Set([0] + rounded.flatMap(\.nodes)).sorted())
+        let components = StrongComponents(of: network.matrix, tying: network.rounded)
+        guard var held = network.heldWithinPeriod(components) else { return .empty }
+        guard isMixed else {
+            return Placement(within: held)?.meets(network.rounded) == true ? .found : .unconfirmed
+        }
+        
+        held.record()
+        
+        return RelaxationBranchAndBound(atoms: network.alignmentsAndSteps).decide(&held)
+    }
+    
+    /// A placement of the network on the starts: the earliest with each strong component held within one period, each
+    /// then moved by periods to where the bounds between them let it; `nil` where none is built.
+    func periodicPlacement(isWhole: Bool) -> Placement? {
+        let components = StrongComponents(of: matrix, tying: rounded)
+        guard
+            let held = heldWithinPeriod(components),
+            let placement = Placement(within: held, isWhole: isWhole)
+        else {
+            return nil
+        }
+        
+        return placement.moved(components, by: period, within: matrix)
     }
     
     /// Records each change from here on, so that `undo(to:)` can take it back.
@@ -343,6 +393,46 @@ struct SettledNetwork: Hashable {
     }
     
     // MARK: - Private
+    /// The common period of the alignments and steps: each reads two instants alike that lie a multiple of it apart.
+    private var period: BigInteger {
+        rounded.reduce(Periodicity(count: 1, length: 1)) { periodicity, atom in
+            switch atom {
+            case let .alignment(_, _, granularity):
+                return periodicity.common(with: granularity)
+                
+            case let .step(_, _, _, step):
+                return periodicity.common(with: step)
+                
+            case .difference, .link, .never, .unknown:
+                return periodicity
+            }
+        }.length
+    }
+    
+    /// Whether the network is not left with no placement when each strong component is held within one period.
+    private var hasPlacementWithinPeriod: Bool {
+        let components = StrongComponents(of: matrix, tying: rounded)
+        
+        return components.members.count == 1 || heldWithinPeriod(components) != nil
+    }
+    
+    /// The network without the bounds between its strong components, each but node 0's with its first node held from
+    /// node 0 to less than a period after it; `nil` where that leaves no placement. It has one exactly where this
+    /// network has: moving a component by periods keeps every alignment, step and link and every distance inside it,
+    /// so any placement can be moved into this one, and the components of one of this, taken in their order, can each
+    /// be moved far enough to meet the bounds between them.
+    private func heldWithinPeriod(_ components: StrongComponents) -> SettledNetwork? {
+        let period = period
+        let ends = components.members.enumerated().filter { $0.offset != components.anchor }.flatMap { _, nodes in
+            [
+                TimeAtom.difference(from: nodes[0], to: 0, most: Bound(0)),
+                TimeAtom.difference(from: 0, to: nodes[0], most: Bound(period, isStrict: true))
+            ]
+        }
+        
+        return holding(matrix.separated(into: components.members)).settled(ends)
+    }
+    
     /// The most `to` lies after `from` over the placements, where `bound` is the most the bounds give and `least` the
     /// least: the greatest whole instant some placement reaches, or that instant and one, strict, where placements
     /// pass it, as they do where their end is not a whole instant or is not reached. Changes must be recorded.
@@ -351,10 +441,10 @@ struct SettledNetwork: Hashable {
         guard !reaches(top, isStrict: bound.isStrict, from: from, to: to) else { return bound }
         
         var high = bound.value - 1
-        // Without a least, steps that double go down until some placement reaches one, which they do where one is
-        // shown to exist; where none is, the bound stands.
+        // Without a least, steps that double go down until some placement reaches one, which they do where one is not
+        // refuted; where every one is, or the search for one stops, the bound stands.
         var low = least?.value
-        guard low != nil || !isMixed || decidedOnStarts() == .found else { return bound }
+        guard low != nil || !isOpen || [.found, .unconfirmed].contains(decidedOnStarts()) else { return bound }
         
         var step: BigInteger = 1
         while low == nil {
@@ -382,15 +472,14 @@ struct SettledNetwork: Hashable {
     }
     
     /// Whether some placement has `to` at least `value` after `from`, or more where `isStrict`: whether settling the
-    /// network held to it leaves one, and, where it holds links and alignments or steps, branch and bound does not
-    /// refute it. Changes must be recorded.
+    /// network held to it leaves one that deciding it on the starts does not refute. Changes must be recorded.
     private mutating func reaches(_ value: BigInteger, isStrict: Bool, from: Int, to: Int) -> Bool {
         let mark = mark
         defer { undo(to: mark) }
         
         guard settle([.difference(from: to, to: from, most: Bound(-value, isStrict: isStrict))]) else { return false }
         
-        return !isMixed || decidedOnStarts() != .empty
+        return !isOpen || decidedOnStarts() != .empty
     }
     
     private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {

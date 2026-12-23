@@ -115,6 +115,11 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         cell(at: from * count + to)
     }
     
+    /// Whether the most `to` lies after `from` is bounded.
+    func isBounded(from: Int, to: Int) -> Bool {
+        kinds[from * count + to] != DistanceMatrix.unbounded
+    }
+    
     /// The index of the cell holding the most `to` lies after `from`, as `changedIndices(since:)` gives it.
     func cellIndex(from: Int, to: Int) -> Int {
         from * count + to
@@ -166,6 +171,21 @@ struct DistanceMatrix: DistanceBounds, Hashable {
                 matrix.kinds[index] = kinds[source]
                 if kinds[source] & DistanceMatrix.wide != 0 {
                     matrix.wideValues[index] = wideValues[source]
+                }
+            }
+        }
+        
+        return matrix
+    }
+    
+    /// The bounds between every two nodes of one of `groups`, which are apart, and none between two of two, recording
+    /// none.
+    func separated(into groups: [[Int]]) -> DistanceMatrix {
+        var matrix = DistanceMatrix(count: count)
+        for group in groups {
+            for from in group {
+                for to in group {
+                    matrix.store(cell(at: from * count + to), at: from * count + to)
                 }
             }
         }
