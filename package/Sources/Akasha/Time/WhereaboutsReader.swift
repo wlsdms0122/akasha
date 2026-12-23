@@ -76,14 +76,13 @@ struct WhereaboutsReader {
         if case let .anchor(given) = moment {
             anchor = .event(given.event, given.point == .start ? .start : .end)
         }
-        let stages = map.stages(meant: entity, stage: stage, at: nil)
-        let guards = stages.map { map.holding($0, from: point.node, to: point.node) }
+        let (pick, agreement) = map.pick(of: entity, stage: stage, at: point.node)
         var result = TimeConstraint.never
         if isNegated {
-            result = TimeConstraint(alternatives: guards).negation()
+            result = missing(pick.stages, at: point.node)
         }
         let reader = reader(at: point.node, anchor: anchor)
-        for (key, held) in zip(stages, guards) {
+        for key in pick.stages {
             var body = isNegated ? TimeConstraint.never : .always
             if entity != place {
                 // The position agrees with the stage's other positions.
@@ -93,10 +92,11 @@ struct WhereaboutsReader {
                     : holding(key, place: place, at: read?.node, within: reader)
                 body = body.and(read?.agreement ?? .always)
             }
-            result = result.or(TimeConstraint(point.atoms + held).and(body))
+            let meant = stageReader.meaning(key, by: pick, at: point.node)
+            result = result.or(TimeConstraint(point.atoms + meant).and(body))
         }
         
-        return DefinitionalForm(result, definitions: reader.definitions.constraints).constraints
+        return DefinitionalForm(result.and(agreement), definitions: reader.definitions.constraints).constraints
     }
     
     /// Where the stage holds an instant of the event at which `located` of it at `place` is `true`, or, without a
@@ -285,8 +285,8 @@ struct WhereaboutsReader {
         return stageReader.existing(entity, stage: stage, at: point, isNegated: isNegated)
     }
     
-    /// Where `located` of a mover at `place` holds at the reader's instant, or fails: in a stage the mover's reference
-    /// may mean there, its stays and its position are read as anyone's, the places of its stays through `reader`.
+    /// Where `located` of a mover at `place` holds at the reader's instant, or fails: in the stage a reference to the
+    /// mover means there, its stays and its position are read as anyone's, the places of its stays through `reader`.
     func placing(
         _ mover: String,
         in place: String,
@@ -294,22 +294,22 @@ struct WhereaboutsReader {
         isNegated: Bool
     ) -> TimeConstraint {
         let node = reader.node
-        let stages = map.stages(meant: mover, stage: nil, at: nil)
-        let guards = stages.map { map.holding($0, from: node, to: node) }
+        let (pick, agreement) = map.pick(of: mover, stage: nil, at: node)
         var result = TimeConstraint.never
         if isNegated {
-            result = TimeConstraint(alternatives: guards).negation()
+            result = missing(pick.stages, at: node)
         }
-        for (key, held) in zip(stages, guards) {
+        for key in pick.stages {
             // The position agrees with the stage's other positions.
             let position = reader.position(of: key)
             let body = isNegated
                 ? failing(key, place: place, at: position?.node, within: reader)
                 : holding(key, place: place, at: position?.node, within: reader)
-            result = result.or(TimeConstraint(held).and(body).and(position?.agreement ?? .always))
+            let meant = TimeConstraint(stageReader.meaning(key, by: pick, at: node))
+            result = result.or(meant.and(body).and(position?.agreement ?? .always))
         }
         
-        return result
+        return result.and(agreement)
     }
     
     /// The node of the position of the stage at the instant `node`, the point of `anchor` where it is one, where it
@@ -432,6 +432,11 @@ struct WhereaboutsReader {
     }
     
     // MARK: - Private
+    /// Where none of the stages holds the instant `node`.
+    private func missing(_ stages: [StageKey], at node: Int) -> TimeConstraint {
+        TimeConstraint(alternatives: stages.map { map.holding($0, from: node, to: node) }).negation()
+    }
+    
     /// Where `located` fails at every instant of a window, in each stage the reference may mean there or where another
     /// stage holds them: each stay at a place `place` may contain misses the window, and the stage's position fails at
     /// each instant of it, a rule of the book. A stay whose place lies in a mover is read through the mover's chain of

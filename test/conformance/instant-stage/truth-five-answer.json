@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "label": "is 5",
+      "truth": "true"
+    },
+    {
+      "label": "is 12",
+      "truth": "false"
+    },
+    {
+      "label": "is not 12",
+      "truth": "true"
+    },
+    {
+      "label": "is 12 at the bell",
+      "truth": "false"
+    },
+    {
+      "label": "is 12 at dusk",
+      "truth": "open"
+    },
+    {
+      "label": "joss at the harbour",
+      "truth": "open"
+    },
+    {
+      "label": "joss at sea",
+      "truth": "open"
+    }
+  ]
+}

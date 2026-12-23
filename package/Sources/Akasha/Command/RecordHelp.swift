@@ -30,7 +30,8 @@ enum RecordHelp {
             + "exponent, from -(2^53 - 1) to 2^53 - 1, and <positive integer> one above 0.",
         "  <value> is any JSON value. An optional field written null refuses: leave it out.",
         #"  "stage"?: <event id> beside an entity names the stage of it that the exists start in that event begins; "#
-            + "without it, a stage that holds the event or the point, which each history picks where several can.",
+            + "without it, a stage that holds the event or the point, which each history picks where several can, "
+            + "one for every proposition at a point.",
         "  <date> is integers for the calendar's units from the first, without a gap, each inside its parent's "
             + #"count, such as {"year": 320, "month": 6, "day": 14}. It may hold "calendar": <calendar id> for a "#
             + #"calendar other than the reference one, and "era": <era name> to count the first unit from the era's "#

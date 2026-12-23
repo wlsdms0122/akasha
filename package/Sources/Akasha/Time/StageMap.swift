@@ -288,10 +288,10 @@ struct StageMap {
         return map
     }
     
-    /// What `read` gives, the splits of the course it reads inside lived stretches made for it alone
-    /// (`LivedStretchInterior.scoped(_:)`).
+    /// What `read` gives, the splits of the course it reads inside lived stretches (`LivedStretchInterior.scoped(_:)`)
+    /// and the picks at instants (`StagePickTable.scoped(_:)`) made for it alone.
     func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        try interior.scoped(read)
+        try picks.scoped { try interior.scoped(read) }
     }
     
     /// The branches the event holds in; none for an id that is not an event's.
@@ -341,6 +341,22 @@ struct StageMap {
         let node = stages.count > 1 ? picks.node(at: reference.event, field: reference.field) : nil
         
         return StagePick(stages: stages, node: node)
+    }
+    
+    /// The stage a reference to `entity` read at the instant `node` means, the one `stage` names or else one every
+    /// reading there shares (`StagePickTable.node(of:at:in:)`), where it agrees with the picks read before it.
+    func pick(of entity: String, stage: String?, at node: Int) -> (pick: StagePick, agreement: TimeConstraint) {
+        let stages = stages(meant: entity, stage: stage, at: nil)
+        guard stages.count > 1 else { return (pick: StagePick(stages: stages, node: nil), agreement: .always) }
+        
+        let read = picks.node(of: entity, at: node, in: branch)
+        
+        return (pick: StagePick(stages: stages, node: read.node), agreement: read.agreement)
+    }
+    
+    /// Whether a record reads the stage a reference to `entity` without `stage` means at an instant.
+    func isPicked(_ entity: String) -> Bool {
+        picks.isRead(entity, in: branch)
     }
     
     /// The pick of the stage the stop of `entity` in `event` belongs to; none where it may belong to one alone.

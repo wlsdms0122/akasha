@@ -195,6 +195,11 @@ struct StageTimeReader {
         return others.or(TimeConstraint(alternatives: stages.map { map.holding($0, over: reference) }).negation())
     }
     
+    /// Where the pick of a reference read at the instant `node` names the stage, which holds it.
+    func meaning(_ stage: StageKey, by pick: StagePick, at node: Int) -> [TimeAtom] {
+        pick.picking(stage) + map.holding(stage, from: node, to: node)
+    }
+    
     /// Where the stop of `entity` in `event` is that of the stage `key` (`stopping(_:at:as:)`).
     func stopping(_ entity: String, at event: String, as key: StageKey) -> TimeConstraint {
         let read = stopParts(entity, at: event, as: key)
@@ -204,19 +209,20 @@ struct StageTimeReader {
     
     /// The personal times a proposition's reference to `entity` may read at `node`, each with the line of its reading
     /// (`StageMap`), `nil` where that is not known: in the stage `stage` names, or as `meanings(of:holding:at:in:)`
-    /// gives where it may mean more than one.
+    /// gives where it may mean more than one, the pick at the instant agreeing where `agreement` holds.
     func lines(
         of entity: String,
         stage: String?,
         at node: Int
-    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
-        let stages = map.stages(meant: entity, stage: stage, at: nil)
-        guard stage == nil, stages.count > 1 else { return lines(of: stages, at: node) }
+    ) -> (readings: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)], agreement: TimeConstraint) {
+        let (pick, agreement) = map.pick(of: entity, stage: stage, at: node)
+        guard stage == nil, pick.stages.count > 1 else {
+            return (readings: lines(of: pick.stages, at: node), agreement: agreement)
+        }
         
-        let pick = StagePick(stages: stages, node: nil)
         let meanings = meanings(of: pick, holding: { map.holding($0, from: node, to: node) }, at: node, in: map)
         
-        return meanings.flatMap { lines(of: $0.key, reading: $0.point) }
+        return (readings: meanings.flatMap { lines(of: $0.key, reading: $0.point) }, agreement: agreement)
     }
     
     /// The personal times the reference may read at `node`, each with the line of its reading, as
@@ -1050,10 +1056,10 @@ struct StageTimeReader {
         return (atoms.isEmpty ? [] : [TimeConstraint(atoms)]) + greatest
     }
     
-    /// A reference without `stage` means one of the stages that hold the point, as the history picks, and the entity
-    /// out of world time where none does. So the proposition holds where some stage holds the point and the proposition
-    /// holds in it, and fails where no stage holds it or one does and the proposition fails in it. `age` and `lived`
-    /// fail out of world time. `unknown` where this stage cannot state it.
+    /// A reference without `stage` means one of the stages that hold the point, as the history picks at that instant,
+    /// and the entity out of world time where none does. So the proposition holds where the stage picked holds the
+    /// point and the proposition holds in it, and fails where no stage holds it or the one picked does and the
+    /// proposition fails in it. `age` and `lived` fail out of world time. `unknown` where this stage cannot state it.
     private func reading(_ proposition: Proposition, isNegated: Bool) -> TimeConstraint {
         switch proposition {
         case let .age(entity, stage, value, at, calendar):
@@ -1064,12 +1070,12 @@ struct StageTimeReader {
                 return .unknown
             }
             
-            let stages = map.stages(meant: entity, stage: stage, at: nil)
+            let (pick, agreement) = map.pick(of: entity, stage: stage, at: point.node)
             var definitions: [TimeAtom] = []
             var guards: [TimeFormula] = []
             var bodies: [[TimeAtom]] = []
-            for key in stages {
-                let holding = map.holding(key, from: point.node, to: point.node).map { TimeFormula.atom($0) }
+            for key in pick.stages {
+                let holding = meaning(key, by: pick, at: point.node).map { TimeFormula.atom($0) }
                 for (index, personal) in map.personal(at: point.node, in: key).enumerated() {
                     let aged = aging(key, at: personal, value, count)
                     if index == 0 {
@@ -1084,10 +1090,10 @@ struct StageTimeReader {
                 bodies: bodies,
                 point: point,
                 isNegated: isNegated,
-                outside: TimeConstraint(alternatives: stages.map {
+                outside: TimeConstraint(alternatives: pick.stages.map {
                     map.holding($0, from: point.node, to: point.node)
                 }).negation()
-            )
+            ).and(agreement)
             
             // The bases ages are counted from hold on either side.
             return definitions.isEmpty ? picked : TimeConstraint(definitions).and(picked)
@@ -1107,8 +1113,9 @@ struct StageTimeReader {
         }
     }
     
-    /// One alternative for each stage the reference may mean: the stage holds the point (`guards`) and the proposition
-    /// holds in it (`bodies`). Negated: no stage holds the point, or one does and the proposition fails in it.
+    /// One alternative for each stage the reference may mean: the reference means the stage at the point (`guards`) and
+    /// the proposition holds in it (`bodies`). Negated: no stage holds the point, `outside`, or the reference means one
+    /// there and the proposition fails in it.
     private func picking(
         _ guards: [TimeFormula],
         bodies: [[TimeAtom]],
@@ -1189,14 +1196,17 @@ struct StageTimeReader {
         isNegated: Bool
     ) -> TimeConstraint {
         let range = reader.lasting(value)
-        let stages = map.stages(meant: entity, stage: stage, at: nil)
+        let earlierPick = map.pick(of: entity, stage: stage, at: from)
+        let laterPick = map.pick(of: entity, stage: stage, at: to)
+        let stages = earlierPick.pick.stages
         let atFrom = stages.map { map.personal(at: from, in: $0) }
         let atTo = stages.map { map.personal(at: to, in: $0) }
         var guards: [TimeFormula] = []
         var bodies: [[TimeAtom]] = []
         for (first, earlier) in zip(stages, atFrom) {
             for (second, later) in zip(stages, atTo) {
-                let holding = map.holding(first, from: from, to: from) + map.holding(second, from: to, to: to)
+                let holding = meaning(first, by: earlierPick.pick, at: from)
+                    + meaning(second, by: laterPick.pick, at: to)
                 for start in earlier {
                     for end in later {
                         let link = DifferenceLink(
@@ -1225,7 +1235,7 @@ struct StageTimeReader {
             point: StagePoint(node: from, atoms: []),
             isNegated: isNegated,
             outside: outside
-        )
+        ).and(earlierPick.agreement).and(laterPick.agreement)
     }
     
     private func lasting(_ range: DistanceRange, from: Int, to: Int) -> [TimeAtom] {

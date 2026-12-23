@@ -1,0 +1,22 @@
+{
+ "rationale": "dusk is another instant",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dusk",
+    "holds": {
+     "age": {
+      "entity": "mira",
+      "value": 12,
+      "at": {
+       "event": "ev_dusk",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

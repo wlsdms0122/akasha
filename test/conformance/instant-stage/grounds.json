@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "label": "is 5",
+   "proposition": {
+    "age": {
+     "entity": "mira",
+     "value": 5,
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ],
+ "grounds": true
+}

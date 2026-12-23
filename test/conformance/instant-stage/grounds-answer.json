@@ -1,0 +1,42 @@
+{
+  "items": [
+    {
+      "grounds": {
+        "false": [
+          {
+            "of": {
+              "referent": {
+                "at": {
+                  "event": "ev_noon",
+                  "point": "start"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": [
+              "ev_arrive_mira"
+            ]
+          }
+        ],
+        "true": [
+          {
+            "of": {
+              "referent": {
+                "at": {
+                  "event": "ev_noon",
+                  "point": "start"
+                },
+                "entity": "mira"
+              }
+            },
+            "values": [
+              "ev_made_mira"
+            ]
+          }
+        ]
+      },
+      "label": "is 5",
+      "truth": "open"
+    }
+  ]
+}

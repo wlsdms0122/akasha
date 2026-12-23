@@ -58,7 +58,7 @@ struct FluentTimeReader {
         guard let point = stageReader.point(of: moment, isNegated: isNegated) else { return [.unknown] }
         
         let initial = choices.initial(fluent, isNegated: isNegated)
-        let lines = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
+        let (lines, agreement) = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
         guard !lines.isEmpty || stage != nil else { return [.unknown] }
         
         var result = TimeConstraint.never
@@ -78,7 +78,7 @@ struct FluentTimeReader {
             result = isNegated ? holding.negation().or(held) : held
         }
         
-        return [TimeConstraint(point.atoms).and(result)]
+        return [TimeConstraint(point.atoms).and(result).and(agreement)]
     }
     
     /// Each change of the fluent, each lapse, and no change, with where it is the fluent's last change at the instant
