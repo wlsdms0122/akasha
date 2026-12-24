@@ -22,6 +22,21 @@ struct TravelTimeTests {
         route("rt_f", days: 1, means: "boat")
     ]
     
+    /// A town with a hall in it, a road to the town and faster ways to the hall alone, one of them a door that takes no
+    /// time, and a barn in a village no route joins.
+    private static let inner = [TimeFixture.calendar] + [
+        #"{"type": "entity", "id": "pl_a", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_b", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_hall", "kind": "place", "within": "pl_b"}"#,
+        #"{"type": "entity", "id": "pl_village", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_barn", "kind": "place", "within": "pl_village"}"#,
+        #"{"type": "entity", "id": "pl_mill", "kind": "place"}"#,
+        route("rt_a", days: 3, means: nil),
+        route("rt_b", to: "pl_hall", days: 1, means: nil),
+        route("rt_c", to: "pl_barn", days: 2, means: nil),
+        route("rt_d", from: "pl_mill", to: "pl_hall", days: 0, means: nil)
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -32,10 +47,10 @@ struct TravelTimeTests {
         let sut = try TimePhase(canon: fixture.canon(Self.routes)).history().travel
         
         // When
-        let fastest = sut.fastest(of: Array(sut.routes.indices))
+        let fastest = sut.fastest(of: sut.routes.indices.map { TripRoute(index: $0, isBounding: true) })
         
         // Then
-        #expect(fastest == [1, 4, 5])
+        #expect(fastest.map(\.index) == [1, 4, 5])
     }
     
     @Test("of routes of different kinds the fastest keeps each")
@@ -44,17 +59,61 @@ struct TravelTimeTests {
         let sut = try TimePhase(canon: fixture.canon(Self.routes)).history().travel
         
         // When
-        let fastest = sut.fastest(of: [3, 0])
+        let fastest = sut.fastest(of: [3, 0].map { TripRoute(index: $0, isBounding: true) })
         
         // Then
-        #expect(fastest == [0, 3])
+        #expect(fastest.map(\.index) == [0, 3])
+    }
+    
+    @Test("of routes that bound a trip and routes that do not the fastest keeps each")
+    func keepsFastestThatBounds() throws {
+        // Given
+        let sut = try TimePhase(canon: fixture.canon(Self.routes)).history().travel
+        let led = [
+            TripRoute(index: 0, isBounding: true),
+            TripRoute(index: 1, isBounding: false),
+            TripRoute(index: 2, isBounding: false)
+        ]
+        
+        // When
+        let fastest = sut.fastest(of: led)
+        
+        // Then
+        #expect(fastest == [TripRoute(index: 0, isBounding: true), TripRoute(index: 1, isBounding: false)])
+    }
+    
+    @Test("a trip to a place takes the ways to what is in it where a route of its own or a door bounds it", arguments: [
+        ("pl_a", "pl_b", 24),
+        ("pl_b", "pl_a", 24),
+        ("pl_a", "pl_hall", 24),
+        ("pl_a", "pl_village", nil),
+        ("pl_a", "pl_barn", 48),
+        ("pl_mill", "pl_b", 0),
+        ("pl_b", "pl_hall", 0)
+    ] as [(String, String, BigInteger?)])
+    func leadsInside(place: String, other: String, hours: BigInteger?) throws {
+        // Given
+        let sut = try TimePhase(canon: fixture.canon(Self.inner)).history().travel
+        
+        // When
+        let time = sut.time(between: place, and: other, taking: sut.leading(place, other), means: nil)
+        
+        // Then
+        #expect(time?.value == hours)
     }
     
     // MARK: - Public
     // MARK: - Private
-    private static func route(_ id: String, days: Int, means: String?) -> String {
+    private static func route(
+        _ id: String,
+        from: String = "pl_a",
+        to: String = "pl_b",
+        days: Int,
+        means: String?
+    ) -> String {
         let byMeans = means.map { #", "means": "\#($0)""# } ?? ""
         
-        return #"{"type": "route", "id": "\#(id)", "a": "pl_a", "b": "pl_b", "travel": {"day": \#(days)}\#(byMeans)}"#
+        return #"{"type": "route", "id": "\#(id)", "a": "\#(from)", "b": "\#(to)", "#
+            + #""travel": {"day": \#(days)}\#(byMeans)}"#
     }
 }
