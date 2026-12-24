@@ -1,0 +1,33 @@
+{
+ "rationale": "Not angry in the mornings, whose first two hours are dawn",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_morning",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
+      },
+      "at": [
+       {
+        "after": "ev_first"
+       },
+       {
+        "before": "ev_last"
+       },
+       {
+        "part": "morning"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

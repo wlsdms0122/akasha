@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0, "limits_reached": []},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "conflict-morning.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_born", "ev_come", "ev_first", "ev_go", "ev_last", "st_dawn", "st_morning"]},
+  {"batch": "sound-evening.json", "dryRun": true, "status": 0, "limits_reached": []}
+ ]
+}

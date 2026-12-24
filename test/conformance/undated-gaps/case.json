@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "between", "input": "fay.json", "status": 0, "answer": "fay-answer.json", "limits_reached": []},
+  {"ask": "between", "input": "mara.json", "status": 0, "answer": "mara-answer.json", "limits_reached": []}
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "from": {
+  "event": "ev_mara_born",
+  "point": "start"
+ },
+ "to": {
+  "event": "ev_mara_dies",
+  "point": "end"
+ }
+}

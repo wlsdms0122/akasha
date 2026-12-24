@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "label": "angry at some dawn",
+      "truth": "true"
+    },
+    {
+      "label": "calm at some dawn",
+      "truth": "false"
+    },
+    {
+      "label": "calm at some dusk",
+      "truth": "true"
+    },
+    {
+      "label": "angry at some dusk",
+      "truth": "false"
+    },
+    {
+      "label": "a morning begins in the dawn, so she is angry in one",
+      "truth": "true"
+    },
+    {
+      "label": "and it goes on past the dawn, where either may be meant",
+      "truth": "open"
+    },
+    {
+      "label": "on one day each is meant once",
+      "truth": "false"
+    },
+    {
+      "label": "the dawn of one day alone",
+      "truth": "false"
+    }
+  ]
+}
