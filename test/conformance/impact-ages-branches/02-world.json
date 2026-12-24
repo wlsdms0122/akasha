@@ -1,0 +1,81 @@
+{
+ "rationale": "Orin is born in year 1, and in br_b goes back in year 4 to year 2",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "orin",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_orin",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 1,
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "orin"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leave",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 4,
+      "day": 100
+     }
+    },
+    "branches": [
+     "br_b"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "orin",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 2,
+      "day": 100
+     }
+    },
+    "branches": [
+     "br_b"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "orin",
+      "from": "ev_leave"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 //
 
 /// An entry of an impact's `age`: a participant entry whose ages at the start of its presence differ before and after
-/// a batch, each as `AgeRange` writes them, `null` where the entity has none there or, before, where the event is new.
+/// a batch, each as `AgeRange` writes them, `null` where the entity has none there or the event is not held.
 struct AgeChange: Equatable, Sendable {
     // MARK: - Property
     /// Its form and what each field holds, as help gives them, a line inside another indented by two more spaces.
@@ -13,8 +13,8 @@ struct AgeChange: Equatable, Sendable {
     static let fields = [
         "event, entity: the event and the entry's entity",
         "stage: the entry's stage, null where it has none",
-        "old, new: the ages of the stage it means at the start of its presence, before, null where the event is new, "
-            + "and after; each null where the entity has none there"
+        "old, new: the ages of the stage it means at the start of its presence, before and after, each null where the "
+            + "entity has none there or the event does not hold"
     ]
     
     let event: String
@@ -50,5 +50,18 @@ struct AgeChange: Equatable, Sendable {
     }
     
     // MARK: - Public
+    /// By `event`, `entity`, `stage`, `nil` first, and `branch`, each in ascending code point order, and where all of
+    /// these are the same by its text in the compact form.
+    func precedes(_ other: AgeChange) -> Bool {
+        let keys = [event, entity, stage ?? "", branch ?? ""]
+        let otherKeys = [other.event, other.entity, other.stage ?? "", other.branch ?? ""]
+        for (key, otherKey) in zip(keys, otherKeys) where !key.utf8.elementsEqual(otherKey.utf8) {
+            return key.utf8.lexicographicallyPrecedes(otherKey.utf8)
+        }
+        let writer = JSONWriter(form: .compact)
+        
+        return writer.write(json).utf8.lexicographicallyPrecedes(writer.write(other.json).utf8)
+    }
+    
     // MARK: - Private
 }

@@ -1,0 +1,30 @@
+{
+ "rationale": "the feast is of br_a alone, and Orin is at it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "day": 9
+     }
+    },
+    "branches": [
+     "br_a"
+    ],
+    "participants": [
+     {
+      "entity": "mara"
+     },
+     {
+      "entity": "orin"
+     }
+    ]
+   }
+  }
+ ]
+}

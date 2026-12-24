@@ -1,0 +1,31 @@
+{
+ "rationale": "br_b goes, and Mara wakes in br_a",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "br_b"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "day": 9
+     }
+    },
+    "branches": [
+     "br_a"
+    ],
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

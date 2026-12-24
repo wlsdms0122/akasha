@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-gone.json", "dryRun": true, "status": 0, "impact": "batch-gone-impact.json"},
+  {"batch": "batch-taken-out.json", "dryRun": true, "status": 0, "impact": "batch-taken-out-impact.json"},
+  {"batch": "batch-one-course.json", "dryRun": true, "status": 0, "impact": "batch-one-course-impact.json"},
+  {"batch": "02-world.json", "status": 0},
+  {"batch": "batch-guest.json", "dryRun": true, "status": 0, "impact": "batch-guest-impact.json"}
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "rationale": "both branches go, and Mara wakes in the one course",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "br_a"
+  },
+  {
+   "op": "delete",
+   "id": "br_b"
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "day": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}
