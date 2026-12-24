@@ -185,7 +185,7 @@ struct ContainmentReader {
                 condition = loose.map { linked(place, mover, isNegated: isNegated, without: $0) }
                     ?? moving(mover, in: place, isNegated: isNegated)
             }
-            if let loose {
+            if let loose, !condition.isNever {
                 condition = condition.and(unringed(loose, from: places[piece.run.lowerBound - 1]))
             }
             if let last = runs.last, last.run.upperBound == piece.run.lowerBound - 1, last.condition == condition {
@@ -222,7 +222,10 @@ struct ContainmentReader {
         case let .mover(mover):
             guard containment.loose.contains(mover), let parent = containment.parent(of: mover) else { return .always }
             
-            return whereabouts.existing(parent, at: node).negation().or(unringed(subject, from: parent))
+            let unringed = unringed(subject, from: parent)
+            guard !unringed.isAlways else { return .always }
+            
+            return whereabouts.existing(parent, at: node).negation().or(unringed)
         }
     }
     

@@ -105,21 +105,16 @@ struct TrailedChoices {
         isWeighted = true
     }
     
-    /// The slot of the first choice with the greatest weight for each of its children, the fewest children while none
-    /// is weighed, definitions left out without `allowsDefinitions`; `nil` where none is. Every choice held once
-    /// checked has two children or more, so while none is weighed the first with two ends the walk.
-    func next(allowsDefinitions: Bool) -> Int? {
+    /// The slot of the first choice but a definition with the greatest weight for each of its children, the fewest
+    /// children while none is weighed; `nil` where none is. Every choice held once checked has two children or more, so
+    /// while none is weighed the first with two ends the walk.
+    func next() -> Int? {
         var next: (slot: Int, weight: Int, width: Int)?
         for slot in slots.indices.reversed() where slots[slot].isHeld {
             let choice = slots[slot].choice
             let width = choice.disjuncts.count
             let weight = weights[slots[slot].origin]
-            guard
-                next.map({ $0.weight * width < weight * $0.width }) ?? true,
-                allowsDefinitions || !choice.isDefinition
-            else {
-                continue
-            }
+            guard !choice.isDefinition, next.map({ $0.weight * width < weight * $0.width }) ?? true else { continue }
             
             next = (slot: slot, weight: weight, width: width)
             guard isWeighted || width > Self.fewest else { break }

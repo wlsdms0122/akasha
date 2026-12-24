@@ -36,6 +36,14 @@ struct SearchChoice: Equatable {
         SearchChoice(disjuncts.filter(isIncluded), isDefinition: isDefinition && isIncluded(disjuncts[0]))
     }
     
+    /// The choice of the children `isKept` marks at their places; a definition whose first child it drops is an
+    /// ordinary choice.
+    func keeping(_ isKept: [Bool]) -> SearchChoice {
+        let kept = zip(disjuncts, isKept).filter(\.1).map(\.0)
+        
+        return SearchChoice(kept, isDefinition: isDefinition && isKept[0])
+    }
+    
     /// The same children as an ordinary choice.
     func branched() -> SearchChoice {
         SearchChoice(disjuncts, isDefinition: false)

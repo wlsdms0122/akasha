@@ -7,7 +7,7 @@
 /// node 0 being 0: a simple temporal network, tightened until nothing changes and searched over the disjunctions of the
 /// rest one child at a time. Each tightening holds in every placement and differences and links are decided exactly,
 /// but the bounds may admit no placement on the granules. A definition's nodes stand for no choice of a history, so a
-/// search for solutions branches on it only where the bounds rule out its first child.
+/// search branches on it only where the bounds rule out its first child.
 struct ComponentNetwork: Hashable {
     // MARK: - Property
     let nodeCount: Int
@@ -439,6 +439,19 @@ struct ComponentNetwork: Hashable {
             && choices.allSatisfy { $0.disjuncts.allSatisfy { $0.atoms.allSatisfy(\.isLinear) } }
     }
     
+    /// The branches that rule out the children of the choice but those `allowed` was derived from.
+    private static func levels(
+        rulingOutOf choice: SearchChoice,
+        but allowed: [Bool],
+        in matrix: DistanceMatrix
+    ) -> DecisionLevels {
+        guard matrix.isDerivedFromBranches else { return .none }
+        
+        return zip(choice.disjuncts, allowed).reduce(.none) { result, child in
+            child.1 ? result : result.union(levels(rulingOut: child.0, in: matrix))
+        }
+    }
+    
     /// The branches the bounds that rule out the atom were derived from.
     private static func levels(rulingOut atom: TimeAtom, in matrix: DistanceMatrix) -> DecisionLevels {
         switch atom {
@@ -568,11 +581,11 @@ struct ComponentNetwork: Hashable {
     
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
     /// or in whole granules, meets every constraint; a fine one may leave a node between two instants where a link
-    /// fails, and holding linked nodes may leave one no whole instant. A network of differences and links alone is its
-    /// linear relaxation, which settling leaves a real placement, so none is built for it; one of links and alignments
-    /// or steps, where no atom is `.unknown`, is placed by branch and bound.
+    /// fails, and holding linked nodes may leave one no whole instant. Where no atom is `.unknown`, none is built for a
+    /// network settled under differences and links alone, which has a real placement (`SettledNetwork.isLinear`), and
+    /// one of links and alignments or steps is placed by branch and bound.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
-        if holdsLinearAtoms {
+        if holdsLinearAtoms || network.isLinear && !network.holdsDifferencesAlone && holdsKnownAtoms {
             return true
         }
         
@@ -602,8 +615,8 @@ struct ComponentNetwork: Hashable {
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
     /// or, with `isWitness`, a network accepted is found. Branches are settled onto `network` and the open choices in
     /// place and undone, held on a stack of `SearchFrame`s; a conflict not derived from a branch leaves none under its
-    /// other children, which are passed over. Children whose every way reads `.unknown` go last. Without `isWitness`,
-    /// definitions left alone are settled to their first child, or the first in conflict is branched on.
+    /// other children, which are passed over. Children whose every way reads `.unknown` go last. Definitions left alone
+    /// are settled to their first child, or the first in conflict is branched on.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -638,7 +651,7 @@ struct ComponentNetwork: Hashable {
                         open.weigh(frame.origin)
                     }
                 } else {
-                    if let slot = open.next(allowsDefinitions: isWitness) {
+                    if let slot = open.next() {
                         // A child that holds `.unknown` in every way places no proof, so the others are tried first.
                         let disjuncts = open.choice(at: slot).disjuncts
                         let ordered = disjuncts.filter { !$0.isLoose } + disjuncts.filter(\.isLoose)
@@ -773,13 +786,16 @@ struct ComponentNetwork: Hashable {
                 }
                 
                 // A choice whose every child is allowed is kept as it is, as most are.
-                let kept = choice.disjuncts.allSatisfy { Self.isAllowed($0, in: network.matrix) }
-                    ? choice
-                    : choice.filter { Self.isAllowed($0, in: network.matrix) }
+                var kept = choice
+                var ruling = DecisionLevels.none
+                if let ruled = choice.disjuncts.firstIndex(where: { !Self.isAllowed($0, in: network.matrix) }) {
+                    let allowed = choice.disjuncts.indices.map { index in
+                        index < ruled || index > ruled && Self.isAllowed(choice.disjuncts[index], in: network.matrix)
+                    }
+                    kept = choice.keeping(allowed)
+                    ruling = Self.levels(rulingOutOf: choice, but: allowed, in: network.matrix)
+                }
                 let left = kept.disjuncts
-                let ruling = left.count == choice.disjuncts.count ? DecisionLevels.none : choice.disjuncts
-                    .filter { !Self.isAllowed($0, in: network.matrix) }
-                    .reduce(.none) { $0.union(Self.levels(rulingOut: $1, in: network.matrix)) }
                 let levels = choices.levels(at: slot).union(ruling)
                 switch left.count {
                 case 0:
