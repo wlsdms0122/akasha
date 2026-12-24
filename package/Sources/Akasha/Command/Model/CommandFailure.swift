@@ -37,7 +37,7 @@ enum CommandFailure: Equatable {
             
         case let .config(fault):
             let line = fault.line.map { " line \($0)" } ?? ""
-            return "akasha: config file \(fault.path)\(line): \(fault.problem)\n"
+            return "akasha: config file \(escaped(fault.path))\(line): \(fault.problem)\n"
         }
     }
     
@@ -45,14 +45,23 @@ enum CommandFailure: Equatable {
     // MARK: - Public
     // MARK: - Private
     private func path(_ url: URL) -> String {
-        url.path(percentEncoded: false)
+        escaped(url.path(percentEncoded: false))
+    }
+    
+    /// `text` with each line break written as its escape, such as `\n`.
+    private func escaped(_ text: String) -> String {
+        text.map { character in
+            character.isNewline
+                ? character.unicodeScalars.map { $0.escaped(asASCII: true) }.joined()
+                : String(character)
+        }.joined()
     }
     
     /// An argument as typed where it is a plain word, and in double quotes otherwise.
     private func quoted(_ argument: String) -> String {
         let plain = !argument.isEmpty && argument.allSatisfy { !$0.isWhitespace && $0 != "\"" }
         
-        return plain ? argument : "\"\(argument)\""
+        return plain ? argument : "\"\(escaped(argument))\""
     }
     
     /// `text` with each line break and the white space around it written as one space.
