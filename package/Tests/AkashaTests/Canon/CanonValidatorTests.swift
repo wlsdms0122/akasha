@@ -214,13 +214,13 @@ struct CanonValidatorTests {
         // Then
         let name = JSONValue.object(JSONObject(distinct: [JSONMember(name: "form", value: .string("name"))]))
         #expect(canon.record("lia")?.entity?.fluents(of: "lia") == [
-            .relation(entity: "lia", relation: "calls", counterpart: "kain", value: .string("nunim"))
+            .relation(entity: "lia", relation: CodePointString("calls"), counterpart: "kain", value: .string("nunim"))
         ])
         #expect(canon.record("ev")?.event?.effects == [
             .relation(
                 entity: "lia",
                 stage: nil,
-                relation: "calls",
+                relation: CodePointString("calls"),
                 counterpart: "kain",
                 value: name,
                 ends: false,
@@ -229,7 +229,7 @@ struct CanonValidatorTests {
         ])
         #expect(fluent(of: canon.record("st")?.statement?.holds) == .relation(
             entity: "lia",
-            relation: "calls",
+            relation: CodePointString("calls"),
             counterpart: "kain",
             value: .bool(false)
         ))

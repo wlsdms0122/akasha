@@ -22,7 +22,7 @@ struct Whereabout: Equatable {
     /// Where given, the truth node of whether the stay ends at `to`: where it is false, it lasts past every instant.
     let isCut: Int?
     /// The `means` of the `location` effect that gives it.
-    let means: String?
+    let means: CodePointString?
     let isLocation: Bool
     /// Whether the `location` effect that gives it has `way`.
     let isExplained: Bool

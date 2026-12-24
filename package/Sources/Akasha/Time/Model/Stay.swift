@@ -13,7 +13,7 @@ struct Stay {
     let from: Int
     let to: Int
     /// The `means` of the `location` effect that gives it; `nil` for an entry's stay.
-    let means: String?
+    let means: CodePointString?
     let isLocation: Bool
     /// Whether the `location` effect that gives it has `way`, an explained move.
     let isExplained: Bool
@@ -32,7 +32,7 @@ struct Stay {
         place: String,
         from: Int,
         to: Int,
-        means: String?,
+        means: CodePointString?,
         isLocation: Bool,
         isExplained: Bool
     ) {

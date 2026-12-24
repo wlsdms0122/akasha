@@ -46,7 +46,7 @@ struct Entity: Equatable {
             EntityRelation(field, reader: reader).map { (relation: $0, pointer: field.pointer) }
         }
         reader.consistentChanges((relationEntries ?? []).map { entry in
-            let key = [entry.relation.relation, entry.relation.counterpart]
+            let key = [entry.relation.relation, CodePointString(entry.relation.counterpart)]
             
             return (key: key, stage: nil, value: entry.relation.value, isStart: true, pointer: entry.pointer)
         })
@@ -65,7 +65,9 @@ struct Entity: Equatable {
     /// The fluents its `attributes` and `relations` start before every point of world time, as the entity `id`'s, each
     /// once.
     func fluents(of id: String) -> [Fluent] {
-        var fluents = (attributes?.members ?? []).map { Fluent.attribute(entity: id, key: $0.name, value: $0.value) }
+        var fluents = (attributes?.members ?? []).map { member in
+            Fluent.attribute(entity: id, key: CodePointString(member.name), value: member.value)
+        }
         for entry in relations ?? [] {
             let fluent = Fluent.relation(
                 entity: id,

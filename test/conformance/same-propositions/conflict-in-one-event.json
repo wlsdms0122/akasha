@@ -1,0 +1,48 @@
+{
+ "rationale": "One event starts the belief and ends it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_both",
+    "summary": "Ann wavers",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "ann",
+      "that": {
+       "exists": {
+        "entity": "bob",
+        "at": "ev_fire"
+       }
+      }
+     },
+     {
+      "kind": "believes",
+      "entity": "ann",
+      "that": {
+       "exists": {
+        "entity": "bob",
+        "at": {
+         "event": "ev_fire",
+         "point": "start"
+        }
+       }
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

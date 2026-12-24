@@ -16,7 +16,7 @@ struct JSONMember: Equatable, Sendable {
     
     // MARK: - Lifecycle
     static func == (lhs: JSONMember, rhs: JSONMember) -> Bool {
-        lhs.name.unicodeScalars.elementsEqual(rhs.name.unicodeScalars) && lhs.value == rhs.value
+        CodePointString(lhs.name) == CodePointString(rhs.name) && lhs.value == rhs.value
     }
     
     // MARK: - Public

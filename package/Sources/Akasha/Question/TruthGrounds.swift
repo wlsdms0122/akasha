@@ -174,6 +174,6 @@ struct TruthGrounds {
         
         return own
             .filter { values[$0.key] != $0.values }
-            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+            .sorted { $0.key.text.utf8.lexicographicallyPrecedes($1.key.text.utf8) }
     }
 }

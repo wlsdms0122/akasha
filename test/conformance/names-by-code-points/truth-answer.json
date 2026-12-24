@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "label": "the key of one code point keeps its first value",
+      "truth": "true"
+    },
+    {
+      "label": "it does not take the other key's value",
+      "truth": "false"
+    },
+    {
+      "label": "the key of two code points has the event's value",
+      "truth": "true"
+    },
+    {
+      "label": "the relation started",
+      "truth": "true"
+    },
+    {
+      "label": "the relation written with two code points",
+      "truth": "open"
+    },
+    {
+      "label": "the role of the entry",
+      "truth": "true"
+    },
+    {
+      "label": "the role written with two code points",
+      "truth": "false"
+    },
+    {
+      "label": "the words said",
+      "truth": "true"
+    },
+    {
+      "label": "the words written with two code points",
+      "truth": "false"
+    },
+    {
+      "label": "the text stated",
+      "truth": "true"
+    },
+    {
+      "label": "the text written with two code points",
+      "truth": "open"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+ "rationale": "Two keys in one event",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two",
+    "summary": "Ann is given two keys",
+    "time": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "cl\u00e9",
+      "value": 1
+     },
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "cl\u00e9",
+      "value": 2
+     }
+    ]
+   }
+  }
+ ]
+}

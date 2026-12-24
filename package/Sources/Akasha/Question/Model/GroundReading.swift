@@ -9,7 +9,7 @@ struct GroundReading: Equatable {
     let thing: JSONValue
     let values: JSONValue
     /// The thing as JSON text in the compact form, by which readings are ordered and the two sides matched.
-    let key: String
+    let key: CodePointString
     
     var json: JSONValue {
         .object(JSONObject(distinct: [JSONMember(name: "of", value: thing), JSONMember(name: "values", value: values)]))
@@ -19,7 +19,7 @@ struct GroundReading: Equatable {
     init(thing: JSONValue, values: JSONValue) {
         self.thing = thing
         self.values = values
-        self.key = JSONWriter(form: .compact).write(thing)
+        self.key = CodePointString(JSONWriter(form: .compact).write(thing))
     }
     
     // MARK: - Public

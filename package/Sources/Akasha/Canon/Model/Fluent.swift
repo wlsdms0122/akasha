@@ -6,9 +6,9 @@
 /// A fluent, by which one of `attribute` and `relation` it holds.
 enum Fluent: Equatable {
     // MARK: - Property
-    case attribute(entity: String, key: String, value: JSONValue)
+    case attribute(entity: String, key: CodePointString, value: JSONValue)
     /// `entity` is `relation` of `counterpart`, the fluent's `a` and `b`, with `value` where it has one.
-    case relation(entity: String, relation: String, counterpart: String, value: JSONValue?)
+    case relation(entity: String, relation: CodePointString, counterpart: String, value: JSONValue?)
     
     /// The entity whose stage a `stage` beside the fluent names: an attribute's `entity`, a relation's `a`.
     var entity: String {
@@ -70,7 +70,7 @@ enum Fluent: Equatable {
     
     private init?(attributeOf object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.required("entity", in: reader), of: .entity)
-        let key = reader.string(object.required("key", in: reader))
+        let key = reader.codePoints(object.required("key", in: reader))
         let value = object.required("value", in: reader)?.value
         guard let entity, let key, let value else { return nil }
         
@@ -79,7 +79,7 @@ enum Fluent: Equatable {
     
     private init?(relationOf object: inout FieldObject, reader: FormReader) {
         let entity = reader.id(object.required("a", in: reader), of: .entity)
-        let relation = reader.string(object.required("relation", in: reader))
+        let relation = reader.codePoints(object.required("relation", in: reader))
         let counterpart = reader.id(object.required("b", in: reader), of: .entity)
         let value = reader.value(object.field("value"))
         guard let entity, let relation, let counterpart else { return nil }

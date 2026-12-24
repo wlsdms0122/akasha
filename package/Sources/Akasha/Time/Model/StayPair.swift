@@ -46,14 +46,14 @@ struct StayPair {
     /// The means the trip between the two may have: where one stay ends by the other's start in every history, the
     /// later's `means` where none of the stage's other stays may lie between and none where the later has none;
     /// otherwise none or the `means` of either.
-    func means(in history: History) -> [String?] {
+    func means(in history: History) -> [CodePointString?] {
         func mayPrecede(_ from: Int?, _ to: Int?) -> Bool {
             guard let from, let to else { return false }
             
             return history.mayPrecede(from, to)
         }
         guard let order = order(in: history) else {
-            var means: [String?] = [nil]
+            var means: [CodePointString?] = [nil]
             for byMeans in [first.means, second.means] where byMeans != nil && !means.contains(byMeans) {
                 means.append(byMeans)
             }

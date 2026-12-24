@@ -1414,7 +1414,7 @@ struct WhereaboutsReader {
         _ place: String,
         _ other: String,
         routes: TripRoutes,
-        means: [String?]
+        means: [CodePointString?]
     ) -> (weakest: Bound, strongest: Bound) {
         var weakest = Bound(0)
         var strongest = Bound(0)

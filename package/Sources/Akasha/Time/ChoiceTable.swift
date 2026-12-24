@@ -13,7 +13,7 @@ struct ChoiceTable {
     private(set) var branch: String?
     private let table: PointTable
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
-    private let texts: [String?: [[UInt8]: Int]]
+    private let texts: [String?: [CodePointString: Int]]
     /// By branch and fluent key, the node of its value before its first change; by fluent key, the values its fluents
     /// may hold there (`FluentKey.values`) and then those the records give it, in the order the records give them.
     private let keys: [String?: [FluentKey: Int]]
@@ -26,7 +26,7 @@ struct ChoiceTable {
     private let beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each.
-    private let participations: [String: [StageKey: [String?: Int]]]
+    private let participations: [String: [StageKey: [CodePointString?: Int]]]
     /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
     /// The choices made for what no record reads.
@@ -36,7 +36,7 @@ struct ChoiceTable {
     var choices: [Choice] {
         var choices: [Choice] = []
         for (text, node) in texts[branch] ?? [:] {
-            choices.append(.text(String(decoding: text, as: UTF8.self), truth: node))
+            choices.append(.text(text, truth: node))
         }
         for (key, node) in keys[branch] ?? [:] {
             choices.append(.initial(key, values: values[key] ?? key.values, node: node))
@@ -72,13 +72,13 @@ struct ChoiceTable {
     /// `movers` are the places a `location` effect moves (`PlaceContainment.free`): their positions are read at every
     /// anchor a `located` statement is read at, as what contains a place there may go with them.
     init(canon: Canon, map: StageMap, table: PointTable, movers: Set<String> = []) {
-        var texts: [String?: [[UInt8]: Int]] = [:]
+        var texts: [String?: [CodePointString: Int]] = [:]
         var keys: [String?: [FluentKey: Int]] = [:]
         var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
         var knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]] = [:]
         var beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]] = [:]
-        var participations: [String: [StageKey: [String?: Int]]] = [:]
+        var participations: [String: [StageKey: [CodePointString?: Int]]] = [:]
         var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
         for branch in map.branches {
             let read = Self.read(
@@ -129,11 +129,11 @@ struct ChoiceTable {
     }
     
     /// Where the `text` proposition without `truth` holds, or where it does not.
-    func text(_ text: String, isNegated: Bool) -> TimeConstraint {
-        let node = texts[branch]?[Array(text.utf8)] ?? made { choice in
+    func text(_ text: CodePointString, isNegated: Bool) -> TimeConstraint {
+        let node = texts[branch]?[text] ?? made { choice in
             guard case let .text(other, _) = choice else { return false }
             
-            return other.utf8.elementsEqual(text.utf8)
+            return other == text
         } making: {
             .text(text, truth: table.makeNode())
         }
@@ -257,7 +257,7 @@ struct ChoiceTable {
     
     /// The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
     /// participant entries has.
-    func participation(of stage: StageKey, at event: String, role: String?) -> Int {
+    func participation(of stage: StageKey, at event: String, role: CodePointString?) -> Int {
         if let node = participations[event]?[stage]?[role] {
             return node
         }
@@ -355,9 +355,9 @@ struct ChoiceTable {
         map: StageMap,
         table: PointTable,
         movers: Set<String>,
-        participations: inout [String: [StageKey: [String?: Int]]]
+        participations: inout [String: [StageKey: [CodePointString?: Int]]]
     ) -> (
-        texts: [[UInt8]: Int],
+        texts: [CodePointString: Int],
         keys: [FluentKey: Int],
         values: [FluentKey: [JSONValue?]],
         positions: [StageKey: [TimePoint: Int]],
@@ -365,7 +365,7 @@ struct ChoiceTable {
         beliefs: [String: [(proposition: Proposition, instant: UnrecordedInstant)]],
         presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
-        var texts: [[UInt8]: Int] = [:]
+        var texts: [CodePointString: Int] = [:]
         var keys: [FluentKey: Int] = [:]
         var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [StageKey: [TimePoint: Int]] = [:]
@@ -395,7 +395,7 @@ struct ChoiceTable {
         }
         // Each stage of the entity read in the branch, and the one `stage` names, taking part, and in `role` where one
         // is given, where the event has `others` and no participant entry of the entity.
-        func noteParticipation(entity: String, stage: String?, event id: String, role: String?) {
+        func noteParticipation(entity: String, stage: String?, event id: String, role: CodePointString?) {
             guard
                 let event = canon.record(id)?.event,
                 event.hasOthers,
@@ -420,8 +420,8 @@ struct ChoiceTable {
         func noteProposition(_ proposition: Proposition) {
             switch proposition {
             case let .text(text, nil):
-                if texts[Array(text.utf8)] == nil {
-                    texts[Array(text.utf8)] = table.makeNode()
+                if texts[text] == nil {
+                    texts[text] = table.makeNode()
                 }
                 
             case let .fluent(fluent, _, _):

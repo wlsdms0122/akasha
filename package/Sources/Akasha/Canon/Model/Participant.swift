@@ -8,7 +8,7 @@ struct Participant: Equatable {
     // MARK: - Property
     let entity: String
     let stage: String?
-    let role: String?
+    let role: CodePointString?
     let place: String?
     /// Where the presence begins and ends, the event's start and end without them.
     let from: Moment?
@@ -24,7 +24,7 @@ struct Participant: Equatable {
         let start = reader.problemCount
         let entity = reader.id(object.required("entity", in: reader), of: .entity)
         let stage = reader.stage(object.field("stage"), of: entity)
-        let role = reader.string(object.field("role"))
+        let role = reader.codePoints(object.field("role"))
         let place = reader.id(object.field("place"), of: .place)
         let from = Moment(object.field("from"), reader: reader)
         let to = Moment(object.field("to"), reader: reader)

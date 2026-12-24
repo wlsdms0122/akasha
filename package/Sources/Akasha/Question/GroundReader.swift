@@ -179,7 +179,9 @@ struct GroundReader {
     private func readings(of choice: Choice, over side: HistorySide, history: History) throws -> [GroundReading] {
         switch choice {
         case let .text(text, truth):
-            return [GroundReading(thing: object([member("text", text)]), values: try truths(of: truth, over: side))]
+            let thing = object([member("text", text.text)])
+            
+            return [GroundReading(thing: thing, values: try truths(of: truth, over: side))]
             
         case let .initial(key, values, node):
             // At most 0 the node names none of the values.
@@ -224,7 +226,7 @@ struct GroundReader {
             return try coming(subject, at: instant, where: came, over: side, history: history)
             
         case let .participation(key, event, role, truth):
-            let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0)] } ?? [])
+            let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0.text)] } ?? [])
             var readings = [GroundReading(
                 thing: object([JSONMember(name: "did", value: object(members))]),
                 values: try truths(of: truth, over: side)
@@ -333,7 +335,7 @@ struct GroundReader {
     /// once: lists of values joined, other values the first.
     private func merged(_ readings: [GroundReading]) -> [GroundReading] {
         var merged: [GroundReading] = []
-        var indices: [String: Int] = [:]
+        var indices: [CodePointString: Int] = [:]
         for reading in readings {
             guard let index = indices[reading.key] else {
                 indices[reading.key] = merged.count

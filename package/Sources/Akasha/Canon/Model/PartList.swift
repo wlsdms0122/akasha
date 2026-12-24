@@ -8,7 +8,7 @@ struct PartList: Equatable {
     // MARK: - Property
     /// Of the form's calendar where `nil`.
     let calendar: String?
-    let parts: [String]
+    let parts: [CodePointString]
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
@@ -37,7 +37,7 @@ struct PartList: Equatable {
     /// the first is of the sub-unit of the one before, which has `from` equal to `to`. One reason at the list for any
     /// of these.
     func unit(in calendar: WorldCalendar, at pointer: JSONPointer, reader: FormReader) -> String? {
-        let found = parts.compactMap { calendar.part(named: $0) }
+        let found = parts.compactMap { calendar.part(named: $0.text) }
         let isChained = zip(found, found.dropFirst()).allSatisfy { outer, inner in
             guard let subUnit = calendar.subUnit(of: outer.of) else { return false }
             
@@ -52,9 +52,9 @@ struct PartList: Equatable {
     }
     
     // MARK: - Private
-    private static func parts(_ field: Field, reader: FormReader) -> [String]? {
-        guard case .array = field.value else { return reader.string(field).map { [$0] } }
+    private static func parts(_ field: Field, reader: FormReader) -> [CodePointString]? {
+        guard case .array = field.value else { return reader.codePoints(field).map { [$0] } }
         
-        return reader.strings(field)
+        return reader.strings(field)?.map { CodePointString($0) }
     }
 }

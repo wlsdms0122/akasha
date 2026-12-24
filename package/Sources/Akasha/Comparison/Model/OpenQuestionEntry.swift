@@ -24,7 +24,7 @@ struct OpenQuestionEntry: Equatable {
     // MARK: - Public
     /// Whether it has the kind and key of `other`, which makes the two one question.
     func isSame(as other: OpenQuestionEntry) -> Bool {
-        kind == other.kind && key == other.key
+        kind == other.kind && key.map(CodePointString.init) == other.key.map(CodePointString.init)
     }
     
     /// Whether it comes before `other`: by kind in the order of the table, then by key, field by field in ascending

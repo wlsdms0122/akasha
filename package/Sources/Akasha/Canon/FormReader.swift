@@ -73,6 +73,11 @@ final class FormReader {
         return text
     }
     
+    /// A string that is compared with others an author writes.
+    func codePoints(_ field: Field?) -> CodePointString? {
+        string(field).map { CodePointString($0) }
+    }
+    
     func strings(_ field: Field?) -> [String]? {
         guard let elements = array(field) else { return nil }
         

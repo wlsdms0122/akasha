@@ -63,7 +63,7 @@ struct TravelTime {
     
     /// Each set of routes a trip may take and each means it may have: the routes `routes` takes, with any of those it
     /// may or may not take, by each of `means`.
-    func choices(of routes: TripRoutes, means: [String?]) -> [(taken: [Int], means: String?)] {
+    func choices(of routes: TripRoutes, means: [CodePointString?]) -> [(taken: [Int], means: CodePointString?)] {
         (0..<(1 << routes.undecided.count)).flatMap { mask in
             let chosen = routes.undecided.indices.filter { mask & (1 << $0) != 0 }.map { routes.undecided[$0] }
             
@@ -77,7 +77,7 @@ struct TravelTime {
         between place: String,
         and other: String,
         taking taken: [Int],
-        means: String?
+        means: CodePointString?
     ) -> Bound? {
         guard !isNested(place, other) else { return Bound(0) }
         
@@ -86,7 +86,7 @@ struct TravelTime {
     
     /// The travel time of a trip between two places neither of which contains the other, that may take the routes
     /// `taken`, by `means`; `nil` where there is none.
-    func time(taking taken: [Int], means: String?) -> Bound? {
+    func time(taking taken: [Int], means: CodePointString?) -> Bound? {
         let kinds = leastTravel(of: taken, means: means)
         guard let general = kinds.general else { return kinds.byMeans }
         guard let byMeans = kinds.byMeans else { return general }
@@ -103,7 +103,7 @@ struct TravelTime {
     
     /// The least id of the routes that give the travel time of a trip between two places neither of which contains
     /// the other, that may take the routes `taken`, by `means`; `nil` where it has none.
-    func route(taking taken: [Int], means: String?) -> String? {
+    func route(taking taken: [Int], means: CodePointString?) -> String? {
         guard let time = time(taking: taken, means: means) else { return nil }
         
         let kinds = leastTravel(of: taken, means: means)
@@ -125,7 +125,7 @@ struct TravelTime {
     /// least id where several tie. A trip that may take any of them has no weaker travel time than with these alone or
     /// none of them, since each kind's least alone counts.
     func fastest(of indices: [Int]) -> [Int] {
-        var fastest: [String?: Int] = [:]
+        var fastest: [CodePointString?: Int] = [:]
         for index in indices.sorted() {
             let least = leasts[index]
             let means = routes[index].means
@@ -146,7 +146,7 @@ struct TravelTime {
     /// The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none is.
     private func leastTravel(
         of taken: [Int],
-        means: String?
+        means: CodePointString?
     ) -> (general: Bound?, byMeans: Bound?) {
         var general: Bound?
         var byMeans: Bound?
