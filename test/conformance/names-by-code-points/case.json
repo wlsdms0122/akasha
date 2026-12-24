@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "sound-two-keys.json", "dryRun": true, "status": 0},
+  {"batch": "conflict-one-key.json", "dryRun": true, "status": 1, "phase": "shape", "ids": ["ev_two"]},
+  {"batch": "sound-by-other-means.json", "dryRun": true, "status": 0},
+  {"batch": "conflict-by-means.json", "dryRun": true, "status": 1, "phase": "checks", "checks": ["travel"]}
+ ]
+}

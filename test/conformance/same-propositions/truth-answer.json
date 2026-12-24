@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "label": "an anchor written in full",
+      "truth": "true"
+    },
+    {
+      "label": "the end is another point",
+      "truth": "false"
+    },
+    {
+      "label": "a time and a part list written as arrays",
+      "truth": "true"
+    },
+    {
+      "label": "an array in another order",
+      "truth": "false"
+    },
+    {
+      "label": "an age that names the reference calendar",
+      "truth": "false"
+    },
+    {
+      "label": "two negations",
+      "truth": "false"
+    },
+    {
+      "label": "the belief, written in full",
+      "truth": "true"
+    },
+    {
+      "label": "the belief after the end written in full",
+      "truth": "false"
+    },
+    {
+      "label": "the knowing, written in full",
+      "truth": "true"
+    }
+  ]
+}

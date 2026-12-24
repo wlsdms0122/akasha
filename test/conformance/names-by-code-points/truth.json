@@ -1,0 +1,120 @@
+{
+ "items": [
+  {
+   "label": "the key of one code point keeps its first value",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "cl\u00e9",
+     "value": 1
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "it does not take the other key's value",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "cl\u00e9",
+     "value": 2
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "the key of two code points has the event's value",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "cle\u0301",
+     "value": 2
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "the relation started",
+   "proposition": {
+    "fluent": {
+     "kind": "relation",
+     "a": "ann",
+     "relation": "alli\u00e9e",
+     "b": "bob"
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "the relation written with two code points",
+   "proposition": {
+    "fluent": {
+     "kind": "relation",
+     "a": "ann",
+     "relation": "allie\u0301e",
+     "b": "bob"
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "the role of the entry",
+   "proposition": {
+    "did": {
+     "entity": "ann",
+     "event": "ev_feast",
+     "role": "fianc\u00e9e"
+    }
+   }
+  },
+  {
+   "label": "the role written with two code points",
+   "proposition": {
+    "did": {
+     "entity": "ann",
+     "event": "ev_feast",
+     "role": "fiance\u0301e"
+    }
+   }
+  },
+  {
+   "label": "the words said",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_feast",
+     "that": {
+      "text": "a caf\u00e9"
+     }
+    }
+   }
+  },
+  {
+   "label": "the words written with two code points",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_feast",
+     "that": {
+      "text": "a cafe\u0301"
+     }
+    }
+   }
+  },
+  {
+   "label": "the text stated",
+   "proposition": {
+    "text": "a caf\u00e9"
+   }
+  },
+  {
+   "label": "the text written with two code points",
+   "proposition": {
+    "text": "a cafe\u0301"
+   }
+  }
+ ]
+}

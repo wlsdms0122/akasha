@@ -1,0 +1,30 @@
+{
+ "rationale": "Bob is on the isle three hours later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_isle",
+    "summary": "Bob lands on the isle",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 3
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "bob",
+      "place": "isle",
+      "means": "fuse\u0301e"
+     }
+    ]
+   }
+  }
+ ]
+}

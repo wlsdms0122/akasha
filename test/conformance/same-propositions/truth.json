@@ -1,0 +1,173 @@
+{
+ "items": [
+  {
+   "label": "an anchor written in full",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "exists": {
+       "entity": "bob",
+       "at": {
+        "event": "ev_fire",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the end is another point",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "exists": {
+       "entity": "bob",
+       "at": {
+        "event": "ev_fire",
+        "point": "end"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "a time and a part list written as arrays",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "exists": {
+       "entity": "bob",
+       "at": [
+        {
+         "part": [
+          "night"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "an array in another order",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "knows": {
+       "event": "ev_fire",
+       "at": "ev_talk",
+       "except": [
+        "bob",
+        "ann"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "an age that names the reference calendar",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "age": {
+       "entity": "bob",
+       "value": 30,
+       "at": "ev_talk",
+       "calendar": "cal"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "two negations",
+   "proposition": {
+    "says": {
+     "entity": "ann",
+     "event": "ev_talk",
+     "that": {
+      "not": {
+       "not": {
+        "exists": {
+         "entity": "bob",
+         "at": "ev_fire"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the belief, written in full",
+   "proposition": {
+    "believes": {
+     "entity": "ann",
+     "that": {
+      "exists": {
+       "entity": "bob",
+       "at": {
+        "event": "ev_fire",
+        "point": "start"
+       }
+      }
+     },
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "the belief after the end written in full",
+   "proposition": {
+    "believes": {
+     "entity": "ann",
+     "that": {
+      "exists": {
+       "entity": "bob",
+       "at": "ev_fire"
+      }
+     },
+     "at": "ev_end"
+    }
+   }
+  },
+  {
+   "label": "the knowing, written in full",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "that": {
+      "when": {
+       "point": {
+        "event": "ev_fire",
+        "point": "start"
+       },
+       "time": [
+        {
+         "at": {
+          "day": 1
+         }
+        }
+       ]
+      }
+     },
+     "at": "ev_noon"
+    }
+   }
+  }
+ ]
+}
