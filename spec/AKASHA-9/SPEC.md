@@ -4,7 +4,7 @@ Status: draft
 
 ## Summary
 
-A world may hold more than one course of its history: the past a time traveller changed and the past she left, each loop a regressor lives through, the routes of a story that forks. Each course is a **branch**, as in branching time. This spec gives the record that names a branch and what holds in each: an event, a recurrence or a statement says which branches it holds in, and what the world is made of, its calendars, entities, places, routes and rules, is shared by every branch. World time is one clock for all of them, and each branch is checked and answered as a world of one course. An entity is one entity in every branch, and its own time passes from one branch to another only where a stage of it is started `from` a stop in another, so the one who crossed remembers both courses and nobody else does. A world with no branch record has one course and means what it meant.
+A world may hold more than one course of its history: the past a time traveller changed and the past she left, each loop a regressor lives through, the ways a history forks. Each course is a **branch**, as in branching time. This spec gives the record that names a branch and what holds in each: an event, a recurrence or a statement says which branches it holds in, and what the world is made of, its calendars, entities, places, routes and rules, is shared by every branch. World time is one clock for all of them, and each branch is checked and answered as a world of one course. An entity is one entity in every branch, and its own time passes from one branch to another only where a stage of it is started `from` a stop in another, so the one who crossed remembers both courses and nobody else does. A world with no branch record has one course and means what it meant.
 
 ## Motivation
 
@@ -63,7 +63,7 @@ A reading's predecessors may hold another branch's reading of a stage that also 
 
 A reading's personal time ([AKASHA-8](../AKASHA-8/SPEC.md#personal-time)) is read along its predecessors, through every branch they pass: at its start it continues the greatest of its predecessors' personal times at their stops, and its origin is the start of the first stage it continues through its predecessors, or of its own stage where that is a first stage, or the instant a history gives where that start is not recorded.
 
-A reading's **line** is its predecessors, itself, and the readings of its own branch that have it among their predecessors. What [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) reads in an entity's personal order, its knowing, believing and fluents, a reading reads over its line: each way, stop and change counts in the reading it belongs to, and the personal times of the readings on the line are compared. In a world of one course it is the line of [AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time). A reference that means the entity out of world time in a branch reads, of the readings there whose stop is not later than the instant, the one with the most personal time at its stop, as [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) reads a stage, counting only a `from` of a start that holds in that branch. Where no stop is that early and no first stage is read in that branch, it reads the first, in stage order, of the readings the reference may mean there, run back with world time from its start.
+A reading's **line** is its predecessors, itself, and the readings of its own branch that have it among their predecessors. What [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) reads in an entity's personal order, its knowing, believing and fluents, a reading reads over its line: each way, stop and change counts in the reading it belongs to, and the personal times of the readings on the line are compared. In a world of one course it is the line of [AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time). A reference that means the entity out of world time in a branch reads, of the readings there whose stop is not later than the instant, one that none of the others has among its predecessors, as [AKASHA-8](../AKASHA-8/SPEC.md#personal-time) reads a stage, counting only a `from` of a start that holds in that branch. Where no stop is that early, it reads one of the readings there that has none of the others there among its predecessors, run back with world time from its start. Where more than one is so, each history picks one in each branch.
 
 ### Knowing across branches
 
@@ -77,7 +77,7 @@ A proposition known in a branch ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)
 
 ### Existing only in some branches
 
-An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. A place exists only where the places it lies within exist ([AKASHA-11](../AKASHA-11/SPEC.md#event-fields-read-here)), in each branch as in one course.
+An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. So does a place, whatever the places around it do there.
 
 ### Questions
 
@@ -85,7 +85,7 @@ How a question names a branch and what it answers in a world with branches is [A
 
 ## Interactions
 
-The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, `public` and event selectors are [AKASHA-4](../AKASHA-4/SPEC.md), and the existence of places is [AKASHA-11](../AKASHA-11/SPEC.md). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
+The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, `public` and event selectors are [AKASHA-4](../AKASHA-4/SPEC.md). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
 
 ## Alternatives considered
 
@@ -105,7 +105,7 @@ The `branch` record and the `branches` field are of the forms of [AKASHA-5](../A
 
 **A line about the other course as text.** In round 16 a woman who crossed said, truly, "over there the water never rose", and a reporter wrote what happened in the other course; read in their own course every such line came out a lie (#8, #19). `in` names the course a proposition is read in.
 
-**Every entity in world time in every branch, but where `exists` stops it.** A diary made in one course and carried into the other always existed in the second, at age 0 in 2020 (round 16 #9), and a house in a village the reservoir drowned could be visited under the water (#21).
+**Every entity in world time in every branch, but where `exists` stops it.** A diary made in one course and carried into the other always existed in the second, at age 0 in 2020 (round 16 #9).
 
 ## Notes
 
