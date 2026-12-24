@@ -1,0 +1,47 @@
+{
+ "rationale": "The ship is at a fair in port while it lies at the isle",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_out",
+    "summary": "ev_out",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "isle",
+      "means": "tow"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "ev_fair",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "place": "port",
+    "participants": [
+     {
+      "entity": "ship"
+     }
+    ]
+   }
+  }
+ ]
+}

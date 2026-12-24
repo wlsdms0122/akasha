@@ -1,0 +1,185 @@
+{
+ "rationale": "A cellar and a tower joined by a door and by a slow lift, and a ship between two ports",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cellar",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "tower",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "port",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "isle",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_door",
+    "a": "cellar",
+    "b": "tower",
+    "travel": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_lift",
+    "a": "cellar",
+    "b": "tower",
+    "travel": {
+     "hour": 5
+    },
+    "means": "lift"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_sail",
+    "a": "port",
+    "b": "isle",
+    "travel": {
+     "hour": 5
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_tow",
+    "a": "port",
+    "b": "isle",
+    "travel": {
+     "hour": 30
+    },
+    "means": "tow"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "ev_in",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "port"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wait",
+    "summary": "ev_wait",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 12
+    },
+    "place": "cellar",
+    "participants": [
+     {
+      "entity": "mira",
+      "to": {
+       "event": "ev_up",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_up",
+    "summary": "ev_up",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 1
+    }
+   }
+  }
+ ]
+}

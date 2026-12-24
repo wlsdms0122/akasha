@@ -1,0 +1,30 @@
+[
+ {
+  "op": 0,
+  "id": "cal",
+  "file": null,
+  "field": "",
+  "problem": "count"
+ },
+ {
+  "op": 0,
+  "id": "cal",
+  "file": null,
+  "field": "/color",
+  "problem": "extra"
+ },
+ {
+  "op": 2,
+  "id": "cal_too",
+  "file": null,
+  "field": "",
+  "problem": "count"
+ },
+ {
+  "op": 2,
+  "id": "cal_too",
+  "file": null,
+  "field": "/color",
+  "problem": "extra"
+ }
+]

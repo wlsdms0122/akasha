@@ -1,0 +1,48 @@
+{
+ "rationale": "The ship is towed out the hour it leaves, and sinks at the isle",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_out",
+    "summary": "ev_out",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "isle",
+      "means": "tow"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sinks",
+    "summary": "ev_sinks",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ship",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

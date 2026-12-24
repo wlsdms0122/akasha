@@ -1,0 +1,121 @@
+[
+ {
+  "op": 0,
+  "id": null,
+  "file": null,
+  "field": "/record/id",
+  "problem": "missing"
+ },
+ {
+  "op": 0,
+  "id": null,
+  "file": null,
+  "field": "/record/kind",
+  "problem": "missing"
+ },
+ {
+  "op": 0,
+  "id": null,
+  "file": null,
+  "field": "/record/name",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "Oda",
+  "file": null,
+  "field": "/id",
+  "problem": "form"
+ },
+ {
+  "op": 1,
+  "id": "Oda",
+  "file": null,
+  "field": "/kind",
+  "problem": "missing"
+ },
+ {
+  "op": 1,
+  "id": "Oda",
+  "file": null,
+  "field": "/kinds",
+  "problem": "extra"
+ },
+ {
+  "op": 2,
+  "id": "ev_a",
+  "file": null,
+  "field": "/place",
+  "problem": "form"
+ },
+ {
+  "op": 2,
+  "id": "ev_a",
+  "file": null,
+  "field": "/time/at/year",
+  "problem": "form"
+ },
+ {
+  "op": 3,
+  "id": "ev_b",
+  "file": null,
+  "field": "/time/at/moon",
+  "problem": "extra"
+ },
+ {
+  "op": 3,
+  "id": "ev_b",
+  "file": null,
+  "field": "/time/late",
+  "problem": "extra"
+ },
+ {
+  "op": 3,
+  "id": "ev_b",
+  "file": null,
+  "field": "/weight",
+  "problem": "extra"
+ },
+ {
+  "op": 4,
+  "id": "ev_c",
+  "file": null,
+  "field": "/duration/moon",
+  "problem": "extra"
+ },
+ {
+  "op": 4,
+  "id": "ev_c",
+  "file": null,
+  "field": "/duration/year",
+  "problem": "form"
+ },
+ {
+  "op": 5,
+  "id": null,
+  "file": null,
+  "field": "/record/id",
+  "problem": "missing"
+ },
+ {
+  "op": 5,
+  "id": null,
+  "file": null,
+  "field": "/record/summary",
+  "problem": "missing"
+ },
+ {
+  "op": 5,
+  "id": null,
+  "file": null,
+  "field": "/record/time/at/moon",
+  "problem": "extra"
+ },
+ {
+  "op": 6,
+  "id": "ev_d",
+  "file": null,
+  "field": "/time/at/moon",
+  "problem": "form"
+ }
+]

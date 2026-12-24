@@ -1,0 +1,30 @@
+[
+ {
+  "check": "travel",
+  "entity": "ship",
+  "gap": {
+   "strict": false,
+   "value": 0
+  },
+  "needed": 5,
+  "route": "rt_sail",
+  "stays": [
+   "ev_fair",
+   "ev_out"
+  ]
+ },
+ {
+  "check": "travel",
+  "entity": "ship",
+  "gap": {
+   "strict": true,
+   "value": 1
+  },
+  "needed": 30,
+  "route": "rt_tow",
+  "stays": [
+   "ev_in",
+   "ev_out"
+  ]
+ }
+]
