@@ -15,15 +15,26 @@ struct EventReference: Equatable {
     let field: JSONPointer
     let from: Int
     let to: Int
+    /// Whether it is of an effect with `lasts`, whose lapse is read from what the reference reads.
+    let hasLapse: Bool
     
     // MARK: - Initializer
-    init(entity: String, stage: String?, event: String, field: JSONPointer, from: Int, to: Int) {
+    init(
+        entity: String,
+        stage: String?,
+        event: String,
+        field: JSONPointer,
+        from: Int,
+        to: Int,
+        hasLapse: Bool = false
+    ) {
         self.entity = entity
         self.stage = stage
         self.event = event
         self.field = field
         self.from = from
         self.to = to
+        self.hasLapse = hasLapse
     }
     
     /// The reference of the entry at `index` of the event's `participants`, over its presence.
@@ -39,14 +50,22 @@ struct EventReference: Equatable {
     }
     
     /// The reference to the entity of the event's effect at `index`, over the event.
-    init(entity: String, stage: String?, effect index: Int, in event: String, table: PointTable) {
+    init(
+        entity: String,
+        stage: String?,
+        effect index: Int,
+        in event: String,
+        table: PointTable,
+        hasLapse: Bool = false
+    ) {
         self.init(
             entity: entity,
             stage: stage,
             event: event,
             field: JSONPointer().appending("effects").appending(index),
             from: table.node(.event(event, .start)),
-            to: table.node(.event(event, .end))
+            to: table.node(.event(event, .end)),
+            hasLapse: hasLapse
         )
     }
     

@@ -232,10 +232,16 @@ struct StageTimeReader {
         at node: Int
     ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
         let stages = map.stages(meant: reference)
-        guard isPicked(reference, among: stages) else { return lines(of: stages, at: node) }
+        guard isUnsettled(reference, among: stages, in: map) else { return lines(of: stages, at: node) }
         
         let pick = map.pick(by: reference)
-        let meanings = meanings(of: pick, holding: { map.holding($0, over: reference) }, at: node, in: map)
+        let meanings = meanings(
+            of: pick,
+            holding: { map.holding($0, over: reference) },
+            at: node,
+            in: map,
+            hasLapse: reference.hasLapse
+        )
         
         return meanings.flatMap { lines(of: $0.key, reading: $0.point) }
     }
@@ -252,7 +258,6 @@ struct StageTimeReader {
         let stages = map.stages(meant: reference)
         guard !stages.isEmpty else { return nil }
         
-        let isPicked = isPicked(reference, among: stages)
         let pick = map.pick(by: reference)
         let holding = { (key: StageKey) in map.holding(key, over: reference) }
         var reads: [(readings: [PersonalPoint], absent: TimeConstraint)] = []
@@ -261,12 +266,18 @@ struct StageTimeReader {
             guard !keys.isEmpty else { continue }
             
             let reading = map.reading(in: branch)
-            guard isPicked else {
+            guard isUnsettled(reference, among: stages, in: reading) else {
                 reads.append((readings: keys.flatMap { reading.personal(at: node, in: $0) }, absent: .never))
                 continue
             }
             
-            let meanings = meanings(of: pick, holding: holding, at: node, in: reading)
+            let meanings = meanings(
+                of: pick,
+                holding: holding,
+                at: node,
+                in: reading,
+                hasLapse: reference.hasLapse
+            )
             let readings = meanings.filter { keys.contains($0.key) }.map(\.point)
             let off = meanings.filter { !keys.contains($0.key) }.map(\.point.condition)
             reads.append((readings: readings, absent: TimeConstraint(formula: .any(off))))
@@ -771,20 +782,29 @@ struct StageTimeReader {
         }
     }
     
-    /// Whether the history picks the stage the reference means, as it has no `stage` and may mean more than one: one
-    /// that holds it, or, in an event that holds the entity's stop alone, the one the stop is picked for.
-    private func isPicked(_ reference: EventReference, among stages: [StageKey]) -> Bool {
-        reference.stage == nil && stages.count > 1
+    /// Whether what the reference reads at its event is not one stage's personal time run on with world time. The
+    /// history picks the stage, where the reference has no `stage` and may mean more than one: one that holds it, or,
+    /// in an event that holds the entity's stop alone, the one the stop is picked for. Or its one stage goes on in
+    /// another in the branch `map` reads, so from its stop on its personal time stays.
+    private func isUnsettled(_ reference: EventReference, among stages: [StageKey], in map: StageMap) -> Bool {
+        guard reference.stage != nil || stages.count == 1 else { return true }
+        // An event that starts or stops the stage holds an instant of it at its end.
+        let isAtEdge = reference.stage == nil
+            ? map.fixesStage(of: reference.entity, at: reference.event)
+            : map.stopStages(of: reference.entity, at: reference.event) == stages
+        
+        return !isAtEdge && stages.contains { map.isContinued($0) }
     }
     
     /// What a reference that may mean any of the pick's stages reads at `node`, in the branch `map` reads, each
     /// alternative with its stage: the personal time of a stage `holding` holds, where the pick names it, and where
-    /// none is so held, that of the entity out of world time (`outside(among:at:in:)`).
+    /// none is so held, that of the entity out of world time (`outside(among:at:in:hasLapse:)`).
     private func meanings(
         of pick: StagePick,
         holding: (StageKey) -> [TimeAtom],
         at node: Int,
-        in map: StageMap
+        in map: StageMap,
+        hasLapse: Bool = false
     ) -> [(point: PersonalPoint, key: StageKey)] {
         var meanings: [(point: PersonalPoint, key: StageKey)] = []
         for key in pick.stages {
@@ -796,7 +816,7 @@ struct StageTimeReader {
             }
         }
         let held = TimeConstraint(alternatives: pick.stages.map(holding)).negation().formula
-        let outside = outside(among: pick.stages, at: node, in: map).map { read in
+        let outside = outside(among: pick.stages, at: node, in: map, hasLapse: hasLapse).map { read in
             let point = read.point
             let condition = TimeFormula.all([held, point.condition])
             
@@ -809,11 +829,13 @@ struct StageTimeReader {
     /// What the entity reads at `node` out of world time, among `stages`: the stage, of those whose stop is not later
     /// than `node`, with the most personal time at its stop, the first where several have as much; at its stop where
     /// a start in the branch is `from` the stop, else grown by the time since. Where no stop is that early, the first
-    /// stage run back with world time. Each alternative holds where it is the one read.
+    /// stage run back with world time. Each alternative holds where it is the one read. Where `hasLapse`, a reading at
+    /// the stop is from an origin as far before `node`, so a lapse is as long after `node` as after the stop.
     private func outside(
         among stages: [StageKey],
         at node: Int,
-        in map: StageMap
+        in map: StageMap,
+        hasLapse: Bool = false
     ) -> [(point: PersonalPoint, key: StageKey)] {
         let stops = stages.compactMap { key in map.frames[key]?.stop.map { (key: key, node: $0) } }
         let atStops = stops.map { stop in
@@ -836,8 +858,20 @@ struct StageTimeReader {
                     let less = atStops[other].map { $0.isAtMost(at, isStrict: other < index).formula }
                     greatest.append(.any([later] + less))
                 }
-                let read = isContinued ? at.node : node
-                let point = PersonalPoint(node: read, origin: at.origin, condition: .all(greatest))
+                var point = PersonalPoint(node: node, origin: at.origin, condition: .all(greatest))
+                if isContinued, hasLapse {
+                    let origin = table.makeNode()
+                    let isAsFar = TimeFormula.atom(.link(DifferenceLink(
+                        from: origin,
+                        to: node,
+                        baseFrom: at.origin,
+                        baseTo: at.node,
+                        range: DistanceRange(least: Bound(0), most: Bound(0))
+                    )))
+                    point = PersonalPoint(node: node, origin: origin, condition: .all(greatest + [isAsFar]))
+                } else if isContinued {
+                    point = PersonalPoint(node: at.node, origin: at.origin, condition: .all(greatest))
+                }
                 outside.append((point: point, key: stop.key))
             }
         }
