@@ -45,7 +45,7 @@ struct TrailedChoicesTests {
         #expect(sut.checked == 9)
     }
     
-    @Test("the choice picked is the first of the fewest children, definitions left out where they may not be")
+    @Test("the choice picked is the first of the fewest children, definitions left out")
     func picksFewestChildren() {
         // Given
         let sut = Self.numbered([
@@ -56,12 +56,10 @@ struct TrailedChoicesTests {
         ])
         
         // When
-        let ordinary = sut.next(allowsDefinitions: false)
-        let any = sut.next(allowsDefinitions: true)
+        let next = sut.next()
         
         // Then
-        #expect(ordinary.map { Self.described(sut.choice(at: $0)) } == "[6, 7]")
-        #expect(any.map { Self.described(sut.choice(at: $0)) } == "[4, 5]")
+        #expect(next.map { Self.described(sut.choice(at: $0)) } == "[6, 7]")
     }
     
     @Test("a choice that conflicts weighed is picked by its weight for each child, and so is one it opened")
@@ -72,11 +70,11 @@ struct TrailedChoicesTests {
         
         // When
         sut.weigh(origin)
-        let heaviest = sut.next(allowsDefinitions: true)
+        let heaviest = sut.next()
         sut.remove(at: 1)
-        let next = sut.next(allowsDefinitions: true)
+        let next = sut.next()
         sut.add([Self.choice(8, 9, 10)], from: origin)
-        let opened = sut.next(allowsDefinitions: true)
+        let opened = sut.next()
         
         // Then
         #expect(heaviest.map { Self.described(sut.choice(at: $0)) } == "[3, 4, 5]")

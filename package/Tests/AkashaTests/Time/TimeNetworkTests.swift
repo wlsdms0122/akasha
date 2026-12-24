@@ -339,6 +339,36 @@ struct TimeNetworkTests {
         #expect(outcome == .found)
     }
     
+    @Test("a way that leaves differences and links alone is found with no node dated, though another aligns one")
+    func undatedLinksBesideAlignment() throws {
+        // Given
+        // Nodes 1 to 4 lie a third of an instant apart, and nothing dates them.
+        let thirds = [1, 2].map { node in
+            TimeConstraint([.link(DifferenceLink(
+                from: node,
+                to: node + 1,
+                baseFrom: node + 1,
+                baseTo: node + 2,
+                range: DistanceRange(least: Bound(0), most: Bound(0))
+            ))])
+        }
+        let whole = TimeConstraint([
+            .difference(from: 1, to: 4, most: Bound(1)),
+            .difference(from: 4, to: 1, most: Bound(-1))
+        ])
+        let grid = CalendarGrid(calendar: try TimeFixture().calendar(TimeFixture.calendar), tick: 1)
+        let sut = TimeNetwork(nodeCount: 5, constraints: thirds + [whole, TimeConstraint(alternatives: [
+            [.difference(from: 1, to: 2, most: Bound(5))],
+            [.alignment(node: 2, origin: 1, Granularity(grid: grid, unit: .chain(level: 1)))]
+        ])])
+        
+        // When
+        let outcome = sut.outcome
+        
+        // Then
+        #expect(outcome == .found)
+    }
+    
     @Test("a search past unknown ways that runs out of visits names the limit")
     func passingUnknownStops() {
         // Given

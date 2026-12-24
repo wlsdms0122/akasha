@@ -50,6 +50,50 @@ struct DistanceMatrixTests {
         }
     }
     
+    @Test("bounds closed at once give what each closed after the last does, past Int's range too", arguments: seeds)
+    func closesAtOnce(seed: UInt64) {
+        // Given
+        var generator = SeededGenerator(seed: seed)
+        let scales = [BigInteger(1), BigInteger(1 << 61)]
+        let systems = (0..<60).map { index in
+            (0..<Int.random(in: 6...14, using: &generator)).map { _ in
+                (
+                    from: Int.random(in: 0..<7, using: &generator),
+                    to: Int.random(in: 0..<7, using: &generator),
+                    most: Bound(
+                        BigInteger(Int.random(in: -4...12, using: &generator)) * scales[index % 2],
+                        isStrict: Bool.random(using: &generator)
+                    ),
+                    levels: DecisionLevels(Int.random(in: 0..<8, using: &generator))
+                )
+            }
+        }
+        
+        // When
+        var misread: [Int] = []
+        var emptied = 0
+        for (index, system) in systems.enumerated() {
+            var sut = DistanceMatrix(count: 7)
+            for (from, to, most, _) in system.prefix(4) where most.isSatisfiable {
+                _ = sut.tighten(from: from, to: to, most)
+            }
+            sut.record()
+            var other = sut
+            let isEmptied = sut.tighten(Array(system.dropFirst(4))) == .emptied
+            let isOtherEmptied = system.dropFirst(4).contains { from, to, most, _ in
+                other.tighten(from: from, to: to, most) == .emptied
+            }
+            emptied += isEmptied ? 1 : 0
+            if isEmptied != isOtherEmptied || !isEmptied && sut != other {
+                misread.append(index)
+            }
+        }
+        
+        // Then
+        #expect(misread.isEmpty, "\(misread)")
+        #expect(emptied > 5 && emptied < 55, "\(emptied) of 60 emptied")
+    }
+    
     @Test("undoing takes back every change recorded since the mark")
     func undoesRecordedChanges() {
         // Given
@@ -69,6 +113,59 @@ struct DistanceMatrixTests {
         // Then
         #expect(changed != before)
         #expect(Self.bounds(of: sut) == before)
+    }
+    
+    @Test("undoing takes back bounds past Int's range, whether a cell was past it before or after the change")
+    func undoesLargeBounds() {
+        // Given
+        let half = BigInteger(1 << 62)
+        var sut = DistanceMatrix(count: 4)
+        _ = sut.tighten(from: 0, to: 1, Bound(half * 4))
+        _ = sut.tighten(from: 1, to: 2, Bound(half * 4, isStrict: true))
+        sut.record()
+        let start = sut
+        
+        // When
+        _ = sut.tighten(from: 2, to: 3, Bound(half * 4))
+        let mark = sut.mark
+        let marked = Self.bounds(of: sut)
+        _ = sut.tighten(from: 0, to: 1, Bound(half * 3))
+        _ = sut.tighten(from: 0, to: 2, Bound(7))
+        _ = sut.tighten(from: 1, to: 2, Bound(half * 2))
+        let changed = Self.bounds(of: sut)
+        sut.undo(to: mark)
+        let undone = Self.bounds(of: sut)
+        sut.undo(to: start.mark)
+        
+        // Then
+        #expect(changed != marked)
+        #expect(undone == marked)
+        #expect(sut == start)
+    }
+    
+    @Test("a bound is derived from the branches of each bound on the path that gives it, until they are undone")
+    func derivesFromPath() {
+        // Given
+        var sut = DistanceMatrix(count: 4)
+        _ = sut.tighten(from: 0, to: 1, Bound(5))
+        sut.record()
+        
+        // When
+        _ = sut.tighten(from: 1, to: 2, Bound(3), derivedFrom: DecisionLevels(0))
+        let mark = sut.mark
+        _ = sut.tighten(from: 2, to: 3, Bound(-1), derivedFrom: DecisionLevels(1))
+        let path = sut.levels(from: 0, to: 3)
+        let emptied = sut.tighten(from: 3, to: 1, Bound(-3), derivedFrom: DecisionLevels(2))
+        let cycle = sut.levels(from: 3, to: 3)
+        sut.undo(to: mark)
+        
+        // Then
+        #expect(path == DecisionLevels(0).union(DecisionLevels(1)))
+        #expect(emptied == .emptied)
+        #expect(cycle == path.union(DecisionLevels(2)))
+        #expect(sut.levels(from: 0, to: 1) == .none)
+        #expect(sut.levels(from: 0, to: 2) == DecisionLevels(0))
+        #expect(sut.levels(from: 0, to: 3) == .none)
     }
     
     @Test("the cells changed since recording began, made over the start, give the same bounds")
