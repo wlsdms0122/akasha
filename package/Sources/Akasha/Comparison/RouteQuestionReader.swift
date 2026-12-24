@@ -105,7 +105,9 @@ struct RouteQuestionReader {
         guard !reach.isTighter(than: gap) else { return nil }
         
         let isExplained = (pair.others + [first, second]).contains(where: \.isExplained)
-        if isExplained || !containment.isStatic(first.place) || !containment.isStatic(second.place) {
+        let isSettled = containment.isStatic(first.place) && containment.isStatic(second.place)
+            && !first.mayBeEmpty && !second.mayBeEmpty
+        if isExplained || !isSettled {
             let outcome = world.supervaluation.outcome(ofExplaining: pair, of: key, in: history.map.branch)
             guard outcome == .empty else { return nil }
         }

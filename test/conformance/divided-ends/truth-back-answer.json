@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "label": "he reads the one who came back together",
+      "truth": "true"
+    },
+    {
+      "label": "who was calm last",
+      "truth": "false"
+    },
+    {
+      "label": "and had stopped knowing it",
+      "truth": "false"
+    },
+    {
+      "label": "before he is back he reads either body",
+      "truth": "open"
+    }
+  ]
+}

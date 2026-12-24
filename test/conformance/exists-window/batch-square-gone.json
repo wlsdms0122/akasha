@@ -9,7 +9,7 @@
     "holds": {
      "not": {
       "exists": {
-       "entity": "pl_square",
+       "entity": "pl_city",
        "at": {
         "at": {
          "year": 1,

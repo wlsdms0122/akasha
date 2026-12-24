@@ -54,14 +54,18 @@ struct TravelTime {
     
     /// The routes that lead on a trip between the two places, either way, in the branch read in, where neither place
     /// moves nor holds a place of a route that moves, but one that goes along with the trip and so lies in neither.
-    func leading(_ place: String, _ other: String) -> [TripRoute] {
+    /// `isStill` tells a place of a route that does not move.
+    func leading(_ place: String, _ other: String, where isStill: (String) -> Bool) -> [TripRoute] {
         func joins(_ ends: [String], by holds: (String, String) -> Bool) -> Bool {
             holds(ends[0], place) && holds(ends[1], other) || holds(ends[1], place) && holds(ends[0], other)
         }
         
         return routes.indices.compactMap { index in
             let ends = routes[index].places
-            guard routes[index].holds(in: branch), joins(ends, by: { isLeading($0, to: $1) }) else { return nil }
+            let isLeading = joins(ends) { end, place in
+                containment.contains(end, place) || isStill(end) && containment.contains(place, end)
+            }
+            guard routes[index].holds(in: branch), isLeading else { return nil }
             
             return TripRoute(index: index, isBounding: takesNoTime(index) || joins(ends, by: containment.contains))
         }
@@ -141,11 +145,6 @@ struct TravelTime {
     }
     
     // MARK: - Private
-    /// Whether `end` contains the place, or lies in it at every instant.
-    private func isLeading(_ end: String, to place: String) -> Bool {
-        containment.contains(end, place) || containment.isStatic(end) && containment.contains(place, end)
-    }
-    
     /// The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none of its
     /// kind bounds the trip.
     private func leastTravel(

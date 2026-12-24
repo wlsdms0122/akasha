@@ -1,0 +1,21 @@
+{
+ "rationale": "He is grim at the look",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_grim",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "ren",
+      "key": "mood",
+      "value": "grim"
+     },
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}

@@ -96,7 +96,8 @@ struct TravelTimeTests {
         let sut = try TimePhase(canon: fixture.canon(Self.inner)).history().travel
         
         // When
-        let time = sut.time(between: place, and: other, taking: sut.leading(place, other), means: nil)
+        let leading = sut.leading(place, other, where: sut.containment.isStatic)
+        let time = sut.time(between: place, and: other, taking: leading, means: nil)
         
         // Then
         #expect(time?.value == hours)

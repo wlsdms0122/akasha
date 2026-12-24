@@ -4,16 +4,19 @@
 //
 
 /// The places of the world and what contains what: a place contains itself, the places `within` it, and so on down. The
-/// places are numbered from 1 in depth-first order from each place `within` no place, children in ascending code point
-/// order of their ids, so the places a place contains are one run of numbers. A **mover** is a place with a stay of its
-/// own in some branch: a participant entry or a `location` effect for it. A world with none keeps this one tree for all
-/// time.
+/// places are numbered from 1 in depth-first order, children in ascending code point order of their ids, so the places
+/// a place contains are one run of numbers. A **mover** is a place whose place may change: one with a stay of its own
+/// in some branch, or one `within` a place with an `exists` effect. A world with none keeps this one tree for all time.
 struct PlaceContainment {
     // MARK: - Property
-    /// The places with a stay of their own.
+    /// The places whose place may change.
     let movers: Set<String>
-    /// The movers a `location` effect moves, whose position is free between their lasting stays.
+    /// The movers whose position is free where no lasting stay holds: those a `location` effect moves, and those
+    /// `within` a place that may not exist.
     let free: Set<String>
+    /// The free movers with no stay of their own and one stage at most in each branch: each is in the place its
+    /// `within` names while that one exists, and where its position puts it otherwise.
+    let loose: Set<String>
     /// By mover, the places of its participant entries.
     private let visited: [String: Set<String>]
     /// By place, the place its `within` names.
@@ -24,11 +27,8 @@ struct PlaceContainment {
     private let runs: [String: ClosedRange<Int>]
     /// By place, the runs of numbers `fixedRuns(of:)` gives.
     private let fixed: [String: [ClosedRange<Int>]]
-    
     /// The places in the order of their numbers: the one numbered i is at i - 1.
-    var places: [String] {
-        runs.sorted { $0.value.lowerBound < $1.value.lowerBound }.map(\.key)
-    }
+    let places: [String]
     
     // MARK: - Initializer
     init(canon: Canon) {
@@ -49,9 +49,17 @@ struct PlaceContainment {
         var movers = Set<String>()
         var free = Set<String>()
         var visited: [String: Set<String>] = [:]
+        var loose = Set<String>()
+        var settled = Set<String>()
         for record in canon.records {
             guard let event = record.event else { continue }
             
+            for case let .exists(entity, change) in event.effects ?? [] {
+                loose.formUnion(children[entity] ?? [])
+                if case .laterStart = change {
+                    settled.insert(entity)
+                }
+            }
             for participant in event.participants ?? [] where Self.isPlace(participant.entity, in: canon) {
                 movers.insert(participant.entity)
                 if let place = participant.place ?? event.place {
@@ -65,6 +73,11 @@ struct PlaceContainment {
                 }
             }
         }
+        
+        settled.formUnion(movers)
+        movers.formUnion(loose)
+        free.formUnion(loose)
+        loose.subtract(settled)
         
         var containers: [String: [String]] = [:]
         for place in within.keys {
@@ -108,11 +121,13 @@ struct PlaceContainment {
         
         self.movers = movers
         self.free = free
+        self.loose = loose
         self.visited = visited
         self.parents = within
         self.containers = containers
         self.runs = runs
         self.fixed = fixed
+        self.places = numbered
     }
     
     // MARK: - Public
@@ -137,7 +152,7 @@ struct PlaceContainment {
     
     /// The places that contain `place` other than itself at some instant of some history: those on its `within`
     /// chain, and past each mover on it the places of the mover's stays and what may contain them in turn. Past a
-    /// mover a `location` effect moves, whose position may lie anywhere, every other place.
+    /// free mover, whose position may lie anywhere, every other place.
     func possibleContainers(of place: String) -> [String] {
         guard !movers.isEmpty else { return containers(of: place) }
         guard var found = climbed(from: place) else { return places.filter { $0 != place } }
@@ -222,7 +237,7 @@ struct PlaceContainment {
     
     // MARK: - Private
     /// The places on the `within` chain of `place` and, past each mover on it, on the chains of the places of the
-    /// mover's stays, and so on; `nil` where a mover a `location` effect moves lies on one.
+    /// mover's stays, and so on; `nil` where a free mover lies on one.
     private func climbed(from place: String) -> Set<String>? {
         var found: Set<String> = []
         var pending = [place]

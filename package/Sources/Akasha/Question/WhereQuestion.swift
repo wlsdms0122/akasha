@@ -92,15 +92,13 @@ struct WhereQuestion: Question {
                 let own = outcome(in: stay.place)
                 guard own != .empty else { continue }
                 
-                // The places that contain the stay's place at every instant have the entity wherever that place does.
-                let fixed = [stay.place] + containment.fixedContainers(of: stay.place)
-                for place in fixed {
+                // The places that contain the stay's place at every instant of it have the entity wherever that place
+                // does.
+                let containers = world.supervaluation.containers(of: stay, in: branch)
+                for place in [stay.place] + containers.fixed {
                     put(in: place, own)
                 }
-                let moving = containment.possibleContainers(of: stay.place).filter { place in
-                    place != reading.entity && !fixed.contains(place)
-                }
-                for place in moving {
+                for place in containers.moving where place != reading.entity {
                     put(in: place, outcome(in: place))
                 }
             }

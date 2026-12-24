@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "batch-ship-at-sea.json", "dryRun": true, "status": 0},
+  {"batch": "batch-empire-visit.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_coronation", "ev_empire_falls"]},
+  {"batch": "batch-house-gone.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_house_sinks", "ev_visit"]}
+ ]
+}

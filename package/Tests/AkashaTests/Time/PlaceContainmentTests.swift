@@ -106,6 +106,39 @@ struct PlaceContainmentTests {
         #expect(pieces.map(\.isInside) == [true, false, false, false, false])
     }
     
+    @Test("a place within one that may not exist is a free mover, and a place within that place is not")
+    func readsPlaceWithinEndedPlaceAsMover() throws {
+        // Given
+        let fallen = #"{"kind": "exists", "entity": "quay", "ends": true}"#
+        let end = TimeFixture.event("ev_fall", #"\#(TimeFixture.day(5)), "effects": [\#(fallen)]"#)
+        let sut = PlaceContainment(canon: try fixture.canon(Array(Self.harbour.prefix(10)) + [end]))
+        
+        // When
+        let movers = sut.movers
+        let loose = sut.loose
+        
+        // Then
+        #expect(movers == ["barge"])
+        #expect(loose == ["barge"])
+        #expect(sut.free == ["barge"])
+        #expect(sut.fixedContainers(of: "sack") == ["barge"])
+    }
+    
+    @Test("a place within one that may not exist is not loose where it moves", arguments: ["ship", "raft"])
+    func readsMovedPlaceAsNotLoose(place: String) throws {
+        // Given
+        let fallen = #"{"kind": "exists", "entity": "sea", "ends": true}"#
+        let end = TimeFixture.event("ev_dry", #"\#(TimeFixture.day(5)), "effects": [\#(fallen)]"#)
+        let sut = PlaceContainment(canon: try fixture.canon(Self.harbour + [end]))
+        
+        // When
+        let isLoose = sut.loose.contains(place)
+        
+        // Then
+        #expect(!isLoose)
+        #expect(sut.free.contains(place))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func place(_ id: String, within: String?) -> String {

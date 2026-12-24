@@ -1,8 +1,8 @@
 {
  "items": [
   {
-   "label": "the cabin does not exist while the ship lies in the sunken harbor",
-   "truth": "false"
+   "label": "the cabin exists while the harbor the ship lay in is sunken",
+   "truth": "true"
   },
   {
    "label": "the cabin exists where the ship lies in harbor B",

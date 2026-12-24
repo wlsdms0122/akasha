@@ -1,0 +1,30 @@
+{
+ "rationale": "The other body lives longer",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b_dies",
+    "summary": "ev_b_dies",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ren",
+      "ends": true,
+      "stage": "ev_b"
+     }
+    ]
+   }
+  }
+ ]
+}

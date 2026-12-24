@@ -1,0 +1,274 @@
+{
+ "items": [
+  {
+   "label": "the city exists before its empire",
+   "proposition": {
+    "exists": {
+     "entity": "pl_city",
+     "at": {
+      "at": {
+       "day": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the city exists after its empire",
+   "proposition": {
+    "exists": {
+     "entity": "pl_city",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the city lies in no empire before there is one",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_empire",
+     "at": {
+      "at": {
+       "day": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the city lies in its empire",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_empire",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "at its rise",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_empire",
+     "at": "ev_empire_rises"
+    }
+   }
+  },
+  {
+   "label": "at its fall",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_empire",
+     "at": "ev_empire_falls"
+    }
+   }
+  },
+  {
+   "label": "nothing lies in an empire that fell",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_empire",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "where the city lies then no record says",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_kingdom",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the city lies in the empire and in no other place",
+   "proposition": {
+    "located": {
+     "entity": "pl_city",
+     "place": "pl_kingdom",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the square stays in the city",
+   "proposition": {
+    "located": {
+     "entity": "pl_square",
+     "place": "pl_city",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "mira at the market is in the empire",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_empire",
+     "at": "ev_market"
+    }
+   }
+  },
+  {
+   "label": "mira at the late market is in none",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_empire",
+     "at": "ev_market_late"
+    }
+   }
+  },
+  {
+   "label": "mira at the late market is in the city",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_city",
+     "at": "ev_market_late"
+    }
+   }
+  },
+  {
+   "label": "the ship exists where its harbour ended",
+   "proposition": {
+    "exists": {
+     "entity": "pl_ship",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "its cabin too",
+   "proposition": {
+    "exists": {
+     "entity": "pl_cabin",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship is in no harbour that ended",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbour",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship may be at sea by then",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_sea",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship at sea",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_sea",
+     "at": {
+      "at": {
+       "day": 16
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the house is in the village before it sinks",
+   "proposition": {
+    "located": {
+     "entity": "pl_house",
+     "place": "pl_village",
+     "at": {
+      "at": {
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the house is in no village while there is none",
+   "proposition": {
+    "located": {
+     "entity": "pl_house",
+     "place": "pl_village",
+     "at": {
+      "at": {
+       "day": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the house is in the village come back",
+   "proposition": {
+    "located": {
+     "entity": "pl_house",
+     "place": "pl_village",
+     "at": {
+      "at": {
+       "day": 16
+      }
+     }
+    }
+   }
+  }
+ ]
+}

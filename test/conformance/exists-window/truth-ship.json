@@ -1,10 +1,10 @@
 {
  "items": [
   {
-   "label": "the cabin exists on day 9, before the ship is built",
+   "label": "the ship exists on day 9, before it is built",
    "proposition": {
     "exists": {
-     "entity": "pl_cabin",
+     "entity": "pl_ship",
      "at": {
       "at": {
        "year": 1,
@@ -16,10 +16,10 @@
    }
   },
   {
-   "label": "the cabin exists at hour 2 of day 10, as the ship may be built by then",
+   "label": "the ship exists at hour 2 of day 10, as it may be built by then",
    "proposition": {
     "exists": {
-     "entity": "pl_cabin",
+     "entity": "pl_ship",
      "at": {
       "at": {
        "year": 1,
@@ -32,11 +32,11 @@
    }
   },
   {
-   "label": "the cabin exists at no instant of hour 2 of day 10",
+   "label": "the ship exists at no instant of hour 2 of day 10",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "pl_cabin",
+      "entity": "pl_ship",
       "at": {
        "at": {
         "year": 1,

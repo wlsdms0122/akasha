@@ -1,0 +1,75 @@
+{
+ "items": [
+  {
+   "label": "whether he knows it, both bodies dead",
+   "proposition": {
+    "knows": {
+     "entity": "ren",
+     "event": "ev_secret",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "grim, both dead",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "grim"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "calm, both dead",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "grim at some instant of that day",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "grim"
+    },
+    "at": {
+     "at": {
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "label": "grim or calm in no third way",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "merry"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "he exists in neither body",
+   "proposition": {
+    "exists": {
+     "entity": "ren",
+     "at": "ev_look"
+    }
+   }
+  }
+ ]
+}

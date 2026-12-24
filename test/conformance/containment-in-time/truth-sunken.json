@@ -1,7 +1,7 @@
 {
  "items": [
   {
-   "label": "the cabin does not exist while the ship lies in the sunken harbor",
+   "label": "the cabin exists while the harbor the ship lay in is sunken",
    "proposition": {
     "exists": {
      "entity": "pl_cabin",

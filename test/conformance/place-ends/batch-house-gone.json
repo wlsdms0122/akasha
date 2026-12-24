@@ -1,0 +1,29 @@
+{
+ "rationale": "The house ends with the village",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_house_sinks",
+    "summary": "ev_house_sinks",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "pl_house",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

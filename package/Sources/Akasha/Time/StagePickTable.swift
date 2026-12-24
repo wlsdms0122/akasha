@@ -13,6 +13,9 @@ final class StagePickTable {
     private let table: PointTable
     /// By event and then the reference's JSON Pointer in the event's record.
     private var nodes: [String: [String: Int]] = [:]
+    /// By branch, event and then the reference's JSON Pointer in the event's record, the pick of the stage it reads out
+    /// of world time.
+    private var outsideNodes: [String?: [String: [String: Int]]] = [:]
     /// By branch and entity, the pick at each instant read so far, each where it agrees with those before it and meets
     /// the rules made before it.
     private var picks: [String?: [String: [(instant: Int, node: Int, agreement: TimeConstraint)]]] = [:]
@@ -32,6 +35,18 @@ final class StagePickTable {
         
         let node = table.makeNode()
         nodes[event, default: [:]][field.text] = node
+        
+        return node
+    }
+    
+    /// The node of the stage the reference in the event reads in `branch` where it means its entity out of world time.
+    func node(outsideAt event: String, field: JSONPointer, in branch: String?) -> Int {
+        if let node = outsideNodes[branch]?[event]?[field.text] {
+            return node
+        }
+        
+        let node = table.makeNode()
+        outsideNodes[branch, default: [:]][event, default: [:]][field.text] = node
         
         return node
     }

@@ -32,10 +32,10 @@
    }
   },
   {
-   "label": "the square exists on day 10",
+   "label": "the city exists on day 10",
    "proposition": {
     "exists": {
-     "entity": "pl_square",
+     "entity": "pl_city",
      "at": {
       "at": {
        "year": 1,
@@ -47,10 +47,10 @@
    }
   },
   {
-   "label": "the square exists in the fifth hour of day 10",
+   "label": "the city exists in the fifth hour of day 10",
    "proposition": {
     "exists": {
-     "entity": "pl_square",
+     "entity": "pl_city",
      "at": {
       "at": {
        "year": 1,
@@ -63,11 +63,11 @@
    }
   },
   {
-   "label": "the square exists at no hour of day 10",
+   "label": "the city exists at no hour of day 10",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "pl_square",
+      "entity": "pl_city",
       "at": {
        "at": {
         "year": 1,
@@ -80,10 +80,10 @@
    }
   },
   {
-   "label": "the lane exists on day 10",
+   "label": "the town exists on day 10",
    "proposition": {
     "exists": {
-     "entity": "pl_lane",
+     "entity": "pl_town",
      "at": {
       "at": {
        "year": 1,
@@ -95,10 +95,10 @@
    }
   },
   {
-   "label": "the lane exists in the twentieth hour of day 10",
+   "label": "the town exists in the twentieth hour of day 10",
    "proposition": {
     "exists": {
-     "entity": "pl_lane",
+     "entity": "pl_town",
      "at": {
       "at": {
        "year": 1,
@@ -111,11 +111,11 @@
    }
   },
   {
-   "label": "the lane exists at no instant of the twentieth hour of day 10",
+   "label": "the town exists at no instant of the twentieth hour of day 10",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "pl_lane",
+      "entity": "pl_town",
       "at": {
        "at": {
         "year": 1,
@@ -129,10 +129,10 @@
    }
   },
   {
-   "label": "the green exists in the twelfth hour of day 10",
+   "label": "the village exists in the twelfth hour of day 10",
    "proposition": {
     "exists": {
-     "entity": "pl_green",
+     "entity": "pl_village",
      "at": {
       "at": {
        "year": 1,
@@ -145,11 +145,11 @@
    }
   },
   {
-   "label": "the green exists at no instant of the twelfth hour of day 10",
+   "label": "the village exists at no instant of the twelfth hour of day 10",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "pl_green",
+      "entity": "pl_village",
       "at": {
        "at": {
         "year": 1,
@@ -163,10 +163,10 @@
    }
   },
   {
-   "label": "the lane exists after the town falls",
+   "label": "the town exists after its first stage falls",
    "proposition": {
     "exists": {
-     "entity": "pl_lane",
+     "entity": "pl_town",
      "at": {
       "after": "ev_town_falls"
      }
@@ -174,11 +174,11 @@
    }
   },
   {
-   "label": "the lane exists at no instant after the town falls",
+   "label": "the town exists at no instant after its first stage falls",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "pl_lane",
+      "entity": "pl_town",
       "at": {
        "after": "ev_town_falls"
       }

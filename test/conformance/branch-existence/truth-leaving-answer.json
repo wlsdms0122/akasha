@@ -9,7 +9,7 @@
     },
     {
      "label": "the cabin exists on day 5",
-     "truth": "false"
+     "truth": "true"
     }
    ]
   },

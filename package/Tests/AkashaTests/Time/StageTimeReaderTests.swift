@@ -49,7 +49,7 @@ struct StageTimeReaderTests {
         event("ev_back", #""time": \#(hour(10)), "effects": [{"kind": "exists", "entity": "ren", "from": "ev_stop"}]"#)
     ]
     /// Ren, unscarred, is born in year 1, parts in year 2 into half a, and half b, which lives 3 years at its start, is
-    /// cut in year 3 in half a, and the halves stop, a in year 6 and b in year 5: b has the more personal time then.
+    /// cut in year 3 in half a, and the halves stop, a in year 6 and b in year 5.
     private static let apart = [
         TimeFixture.calendar,
         unscarred,
@@ -168,8 +168,7 @@ struct StageTimeReaderTests {
             map: map.reading(in: "br_a"),
             table: table,
             reader: TimeFormReader(table: table, frames: [:], reference: nil),
-            containment: containment,
-            stays: StayTable(canon: canon, table: table, map: map, containment: containment)
+            containment: containment
         )
         
         // When
@@ -288,8 +287,8 @@ struct StageTimeReaderTests {
         #expect(read == (isBack ? .true : .false))
     }
     
-    @Test("a reference out of world time past stops reads the stage with the most personal time at its stop")
-    func readsStageWithMostPersonalTime() throws {
+    @Test("a reference out of world time past the stops of two halves reads the one each history picks")
+    func readsPickedHalfPastStops() throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(Self.apart)).supervaluation()
         
@@ -298,8 +297,24 @@ struct StageTimeReaderTests {
         let unscarred = sut.truth(of: try fixture.proposition(Self.scarred(false, year: 7)))
         
         // Then
-        #expect(scarred == .false)
-        #expect(unscarred == .true)
+        #expect(scarred == .open)
+        #expect(unscarred == .open)
+    }
+    
+    @Test("two propositions out of world time at one instant read one half")
+    func readsOneHalfAtInstant() throws {
+        // Given
+        let look = Self.event("ev_look", #""time": \#(Self.hour(7))"#)
+        let unhurt = Self.scar(false, stage: "ev_b")
+        let healed = Self.event("ev_healed", #""time": \#(Self.hour(4)), "effects": [\#(unhurt)]"#)
+        let statement = TimeFixture.statement("st", #"{"fluent": \#(Self.scar(true)), "at": "ev_look"}"#)
+        let sut = TimePhase(canon: try fixture.canon(Self.apart + [look, healed, statement])).supervaluation()
+        
+        // When
+        let unscarred = sut.truth(of: try fixture.proposition(#"{"fluent": \#(Self.scar(false)), "at": "ev_look"}"#))
+        
+        // Then
+        #expect(unscarred == .false)
     }
     
     // MARK: - Public

@@ -1,0 +1,19 @@
+{
+ "rationale": "The ship is at sea once its harbour has ended",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_at_sea",
+    "holds": {
+     "located": {
+      "entity": "pl_ship",
+      "place": "pl_sea",
+      "at": "ev_market_late"
+     }
+    }
+   }
+  }
+ ]
+}

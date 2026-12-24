@@ -1,0 +1,38 @@
+{
+ "items": [
+  {
+   "label": "he reads one body at one instant",
+   "proposition": {
+    "knows": {
+     "entity": "ren",
+     "event": "ev_secret",
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "and is in no other mood",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "at another instant he may read the other",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ren",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": "ev_look_mid"
+   }
+  }
+ ]
+}

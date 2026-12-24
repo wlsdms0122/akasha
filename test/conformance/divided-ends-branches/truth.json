@@ -1,0 +1,71 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "grim, both dead",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "sol",
+     "key": "mood",
+     "value": "grim"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "calm, both dead",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "sol",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": "ev_look"
+   }
+  },
+  {
+   "label": "grim before either was there",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "sol",
+     "key": "mood",
+     "value": "grim"
+    },
+    "at": "ev_dawn"
+   }
+  },
+  {
+   "label": "grim in the course she left",
+   "proposition": {
+    "in": "h0",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "sol",
+      "key": "mood",
+      "value": "grim"
+     },
+     "at": "ev_look"
+    }
+   }
+  },
+  {
+   "label": "calm before she was born there",
+   "proposition": {
+    "in": "h0",
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "sol",
+      "key": "mood",
+      "value": "calm"
+     },
+     "at": "ev_dawn"
+    }
+   }
+  }
+ ]
+}

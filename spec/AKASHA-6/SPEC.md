@@ -105,7 +105,7 @@ Marks that leave no history refuse the question, with one reason at `/marks` who
 
 A mark is named by the anchor `{"mark": <name>}` and by nothing else. An object of that form where the input holds a value that is not an anchor, such as a relation's or an attribute's value in a fluent pattern or a proposition, is that value as written, with marks or without.
 
-So a scene's moment is named once in each question asked of it, and every question reads the world as the scene sees it.
+So a moment of a work is named once in each question asked of it, and every question reads the world as of that moment.
 
 ### Selection
 
@@ -177,7 +177,7 @@ The events are listed in a **topological order** of the order of their starts, o
 
 ### Search
 
-A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, by similarity of meaning, or by both, as the implementation chooses. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. The answer holds every record the implementation finds to match, and a `page` gives part of them (Page).
+A record's **text**, for `search`, is its id, `name`, aliases, `summary`, `question` and, for a rule, `text`. `search` ranks the records whose text matches the input's text, by full-text relevance such as SQLite's FTS5 gives with BM25, as the implementation chooses, and with no language model. Which records it returns, their order and their scores are not fixed by this spec, and may differ between implementations and between versions of one; a score orders the hits of one answer and means nothing across answers. Hits are ordered by descending score and then by id. The answer holds every record the implementation finds to match, and a `page` gives part of them (Page).
 
 `search` is for finding the records a person may mean by a word. What holds of them is asked of the exact questions, with the ids it finds.
 
