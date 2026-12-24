@@ -1,0 +1,37 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "arrived",
+   "proposition": {
+    "believes": {
+     "entity": "lena",
+     "stage": "ev_lena_arrives",
+     "that": {
+      "text": "the river sleeps"
+     },
+     "at": {
+      "event": "ev_lena_arrives",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "stayed",
+   "proposition": {
+    "believes": {
+     "entity": "lena",
+     "stage": "ev_lena_born",
+     "that": {
+      "text": "the river sleeps"
+     },
+     "at": {
+      "event": "ev_flood",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

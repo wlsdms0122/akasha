@@ -1,0 +1,12 @@
+{
+  "claims": [
+    {
+      "claim": "ev_mira_vow/0",
+      "entity": "mira",
+      "stops": [
+        "ev_mira_doubt"
+      ],
+      "truth": "open"
+    }
+  ]
+}

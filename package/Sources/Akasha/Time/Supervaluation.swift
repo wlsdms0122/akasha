@@ -222,6 +222,29 @@ struct Supervaluation {
         }
     }
     
+    /// Whether some history of `branch` has a stop in the event `stop` give up the claim of the `believes` effect at
+    /// `index` of the event (`RecordTimeReader.endings(of:at:index:in:branch:)`).
+    func outcome(
+        ofEnding effect: Effect,
+        at event: String,
+        index: Int,
+        in stop: String,
+        branch: String?
+    ) -> SearchOutcome {
+        reader.scoped {
+            var outcomes: [SearchOutcome] = []
+            for ending in reader.endings(of: effect, at: event, index: index, in: stop, branch: branch) {
+                // The order alone leaves most cases with no history, sooner than all of the case does.
+                guard search.outcome(adding: Array(ending.prefix(1))) != .empty else { continue }
+                
+                outcomes.append(search.outcome(adding: ending))
+                guard outcomes.last != .found else { break }
+            }
+            
+            return SearchOutcome(anyOf: outcomes)
+        }
+    }
+    
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
     func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
         reader.stopping(entity, at: event, as: key, in: branch)

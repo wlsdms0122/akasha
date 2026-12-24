@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "arrived",
+      "truth": "open"
+    },
+    {
+      "label": "stayed",
+      "truth": "true"
+    }
+  ]
+}
