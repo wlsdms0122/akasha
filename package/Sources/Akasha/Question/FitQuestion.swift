@@ -65,8 +65,8 @@ struct FitQuestion: Question {
         
         let answer = reader.answer(within: window)
         let members = [
-            JSONMember(name: "stretches", value: .array(answer.stretches.map { written($0, in: grid) })),
-            JSONMember(name: "undecided", value: .array(answer.undecided.map { written($0, in: grid) }))
+            JSONMember(name: "stretches", value: .array(answer.stretches.ranges.map { written($0, in: grid) })),
+            JSONMember(name: "undecided", value: .array(answer.undecided.ranges.map { written($0, in: grid) }))
         ]
         
         return branches.map { _ in members }

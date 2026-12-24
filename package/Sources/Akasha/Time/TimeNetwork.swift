@@ -120,24 +120,15 @@ struct TimeNetwork {
         return Solutions(nodes: nodes, parts: found)
     }
     
-    /// The outcome of a search for a placement, and where it is `.found`, a placement that meets every constraint: each
-    /// component's (`ComponentNetwork.witness()`), joined, a node in no component at node 0.
-    func witness() -> (outcome: SearchOutcome, placement: Placement?) {
-        var outcomes: [SearchOutcome] = []
-        var placements: [(placement: Placement, nodes: [Int])] = []
-        for (index, component) in components.enumerated() {
-            let (outcome, placement) = component.witness()
-            guard outcome != .empty else { return (outcome: .empty, placement: nil) }
-            
-            outcomes.append(outcome)
-            if let placement {
-                placements.append((placement: placement, nodes: nodes.members[index]))
-            }
-        }
-        let outcome = SearchOutcome(allOf: outcomes)
-        guard outcome == .found else { return (outcome: outcome, placement: nil) }
+    /// The component that holds the node and its number there, one of the node alone where no constraint reads it, and
+    /// the outcome of the others, which every placement of it combines with.
+    func component(holding node: Int) -> (network: ComponentNetwork, node: Int, others: SearchOutcome) {
+        let place = nodes.place(of: node)
+        let others = components.indices.filter { $0 != place?.component }.map { components[$0].outcome }
+        let network = place.map { components[$0.component] }
+            ?? ComponentNetwork(nodeCount: 2, fixed: [], choices: [], defined: [])
         
-        return (outcome: .found, placement: Placement(count: nodeCount, joining: placements))
+        return (network: network, node: place?.node ?? 1, others: SearchOutcome(allOf: others))
     }
     
     /// The outcome of the network with the constraints added, searched over the components they read alone, each

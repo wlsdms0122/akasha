@@ -1,0 +1,296 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ana",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ben",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "teo",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbour",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mill",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "harbour",
+    "b": "mill",
+    "travel": {
+     "day": 5
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "s",
+    "time": {
+     "after": "ev_feast",
+     "offset": {
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mill",
+    "summary": "s",
+    "place": "mill",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_harbour",
+    "summary": "s",
+    "place": "harbour",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 2,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leaves",
+    "summary": "s",
+    "place": "harbour",
+    "participants": [
+     {
+      "entity": "ana"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_works",
+    "summary": "s",
+    "place": "mill",
+    "participants": [
+     {
+      "entity": "ana"
+     }
+    ],
+    "time": {
+     "after": "ev_leaves"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_returns",
+    "summary": "s",
+    "place": "harbour",
+    "participants": [
+     {
+      "entity": "ana"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 2,
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_order",
+    "holds": {
+     "precedes": {
+      "a": "ev_works",
+      "b": "ev_returns"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_first",
+    "summary": "s",
+    "place": "harbour",
+    "participants": [
+     {
+      "entity": "ben"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 12
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_second",
+    "summary": "s",
+    "place": "harbour",
+    "participants": [
+     {
+      "entity": "ben"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 24
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "s",
+    "place": "mill",
+    "participants": [
+     {
+      "entity": "ben"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_market",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_market",
+       "point": "start"
+      },
+      "time": {
+       "at": {
+        "day": 18
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

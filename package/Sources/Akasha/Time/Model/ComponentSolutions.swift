@@ -26,16 +26,6 @@ struct ComponentSolutions {
         (cut?.outer ?? found).isEmpty
     }
     
-    /// Networks whose distances together hold every solution's: the solutions where every one is found, or else the
-    /// outer networks, the limit the search stopped at recorded.
-    var bounding: [SettledNetwork] {
-        guard let cut else { return found }
-        
-        ResourceLimits.current.record([cut.limit])
-        
-        return cut.outer
-    }
-    
     // MARK: - Initializer
     init(
         found: [SettledNetwork],

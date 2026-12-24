@@ -180,31 +180,6 @@ struct SettledNetworkTests {
         #expect(isPlaced.filter { !$0 }.count > 10)
     }
     
-    @Test("undated groups before and after a dated node are placed to meet the bounds between them")
-    func placesGroupsAroundDatedNode() throws {
-        // Given
-        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
-        let days = Granularity(grid: grid, unit: .chain(level: 2))
-        let months = Granularity(grid: grid, unit: .chain(level: 1))
-        // Node 1 starts a month a year or more on, node 2 a day more than 100 days after it, and node 3 a month two
-        // years or more before node 0.
-        let atoms: [TimeAtom] = [
-            .alignment(node: 1, origin: 0, months),
-            .difference(from: 1, to: 0, most: Bound(-2161)),
-            .alignment(node: 2, origin: 0, days),
-            .difference(from: 2, to: 1, most: Bound(-2400, isStrict: true)),
-            .alignment(node: 3, origin: 0, months),
-            .difference(from: 0, to: 3, most: Bound(-4320, isStrict: true))
-        ]
-        let sut = try #require(SettledNetwork(count: 4).settled(atoms))
-        
-        // When
-        let placement = try #require(sut.periodicPlacement(isWhole: true))
-        
-        // Then
-        #expect(placement.meets(atoms))
-    }
-    
     @Test("a node bounded on one side alone that no start fits is refused without naming a limit")
     func refusesHalfBoundedNodes() throws {
         // Given

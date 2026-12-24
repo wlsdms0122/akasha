@@ -28,14 +28,11 @@ struct TravelCheck {
     private let history: History
     /// The truth of propositions over the same histories, made where a pair is searched or a reason's fields read.
     private let supervaluation: () -> Supervaluation
-    /// What the histories meet beside the records' constraints.
-    private let added: [TimeConstraint]
     
     // MARK: - Initializer
-    init(history: History, supervaluation: @escaping () -> Supervaluation, adding added: [TimeConstraint] = []) {
+    init(history: History, supervaluation: @escaping () -> Supervaluation) {
         self.history = history
         self.supervaluation = supervaluation
-        self.added = added
     }
     
     // MARK: - Public
@@ -49,28 +46,14 @@ struct TravelCheck {
             return supervaluation
         }
         
-        return failing(isFirstOnly: false, supervaluation).compactMap { pair, key, map in
+        return failing(supervaluation).compactMap { pair, key, map in
             reason(pair, of: key, in: map, supervaluation: supervaluation())
         }
     }
     
-    /// Whether no pair fails in every history, read without the reasons' fields.
-    func passes() -> Bool {
-        var made: Supervaluation?
-        
-        return failing(isFirstOnly: true) {
-            let supervaluation = made ?? self.supervaluation()
-            made = supervaluation
-            
-            return supervaluation
-        }.isEmpty
-    }
-    
     // MARK: - Private
-    /// The pairs that fail in every history with their stage and branch, those the bounds decide first; the first
-    /// alone where `isFirstOnly`.
+    /// The pairs that fail in every history with their stage and branch, those the bounds decide first.
     private func failing(
-        isFirstOnly: Bool,
         _ supervaluation: () -> Supervaluation
     ) -> [(pair: StayPair, key: StageKey, map: StageMap)] {
         let map = history.map
@@ -85,7 +68,6 @@ struct TravelCheck {
                         switch bounded(pair, of: key, in: branchMap) {
                         case .fails:
                             failing.append((pair: pair, key: key, map: branchMap))
-                            guard !isFirstOnly else { return failing }
                             
                         case .fine:
                             continue
@@ -98,11 +80,10 @@ struct TravelCheck {
             }
         }
         for (pair, key, map) in searched {
-            let outcome = supervaluation().outcome(ofPassing: pair, of: key, in: map.branch, adding: added)
+            let outcome = supervaluation().outcome(ofPassing: pair, of: key, in: map.branch)
             guard outcome == .empty, pair.gap(in: history) != nil else { continue }
             
             failing.append((pair: pair, key: key, map: map))
-            guard !isFirstOnly else { return failing }
         }
         
         return failing
@@ -196,8 +177,7 @@ struct TravelCheck {
                 of: key,
                 within: most,
                 by: route,
-                in: map.branch,
-                adding: added
+                in: map.branch
             )
             
             return outcome != .empty

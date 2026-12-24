@@ -82,17 +82,33 @@ struct Supervaluation {
         search.outcome(adding: added) != .empty
     }
     
-    /// Whether some history of `branch` that also meets `added` has the two stays of the stage not failing `travel`,
-    /// the search for the negation of the pair's failure: where none is left, the pair fails in every history, as a
-    /// truth `true` is read (`RecordTimeReader.travelling(_:of:isNegated:in:)`).
+    /// Whether some history of `branch` has the two stays of the stage not failing `travel`, the search for the
+    /// negation of the pair's failure: where none is left, the pair fails in every history, as a truth `true` is read
+    /// (`RecordTimeReader.travelling(_:of:isNegated:in:)`).
+    func outcome(ofPassing pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {
+        passing(pair, of: key, in: branch, reading: search.outcome(adding:))
+    }
+    
+    /// What `read` gives for the constraints under which the two stays of the stage do not fail `travel` in a history
+    /// of `branch`, read while the reading's entries stand.
+    func passing<Value>(
+        _ pair: StayPair,
+        of key: StageKey,
+        in branch: String?,
+        reading read: ([TimeConstraint]) -> Value
+    ) -> Value {
+        reader.scoped { read(reader.travelling(pair, of: key, isNegated: true, in: branch)) }
+    }
+    
+    /// Whether some history of `branch` that also meets `added` has the two stays of the stage fail `travel`.
     func outcome(
-        ofPassing pair: StayPair,
+        ofFailing pair: StayPair,
         of key: StageKey,
         in branch: String?,
         adding added: [TimeConstraint]
     ) -> SearchOutcome {
         reader.scoped {
-            search.outcome(adding: reader.travelling(pair, of: key, isNegated: true, in: branch) + added)
+            search.outcome(adding: reader.travelling(pair, of: key, isNegated: false, in: branch) + added)
         }
     }
     
@@ -124,18 +140,17 @@ struct Supervaluation {
         reader.scoped { search.outcome(adding: reader.explaining(pair, of: key, in: branch)) }
     }
     
-    /// Whether some history of `branch` that also meets `added` has a trip between the two stays of the stage with a
-    /// travel time of at most `most`, given by `route` where one is given (`RecordTimeReader.carrying`).
+    /// Whether some history of `branch` has a trip between the two stays of the stage with a travel time of at most
+    /// `most`, given by `route` where one is given (`RecordTimeReader.carrying`).
     func outcome(
         ofCarrying pair: StayPair,
         of key: StageKey,
         within most: Bound,
         by route: Int?,
-        in branch: String?,
-        adding added: [TimeConstraint]
+        in branch: String?
     ) -> SearchOutcome {
         reader.scoped {
-            search.outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch) + added)
+            search.outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch))
         }
     }
     

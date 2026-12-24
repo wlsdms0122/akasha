@@ -83,7 +83,7 @@ struct TravelCheckTests {
         let pair = Self.pair(of: key, in: history)
         
         // When
-        let read = sut.outcome(ofPassing: pair, of: key, in: nil, adding: [])
+        let read = sut.outcome(ofPassing: pair, of: key, in: nil)
         
         // Then
         #expect(read == outcome)
@@ -100,7 +100,7 @@ struct TravelCheckTests {
         let pair = Self.pair(of: key, in: history)
         
         // When
-        let read = sut.outcome(ofPassing: pair, of: key, in: nil, adding: [])
+        let read = sut.outcome(ofPassing: pair, of: key, in: nil)
         
         // Then
         #expect(read == outcome)

@@ -22,10 +22,10 @@ struct RelaxationBranchAndBound {
     }
     
     // MARK: - Public
-    /// `found` where a branch's model lies on the starts and meets every step; `empty` where every branch is left with
-    /// no such model; `stopped` where the branches pass `relaxation_branches`. The network is left as it was; changes
-    /// must be recorded.
-    func decide(_ network: inout SettledNetwork) -> SearchOutcome {
+    /// `found` where a branch's model lies on the starts and meets every step, with the differences that hold each as
+    /// it does (`TimeAtom.held(at:)`); `empty` where every branch is left with no such model; `stopped` where the
+    /// branches pass `relaxation_branches`. The network is left as it was; changes must be recorded.
+    func decide(_ network: inout SettledNetwork) -> (outcome: SearchOutcome, held: [TimeAtom]) {
         let start = network.mark
         defer { network.undo(to: start) }
         
@@ -37,24 +37,32 @@ struct RelaxationBranchAndBound {
         while true {
             if isVisiting {
                 isVisiting = false
-                guard let branches = split(network) else { return .found }
+                guard let branches = split(network) else { return (outcome: .found, held: held(in: network)) }
                 
                 frames.append((branches: branches.reversed(), mark: network.mark))
             }
-            guard var frame = frames.popLast() else { return .empty }
+            guard var frame = frames.popLast() else { return (outcome: .empty, held: []) }
             
             network.undo(to: frame.mark)
             guard let branch = frame.branches.popLast() else { continue }
             
             frames.append(frame)
             branchCount += 1
-            guard limits.allows(branchCount, within: .relaxationBranches) else { return .stopped }
+            guard limits.allows(branchCount, within: .relaxationBranches) else { return (outcome: .stopped, held: []) }
             
             isVisiting = network.settle(branch)
         }
     }
     
     // MARK: - Private
+    /// The differences that hold each atom as the relaxation's model, which meets every one, does.
+    private func held(in network: SettledNetwork) -> [TimeAtom] {
+        var relaxation = LinearRelaxation(of: network, reading: nodes)
+        guard let model = relaxation.model() else { return [] }
+        
+        return atoms.flatMap { atom in atom.held { Self.instant(of: $1, from: $0, in: model) } }
+    }
+    
     /// The branches that cut off the relaxation's model where it lies off the starts of an alignment, or of a step's
     /// source, or puts a step's `to` off the image of its `from`; none where the relaxation has no model, and `nil`
     /// where the model meets every alignment and step.

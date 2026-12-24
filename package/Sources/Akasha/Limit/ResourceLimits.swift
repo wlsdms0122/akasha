@@ -73,6 +73,17 @@ final class ResourceLimits: Sendable {
         return memo.answer(to: problem)
     }
     
+    /// What `work` gives. Where `isExact` says it is what the work done in full gives, no limit it stopped at counts.
+    func disregarding<Result>(where isExact: (Result) -> Bool, _ work: () -> Result) -> Result {
+        let before = hits.withLock { $0 }
+        let result = work()
+        if isExact(result) {
+            hits.withLock { $0 = before }
+        }
+        
+        return result
+    }
+    
     /// Records that work stopped at each of `limits`.
     func record(_ limits: [ResourceLimit]) {
         hits.withLock { $0.formUnion(limits) }

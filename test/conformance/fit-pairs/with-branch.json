@@ -1,0 +1,45 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h2",
+    "summary": "s"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cellar",
+    "summary": "s",
+    "place": "mill",
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1,
+      "day": 27
+     }
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  }
+ ]
+}

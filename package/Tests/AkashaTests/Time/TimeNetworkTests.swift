@@ -277,7 +277,7 @@ struct TimeNetworkTests {
         let solutions = sut.solutions()
         
         // Then
-        #expect(solutions.bounding(of: 1) == [DistanceRange(least: Bound(1), most: Bound(1))])
+        #expect(solutions.distance(from: 0, to: 1) == DistanceRange(least: Bound(1), most: Bound(1)))
     }
     
     @Test("a network holding an unknown condition is unconfirmed, though it may hold a history")
@@ -303,12 +303,12 @@ struct TimeNetworkTests {
         let sut = TimeNetwork(nodeCount: 2, constraints: [Self.apart, late])
         
         // When
-        let (outcome, witness) = (sut.outcome, sut.witness())
+        let (outcome, component) = (sut.outcome, sut.component(holding: 1))
         
         // Then
         #expect(outcome == .found)
-        #expect(witness.outcome == .found)
-        #expect(witness.placement?.meets([.difference(from: 1, to: 0, most: Bound(-5))]) == true)
+        let range = component.network.certain?.placedRange(of: component.node)
+        #expect(range == RealRange(least: DeltaRational(Rational(5)), most: DeltaRational(Rational(6))))
     }
     
     @Test("a way that leaves differences and links alone is found, though another holds an unknown condition")

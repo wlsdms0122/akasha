@@ -3,21 +3,35 @@
 //  Akasha
 //
 
-/// What `fit` finds for a point: the stretches where it can lie, and those this implementation has not decided. Each
-/// list is disjoint and in time order, as instants from instant 0 of the reference calendar, and the two are disjoint;
-/// every instant where the point can lie lies in one of them.
+/// The instants after instant 0 of the reference calendar where a point can lie, and those not decided. The two are
+/// disjoint, and every instant where the point can lie lies in one of them.
 struct FitAnswer: Equatable {
     // MARK: - Property
     /// Each instant of these is one where the point can lie.
-    let stretches: [DistanceRange]
-    let undecided: [DistanceRange]
+    let stretches: CellSet
+    let undecided: CellSet
+    
+    /// The instants not shown to be ones where the point cannot lie.
+    var possible: CellSet {
+        stretches.union(undecided)
+    }
     
     // MARK: - Initializer
-    init(stretches: [DistanceRange], undecided: [DistanceRange] = []) {
+    init(stretches: CellSet, undecided: CellSet = .empty) {
         self.stretches = stretches
         self.undecided = undecided
     }
     
     // MARK: - Public
+    /// Where the point can lie under what each of the two answers is held to.
+    func intersected(with other: FitAnswer) -> FitAnswer {
+        let stretches = stretches.intersection(other.stretches)
+        
+        return FitAnswer(
+            stretches: stretches,
+            undecided: possible.intersection(other.possible).subtracting(stretches)
+        )
+    }
+    
     // MARK: - Private
 }

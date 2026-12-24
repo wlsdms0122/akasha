@@ -26,8 +26,8 @@ struct ComponentNetwork: Hashable {
     /// The nodes past `base`'s and the atoms outside every disjunction that added constraints bring, settled onto a
     /// grown copy of `base` where the network is searched, so that the search owns the bounds it settles branches onto.
     private let added: (nodes: Int, atoms: [TimeAtom])
-    /// Whether every atom of the constraints is a difference or a link.
-    private let holdsLinearAtoms: Bool
+    /// Whether every atom of the constraints is linear (`TimeAtom.isLinear`).
+    let holdsLinearAtoms: Bool
     private let memo = SearchMemo()
     
     /// Whether a placement is found, none is left, the search stops before either, or no network it settles leaves a
@@ -73,7 +73,7 @@ struct ComponentNetwork: Hashable {
     
     /// The network with every `.unknown` failing, so that its placements are those known to meet every constraint;
     /// `nil` where an atom outside every disjunction is one, as none then is.
-    private var certain: ComponentNetwork? {
+    var certain: ComponentNetwork? {
         guard !fixed.contains(where: \.isUnknown) else { return nil }
         guard !holdsKnownAtoms else { return self }
         
@@ -325,22 +325,18 @@ struct ComponentNetwork: Hashable {
         }
     }
     
-    /// The outcome of a search for a placement, `.found` only where one is built, and that placement: within the first
-    /// network the search settles that leaves one built (`placement(within:)`).
-    func witness() -> (outcome: SearchOutcome, placement: Placement?) {
-        let (found, stop) = searched(isWitness: true)
-        guard let network = found.all.first else { return (outcome: stop == nil ? .empty : .stopped, placement: nil) }
-        
-        var placement = placement(within: network)
-        if placement == nil, let certain {
-            _ = certain.isSettled { network in
-                placement = certain.placement(within: network)
-                
-                return placement != nil
-            }
+    /// How far `node` lies after node 0 over placements of the first alternative the search settles that has some, held
+    /// on the starts they share (`SettledNetwork.placedRange(of:)`); `nil` where it finds none. Each `.unknown` is
+    /// taken as met.
+    func placedRange(of node: Int) -> RealRange? {
+        var range: RealRange?
+        _ = isSettled { network in
+            range = network.placedRange(of: node)
+            
+            return range != nil
         }
         
-        return (outcome: placement == nil ? .unconfirmed : .found, placement: placement)
+        return range
     }
     
     /// The network with `nodes` more and the atoms, choices and definitions added, settled onto this one. Where this
@@ -512,40 +508,11 @@ struct ComponentNetwork: Hashable {
         )
     }
     
-    /// A placement built within the network that meets every constraint; `nil` where none is. The network is tried as
-    /// it is and with the nodes its links read held first, and in each a placement read finely and one read in whole
-    /// granules; the first that lies on whole instants is given, or else the first that meets every constraint.
-    private func placement(within network: SettledNetwork) -> Placement? {
-        var first: Placement?
-        for isPinned in [false, true] {
-            guard let built = isPinned ? network.pinningLinkedNodes() : network else { continue }
-            
-            for isWhole in [false, true] {
-                guard let placement = Placement(within: built, isWhole: isWhole), isMet(by: placement) else {
-                    continue
-                }
-                guard !placement.isWhole else { return placement }
-                
-                first = first ?? placement
-            }
-        }
-        guard first == nil, network.isUnanchored else { return first }
-        
-        for isWhole in [false, true] {
-            guard let placement = network.periodicPlacement(isWhole: isWhole), isMet(by: placement) else { continue }
-            guard !placement.isWhole else { return placement }
-            
-            first = first ?? placement
-        }
-        
-        return first
-    }
-    
     /// Whether a placement built within the network, or within it with the nodes its links read held first, read finely
-    /// or in whole granules, meets every constraint, as `witness()` tries them; a fine one may leave a node between two
-    /// instants where a link fails, and holding linked nodes may leave one no whole instant. A network of differences
-    /// and links alone is its linear relaxation, which settling leaves a real placement, so none is
-    /// built for it; one of links and alignments or steps, where no atom is `.unknown`, is placed by branch and bound.
+    /// or in whole granules, meets every constraint; a fine one may leave a node between two instants where a link
+    /// fails, and holding linked nodes may leave one no whole instant. A network of differences and links alone is its
+    /// linear relaxation, which settling leaves a real placement, so none is built for it; one of links and alignments
+    /// or steps, where no atom is `.unknown`, is placed by branch and bound.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
         if holdsLinearAtoms {
             return true

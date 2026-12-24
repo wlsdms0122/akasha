@@ -13,6 +13,13 @@
    "status": 0
   },
   {
+   "ask": "fit",
+   "input": "fit-mood-end.json",
+   "status": 0,
+   "answer": "fit-mood-end-answer.json",
+   "limits_reached": []
+  },
+  {
    "ask": "record",
    "input": "record-ev_a.json",
    "status": 0,

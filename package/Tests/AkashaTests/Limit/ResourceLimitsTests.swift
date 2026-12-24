@@ -71,6 +71,21 @@ struct ResourceLimitsTests {
         #expect(sut.reached.isEmpty)
     }
     
+    @Test("limits that stopped work count where what it gives is not exact, and those reached before count still",
+          arguments: [(true, [ResourceLimit.visits]), (false, [.solutions, .visits])])
+    func disregardsExactWork(isExact: Bool, reached: [ResourceLimit]) {
+        // Given
+        let sut = ResourceLimits([.visits: 1, .solutions: 1])
+        _ = sut.allows(2, within: .visits)
+        
+        // When
+        let allowed = sut.disregarding(where: { _ in isExact }) { sut.allows(2, within: .solutions) }
+        
+        // Then
+        #expect(!allowed)
+        #expect(sut.reached == reached)
+    }
+    
     @Test("a problem is solved once under the same limits, and again under renewed ones, which record what it stops at")
     func answersOnce() {
         // Given

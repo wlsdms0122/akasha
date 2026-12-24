@@ -6,8 +6,8 @@
 /// A settled network's links over its bounds projected onto node 0, the nodes the links read and the nodes asked for,
 /// as a general simplex with a variable for each of those nodes, node 0's being variable 0: each bound of the
 /// sub-matrix bounds a variable or the difference of two, and each link a term of four. Closed bounds project to their
-/// sub-matrix, so where the network's are closed exactly (`DistanceMatrix.isExact`), each of its real placements on
-/// those nodes extends to every node; its alignments, steps and lattices dropped, it holds every placement.
+/// sub-matrix, so each of its real placements on those nodes extends to every node; its alignments, steps and lattices
+/// dropped, it holds every placement.
 struct LinearRelaxation {
     // MARK: - Property
     /// The simplex variable of each node read, node 0's being variable 0.
@@ -67,15 +67,26 @@ struct LinearRelaxation {
         return variables.mapValues { values[$0] }
     }
     
-    /// How far `to` lies after `from` over its real placements: the least and the most of `to - from`, each the integer
-    /// bound of its optimum (`DeltaRational.lowerIntegerBound`, `upperIntegerBound`) and `nil` where unbounded; `nil`
-    /// where it has no placement. Both nodes are among those it reads.
+    /// How far `to` lies after `from` over its real placements, each end the integer bound of its optimum
+    /// (`DeltaRational.lowerIntegerBound`, `upperIntegerBound`); `nil` where it has no placement. Both nodes are among
+    /// those it reads.
     mutating func distance(from: Int, to: Int) -> DistanceRange? {
+        range(from: from, to: to).map { range in
+            DistanceRange(
+                least: range.least.map { Bound($0.lowerIntegerBound) },
+                most: range.most.map { Bound($0.upperIntegerBound) }
+            )
+        }
+    }
+    
+    /// How far `to` lies after `from` over its real placements; `nil` where it has none. Both nodes are among those it
+    /// reads.
+    mutating func range(from: Int, to: Int) -> RealRange? {
         let term = LinearTerm.difference(from: variables[from] ?? 0, to: variables[to] ?? 0)
-        let least: Bound?
+        let least: DeltaRational?
         switch simplex.minimum(of: term) {
         case let .bounded(optimum):
-            least = Bound(optimum.lowerIntegerBound)
+            least = optimum
             
         case .unbounded:
             least = nil
@@ -83,10 +94,10 @@ struct LinearRelaxation {
         case .infeasible:
             return nil
         }
-        let most: Bound?
+        let most: DeltaRational?
         switch simplex.maximum(of: term) {
         case let .bounded(optimum):
-            most = Bound(optimum.upperIntegerBound)
+            most = optimum
             
         case .unbounded:
             most = nil
@@ -95,7 +106,7 @@ struct LinearRelaxation {
             return nil
         }
         
-        return DistanceRange(least: least, most: most)
+        return RealRange(least: least, most: most)
     }
     
     // MARK: - Private

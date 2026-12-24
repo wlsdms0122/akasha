@@ -13,7 +13,8 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
     case solutions
     /// Choices of a stage for each stop past which an entity's lines of stages are not read.
     case stageChoices = "stage_choices"
-    /// Searches with a point held within an interval that one `fit` makes.
+    /// Searches with a point held within an interval that one `fit` makes under the records, and under each pair of
+    /// stays.
     case fitSearches = "fit_searches"
     /// Routes with `period` serving one pair past which its travel time is not read.
     case periodicRoutes = "periodic_routes"
@@ -78,7 +79,7 @@ enum ResourceLimit: String, CaseIterable, Comparable, Sendable {
             return "combinations of an entity's stage choices compared"
             
         case .fitSearches:
-            return "searches one fit makes for where a point may lie"
+            return "searches one fit makes for where a point may lie under one check"
             
         case .periodicRoutes:
             return "routes with a period serving one pair of places read"

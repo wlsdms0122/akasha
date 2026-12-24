@@ -145,7 +145,7 @@ struct ContainmentRankTests {
         
         // When
         let range = sut.distance(from: 0, to: 1)
-        let pieces = sut.bounding(of: 1)
+        let pieces = sut.found(over: [1])?.map { $0.distance(from: 0, to: 1) } ?? []
         
         // Then
         #expect(range == DistanceRange(least: Bound(-10), most: Bound(10)))
