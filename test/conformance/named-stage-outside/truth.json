@@ -1,0 +1,241 @@
+{
+ "items": [
+  {
+   "label": "ada: the title given after her death",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ada",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "ada: not before it",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ada",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_ada_dies"
+   }
+  },
+  {
+   "label": "ada: what she is told",
+   "proposition": {
+    "knows": {
+     "entity": "ada",
+     "event": "ev_secret",
+     "at": "ev_end"
+    }
+   }
+  },
+  {
+   "label": "ada: what she is said to believe",
+   "proposition": {
+    "believes": {
+     "entity": "ada",
+     "that": {
+      "exists": {
+       "entity": "bram",
+       "at": "ev_secret"
+      }
+     },
+     "at": "ev_end"
+    }
+   }
+  },
+  {
+   "label": "cora: the title given after her death",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cora",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_end"
+   }
+  },
+  {
+   "label": "cora: not before it",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cora",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_cora_dies"
+   }
+  },
+  {
+   "label": "cora: what she is told",
+   "proposition": {
+    "knows": {
+     "entity": "cora",
+     "event": "ev_secret",
+     "at": "ev_end"
+    }
+   }
+  },
+  {
+   "label": "cora: what she is said to believe",
+   "proposition": {
+    "believes": {
+     "entity": "cora",
+     "that": {
+      "exists": {
+       "entity": "bram",
+       "at": "ev_secret"
+      }
+     },
+     "at": "ev_end"
+    }
+   }
+  },
+  {
+   "label": "cora: read through the stage that has stopped",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cora",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_end",
+    "stage": "ev_cora_born"
+   }
+  },
+  {
+   "label": "una: the girl, before she leaves",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_early",
+    "stage": "ev_una_born"
+   }
+  },
+  {
+   "label": "una: the title goes with her",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_landed",
+    "stage": "ev_una_lands"
+   }
+  },
+  {
+   "label": "una: a later title takes its place",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "title",
+     "value": "duke"
+    },
+    "at": "ev_late",
+    "stage": "ev_una_lands"
+   }
+  },
+  {
+   "label": "una: she knows of the farewell in the past",
+   "proposition": {
+    "knows": {
+     "entity": "una",
+     "event": "ev_farewell",
+     "at": "ev_landed",
+     "stage": "ev_una_lands"
+    }
+   }
+  },
+  {
+   "label": "una: the name given before she lands",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "name",
+     "value": "stranger"
+    },
+    "at": "ev_landed",
+    "stage": "ev_una_lands"
+   }
+  },
+  {
+   "label": "una: the girl has no such name",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "name",
+     "value": "stranger"
+    },
+    "at": "ev_early",
+    "stage": "ev_una_born"
+   }
+  },
+  {
+   "label": "ivo: cursed two days after he lands",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ivo",
+     "key": "cursed",
+     "value": true
+    },
+    "at": "ev_ivo_second"
+   }
+  },
+  {
+   "label": "ivo: free of it four days after",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ivo",
+     "key": "cursed",
+     "value": true
+    },
+    "at": "ev_ivo_fourth"
+   }
+  },
+  {
+   "label": "una: blessed two days after she lands",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "blessed",
+     "value": true
+    },
+    "at": "ev_landed",
+    "stage": "ev_una_lands"
+   }
+  },
+  {
+   "label": "una: no longer four days after",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "una",
+     "key": "blessed",
+     "value": true
+    },
+    "at": "ev_late",
+    "stage": "ev_una_lands"
+   }
+  }
+ ]
+}

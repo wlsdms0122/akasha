@@ -1,0 +1,642 @@
+{
+ "rationale": "Effects that name a stage which does not hold their event",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ada",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cora",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bram",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "una",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_secret",
+    "summary": "The secret",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_end",
+    "summary": "The tale ends",
+    "time": {
+     "at": {
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ada_born",
+    "summary": "Ada is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ada"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ada_dies",
+    "summary": "Ada dies",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ada",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ada_after",
+    "summary": "What is done for Ada after",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ada",
+      "key": "title",
+      "value": "duke"
+     },
+     {
+      "kind": "learns",
+      "entity": "ada",
+      "of": "ev_secret"
+     },
+     {
+      "kind": "believes",
+      "entity": "ada",
+      "that": {
+       "exists": {
+        "entity": "bram",
+        "at": "ev_secret"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cora_born",
+    "summary": "Cora is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "cora"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cora_dies",
+    "summary": "Cora dies",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "cora",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cora_after",
+    "summary": "What is done for Cora after",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "cora",
+      "stage": "ev_cora_born",
+      "key": "title",
+      "value": "duke"
+     },
+     {
+      "kind": "learns",
+      "entity": "cora",
+      "stage": "ev_cora_born",
+      "of": "ev_secret"
+     },
+     {
+      "kind": "believes",
+      "entity": "cora",
+      "stage": "ev_cora_born",
+      "that": {
+       "exists": {
+        "entity": "bram",
+        "at": "ev_secret"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_una_born",
+    "summary": "Una is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "una"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_una_leaves",
+    "summary": "Una leaves for the past",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "una",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_una_lands",
+    "summary": "Una lands in the past",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "una",
+      "from": "ev_una_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_farewell",
+    "summary": "The girl who left is named duke",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "una",
+      "stage": "ev_una_born",
+      "key": "title",
+      "value": "duke"
+     },
+     {
+      "kind": "learns",
+      "entity": "una",
+      "stage": "ev_una_born",
+      "of": "ev_farewell",
+      "way": "a letter that waited for her"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_omen",
+    "summary": "The one who will land is named the stranger",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "una",
+      "stage": "ev_una_lands",
+      "key": "name",
+      "value": "stranger"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_early",
+    "summary": "Una, before she leaves",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landed",
+    "summary": "Una, in the past",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_knighted",
+    "summary": "Una is knighted in the past",
+    "time": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "una",
+      "stage": "ev_una_lands",
+      "key": "title",
+      "value": "knight"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "Una, after she is knighted",
+    "time": {
+     "at": {
+      "day": 7,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ivo",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_born",
+    "summary": "Ivo is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_leaves",
+    "summary": "Ivo leaves for the future",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_lands",
+    "summary": "Ivo lands in the future",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "from": "ev_ivo_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_curse",
+    "summary": "Ivo is cursed for three days while he is nowhere",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ivo",
+      "key": "cursed",
+      "value": true,
+      "lasts": {
+       "hour": 72
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_second",
+    "summary": "Ivo, two days after he lands",
+    "time": {
+     "at": {
+      "day": 14,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_fourth",
+    "summary": "Ivo, four days after he lands",
+    "time": {
+     "at": {
+      "day": 16,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_blessing",
+    "summary": "The girl who left is blessed for three days",
+    "time": {
+     "at": {
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "una",
+      "stage": "ev_una_born",
+      "key": "blessed",
+      "value": true,
+      "lasts": {
+       "hour": 72
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

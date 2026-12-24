@@ -1,0 +1,28 @@
+{
+ "rationale": "A participant is there only while the stage holds",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "Cora at her own wake",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "cora",
+      "stage": "ev_cora_born"
+     }
+    ]
+   }
+  }
+ ]
+}

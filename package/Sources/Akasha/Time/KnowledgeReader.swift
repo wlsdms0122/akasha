@@ -601,7 +601,14 @@ struct KnowledgeReader {
         let unknown = (happens: [TimeConstraint.unknown], fails: [TimeConstraint.unknown])
         let node = table.node(.lapse(event, effect: index))
         let end = table.node(.event(event, .end))
-        let reference = EventReference(entity: entity, stage: stage, effect: index, in: event, table: table)
+        let reference = EventReference(
+            entity: entity,
+            stage: stage,
+            effect: index,
+            in: event,
+            table: table,
+            hasLapse: true
+        )
         var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
             guard let line, let found = points(line) else { return unknown }
@@ -1165,7 +1172,14 @@ struct KnowledgeReader {
                 let field = JSONPointer().appending("effects").appending(index)
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
-                    let reference = EventReference(entity: entity, stage: stage, effect: index, in: id, table: table)
+                    let reference = EventReference(
+                        entity: entity,
+                        stage: stage,
+                        effect: index,
+                        in: id,
+                        table: table,
+                        hasLapse: lasts != nil
+                    )
                     let source = source(id, field: "effects", index: index)
                     guard
                         note(
@@ -1245,7 +1259,14 @@ struct KnowledgeReader {
                 }
                 
                 let end = table.node(.event(id, .end))
-                let reference = EventReference(entity: entity, stage: stage, effect: index, in: id, table: table)
+                let reference = EventReference(
+                    entity: entity,
+                    stage: stage,
+                    effect: index,
+                    in: id,
+                    table: table,
+                    hasLapse: lasts != nil
+                )
                 guard let reads = stageReader.readings(of: reference, at: end, on: line) else {
                     return nil
                 }

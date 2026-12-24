@@ -29,7 +29,7 @@
   {"batch": "batch-teller-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_late", "ev_tell", "st"]},
   {"batch": "batch-traveller-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
-   "ids": ["ev_arrive", "ev_depart", "ev_late", "ev_x", "st"]},
+   "ids": ["ev_arrive", "ev_depart", "ev_late", "st"]},
   {"batch": "batch-during-unknowing.json", "dryRun": true, "status": 1, "phase": "time",
    "ids": ["ev_late", "ev_learn", "ev_poison", "st"]},
   {"batch": "batch-entity-unknowing.json", "dryRun": true, "status": 1, "phase": "time",

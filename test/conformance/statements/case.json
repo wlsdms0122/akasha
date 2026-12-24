@@ -35,7 +35,7 @@
   {"batch": "batch-conflict-11.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_q", "st"]},
   {"batch": "batch-conflict-12.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},
   {"batch": "batch-conflict-13.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "st"]},
-  {"batch": "batch-conflict-14.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrive", "ev_depart", "ev_q", "ev_x", "st"]},
+  {"batch": "batch-conflict-14.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrive", "ev_depart", "ev_q", "st"]},
   {"batch": "batch-conflict-15.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_a", "ev_b", "ev_q", "st"]},
   {"batch": "batch-conflict-16.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},
   {"batch": "batch-conflict-17.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_a", "st_b"]},

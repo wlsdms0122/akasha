@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "label": "ada: the title given after her death",
+      "truth": "true"
+    },
+    {
+      "label": "ada: not before it",
+      "truth": "open"
+    },
+    {
+      "label": "ada: what she is told",
+      "truth": "true"
+    },
+    {
+      "label": "ada: what she is said to believe",
+      "truth": "true"
+    },
+    {
+      "label": "cora: the title given after her death",
+      "truth": "true"
+    },
+    {
+      "label": "cora: not before it",
+      "truth": "open"
+    },
+    {
+      "label": "cora: what she is told",
+      "truth": "true"
+    },
+    {
+      "label": "cora: what she is said to believe",
+      "truth": "true"
+    },
+    {
+      "label": "cora: read through the stage that has stopped",
+      "truth": "false"
+    },
+    {
+      "label": "una: the girl, before she leaves",
+      "truth": "open"
+    },
+    {
+      "label": "una: the title goes with her",
+      "truth": "true"
+    },
+    {
+      "label": "una: a later title takes its place",
+      "truth": "false"
+    },
+    {
+      "label": "una: she knows of the farewell in the past",
+      "truth": "true"
+    },
+    {
+      "label": "una: the name given before she lands",
+      "truth": "true"
+    },
+    {
+      "label": "una: the girl has no such name",
+      "truth": "open"
+    },
+    {
+      "label": "ivo: cursed two days after he lands",
+      "truth": "true"
+    },
+    {
+      "label": "ivo: free of it four days after",
+      "truth": "false"
+    },
+    {
+      "label": "una: blessed two days after she lands",
+      "truth": "true"
+    },
+    {
+      "label": "una: no longer four days after",
+      "truth": "false"
+    }
+  ]
+}
