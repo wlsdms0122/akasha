@@ -1141,14 +1141,14 @@ struct TimeFormReader {
         return HeldGranule(start: start, end: end, atoms: atoms)
     }
     
-    /// How far apart two starts of `granularity` lie, one the next after the other: one granule, or, where a filter
-    /// admits only some, at least the shortest granule.
+    /// How far apart two starts of `granularity` lie, one the next after the other.
     private func spacing(from start: Int, to end: Int, in granularity: Granularity) -> [TimeAtom] {
-        let lengths = granularity.lengths()
-        let least = TimeAtom.difference(from: end, to: start, most: Bound(-lengths.lowerBound))
-        guard granularity.filter == nil else { return [least] }
+        let spacing = granularity.spacing()
         
-        return [.difference(from: start, to: end, most: Bound(lengths.upperBound)), least]
+        return [
+            .difference(from: start, to: end, most: Bound(spacing.upperBound)),
+            .difference(from: end, to: start, most: Bound(-spacing.lowerBound))
+        ]
     }
     
     /// The granule of `granularity` the span places after or before the one starting at `start`, which may be of a
