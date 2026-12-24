@@ -201,7 +201,7 @@ Leave out what the author has not decided. An event without `time` lies wherever
 
 ### Route
 
-Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
+Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route into a place inside another, as to a hall in a town, is a way into the outer one too. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
 
 ```json
 {"type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}}
