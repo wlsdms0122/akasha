@@ -55,7 +55,7 @@ struct Impact: Equatable, Sendable {
     let moved: [MovedEvent]
     /// By `a`, then `b`.
     let order: [OrderChange]
-    /// By `event`, `entity`, `stage` and `branch`, each entry once.
+    /// By `event`, `entity`, `stage`, `branch` and its text in the compact form, each entry once.
     let age: [AgeChange]
     /// By `event`, `holds` in the compact form, and `branch`.
     let fluent: [FluentEntry]

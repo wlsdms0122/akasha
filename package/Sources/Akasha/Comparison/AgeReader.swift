@@ -3,10 +3,11 @@
 //  Akasha
 //
 
-/// Reads an impact's `age` in one branch.
+/// Reads an impact's `age`: the ages of each participant entry an event has after, on each side whose world holds the
+/// event in the branch, and `nil` on the other.
 ///
 /// An entry before is the one of the event before with the same entity and `stage`, matched in their order, or, where
-/// the event before has fewer such entries, the reference of its entity and `stage` read at the event's start.
+/// the event before has fewer such entries, its entity and `stage` read at the event's start.
 struct AgeReader {
     // MARK: - Property
     private let before: WorldHistory
@@ -22,51 +23,63 @@ struct AgeReader {
     }
     
     // MARK: - Public
-    /// In the order of the events and their entries, each entry once; `branch` is written in each where it is not
+    /// In their order (`AgeChange.precedes(_:)`), equal entries once; `branch` is written in each where it is not
     /// `nil`.
-    func changes(in branch: String?) -> [AgeChange] {
-        guard after.isRead(in: branch) else { return [] }
-        
-        let ownBranch = after.ownBranch(branch)
-        let history = after.history.reading(in: ownBranch)
-        let oldHistory = before.isRead(in: branch) ? before.history.reading(in: before.ownBranch(branch)) : nil
+    func changes(in branches: [String?]) -> [AgeChange] {
         var changes: [AgeChange] = []
-        for record in after.canon.records where records?.contains(record.id) != false {
-            guard let event = record.event, event.holds(in: ownBranch) else { continue }
-            
-            let participants = event.participants ?? []
-            let oldEvent = before.canon.record(record.id)?.event.flatMap { old in
-                old.holds(in: before.ownBranch(branch)) ? old : nil
-            }
-            for (index, participant) in participants.enumerated() {
-                let new = ages(in: history, event: record.id, participant: participant, index: index)
-                var old: AgeRange?
-                if let oldHistory, let oldEvent {
-                    let oldParticipants = oldEvent.participants ?? []
+        for branch in branches {
+            let oldHistory = history(of: before, in: branch)
+            let newHistory = history(of: after, in: branch)
+            for record in after.canon.records where records?.contains(record.id) != false {
+                guard let participants = record.event?.participants else { continue }
+                
+                let isNew = isHeld(record.id, in: after, branch: branch)
+                let isOld = isHeld(record.id, in: before, branch: branch)
+                let oldParticipants = before.canon.record(record.id)?.event?.participants ?? []
+                for (index, participant) in participants.enumerated() {
                     let oldIndex = matchingIndex(of: index, in: participants, among: oldParticipants)
                     let oldParticipant = oldIndex.map { oldParticipants[$0] } ?? participant
-                    old = ages(in: oldHistory, event: record.id, participant: oldParticipant, index: oldIndex)
-                }
-                guard old != new else { continue }
-                
-                let change = AgeChange(
-                    event: record.id,
-                    entity: participant.entity,
-                    stage: participant.stage,
-                    old: AgeRange.json(of: old),
-                    new: AgeRange.json(of: new),
-                    branch: branch
-                )
-                if !changes.contains(change) {
+                    let old = isOld
+                        ? ages(in: oldHistory, event: record.id, participant: oldParticipant, index: oldIndex)
+                        : nil
+                    let new = isNew
+                        ? ages(in: newHistory, event: record.id, participant: participant, index: index)
+                        : nil
+                    guard old != new else { continue }
+                    
+                    let change = AgeChange(
+                        event: record.id,
+                        entity: participant.entity,
+                        stage: participant.stage,
+                        old: AgeRange.json(of: old),
+                        new: AgeRange.json(of: new),
+                        branch: branch
+                    )
                     changes.append(change)
                 }
             }
         }
         
         return changes
+            .sorted { $0.precedes($1) }
+            .reduce(into: []) { changes, change in
+                if changes.last != change {
+                    changes.append(change)
+                }
+            }
     }
     
     // MARK: - Private
+    /// The world's histories as read in its own branch that `branch` of the comparison is read in.
+    private func history(of world: WorldHistory, in branch: String?) -> History {
+        world.history.reading(in: world.ownBranch(branch))
+    }
+    
+    /// Whether the world is read in `branch` and holds the event there.
+    private func isHeld(_ event: String, in world: WorldHistory, branch: String?) -> Bool {
+        world.isRead(in: branch) && world.canon.record(event)?.event?.holds(in: world.ownBranch(branch)) == true
+    }
+    
     /// The index of the entry before that the entry at `index` is: the one with its entity and `stage` in the same
     /// place among such entries.
     private func matchingIndex(of index: Int, in participants: [Participant], among old: [Participant]) -> Int? {
@@ -81,17 +94,15 @@ struct AgeReader {
         participant.entity == other.entity && participant.stage == other.stage
     }
     
-    /// Its ages at the start of the presence of the entry at `index`, or, without one, at the event's start, in each
-    /// stage the reference means over the histories in which it means it.
+    /// Its ages at the start of the presence of the entry at `index`, or, without one, at the event's start as the
+    /// question `age` reads them, in each stage the reference means over the histories in which it means it.
     private func ages(in history: History, event: String, participant: Participant, index: Int?) -> AgeRange? {
         guard let index else {
             guard let start = history.node(of: .event(event, .start)) else { return nil }
             
-            let stages = history.map.stages(meant: participant.entity, stage: participant.stage, at: event)
+            let meanings = history.meanings(of: participant.entity, stage: participant.stage, at: start)
             
-            return joined(stages.compactMap { key in
-                history.holding(key, at: start)?.ages(of: key, at: .event(event, .start))
-            })
+            return joined(meanings.compactMap { $0.held.ages(of: $0.key, at: .event(event, .start)) })
         }
         
         let reference = history.reference(of: participant, at: index, in: event)

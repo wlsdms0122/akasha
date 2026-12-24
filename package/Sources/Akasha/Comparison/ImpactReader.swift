@@ -39,8 +39,7 @@ struct ImpactReader {
         let order = OrderReader(before: before, after: after).changes(moved: moved.map(\.id))
         let branches = Set(before.canon.branches).union(after.canon.branches)
         let read: [String?] = branches.isEmpty ? [nil] : branches.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-        let ages = AgeReader(before: before, after: after, records: reached)
-        let age = read.flatMap { ages.changes(in: $0) }.sorted { isOrdered($0, before: $1) }
+        let age = AgeReader(before: before, after: after, records: reached).changes(in: read)
         let fluent = FluentReader(before: before, after: after, records: reached).changes(in: read)
         let truth = TruthReader(before: before, after: after, records: reached).changes(in: read)
         let open = OpenChangeReader(before: before, after: after, records: reached).changes(in: read)
@@ -71,19 +70,5 @@ struct ImpactReader {
         let end = after.history.timeRange(of: .event(event, .end))
         
         return TimeRange(earliest: start.earliest, latest: end.latest)
-    }
-    
-    /// By `event`, `entity`, `stage`, `nil` first, and `branch`, each in ascending code point order.
-    private func isOrdered(_ change: AgeChange, before other: AgeChange) -> Bool {
-        let keys = [change.event, change.entity, change.stage, change.branch]
-        let otherKeys = [other.event, other.entity, other.stage, other.branch]
-        for (key, otherKey) in zip(keys, otherKeys) where key != otherKey {
-            guard let key else { return true }
-            guard let otherKey else { return false }
-            
-            return key.utf8.lexicographicallyPrecedes(otherKey.utf8)
-        }
-        
-        return false
     }
 }
