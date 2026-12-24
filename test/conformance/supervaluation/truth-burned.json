@@ -1,39 +1,39 @@
 {
  "items": [
   {
-   "label": "the room exists at ev_mid",
+   "label": "the house exists at ev_mid",
    "proposition": {
     "exists": {
-     "entity": "room",
+     "entity": "house",
      "at": "ev_mid"
     }
    }
   },
   {
-   "label": "the room exists at ev_late, after its house burned",
+   "label": "the house exists at ev_late, after it burned",
    "proposition": {
     "exists": {
-     "entity": "room",
+     "entity": "house",
      "at": "ev_late"
     }
    }
   },
   {
-   "label": "the room does not exist at ev_late",
+   "label": "the house does not exist at ev_late",
    "proposition": {
     "not": {
      "exists": {
-      "entity": "room",
+      "entity": "house",
       "at": "ev_late"
      }
     }
    }
   },
   {
-   "label": "the room exists at ev_free",
+   "label": "the house exists at ev_free",
    "proposition": {
     "exists": {
-     "entity": "room",
+     "entity": "house",
      "at": "ev_free"
     }
    }

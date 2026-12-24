@@ -9,7 +9,7 @@
     "holds": {
      "not": {
       "exists": {
-       "entity": "pl_lane",
+       "entity": "pl_town",
        "at": {
         "after": "ev_town_falls"
        }

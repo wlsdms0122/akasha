@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "label": "whether he knows it, both bodies dead",
+      "truth": "open"
+    },
+    {
+      "label": "grim, both dead",
+      "truth": "open"
+    },
+    {
+      "label": "calm, both dead",
+      "truth": "open"
+    },
+    {
+      "label": "grim at some instant of that day",
+      "truth": "open"
+    },
+    {
+      "label": "grim or calm in no third way",
+      "truth": "false"
+    },
+    {
+      "label": "he exists in neither body",
+      "truth": "false"
+    }
+  ]
+}

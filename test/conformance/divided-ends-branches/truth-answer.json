@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "label": "grim, both dead",
+      "truth": "open"
+    },
+    {
+      "label": "calm, both dead",
+      "truth": "open"
+    },
+    {
+      "label": "grim before either was there",
+      "truth": "open"
+    },
+    {
+      "label": "grim in the course she left",
+      "truth": "true"
+    },
+    {
+      "label": "calm before she was born there",
+      "truth": "true"
+    }
+  ]
+}

@@ -9,15 +9,15 @@
     },
     {
      "label": "the pier exists on day 5",
-     "truth": "false"
+     "truth": "true"
     },
     {
      "label": "the ship exists on day 5",
-     "truth": "false"
+     "truth": "true"
     },
     {
      "label": "the cabin exists on day 5",
-     "truth": "false"
+     "truth": "true"
     }
    ]
   },

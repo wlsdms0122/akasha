@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "label": "the city exists before its empire",
+      "truth": "true"
+    },
+    {
+      "label": "the city exists after its empire",
+      "truth": "true"
+    },
+    {
+      "label": "the city lies in no empire before there is one",
+      "truth": "false"
+    },
+    {
+      "label": "the city lies in its empire",
+      "truth": "true"
+    },
+    {
+      "label": "at its rise",
+      "truth": "true"
+    },
+    {
+      "label": "at its fall",
+      "truth": "true"
+    },
+    {
+      "label": "nothing lies in an empire that fell",
+      "truth": "false"
+    },
+    {
+      "label": "where the city lies then no record says",
+      "truth": "open"
+    },
+    {
+      "label": "the city lies in the empire and in no other place",
+      "truth": "false"
+    },
+    {
+      "label": "the square stays in the city",
+      "truth": "true"
+    },
+    {
+      "label": "mira at the market is in the empire",
+      "truth": "true"
+    },
+    {
+      "label": "mira at the late market is in none",
+      "truth": "false"
+    },
+    {
+      "label": "mira at the late market is in the city",
+      "truth": "true"
+    },
+    {
+      "label": "the ship exists where its harbour ended",
+      "truth": "true"
+    },
+    {
+      "label": "its cabin too",
+      "truth": "true"
+    },
+    {
+      "label": "the ship is in no harbour that ended",
+      "truth": "false"
+    },
+    {
+      "label": "the ship may be at sea by then",
+      "truth": "open"
+    },
+    {
+      "label": "the ship at sea",
+      "truth": "true"
+    },
+    {
+      "label": "the house is in the village before it sinks",
+      "truth": "true"
+    },
+    {
+      "label": "the house is in no village while there is none",
+      "truth": "false"
+    },
+    {
+      "label": "the house is in the village come back",
+      "truth": "true"
+    }
+  ]
+}

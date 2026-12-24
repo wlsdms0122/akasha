@@ -1,0 +1,57 @@
+{
+ "rationale": "The two come back together, and the one who did dies",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_back",
+    "summary": "ev_back",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ren",
+      "from": [
+       "ev_a_dies",
+       "ev_b_dies"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_back_dies",
+    "summary": "ev_back_dies",
+    "time": {
+     "at": {
+      "day": 15,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ren",
+      "ends": true,
+      "stage": "ev_back"
+     }
+    ]
+   }
+  }
+ ]
+}

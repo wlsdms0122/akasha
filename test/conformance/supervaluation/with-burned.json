@@ -12,15 +12,6 @@
   {
    "op": "put",
    "record": {
-    "type": "entity",
-    "id": "room",
-    "kind": "place",
-    "within": "house"
-   }
-  },
-  {
-   "op": "put",
-   "record": {
     "type": "event",
     "id": "ev_build",
     "summary": "s",

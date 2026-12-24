@@ -1,0 +1,23 @@
+{
+ "rationale": "An event in the empire after its fall",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_coronation",
+    "summary": "ev_coronation",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "pl_empire"
+   }
+  }
+ ]
+}

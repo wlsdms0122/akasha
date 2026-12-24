@@ -42,15 +42,6 @@
    "op": "put",
    "record": {
     "type": "entity",
-    "id": "pl_square",
-    "kind": "place",
-    "within": "pl_city"
-   }
-  },
-  {
-   "op": "put",
-   "record": {
-    "type": "entity",
     "id": "pl_town",
     "kind": "place"
    }
@@ -59,26 +50,8 @@
    "op": "put",
    "record": {
     "type": "entity",
-    "id": "pl_lane",
-    "kind": "place",
-    "within": "pl_town"
-   }
-  },
-  {
-   "op": "put",
-   "record": {
-    "type": "entity",
     "id": "pl_village",
     "kind": "place"
-   }
-  },
-  {
-   "op": "put",
-   "record": {
-    "type": "entity",
-    "id": "pl_green",
-    "kind": "place",
-    "within": "pl_village"
    }
   },
   {
@@ -96,15 +69,6 @@
     "id": "pl_ship",
     "kind": "place",
     "within": "pl_harbor"
-   }
-  },
-  {
-   "op": "put",
-   "record": {
-    "type": "entity",
-    "id": "pl_cabin",
-    "kind": "place",
-    "within": "pl_ship"
    }
   },
   {

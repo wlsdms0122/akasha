@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "he reads one body at one instant",
+      "truth": "true"
+    },
+    {
+      "label": "and is in no other mood",
+      "truth": "false"
+    },
+    {
+      "label": "at another instant he may read the other",
+      "truth": "open"
+    }
+  ]
+}
