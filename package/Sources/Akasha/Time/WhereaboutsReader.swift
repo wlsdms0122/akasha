@@ -767,7 +767,8 @@ struct WhereaboutsReader {
     ) -> TimeConstraint {
         let isMover = containment.movers.contains(key.entity)
         var result = isNegated ? TimeConstraint.never : .always
-        for stay in stays(of: key) {
+        // A place's stay at itself is no trip's end: it says that the place lies in no other.
+        for stay in stays(of: key) where stay.place != key.entity {
             let isFixed = fixed(place, stay, key, within: reader)
             guard isFixed != true else { continue }
             
