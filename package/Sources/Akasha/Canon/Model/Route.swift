@@ -18,7 +18,7 @@ struct Route: Equatable {
     /// The route's `a` and `b`, which it joins either way.
     let places: [String]
     let travel: SpanRange
-    let means: String?
+    let means: CodePointString?
     let period: Time?
     /// The branches it holds in, every branch where `nil`.
     let branches: [String]?
@@ -29,7 +29,7 @@ struct Route: Equatable {
         let first = reader.id(object.required("a", in: reader), of: .place)
         let second = reader.id(object.required("b", in: reader), of: .place)
         let travel = SpanRange(object.required("travel", in: reader), reader: reader)
-        let means = reader.string(object.field("means"))
+        let means = reader.codePoints(object.field("means"))
         let period = Time(object.field("period"), reader: reader)
         let branches = reader.branches(object.field("branches"))
         guard reader.problemCount == start, let first, let second, let travel else { return nil }

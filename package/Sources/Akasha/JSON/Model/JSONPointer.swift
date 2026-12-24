@@ -18,6 +18,11 @@ struct JSONPointer: Equatable {
         self.text = text
     }
     
+    // MARK: - Lifecycle
+    static func == (lhs: JSONPointer, rhs: JSONPointer) -> Bool {
+        CodePointString(lhs.text) == CodePointString(rhs.text)
+    }
+    
     // MARK: - Public
     func appending(_ name: String) -> JSONPointer {
         var token = ""

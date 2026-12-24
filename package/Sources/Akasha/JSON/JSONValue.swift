@@ -39,8 +39,7 @@ enum JSONValue: Equatable, Sendable {
             return left == right
             
         case let (.string(left), .string(right)):
-            // Swift compares strings by canonical equivalence, and two JSON strings are equal by their code points.
-            return left.unicodeScalars.elementsEqual(right.unicodeScalars)
+            return CodePointString(left) == CodePointString(right)
             
         case let (.array(left), .array(right)):
             return left == right

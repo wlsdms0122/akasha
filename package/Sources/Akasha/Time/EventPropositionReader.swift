@@ -64,7 +64,7 @@ struct EventPropositionReader {
         _ entity: String?,
         stage: String?,
         event id: String,
-        role: String?,
+        role: CodePointString?,
         isNegated: Bool
     ) -> [TimeConstraint] {
         guard let event = events[id] else { return [.unknown] }
@@ -100,7 +100,7 @@ struct EventPropositionReader {
         stage: String?,
         event id: String,
         place: String?,
-        role: String?,
+        role: CodePointString?,
         isNegated: Bool
     ) -> [TimeConstraint] {
         var result = DefinitionalForm(isNegated ? .always : .never)

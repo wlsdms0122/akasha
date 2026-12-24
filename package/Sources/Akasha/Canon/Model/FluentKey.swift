@@ -7,9 +7,9 @@
 /// at a time, and an effect that starts one stops the others.
 enum FluentKey: Hashable {
     // MARK: - Property
-    case attribute(entity: String, key: String)
+    case attribute(entity: String, key: CodePointString)
     /// `entity` and `counterpart` are the fluent's `a` and `b`.
-    case relation(entity: String, relation: String, counterpart: String)
+    case relation(entity: String, relation: CodePointString, counterpart: String)
     
     /// The values its fluents may hold before the records give any: none for an attribute, and for a relation the
     /// value of the fluent written without `value` (`nil`), which a world that never writes `value` reads as whether
@@ -44,12 +44,15 @@ enum FluentKey: Hashable {
     var members: [JSONMember] {
         switch self {
         case let .attribute(entity, key):
-            return [JSONMember(name: "entity", value: .string(entity)), JSONMember(name: "key", value: .string(key))]
+            return [
+                JSONMember(name: "entity", value: .string(entity)),
+                JSONMember(name: "key", value: .string(key.text))
+            ]
             
         case let .relation(entity, relation, counterpart):
             return [
                 JSONMember(name: "a", value: .string(entity)),
-                JSONMember(name: "relation", value: .string(relation)),
+                JSONMember(name: "relation", value: .string(relation.text)),
                 JSONMember(name: "b", value: .string(counterpart))
             ]
         }

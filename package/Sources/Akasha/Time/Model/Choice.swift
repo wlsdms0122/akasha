@@ -7,7 +7,7 @@
 enum Choice {
     // MARK: - Property
     /// The value of each `text` proposition with the string and no `truth`.
-    case text(String, truth: Int)
+    case text(CodePointString, truth: Int)
     /// Which fluent of the key holds before their first change, among `values`, the values its fluents may hold there
     /// (`FluentKey.values`) and those the records give it.
     case initial(FluentKey, values: [JSONValue?], node: Int)
@@ -18,7 +18,7 @@ enum Choice {
     /// Whether, and at which instant, the entity came to believe the proposition in the branch through no recorded way.
     case believing(entity: String, proposition: Proposition, branch: String?, instant: UnrecordedInstant)
     /// Whether the stage took part in the event, in `role` where one is given.
-    case participation(StageKey, event: String, role: String?, truth: Int)
+    case participation(StageKey, event: String, role: CodePointString?, truth: Int)
     /// An instant of the event at which the stage was there where it took part, and its position then.
     case presence(StageKey, event: String, instant: Int, position: Int)
     

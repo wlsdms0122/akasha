@@ -337,7 +337,8 @@ struct FluentTimeReader {
         
         var changes: [FluentChange] = []
         for member in entity.attributes?.members ?? [] {
-            let given = Fluent.attribute(entity: fluent.entity, key: member.name, value: member.value)
+            let key = CodePointString(member.name)
+            let given = Fluent.attribute(entity: fluent.entity, key: key, value: member.value)
             guard given.key == fluent.key else { continue }
             
             let pointer = JSONPointer().appending("attributes").appending(member.name)

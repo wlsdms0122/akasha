@@ -11,20 +11,20 @@ indirect enum Effect: Equatable {
     
     case exists(entity: String, change: StageChange)
     /// `lasts`, the span until its lapse, here and on `relation`, `learns` and `believes` only without `ends`.
-    case attribute(entity: String, stage: String?, key: String, value: JSONValue, lasts: SpanRange?)
+    case attribute(entity: String, stage: String?, key: CodePointString, value: JSONValue, lasts: SpanRange?)
     /// `entity` is `relation` of `counterpart`, the effect's `a` and `b`, with `value` where it has one; with `ends` it
     /// stops being so.
     case relation(
         entity: String,
         stage: String?,
-        relation: String,
+        relation: CodePointString,
         counterpart: String,
         value: JSONValue?,
         ends: Bool,
         lasts: SpanRange?
     )
     /// `way` and `means`, at most one of them.
-    case location(entity: String, stage: String?, place: String, way: String?, means: String?)
+    case location(entity: String, stage: String?, place: String, way: String?, means: CodePointString?)
     /// `from` and `ends`, at most one of them; `way` only without `ends`.
     case learns(
         entity: String,
@@ -155,7 +155,7 @@ indirect enum Effect: Equatable {
     private init?(kind: String, entity: String?, stage: String?, of object: inout FieldObject, reader: FormReader) {
         switch kind {
         case "attribute":
-            let key = reader.string(object.required("key", in: reader))
+            let key = reader.codePoints(object.required("key", in: reader))
             let value = object.required("value", in: reader)?.value
             let lasts = SpanRange(object.field("lasts"), reader: reader)
             guard let entity, let key, let value else { return nil }
@@ -163,7 +163,7 @@ indirect enum Effect: Equatable {
             self = .attribute(entity: entity, stage: stage, key: key, value: value, lasts: lasts)
             
         case "relation":
-            let relation = reader.string(object.required("relation", in: reader))
+            let relation = reader.codePoints(object.required("relation", in: reader))
             let counterpart = reader.id(object.required("b", in: reader), of: .entity)
             let value = reader.value(object.field("value"))
             let ends = reader.flag(object.field("ends"), holding: true)
@@ -183,7 +183,7 @@ indirect enum Effect: Equatable {
         case "location":
             let place = reader.id(object.required("place", in: reader), of: .place)
             let way = reader.string(object.field("way"))
-            let means = reader.string(object.field("means"))
+            let means = reader.codePoints(object.field("means"))
             if object.holds("way"), object.holds("means") {
                 reader.report(.form, at: object.pointer)
             }

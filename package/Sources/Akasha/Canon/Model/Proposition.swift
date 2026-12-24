@@ -11,7 +11,7 @@ indirect enum Proposition: Equatable {
         "fluent", "not", "in", "text"
     ]
     
-    case did(entity: String?, stage: String?, event: String, role: String?)
+    case did(entity: String?, stage: String?, event: String, role: CodePointString?)
     case says(entity: String, stage: String?, that: Proposition, event: String)
     /// Without `entity`, some entity but those of `except`.
     case knows(entity: String?, stage: String?, knowledge: Knowledge, at: Moment, except: [String]?)
@@ -28,7 +28,7 @@ indirect enum Proposition: Equatable {
     case not(Proposition)
     /// `{"in": <branch id>, "holds": <proposition>}`.
     case holdsIn(branch: String, proposition: Proposition)
-    case text(String, truth: Bool?)
+    case text(CodePointString, truth: Bool?)
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
@@ -128,7 +128,7 @@ indirect enum Proposition: Equatable {
     }
     
     private init?(textOf object: inout FieldObject, reader: FormReader) {
-        let text = reader.string(object.field("text"))
+        let text = reader.codePoints(object.field("text"))
         let truth = reader.boolean(object.field("truth"))
         guard let text else { return nil }
         
@@ -139,7 +139,7 @@ indirect enum Proposition: Equatable {
         let entity = reader.id(object.field("entity"), of: .entity)
         let stage = reader.stage(object.field("stage"), of: entity)
         let event = reader.id(object.required("event", in: reader), of: .event)
-        let role = reader.string(object.field("role"))
+        let role = reader.codePoints(object.field("role"))
         // Not of its form: a `did` with `stage` or `role` and no `entity`.
         if !object.holds("entity"), object.holds("stage") || object.holds("role") {
             reader.report(.form, at: object.pointer)

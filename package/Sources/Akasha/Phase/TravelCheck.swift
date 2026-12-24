@@ -198,7 +198,7 @@ struct TravelCheck {
     /// none.
     private func reaches(
         of routes: TripRoutes,
-        means: [String?],
+        means: [CodePointString?],
         travel: TravelTime
     ) -> (weakest: Bound, strongest: Bound)? {
         var weakest: Bound?
@@ -242,7 +242,7 @@ struct TravelCheck {
     private func tripRoutes(
         _ sets: TripContainers,
         _ pair: StayPair,
-        means: [String?],
+        means: [CodePointString?],
         travel: TravelTime
     ) -> TripRoutes {
         let (first, second) = (pair.first, pair.second)

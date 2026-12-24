@@ -7,8 +7,8 @@
 /// has the values it gives.
 enum FluentPattern: Equatable {
     // MARK: - Property
-    case attribute(entity: String?, key: String?, value: JSONValue?)
-    case relation(entity: String?, relation: String?, counterpart: String?, value: JSONValue?)
+    case attribute(entity: String?, key: CodePointString?, value: JSONValue?)
+    case relation(entity: String?, relation: CodePointString?, counterpart: String?, value: JSONValue?)
     
     // MARK: - Initializer
     init?(_ field: Field?, reader: FormReader) {
@@ -33,7 +33,7 @@ enum FluentPattern: Equatable {
         let entityField = object.field("entity")
         let entity = reader.id(entityField, of: .entity)
         let keyField = object.field("key")
-        let key = reader.string(keyField)
+        let key = reader.codePoints(keyField)
         let value = object.field("value")?.value
         guard entityField == nil || entity != nil, keyField == nil || key != nil else { return nil }
         
@@ -44,7 +44,7 @@ enum FluentPattern: Equatable {
         let entityField = object.field("a")
         let entity = reader.id(entityField, of: .entity)
         let relationField = object.field("relation")
-        let relation = reader.string(relationField)
+        let relation = reader.codePoints(relationField)
         let counterpartField = object.field("b")
         let counterpart = reader.id(counterpartField, of: .entity)
         let valueField = object.field("value")

@@ -29,7 +29,7 @@ struct RecordParts {
         let places = ids { $0.entity?.isPlace == true }
         let routes = ids { $0.route != nil }
         
-        var texts: [String: String] = [:]
+        var texts: [CodePointString: String] = [:]
         for record in records where !shared.contains(record.id) {
             join(record.id, record.id)
             for reference in record.references where !shared.contains(reference.target) {

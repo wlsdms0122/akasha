@@ -7,7 +7,7 @@
 /// it has one, before any event changes it.
 struct EntityRelation: Equatable {
     // MARK: - Property
-    let relation: String
+    let relation: CodePointString
     let counterpart: String
     let value: JSONValue?
     
@@ -15,7 +15,7 @@ struct EntityRelation: Equatable {
     init?(_ field: Field, reader: FormReader) {
         guard var object = reader.object(field) else { return nil }
         
-        let relation = reader.string(object.required("relation", in: reader))
+        let relation = reader.codePoints(object.required("relation", in: reader))
         let counterpart = reader.id(object.required("b", in: reader), of: .entity)
         let value = reader.value(object.field("value"))
         object.close(in: reader)

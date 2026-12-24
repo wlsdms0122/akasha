@@ -436,8 +436,8 @@ struct TimeFormReader {
         let grid = list.calendar == nil ? granule.frame.grid : frame(list.calendar).grid
         var granularities: [Granularity] = []
         for name in list.parts {
-            guard let part = grid.calendar.part(named: name) else {
-                preconditionFailure("\(name) names no part of the calendar")
+            guard let part = grid.calendar.part(named: name.text) else {
+                preconditionFailure("\(name.text) names no part of the calendar")
             }
             
             granularities.append(Granularity(grid: grid, unit: grid.unit(named: part.of)))
@@ -1235,7 +1235,7 @@ struct TimeFormReader {
     /// next granule where `to` is less than `from`. A part of a cycle whose unit's granules differ in length has no
     /// fixed place in the cycle's granule, so it is taken as the whole granule.
     private func partWindow(
-        _ names: [String],
+        _ names: [CodePointString],
         in grid: CalendarGrid,
         unit: GridUnit,
         length: BigInteger?
@@ -1248,8 +1248,8 @@ struct TimeFormReader {
             length = grid.lengths[level][0] * unit.stride
         }
         for (index, name) in names.enumerated() {
-            guard let part = grid.calendar.part(named: name) else {
-                preconditionFailure("\(name) names no part of the calendar")
+            guard let part = grid.calendar.part(named: name.text) else {
+                preconditionFailure("\(name.text) names no part of the calendar")
             }
             
             let subLevel = isCycle ? level : level + 1
@@ -1280,7 +1280,7 @@ struct TimeFormReader {
     }
     
     private func gridUnit(of list: PartList, in grid: CalendarGrid) -> GridUnit {
-        guard let first = list.parts.first, let part = grid.calendar.part(named: first) else {
+        guard let first = list.parts.first, let part = grid.calendar.part(named: first.text) else {
             preconditionFailure("a part list names a part of its calendar")
         }
         

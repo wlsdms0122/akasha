@@ -10,10 +10,10 @@ enum TripMeans {
     /// The trip has no means.
     case none
     /// The trip has the means where `has` holds and none where `lacks`, the negation of `has`, holds.
-    case given(String, has: TimeConstraint, lacks: TimeConstraint)
+    case given(CodePointString, has: TimeConstraint, lacks: TimeConstraint)
     
     /// The means the trip may have.
-    var named: String? {
+    var named: CodePointString? {
         switch self {
         case .none:
             return nil
@@ -36,7 +36,7 @@ enum TripMeans {
     
     /// Each way the means may stand and where it does: the means or none as each condition holds, and one alone where
     /// the condition is decided.
-    var ways: [(condition: TimeConstraint, means: [String?])] {
+    var ways: [(condition: TimeConstraint, means: [CodePointString?])] {
         switch self {
         case .none:
             return [(condition: .always, means: [nil])]

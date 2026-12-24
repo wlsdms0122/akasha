@@ -118,7 +118,7 @@ struct RouteQuestionReader {
     private func shortestRouteTime(
         between place: String,
         and other: String,
-        means: String?,
+        means: CodePointString?,
         periodic: Bool,
         travel: TravelTime
     ) -> Bound? {
