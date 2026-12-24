@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "open", "input": "open.json", "status": 0, "answer": "open-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-h0.json", "status": 0, "answer": "truth-h0-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-h1.json", "status": 0, "answer": "truth-h1-answer.json", "limits_reached": []}
+ ]
+}

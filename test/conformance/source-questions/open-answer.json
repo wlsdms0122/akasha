@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "by": [
+        "ev_lena_tells"
+      ],
+      "entity": "lena",
+      "event": "ev_feast",
+      "kind": "source"
+    },
+    {
+      "by": [
+        "ev_lena_acts"
+      ],
+      "entity": "lena",
+      "event": "ev_fire",
+      "kind": "source"
+    },
+    {
+      "by": [
+        "ev_mira_acts"
+      ],
+      "entity": "mira",
+      "event": "ev_fire",
+      "kind": "source"
+    },
+    {
+      "by": [
+        "ev_oren_acts_again"
+      ],
+      "entity": "oren",
+      "kind": "source",
+      "that": {
+        "text": "the gate is shut"
+      }
+    }
+  ]
+}
