@@ -69,7 +69,7 @@ enum TimeAtom: Hashable {
             return [from, to, origin]
             
         case let .link(link):
-            return [link.from, link.to, link.baseFrom, link.baseTo]
+            return link.nodes
             
         case .never, .unknown:
             return []

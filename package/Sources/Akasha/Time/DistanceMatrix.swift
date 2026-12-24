@@ -27,8 +27,12 @@ struct DistanceMatrix: DistanceBounds, Hashable {
     /// At `from * count + to`, whether `to` is bounded after `from`, and whether strictly: with `values`, near half the
     /// size of an optional bound.
     private var kinds: [UInt8]
-    /// Each cell changed while recording, with its bound before; `nil` where changes are not recorded.
-    private var changes: [(index: Int, bound: Bound?)]?
+    /// By the index of a cell, the branches its bound was derived from since recording began; empty where changes are
+    /// not recorded.
+    private var levels: [DecisionLevels]
+    /// Each cell changed while recording, with its bound before and the branches that one was derived from; `nil` where
+    /// changes are not recorded.
+    private var changes: [(index: Int, bound: Bound?, levels: DecisionLevels)]?
     
     /// The point `undo(to:)` returns to.
     var mark: Int {
@@ -50,6 +54,7 @@ struct DistanceMatrix: DistanceBounds, Hashable {
     var unrecorded: DistanceMatrix {
         var matrix = self
         matrix.changes = nil
+        matrix.levels = []
         
         return matrix
     }
@@ -74,6 +79,7 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         self.values = [Int](repeating: 0, count: count * count)
         self.wideValues = [:]
         self.kinds = kinds
+        self.levels = []
         self.changes = nil
     }
     
@@ -118,6 +124,11 @@ struct DistanceMatrix: DistanceBounds, Hashable {
     /// Whether the most `to` lies after `from` is bounded.
     func isBounded(from: Int, to: Int) -> Bool {
         kinds[from * count + to] != DistanceMatrix.unbounded
+    }
+    
+    /// The branches the most `to` lies after `from` was derived from since recording began.
+    func levels(from: Int, to: Int) -> DecisionLevels {
+        levels(at: from * count + to)
     }
     
     /// The index of the cell holding the most `to` lies after `from`, as `changedIndices(since:)` gives it.
@@ -245,11 +256,17 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         return matrix
     }
     
-    /// Bounds `to` to lie at most `bound` after `from`, and closes every path through it.
-    mutating func tighten(from: Int, to: Int, _ bound: Bound) -> Tightening {
+    /// Bounds `to` to lie at most `bound`, derived from the branches at `levels`, after `from`, and closes every path
+    /// through it. Where it is emptied, the bound from `from` to itself is derived from the branches that emptied it.
+    mutating func tighten(
+        from: Int,
+        to: Int,
+        _ bound: Bound,
+        derivedFrom levels: DecisionLevels = .none
+    ) -> Tightening {
         guard bound.isTighter(than: cell(at: from * count + to)) else { return .unchanged }
         
-        close(from: from, to: to, bound)
+        close(from: from, to: to, bound, levels)
         guard cell(at: from * count + from)?.isSatisfiable ?? true else { return .emptied }
         
         return .tightened
@@ -257,7 +274,10 @@ struct DistanceMatrix: DistanceBounds, Hashable {
     
     /// Records each change from here on, so that `undo(to:)` can take it back.
     mutating func record() {
-        changes = changes ?? []
+        guard changes == nil else { return }
+        
+        changes = []
+        levels = [DecisionLevels](repeating: .none, count: count * count)
     }
     
     /// Takes back every change recorded since `mark`.
@@ -267,6 +287,7 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         while changes.count > mark {
             let change = changes.removeLast()
             store(change.bound, at: change.index)
+            levels[change.index] = change.levels
         }
         self.changes = changes
     }
@@ -310,6 +331,7 @@ struct DistanceMatrix: DistanceBounds, Hashable {
             (key: index / count * grown + index % count, value: value)
         })
         matrix.count = grown
+        matrix.levels = []
         matrix.changes = nil
         
         return matrix
@@ -322,40 +344,43 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         wideValues = [:]
         kinds = []
         count = 0
+        levels = []
         changes = nil
         DistanceMatrix.released.withLock { $0 = storage }
     }
     
     // MARK: - Private
     /// Closes every path through the new bound over the rows and columns it shortens.
-    private mutating func close(from: Int, to: Int, _ bound: Bound) {
+    private mutating func close(from: Int, to: Int, _ bound: Bound, _ levels: DecisionLevels) {
         if
             wideValues.isEmpty,
             let value = bound.value.intValue,
-            closeNarrowly(from: from, to: to, value, bound.isStrict)
+            closeNarrowly(from: from, to: to, value, bound.isStrict, levels)
         {
             return
         }
         
-        var rows: [(row: Int, through: Bound)] = []
-        var columns: [(column: Int, tail: Bound)] = []
+        var rows: [(row: Int, through: Bound, levels: DecisionLevels)] = []
+        var columns: [(column: Int, tail: Bound, levels: DecisionLevels)] = []
         for node in 0..<count {
             if let head = cell(at: node * count + from) {
                 let through = head.adding(bound)
                 if through.isTighter(than: cell(at: node * count + to)) {
-                    rows.append((row: node, through: through))
+                    let head = self.levels(at: node * count + from)
+                    rows.append((row: node, through: through, levels: head.union(levels)))
                 }
             }
             if let tail = cell(at: to * count + node) {
                 let reach = bound.adding(tail)
                 if reach.isTighter(than: cell(at: from * count + node)) {
-                    columns.append((column: node, tail: tail))
+                    columns.append((column: node, tail: tail, levels: self.levels(at: to * count + node)))
                 }
             }
         }
-        for (row, through) in rows {
-            for (column, tail) in columns {
-                set(row * count + column, to: through.adding(tail))
+        for row in rows {
+            for column in columns {
+                let index = row.row * count + column.column
+                set(index, to: row.through.adding(column.tail), row.levels.union(column.levels))
             }
         }
     }
@@ -363,9 +388,15 @@ struct DistanceMatrix: DistanceBounds, Hashable {
     /// `close(from:to:_:)` in `Int` where every value is held in `values`: `false`, changing nothing, where a path
     /// through the bound leaves `Int`'s range before any cell is set. A sum of a row and a column that leaves it is set
     /// exactly.
-    private mutating func closeNarrowly(from: Int, to: Int, _ value: Int, _ isStrict: Bool) -> Bool {
-        var rows: [(row: Int, through: Int, isStrict: Bool)] = []
-        var columns: [(column: Int, tail: Int, isStrict: Bool)] = []
+    private mutating func closeNarrowly(
+        from: Int,
+        to: Int,
+        _ value: Int,
+        _ isStrict: Bool,
+        _ levels: DecisionLevels
+    ) -> Bool {
+        var rows: [(row: Int, through: Int, isStrict: Bool, levels: DecisionLevels)] = []
+        var columns: [(column: Int, tail: Int, isStrict: Bool, levels: DecisionLevels)] = []
         for node in 0..<count {
             let headKind = kinds[node * count + from]
             if headKind != DistanceMatrix.unbounded {
@@ -374,7 +405,8 @@ struct DistanceMatrix: DistanceBounds, Hashable {
                 
                 let isThroughStrict = isStrict || headKind == DistanceMatrix.strict
                 if isTighter(through, isThroughStrict, thanCellAt: node * count + to) {
-                    rows.append((row: node, through: through, isStrict: isThroughStrict))
+                    let head = self.levels(at: node * count + from).union(levels)
+                    rows.append((row: node, through: through, isStrict: isThroughStrict, levels: head))
                 }
             }
             let tailKind = kinds[to * count + node]
@@ -385,7 +417,8 @@ struct DistanceMatrix: DistanceBounds, Hashable {
                 
                 let isTailStrict = tailKind == DistanceMatrix.strict
                 if isTighter(reach, isStrict || isTailStrict, thanCellAt: from * count + node) {
-                    columns.append((column: node, tail: tail, isStrict: isTailStrict))
+                    let levels = self.levels(at: to * count + node)
+                    columns.append((column: node, tail: tail, isStrict: isTailStrict, levels: levels))
                 }
             }
         }
@@ -395,14 +428,16 @@ struct DistanceMatrix: DistanceBounds, Hashable {
                 let isPathStrict = row.isStrict || column.isStrict
                 let (path, isOverflow) = row.through.addingReportingOverflow(column.tail)
                 guard !isOverflow else {
-                    set(index, to: Bound(BigInteger(row.through) + BigInteger(column.tail), isStrict: isPathStrict))
+                    let path = Bound(BigInteger(row.through) + BigInteger(column.tail), isStrict: isPathStrict)
+                    set(index, to: path, row.levels.union(column.levels))
                     continue
                 }
                 guard isTighter(path, isPathStrict, thanCellAt: index) else { continue }
                 
                 if changes != nil {
                     let before = cell(at: index)
-                    changes?.append((index: index, bound: before))
+                    changes?.append((index: index, bound: before, levels: self.levels[index]))
+                    self.levels[index] = row.levels.union(column.levels)
                 }
                 kinds[index] = isPathStrict ? DistanceMatrix.strict : DistanceMatrix.bounded
                 values[index] = path
@@ -422,16 +457,20 @@ struct DistanceMatrix: DistanceBounds, Hashable {
         return value < held || value == held && isStrict && kind != DistanceMatrix.strict
     }
     
-    /// Sets the cell to `bound` where it is tighter, recording the change; `false` where it is not.
-    @discardableResult
-    private mutating func set(_ index: Int, to bound: Bound) -> Bool {
+    /// Sets the cell to `bound`, derived from `levels`, where it is tighter, recording the change.
+    private mutating func set(_ index: Int, to bound: Bound, _ levels: DecisionLevels) {
         let before = cell(at: index)
-        guard bound.isTighter(than: before) else { return false }
+        guard bound.isTighter(than: before) else { return }
         
-        changes?.append((index: index, bound: before))
+        if changes != nil {
+            changes?.append((index: index, bound: before, levels: self.levels[index]))
+            self.levels[index] = levels
+        }
         store(bound, at: index)
-        
-        return true
+    }
+    
+    private func levels(at index: Int) -> DecisionLevels {
+        levels.isEmpty ? .none : levels[index]
     }
     
     private func cell(at index: Int) -> Bound? {

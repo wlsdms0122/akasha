@@ -3,17 +3,23 @@
 //  Akasha
 //
 
-/// Linear real arithmetic by the general simplex of Dutertre and de Moura over variables `0..<variableCount`, variable
-/// 0 the constant 0, and a slack variable after them for each term added, basic in its row of the tableau at first.
+/// Linear real arithmetic by the general simplex of Dutertre and de Moura over variables, variable 0 the constant 0,
+/// and a slack variable for each term added, basic in its row of the tableau at first, all numbered as they are added.
 /// Bounds are δ-rationals, asserted with identifiers and undone to a mark; the tableau keeps its rows. Infeasible
 /// bounds give a Farkas explanation. Pivots choose by Bland's rule: the least variable that can enter or leave.
 struct GeneralSimplex {
     // MARK: - Property
-    /// The number of variables besides the slack ones, variable 0 among them.
-    let variableCount: Int
-    
-    /// Each basic variable's row: the coefficient of each non-basic variable it is the sum of.
-    private var rows: [Int: [Int: Rational]] = [:]
+    /// The coefficients of the tableau, by row and then by column: the basic variable of a row is the sum of the
+    /// non-basic variable of each column times its coefficient there.
+    private var table: [[Rational]] = []
+    /// The basic variable of each row.
+    private var basics: [Int] = []
+    /// The non-basic variable of each column.
+    private var columns: [Int]
+    /// The row of each variable, or `nil` where it is non-basic.
+    private var rowsByVariable: [Int?]
+    /// The column of each variable, or `nil` where it is basic.
+    private var columnsByVariable: [Int?]
     /// The value of each variable: every row holds, and each non-basic variable lies within its bounds.
     private var values: [DeltaRational]
     /// The lower bound asserted on each variable, the tightest so far.
@@ -27,26 +33,58 @@ struct GeneralSimplex {
     /// The explanation of two bounds asserted on one variable that cross, or of a bound on variable 0 that excludes 0.
     private var conflict: Set<Int>?
     
+    /// The number of variables, the slack ones among them.
+    var variableCount: Int {
+        values.count
+    }
     /// A mark of the assertions made so far: undoing to it takes back those made after it.
     var mark: Int {
         trail.count
     }
+    /// The largest δ up to 1 at which the values meet every asserted bound as rationals, given that they do as
+    /// δ-rationals.
+    var largestDelta: Rational {
+        values.indices.reduce(.one) { delta, variable in
+            let below = lowers[variable].map { DeltaRational.largestDelta(below: $0.value, above: values[variable]) }
+            let above = uppers[variable].map { DeltaRational.largestDelta(below: values[variable], above: $0.value) }
+            
+            return min(delta, below ?? .one, above ?? .one)
+        }
+    }
     
     // MARK: - Initializer
-    /// No bound on `variableCount` variables, at least one.
+    /// No bound on `variableCount` variables, at least one, each at 0.
     init(variableCount: Int) {
-        precondition(variableCount >= 1, "no variable 0")
-        self.variableCount = variableCount
+        precondition(variableCount > 0, "no variable 0")
         self.values = Array(repeating: .zero, count: variableCount)
+        self.columns = Array(values.indices)
+        self.rowsByVariable = Array(repeating: nil, count: variableCount)
+        self.columnsByVariable = Array(values.indices)
         self.lowers = Array(repeating: nil, count: variableCount)
         self.uppers = Array(repeating: nil, count: variableCount)
     }
     
     // MARK: - Public
+    /// Adds a variable at `value`, which `check()` moves it from, under no bound.
+    mutating func addVariable(at value: DeltaRational) -> Int {
+        let variable = values.count
+        for row in table.indices {
+            table[row].append(.zero)
+        }
+        rowsByVariable.append(nil)
+        columnsByVariable.append(columns.count)
+        columns.append(variable)
+        values.append(value)
+        lowers.append(nil)
+        uppers.append(nil)
+        
+        return variable
+    }
+    
     /// The variable equal to `term`: variable 0 where it is empty, its variable where it is one variable with
     /// coefficient 1, and otherwise a slack variable, added as a row the first time.
     mutating func variable(of term: LinearTerm) -> Int {
-        precondition(term.coefficients.keys.allSatisfy { $0 > 0 && $0 < variableCount }, "a variable out of range")
+        precondition(term.coefficients.keys.allSatisfy { $0 > 0 && $0 < values.count }, "a variable out of range")
         if term.coefficients.isEmpty {
             return 0
         }
@@ -58,16 +96,23 @@ struct GeneralSimplex {
         }
         
         let slack = values.count
-        var row: [Int: Rational] = [:]
+        var row = Array(repeating: Rational.zero, count: columns.count)
         var value = DeltaRational.zero
         for (variable, coefficient) in term.coefficients {
             let factor = Rational(coefficient)
             value = value + values[variable] * factor
-            for (column, entry) in rows[variable] ?? [variable: .one] {
-                row[column, default: .zero] = row[column, default: .zero] + entry * factor
+            if let column = columnsByVariable[variable] {
+                row[column] = row[column] + factor
+            } else if let held = rowsByVariable[variable] {
+                for (column, entry) in table[held].enumerated() where !entry.isZero {
+                    row[column] = row[column] + entry * factor
+                }
             }
         }
-        rows[slack] = row.filter { !$0.value.isZero }
+        rowsByVariable.append(table.count)
+        columnsByVariable.append(nil)
+        basics.append(slack)
+        table.append(row)
         values.append(value)
         lowers.append(nil)
         uppers.append(nil)
@@ -97,7 +142,7 @@ struct GeneralSimplex {
         
         trail.append(.lower(variable: variable, previous: lowers[variable]))
         lowers[variable] = bound
-        if rows[variable] == nil, values[variable] < bound.value {
+        if rowsByVariable[variable] == nil, values[variable] < bound.value {
             update(variable, to: bound.value)
         }
     }
@@ -124,7 +169,7 @@ struct GeneralSimplex {
         
         trail.append(.upper(variable: variable, previous: uppers[variable]))
         uppers[variable] = bound
-        if rows[variable] == nil, bound.value < values[variable] {
+        if rowsByVariable[variable] == nil, bound.value < values[variable] {
             update(variable, to: bound.value)
         }
     }
@@ -135,17 +180,15 @@ struct GeneralSimplex {
             return .infeasible(explanation: conflict)
         }
         
-        while let basic = rows.keys.filter({ !isWithinBounds($0) }).min(), let row = rows[basic] {
+        while let row = basics.indices.filter({ !isWithinBounds(basics[$0]) }).min(by: { basics[$0] < basics[$1] }) {
+            let basic = basics[row]
             let isIncreasing = lowers[basic].map { values[basic] < $0.value } ?? false
-            let entering = row.keys.sorted().first { variable in
-                canMove(variable, isIncreasing: ((row[variable]?.signum ?? 0) > 0) == isIncreasing)
-            }
-            guard let entering else {
-                return .infeasible(explanation: explanation(of: basic, row: row, isIncreasing: isIncreasing))
+            guard let column = entering(row, isIncreasing: isIncreasing) else {
+                return .infeasible(explanation: explanation(of: row, isIncreasing: isIncreasing))
             }
             
             let target = isIncreasing ? lowers[basic]?.value : uppers[basic]?.value
-            pivotAndUpdate(basic, entering, to: target ?? values[basic])
+            pivotAndUpdate(row, column, to: target ?? values[basic])
         }
         
         return .feasible
@@ -177,23 +220,19 @@ struct GeneralSimplex {
         optimum(of: term, isIncreasing: true)
     }
     
-    /// A value of each variable in `0..<variableCount` meeting every asserted bound, strict ones strictly: the solution
-    /// found with δ the least of 1 and each positive number past which a bound would fail. `nil` where the bounds have
-    /// no solution.
+    /// A value of each variable meeting every asserted bound, strict ones strictly: the solution found, with δ the
+    /// least of 1 and each positive number past which a bound would fail. `nil` where the bounds have no solution.
     mutating func model() -> [Rational]? {
         guard check() == .feasible else { return nil }
         
-        var delta = Rational.one
-        for variable in values.indices {
-            if let lower = lowers[variable] {
-                delta = min(delta, largestDelta(below: lower.value, above: values[variable]))
-            }
-            if let upper = uppers[variable] {
-                delta = min(delta, largestDelta(below: values[variable], above: upper.value))
-            }
-        }
+        let delta = largestDelta
         
-        return (0..<variableCount).map { values[$0].value(at: delta) }
+        return values.map { $0.value(at: delta) }
+    }
+    
+    /// The value the variable was last moved to.
+    func value(of variable: Int) -> DeltaRational {
+        values[variable]
     }
     
     // MARK: - Private
@@ -221,12 +260,32 @@ struct GeneralSimplex {
         return lowers[variable].map { $0.value < values[variable] } ?? true
     }
     
-    /// The bounds that keep `basic` from moving up to its lower bound, or down to its upper where `isIncreasing` is
-    /// false: its own, and the one each non-basic variable of its row lies at.
-    private func explanation(of basic: Int, row: [Int: Rational], isIncreasing: Bool) -> Set<Int> {
-        let own = isIncreasing ? lowers[basic] : uppers[basic]
-        let blocking = row.compactMap { variable, coefficient in
-            (coefficient.signum > 0) == isIncreasing ? uppers[variable] : lowers[variable]
+    /// The column of the least non-basic variable that moves the row's basic variable up, or down where `isIncreasing`
+    /// is false, within its own bounds; `nil` where none does.
+    private func entering(_ row: Int, isIncreasing: Bool) -> Int? {
+        var least: Int?
+        for (column, coefficient) in table[row].enumerated() where !coefficient.isZero {
+            guard
+                least.map({ columns[column] < columns[$0] }) ?? true,
+                canMove(columns[column], isIncreasing: (coefficient.signum > 0) == isIncreasing)
+            else {
+                continue
+            }
+            
+            least = column
+        }
+        
+        return least
+    }
+    
+    /// The bounds that keep the row's basic variable from moving up to its lower bound, or down to its upper where
+    /// `isIncreasing` is false: its own, and the one each non-basic variable of its row lies at.
+    private func explanation(of row: Int, isIncreasing: Bool) -> Set<Int> {
+        let own = isIncreasing ? lowers[basics[row]] : uppers[basics[row]]
+        let blocking = zip(columns, table[row]).compactMap { variable, coefficient -> AssertedBound? in
+            guard !coefficient.isZero else { return nil }
+            
+            return (coefficient.signum > 0) == isIncreasing ? uppers[variable] : lowers[variable]
         }
         
         return Set(([own].compactMap { $0 } + blocking).map(\.identifier))
@@ -242,35 +301,38 @@ struct GeneralSimplex {
         guard target != 0 else { return .bounded(.zero) }
         
         while true {
-            let row = rows[target] ?? [target: .one]
-            let entering = row.keys.sorted().first { variable in
-                canMove(variable, isIncreasing: ((row[variable]?.signum ?? 0) > 0) == isIncreasing)
-            }
-            guard let entering, let coefficient = row[entering] else { return .bounded(values[target]) }
+            let row = rowsByVariable[target]
+            let moving = row.map { entering($0, isIncreasing: isIncreasing) }
+                ?? (canMove(target, isIncreasing: isIncreasing) ? columnsByVariable[target] : nil)
+            guard let column = moving else { return .bounded(values[target]) }
             
-            let isRising = (coefficient.signum > 0) == isIncreasing
-            guard let (step, leaving) = ratioTest(entering, isRising: isRising) else { return .unbounded }
+            let entering = columns[column]
+            let isRising = row.map { (table[$0][column].signum > 0) == isIncreasing } ?? isIncreasing
+            guard let (step, leaving) = ratioTest(column, isRising: isRising) else { return .unbounded }
             
             if let leaving {
-                pivotAndUpdate(leaving.variable, entering, to: leaving.value)
+                pivotAndUpdate(leaving.row, column, to: leaving.value)
             } else {
                 update(entering, to: isRising ? values[entering] + step : values[entering] - step)
             }
         }
     }
     
-    /// How far the non-basic `entering` moves, up where `isRising`, before it or a basic variable meets a bound, and
-    /// that basic variable with the bound's value: the least such, by index on a tie, `nil` where `entering` meets
-    /// its own first. `nil` where nothing stops it.
+    /// How far the column's non-basic variable moves, up where `isRising`, before it or a basic variable meets a bound,
+    /// and the row of that basic variable with the bound's value: the least such, by index on a tie, `nil` where the
+    /// column's meets its own first. `nil` where nothing stops it.
     private func ratioTest(
-        _ entering: Int,
+        _ column: Int,
         isRising: Bool
-    ) -> (step: DeltaRational, leaving: (variable: Int, value: DeltaRational)?)? {
+    ) -> (step: DeltaRational, leaving: (row: Int, value: DeltaRational)?)? {
+        let entering = columns[column]
         let own = isRising ? uppers[entering] : lowers[entering]
         var step = own.map { isRising ? $0.value - values[entering] : values[entering] - $0.value }
-        var leaving: (variable: Int, value: DeltaRational)?
-        for basic in rows.keys.sorted() {
-            guard let coefficient = rows[basic]?[entering] else { continue }
+        var leaving: (row: Int, value: DeltaRational)?
+        for row in basics.indices.sorted(by: { basics[$0] < basics[$1] }) {
+            let basic = basics[row]
+            let coefficient = table[row][column]
+            guard !coefficient.isZero else { continue }
             
             let isBasicRising = (coefficient.signum > 0) == isRising
             guard let bound = isBasicRising ? uppers[basic] : lowers[basic] else { continue }
@@ -279,7 +341,7 @@ struct GeneralSimplex {
             let limit = distance / (coefficient.signum > 0 ? coefficient : -coefficient)
             if step.map({ limit < $0 }) ?? true {
                 step = limit
-                leaving = (variable: basic, value: bound.value)
+                leaving = (row: row, value: bound.value)
             }
         }
         
@@ -288,57 +350,49 @@ struct GeneralSimplex {
     
     /// Sets the non-basic `variable` to `value`, carrying the change to every basic variable.
     private mutating func update(_ variable: Int, to value: DeltaRational) {
+        guard let column = columnsByVariable[variable] else { return }
+        
         let change = value - values[variable]
-        for (basic, row) in rows {
-            if let coefficient = row[variable] {
-                values[basic] = values[basic] + change * coefficient
-            }
+        for (row, basic) in basics.enumerated() where !table[row][column].isZero {
+            values[basic] = values[basic] + change * table[row][column]
         }
         values[variable] = value
     }
     
-    /// Sets the basic `basic` to `value` by moving the non-basic `entering`, then swaps them in the tableau.
-    private mutating func pivotAndUpdate(_ basic: Int, _ entering: Int, to value: DeltaRational) {
-        guard let coefficient = rows[basic]?[entering] else { return }
-        
-        let change = (value - values[basic]) / coefficient
-        for (other, row) in rows where other != basic {
-            if let entry = row[entering] {
-                values[other] = values[other] + change * entry
-            }
+    /// Sets the row's basic variable to `value` by moving the column's non-basic one, then swaps them in the tableau.
+    private mutating func pivotAndUpdate(_ row: Int, _ column: Int, to value: DeltaRational) {
+        let (basic, entering) = (basics[row], columns[column])
+        let change = (value - values[basic]) / table[row][column]
+        for (other, moved) in basics.enumerated() where other != row && !table[other][column].isZero {
+            values[moved] = values[moved] + change * table[other][column]
         }
         values[basic] = value
         values[entering] = values[entering] + change
-        pivot(basic, entering)
+        pivot(row, column)
     }
     
-    /// Makes `entering` basic in the row of `basic`, which becomes non-basic.
-    private mutating func pivot(_ basic: Int, _ entering: Int) {
-        guard var row = rows.removeValue(forKey: basic), let coefficient = row.removeValue(forKey: entering) else {
-            return
+    /// Swaps the row's basic variable with the column's non-basic one.
+    private mutating func pivot(_ row: Int, _ column: Int) {
+        let (basic, entering) = (basics[row], columns[column])
+        let inverse = .one / table[row][column]
+        var read: [Int] = []
+        for index in columns.indices where index != column && !table[row][index].isZero {
+            table[row][index] = -table[row][index] * inverse
+            read.append(index)
         }
-        
-        var solved: [Int: Rational] = [basic: .one / coefficient]
-        for (variable, entry) in row {
-            solved[variable] = -entry / coefficient
-        }
-        for other in Array(rows.keys) {
-            guard var updated = rows[other], let factor = updated.removeValue(forKey: entering) else { continue }
-            
-            for (variable, entry) in solved {
-                let sum = updated[variable, default: .zero] + factor * entry
-                updated[variable] = sum.isZero ? nil : sum
+        table[row][column] = inverse
+        let solved = table[row]
+        for other in basics.indices where other != row && !table[other][column].isZero {
+            let factor = table[other][column]
+            for index in read {
+                table[other][index] = table[other][index] + factor * solved[index]
             }
-            rows[other] = updated
+            table[other][column] = factor * inverse
         }
-        rows[entering] = solved
-    }
-    
-    /// The largest δ up to 1 at which `low <= high` holds as rationals, given that it holds as δ-rationals.
-    private func largestDelta(below low: DeltaRational, above high: DeltaRational) -> Rational {
-        guard low.rational < high.rational, high.delta < low.delta else { return .one }
-        
-        return (high.rational - low.rational) / (low.delta - high.delta)
+        basics[row] = entering
+        columns[column] = basic
+        (rowsByVariable[entering], columnsByVariable[entering]) = (row, nil)
+        (rowsByVariable[basic], columnsByVariable[basic]) = (nil, column)
     }
 }
 

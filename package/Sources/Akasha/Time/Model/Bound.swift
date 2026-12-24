@@ -16,6 +16,11 @@ struct Bound: Hashable {
         value > 0 || value == 0 && !isStrict
     }
     
+    /// The most one point may lie after another, as the δ-rational it is at most.
+    var limit: DeltaRational {
+        DeltaRational(Rational(value), delta: isStrict ? -.one : .zero)
+    }
+    
     /// The same bound with the points swapped: the least one point lies after another as the most the other lies
     /// after it, and back.
     var negated: Bound {

@@ -221,6 +221,25 @@ struct ComponentNetwork: Hashable {
         }
     }
     
+    /// The branches that rule out a formula the bounds do not allow was derived from: those of the bounds `isAllowed`
+    /// finds it ruled out by, its first child ruled out where it is a conjunction.
+    static func levels(rulingOut formula: TimeFormula, in matrix: DistanceMatrix) -> DecisionLevels {
+        switch formula {
+        case let .atom(atom):
+            return levels(rulingOut: atom, in: matrix)
+            
+        case let .conjunction(children):
+            if let child = children.first(where: { !isAllowed($0, in: matrix) }) {
+                return levels(rulingOut: child, in: matrix)
+            }
+            
+            return levels(rulingOutPairOf: children, in: matrix)
+            
+        case let .disjunction(children):
+            return children.reduce(.none) { $0.union(levels(rulingOut: $1, in: matrix)) }
+        }
+    }
+    
     /// Whether the bounds already meet the formula: each atom a difference they hold, every child of a conjunction met
     /// and some child of a disjunction.
     static func isMet(_ formula: TimeFormula, in matrix: some DistanceBounds) -> Bool {
@@ -420,6 +439,45 @@ struct ComponentNetwork: Hashable {
             && choices.allSatisfy { $0.disjuncts.allSatisfy { $0.atoms.allSatisfy(\.isLinear) } }
     }
     
+    /// The branches the bounds that rule out the atom were derived from.
+    private static func levels(rulingOut atom: TimeAtom, in matrix: DistanceMatrix) -> DecisionLevels {
+        switch atom {
+        case let .difference(from, to, _):
+            return matrix.levels(from: to, to: from)
+            
+        case let .link(link):
+            let narrowings = [link, link.crossed, link.reversed, link.crossed.reversed]
+                .flatMap { $0.narrowings(in: matrix) }
+            guard
+                let broken = narrowings.first(where: { !matrix.allows(from: $0.from, to: $0.to, $0.most) })
+            else {
+                return .all
+            }
+            
+            return matrix.levels(from: broken.base.from, to: broken.base.to)
+                .union(matrix.levels(from: broken.to, to: broken.from))
+            
+        case .alignment, .step, .unknown, .never:
+            return .none
+        }
+    }
+    
+    /// The branches the bounds that close a cycle with two differences among the children were derived from
+    /// (`areAllowedInPairs(_:in:)`).
+    private static func levels(rulingOutPairOf children: [TimeFormula], in matrix: DistanceMatrix) -> DecisionLevels {
+        for (index, child) in children.enumerated() {
+            guard case let .atom(.difference(from, to, _)) = child else { continue }
+            
+            for earlier in children[..<index] where !areAllowedInPairs([earlier, child], in: matrix) {
+                guard case let .atom(.difference(earlierFrom, earlierTo, _)) = earlier else { continue }
+                
+                return matrix.levels(from: earlierTo, to: from).union(matrix.levels(from: to, to: earlierFrom))
+            }
+        }
+        
+        return .all
+    }
+    
     /// The atoms outside every disjunction of the formula, and each disjunction outside every other as a choice.
     private static func split(_ formula: TimeFormula) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
         let conjuncts = formula.conjuncts()
@@ -543,9 +601,9 @@ struct ComponentNetwork: Hashable {
     
     /// Whether every choice below was visited: `false` where a placement past `solutions` is found, the visits run out,
     /// or, with `isWitness`, a network accepted is found. Branches are settled onto `network` and the open choices in
-    /// place and undone, held on a stack of `SearchFrame`s. Children whose every way reads `.unknown` go last. Without
-    /// `isWitness`, definitions left alone are settled to their first child, and where that leaves no placement, the
-    /// first in conflict is branched on. A network of links and alignments or steps with none on the starts is dropped.
+    /// place and undone, held on a stack of `SearchFrame`s; a conflict not derived from a branch leaves none under its
+    /// other children, which are passed over. Children whose every way reads `.unknown` go last. Without `isWitness`,
+    /// definitions left alone are settled to their first child, or the first in conflict is branched on.
     private func search(
         _ network: inout SettledNetwork,
         choices: [SearchChoice],
@@ -559,10 +617,12 @@ struct ComponentNetwork: Hashable {
         let limits = ResourceLimits.current
         // The choices branched on, the innermost last, and whether a visit is to be made next.
         var frames: [SearchFrame] = []
-        var open = TrailedChoices(new: choices)
+        var open = TrailedChoices(new: choices, isWeighing: isWitness)
         var isVisiting = true
         var agenda = ChoiceAgenda()
         while true {
+            // The branches a conflict was derived from; every one where a network was settled, as others may be too.
+            var conflict = DecisionLevels.all
             if isVisiting {
                 isVisiting = false
                 guard visits + 1 <= limits[.visits] else {
@@ -572,13 +632,32 @@ struct ComponentNetwork: Hashable {
                 }
                 
                 visits += 1
-                if propagate(&network, choices: &open, agenda: &agenda) {
-                    if let slot = open.firstFewest(allowsDefinitions: isWitness) {
+                if let found = propagate(&network, choices: &open, agenda: &agenda) {
+                    conflict = found
+                    for (level, frame) in frames.enumerated() where conflict.contains(level) {
+                        open.weigh(frame.origin)
+                    }
+                } else {
+                    if let slot = open.next(allowsDefinitions: isWitness) {
                         // A child that holds `.unknown` in every way places no proof, so the others are tried first.
                         let disjuncts = open.choice(at: slot).disjuncts
                         let ordered = disjuncts.filter { !$0.isLoose } + disjuncts.filter(\.isLoose)
+                        let (levels, origin) = (open.levels(at: slot), open.origin(at: slot))
                         open.remove(at: slot)
-                        frames.append(SearchFrame(disjuncts: ordered, left: open.mark, tracked: agenda.mark))
+                        var frame = SearchFrame(
+                            disjuncts: ordered,
+                            levels: levels,
+                            origin: origin,
+                            left: open.mark,
+                            tracked: agenda.mark
+                        )
+                        isVisiting = branch(&network, at: frames.count, of: &frame, adding: &open)
+                        conflict = frame.levels
+                        if isVisiting {
+                            frames.append(frame)
+                            
+                            continue
+                        }
                     } else {
                         let choices = open.entries.map(\.choice)
                         if !choices.isEmpty {
@@ -608,28 +687,51 @@ struct ComponentNetwork: Hashable {
                     }
                 }
             }
-            // The visit made every choice below it, or a choice is to be branched on.
-            guard var frame = frames.popLast() else { return true }
-            
-            if let mark = frame.mark {
-                network.undo(to: mark)
-                agenda.undo(to: frame.tracked)
-                open.undo(to: frame.left)
-            }
-            while let disjunct = frame.advance() {
-                let branch = Self.split(disjunct)
-                let mark = network.mark
-                if network.settle(branch.atoms) {
-                    frame.mark = mark
-                    open.add(branch.choices)
-                    isVisiting = true
-                    frames.append(frame)
-                    
-                    break
+            // The visit made every choice below it: the last branch the conflict was derived from is made again.
+            while !isVisiting {
+                guard var frame = frames.popLast() else { return true }
+                
+                if let mark = frame.mark {
+                    network.undo(to: mark)
+                    agenda.undo(to: frame.tracked)
+                    open.undo(to: frame.left)
                 }
-                network.undo(to: mark)
+                guard conflict.contains(frames.count) else { continue }
+                
+                frame.fail(by: conflict, at: frames.count)
+                isVisiting = branch(&network, at: frames.count, of: &frame, adding: &open)
+                conflict = frame.levels
+                if isVisiting {
+                    frames.append(frame)
+                }
             }
         }
+    }
+    
+    /// Settles the next child of the frame's choice, branched on at `level`, that leaves a placement, its disjunctions
+    /// added to the open choices; `false` where none is left, `frame.levels` then being the branches that was derived
+    /// from.
+    private func branch(
+        _ network: inout SettledNetwork,
+        at level: Int,
+        of frame: inout SearchFrame,
+        adding open: inout TrailedChoices
+    ) -> Bool {
+        while let disjunct = frame.advance() {
+            let branch = Self.split(disjunct)
+            let mark = network.mark
+            if network.settle(branch.atoms, derivedFrom: DecisionLevels(level)) {
+                frame.mark = mark
+                open.add(branch.choices, from: frame.origin, derivedFrom: DecisionLevels(level))
+                
+                return true
+            }
+            frame.fail(by: network.conflict, at: level)
+            open.weigh(frame.origin)
+            network.undo(to: mark)
+        }
+        
+        return false
     }
     
     /// The first definition of `open` whose first child, settled after those before it, makes a choice or leaves no
@@ -649,20 +751,20 @@ struct ComponentNetwork: Hashable {
     
     /// Drops the children the bounds rule out, and settles each choice left with one child onto the network, its
     /// disjunctions added as choices, until none is; also drops each choice one of whose children the bounds meet, as
-    /// every placement within them then meets it. `false` where a choice is left with no child or settling leaves no
-    /// placement, with the network and the choices then part changed. A choice checked where no cell its check reads
-    /// has changed since is kept as it is, unchecked.
+    /// every placement within them then meets it. Where a choice is left with no child or settling leaves no placement,
+    /// it is the branches that was derived from, with the network and the choices then part changed. A choice checked
+    /// where no cell its check reads has changed since is kept as it is, unchecked.
     private func propagate(
         _ network: inout SettledNetwork,
         choices: inout TrailedChoices,
         agenda: inout ChoiceAgenda
-    ) -> Bool {
+    ) -> DecisionLevels? {
         while true {
             // Each check reads cells of the bounds alone, so where none has changed, it would keep it as it is.
             agenda.startScan(since: choices.checked, in: network.matrix)
             let due = choices.startCheck(changed: agenda.changed, checked: network.matrix.mark)
-            var forced: [TimeAtom] = []
-            var opened: [SearchChoice] = []
+            var forced: [SettledNetwork.DerivedAtom] = []
+            var opened: [(choices: [SearchChoice], origin: Int, levels: DecisionLevels)] = []
             for slot in due {
                 let choice = choices.choice(at: slot)
                 if choice.disjuncts.contains(where: { Self.isMet($0, in: network.matrix) }) {
@@ -675,25 +777,31 @@ struct ComponentNetwork: Hashable {
                     ? choice
                     : choice.filter { Self.isAllowed($0, in: network.matrix) }
                 let left = kept.disjuncts
+                let ruling = left.count == choice.disjuncts.count ? DecisionLevels.none : choice.disjuncts
+                    .filter { !Self.isAllowed($0, in: network.matrix) }
+                    .reduce(.none) { $0.union(Self.levels(rulingOut: $1, in: network.matrix)) }
+                let levels = choices.levels(at: slot).union(ruling)
                 switch left.count {
                 case 0:
-                    return false
+                    return levels
                     
                 case 1:
                     choices.remove(at: slot)
                     let branch = Self.split(left[0])
-                    forced += branch.atoms
-                    opened += branch.choices
+                    forced += branch.atoms.map { (atom: $0, levels: levels) }
+                    opened.append((choices: branch.choices, origin: choices.origin(at: slot), levels: levels))
                     
                 default:
                     let number = choices.number(at: slot)
                         ?? agenda.track(kept, in: network.matrix)
-                    choices.keep(kept, number: number, at: slot)
+                    choices.keep(kept, number: number, at: slot, derivedFrom: ruling)
                 }
             }
-            choices.add(opened)
-            guard !forced.isEmpty || !opened.isEmpty else { return true }
-            guard network.settle(forced) else { return false }
+            for (opened, origin, levels) in opened.reversed() {
+                choices.add(opened, from: origin, derivedFrom: levels)
+            }
+            guard !forced.isEmpty || opened.contains(where: { !$0.choices.isEmpty }) else { return nil }
+            guard network.settle(forced) else { return network.conflict }
         }
     }
 }

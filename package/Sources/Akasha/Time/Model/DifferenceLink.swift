@@ -14,6 +14,11 @@ struct DifferenceLink: Hashable {
     let baseTo: Int
     let range: DistanceRange
     
+    /// The nodes it reads.
+    var nodes: [Int] {
+        [from, to, baseFrom, baseTo]
+    }
+    
     /// The same condition read from the base: `baseTo - baseFrom - (to - from)` lies within the negated range.
     var reversed: DifferenceLink {
         let least = range.most?.negated
@@ -82,15 +87,18 @@ struct DifferenceLink: Hashable {
     }
     
     /// The bounds the link puts on its first distance, read from the base distance's bounds: each the most one node
-    /// lies after the other.
-    func narrowings(in matrix: some DistanceBounds) -> [(from: Int, to: Int, most: Bound)] {
+    /// lies after the other, with the two nodes of the bound it is read from.
+    func narrowings(
+        in matrix: some DistanceBounds
+    ) -> [(from: Int, to: Int, most: Bound, base: (from: Int, to: Int))] {
         let base = matrix.distance(from: baseFrom, to: baseTo)
-        var result: [(from: Int, to: Int, most: Bound)] = []
+        var result: [(from: Int, to: Int, most: Bound, base: (from: Int, to: Int))] = []
         if let most = base.most, let extra = range.most {
-            result.append((from: from, to: to, most: most.adding(extra)))
+            result.append((from: from, to: to, most: most.adding(extra), base: (from: baseFrom, to: baseTo)))
         }
         if let least = base.least, let extra = range.least {
-            result.append((from: to, to: from, most: least.adding(extra).negated))
+            let most = least.adding(extra).negated
+            result.append((from: to, to: from, most: most, base: (from: baseTo, to: baseFrom)))
         }
         
         return result
