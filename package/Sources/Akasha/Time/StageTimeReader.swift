@@ -337,7 +337,7 @@ struct StageTimeReader {
             unions = shared
         }
         for (edge, isLower) in edges {
-            let placed = placing(edge)
+            let placed = reader.placing(edge)
             definitions += placed.atoms
             if isLower {
                 lowers.append((node: placed.node, isInclusive: edge.isInclusive))
@@ -459,18 +459,6 @@ struct StageTimeReader {
         }
         
         return TimeConstraint(formula: .any(exclusive))
-    }
-    
-    /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0.
-    private func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom]) {
-        guard edge.offset != 0 else { return (node: edge.node, atoms: []) }
-        
-        let node = table.makeNode()
-        
-        return (node: node, atoms: [
-            .difference(from: edge.node, to: node, most: Bound(edge.offset)),
-            .difference(from: node, to: edge.node, most: Bound(-edge.offset))
-        ])
     }
     
     /// Where `exists` or `age` fails at every instant of a window; `nil` for any other proposition or `at`, which

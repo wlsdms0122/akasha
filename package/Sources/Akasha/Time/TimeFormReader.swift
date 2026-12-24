@@ -224,6 +224,45 @@ struct TimeFormReader {
         }
     }
     
+    /// The node at the edge, a node of its own `offset` after the edge's node unless that is 0.
+    func placing(_ edge: WindowEdge) -> (node: Int, atoms: [TimeAtom]) {
+        guard edge.offset != 0 else { return (node: edge.node, atoms: []) }
+        
+        let node = table.makeNode()
+        
+        return (node: node, atoms: pin(node, edge.offset, after: edge.node))
+    }
+    
+    /// The instants two windows of world time both hold; `nil` where the instants two unions of them share are not read
+    /// (`intersection(of:)`). A union with a range is read without it between its bounds (`bounds(of:)`), so it is the
+    /// one its window has.
+    func intersection(of first: StageWindow, _ second: StageWindow) -> StageWindow? {
+        var definitions = first.definitions + second.definitions
+        var lowers = first.lowers + second.lowers
+        var uppers = first.uppers + second.uppers
+        var unions = first.unions ?? second.unions
+        if let own = first.unions, let others = second.unions {
+            for bounds in (own + others).compactMap({ self.bounds(of: $0) }) {
+                let lower = placing(bounds.lower)
+                let upper = placing(bounds.upper)
+                definitions += bounds.definitions + lower.atoms + upper.atoms
+                lowers.append((node: lower.node, isInclusive: bounds.lower.isInclusive))
+                uppers.append((node: upper.node, isInclusive: bounds.upper.isInclusive))
+            }
+            var shared: [WindowUnion] = []
+            for union in own {
+                for other in others {
+                    guard let both = intersection(of: [union, other]) else { return nil }
+                    
+                    shared += both
+                }
+            }
+            unions = shared
+        }
+        
+        return StageWindow(definitions: definitions, lowers: lowers, uppers: uppers, unions: unions)
+    }
+    
     /// The node whose time less `origin` is `point`'s personal time, and the constraint that places it, which holds in
     /// every placement: `point`'s own node where it is read from `origin`. A point at a stop that lies past every
     /// instant leaves it free.
