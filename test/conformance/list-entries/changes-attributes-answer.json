@@ -1,0 +1,229 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 15,
+        "most": 16
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "mira",
+        "key": "title",
+        "kind": "attribute",
+        "value": "duke"
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 382
+        },
+        "most": {
+          "strict": true,
+          "value": 386
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 6,
+        "most": 7
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "mira",
+        "key": "title",
+        "kind": "attribute",
+        "value": "duke"
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 167
+        },
+        "most": {
+          "strict": true,
+          "value": 169
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "oren",
+        "key": "cafe\u0301",
+        "kind": "attribute",
+        "value": true
+      },
+      "lived": null,
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "oren",
+        "key": "caf\u00e9",
+        "kind": "attribute",
+        "value": true
+      },
+      "lived": null,
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "oren",
+        "key": "coat",
+        "kind": "attribute",
+        "value": "red"
+      },
+      "lived": null,
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "oren",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "glad"
+      },
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 11,
+            "hour": 0
+          },
+          "latest": {
+            "day": 12,
+            "hour": 0
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "day": 3
+      },
+      "lived": null,
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 0,
+        "most": null
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "entity": "oren",
+        "key": "mood",
+        "kind": "attribute",
+        "value": "glad"
+      },
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 18,
+            "hour": 0
+          },
+          "latest": {
+            "day": 19,
+            "hour": 0
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "day": 10
+      },
+      "lived": null,
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    }
+  ]
+}

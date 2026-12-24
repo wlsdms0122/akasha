@@ -19,7 +19,7 @@ struct KnowerReader {
     }
     
     // MARK: - Public
-    /// Each knower `{"entity", "ways", "stops"}`, ordered by entity, its ways as `KnowerWay` orders them.
+    /// Each knower `{"entity", "ways", "stops"}`, ordered by entity.
     func knowers(of knowledge: Knowledge, in branch: String?) -> [JSONValue] {
         let history = world.history.reading(in: branch)
         var known: [(knowledge: Knowledge, of: String?)] = [(knowledge: knowledge, of: nil)]
@@ -63,15 +63,15 @@ struct KnowerReader {
         let entities = Set(ways.keys).union(stops.keys).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         
         return entities.map { entity in
-            var listed: [KnowerWay] = []
-            for way in (ways[entity] ?? []).sorted(by: { $0.precedes($1) }) where !listed.contains(way) {
-                listed.append(way)
+            var listed = JSONEntryList()
+            for way in ways[entity] ?? [] {
+                listed.append(way.json, orderedBy: way.order)
             }
             let events = (stops[entity] ?? []).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
             
             return .object(JSONObject(distinct: [
                 JSONMember(name: "entity", value: .string(entity)),
-                JSONMember(name: "ways", value: .array(listed.map(\.json))),
+                JSONMember(name: "ways", value: .array(listed.values)),
                 JSONMember(name: "stops", value: .array(events.map { .string($0) }))
             ]))
         }

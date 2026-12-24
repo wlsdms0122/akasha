@@ -1,0 +1,52 @@
+{
+  "involves": [],
+  "knowers": [
+    {
+      "entity": "oren",
+      "stops": [],
+      "ways": [
+        {
+          "event": "ev_fair",
+          "lapse": {
+            "range": {
+              "earliest": {
+                "day": 11,
+                "hour": 0
+              },
+              "latest": {
+                "day": 12,
+                "hour": 0
+              }
+            },
+            "truth": "true"
+          },
+          "lasts": {
+            "day": 3
+          },
+          "way": "learns"
+        },
+        {
+          "event": "ev_fair",
+          "lapse": {
+            "range": {
+              "earliest": {
+                "day": 18,
+                "hour": 0
+              },
+              "latest": {
+                "day": 19,
+                "hour": 0
+              }
+            },
+            "truth": "true"
+          },
+          "lasts": {
+            "day": 10
+          },
+          "way": "learns"
+        }
+      ]
+    }
+  ],
+  "participants": []
+}
