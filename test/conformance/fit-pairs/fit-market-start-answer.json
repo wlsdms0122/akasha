@@ -1,0 +1,41 @@
+{
+  "stretches": [
+    {
+      "from": {
+        "date": {
+          "day": 18,
+          "month": 1,
+          "year": 10
+        },
+        "strict": false
+      },
+      "to": {
+        "date": {
+          "day": 19,
+          "month": 1,
+          "year": 10
+        },
+        "strict": true
+      }
+    },
+    {
+      "from": {
+        "date": {
+          "day": 18,
+          "month": 2,
+          "year": 10
+        },
+        "strict": false
+      },
+      "to": {
+        "date": {
+          "day": 19,
+          "month": 2,
+          "year": 10
+        },
+        "strict": true
+      }
+    }
+  ],
+  "undecided": []
+}

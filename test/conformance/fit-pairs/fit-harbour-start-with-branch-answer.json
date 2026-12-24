@@ -1,0 +1,23 @@
+{
+  "stretches": [
+    {
+      "from": {
+        "date": {
+          "day": 2,
+          "month": 2,
+          "year": 10
+        },
+        "strict": false
+      },
+      "to": {
+        "date": {
+          "day": 6,
+          "month": 2,
+          "year": 10
+        },
+        "strict": true
+      }
+    }
+  ],
+  "undecided": []
+}

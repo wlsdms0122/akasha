@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "fit", "input": "fit-harbour-start.json", "status": 0, "answer": "fit-harbour-start-answer.json", "limits_reached": []},
+  {"ask": "fit", "input": "fit-returns-start.json", "status": 0, "answer": "fit-returns-start-answer.json", "limits_reached": []},
+  {"ask": "fit", "input": "fit-market-start.json", "status": 0, "answer": "fit-market-start-answer.json", "limits_reached": []},
+  {"ask": "fit", "input": "fit-harbour-start.json", "with": "with-branch.json", "status": 0, "answer": "fit-harbour-start-with-branch-answer.json", "limits_reached": []}
+ ]
+}

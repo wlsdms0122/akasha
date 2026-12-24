@@ -1,0 +1,14 @@
+{
+ "event": "ev_market",
+ "point": "start",
+ "from": {
+  "year": 10,
+  "month": 1,
+  "day": 1
+ },
+ "to": {
+  "year": 10,
+  "month": 2,
+  "day": 20
+ }
+}
