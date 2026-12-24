@@ -1,0 +1,322 @@
+{
+ "rationale": "one event changes a fluent, gives a way of knowing and holds a stay twice",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mira",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "juno",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "oren",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbor",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cape",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "isle",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_born",
+    "summary": "Mira is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_leaves",
+    "summary": "Mira steps into the well",
+    "time": {
+     "at": {
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mira_back",
+    "summary": "Mira climbs out of the well",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "from": "ev_mira_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "The fair, where both of Mira are",
+    "time": {
+     "at": {
+      "day": 8,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "title",
+      "value": "duke",
+      "stage": "ev_mira_back"
+     },
+     {
+      "kind": "attribute",
+      "entity": "mira",
+      "key": "title",
+      "value": "duke",
+      "stage": "ev_mira_born"
+     },
+     {
+      "kind": "relation",
+      "a": "mira",
+      "relation": "friend",
+      "b": "juno",
+      "stage": "ev_mira_back",
+      "ends": true
+     },
+     {
+      "kind": "relation",
+      "a": "mira",
+      "relation": "friend",
+      "b": "juno",
+      "stage": "ev_mira_born"
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "mood",
+      "value": "glad",
+      "lasts": {
+       "day": 10
+      }
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "mood",
+      "value": "glad",
+      "lasts": {
+       "day": 3
+      }
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "coat",
+      "value": "red"
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "coat",
+      "value": "red"
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "caf\u00e9",
+      "value": true
+     },
+     {
+      "kind": "attribute",
+      "entity": "oren",
+      "key": "cafe\u0301",
+      "value": true
+     },
+     {
+      "kind": "learns",
+      "entity": "oren",
+      "of": "ev_mira_born",
+      "way": "a song",
+      "lasts": {
+       "day": 10
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "oren",
+      "of": "ev_mira_born",
+      "way": "a tale",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_harbor_cape",
+    "a": "harbor",
+    "b": "cape",
+    "travel": {
+     "hour": 10
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_cape_isle",
+    "a": "cape",
+    "b": "isle",
+    "travel": {
+     "hour": 10
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "Juno is at the market in the morning and again before it closes",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 1,
+      "hour": 10
+     }
+    },
+    "place": "harbor",
+    "participants": [
+     {
+      "entity": "juno",
+      "to": {
+       "at": {
+        "day": 1,
+        "hour": 2
+       }
+      }
+     },
+     {
+      "entity": "juno",
+      "from": {
+       "at": {
+        "day": 1,
+        "hour": 6
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_supper",
+    "summary": "Juno sups on the isle",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 16
+     }
+    },
+    "place": "isle",
+    "participants": [
+     {
+      "entity": "juno"
+     }
+    ]
+   }
+  }
+ ]
+}

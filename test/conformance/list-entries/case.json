@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "changes", "input": "changes-attributes.json", "status": 0, "answer": "changes-attributes-answer.json", "limits_reached": []},
+  {"ask": "changes", "input": "changes-friend.json", "status": 0, "answer": "changes-friend-answer.json", "limits_reached": []},
+  {"ask": "changes", "input": "changes-page.json", "status": 0, "answer": "changes-page-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "who.json", "status": 0, "answer": "who-answer.json", "limits_reached": []},
+  {"ask": "open", "input": "open-route.json", "status": 0, "answer": "open-route-answer.json", "limits_reached": []}
+ ]
+}

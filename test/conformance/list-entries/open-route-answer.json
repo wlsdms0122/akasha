@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "entity": "juno",
+      "kind": "route",
+      "known": 20,
+      "places": [
+        "harbor",
+        "isle"
+      ],
+      "trips": [
+        {
+          "gap": {
+            "strict": true,
+            "value": 15
+          },
+          "stays": [
+            "ev_market",
+            "ev_supper"
+          ]
+        },
+        {
+          "gap": {
+            "strict": true,
+            "value": 7
+          },
+          "stays": [
+            "ev_market",
+            "ev_supper"
+          ]
+        }
+      ]
+    }
+  ]
+}

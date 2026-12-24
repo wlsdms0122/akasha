@@ -1,0 +1,72 @@
+{
+  "changes": [
+    {
+      "ages": {
+        "least": 15,
+        "most": 16
+      },
+      "change": "stop",
+      "event": "ev_fair",
+      "fluent": {
+        "a": "mira",
+        "b": "juno",
+        "kind": "relation",
+        "relation": "friend"
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 382
+        },
+        "most": {
+          "strict": true,
+          "value": 386
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    },
+    {
+      "ages": {
+        "least": 6,
+        "most": 7
+      },
+      "change": "start",
+      "event": "ev_fair",
+      "fluent": {
+        "a": "mira",
+        "b": "juno",
+        "kind": "relation",
+        "relation": "friend"
+      },
+      "lived": {
+        "least": {
+          "strict": true,
+          "value": 167
+        },
+        "most": {
+          "strict": true,
+          "value": 169
+        }
+      },
+      "range": {
+        "earliest": {
+          "day": 8,
+          "hour": 0
+        },
+        "latest": {
+          "day": 8,
+          "hour": 0
+        }
+      }
+    }
+  ]
+}
