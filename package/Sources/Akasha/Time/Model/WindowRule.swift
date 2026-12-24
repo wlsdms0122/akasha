@@ -12,12 +12,15 @@ struct WindowRule {
     let entities: Set<String>
     let moment: Moment
     let window: StageWindow
-    /// The instants at which the proposition holds with each of `entities` meaning the stage a choice gives, or none,
+    /// The instants at which the proposition holds with each of `entities` meaning what a choice gives, or no stage,
     /// without the positions a history gives (`PositionBook`); none in a stage of `unplaced`.
-    let held: (_ choice: [String: StageKey]) -> InstantSet
+    let held: (_ choice: [String: StageMeaning]) -> InstantSet
     /// The stages its own reference may mean in which those instants are not known in world time, as with a lived
     /// stretch, each with where the proposition fails in it at every instant of the window that lies in a set.
     let unplaced: [(key: StageKey, missed: (InstantSet) -> [DefinitionalForm])]
+    /// Whether out of world time the proposition is read in one of several stages of its reference, which each history
+    /// picks (`OutOfWorldReader`); it fails there otherwise, or is read apart.
+    let isPickedOutside: Bool
     /// Where the proposition fails at the instant of a node.
     private let failing: (Int) -> DefinitionalForm
     private let reader: TimeFormReader
@@ -33,8 +36,9 @@ struct WindowRule {
         entities: Set<String>,
         moment: Moment,
         window: StageWindow,
-        held: @escaping (_ choice: [String: StageKey]) -> InstantSet,
+        held: @escaping (_ choice: [String: StageMeaning]) -> InstantSet,
         unplaced: [(key: StageKey, missed: (InstantSet) -> [DefinitionalForm])] = [],
+        isPickedOutside: Bool = false,
         reader: TimeFormReader,
         failing: @escaping (Int) -> DefinitionalForm
     ) {
@@ -44,6 +48,7 @@ struct WindowRule {
         self.window = window
         self.held = held
         self.unplaced = unplaced
+        self.isPickedOutside = isPickedOutside
         self.failing = failing
         self.reader = reader
     }

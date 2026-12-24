@@ -5,8 +5,9 @@
 
 /// A stay as `located` and the `travel` check read it: one an event gives, or a **lasting** stay of a place, which its
 /// `within` gives from the start of its stage, or a `location` effect for it from the end of its event. A lasting stay
-/// may begin before every instant and last past every one, and it lasts until the earliest start of another move of its
-/// stage, a node of its own the history places.
+/// may begin before every instant and last past every one. It lasts until the earliest start of another move of its
+/// stage, and in another place only over a stage of that place, one stay for each; where two bounds may end it, or
+/// begin it, a node of its own the history places lies at the one that does.
 struct Whereabout: Equatable {
     // MARK: - Property
     let entity: String
@@ -26,6 +27,12 @@ struct Whereabout: Equatable {
     let isLocation: Bool
     /// Whether the `location` effect that gives it has `way`.
     let isExplained: Bool
+    /// Where a lasting stay would begin whatever its place does: the start of its stage, or its event's end.
+    let start: Int?
+    /// The stage of its place a lasting stay lies over; `nil` where the place exists at every instant.
+    let container: StageFrame?
+    /// Whether some history leaves it no instant: it would begin after it ends.
+    let mayBeEmpty: Bool
     
     /// The event that gives it; `nil` for the stay a place's `within` gives.
     var event: String? {
@@ -63,10 +70,24 @@ struct Whereabout: Equatable {
         self.means = stay.means
         self.isLocation = stay.isLocation
         self.isExplained = stay.isExplained
+        self.start = stay.from
+        self.container = nil
+        self.mayBeEmpty = false
     }
     
-    /// A lasting stay of the stage `key`, given by the `location` effect `stay` or, without one, by `within`.
-    init(lasting key: StageKey, at place: String, given stay: Stay?, from: Int?, to: Int?, isCut: Int?) {
+    /// A lasting stay of the stage `key`, given by the `location` effect `stay` or, without one, by `within`, over the
+    /// stage `container` of its place, or, where it is `nil`, over every instant.
+    init(
+        lasting key: StageKey,
+        at place: String,
+        given stay: Stay?,
+        start: Int?,
+        over container: StageFrame? = nil,
+        from: Int?,
+        to: Int?,
+        isCut: Int?,
+        mayBeEmpty: Bool = false
+    ) {
         self.entity = key.entity
         self.reference = stay?.reference
         self.key = key
@@ -77,9 +98,23 @@ struct Whereabout: Equatable {
         self.means = stay?.means
         self.isLocation = stay != nil
         self.isExplained = stay?.isExplained ?? false
+        self.start = start
+        self.container = container
+        self.mayBeEmpty = mayBeEmpty
     }
     
     // MARK: - Public
+    /// Where the stay holds some instant; negated, where it holds none.
+    func nonempty(isNegated: Bool) -> TimeConstraint {
+        guard mayBeEmpty, let from, let ending else { return isNegated ? .never : .always }
+        
+        let after = TimeConstraint(ending.atoms + [
+            .difference(from: from, to: ending.node, most: Bound(0, isStrict: true))
+        ])
+        
+        return isNegated ? after : after.negation()
+    }
+    
     /// Where the stay holds `node`.
     func inside(_ node: Int) -> TimeConstraint {
         var atoms: [TimeAtom] = []

@@ -65,7 +65,7 @@ struct Supervaluation {
     func truth(of proposition: Proposition, in branch: String?, over subset: Set<String>) -> Truth {
         let constraints = records.filter { subset.contains($0.id) }.map(\.constraints)
         let search = RelaxedSearch(nodeCount: nodeCount, records: constraints)
-        let truth = truth(of: proposition, in: branch, searching: search)
+        let truth = truth(of: proposition, in: branch, searching: search, isWhole: false)
         
         return truth == .open ? .undecided : truth
     }
@@ -97,7 +97,7 @@ struct Supervaluation {
         in branch: String?,
         reading read: ([TimeConstraint]) -> Value
     ) -> Value {
-        reader.scoped { read(reader.travelling(pair, of: key, isNegated: true, in: branch)) }
+        scoped { read(reader.travelling(pair, of: key, isNegated: true, in: branch)) }
     }
     
     /// Whether some history of `branch` that also meets `added` has the two stays of the stage fail `travel`.
@@ -107,7 +107,7 @@ struct Supervaluation {
         in branch: String?,
         adding added: [TimeConstraint]
     ) -> SearchOutcome {
-        reader.scoped {
+        scoped {
             search.outcome(adding: reader.travelling(pair, of: key, isNegated: false, in: branch) + added)
         }
     }
@@ -122,14 +122,20 @@ struct Supervaluation {
         at moment: Moment,
         in branch: String?
     ) -> SearchOutcome {
-        reader.scoped {
+        scoped {
             search.outcome(adding: reader.putting(stay, of: key, stage: stage, in: place, at: moment, in: branch))
         }
     }
     
+    /// The places that contain the stay's place other than itself at each instant of the stay in every history of
+    /// `branch`, and those that may at some instant of some.
+    func containers(of stay: Whereabout, in branch: String?) -> (fixed: [String], moving: [String]) {
+        scoped { reader.containers(of: stay, in: branch) }
+    }
+    
     /// Whether some history of `branch` has each of the propositions false.
     func outcome(ofFailing propositions: [Proposition], in branch: String?) -> SearchOutcome {
-        reader.scoped {
+        scoped {
             search.outcome(adding: propositions.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) })
         }
     }
@@ -137,7 +143,7 @@ struct Supervaluation {
     /// Whether some history of `branch` has the trip between the two stays of the stage need no route
     /// (`RecordTimeReader.explaining(_:of:in:)`).
     func outcome(ofExplaining pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {
-        reader.scoped { search.outcome(adding: reader.explaining(pair, of: key, in: branch)) }
+        scoped { search.outcome(adding: reader.explaining(pair, of: key, in: branch)) }
     }
     
     /// Whether some history of `branch` has a trip between the two stays of the stage with a travel time of at most
@@ -149,7 +155,7 @@ struct Supervaluation {
         by route: Int?,
         in branch: String?
     ) -> SearchOutcome {
-        reader.scoped {
+        scoped {
             search.outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch))
         }
     }
@@ -164,7 +170,7 @@ struct Supervaluation {
         in branch: String?,
         reading read: (HistorySide) throws -> Value
     ) throws -> Value {
-        try reader.scoped {
+        try scoped {
             let noted = reader.noting(proposition, isNegated: isNegated, in: branch)
             let network = TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
             // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
@@ -182,7 +188,7 @@ struct Supervaluation {
     /// `required` hold, read as one: a history has it where one alternative and every required one hold together in
     /// it, and lacks it where every alternative fails or one required one does.
     func truth(ofAny alternatives: [Proposition], with required: [Proposition], in branch: String?) -> Truth {
-        reader.scoped {
+        scoped {
             let held = required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
             let holds = alternatives.map { alternative in
                 search.outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
@@ -203,7 +209,7 @@ struct Supervaluation {
         ofAnyOf picks: [(alternatives: [Proposition], required: [Proposition])],
         in branch: String?
     ) -> Truth {
-        reader.scoped {
+        scoped {
             var holds: [SearchOutcome] = []
             var failing: [TimeConstraint] = []
             for pick in picks {
@@ -230,7 +236,7 @@ struct Supervaluation {
     /// The truth across the histories of `branch` that the lapse of `effect`, at `index` of the event, happens for
     /// what it stops, knowing `knowing` for a `learns` effect.
     func truth(ofLapse effect: Effect, at event: String, index: Int, knowing: Knowledge?, in branch: String?) -> Truth {
-        reader.scoped {
+        scoped {
             let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
             
             return Truth(holds: search.outcome(adding: read.happens), fails: search.outcome(adding: read.fails))
@@ -246,7 +252,7 @@ struct Supervaluation {
         in stop: String,
         branch: String?
     ) -> SearchOutcome {
-        reader.scoped {
+        scoped {
             var outcomes: [SearchOutcome] = []
             for ending in reader.endings(of: effect, at: event, index: index, in: stop, branch: branch) {
                 // The order alone leaves most cases with no history, sooner than all of the case does.
@@ -272,7 +278,7 @@ struct Supervaluation {
         selector: EventSelector?,
         in branch: String?
     ) -> Bool {
-        reader.scoped {
+        scoped {
             reader.needsSource(
                 knowledge,
                 by: entity,
@@ -304,10 +310,21 @@ struct Supervaluation {
     }
     
     // MARK: - Private
+    /// What `read` gives in a scope of its own, with what every history of the records meets taken as settled where
+    /// `isWhole`, as it is not where only some of the records are searched.
+    private func scoped<Result>(isWhole: Bool = true, _ read: () throws -> Result) rethrows -> Result {
+        try reader.scoped(settledBy: isWhole ? { search.outcome(adding: $0) != .empty } : nil, read)
+    }
+    
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
     /// with no history, `false` where the first is, and `open` where both find one.
-    private func truth(of proposition: Proposition, in branch: String?, searching search: RelaxedSearch) -> Truth {
-        reader.scoped {
+    private func truth(
+        of proposition: Proposition,
+        in branch: String?,
+        searching search: RelaxedSearch,
+        isWhole: Bool = true
+    ) -> Truth {
+        scoped(isWhole: isWhole) {
             Truth(
                 holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
                 fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))

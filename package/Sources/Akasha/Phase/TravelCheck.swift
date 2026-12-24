@@ -110,6 +110,8 @@ struct TravelCheck {
         guard !reaches.strongest.isTighter(than: gap) else { return .fine }
         guard
             let gap,
+            !first.mayBeEmpty,
+            !second.mayBeEmpty,
             !reaches.weakest.isTighter(than: gap),
             !history.stays.whereabouts(of: key, in: map).contains(where: { stay in
                 stay.isExplained && stay.mayLie(between: pair.stays, in: history)

@@ -4,20 +4,21 @@
 //
 
 /// The stays of the world's entities, read once from every event, which `located` and the `travel` check read. A
-/// mover's lasting stay that another `location` effect of its stage may end ends at a node of its own in each branch,
-/// with a truth node where the stage has no end, placed by the constraints `WhereaboutsReader.cuts(at:)` gives; the
-/// lasting stays of a place with no stay of its own are read as they are needed and make no node.
+/// mover's lasting stay that more than one bound may begin or end, another `location` effect of its stage, the stage or
+/// one of the place it is at, does so at a node of its own in each branch, with a truth node where it may have no end,
+/// placed by the constraints `WhereaboutsReader.bounds(at:)` gives; the lasting stays of a place that never moves are
+/// read as they are needed and make no node.
 struct StayTable {
     // MARK: - Property
     /// The entities with a stay, in ascending code point order.
     let entities: [String]
     /// By entity, in ascending code point order of their events' ids.
     private let stays: [String: [Stay]]
-    /// By branch and stage, the lasting stays of each mover: the one `within` gives first, then each `location`
-    /// effect's in the order of `stays`.
+    /// By branch and stage, the lasting stays of each mover: those `within` gives first, then each `location` effect's
+    /// in the order of `stays`, one for each stage of its place.
     private let lasting: [String?: [StageKey: [Whereabout]]]
-    /// By event, the movers a `location` effect of it moves.
-    private let moved: [String: Set<String>]
+    /// By event, the movers it moves, and those whose stay by `within` it may begin or end.
+    private let bounded: [String: Set<String>]
     private let containment: PlaceContainment
     
     /// Every stay of every entity.
@@ -62,9 +63,22 @@ struct StayTable {
             }
         }
         
-        var moved: [String: Set<String>] = [:]
+        var bounded: [String: Set<String>] = [:]
         for stay in stays.values.joined() where stay.isLocation && containment.movers.contains(stay.entity) {
-            moved[stay.event, default: []].insert(stay.entity)
+            bounded[stay.event, default: []].insert(stay.entity)
+        }
+        var changing: [String: Set<String>] = [:]
+        for record in canon.records {
+            for case let .exists(entity, _) in record.event?.effects ?? [] {
+                changing[entity, default: []].insert(record.id)
+            }
+        }
+        for mover in containment.movers {
+            guard let within = containment.parent(of: mover), let events = changing[within] else { continue }
+            
+            for event in events.union(changing[mover] ?? []) {
+                bounded[event, default: []].insert(mover)
+            }
         }
         var lasting: [String?: [StageKey: [Whereabout]]] = [:]
         let movers = containment.movers.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
@@ -79,12 +93,27 @@ struct StayTable {
                     }
                     let frame = reading.frame(of: key, in: branch)
                     let within = containment.parent(of: mover) ?? mover
-                    var held = [Self.lasting(key, at: within, given: nil, from: frame?.start, moves, frame, table)]
-                    for move in moves {
-                        let place = move.place
-                        held.append(Self.lasting(key, at: place, given: move, from: move.from, moves, frame, table))
+                    lasting[branch, default: [:]][key] = Self.lasting(
+                        key,
+                        at: within,
+                        given: nil,
+                        from: frame?.start,
+                        to: frame?.stop,
+                        moves,
+                        reading,
+                        table
+                    ) + moves.flatMap { move in
+                        Self.lasting(
+                            key,
+                            at: move.place,
+                            given: move,
+                            from: move.from,
+                            to: frame?.stop,
+                            moves,
+                            reading,
+                            table
+                        )
                     }
-                    lasting[branch, default: [:]][key] = held
                 }
             }
         }
@@ -92,7 +121,7 @@ struct StayTable {
         self.entities = stays.keys.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         self.stays = stays
         self.lasting = lasting
-        self.moved = moved
+        self.bounded = bounded
         self.containment = containment
     }
     
@@ -107,7 +136,7 @@ struct StayTable {
     
     /// The stays `located` and the `travel` check read of the stage in the map's branch: those events give, in the
     /// order of `stays(of:in:)`, but for a place's `location` effects, then its lasting stays. A place with no stay of
-    /// its own has one lasting stay in each stage, from `within`.
+    /// its own, `within` one that always exists, has one lasting stay in each stage, from `within`.
     func whereabouts(of key: StageKey, in map: StageMap) -> [Whereabout] {
         let isMover = containment.movers.contains(key.entity)
         let given = stays(of: key, in: map).filter { !(isMover && $0.isLocation) }.map(Whereabout.init)
@@ -122,6 +151,7 @@ struct StayTable {
             lasting: key,
             at: containment.parent(of: key.entity) ?? key.entity,
             given: nil,
+            start: frame?.start,
             from: frame?.start,
             to: frame?.stop,
             isCut: nil
@@ -142,31 +172,53 @@ struct StayTable {
         }
     }
     
-    /// The movers a `location` effect of the event moves.
-    func moved(by event: String) -> Set<String> {
-        moved[event] ?? []
+    /// The movers with a lasting stay the event may begin or end.
+    func movers(boundedBy event: String) -> Set<String> {
+        bounded[event] ?? []
     }
     
     // MARK: - Private
-    /// The lasting stay of the stage at `place` that `stay` gives, or `within` without one: where another of `moves`
-    /// may end it, it ends at a node of its own, with a truth node where the stage has no end; otherwise at the end of
-    /// the stage.
+    /// The lasting stays of the stage `key`, from `start` until its end at `stop`, at `place` that `stay` gives, or
+    /// `within` without one: one over each stage of the place, or one alone where a stage of it holds every instant, as
+    /// one of a place at itself does. Where more than one bound may begin or end one, or another of `moves` may end it,
+    /// it does so at a node of its own, with a truth node where none of its bounds surely ends it.
     private static func lasting(
         _ key: StageKey,
         at place: String,
         given stay: Stay?,
-        from: Int?,
+        from start: Int?,
+        to stop: Int?,
         _ moves: [Stay],
-        _ frame: StageFrame?,
+        _ map: StageMap,
         _ table: PointTable
-    ) -> Whereabout {
-        guard moves.contains(where: { $0.event != stay?.event }) else {
-            return Whereabout(lasting: key, at: place, given: stay, from: from, to: frame?.stop, isCut: nil)
+    ) -> [Whereabout] {
+        let stages = map.stages(meant: place, stage: nil, at: nil).compactMap { map.frame(of: $0, in: map.branch) }
+        let isAlways = place == key.entity || stages.contains { $0.start == nil && $0.stop == nil }
+        let isMoved = moves.contains { $0.event != stay?.event }
+        // The event that puts it there lies in the place's one stage, so the stay begins in it.
+        let isBegunInside = stay != nil && stages.count == 1
+        let containers = isAlways ? [StageFrame?.none] : stages.map { $0 }
+        
+        return containers.map { container in
+            let begins = isBegunInside ? nil : container?.start
+            let isBegunTwice = start != nil && begins != nil
+            let from = isBegunTwice ? table.makeNode() : start ?? begins
+            let stops = [stop, container?.stop].compactMap { $0 }
+            let isEndedTwice = isMoved || stops.count > 1
+            let to = isEndedTwice ? table.makeNode() : stops.first
+            let mayLast = isEndedTwice && stops.allSatisfy { !map.lying($0).isAlways }
+            
+            return Whereabout(
+                lasting: key,
+                at: place,
+                given: stay,
+                start: start,
+                over: container,
+                from: from,
+                to: to,
+                isCut: mayLast ? table.makeNode() : nil,
+                mayBeEmpty: container != nil && !isBegunInside && (start != nil || stop != nil || isMoved)
+            )
         }
-        
-        let to = table.makeNode()
-        let isCut = frame?.stop == nil ? table.makeNode() : nil
-        
-        return Whereabout(lasting: key, at: place, given: stay, from: from, to: to, isCut: isCut)
     }
 }

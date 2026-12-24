@@ -69,8 +69,8 @@ struct ChoiceTable {
     }
     
     // MARK: - Initializer
-    /// `movers` are the places a `location` effect moves (`PlaceContainment.free`): their positions are read at every
-    /// anchor a `located` statement is read at, as what contains a place there may go with them.
+    /// `movers` are the free movers that are not loose (`PlaceContainment`): their positions are read at every anchor a
+    /// `located` statement is read at, as what contains a place there may go with them.
     init(canon: Canon, map: StageMap, table: PointTable, movers: Set<String> = []) {
         var texts: [String?: [CodePointString: Int]] = [:]
         var keys: [String?: [FluentKey: Int]] = [:]

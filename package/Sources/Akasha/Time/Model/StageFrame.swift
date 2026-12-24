@@ -5,7 +5,7 @@
 
 /// The nodes of one stage. Outside a lived stretch its personal time at an instant is the instant less the personal
 /// origin of the stretches before it, `origin` before every one, so personal time is a distance like any other.
-struct StageFrame {
+struct StageFrame: Equatable {
     // MARK: - Property
     /// The start of its event; `nil` where the start is not recorded and the stage reaches back without end.
     let start: Int?

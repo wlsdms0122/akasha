@@ -63,6 +63,11 @@ struct StageMap {
     /// several.
     private let stopPicks: [String: [String: StagePick]]
     let pickedStops: PickedStopTable
+    /// By branch, the entities whose stages there follow one another in one line (`isCourse(of:)`).
+    private var courses: [String?: Set<String>] = [:]
+    /// By branch and then stage, the stages whose readings there its reading may have among its predecessors, each with
+    /// where it does.
+    private var predecessors: [String?: [StageKey: [StageKey: TimeFormula]]] = [:]
     
     /// The readings in `branch`.
     var frames: [StageKey: StageFrame] {
@@ -277,6 +282,23 @@ struct StageMap {
         self.stopPicks = stopPicks
         self.pickedStops = PickedStopTable(stops: pickedStops)
         readStretches(of: canon, entities: entities, table: table)
+        for branch in branches {
+            for entity in entities {
+                let stages = stages(of: entity, in: branch)
+                if follows(stages, in: branch) {
+                    courses[branch, default: []].insert(entity)
+                }
+                for later in stages where froms[later] != nil {
+                    for key in stages where key != later {
+                        let condition = ranking(key, before: later, in: branch)
+                            ?? reaching(key, from: later, in: branch)
+                        if !condition.isNever {
+                            predecessors[branch, default: [:]][later, default: [:]][key] = condition
+                        }
+                    }
+                }
+            }
+        }
     }
     
     // MARK: - Public
@@ -339,6 +361,15 @@ struct StageMap {
         
         let stages = stages(meant: reference)
         let node = stages.count > 1 ? picks.node(at: reference.event, field: reference.field) : nil
+        
+        return StagePick(stages: stages, node: node)
+    }
+    
+    /// The stage the reference reads in `branch` where it means its entity out of world time: the one it names, or one
+    /// of those of the entity there, which each history picks.
+    func outsidePick(by reference: EventReference) -> StagePick {
+        let stages = stages(meant: reference.entity, stage: reference.stage, at: nil)
+        let node = stages.count > 1 ? picks.node(outsideAt: reference.event, field: reference.field, in: branch) : nil
         
         return StagePick(stages: stages, node: node)
     }
@@ -434,16 +465,33 @@ struct StageMap {
         }
     }
     
-    /// Whether a start in `branch` is `from` a stop there that may belong to the stage, so that the entity out of world
-    /// time may read the stage's personal time at its stop.
-    func isContinued(_ key: StageKey) -> Bool {
-        froms.contains { later, from in
-            later.entity == key.entity
-                && frame(of: later, in: branch) != nil
-                && from.contains { stop in
-                    holders[stop]?.contains(branch) == true && stops[stop]?[key.entity]?.contains(key) == true
-                }
+    /// Where a start in `branch` is `from` the stage's stop there, so that the entity out of world time reads the
+    /// stage's personal time at its stop: of a stage that has a stop, as nothing is read past one that has none.
+    func continued(_ key: StageKey) -> TimeFormula {
+        // The first stage of a line of several has a next one.
+        if froms[key] == nil, isCourse(of: key.entity), stages(of: key.entity, in: branch).count > 1 {
+            return .always
         }
+        
+        let mine = stops.filter { event, stages in
+            holders[event]?.contains(branch) == true && stages[key.entity]?.contains(key) == true
+        }.keys.sorted()
+        let read = mine.filter { stop in
+            (continuations[stop]?[key.entity] ?? []).contains { frame(of: $0, in: branch) != nil }
+        }
+        guard read.count < mine.count || mine.isEmpty else { return .always }
+        
+        return .any(read.map { belonging($0, to: key) })
+    }
+    
+    /// Where the reading of the stage `later` in `branch` has that of `key` there among its predecessors.
+    func continuing(_ later: StageKey, _ key: StageKey) -> TimeFormula {
+        predecessors[branch]?[later]?[key] ?? .never
+    }
+    
+    /// Whether the entity's stages in the branch follow one another in one line, whichever stages its stops belong to.
+    func isCourse(of entity: String) -> Bool {
+        courses[branch]?.contains(entity) == true
     }
     
     /// Where the stop in `event` belongs to the stage `key` in `branch`, the rank of its reading there is the stop's,
@@ -767,6 +815,79 @@ struct StageMap {
     }
     
     // MARK: - Private
+    /// Where the stop of the stage's entity in `event` belongs to the stage.
+    private func belonging(_ event: String, to key: StageKey) -> TimeFormula {
+        guard stops[event]?[key.entity]?.contains(key) == true else { return .never }
+        
+        return .all((stopPicks[event]?[key.entity]?.picking(key) ?? []).map { .atom($0) })
+    }
+    
+    /// The entity's stages that have a reading in `branch`.
+    private func stages(of entity: String, in branch: String?) -> [StageKey] {
+        (stagesOfEntity[entity] ?? []).filter { readings[branch]?[$0] != nil }
+    }
+    
+    /// Whether `stages`, all an entity has in `branch`, follow one another in one line: at most one starts anew, and
+    /// each other is `from` one stop alone, held there, that no other is `from`. As a reading has one stop at most and
+    /// none continues itself, each then has one next stage at most, and none is apart.
+    private func follows(_ stages: [StageKey], in branch: String?) -> Bool {
+        let stops = stages.compactMap { froms[$0] }
+        
+        return stops.count >= stages.count - 1
+            && stops.allSatisfy { $0.count == 1 && holders[$0[0]]?.contains(branch) == true }
+            && Set(stops.flatMap { $0 }).count == stops.count
+    }
+    
+    /// Where the later stage `later` continues `key` through any number of starts, read by their ranks alone where the
+    /// entity's stages in `branch` follow one another in one line, as a rank grows along it; `nil` where they do not,
+    /// or have no ranks.
+    private func ranking(_ key: StageKey, before later: StageKey, in branch: String?) -> TimeFormula? {
+        guard
+            courses[branch]?.contains(key.entity) == true,
+            let rank = ranks[branch]?[key],
+            let laterRank = ranks[branch]?[later]
+        else {
+            return nil
+        }
+        guard froms[key] != nil else { return .always }
+        
+        return .atom(.difference(from: laterRank, to: rank, most: Bound(0, isStrict: true)))
+    }
+    
+    /// Where the reading of `later` in `branch` continues that of `key` in the map's first `branch` read, through any
+    /// number of starts, each stop read in the branch `readBranch(ofStop:from:)` gives.
+    private func reaching(_ key: StageKey, from later: StageKey, in branch: String?) -> TimeFormula {
+        var known: [String?: [StageKey: TimeFormula]] = [:]
+        // A way back to a reading on it makes a stage continue itself, which no history has
+        // (`ordering(ofStartOf:in:)`).
+        var isOpen: [String?: Set<StageKey>] = [:]
+        func reached(_ stage: StageKey, in read: String?) -> TimeFormula {
+            if let found = known[read]?[stage] {
+                return found
+            }
+            guard isOpen[read, default: []].insert(stage).inserted else { return .never }
+            
+            var result = TimeFormula.never
+            for stop in froms[stage] ?? [] where !result.isAlways {
+                guard let other = readBranch(ofStop: stop, from: read).first else { continue }
+                
+                for earlier in stops[stop]?[stage.entity] ?? [] where !result.isAlways {
+                    let isKey = earlier == key && other == branch
+                    let rest = isKey ? TimeFormula.always : reached(earlier, in: other)
+                    result = .any([result, .all([belonging(stop, to: earlier), rest])])
+                }
+            }
+            isOpen[read]?.remove(stage)
+            if ranks[read]?[stage] == nil {
+                known[read, default: [:]][stage] = result
+            }
+            
+            return result
+        }
+        
+        return reached(later, in: branch)
+    }
+    
     /// The placements `placements(at:in:orderedWith:)` gives, each with the lived stretch it lies inside.
     private func placed(
         at node: Int,

@@ -28,6 +28,7 @@ struct RecordTimeReader {
     private let fluentReaders: [String?: FluentTimeReader]
     private let whereaboutsReaders: [String?: WhereaboutsReader]
     private let knowledgeReaders: [String?: KnowledgeReader]
+    private let settled = SettledExistence()
     /// The positions every reading reads, in every branch.
     private let book: PositionBook
     
@@ -61,8 +62,7 @@ struct RecordTimeReader {
                 map: branchMap,
                 table: table,
                 reader: reader,
-                containment: containment,
-                stays: stays
+                containment: containment
             )
             let whereaboutsReader = WhereaboutsReader(
                 stays: stays,
@@ -73,7 +73,8 @@ struct RecordTimeReader {
                 choices: branchChoices,
                 reader: reader,
                 table: table,
-                book: book
+                book: book,
+                settled: settled
             )
             stageReaders[branch] = stageReader
             eventReaders[branch] = EventPropositionReader(
@@ -247,11 +248,23 @@ struct RecordTimeReader {
         ) { isLeft($0.map(map.reading)) } != false
     }
     
+    /// The places that contain the stay's place other than itself, read in `branch`
+    /// (`WhereaboutsReader.containers(of:)`).
+    func containers(of stay: Whereabout, in branch: String?) -> (fixed: [String], moving: [String]) {
+        whereaboutsReaders[branch]?.containers(of: stay) ?? (fixed: [], moving: [])
+    }
+    
     /// What `read` gives, the choices and positions its readings read, the rules they make and the splits of a course
     /// they read beyond the records' made for it alone: the readings of one search read one choice, one position at one
-    /// instant and one course, and each search starts from the records'.
-    func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        try choices.scoped { try book.scoped { try map.scoped(read) } }
+    /// instant and one course, and each search starts from the records'. What `mayMeet` rules out is settled in them
+    /// (`SettledExistence`).
+    func scoped<Result>(
+        settledBy mayMeet: (([TimeConstraint]) -> Bool)?,
+        _ read: () throws -> Result
+    ) rethrows -> Result {
+        try settled.settled(by: mayMeet) {
+            try choices.scoped { try book.scoped { try map.scoped(read) } }
+        }
     }
     
     /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
@@ -396,12 +409,7 @@ struct RecordTimeReader {
         case let .holdsIn(named, inner):
             return self.proposition(inner, isNegated: isNegated, in: named)
             
-        case let .exists(entity, stage, at):
-            let reader = whereaboutsReaders[branch]
-            
-            return reader?.existing(entity, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
-            
-        case .age, .lived:
+        case .exists, .age, .lived:
             return stageReaders[branch]?.constraints(of: proposition, isNegated: isNegated) ?? [.unknown]
             
         case .did, .says:
@@ -548,13 +556,11 @@ struct RecordTimeReader {
                 constraints += self.proposition(proposition, isNegated: false, in: branch)
             }
         }
-        // A move of a place ends its lasting stays in each branch the event holds in, and leaves no cycle there; a
-        // place the event names exists where the places that contain it there do, by their stays: a position puts a
-        // place only in one that exists.
+        // The lasting stays the event may begin or end lie between their bounds in each branch it holds in, and a move
+        // of a place leaves no cycle there.
         for branch in branches where event.holds(in: branch) {
-            constraints += whereaboutsReaders[branch]?.cuts(at: record.id) ?? []
+            constraints += whereaboutsReaders[branch]?.bounds(at: record.id) ?? []
             constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
-            constraints += stageReaders[branch]?.containing(event, id: record.id) ?? []
         }
         // Each position the records read at the event lies at a place that exists at its instant, or somewhere no
         // record names, in each branch, read or not: a reading that makes a position of its own meets it in the book.

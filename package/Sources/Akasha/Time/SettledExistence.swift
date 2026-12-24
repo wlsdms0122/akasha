@@ -1,0 +1,58 @@
+//
+//  SettledExistence.swift
+//  Akasha
+//
+
+/// Whether a place exists at an instant in every history of the records, which a question's reading takes as settled
+/// where a search proves it: such a reading is as true in each of those histories as the one it stands for. Nothing is
+/// settled while the records themselves are read, as a refusal reads some of them without the others. A class, as every
+/// reader of one world shares it.
+final class SettledExistence {
+    // MARK: - Property
+    /// Whether some history of every record may meet the constraints; `nil` where nothing is settled.
+    private var mayMeet: (([TimeConstraint]) -> Bool)?
+    /// By instant, what places it where no record does.
+    private var placed: [Int: TimeConstraint] = [:]
+    /// By branch, place and instant, what was found.
+    private var known: [String?: [String: [Int: Bool]]] = [:]
+    
+    // MARK: - Initializer
+    init() {}
+    
+    // MARK: - Public
+    /// Notes what places the instant `node`, one a reading makes.
+    func place(_ node: Int, by atoms: [TimeAtom]) {
+        guard !atoms.isEmpty else { return }
+        
+        placed[node] = TimeConstraint(atoms)
+    }
+    
+    /// Whether `place` surely exists at `node`, where `held` gives where it does; `false` where that is not proven.
+    func isSure(_ place: String, at node: Int, in branch: String?, where held: TimeConstraint) -> Bool {
+        guard let mayMeet else { return false }
+        
+        if let found = known[branch]?[place]?[node] {
+            return found
+        }
+        
+        let isSure = !mayMeet([held.negation()] + [placed[node]].compactMap { $0 })
+        known[branch, default: [:]][place, default: [:]][node] = isSure
+        
+        return isSure
+    }
+    
+    /// What `read` gives, read with what `mayMeet`, a search of every record, rules out taken as settled, or with
+    /// nothing where it is `nil`.
+    func settled<Result>(
+        by mayMeet: (([TimeConstraint]) -> Bool)?,
+        _ read: () throws -> Result
+    ) rethrows -> Result {
+        let outer = self.mayMeet
+        defer { self.mayMeet = outer }
+        self.mayMeet = mayMeet
+        
+        return try read()
+    }
+    
+    // MARK: - Private
+}

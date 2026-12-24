@@ -112,12 +112,13 @@ struct TimePhase {
         let containment = PlaceContainment(canon: canon)
         let stays = StayTable(canon: canon, table: table, map: stages, containment: containment)
         let travel = TravelTime(canon: canon, containment: containment, reader: formReader)
+        let movers = containment.free.subtracting(containment.loose)
         let reader = RecordTimeReader(
             canon: canon,
             table: table,
             reader: formReader,
             map: stages,
-            choices: ChoiceTable(canon: canon, map: stages, table: table, movers: containment.free),
+            choices: ChoiceTable(canon: canon, map: stages, table: table, movers: movers),
             stays: stays,
             travel: travel,
             containment: containment,
