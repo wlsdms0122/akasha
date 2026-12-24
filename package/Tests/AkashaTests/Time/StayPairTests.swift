@@ -45,7 +45,7 @@ struct StayPairTests {
         
         // Then
         #expect(gap == Bound(72, isStrict: true))
-        #expect(means == ["sail"])
+        #expect(means == [CodePointString("sail")])
     }
     
     // MARK: - Public

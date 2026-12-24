@@ -16,11 +16,11 @@ struct ChoiceLogTests {
     func readsOnce() {
         // Given
         let sut = ChoiceLog()
-        sut.add(.text("a", truth: 1), in: nil)
+        sut.add(.text(CodePointString("a"), truth: 1), in: nil)
         
         // When
         let noted = sut.noting {
-            sut.add(.text("b", truth: 2), in: nil)
+            sut.add(.text(CodePointString("b"), truth: 2), in: nil)
             
             return ["b", "a", "b"].map { node(of: $0, in: sut) }
         }
@@ -34,11 +34,11 @@ struct ChoiceLogTests {
     func dropsScope() {
         // Given
         let sut = ChoiceLog()
-        sut.add(.text("a", truth: 1), in: nil)
+        sut.add(.text(CodePointString("a"), truth: 1), in: nil)
         
         // When
         let inside = sut.scoped {
-            sut.add(.text("b", truth: 2), in: nil)
+            sut.add(.text(CodePointString("b"), truth: 2), in: nil)
             
             return node(of: "b", in: sut)
         }
@@ -53,7 +53,7 @@ struct ChoiceLogTests {
     // MARK: - Private
     private func node(of text: String, in log: ChoiceLog) -> Int? {
         log.first { _, choice in
-            guard case let .text(other, truth) = choice, other == text else { return nil }
+            guard case let .text(other, truth) = choice, other.text == text else { return nil }
             
             return truth
         }
