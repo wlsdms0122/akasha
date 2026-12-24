@@ -19,7 +19,7 @@ struct TruthGrounds {
         #"  {"entry": {"event": <id>, "index": <integer>, "point": "from" | "to"}}: the point the from or the to of "#
             + "the event's participant entry at index, from 0, places; its range",
         #"  {"lapse": {"event": <id>, "index": <integer>}}: the point of the lapse of the event's effect at index; "#
-            + "its range, null where it happens in no history",
+            + "its range, null where the effect's stage reaches it in no history",
         #"  {"calendar": <id>, "era"?: <name>} or {"recurrence": <id>}: a calendar's or an era's start, or a "#
             + "recurrence's first point; its range",
         #"  {"length": [<anchor>, <anchor>]}: the time from the first point to the second; its length"#,

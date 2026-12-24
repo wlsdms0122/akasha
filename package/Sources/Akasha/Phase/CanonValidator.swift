@@ -16,10 +16,19 @@ struct CanonValidator: RecordValidator {
     func shape(_ copy: WorldCopy) throws(PhaseRefusal<ShapeReason>) -> Canon {
         var reasons: [ShapeReason] = []
         var records: [CanonRecord] = []
+        // The dates, spans and time forms of every record, whether or not the rest of it reads.
+        var values: [(place: RecordPlace, values: [CalendarValue])] = []
+        for (object, operation) in copy.unplaced {
+            let reader = FormReader()
+            _ = RecordForm(object, reader: reader)
+            reasons += reader.problems.map { $0.reason(at: .operation(operation), in: copy) }
+            values.append((place: .operation(operation), values: reader.calendarValues))
+        }
         for record in copy.records {
             let reader = FormReader()
-            let form = RecordForm(record, reader: reader)
-            reasons += reader.problems.map { $0.reason(about: record.id, in: copy) }
+            let form = RecordForm(record.object, reader: reader)
+            reasons += reader.problems.map { $0.reason(at: .copy(id: record.id), in: copy) }
+            values.append((place: .copy(id: record.id), values: reader.calendarValues))
             if let form {
                 let canonRecord = CanonRecord(
                     id: record.id,
@@ -36,7 +45,7 @@ struct CanonValidator: RecordValidator {
         let canon = Canon(records: records, branches: branches)
         reasons += StageCounter().reasons(in: canon, copy: copy)
         reasons += PlaceNesting().reasons(in: canon, copy: copy)
-        reasons += CalendarConformance(canon: canon).reasons(copy: copy)
+        reasons += CalendarConformance(canon: canon, copy: copy).reasons(of: values, copy: copy)
         guard reasons.isEmpty else { throw PhaseRefusal(reasons: reasons) }
         
         return canon

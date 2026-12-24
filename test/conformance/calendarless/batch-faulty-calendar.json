@@ -1,0 +1,44 @@
+{
+ "rationale": "a reference calendar with a fault is one all the same, so a dated event is not at fault for its want",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "color": "red"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dated",
+    "summary": "ev_dated",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_too",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "color": "red"
+   }
+  }
+ ]
+}

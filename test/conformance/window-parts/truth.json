@@ -1,0 +1,171 @@
+{
+ "items": [
+  {
+   "label": "angry at some dawn",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "dawn"
+     }
+    ]
+   }
+  },
+  {
+   "label": "calm at some dawn",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "dawn"
+     }
+    ]
+   }
+  },
+  {
+   "label": "calm at some dusk",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "dusk"
+     }
+    ]
+   }
+  },
+  {
+   "label": "angry at some dusk",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "dusk"
+     }
+    ]
+   }
+  },
+  {
+   "label": "a morning begins in the dawn, so she is angry in one",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "angry"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "morning"
+     }
+    ]
+   }
+  },
+  {
+   "label": "and it goes on past the dawn, where either may be meant",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     },
+     {
+      "part": "morning"
+     }
+    ]
+   }
+  },
+  {
+   "label": "on one day each is meant once",
+   "proposition": {
+    "not": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "mara",
+      "key": "mood",
+      "value": "calm"
+     },
+     "at": {
+      "at": {
+       "day": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "the dawn of one day alone",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mara",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": {
+     "at": {
+      "day": 6
+     },
+     "part": "dawn"
+    }
+   }
+  }
+ ]
+}

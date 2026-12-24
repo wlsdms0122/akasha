@@ -68,7 +68,9 @@ struct ExportReader {
         }
         
         var records: [Record] = []
-        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))
+        // `contentsOfDirectory` leaves out names starting with `._`; `subpathsOfDirectory` gives every name under it.
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: folder.path(percentEncoded: false))
+        let names = paths.filter { !$0.contains("/") }
         for name in names where name.utf8.reversed().starts(with: ".json".utf8.reversed()) {
             let path = "records/\(name)"
             guard kind(of: url.appending(path: path)) == .file, let value = try json(of: path, reasons: &reasons) else {

@@ -271,20 +271,15 @@ struct History {
         return holding(map.holding(key, from: node, to: node))
     }
     
-    /// Whether the entity's stop in the event belongs to the stage in some history.
+    /// Whether a stop the event holds belongs to the stage in some history.
     func mayStop(_ key: StageKey, at event: String) -> Bool {
-        guard
-            map.stopStages(of: key.entity, at: event).contains(key),
-            let start = nodes[.event(event, .start)],
-            let end = nodes[.event(event, .end)]
-        else {
-            return false
-        }
+        guard let start = nodes[.event(event, .start)], let end = nodes[.event(event, .end)] else { return false }
         
-        let picking = map.stopPick(of: key.entity, at: event)?.picking(key) ?? []
         let held = map.branches(of: event).flatMap { map.holding(key, in: $0, from: start, to: end) }
         
-        return holding(picking + held) != nil
+        return map.stops(of: key.entity, at: event).contains { stop in
+            map.stages(endedBy: stop).contains(key) && holding((map.pick(of: stop)?.picking(key) ?? []) + held) != nil
+        }
     }
     
     /// Where the point of the lapse of the effect at `index` of the event lies, over the histories in which it has one:

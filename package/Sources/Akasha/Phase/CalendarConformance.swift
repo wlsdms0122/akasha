@@ -4,14 +4,14 @@
 //
 
 /// Holds the bounds on calendars across records at the shape phase: at most one reference calendar, and one where a
-/// record needs it; each `base` naming a unit of one length and forming no cycle between calendars; and every date,
-/// span and part list to its calendar where that calendar is in the copy and passes the phase itself. A calendar passes
-/// it itself when it reads into its form and its `base` holds; the dates its own `start` and eras hold do not decide
-/// it, so that two calendars may start from each other's dates.
+/// record needs it; each `base` to a unit of one length and no cycle; and every date, span and part list to its
+/// calendar where that passes the phase itself, and otherwise to its JSON form alone. A calendar passes it when it
+/// reads into its form and its `base` holds, whatever the dates its own `start` and eras hold, so that two calendars
+/// may start from each other's dates.
 struct CalendarConformance {
     // MARK: - Property
     private let canon: Canon
-    /// The calendars without `base`, of which a world holds at most one.
+    /// The calendars without `base`, of which a world holds at most one, of their form or not.
     private let referenceCalendars: [String]
     
     /// The calendar a date, a span or a part list without `calendar` is of, where the world holds one.
@@ -20,35 +20,47 @@ struct CalendarConformance {
     }
     
     // MARK: - Initializer
+    /// Of a world whose records are of their forms.
     init(canon: Canon) {
         self.canon = canon
         self.referenceCalendars = canon.records.filter { $0.calendar != nil && $0.calendar?.base == nil }.map(\.id)
     }
     
+    /// Of the copy whose records of their forms `canon` holds.
+    init(canon: Canon, copy: WorldCopy) {
+        self.canon = canon
+        self.referenceCalendars = copy.records
+            .filter { $0.type == RecordType.calendar.rawValue && $0.object["base"] == nil }
+            .map(\.id)
+    }
+    
     // MARK: - Public
-    func reasons(copy: WorldCopy) -> [ShapeReason] {
+    /// `values` are the values each record of the copy holds for its calendars, by where it is.
+    func reasons(of values: [(place: RecordPlace, values: [CalendarValue])], copy: WorldCopy) -> [ShapeReason] {
         var reasons: [ShapeReason] = []
         if referenceCalendars.isEmpty {
             // One reason for each record that needs the reference calendar, at the first value that needs it in
             // ascending code point order of pointers.
-            for record in canon.records {
-                let pointers = record.calendarValues.flatMap(\.calendarPointers).map(\.text)
-                guard let first = pointers.min(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) else { continue }
-                
-                reasons.append(copy.reason(about: record.id, field: first, problem: .count))
+            for (place, values) in values {
+                let first = values.flatMap(\.calendarPointers).min { first, second in
+                    first.text.utf8.lexicographicallyPrecedes(second.text.utf8)
+                }
+                if let first {
+                    reasons.append(copy.reason(at: place, field: first, problem: .count))
+                }
             }
         } else if referenceCalendars.count > 1 {
             reasons += referenceCalendars.map { copy.reason(about: $0, field: "", problem: .count) }
         }
-        for record in canon.records {
+        reasons += canon.records.compactMap { record in
+            baseProblem(of: record.id)?.reason(at: .copy(id: record.id), in: copy)
+        }
+        for (place, values) in values {
             let reader = FormReader()
-            if let problem = baseProblem(of: record.id) {
-                reader.report(problem.problem, at: problem.pointer)
-            }
-            for value in record.calendarValues {
+            for value in values {
                 hold(value, reader: reader)
             }
-            reasons += reader.problems.map { $0.reason(about: record.id, in: copy) }
+            reasons += reader.problems.map { $0.reason(at: place, in: copy) }
         }
         
         return reasons
@@ -139,20 +151,12 @@ struct CalendarConformance {
     private func hold(_ value: CalendarValue, reader: FormReader) {
         switch value {
         case let .date(date, pointer, isPartialAllowed):
-            guard
-                let id = calendarID(named: date.calendar, at: pointer, reader: reader),
-                let calendar = self.calendar(id)
-            else {
-                return
-            }
-            
-            _ = date.unit(in: calendar, at: pointer, isPartialAllowed: isPartialAllowed, reader: reader)
+            hold(date, at: pointer, isPartialAllowed: isPartialAllowed, reader: reader)
             
         case let .span(span, pointer):
-            guard
-                let id = calendarID(named: span.calendar, at: pointer, reader: reader),
-                let calendar = self.calendar(id)
-            else {
+            let id = calendarID(named: span.calendar, at: pointer, reader: reader)
+            guard let calendar = id.flatMap({ self.calendar($0) }) else {
+                holdNumbers(of: span.object, at: pointer, reader: reader)
                 return
             }
             
@@ -164,21 +168,44 @@ struct CalendarConformance {
         case let .form(form, pointer, isOrigin):
             hold(form, at: pointer, isOrigin: isOrigin, reader: reader)
             
-        case .age:
+        case .cycleStart, .age:
             break
+        }
+    }
+    
+    /// The unit of the date in its calendar, and that calendar's id, where the date is held to it.
+    @discardableResult
+    private func hold(
+        _ date: CalendarDate,
+        at pointer: JSONPointer,
+        isPartialAllowed: Bool,
+        reader: FormReader
+    ) -> (calendar: String?, unit: String?) {
+        let id = calendarID(named: date.calendar, at: pointer, reader: reader)
+        guard let calendar = id.flatMap({ self.calendar($0) }) else {
+            holdNumbers(of: date.object, at: pointer, reader: reader)
+            return (calendar: id, unit: nil)
+        }
+        
+        let unit = date.unit(in: calendar, at: pointer, isPartialAllowed: isPartialAllowed, reader: reader)
+        
+        return (calendar: id, unit: unit)
+    }
+    
+    /// A date or a span no calendar holds is of its JSON form alone: each value but its calendar and era an integer.
+    private func holdNumbers(of object: JSONObject, at pointer: JSONPointer, reader: FormReader) {
+        for member in object.members where !["calendar", "era"].contains(member.name) {
+            _ = reader.integer(Field(value: member.value, pointer: pointer.appending(member.name)))
         }
     }
     
     private func hold(_ form: TimeForm, at pointer: JSONPointer, isOrigin: Bool, reader: FormReader) {
         switch form {
         case let .at(date, part):
-            let datePointer = pointer.appending("at")
-            let id = calendarID(named: date.calendar, at: datePointer, reader: reader)
-            let unit = id.flatMap { self.calendar($0) }.flatMap { calendar in
-                date.unit(in: calendar, at: datePointer, isPartialAllowed: !isOrigin, reader: reader)
-            }
+            let form = hold(date, at: pointer.appending("at"), isPartialAllowed: !isOrigin, reader: reader)
             if let part {
-                hold(part, at: pointer.appending("part"), formCalendar: id, formUnit: unit, reader: reader)
+                let partPointer = pointer.appending("part")
+                hold(part, at: partPointer, formCalendar: form.calendar, formUnit: form.unit, reader: reader)
             }
             
         case let .offset(_, _, range, isOrdinal, part):

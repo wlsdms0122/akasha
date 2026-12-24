@@ -50,6 +50,29 @@ struct Granularity: Hashable {
         return grid.instant((level.min() ?? 1) * unit.stride)...grid.instant((level.max() ?? 1) * unit.stride)
     }
     
+    /// How far apart two admitted starts lie, one the next after the other, `runs` aside: one granule, or, where a
+    /// filter admits only some, up to the longest gap among the granules of one parent and on into the next, as every
+    /// parent admits those of the same numbers.
+    func spacing() -> ClosedRange<BigInteger> {
+        guard let filter, case let .chain(level) = unit, level > 0 else { return lengths() }
+        
+        // Where each admitted granule of a parent starts, from the parent's start.
+        var starts: [BigInteger] = []
+        var end: BigInteger = 0
+        for number in 0..<grid.childCount(level - 1, at: 0) {
+            let position = BigInteger(number)
+            if filter.admits(childCount: grid.childCount(level, at: position)) {
+                starts.append(end)
+            }
+            end += grid.length(level, at: position)
+        }
+        guard let first = starts.first else { return lengths() }
+        
+        let spacings = zip(starts, starts.dropFirst() + [end + first]).map { grid.instant($1 - $0) }
+        
+        return (spacings.min() ?? 0)...(spacings.max() ?? 0)
+    }
+    
     /// The latest start not after `instant`, or before it where `isStrict`; `nil` where none is admitted.
     func floor(_ instant: BigInteger, isStrict: Bool = false) -> BigInteger? {
         var index = containingIndex(grid.own(instant))

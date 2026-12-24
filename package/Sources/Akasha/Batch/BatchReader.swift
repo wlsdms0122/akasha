@@ -30,26 +30,32 @@ struct BatchReader {
         }
         
         var operations: [Operation] = []
+        var unplaced: [(object: JSONObject, operation: Int)] = []
         switch object["ops"] {
         case .none:
             reasons.append(ShapeReason(file: nil, field: "/ops", problem: .missing))
             
         case let .array(elements) where !elements.isEmpty:
             for (index, element) in elements.enumerated() {
-                operations += operation(element, at: index, reasons: &reasons).map { [$0] } ?? []
+                operations += operation(element, at: index, unplaced: &unplaced, reasons: &reasons).map { [$0] } ?? []
             }
             
         default:
             reasons.append(ShapeReason(file: nil, field: "/ops", problem: .form))
         }
         
-        return Batch(rationale: rationale, operations: operations)
+        return Batch(rationale: rationale, operations: operations, unplaced: unplaced)
     }
     
     // MARK: - Private
     /// The operation `value` at `index` in `ops`, where it can be applied. Its discriminator is `op`, so one that
     /// lacks it or names no form has the one reason `"form"` at the operation.
-    private func operation(_ value: JSONValue, at index: Int, reasons: inout [ShapeReason]) -> Operation? {
+    private func operation(
+        _ value: JSONValue,
+        at index: Int,
+        unplaced: inout [(object: JSONObject, operation: Int)],
+        reasons: inout [ShapeReason]
+    ) -> Operation? {
         guard case let .object(object) = value, case let .string(name) = object["op"],
             name.utf8.elementsEqual("put".utf8) || name.utf8.elementsEqual("delete".utf8)
         else {
@@ -58,11 +64,16 @@ struct BatchReader {
         }
         
         return name.utf8.elementsEqual("put".utf8)
-            ? put(object, at: index, reasons: &reasons)
+            ? put(object, at: index, unplaced: &unplaced, reasons: &reasons)
             : delete(object, at: index, reasons: &reasons)
     }
     
-    private func put(_ object: JSONObject, at index: Int, reasons: inout [ShapeReason]) -> Operation? {
+    private func put(
+        _ object: JSONObject,
+        at index: Int,
+        unplaced: inout [(object: JSONObject, operation: Int)],
+        reasons: inout [ShapeReason]
+    ) -> Operation? {
         reasons += extraReasons(of: object, beyond: ["op", "record"], operation: index)
         switch object["record"] {
         case .none:
@@ -70,14 +81,13 @@ struct BatchReader {
             return nil
             
         case let .object(record):
-            // Without a string `id` a record has no place in the copy; its `type` and the rest are held there.
-            guard let record = Record(record) else {
-                let problem: ShapeProblem = record["id"] == nil ? .missing : .form
-                reasons.append(ShapeReason(operation: index, file: nil, field: "/record/id", problem: problem))
+            // Without a string `id` a record has no place in the copy, and is held to its form apart from it.
+            guard let placed = Record(record) else {
+                unplaced.append((object: record, operation: index))
                 return nil
             }
             
-            return .put(record, index: index)
+            return .put(placed, index: index)
             
         default:
             reasons.append(ShapeReason(operation: index, file: nil, field: "/record", problem: .form))

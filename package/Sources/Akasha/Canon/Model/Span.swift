@@ -41,7 +41,7 @@ struct Span: Equatable {
                 reader.report(.extra, at: memberPointer)
                 continue
             }
-            if case let .number(number) = member.value, let integer = number.integer, integer < 0 {
+            if let integer = reader.integer(Field(value: member.value, pointer: memberPointer)), integer < 0 {
                 reader.report(.form, at: memberPointer)
             }
         }

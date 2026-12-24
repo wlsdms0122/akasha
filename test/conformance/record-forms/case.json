@@ -5,6 +5,7 @@
   {"batch": "batch-every-form.json", "dryRun": true, "status": 1, "phase": "time"},
   {"batch": "01-world.json", "status": 0},
   {"batch": "batch-values.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-values-reasons.json"},
+  {"batch": "batch-every-reason.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-every-reason-reasons.json"},
   {"batch": "batch-time-forms.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-time-forms-reasons.json"},
   {"batch": "batch-knowing.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-knowing-reasons.json"},
   {"batch": "batch-route-way-others.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-route-way-others-reasons.json"},

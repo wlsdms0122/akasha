@@ -1,0 +1,141 @@
+{
+ "rationale": "Two lives without a date, in years of a month of three days and one of two",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 2
+     },
+     {
+      "name": "day",
+      "per": [
+       3,
+       2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "fay",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fay_born",
+    "summary": "ev_fay_born",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "fay"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fay_dies",
+    "summary": "ev_fay_dies",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "fay",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mara_born",
+    "summary": "ev_mara_born",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mara_dies",
+    "summary": "ev_mara_dies",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_fay",
+    "holds": {
+     "not": {
+      "exists": {
+       "entity": "fay",
+       "at": {
+        "at": {
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mara",
+    "holds": {
+     "not": {
+      "age": {
+       "entity": "mara",
+       "value": 1,
+       "at": {
+        "at": {
+         "day": 3
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

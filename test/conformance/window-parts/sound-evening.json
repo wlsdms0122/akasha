@@ -1,0 +1,28 @@
+{
+ "rationale": "Not calm on one evening past the days between",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_evening",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      },
+      "at": {
+       "at": {
+        "day": 8
+       },
+       "part": "dusk"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

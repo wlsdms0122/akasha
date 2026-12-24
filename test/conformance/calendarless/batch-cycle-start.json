@@ -1,0 +1,33 @@
+{
+ "rationale": "a calendar whose week starts on a date, in a world without a reference calendar",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal_other",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "cycles": [
+     {
+      "name": "week",
+      "unit": "day",
+      "per": 7,
+      "start": {
+       "day": 1
+      }
+     }
+    ],
+    "base": {
+     "calendar": "cal_none",
+     "unit": "day",
+     "count": 1
+    },
+    "start": "ev_birth"
+   }
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "rationale": "Two of one woman, one calm and one angry",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "dawn",
+      "of": "day",
+      "from": 3,
+      "to": 8
+     },
+     {
+      "name": "morning",
+      "of": "day",
+      "from": 7,
+      "to": 10
+     },
+     {
+      "name": "dusk",
+      "of": "day",
+      "from": 17,
+      "to": 19
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "ev_born",
+    "time": {
+     "at": {
+      "day": 0,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara"
+     },
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "stage": "ev_born",
+      "key": "mood",
+      "value": "calm"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_go",
+    "summary": "ev_go",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "ends": true,
+      "stage": "ev_born"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_come",
+    "summary": "ev_come",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mara",
+      "from": "ev_go"
+     },
+     {
+      "kind": "attribute",
+      "entity": "mara",
+      "stage": "ev_come",
+      "key": "mood",
+      "value": "angry"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_first",
+    "summary": "ev_first",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 12
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_last",
+    "summary": "ev_last",
+    "time": {
+     "at": {
+      "day": 7,
+      "hour": 12
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dawn",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "calm"
+      },
+      "at": [
+       {
+        "after": "ev_first"
+       },
+       {
+        "before": "ev_last"
+       },
+       {
+        "part": "dawn"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dusk",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mara",
+       "key": "mood",
+       "value": "angry"
+      },
+      "at": [
+       {
+        "after": "ev_first"
+       },
+       {
+        "before": "ev_last"
+       },
+       {
+        "part": "dusk"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

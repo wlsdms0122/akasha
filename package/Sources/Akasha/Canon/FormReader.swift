@@ -219,9 +219,8 @@ final class FormReader {
         }
     }
     
-    /// A date's or a span's JSON form where no calendar holds it: an object whose values are integers, but an id
-    /// under `calendar` and, where `era` is allowed, a date's, a string under `era`. Holding it to its calendar's units
-    /// is `CalendarConformance`'s.
+    /// An object a date or a span is, with an id under `calendar` and, where `era` is allowed, a date's, a string under
+    /// `era`. Holding its other members to its calendar's units is `CalendarConformance`'s.
     func calendarObject(_ field: Field?, era allowsEra: Bool) -> JSONObject? {
         guard let field else { return nil }
         guard case let .object(object) = field.value else {
@@ -240,7 +239,7 @@ final class FormReader {
                 _ = string(value)
                 
             default:
-                _ = integer(value)
+                continue
             }
         }
         guard problemCount == start else { return nil }

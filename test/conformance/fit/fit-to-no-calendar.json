@@ -1,0 +1,8 @@
+{
+ "event": "ev_meet",
+ "point": "end",
+ "to": {
+  "calendar": "ev_meet",
+  "year": 1
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "rationale": "Two stops of one stage",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_ends",
+    "summary": "ev_ivo_ends",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "ends": true
+     },
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -20,41 +20,58 @@ struct SharedStageReader {
     
     // MARK: - Public
     /// The constraints that `rule` binds: its node is true, each pick read so far meets it, and no instant of its
-    /// window has every choice of the stages ruled out by it and the rules before it related to it. A rule before it is
-    /// not read together with it where both windows are unions, or the choices pass the `stage_choices` limit, which is
-    /// then recorded (`apart(_:from:reading:)`).
+    /// window has every choice of the stages ruled out by it and the rules before it related to it: by those whose
+    /// windows are no unions wherever they hold the instant, and by those of each set of the other windows at the
+    /// instants the set shares. `.unknown` where the choices or the sets pass the `stage_choices` limit, which is then
+    /// recorded, and where what a set rules out is not read (`unknown(_:over:reading:pickedOutside:)`).
     func constraints(binding rule: WindowRule) -> [DefinitionalForm] {
         let made = map.binding(rule)
         let related = Self.related(to: rule, among: made.earlier)
         var forms = [DefinitionalForm(ChoiceTable.truth(of: rule.truth, isNegated: false))] + made.met
         let pickedOutside = Set(([rule] + related.rules).filter(\.isPickedOutside).flatMap(\.entities))
-        guard let choices = choices(of: related.entities, pickedOutside: pickedOutside) else {
+        let joined = [rule] + related.rules.filter { $0.moment == rule.moment || $0.window.unions == nil }
+        let apart = Self.groups(of: related.rules.filter { $0.moment != rule.moment && $0.window.unions != nil })
+        guard
+            let choices = choices(of: related.entities, pickedOutside: pickedOutside),
+            ResourceLimits.current.allows(1 << min(apart.count, Int.bitWidth - 2), within: .stageChoices)
+        else {
             return forms + [DefinitionalForm(.unknown)]
         }
         
-        let joined = [rule] + related.rules.filter { $0.moment == rule.moment || $0.window.unions == nil }
-        forms += missing(choices, by: joined, over: rule)
-        for earlier in joined.dropFirst() where !earlier.unplaced.isEmpty {
-            guard rule.moment == earlier.moment || rule.window.unions == nil else {
-                forms.append(apart(earlier, from: rule, reading: related.entities, pickedOutside: pickedOutside))
-                continue
-            }
-            
-            forms += unplaced(choices, by: joined, over: earlier).map { earlier.unbound.or($0) }
+        forms.append(missing(choices, by: joined, within: rule.window, of: [rule.moment], binding: rule))
+        for read in joined where !read.unplaced.isEmpty {
+            forms += read.moment == rule.moment || rule.window.unions == nil
+                ? unplaced(choices, by: joined, of: read, binding: rule)
+                : [unknown([rule, read], over: rule, reading: related.entities, pickedOutside: pickedOutside)]
         }
-        for earlier in related.rules where !joined.contains(where: { $0.truth == earlier.truth }) {
-            guard rule.window.unions == nil else {
-                forms.append(apart(earlier, from: rule, reading: related.entities, pickedOutside: pickedOutside))
-                continue
-            }
-            
-            forms += missing(choices, by: joined + [earlier], over: earlier).map { earlier.unbound.or($0) }
+        for mask in 1..<(1 << apart.count) {
+            let groups = apart.indices.filter { mask & (1 << $0) != 0 }.map { apart[$0] }
+            forms += missing(
+                choices,
+                by: joined,
+                and: groups,
+                binding: rule,
+                reading: related.entities,
+                pickedOutside: pickedOutside
+            )
         }
         
         return forms
     }
     
     // MARK: - Private
+    /// The rules by the moment their windows are of, in the order made.
+    private static func groups(of rules: [WindowRule]) -> [[WindowRule]] {
+        rules.reduce(into: []) { groups, rule in
+            guard let index = groups.firstIndex(where: { $0[0].moment == rule.moment }) else {
+                groups.append([rule])
+                return
+            }
+            
+            groups[index].append(rule)
+        }
+    }
+    
     /// The rules that read an entity `rule` reads, or one a rule so related does, and every entity they and it read, in
     /// ascending code point order.
     private static func related(
@@ -92,38 +109,83 @@ struct SharedStageReader {
         }
     }
     
-    /// Where no instant of `base`'s window has each of `choices` ruled out by `rules`.
+    /// Where no instant of `window`, the instants the windows of `moments` share, has each of `choices` ruled out by
+    /// `rules`, `rule` the one bound.
     private func missing(
         _ choices: [[String: StageMeaning]],
         by rules: [WindowRule],
-        over base: WindowRule
-    ) -> [DefinitionalForm] {
-        let set = ruledOut(choices, by: rules, over: base, isPlaced: true)
-        
-        return [base.window.missing(set, reader: reader)] + unplaced(choices, by: rules, over: base)
+        within window: StageWindow,
+        of moments: [Moment],
+        binding rule: WindowRule
+    ) -> DefinitionalForm {
+        window.missing(
+            ruledOut(choices, by: rules, within: moments, binding: rule, isPlaced: true),
+            reader: reader
+        )
     }
     
-    /// Where, in each stage in which `base`'s proposition holds at instants not known in world time, it fails at every
-    /// instant of the window at which each choice of another stage is ruled out.
+    /// Where, in each stage in which the proposition of `read`, one of `rules`, holds at instants not known in world
+    /// time, it fails at every instant of its window at which each choice of another stage is ruled out. Each window of
+    /// the others is no union or is its own.
     private func unplaced(
         _ choices: [[String: StageMeaning]],
         by rules: [WindowRule],
-        over base: WindowRule
+        of read: WindowRule,
+        binding rule: WindowRule
     ) -> [DefinitionalForm] {
-        base.unplaced.flatMap { key, missed in
-            missed(ruledOut(choices.filter { $0[key.entity] != .held(key) }, by: rules, over: base, isPlaced: false))
+        read.unplaced.flatMap { key, missed in
+            let others = choices.filter { $0[key.entity] != .held(key) }
+            let set = ruledOut(others, by: rules, within: [read.moment], binding: rule, isPlaced: false)
+            
+            return missed(set).map { read.truth == rule.truth ? $0 : read.unbound.or($0) }
         }
     }
     
-    /// The instants at which each of `choices` is ruled out, read among the instants of `base`'s window: a stage it
-    /// picks as holding the instant does not, one of an entity it picks none so of does, the stage it picks out of
+    /// Where no instant the windows of `groups` share, and `rule`'s where it is a union, has each of `choices` ruled
+    /// out by `joined` and every rule of `groups`.
+    private func missing(
+        _ choices: [[String: StageMeaning]],
+        by joined: [WindowRule],
+        and groups: [[WindowRule]],
+        binding rule: WindowRule,
+        reading entities: [String],
+        pickedOutside: Set<String>
+    ) -> [DefinitionalForm] {
+        let unions = (rule.window.unions == nil ? [] : [rule]) + groups.map { $0[0] }
+        let rules = joined + groups.flatMap { $0 }
+        var window: StageWindow? = unions[0].window
+        for other in unions.dropFirst() {
+            window = window.flatMap { reader.intersection(of: $0, other.window) }
+        }
+        guard let window else {
+            return [unknown(rules, over: unions[0], reading: entities, pickedOutside: pickedOutside)]
+        }
+        
+        let definitions = window.definitions.isEmpty ? [] : [TimeConstraint(window.definitions)]
+        var forms = [
+            missing(choices, by: rules, within: window, of: unions.map(\.moment), binding: rule),
+            DefinitionalForm(.always, definitions: definitions)
+        ]
+        // What such a stage holds is read over the window of its own rule alone, so with no other union.
+        for read in rules where !read.unplaced.isEmpty {
+            forms += unions.count == 1 && read.moment == unions[0].moment
+                ? unplaced(choices, by: rules, of: read, binding: rule)
+                : [unknown(rules, over: unions[0], reading: entities, pickedOutside: pickedOutside)]
+        }
+        
+        return forms
+    }
+    
+    /// The instants at which each of `choices` is ruled out, read among those the windows of `moments` share: a stage
+    /// it picks as holding the instant does not, one of an entity it picks none so of does, the stage it picks out of
     /// world time is not read there, or the proposition of one of `rules` that binds holds there in the stages picked.
     /// In a stage where the instants it holds at are not known in world time, it holds at none where `isPlaced`, as
-    /// `unplaced(_:by:over:)` reads that stage, and else may.
+    /// `unplaced(_:by:of:binding:)` reads that stage, and else may.
     private func ruledOut(
         _ choices: [[String: StageMeaning]],
         by rules: [WindowRule],
-        over base: WindowRule,
+        within moments: [Moment],
+        binding rule: WindowRule,
         isPlaced: Bool
     ) -> InstantSet {
         let entities = Set(rules.flatMap(\.entities)).sorted()
@@ -147,8 +209,8 @@ struct SharedStageReader {
             }
             
             return .any(unheld + [.all(indices.map { index in
-                .any(unread(choices[index], of: entities) + rules.map { rule in
-                    held(rule, in: choices[index], over: base, isPlaced: isPlaced)
+                .any(unread(choices[index], of: entities) + rules.map { read in
+                    held(read, in: choices[index], within: moments, binding: rule, isPlaced: isPlaced)
                 })
             })])
         })
@@ -164,37 +226,37 @@ struct SharedStageReader {
         }
     }
     
-    /// The instants at which the proposition of `rule` holds in the stages picked, where the rule binds, read among the
-    /// instants of `base`'s window as `ruledOut(_:by:over:isPlaced:)` reads them.
+    /// The instants at which the proposition of `read` holds in the stages picked, where that rule binds, as `rule`
+    /// does, read among those the windows of `moments` share, as `ruledOut(_:by:within:binding:isPlaced:)` does.
     private func held(
-        _ rule: WindowRule,
+        _ read: WindowRule,
         in choice: [String: StageMeaning],
-        over base: WindowRule,
+        within moments: [Moment],
+        binding rule: WindowRule,
         isPlaced: Bool
     ) -> InstantSet {
-        let isKnown = isPlaced || !rule.unplaced.contains { choice[$0.key.entity] == .held($0.key) }
-        let held = isKnown ? rule.held(choice) : .any([
-            rule.held(choice),
+        let isKnown = isPlaced || !read.unplaced.contains { choice[$0.key.entity] == .held($0.key) }
+        let held = isKnown ? read.held(choice) : .any([
+            read.held(choice),
             .condition(holds: .unknown, fails: .unknown)
         ])
-        guard rule.truth != base.truth else { return held }
+        let bound = read.truth == rule.truth ? [] : [InstantSet(whereTrue: read.truth)]
         
-        let bound = InstantSet(whereTrue: rule.truth)
-        
-        return .all([held, bound] + (rule.moment == base.moment ? [] : [within(rule.window)]))
+        return .all([held] + bound + (moments.contains(read.moment) ? [] : [within(read.window)]))
     }
     
-    /// Where `earlier` does not bind, or no instant of `rule`'s window has two stages a reference to one of `entities`
-    /// may mean, so that no history chooses; `.unknown` elsewhere.
-    private func apart(
-        _ earlier: WindowRule,
-        from rule: WindowRule,
+    /// Where some of `rules` do not bind, or no instant of the window of `read`, one of them, has two stages a
+    /// reference to one of `entities` may mean, so that no history chooses; `.unknown` elsewhere.
+    private func unknown(
+        _ rules: [WindowRule],
+        over read: WindowRule,
         reading entities: [String],
         pickedOutside: Set<String>
     ) -> DefinitionalForm {
         let shared = InstantSet.any(entities.map(overlap) + entities.filter(pickedOutside.contains).map(outsideOverlap))
         
-        return earlier.unbound.or(rule.window.missing(shared, reader: reader)).or(DefinitionalForm(.unknown))
+        return rules.reduce(read.window.missing(shared, reader: reader)) { $0.or($1.unbound) }
+            .or(DefinitionalForm(.unknown))
     }
     
     /// The instants two stages of the entity hold.

@@ -18,12 +18,14 @@ enum CalendarValue: Equatable {
     case form(TimeForm, at: JSONPointer, isOrigin: Bool)
     /// An `age` proposition, whose integer counts the first unit of a calendar.
     case age(at: JSONPointer)
+    /// The `start` of a cycle, a date the calendar it is in holds itself.
+    case cycleStart(at: JSONPointer)
     
     /// The pointers of the values in it that need the reference calendar: its dates, spans, part lists and `age`
     /// propositions. A form's span is a value of its own, so an `after` or a `before` form gives its part list alone.
     var calendarPointers: [JSONPointer] {
         switch self {
-        case let .date(_, pointer, _), let .span(_, pointer), let .age(pointer):
+        case let .date(_, pointer, _), let .span(_, pointer), let .age(pointer), let .cycleStart(pointer):
             return [pointer]
             
         case let .form(.at(_, part), pointer, _):

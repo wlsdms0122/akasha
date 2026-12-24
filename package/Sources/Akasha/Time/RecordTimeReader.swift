@@ -314,10 +314,9 @@ struct RecordTimeReader {
         choices.reading(in: branch).choices
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`; `.unknown` where it is
-    /// not read.
-    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
-        map.reading(stageReaders[branch]?.stopping(entity, at: event, as: key) ?? .unknown)
+    /// Where the stop is that of the stage `key`, read in `branch`; `.unknown` where it is not read.
+    func stopping(_ stop: StageStop, as key: StageKey, in branch: String?) -> TimeConstraint {
+        map.reading(stageReaders[branch]?.stopping(stop, as: key) ?? .unknown)
     }
     
     // MARK: - Private

@@ -1,0 +1,88 @@
+{
+ "rationale": "Every fault of the shape phase is listed, whatever else is at fault",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "name": 7
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "Oda",
+    "kinds": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "ev_a",
+    "place": 3,
+    "time": {
+     "at": {
+      "year": "one",
+      "month": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_b",
+    "summary": "ev_b",
+    "weight": 1,
+    "time": {
+     "at": {
+      "year": 1,
+      "moon": "full"
+     },
+     "late": true
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_c",
+    "summary": "ev_c",
+    "duration": {
+     "year": 1.5,
+     "moon": "full"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "time": {
+     "at": {
+      "moon": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_d",
+    "summary": "ev_d",
+    "time": {
+     "at": {
+      "calendar": "cal_none",
+      "moon": "full"
+     }
+    }
+   }
+  }
+ ]
+}

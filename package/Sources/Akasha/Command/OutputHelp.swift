@@ -79,9 +79,9 @@ enum OutputHelp {
             + #"records it names; "not-in-canon": a truth item names an id the world does not hold, or a record "#
             + "not of the type or kind its field requires.",
         #"  <lapse> is {"range": <range> | null, "truth": <truth>}: the point where what an effect with lasts "#
-            + "starts runs out, for one thing it stops: range its range over the histories in which it happens, null "
-            + #"where in none, and truth "true" where it happens in every history, "false" in none, "open" "#
-            + "otherwise.",
+            + "starts runs out, for one thing it stops: range its range over the histories in which the effect's "
+            + #"stage reaches it, null where in none, and truth "true" where it stops the thing in every history, "#
+            + #""false" in none, "open" otherwise."#,
         "  <record>, <id>, <date>, <span>, <anchor>, <fluent>, <proposition> and <participant> are the forms akasha "
             + "help apply gives.",
         "  A list is in ascending code point order of its entries' first field, or of the entries where they are "

@@ -1,0 +1,58 @@
+{
+ "rationale": "Two starts in one event",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_parts",
+    "summary": "ev_ivo_parts",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ivo_wakes",
+    "summary": "ev_ivo_wakes",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "from": "ev_ivo_parts"
+     },
+     {
+      "kind": "exists",
+      "entity": "ivo",
+      "from": "ev_ivo_parts"
+     }
+    ]
+   }
+  }
+ ]
+}

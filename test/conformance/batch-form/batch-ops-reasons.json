@@ -38,14 +38,14 @@
   "op": 5,
   "id": null,
   "file": null,
-  "field": "/record/id",
-  "problem": "missing"
+  "field": "/record",
+  "problem": "form"
  },
  {
   "op": 6,
   "id": null,
   "file": null,
-  "field": "/record/id",
+  "field": "/record",
   "problem": "form"
  },
  {

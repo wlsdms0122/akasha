@@ -14,6 +14,8 @@ struct StageGraphTests {
     private static let half = StageKey(entity: "tova", start: "ev_a")
     private static let other = StageKey(entity: "tova", start: "ev_b")
     private static let later = StageKey(entity: "tova", start: "ev_c")
+    private static let parting = StageStop(event: "ev_part", effect: 0)
+    private static let going = StageStop(event: "ev_gone", effect: 0)
     
     // MARK: - Initializer
     // MARK: - Test
@@ -30,7 +32,7 @@ struct StageGraphTests {
         for stage in [Self.half, Self.other] {
             let found = lines.first { $0.stages[nil]?.contains(stage) == true }
             #expect(found?.stages[nil] == [Self.born, stage, Self.later])
-            #expect(found?.choices == [["ev_gone": stage]])
+            #expect(found?.choices == [[Self.going: stage]])
         }
     }
     
@@ -45,7 +47,7 @@ struct StageGraphTests {
         // Then
         #expect(lines.count == 1)
         #expect(lines.first?.stages[nil] == [Self.born, Self.half, Self.other, Self.later])
-        #expect(lines.first?.choices == [["ev_gone": Self.half], ["ev_gone": Self.other]])
+        #expect(lines.first?.choices == [[Self.going: Self.half], [Self.going: Self.other]])
     }
     
     // MARK: - Public
@@ -55,8 +57,8 @@ struct StageGraphTests {
         StageGraph(
             stages: [Self.born, Self.half, Self.other, Self.later],
             branches: [nil],
-            froms: [Self.half: ["ev_part"], Self.other: ["ev_part"], Self.later: ["ev_gone"]],
-            candidates: ["ev_part": [Self.born], "ev_gone": [Self.half, Self.other]],
+            froms: [Self.half: [Self.parting], Self.other: [Self.parting], Self.later: [Self.going]],
+            candidates: [Self.parting: [Self.born], Self.going: [Self.half, Self.other]],
             holders: ["ev_born": [nil], "ev_part": [nil], "ev_a": [nil], "ev_b": [nil], "ev_gone": [nil], "ev_c": [nil]]
         )
     }

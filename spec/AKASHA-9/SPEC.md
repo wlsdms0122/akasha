@@ -42,7 +42,7 @@ The phases of [AKASHA-1](../AKASHA-1/SPEC.md) read branches so:
 
 | phase | in a world with branches |
 |---|---|
-| `shape` | each count the live set gives per entity, at most one start of a first stage ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)), is counted in each branch over the records that hold there, and its reason names the branch |
+| `shape` | each count the live set gives per entity, at most one start of a first stage and at most one start in one event ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)), is counted in each branch over the records that hold there, and its reason names the branch |
 | `reference` | as in one course, and a `from` as Stages across branches gives |
 | `time` | one placement meets the time constraints of every branch at once, so a branch that can have no history leaves none; a reason lists the branches its record holds in |
 | `checks` | each check runs in each branch, over the records that hold there and the stages read there, and its reason names the branch it fails in |

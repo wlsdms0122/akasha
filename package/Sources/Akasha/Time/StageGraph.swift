@@ -11,17 +11,16 @@ struct StageGraph {
     // MARK: - Property
     /// By branch and then stage, the lines of the stage's reading there, each with the choices that give it: by stop
     /// with more than one candidate, the stage it belongs to. Absent where they are not known.
-    let lines: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]]
+    let lines: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[StageStop: StageKey]])]]]
     
     // MARK: - Initializer
-    /// `stages` are the entity's stages, `froms` by later stage the events of the stops its start is `from`,
-    /// `candidates` by the event of each stop of the entity the stages it may belong to, and `holders` by event the
-    /// branches it holds in.
+    /// `stages` are the entity's stages, `froms` by later stage the stops its start is `from`, `candidates` by
+    /// stop of the entity the stages it may belong to, and `holders` by event the branches it holds in.
     init(
         stages: [StageKey],
         branches: [String?],
-        froms: [StageKey: [String]],
-        candidates: [String: [StageKey]],
+        froms: [StageKey: [StageStop]],
+        candidates: [StageStop: [StageKey]],
         holders: [String: [String?]]
     ) {
         var readings: [(branch: String?, key: StageKey)] = []
@@ -31,11 +30,11 @@ struct StageGraph {
             }
         }
         // By reading, the stops its start is `from`, each with the branch it is read in.
-        var continued: [[(stop: String, branch: String?)]] = []
+        var continued: [[(stop: StageStop, branch: String?)]] = []
         for reading in readings {
-            var stops: [(stop: String, branch: String?)] = []
+            var stops: [(stop: StageStop, branch: String?)] = []
             for stop in froms[reading.key] ?? [] {
-                let held = holders[stop] ?? []
+                let held = holders[stop.event] ?? []
                 if held.contains(reading.branch) {
                     stops.append((stop: stop, branch: reading.branch))
                 } else if held.count == 1 {
@@ -60,10 +59,10 @@ struct StageGraph {
             }
         }
         
-        var found: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[String: StageKey]])]]] = [:]
+        var found: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[StageStop: StageKey]])]]] = [:]
         for choice in 0..<count {
             var chosen = candidates.compactMapValues { $0.count == 1 ? $0[0] : nil }
-            var way: [String: StageKey] = [:]
+            var way: [StageStop: StageKey] = [:]
             var rest = choice
             for (stop, stages) in open {
                 way[stop] = stages[rest % stages.count]
@@ -95,12 +94,12 @@ struct StageGraph {
     // MARK: - Public
     // MARK: - Private
     /// Whether two stops that hold in a shared branch belong to one stage.
-    private static func holdsTwoStops(_ chosen: [String: StageKey], holders: [String: [String?]]) -> Bool {
+    private static func holdsTwoStops(_ chosen: [StageStop: StageKey], holders: [String: [String?]]) -> Bool {
         let stops = chosen.sorted { $0.key < $1.key }
         for (index, stop) in stops.enumerated() {
-            let held = holders[stop.key] ?? []
+            let held = holders[stop.key.event] ?? []
             for other in stops[(index + 1)...] where other.value == stop.value {
-                if holders[other.key]?.contains(where: { held.contains($0) }) == true {
+                if holders[other.key.event]?.contains(where: { held.contains($0) }) == true {
                     return true
                 }
             }
@@ -113,8 +112,8 @@ struct StageGraph {
     /// itself or continues a stop no stage is chosen for.
     private static func lines(
         of readings: [(branch: String?, key: StageKey)],
-        continued: [[(stop: String, branch: String?)]],
-        chosen: [String: StageKey]
+        continued: [[(stop: StageStop, branch: String?)]],
+        chosen: [StageStop: StageKey]
     ) -> [String?: [StageKey: [String?: Set<StageKey>]]]? {
         var numbers: [String?: [StageKey: Int]] = [:]
         for (index, reading) in readings.enumerated() {

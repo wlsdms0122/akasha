@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "up-by-door.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "up-by-lift.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "up-by-lift-reasons.json", "limits_reached": []},
+  {"batch": "towed-out.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "towed-out-reasons.json", "limits_reached": []},
+  {"batch": "in-both.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "in-both-reasons.json", "limits_reached": []}
+ ]
+}

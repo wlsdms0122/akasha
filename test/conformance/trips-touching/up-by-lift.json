@@ -1,0 +1,30 @@
+{
+ "rationale": "Mira is in the tower the moment she leaves the cellar, by the lift",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_up",
+    "summary": "ev_up",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mira",
+      "place": "tower",
+      "means": "lift"
+     }
+    ]
+   }
+  }
+ ]
+}
