@@ -17,6 +17,14 @@ struct ContainmentReader {
     let definitions: TruthDefinitions
     /// The anchor whose point is the instant, where the reading reads at one.
     private let anchor: TimePoint?
+    /// Where given, it reads the links alone, and the place it names and those in it are in none.
+    private let leaver: String?
+    
+    /// Whether it reads by the links alone: each place in the place its `within` or a stay that holds the instant puts
+    /// it in, and in none its position alone does.
+    var isLinked: Bool {
+        leaver != nil
+    }
     
     // MARK: - Initializer
     init(
@@ -24,13 +32,15 @@ struct ContainmentReader {
         whereabouts: WhereaboutsReader,
         containment: PlaceContainment,
         anchor: TimePoint?,
-        definitions: TruthDefinitions
+        definitions: TruthDefinitions,
+        leaver: String? = nil
     ) {
         self.node = node
         self.whereabouts = whereabouts
         self.containment = containment
         self.anchor = anchor
         self.definitions = definitions
+        self.leaver = leaver
     }
     
     // MARK: - Public
@@ -94,6 +104,18 @@ struct ContainmentReader {
         )
     }
     
+    /// A reader of the links at the same instant, by which `leaver` and what is in it, going along, are in no place.
+    func linking(without leaver: String) -> ContainmentReader {
+        ContainmentReader(
+            node: node,
+            whereabouts: whereabouts,
+            containment: containment,
+            anchor: anchor,
+            definitions: definitions,
+            leaver: leaver
+        )
+    }
+    
     /// Where the position `position` names is a place `place` contains at the instant, or, negated, where it is not
     /// one. The places `excluded` contains with no mover between are out: no history puts a place inside itself, and
     /// one a mover on the way puts there is ruled out by the ranks (`WhereaboutsReader.ranked(_:of:at:)`).
@@ -141,7 +163,11 @@ struct ContainmentReader {
     /// Where `located` of the mover at `place` holds at the instant, or fails: a node for each polarity, standing for
     /// the mover's reading one mover further up.
     private func moving(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
-        definitions.truth(named: [place, mover, isNegated ? "failing" : "holding", String(node)]) {
+        guard mover != leaver else { return isNegated ? .always : .never }
+        
+        let polarity = (isLinked ? "linked " : "") + (isNegated ? "failing" : "holding")
+        
+        return definitions.truth(named: [place, mover, polarity, String(node), leaver ?? ""]) {
             whereabouts.placing(mover, in: place, within: self, isNegated: isNegated)
         }
     }

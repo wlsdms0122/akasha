@@ -4,15 +4,15 @@
 //
 
 /// The routes a trip may take in the histories where `condition` holds: `taken` it may take, and `undecided` it may or
-/// may not, by their indices in `TravelTime.routes`.
+/// may not.
 struct TripRoutes {
     // MARK: - Property
     let condition: TimeConstraint
-    let taken: [Int]
-    let undecided: [Int]
+    let taken: [TripRoute]
+    let undecided: [TripRoute]
     
     // MARK: - Initializer
-    init(condition: TimeConstraint, taken: [Int], undecided: [Int]) {
+    init(condition: TimeConstraint, taken: [TripRoute], undecided: [TripRoute]) {
         self.condition = condition
         self.taken = taken
         self.undecided = undecided

@@ -3,11 +3,11 @@
 //  Akasha
 //
 
-/// The travel time of a trip between two places: the least `travel` of the general routes that serve it, and for a trip
-/// with a means the greater of that and the least `travel` of the routes with that means that serve it, where either
-/// exists; 0 where one place contains the other. A time is a least bound on how long the trip lasts, strict where no
-/// trip lasts exactly that long. A trip is served only by the routes that hold in the branch read in, the world's first
-/// unless `reading(in:)` gives another.
+/// The travel time of a trip between two places: the least `travel` of the general routes that lead on it, where one of
+/// them bounds it, and for a trip with a means the greater of that and the least of the routes with that means, read
+/// alike, where either exists; 0 where one place contains the other. A time is a least bound on how long the trip
+/// lasts, strict where no trip lasts exactly that long. Only the routes that hold in the branch read in lead on a trip,
+/// the world's first unless `reading(in:)` gives another.
 struct TravelTime {
     // MARK: - Property
     private(set) var branch: String?
@@ -18,6 +18,8 @@ struct TravelTime {
     /// By route, the least its `travel` lasts.
     private let leasts: [Bound]
     let containment: PlaceContainment
+    /// The places of routes that move, or lie in one that does.
+    let movingEnds: [String]
     
     // MARK: - Initializer
     init(canon: Canon, containment: PlaceContainment, reader: TimeFormReader) {
@@ -33,6 +35,7 @@ struct TravelTime {
         self.ids = records.map(\.id)
         self.leasts = routes.map { reader.lasting($0.travel).least ?? Bound(0) }
         self.containment = containment
+        self.movingEnds = Set(routes.flatMap(\.places)).filter { !containment.isStatic($0) }
     }
     
     // MARK: - Public
@@ -49,21 +52,24 @@ struct TravelTime {
         containment.contains(place, other) || containment.contains(other, place)
     }
     
-    /// The indices of the routes that serve a trip between the two places, either way, in the branch read in: one of
-    /// the route's places contains the one and the other contains the other.
-    func serving(_ place: String, _ other: String) -> [Int] {
-        routes.indices.filter { index in
+    /// The routes that lead on a trip between the two places, either way, in the branch read in, where neither place
+    /// moves nor holds a place of a route that moves, but one that goes along with the trip and so lies in neither.
+    func leading(_ place: String, _ other: String) -> [TripRoute] {
+        func joins(_ ends: [String], by holds: (String, String) -> Bool) -> Bool {
+            holds(ends[0], place) && holds(ends[1], other) || holds(ends[1], place) && holds(ends[0], other)
+        }
+        
+        return routes.indices.compactMap { index in
             let ends = routes[index].places
-            guard routes[index].holds(in: branch) else { return false }
+            guard routes[index].holds(in: branch), joins(ends, by: { isLeading($0, to: $1) }) else { return nil }
             
-            return containment.contains(ends[0], place) && containment.contains(ends[1], other)
-                || containment.contains(ends[1], place) && containment.contains(ends[0], other)
+            return TripRoute(index: index, isBounding: takesNoTime(index) || joins(ends, by: containment.contains))
         }
     }
     
     /// Each set of routes a trip may take and each means it may have: the routes `routes` takes, with any of those it
     /// may or may not take, by each of `means`.
-    func choices(of routes: TripRoutes, means: [CodePointString?]) -> [(taken: [Int], means: CodePointString?)] {
+    func choices(of routes: TripRoutes, means: [CodePointString?]) -> [(taken: [TripRoute], means: CodePointString?)] {
         (0..<(1 << routes.undecided.count)).flatMap { mask in
             let chosen = routes.undecided.indices.filter { mask & (1 << $0) != 0 }.map { routes.undecided[$0] }
             
@@ -76,7 +82,7 @@ struct TravelTime {
     func time(
         between place: String,
         and other: String,
-        taking taken: [Int],
+        taking taken: [TripRoute],
         means: CodePointString?
     ) -> Bound? {
         guard !isNested(place, other) else { return Bound(0) }
@@ -86,7 +92,7 @@ struct TravelTime {
     
     /// The travel time of a trip between two places neither of which contains the other, that may take the routes
     /// `taken`, by `means`; `nil` where there is none.
-    func time(taking taken: [Int], means: CodePointString?) -> Bound? {
+    func time(taking taken: [TripRoute], means: CodePointString?) -> Bound? {
         let kinds = leastTravel(of: taken, means: means)
         guard let general = kinds.general else { return kinds.byMeans }
         guard let byMeans = kinds.byMeans else { return general }
@@ -101,19 +107,9 @@ struct TravelTime {
         time.map { Bound($0.value, isStrict: !$0.isStrict) } ?? Bound(0)
     }
     
-    /// The least id of the routes that give the travel time of a trip between two places neither of which contains
-    /// the other, that may take the routes `taken`, by `means`; `nil` where it has none.
-    func route(taking taken: [Int], means: CodePointString?) -> String? {
-        guard let time = time(taking: taken, means: means) else { return nil }
-        
-        let kinds = leastTravel(of: taken, means: means)
-        let giving = taken.filter { index in
-            guard leasts[index] == time else { return false }
-            
-            return routes[index].means == nil ? kinds.general == time : kinds.byMeans == time
-        }
-        
-        return giving.min().map { ids[$0] }
+    /// Whether the route at `index` of `routes` may be taken in no time, so it leaves no two places apart.
+    func takesNoTime(_ index: Int) -> Bool {
+        reach(of: leasts[index]).isTighter(than: Bound(0))
     }
     
     /// The least the route at `index` of `routes` lasts.
@@ -121,20 +117,22 @@ struct TravelTime {
         leasts[index]
     }
     
-    /// Of the routes at `indices`, the general one with the least `travel` and, for each means, the one with it, the
-    /// least id where several tie. A trip that may take any of them has no weaker travel time than with these alone or
-    /// none of them, since each kind's least alone counts.
-    func fastest(of indices: [Int]) -> [Int] {
-        var fastest: [CodePointString?: Int] = [:]
-        for index in indices.sorted() {
-            let least = leasts[index]
-            let means = routes[index].means
-            if let kept = fastest[means], !isBelow(least, leasts[kept]) { continue }
+    /// Of `led`, the general route with the least `travel` and, for each means, the one with it, of those that bound
+    /// the trip and of those that do not, the least id where several tie. A trip that may take any of them has no
+    /// weaker travel time than with some of these alone, since each kind's least alone counts, where one bounds it.
+    func fastest(of led: [TripRoute]) -> [TripRoute] {
+        [true, false].flatMap { isBounding in
+            var fastest: [CodePointString?: Int] = [:]
+            for index in led.filter({ $0.isBounding == isBounding }).map(\.index).sorted() {
+                let least = leasts[index]
+                let means = routes[index].means
+                if let kept = fastest[means], !isBelow(least, leasts[kept]) { continue }
+                
+                fastest[means] = index
+            }
             
-            fastest[means] = index
+            return fastest.values.sorted().map { TripRoute(index: $0, isBounding: isBounding) }
         }
-        
-        return Array(fastest.values).sorted()
     }
     
     /// Whether a trip may last less under `least` than under `other`.
@@ -143,23 +141,24 @@ struct TravelTime {
     }
     
     // MARK: - Private
-    /// The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none is.
-    private func leastTravel(
-        of taken: [Int],
-        means: CodePointString?
-    ) -> (general: Bound?, byMeans: Bound?) {
-        var general: Bound?
-        var byMeans: Bound?
-        for index in taken {
-            let least = leasts[index]
-            if routes[index].means == nil {
-                general = general.map { isBelow(least, $0) ? least : $0 } ?? least
-            } else if means != nil, routes[index].means == means {
-                byMeans = byMeans.map { isBelow(least, $0) ? least : $0 } ?? least
-            }
-        }
-        
-        return (general: general, byMeans: byMeans)
+    /// Whether `end` contains the place, or lies in it at every instant.
+    private func isLeading(_ end: String, to place: String) -> Bool {
+        containment.contains(end, place) || containment.isStatic(end) && containment.contains(place, end)
     }
     
+    /// The least `travel` of the general routes among `taken`, and of those with `means`; each `nil` where none of its
+    /// kind bounds the trip.
+    private func leastTravel(
+        of taken: [TripRoute],
+        means: CodePointString?
+    ) -> (general: Bound?, byMeans: Bound?) {
+        func least(ofKind kind: CodePointString?) -> Bound? {
+            let routes = taken.filter { routes[$0.index].means == kind }
+            guard routes.contains(where: \.isBounding) else { return nil }
+            
+            return routes.map { leasts[$0.index] }.min { isBelow($0, $1) }
+        }
+        
+        return (general: least(ofKind: nil), byMeans: means.flatMap { least(ofKind: $0) })
+    }
 }
