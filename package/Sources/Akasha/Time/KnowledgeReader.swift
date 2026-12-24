@@ -979,6 +979,7 @@ struct KnowledgeReader {
             _ kind: KnowingKind,
             _ reference: EventReference,
             at node: Int,
+            on line: [String?: Set<StageKey>],
             given: DefinitionalForm = DefinitionalForm(.always),
             absent: DefinitionalForm = DefinitionalForm(.never),
             source: RecordValue? = nil,
@@ -1011,7 +1012,7 @@ struct KnowledgeReader {
             where participant.entity == entity && participant.knows {
                 let reference = EventReference(participant, at: index, in: known, table: table)
                 let source = source(known, field: "participants", index: index)
-                guard note(.start, reference, at: reference.from, source: source) else { return nil }
+                guard note(.start, reference, at: reference.from, on: line, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -1042,6 +1043,12 @@ struct KnowledgeReader {
                 else {
                     continue
                 }
+                
+                var branches = line
+                if case let (.selected, .event(known)) = (learning, knowledge) {
+                    // A selector picks among the events that hold in the branch it is read in.
+                    branches = line.filter { map.branches(of: known).contains($0.key) }
+                }
                 let field = JSONPointer().appending("effects").appending(index)
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
@@ -1052,6 +1059,7 @@ struct KnowledgeReader {
                             kind,
                             reference,
                             at: end,
+                            on: branches,
                             given: picked.given,
                             absent: picked.absent,
                             source: source,
@@ -1070,7 +1078,16 @@ struct KnowledgeReader {
                         from: start,
                         to: end
                     )
-                    guard note(.way, reference, at: start, given: picked.given, absent: picked.absent) else {
+                    guard
+                        note(
+                            .way,
+                            reference,
+                            at: start,
+                            on: branches,
+                            given: picked.given,
+                            absent: picked.absent
+                        )
+                    else {
                         return nil
                     }
                 }
@@ -1087,7 +1104,7 @@ struct KnowledgeReader {
                     from: start,
                     to: end
                 )
-                guard note(.way, reference, at: start) else { return nil }
+                guard note(.way, reference, at: start, on: line) else { return nil }
             }
         }
         
