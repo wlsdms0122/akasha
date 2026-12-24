@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// Where a released point can lie, decided by witnesses where the world holds more than differences.
+/// Where a released point can lie, decided by one search at a time.
 @Suite("Fit Reader Tests")
 struct FitReaderTests {
     // MARK: - Property
@@ -24,7 +24,7 @@ struct FitReaderTests {
     
     // MARK: - Initializer
     // MARK: - Test
-    @Test("one search decides the witness's stretch and leaves the rest of the outer bound undecided")
+    @Test("one search decides the stretch a placement lies in and leaves the rest undecided, naming its limit")
     func leavesRestUndecided() throws {
         // Given
         let canon = try fixture.canon(Self.fair)
@@ -34,15 +34,21 @@ struct FitReaderTests {
         
         // When
         let answer = ResourceLimits.$current.withValue(limits) {
-            sut.answer(within: DistanceRange(least: Bound(0), most: nil))
+            sut.answer(within: DistanceRange(least: Bound(0), most: Bound(Self.dayFour + 24)))
         }
         
         // Then
         let expected = FitAnswer(
-            stretches: [DistanceRange(least: Bound(Self.monthStart), most: Bound(Self.dayFour, isStrict: true))],
-            undecided: [DistanceRange(least: Bound(0), most: Bound(Self.monthStart, isStrict: true))]
+            stretches: CellSet([
+                DistanceRange(least: Bound(Self.monthStart), most: Bound(Self.dayFour, isStrict: true))
+            ]),
+            undecided: CellSet([
+                DistanceRange(least: Bound(0), most: Bound(Self.monthStart, isStrict: true)),
+                DistanceRange(least: Bound(Self.dayFour), most: Bound(Self.dayFour + 24))
+            ])
         )
         #expect(answer == expected)
+        #expect(limits.reached == [.fitSearches])
     }
     
     // MARK: - Public

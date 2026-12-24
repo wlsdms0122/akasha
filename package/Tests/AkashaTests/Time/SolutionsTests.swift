@@ -97,20 +97,6 @@ struct SolutionsTests {
         #expect(sut.solutions().isEmpty)
     }
     
-    @Test("a witness joins one placement of each component")
-    func witnessJoins() throws {
-        // Given
-        let sut = TimeNetwork(nodeCount: 3, constraints: [Self.first, Self.second])
-        
-        // When
-        let (outcome, placement) = sut.witness()
-        
-        // Then
-        let joined = try #require(placement)
-        #expect(outcome == .found)
-        #expect(joined.meets(Self.first) && joined.meets(Self.second))
-    }
-    
     @Test("a restriction across components joins them before it holds the solutions")
     func restrictionJoins() throws {
         // Given
