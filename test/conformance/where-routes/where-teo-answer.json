@@ -4,6 +4,11 @@
       "place": "hall",
       "stays": [],
       "truth": "true"
+    },
+    {
+      "place": "town",
+      "stays": [],
+      "truth": "true"
     }
   ]
 }

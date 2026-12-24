@@ -1,0 +1,16 @@
+[
+  {
+    "check": "travel",
+    "entity": "teo",
+    "gap": {
+      "strict": true,
+      "value": 4
+    },
+    "needed": 8,
+    "route": "rt_path",
+    "stays": [
+      "ev_in",
+      "ev_shore_later"
+    ]
+  }
+]

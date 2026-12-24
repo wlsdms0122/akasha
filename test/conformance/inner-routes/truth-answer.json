@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "label": "in the town five hours on, by the hall",
+      "truth": "open"
+    },
+    {
+      "label": "in the hall five hours on",
+      "truth": "open"
+    },
+    {
+      "label": "in the town an hour on",
+      "truth": "false"
+    },
+    {
+      "label": "in the hall an hour on",
+      "truth": "false"
+    },
+    {
+      "label": "in the village an hour on, which no route of its own bounds",
+      "truth": "open"
+    },
+    {
+      "label": "in the barn an hour on",
+      "truth": "false"
+    }
+  ]
+}

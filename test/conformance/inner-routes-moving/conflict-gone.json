@@ -1,0 +1,28 @@
+{
+ "rationale": "The ship is at sea, and the harbour is eight hours off",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "Teo is in the harbour",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 3
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "harbour"
+   }
+  }
+ ]
+}

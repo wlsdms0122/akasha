@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "label": "in the town five hours on, by the hall",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "town",
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "in the hall five hours on",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "hall",
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "in the town an hour on",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "town",
+     "at": "ev_dawn"
+    }
+   }
+  },
+  {
+   "label": "in the hall an hour on",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "hall",
+     "at": "ev_dawn"
+    }
+   }
+  },
+  {
+   "label": "in the village an hour on, which no route of its own bounds",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "village",
+     "at": "ev_dawn"
+    }
+   }
+  },
+  {
+   "label": "in the barn an hour on",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "barn",
+     "at": "ev_dawn"
+    }
+   }
+  }
+ ]
+}
