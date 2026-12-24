@@ -1,0 +1,19 @@
+{
+  "claims": [
+    {
+      "claim": "ev_lena_arrives/1",
+      "entity": "lena",
+      "stops": [
+        "ev_flood",
+        "ev_lena_crosses"
+      ],
+      "truth": "open"
+    },
+    {
+      "claim": "ev_lena_told/0",
+      "entity": "lena",
+      "stops": [],
+      "truth": "open"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+ "rationale": "a belief is given up on the line of the reading that holds it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "lena",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lena_born",
+    "summary": "Lena is born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lena"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lena_told",
+    "summary": "Lena is told that the river sleeps",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "lena",
+      "that": {
+       "text": "the river sleeps"
+      },
+      "stage": "ev_lena_born"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lena_crosses",
+    "summary": "Lena leaves for the other course, doubting",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lena",
+      "ends": true
+     },
+     {
+      "kind": "believes",
+      "entity": "lena",
+      "that": {
+       "text": "the river sleeps"
+      },
+      "ends": true
+     }
+    ],
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_lena_arrives",
+    "summary": "Lena arrives and believes the river sleeps",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "lena",
+      "from": "ev_lena_crosses"
+     },
+     {
+      "kind": "believes",
+      "entity": "lena",
+      "that": {
+       "text": "the river sleeps"
+      }
+     }
+    ],
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_flood",
+    "summary": "The river floods",
+    "time": {
+     "at": {
+      "day": 7,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "lena",
+      "that": {
+       "text": "the river sleeps"
+      },
+      "ends": true,
+      "stage": "ev_lena_arrives"
+     }
+    ],
+    "branches": [
+     "h1"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+  "claims": [
+    {
+      "claim": "ev_oren_told/0",
+      "entity": "oren",
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 5,
+            "hour": 0
+          },
+          "latest": {
+            "day": 6,
+            "hour": 0
+          }
+        },
+        "truth": "true"
+      },
+      "lasts": {
+        "day": 3
+      },
+      "stops": [],
+      "truth": "open"
+    },
+    {
+      "claim": "ev_oren_told/1",
+      "entity": "oren",
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 8,
+            "hour": 0
+          },
+          "latest": {
+            "day": 9,
+            "hour": 0
+          }
+        },
+        "truth": "open"
+      },
+      "lasts": {
+        "day": 6
+      },
+      "stops": [
+        "ev_oren_news"
+      ],
+      "truth": "open"
+    },
+    {
+      "claim": "ev_oren_told/2",
+      "entity": "oren",
+      "lapse": {
+        "range": {
+          "earliest": {
+            "day": 5,
+            "hour": 0
+          },
+          "latest": {
+            "day": 6,
+            "hour": 0
+          }
+        },
+        "truth": "false"
+      },
+      "lasts": {
+        "day": 3
+      },
+      "stops": [
+        "ev_oren_news"
+      ],
+      "truth": "open"
+    },
+    {
+      "claim": "ev_oren_told_again/0",
+      "entity": "oren",
+      "stops": [
+        "ev_oren_news"
+      ],
+      "truth": "open"
+    }
+  ]
+}
