@@ -1,0 +1,95 @@
+{
+  "age": [
+    {
+      "branch": "br_a",
+      "entity": "mara",
+      "event": "ev_wake",
+      "new": {
+        "least": 9,
+        "most": 9
+      },
+      "old": null,
+      "stage": null
+    }
+  ],
+  "fluent": [
+    {
+      "branch": "br_a",
+      "event": "ev_wake",
+      "holds": {
+        "at": "ev_wake",
+        "fluent": {
+          "entity": "mara",
+          "key": "mood",
+          "kind": "attribute",
+          "value": "calm"
+        }
+      },
+      "new": "true",
+      "old": null
+    },
+    {
+      "branch": "br_a",
+      "event": "ev_wake",
+      "holds": {
+        "knows": {
+          "at": "ev_wake",
+          "entity": "mara",
+          "event": "ev_feast"
+        }
+      },
+      "new": "true",
+      "old": null
+    },
+    {
+      "branch": "br_a",
+      "event": "ev_wake",
+      "holds": {
+        "knows": {
+          "at": "ev_wake",
+          "entity": "mara",
+          "event": "ev_trip"
+        }
+      },
+      "new": "true",
+      "old": null
+    },
+    {
+      "branch": "br_a",
+      "event": "ev_wake",
+      "holds": {
+        "knows": {
+          "at": "ev_wake",
+          "entity": "mara",
+          "event": "ev_wake"
+        }
+      },
+      "new": "true",
+      "old": null
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "deleted",
+      "id": "br_a"
+    },
+    {
+      "change": "deleted",
+      "id": "br_b"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/branches"
+        }
+      ],
+      "id": "ev_wake"
+    }
+  ],
+  "truth": []
+}

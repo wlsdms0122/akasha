@@ -1,0 +1,64 @@
+{
+ "rationale": "the feast and the trip are of br_a alone",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 5,
+      "day": 9
+     }
+    },
+    "branches": [
+     "br_a"
+    ],
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_trip",
+    "summary": "s",
+    "time": {
+     "at": {
+      "year": 6,
+      "day": 9
+     }
+    },
+    "branches": [
+     "br_a"
+    ],
+    "end": {
+     "at": {
+      "year": 9,
+      "day": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "at": {
+        "year": 8,
+        "day": 9
+       }
+      }
+     },
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

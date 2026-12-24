@@ -1,0 +1,141 @@
+{
+  "age": [
+    {
+      "branch": "br_b",
+      "entity": "mara",
+      "event": "ev_feast",
+      "new": null,
+      "old": {
+        "least": 4,
+        "most": 4
+      },
+      "stage": null
+    },
+    {
+      "branch": "br_b",
+      "entity": "orin",
+      "event": "ev_feast",
+      "new": null,
+      "old": {
+        "least": 6,
+        "most": 6
+      },
+      "stage": null
+    }
+  ],
+  "fluent": [
+    {
+      "branch": "br_b",
+      "event": "ev_feast",
+      "holds": {
+        "at": "ev_feast",
+        "fluent": {
+          "entity": "mara",
+          "key": "mood",
+          "kind": "attribute",
+          "value": "calm"
+        }
+      },
+      "new": null,
+      "old": "true"
+    },
+    {
+      "branch": "br_b",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "mara",
+          "event": "ev_feast"
+        }
+      },
+      "new": null,
+      "old": "true"
+    },
+    {
+      "branch": "br_b",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "mara",
+          "event": "ev_trip"
+        }
+      },
+      "new": null,
+      "old": "false"
+    },
+    {
+      "branch": "br_b",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "mara",
+          "event": "ev_wake"
+        }
+      },
+      "new": null,
+      "old": "false"
+    },
+    {
+      "branch": "br_a",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "orin",
+          "event": "ev_feast"
+        }
+      },
+      "new": "true",
+      "old": "open"
+    },
+    {
+      "branch": "br_b",
+      "event": "ev_trip",
+      "holds": {
+        "knows": {
+          "at": "ev_trip",
+          "entity": "mara",
+          "event": "ev_feast"
+        }
+      },
+      "new": "false",
+      "old": "true"
+    },
+    {
+      "branch": "br_b",
+      "event": "ev_wake",
+      "holds": {
+        "knows": {
+          "at": "ev_wake",
+          "entity": "mara",
+          "event": "ev_feast"
+        }
+      },
+      "new": "false",
+      "old": "true"
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/branches"
+        },
+        {
+          "change": "added",
+          "field": "/participants/1"
+        }
+      ],
+      "id": "ev_feast"
+    }
+  ],
+  "truth": []
+}
