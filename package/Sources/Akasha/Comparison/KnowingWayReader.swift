@@ -17,12 +17,13 @@ struct KnowingWayReader {
         guard let event = record.event else { return [] }
         
         var ways: [KnowingWay] = []
-        for participant in event.participants ?? [] where participant.knows {
+        for (index, participant) in (event.participants ?? []).enumerated() where participant.knows {
             ways.append(KnowingWay(
                 entity: participant.entity,
                 stage: participant.stage,
                 name: .participant,
                 event: record.id,
+                field: JSONPointer().appending("participants").appending(index),
                 learning: .event(record.id)
             ))
         }
@@ -40,6 +41,7 @@ struct KnowingWayReader {
                 stage: use.stage,
                 name: .uses,
                 event: record.id,
+                field: JSONPointer().appending("uses").appending(index),
                 learning: learning,
                 written: element(index, of: "uses", in: record)?["that"]
             ))
@@ -47,6 +49,7 @@ struct KnowingWayReader {
         for (index, effect) in (event.effects ?? []).enumerated() {
             guard case let .learns(entity, stage, learning, from, _, ends, _) = effect else { continue }
             
+            let field = JSONPointer().appending("effects").appending(index)
             let written = element(index, of: "effects", in: record)?["that"]
             ways.append(KnowingWay(
                 entity: entity,
@@ -54,6 +57,7 @@ struct KnowingWayReader {
                 name: .learns,
                 isStop: ends,
                 event: record.id,
+                field: field,
                 learning: learning,
                 written: written,
                 effect: index
@@ -64,6 +68,7 @@ struct KnowingWayReader {
                     stage: from.stage,
                     name: .tells,
                     event: record.id,
+                    field: field.appending("from"),
                     learning: learning,
                     written: written
                 ))

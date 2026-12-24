@@ -95,7 +95,7 @@ Akasha lists, among what the records leave open:
 - each entity and event for which the entity tells *e* or acts on it, and no source of the entity's knowing *e* has its point, in every history, at or before that telling or acting in the entity's personal order with no stop of the entity's knowing *e* at or after that point and at or before the telling or acting: "how did *x* come to know *e*?";
 - each entity and proposition *p* for which the entity tells *p* or acts on it, and no source of the entity's knowing *p* has its point, in every history, at or before that telling or acting in the entity's personal order with no stop of the entity's knowing *p* at or after that point and at or before the telling or acting, nor, where *p* is a `did` of an event *e*, a source of the entity's knowing *e* placed the same way with no stop of its knowing *e* between: "how did *x* come to know that *p*?".
 
-The list is derived from the records, and [AKASHA-6](../AKASHA-6/SPEC.md#open-questions) writes it. Adding a source after the last stop before the telling or acting empties an entry of either kind.
+A telling through an event selector tells each event the selector picks in some history, and "in every history" above is then in every history in which the selector picks that event. The list is derived from the records, and [AKASHA-6](../AKASHA-6/SPEC.md#open-questions) writes it. Adding a source after the last stop before the telling or acting empties an entry of either kind.
 
 ## Interactions
 

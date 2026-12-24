@@ -435,7 +435,120 @@ struct KnowledgeReader {
         return cases.filter { !$0.contains(where: \.isNever) }
     }
     
+    /// Whether the `tells` or `uses` way at `field` of the event is there in some history and no one source of the
+    /// entity knowing `knowledge`, or, for a `did`, its event, gives a knowing that goes on to it in every history it
+    /// is there in; `true` where that is not read. A way of `selector` is there where the selector picks the event.
+    /// `isLeft` is whether some history may meet constraints.
+    func needsSource(
+        _ knowledge: Knowledge,
+        by entity: String,
+        stage: String?,
+        at event: String,
+        field: JSONPointer,
+        selector: EventSelector?,
+        isLeft: ([TimeConstraint]) -> Bool
+    ) -> Bool {
+        var given = DefinitionalForm(.always)
+        if let selector {
+            guard
+                case let .event(known) = knowledge,
+                let picked = picking(.selected(selector), of: knowledge, at: event, ends: false),
+                map.branches(of: known).contains(map.branch)
+            else {
+                return false
+            }
+            
+            given = picked.given
+        }
+        var known = [knowledge]
+        if case let .proposition(.did(_, _, event, _)) = knowledge {
+            known.append(.event(event))
+        }
+        
+        let start = table.node(.event(event, .start))
+        let end = table.node(.event(event, .end))
+        let reference = EventReference(entity: entity, stage: stage, event: event, field: field, from: start, to: end)
+        var cases: [(way: PersonalPoint, there: [TimeConstraint], points: [[KnowingPoint]])] = []
+        for (way, line) in stageReader.lines(of: reference, at: start) {
+            guard let line else { return true }
+            
+            var definitions = given.definitions
+            var points: [[KnowingPoint]] = []
+            for knowledge in known {
+                guard let read = self.points(of: knowledge, by: entity, on: line, definitions: &definitions) else {
+                    return true
+                }
+                
+                points.append(read)
+            }
+            let there = [TimeConstraint(formula: way.condition), given.constraint].filter { !$0.isAlways }
+            cases.append((way: way, there: there + definitions, points: points))
+        }
+        
+        var isGiven = false
+        for index in known.indices {
+            var sources: [RecordValue] = []
+            for source in cases.flatMap({ $0.points[index] }).filter({ $0.kind == .start }).compactMap(\.source)
+            where !sources.contains(source) {
+                sources.append(source)
+            }
+            for source in sources {
+                isGiven = true
+                let isEnding = cases.contains { way, there, points in
+                    let hasLapse = points[index].contains { $0.lapse != nil }
+                    
+                    // The stops alone, fewer to search than with the lapses, end most that end.
+                    return (hasLapse ? [false, true] : [false]).contains { isLapsing in
+                        isLeft(there + ending(source, before: way, among: points[index], isLapsing: isLapsing))
+                    }
+                }
+                guard isEnding else { return false }
+            }
+        }
+        
+        return isGiven || cases.isEmpty || cases.contains { isLeft($0.there) }
+    }
+    
     // MARK: - Private
+    /// Where no knowing that `source` starts goes on to `way`, `points` being the changes on the line: at each of its
+    /// readings it is absent, lies after the way, or a stop, or, where `isLapsing`, a lapse that happens, lies at or
+    /// after it and at or before the way. The lapse of a start before the source does not happen from there on, and
+    /// that of another, where no stop lies there, does unless a start lies after its own and at or before it.
+    private func ending(
+        _ source: RecordValue,
+        before way: PersonalPoint,
+        among points: [KnowingPoint],
+        isLapsing: Bool
+    ) -> [TimeConstraint] {
+        points.filter { $0.kind == .start && $0.source == source }.map { start in
+            start.absent.or(some(of: start) { reading in
+                var ended = compare(way, reading, isStrict: true)
+                for point in points where point.kind == .stop {
+                    ended = ended.or(point.given.and(some(of: point) { stop in
+                        compare(reading, stop, isStrict: false).and(compare(stop, way, isStrict: false))
+                    }))
+                }
+                for (index, point) in points.enumerated() where isLapsing && point.lapse != nil {
+                    ended = ended.or(point.given.and(some(of: point) { lapsing in
+                        guard let lapse = point.lapse(at: lapsing) else { return .never }
+                        
+                        var happening = compare(reading, lapsing, isStrict: false)
+                            .and(compare(lapse, way, isStrict: false))
+                        for (other, renewal) in points.enumerated() where renewal.kind == .start && other != index {
+                            happening = happening.and(renewal.absent.or(some(of: renewal) { renewed in
+                                compare(renewed, lapsing, isStrict: false).or(compare(lapse, renewed, isStrict: true))
+                            }))
+                        }
+                        
+                        return happening
+                    }))
+                }
+                
+                return ended
+            })
+        }
+    }
+    
     /// Where the stop at `index` of `points`, read as `stop`, is the first to give up a claim held from `start`: no
     /// earlier than it, no other stop at or after `start` and before it, and no lapse that happens there. The lapse of
     /// a start before `start` does not happen from there on, and that of a later one, where no stop lies before
@@ -979,6 +1092,7 @@ struct KnowledgeReader {
             _ kind: KnowingKind,
             _ reference: EventReference,
             at node: Int,
+            on line: [String?: Set<StageKey>],
             given: DefinitionalForm = DefinitionalForm(.always),
             absent: DefinitionalForm = DefinitionalForm(.never),
             source: RecordValue? = nil,
@@ -1011,7 +1125,7 @@ struct KnowledgeReader {
             where participant.entity == entity && participant.knows {
                 let reference = EventReference(participant, at: index, in: known, table: table)
                 let source = source(known, field: "participants", index: index)
-                guard note(.start, reference, at: reference.from, source: source) else { return nil }
+                guard note(.start, reference, at: reference.from, on: line, source: source) else { return nil }
             }
             if event.isPublic {
                 for branch in map.branches(of: known) {
@@ -1042,6 +1156,12 @@ struct KnowledgeReader {
                 else {
                     continue
                 }
+                
+                var branches = line
+                if case let (.selected, .event(known)) = (learning, knowledge) {
+                    // A selector picks among the events that hold in the branch it is read in.
+                    branches = line.filter { map.branches(of: known).contains($0.key) }
+                }
                 let field = JSONPointer().appending("effects").appending(index)
                 if learner == entity {
                     let kind: KnowingKind = ends ? .stop : .start
@@ -1052,6 +1172,7 @@ struct KnowledgeReader {
                             kind,
                             reference,
                             at: end,
+                            on: branches,
                             given: picked.given,
                             absent: picked.absent,
                             source: source,
@@ -1070,7 +1191,16 @@ struct KnowledgeReader {
                         from: start,
                         to: end
                     )
-                    guard note(.way, reference, at: start, given: picked.given, absent: picked.absent) else {
+                    guard
+                        note(
+                            .way,
+                            reference,
+                            at: start,
+                            on: branches,
+                            given: picked.given,
+                            absent: picked.absent
+                        )
+                    else {
                         return nil
                     }
                 }
@@ -1087,7 +1217,7 @@ struct KnowledgeReader {
                     from: start,
                     to: end
                 )
-                guard note(.way, reference, at: start) else { return nil }
+                guard note(.way, reference, at: start, on: line) else { return nil }
             }
         }
         

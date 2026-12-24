@@ -1,0 +1,31 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "lena-ev_fall",
+   "proposition": {
+    "knows": {
+     "entity": "lena",
+     "event": "ev_fall",
+     "at": {
+      "event": "ev_lena_learns",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "lena-ev_feast",
+   "proposition": {
+    "knows": {
+     "entity": "lena",
+     "event": "ev_feast",
+     "at": {
+      "event": "ev_lena_learns",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "label": "lena-ev_fall",
+      "truth": "false"
+    },
+    {
+      "label": "lena-ev_feast",
+      "truth": "true"
+    }
+  ]
+}
