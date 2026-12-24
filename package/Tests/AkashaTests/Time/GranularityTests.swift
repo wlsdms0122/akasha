@@ -49,6 +49,21 @@ struct GranularityTests {
         #expect(next == 2160)
     }
     
+    @Test("the starts a filter admits lie up to the longest gap between them apart, across the end of a parent too")
+    func givesSpacingOfAdmittedStarts() throws {
+        // Given
+        let grid = try grid()
+        let sut = [nil, GranuleFilter(leastChildren: 31), GranuleFilter(leastChildren: 31, isNegated: true)].map {
+            Granularity(grid: grid, unit: .chain(level: 1), filter: $0)
+        }
+        
+        // When
+        let spacings = sut.map { $0.spacing() }
+        
+        // Then
+        #expect(spacings == [672...744, 744...1416, 2160...2160])
+    }
+    
     @Test("a cycle's starts lie its per granules apart from the one its start names")
     func roundsToCycleStarts() throws {
         // Given

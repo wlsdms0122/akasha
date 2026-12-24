@@ -73,6 +73,19 @@ struct SharedStageReaderTests {
         ([not(located("pl_tower", shared))], located("pl_tower", shared), .false)
     ]
     
+    /// The nights and the mornings after noon of day 15 in which both stages hold every instant.
+    private static let nights = #"[{"after": "ev_noon"}, {"before": "ev_go"}, {"part": "night"}]"#
+    private static let mornings = #"[{"after": "ev_noon"}, {"before": "ev_go"}, {"part": "morning"}]"#
+    /// A proposition over each kind of window with its truth where she knows of the lamp at no night and is angry in no
+    /// morning, so that the first of the two is meant at every night and the second in every morning.
+    private static let inTurn: [(proposition: String, truth: Truth)] = [
+        (angry(nights), .true),
+        (knows("ev_lamp", nights), .false),
+        (angry(mornings), .false),
+        (knows("ev_lamp", mornings), .true),
+        (angry(#"[{"after": "ev_noon"}, {"before": "ev_go"}]"#), .true)
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -101,6 +114,19 @@ struct SharedStageReaderTests {
         
         // Then
         #expect(hasHistory == [true, true, false])
+    }
+    
+    @Test("propositions that fail over windows repeating apart each rule at their own instants", arguments: inTurn)
+    func readsRepeatingWindowsTogether(proposition: String, truth: Truth) throws {
+        // Given
+        let statements = [Self.not(Self.knows("ev_lamp", Self.nights)), Self.not(Self.angry(Self.mornings))]
+        let sut = try phase(statements).supervaluation()
+        
+        // When
+        let read = sut.truth(of: try fixture.proposition(proposition))
+        
+        // Then
+        #expect(read == truth)
     }
     
     // MARK: - Public
