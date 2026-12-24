@@ -131,7 +131,7 @@ struct ChangesQuestion: Question {
         guard key.start != nil, !visited.contains(key) else { return false }
         
         return map.stops(continuedBy: key).allSatisfy { stop in
-            let earlier = map.stopStages(of: key.entity, at: stop)
+            let earlier = map.stages(endedBy: stop)
             
             return !earlier.isEmpty && earlier.allSatisfy {
                 hasRecordedStart($0, in: map, visited: visited.union([key]))

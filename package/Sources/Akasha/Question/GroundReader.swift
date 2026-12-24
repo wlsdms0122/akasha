@@ -20,7 +20,7 @@ struct GroundReader {
     /// The stages a reference without `stage` at an anchor's point may mean, where it may mean more than one.
     private let referents: [(entity: String, point: TimePoint, stages: [StageKey])]
     /// The stages each stop without `stage` may belong to, where it may belong to more than one.
-    private let stops: [(entity: String, event: String, stages: [StageKey])]
+    private let stops: [(entity: String, stop: StageStop)]
     /// The stages whose personal time an `age` or `lived` reads at an anchor's point.
     private let personal: [(key: StageKey, point: TimePoint)]
     
@@ -59,14 +59,14 @@ struct GroundReader {
                 }
             }
         }
-        var stops: [(entity: String, event: String, stages: [StageKey])] = []
+        var stops: [(entity: String, stop: StageStop)] = []
         for record in world.canon.records {
             guard let event = record.event, event.holds(in: branch) else { continue }
             
-            for case let .exists(entity, .stop(nil)) in event.effects ?? [] {
-                let stages = map.stopStages(of: entity, at: record.id)
-                if stages.count > 1 {
-                    stops.append((entity: entity, event: record.id, stages: stages))
+            for (index, effect) in (event.effects ?? []).enumerated() {
+                let stop = StageStop(event: record.id, effect: index)
+                if case let .exists(entity, .stop(nil)) = effect, map.stages(endedBy: stop).count > 1 {
+                    stops.append((entity: entity, stop: stop))
                 }
             }
         }
@@ -306,13 +306,13 @@ struct GroundReader {
                 values: sorted(meant.map(\.json))
             ))
         }
-        for stop in stops {
-            let belonging = try stop.stages.filter { key in
-                try side.admits(world.supervaluation.stopping(stop.entity, at: stop.event, as: key, in: branch))
+        for (entity, stop) in stops {
+            let belonging = try history.map.stages(endedBy: stop).filter { key in
+                try side.admits(world.supervaluation.stopping(stop, as: key, in: branch))
             }
             readings.append(GroundReading(
                 thing: object([JSONMember(name: "stop", value: object([
-                    member("entity", stop.entity),
+                    member("entity", entity),
                     member("event", stop.event)
                 ]))]),
                 values: sorted(belonging.map(\.json))

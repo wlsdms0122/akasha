@@ -292,9 +292,9 @@ struct Supervaluation {
         }
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
-    func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
-        reader.stopping(entity, at: event, as: key, in: branch)
+    /// Where the stop is that of the stage `key`, read in `branch`.
+    func stopping(_ stop: StageStop, as key: StageKey, in branch: String?) -> TimeConstraint {
+        reader.stopping(stop, as: key, in: branch)
     }
     
     /// Where the histories of `branch` give an instant at which the entity came to know what is known through no

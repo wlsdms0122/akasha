@@ -51,7 +51,8 @@ struct StagesQuestion: Question {
     
     // MARK: - Private
     private func members(of key: StageKey, in history: History) -> [JSONMember] {
-        let from = history.map.stops(continuedBy: key).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+        let continued = history.map.stops(continuedBy: key).map(\.event)
+        let from = continued.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         var stops: [String] = []
         var lived: [String] = []
         for record in world.canon.records {

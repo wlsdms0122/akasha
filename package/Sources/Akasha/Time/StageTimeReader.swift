@@ -30,7 +30,7 @@ struct StageTimeReader {
         if let place = event.place {
             constraints += [held(place, stage: nil, at: id, from: start, to: end)].compactMap { $0 }
         }
-        for effect in event.effects ?? [] {
+        for (index, effect) in (event.effects ?? []).enumerated() {
             if case let .location(entity, stage, place, _, _) = effect {
                 constraints += [held(place, stage: nil, at: id, from: start, to: end)].compactMap { $0 }
                 constraints += cycling(entity, at: place)
@@ -45,11 +45,11 @@ struct StageTimeReader {
                 break
                 
             case .stop:
-                constraints.append(stopping(entity, at: id))
+                constraints.append(stopping(StageStop(event: id, effect: index)))
                 
-            case let .laterStart(from, lived):
-                constraints += continuing(entity, at: id, from: from, lived: lived)
+            case let .laterStart(_, lived):
                 let key = StageKey(entity: entity, start: id)
+                constraints += continuing(key, at: id, lived: lived)
                 let ordering = map.branches(of: id).flatMap { map.ordering(ofStartOf: key, in: $0) }
                 if !ordering.isEmpty {
                     constraints.append(TimeConstraint(ordering))
@@ -159,9 +159,9 @@ struct StageTimeReader {
         pick.picking(stage) + map.holding(stage, from: node, to: node)
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key` (`stopping(_:at:as:)`).
-    func stopping(_ entity: String, at event: String, as key: StageKey) -> TimeConstraint {
-        let read = stopParts(entity, at: event, as: key)
+    /// Where the stop is that of the stage `key` (`stopParts(_:as:)`).
+    func stopping(_ stop: StageStop, as key: StageKey) -> TimeConstraint {
+        let read = stopParts(stop, as: key)
         
         return TimeConstraint(formula: .all(read.atoms.map { .atom($0) } + read.lags))
     }
@@ -581,7 +581,9 @@ struct StageTimeReader {
     /// begins or ends at its end.
     private func isUnsettled(_ reference: EventReference, among stages: [StageKey], in map: StageMap) -> Bool {
         guard reference.stage == nil else {
-            let isAtEdge = map.stopStages(of: reference.entity, at: reference.event) == stages
+            let isAtEdge = map.stops(of: reference.entity, at: reference.event).contains { stop in
+                map.stages(endedBy: stop) == stages
+            }
             
             return !isAtEdge && stages.contains { !map.continued($0).isNever }
         }
@@ -806,10 +808,10 @@ struct StageTimeReader {
     }
     
     /// The stop and the stops before it that may share a stage with it are those of the stages one of their ways
-    /// (`StageMap.stopChoices(of:at:)`) gives, as `stopping(_:at:as:)` gives each.
-    private func stopping(_ entity: String, at event: String) -> TimeConstraint {
-        let ways = map.stopChoices(of: entity, at: event).map { way in
-            way.sorted { $0.key < $1.key }.map { stopParts(entity, at: $0.key, as: $0.value) }
+    /// (`StageMap.choices(of:)`) gives, as `stopping(_:as:)` gives each.
+    private func stopping(_ stop: StageStop) -> TimeConstraint {
+        let ways = map.choices(of: stop).map { way in
+            way.sorted { $0.key < $1.key }.map { stopParts($0.key, as: $0.value) }
         }
         guard ways.contains(where: { way in way.contains { !$0.lags.isEmpty } }) else {
             return TimeConstraint(alternatives: ways.map { way in way.flatMap(\.atoms) })
@@ -820,26 +822,22 @@ struct StageTimeReader {
         }))
     }
     
-    /// Where the stop of `entity` in `event` is that of the stage `key`: its pick names the stage, the stage holds the
+    /// Where the stop is that of the stage `key`: its pick names the stage, the stage holds the
     /// event in each branch the event holds in, the stop of its reading there is the event's end, and the rank there is
     /// the stop's (`StageMap`).
     /// The stop's origin there is the reading's, in `atoms`, or, where the reading may hold a lived stretch, the one
     /// after its stretches (`StageMap.lastOrigins(of:in:)`), in `lags`.
-    private func stopParts(
-        _ entity: String,
-        at event: String,
-        as key: StageKey
-    ) -> (atoms: [TimeAtom], lags: [TimeFormula]) {
-        let start = table.node(.event(event, .start))
-        let end = table.node(.event(event, .end))
+    private func stopParts(_ stop: StageStop, as key: StageKey) -> (atoms: [TimeAtom], lags: [TimeFormula]) {
+        let start = table.node(.event(stop.event, .start))
+        let end = table.node(.event(stop.event, .end))
         var lags: [TimeFormula] = []
-        let picking = map.stopPick(of: entity, at: event)?.picking(key) ?? []
-        let atoms = picking + map.branches(of: event).flatMap { branch in
+        let picking = map.pick(of: stop)?.picking(key) ?? []
+        let atoms = picking + map.branches(of: stop.event).flatMap { branch in
             var atoms = map.holding(key, in: branch, from: start, to: end)
-            guard let frame = map.frame(of: key, in: branch), let stop = frame.stop else { return atoms }
+            guard let frame = map.frame(of: key, in: branch), let node = frame.stop else { return atoms }
             
-            atoms += equal(stop, end)
-            if let lag = map.lag(ofStopOf: entity, at: event, in: branch) {
+            atoms += equal(node, end)
+            if let lag = map.lag(of: stop, in: branch) {
                 if frame.stretches.isEmpty {
                     atoms += equal(lag, frame.origin)
                 } else {
@@ -849,7 +847,7 @@ struct StageTimeReader {
                 }
             }
             
-            return atoms + map.ordering(ofStopOf: entity, at: event, as: key, in: branch)
+            return atoms + map.ordering(of: stop, as: key, in: branch)
         }
         
         return (atoms: atoms, lags: lags)
@@ -885,19 +883,16 @@ struct StageTimeReader {
     /// gets a link of at least l and one alternative for each stop a link of at most m, so the constraint holds exactly
     /// where the greatest stop's personal time, so grown, is the start's.
     private func continuing(
-        _ entity: String,
+        _ key: StageKey,
         at event: String,
-        from stops: [String],
         lived: SpanRange?
     ) -> [TimeConstraint] {
+        let stops = map.stops(continuedBy: key)
         let range = lived.map { reader.lasting($0) } ?? DistanceRange(least: Bound(0), most: Bound(0))
         var atoms: [TimeAtom] = []
         var greatest: [TimeConstraint] = []
         for branch in map.branches(of: event) {
-            guard
-                let frame = map.frame(of: StageKey(entity: entity, start: event), in: branch),
-                let start = frame.start
-            else {
+            guard let frame = map.frame(of: key, in: branch), let start = frame.start else {
                 atoms.append(.unknown)
                 continue
             }
@@ -905,8 +900,8 @@ struct StageTimeReader {
             var links: [DifferenceLink] = []
             for stop in stops {
                 guard
-                    let read = map.readBranch(ofStop: stop, from: branch).first,
-                    let lag = map.lag(ofStopOf: entity, at: stop, in: read)
+                    let read = map.readBranch(ofStop: stop.event, from: branch).first,
+                    let lag = map.lag(of: stop, in: read)
                 else {
                     break
                 }
@@ -915,7 +910,7 @@ struct StageTimeReader {
                     from: frame.origin,
                     to: start,
                     baseFrom: lag,
-                    baseTo: table.node(.event(stop, .end)),
+                    baseTo: table.node(.event(stop.event, .end)),
                     range: range
                 ))
             }
