@@ -70,16 +70,15 @@ struct StageWindowTests {
         event("ev_wharf_falls", #"\#(TimeFixture.day(8)), "effects": [\#(exists("pl_wharf", ends: true))]"#),
         event("ev_sails", #"\#(TimeFixture.day(15)), "effects": [\#(move("pl_sea"))]"#)
     ]
-    /// The cabin's existence on day 10 and its truth, with the ship docked where `place` says: a ship at a place that
-    /// is gone is in it even while it takes part in an event elsewhere, as the time phase reads it before the checks.
+    /// Where the cabin is on day 10, with its truth, the ship docked where `place` says: a ship docked at a place that
+    /// is gone by then is in it no more.
     private static let docked: [(place: String, isVisiting: Bool, proposition: String, truth: Truth)] = [
-        ("pl_harbor", false, cabin, .true),
-        ("pl_harbor", false, #"{"not": \#(cabin)}"#, .false),
-        ("pl_wharf", false, cabin, .false),
-        ("pl_wharf", false, #"{"not": \#(cabin)}"#, .true),
-        ("pl_wharf", true, #"{"not": \#(cabin)}"#, .true)
+        ("pl_harbor", false, cabin(in: "pl_harbor"), .true),
+        ("pl_harbor", false, #"{"not": \#(cabin(in: "pl_harbor"))}"#, .false),
+        ("pl_wharf", false, cabin(in: "pl_wharf"), .false),
+        ("pl_wharf", false, #"{"not": \#(cabin(in: "pl_wharf"))}"#, .true),
+        ("pl_wharf", true, cabin(in: "pl_harbor"), .true)
     ]
-    private static let cabin = #"{"exists": {"entity": "pl_cabin", "at": {"at": {"year": 1, "month": 1, "day": 10}}}}"#
     /// A form that is a union of windows, every window it holds from the year before year 1 to the end of year 1 in
     /// hours, `ev_anchor` at hour 30, and the hours a set's bounds lie at. January 31 starts at hour 720, February 28
     /// at 1392 and March 28 at 2064; a year is 2160 hours.
@@ -550,6 +549,13 @@ struct StageWindowTests {
     
     // MARK: - Public
     // MARK: - Private
+    /// The cabin in `place` at some instant of day 10.
+    private static func cabin(in place: String) -> String {
+        let day = #"{"at": {"year": 1, "month": 1, "day": 10}}"#
+        
+        return #"{"located": {"entity": "pl_cabin", "place": "\#(place)", "at": \#(day)}}"#
+    }
+    
     private typealias Stretch = (lower: (Int, Bool)?, upper: (Int, Bool)?, isConditional: Bool)
     /// A set's bounds, each the index of an hour and whether it is allowed.
     private typealias Bounds = (lowers: [(Int, Bool)], uppers: [(Int, Bool)])

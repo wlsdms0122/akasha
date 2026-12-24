@@ -47,6 +47,45 @@ struct LastingStayTests {
         )
     }
     
+    @Test("a stay by within in a place that ends lasts over that place's stage and makes no node of its own")
+    func endsWithItsPlace() throws {
+        // Given
+        let fallen = #"{"kind": "exists", "entity": "town", "ends": true}"#
+        let canon = try fixture.canon(Self.still + [
+            TimeFixture.event("ev_fall", #"\#(TimeFixture.day(8)), "effects": [\#(fallen)]"#)
+        ])
+        let table = PointTable()
+        let map = StageMap(canon: canon, table: table)
+        let sut = StayTable(canon: canon, table: table, map: map, containment: PlaceContainment(canon: canon))
+        
+        // When
+        let stays = sut.whereabouts(of: StageKey(entity: "inn", start: nil), in: map)
+        
+        // Then
+        #expect(stays.map(\.place) == ["town"])
+        #expect(stays.map(\.to) == [map.frames[StageKey(entity: "town", start: nil)]?.stop])
+        #expect(stays.allSatisfy { !$0.mayBeEmpty })
+    }
+    
+    @Test("a stay in a place that comes back lies over each of its stages")
+    func liesOverEachStageOfItsPlace() throws {
+        // Given
+        let fallen = #"{"kind": "exists", "entity": "town", "ends": true}"#
+        let rebuilt = #"{"kind": "exists", "entity": "town", "from": "ev_fall"}"#
+        let sut = TimePhase(canon: try fixture.canon(Self.still + [
+            TimeFixture.event("ev_fall", #"\#(TimeFixture.day(8)), "effects": [\#(fallen)]"#),
+            TimeFixture.event("ev_rebuilt", #"\#(TimeFixture.day(12)), "effects": [\#(rebuilt)]"#)
+        ])).supervaluation()
+        
+        // When
+        let truths = try [5, 10, 15].map { day in
+            sut.truth(of: try fixture.proposition(Self.located("inn", "town", day: day)))
+        }
+        
+        // Then
+        #expect(truths == [.true, .false, .true])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func place(_ id: String, within: String?) -> String {
