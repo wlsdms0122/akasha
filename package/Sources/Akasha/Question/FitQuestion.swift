@@ -79,13 +79,12 @@ struct FitQuestion: Question {
         guard let field else { return (date: nil, isRead: true) }
         guard let date = CalendarDate(field, reader: input.reader) else { return (date: nil, isRead: false) }
         
-        let calendars = input.world.canon.records.filter { $0.calendar != nil }
-        let reference = calendars.first { $0.calendar?.base == nil }?.id
         guard date.object["era"] == nil else {
             input.report(.extra, at: field.pointer.appending("era"))
             return (date: nil, isRead: false)
         }
-        guard date.calendar == nil || date.calendar == reference else {
+        // The reference calendar cannot be named, and what is no calendar has the reason of its id.
+        guard date.calendar.flatMap({ input.world.canon.record($0)?.calendar?.base }) == nil else {
             input.report(.form, at: field.pointer.appending("calendar"))
             return (date: nil, isRead: false)
         }
