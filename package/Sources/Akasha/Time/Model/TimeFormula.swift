@@ -155,35 +155,6 @@ enum TimeFormula: Hashable, Sendable {
         }
     }
     
-    /// The same formula with each atom replaced by the conjunction of those `replacement` gives; `nil` where it gives
-    /// `nil` for one.
-    func replacing(_ replacement: (TimeAtom) -> [TimeAtom]?) -> TimeFormula? {
-        switch self {
-        case let .atom(atom):
-            return replacement(atom).map { atoms in .all(atoms.map { .atom($0) }) }
-            
-        case let .conjunction(children):
-            var replaced: [TimeFormula] = []
-            for child in children {
-                guard let formula = child.replacing(replacement) else { return nil }
-                
-                replaced.append(formula)
-            }
-            
-            return .all(replaced)
-            
-        case let .disjunction(children):
-            var replaced: [TimeFormula] = []
-            for child in children {
-                guard let formula = child.replacing(replacement) else { return nil }
-                
-                replaced.append(formula)
-            }
-            
-            return .any(replaced)
-        }
-    }
-    
     /// The same formula with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeFormula {
         switch self {

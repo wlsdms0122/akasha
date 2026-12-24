@@ -20,11 +20,6 @@ struct StayTable {
     private let moved: [String: Set<String>]
     private let containment: PlaceContainment
     
-    /// The nodes the lasting stays end at and the truth nodes of whether they do.
-    var lastingNodes: [Int] {
-        lasting.values.flatMap { $0.values.flatMap { $0.flatMap { [$0.to, $0.isCut].compactMap { $0 } } } }
-    }
-    
     /// Every stay of every entity.
     var all: [Stay] {
         entities.flatMap { stays[$0] ?? [] }
@@ -131,6 +126,20 @@ struct StayTable {
             to: frame?.stop,
             isCut: nil
         )]
+    }
+    
+    /// Each pair of the stays `whereabouts(of:in:)` gives that `isPaired` takes, with the stage's other stays.
+    func pairs(of key: StageKey, in map: StageMap, where isPaired: (Whereabout) -> Bool = { _ in true }) -> [StayPair] {
+        let stays = whereabouts(of: key, in: map)
+        let paired = stays.indices.filter { isPaired(stays[$0]) }
+        
+        return paired.enumerated().flatMap { position, first in
+            paired[(position + 1)...].map { second in
+                let others = stays.indices.filter { $0 != first && $0 != second }.map { stays[$0] }
+                
+                return StayPair(first: stays[first], second: stays[second], others: others)
+            }
+        }
     }
     
     /// The movers a `location` effect of the event moves.

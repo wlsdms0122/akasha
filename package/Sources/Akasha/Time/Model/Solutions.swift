@@ -163,18 +163,6 @@ struct Solutions {
         return ways.map { DistanceMatrix(count: self.nodes.nodeCount, joining: $0) }
     }
     
-    /// How far the node lies after node 0 in each network whose distances together hold every solution's: the
-    /// solutions of its component where every one is found, or else its outer networks, the limit its search stopped
-    /// at recorded. A node in no component lies anywhere.
-    func bounding(of node: Int) -> [DistanceRange] {
-        guard !isEmpty else { return [] }
-        guard let place = nodes.place(of: node) else {
-            return [node == 0 ? DistanceRange(least: Bound(0), most: Bound(0)) : DistanceRange(least: nil, most: nil)]
-        }
-        
-        return parts[place.component].bounding.map { $0.distance(from: 0, to: place.node) }
-    }
-    
     // MARK: - Private
     /// The same solutions with the components holding `read`, and each node of it in none, joined into one, numbered
     /// after the largest of them, whose nodes keep their numbers; a node of `read` past the count grows it.

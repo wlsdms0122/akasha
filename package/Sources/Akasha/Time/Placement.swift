@@ -12,11 +12,6 @@ struct Placement {
     private let scale: BigInteger
     private let values: [BigInteger]
     
-    /// Whether every node lies on a whole instant.
-    var isWhole: Bool {
-        values.allSatisfy { ($0 % scale).isZero }
-    }
-    
     // MARK: - Initializer
     /// The earliest placement within the network's bounds; `nil` where the network leaves a node no earliest start. A
     /// node that may lie ever earlier is first held no earlier than one before the least the nodes bounded below let
@@ -81,72 +76,18 @@ struct Placement {
         self.values = distances.map { -$0 }
     }
     
-    /// The placements of networks that share node 0 alone, joined into one of `count` nodes: each part's node at its
-    /// number there, the node `nodes` gives, lies where the part's placement puts it, and a node in no part at node 0.
-    init(count: Int, joining parts: [(placement: Placement, nodes: [Int])]) {
-        var scale: BigInteger = 1
-        for part in parts {
-            scale = scale / BigInteger.gcd(scale, part.placement.scale) * part.placement.scale
-        }
-        
-        var values = [BigInteger](repeating: 0, count: count)
-        for part in parts {
-            let factor = scale / part.placement.scale
-            for (number, node) in part.nodes.enumerated() {
-                values[node] = part.placement.values[number] * factor
-            }
-        }
-        
-        self.scale = scale
-        self.values = values
-    }
-    
     private init(scale: BigInteger, values: [BigInteger]) {
         self.scale = scale
         self.values = values
     }
     
     // MARK: - Public
-    /// How many instants the node lies after node 0; `nil` where it lies between two.
-    func instant(of node: Int) -> BigInteger? {
-        instant(from: 0, to: node)
-    }
-    
-    /// The placement with each of `components` moved by a multiple of `period` to meet the bounds of `matrix` between
-    /// them: those after node 0's no earlier than those from it on let them, in order, then those before it no later
-    /// than all after them do.
-    func moved(_ components: StrongComponents, by period: BigInteger, within matrix: DistanceMatrix) -> Placement {
-        let step = period * scale
-        let members = components.members
-        var values = values
-        for index in members.indices.dropFirst(components.anchor + 1) {
-            var periods: BigInteger?
-            for node in members[index] {
-                for other in members[components.anchor..<index].joined() {
-                    guard let most = matrix.most(from: node, to: other) else { continue }
-                    
-                    let least = values[other] - values[node] - Placement.weight(of: most, scale: scale)
-                    let moves = -(-least).flooredDivision(by: step)
-                    periods = periods.map { max($0, moves) } ?? moves
-                }
-            }
-            members[index].forEach { values[$0] += (periods ?? 0) * step }
-        }
-        for index in members.indices.prefix(components.anchor).reversed() {
-            var periods: BigInteger?
-            for node in members[index] {
-                for other in members[(index + 1)...].joined() {
-                    guard let most = matrix.most(from: other, to: node) else { continue }
-                    
-                    let room = values[other] - values[node] + Placement.weight(of: most, scale: scale)
-                    let moves = room.flooredDivision(by: step)
-                    periods = periods.map { min($0, moves) } ?? moves
-                }
-            }
-            members[index].forEach { values[$0] += (periods ?? 0) * step }
-        }
+    /// How far `to` lies after `from`, in granules; `nil` where it is not a whole number of them.
+    func instant(from: Int, to: Int) -> BigInteger? {
+        let (quotient, remainder) = distance(from: from, to: to).quotientAndRemainder(dividingBy: scale)
+        guard remainder.isZero else { return nil }
         
-        return Placement(scale: scale, values: values)
+        return quotient
     }
     
     /// Whether every atom holds.
@@ -235,14 +176,6 @@ struct Placement {
     /// How far `to` lies after `from`, in steps.
     private func distance(from: Int, to: Int) -> BigInteger {
         values[to] - values[from]
-    }
-    
-    /// How far `to` lies after `from`, in granules; `nil` where it is not a whole number of them.
-    private func instant(from: Int, to: Int) -> BigInteger? {
-        let (quotient, remainder) = distance(from: from, to: to).quotientAndRemainder(dividingBy: scale)
-        guard remainder.isZero else { return nil }
-        
-        return quotient
     }
     
     private func isWithin(_ distance: BigInteger, most: Bound?) -> Bool {

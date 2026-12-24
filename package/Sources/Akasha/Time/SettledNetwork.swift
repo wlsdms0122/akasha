@@ -303,33 +303,17 @@ struct SettledNetwork: Hashable {
     /// branch and bound over its linear relaxation (`RelaxationBranchAndBound`). It is left as it was; changes must be
     /// recorded.
     mutating func decidedOnStarts() -> SearchOutcome {
-        let search = RelaxationBranchAndBound(atoms: alignmentsAndSteps)
-        guard isUnanchored else { return search.decide(&self) }
-        
-        let network = projected(onto: Set([0] + rounded.flatMap(\.nodes)).sorted())
-        let components = StrongComponents(of: network.matrix, tying: network.rounded)
-        guard var held = network.heldWithinPeriod(components) else { return .empty }
-        guard isMixed else {
-            return Placement(within: held)?.meets(network.rounded) == true ? .found : .unconfirmed
-        }
-        
-        held.record()
-        
-        return RelaxationBranchAndBound(atoms: network.alignmentsAndSteps).decide(&held)
+        placedOnStarts().outcome
     }
     
-    /// A placement of the network on the starts: the earliest with each strong component held within one period, each
-    /// then moved by periods to where the bounds between them let it; `nil` where none is built.
-    func periodicPlacement(isWhole: Bool) -> Placement? {
-        let components = StrongComponents(of: matrix, tying: rounded)
-        guard
-            let held = heldWithinPeriod(components),
-            let placement = Placement(within: held, isWhole: isWhole)
-        else {
-            return nil
-        }
+    /// How far `node` lies after node 0 over placements that put its alignments and steps where some placement of the
+    /// network does, which leaves a linear relaxation alone; `nil` where no placement is built for them.
+    func placedRange(of node: Int) -> RealRange? {
+        guard let network = heldOnStarts() else { return nil }
         
-        return placement.moved(components, by: period, within: matrix)
+        var relaxation = LinearRelaxation(of: network, reading: [node])
+        
+        return relaxation.range(from: 0, to: node)
     }
     
     /// Records each change from here on, so that `undo(to:)` can take it back.
@@ -393,6 +377,65 @@ struct SettledNetwork: Hashable {
     }
     
     // MARK: - Private
+    /// The network with each alignment and step it holds held as some placement of it meets them
+    /// (`TimeAtom.held(at:)`): one within its bounds, with the nodes its links read held first or not, or one decided
+    /// on the starts. `nil` where none is built.
+    private func heldOnStarts() -> SettledNetwork? {
+        let atoms = alignmentsAndSteps
+        guard !atoms.isEmpty else { return self }
+        
+        for isPinned in [false, true] {
+            guard let built = isPinned ? pinningLinkedNodes() : self else { continue }
+            
+            for isWhole in [false, true] {
+                if
+                    let placement = Placement(within: built, isWhole: isWhole),
+                    placement.meets(atoms),
+                    let network = settled(atoms.flatMap { $0.held(at: placement.instant) })
+                {
+                    return network
+                }
+            }
+        }
+        guard isOpen else { return nil }
+        
+        var decided = self
+        decided.record()
+        let (outcome, held) = decided.placedOnStarts()
+        
+        return outcome == .found ? settled(held) : nil
+    }
+    
+    /// Whether it has a placement on the starts, as `decidedOnStarts()` reads it, and where it has, the differences
+    /// that hold its alignments and steps as that one does.
+    private mutating func placedOnStarts() -> (outcome: SearchOutcome, held: [TimeAtom]) {
+        let search = RelaxationBranchAndBound(atoms: alignmentsAndSteps)
+        guard isUnanchored else { return search.decide(&self) }
+        
+        let nodes = Set([0] + rounded.flatMap(\.nodes)).sorted()
+        let network = projected(onto: nodes)
+        let components = StrongComponents(of: network.matrix, tying: network.rounded)
+        guard var held = network.heldWithinPeriod(components) else { return (outcome: .empty, held: []) }
+        
+        let atoms: [TimeAtom]
+        if isMixed {
+            held.record()
+            let (outcome, found) = RelaxationBranchAndBound(atoms: network.alignmentsAndSteps).decide(&held)
+            guard outcome == .found else { return (outcome: outcome, held: []) }
+            
+            atoms = found
+        } else {
+            guard let placement = Placement(within: held), placement.meets(network.rounded) else {
+                return (outcome: .unconfirmed, held: [])
+            }
+            
+            atoms = network.alignmentsAndSteps.flatMap { $0.held(at: placement.instant) }
+        }
+        let numbers = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($0.offset, $0.element) })
+        
+        return (outcome: .found, held: atoms.map { $0.renumbered(numbers) })
+    }
+    
     /// The common period of the alignments and steps: each reads two instants alike that lie a multiple of it apart.
     private var period: BigInteger {
         rounded.reduce(Periodicity(count: 1, length: 1)) { periodicity, atom in

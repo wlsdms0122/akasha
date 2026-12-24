@@ -39,13 +39,13 @@ enum TimeAtom: Hashable {
         return true
     }
     
-    /// Whether it is a difference or a link: a linear condition over the reals.
+    /// Whether it is a linear condition over the reals: a difference, a link, or one nothing meets.
     var isLinear: Bool {
         switch self {
-        case .difference, .link:
+        case .difference, .link, .never:
             return true
             
-        case .alignment, .step, .never, .unknown:
+        case .alignment, .step, .unknown:
             return false
         }
     }
@@ -139,6 +139,31 @@ enum TimeAtom: Hashable {
             
         case .unknown:
             return .unknown
+        }
+    }
+    
+    /// The differences that hold an alignment or a step as a placement that meets it does, `offset` being how far the
+    /// second node lies after the first there: met by every placement that meets them. None for any other atom.
+    func held(at offset: (_ from: Int, _ to: Int) -> BigInteger?) -> [TimeAtom] {
+        let pairs: [(from: Int, to: Int)]
+        switch self {
+        case let .alignment(node, origin, _):
+            pairs = [(from: origin, to: node)]
+            
+        case let .step(from, to, origin, _):
+            pairs = [(from: origin, to: from), (from: origin, to: to)]
+            
+        case .difference, .link, .never, .unknown:
+            pairs = []
+        }
+        
+        return pairs.flatMap { from, to -> [TimeAtom] in
+            guard let distance = offset(from, to) else { return [.never] }
+            
+            return [
+                .difference(from: from, to: to, most: Bound(distance)),
+                .difference(from: to, to: from, most: Bound(-distance))
+            ]
         }
     }
     

@@ -259,17 +259,8 @@ struct History {
     /// Each pair of the stage's stays, read in the map's branch, that mean it alone, with the stage's other stays; the
     /// stay a place's `within` gives is of its stage.
     func pairs(of key: StageKey) -> [StayPair] {
-        let stays = stays.whereabouts(of: key, in: map)
-        let fixed = stays.indices.filter { index in
-            stays[index].reference.map { meanings(of: $0).map(\.key) == [key] } ?? true
-        }
-        
-        return fixed.enumerated().flatMap { position, first in
-            fixed[(position + 1)...].map { second in
-                let others = stays.indices.filter { $0 != first && $0 != second }.map { stays[$0] }
-                
-                return StayPair(first: stays[first], second: stays[second], others: others)
-            }
+        stays.pairs(of: key, in: map) { stay in
+            stay.reference.map { meanings(of: $0).map(\.key) == [key] } ?? true
         }
     }
     

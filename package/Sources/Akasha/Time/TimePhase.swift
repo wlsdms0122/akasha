@@ -34,6 +34,22 @@ struct TimePhase {
         records.flatMap(\.constraints)
     }
     
+    /// Each pair of stays at two places that may be of one stage, in each branch: every pair `History.pairs(of:)` gives
+    /// over any of the records' histories, as a stay it leaves out is of another stage in some of them.
+    var pairs: [(pair: StayPair, key: StageKey, branch: String?)] {
+        map.branches.flatMap { branch in
+            let map = map.reading(in: branch)
+            
+            return stays.entities.flatMap { entity in
+                map.stages(meant: entity, stage: nil, at: nil).flatMap { key in
+                    stays.pairs(of: key, in: map).filter { $0.first.place != $0.second.place }.map { pair in
+                        (pair: pair, key: key, branch: branch)
+                    }
+                }
+            }
+        }
+    }
+    
     // MARK: - Initializer
     /// With `released`, the constraints its own event's `time`, `duration` and `end` put on that point are left out.
     init(canon: Canon, released: TimePoint? = nil) {

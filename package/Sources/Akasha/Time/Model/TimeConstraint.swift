@@ -78,12 +78,6 @@ struct TimeConstraint: Hashable, Sendable {
         TimeConstraint(formula: .any([formula, other.formula]))
     }
     
-    /// The same constraint with each atom replaced by the conjunction of those `replacement` gives, no longer a
-    /// definition; `nil` where it gives `nil` for one.
-    func replacing(_ replacement: (TimeAtom) -> [TimeAtom]?) -> TimeConstraint? {
-        formula.replacing(replacement).map { TimeConstraint(formula: $0) }
-    }
-    
     /// The same constraint with each node `numbers` holds read as its number there.
     func renumbered(_ numbers: [Int: Int]) -> TimeConstraint {
         TimeConstraint(formula: formula.renumbered(numbers), defined: defined.map { numbers[$0] ?? $0 })
