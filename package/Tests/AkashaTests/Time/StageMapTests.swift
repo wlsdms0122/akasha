@@ -74,6 +74,29 @@ struct StageMapTests {
         ]
     }
     
+    /// The two stops of one event, and whether Mara lives after it, none where no history holds them.
+    private static let dying: [(stops: [String], lives: Truth?)] = [
+        (stops: [#""stage": "ev_a", "ends": true"#, #""stage": "ev_b", "ends": true"#], lives: .false),
+        (stops: [#""ends": true"#, #""ends": true"#], lives: .false),
+        (stops: [#""stage": "ev_a", "ends": true"#, #""stage": "ev_a", "ends": true"#], lives: nil)
+    ]
+    
+    /// Mara is born on day 1 and parts on day 2 into two, who both die in one event on day 9, which `stops` holds.
+    private static func halves(dying stops: [String]) -> [String] {
+        [
+            TimeFixture.calendar,
+            #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+            TimeFixture.event("ev_born", #"\#(TimeFixture.day(1)), "effects": [{"kind": "exists", "entity": "mara"}]"#),
+            TimeFixture.event("ev_part", #"\#(TimeFixture.day(2)), "effects": [\#(exists(#""ends": true"#))]"#),
+            TimeFixture.event("ev_a", #"\#(TimeFixture.day(3)), "effects": [\#(exists(#""from": "ev_part""#))]"#),
+            TimeFixture.event("ev_b", #"\#(TimeFixture.day(3)), "effects": [\#(exists(#""from": "ev_part""#))]"#),
+            TimeFixture.event(
+                "ev_die",
+                #"\#(TimeFixture.day(9)), "effects": [\#(stops.map(exists).joined(separator: ", "))]"#
+            )
+        ]
+    }
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -172,7 +195,7 @@ struct StageMapTests {
         // Given
         let canon = try fixture.canon(Self.course)
         let sut = StageMap(canon: canon, table: PointTable()).reading(in: "br_a")
-        let pick = try #require(sut.stopPick(of: "mara", at: "ev_go"))
+        let pick = try #require(sut.pick(of: StageStop(event: "ev_go", effect: 0)))
         let stages = ["ev_born", "ev_back", "ev_next"].map { StageKey(entity: "mara", start: $0) }
         
         // When
@@ -203,6 +226,39 @@ struct StageMapTests {
             #expect(read?.first?.condition.isAlways == true)
             #expect(read?.first?.stages == [nil: keys])
         }
+    }
+    
+    @Test("each stop of one event is read apart: the stage it names, or one no other stop there names")
+    func readsStopsOfOneEventApart() throws {
+        // Given
+        let canon = try fixture.canon(Self.halves(dying: [#""ends": true, "stage": "ev_b""#, #""ends": true"#]))
+        let sut = StageMap(canon: canon, table: PointTable())
+        
+        // When
+        let stops = sut.stops(of: "mara", at: "ev_die")
+        let ended = stops.map { sut.stages(endedBy: $0).map(\.start) }
+        let isFixed = sut.fixesStage(of: "mara", at: "ev_die")
+        let meant = sut.stages(meant: "mara", stage: nil, at: "ev_die").map(\.start)
+        
+        // Then
+        #expect(stops == [StageStop(event: "ev_die", effect: 0), StageStop(event: "ev_die", effect: 1)])
+        #expect(ended == [["ev_b"], ["ev_a"]])
+        #expect(!isFixed)
+        #expect(meant == ["ev_born", "ev_a", "ev_b"])
+    }
+    
+    @Test("two stops of one event end two stages, whatever they name, and never one", arguments: Self.dying)
+    func endsStageForEachStop(stops: [String], lives: Truth?) throws {
+        // Given
+        let later = TimeFixture.event("ev_ask", TimeFixture.day(12))
+        let sut = TimePhase(canon: try fixture.canon(Self.halves(dying: stops) + [later]))
+        
+        // When
+        let proposition = try fixture.proposition(#"{"exists": {"entity": "mara", "at": "ev_ask"}}"#)
+        let truth = (try? sut.history()).map { _ in sut.supervaluation().truth(of: proposition) }
+        
+        // Then
+        #expect(truth == lives)
     }
     
     // MARK: - Public

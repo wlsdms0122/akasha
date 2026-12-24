@@ -152,6 +152,39 @@ struct CanonValidatorTests {
         #expect(canon.record("rec")?.recurrence?.branches == ["br_a"])
     }
     
+    @Test("two starts of one entity in one event refuse, and those of two entities do not")
+    func refusesTwoStartsOfEntityInEvent() throws {
+        // Given
+        let sut = CanonValidator()
+        func starting(_ second: String) throws -> WorldCopy {
+            try world(
+                #"{"type": "entity", "id": "mara", "kind": "person"}"#,
+                #"{"type": "entity", "id": "kain", "kind": "person"}"#,
+                #"""
+                {"type": "event", "id": "ev_part", "summary": "parted", "effects": [
+                 {"kind": "exists", "entity": "mara", "ends": true},
+                 {"kind": "exists", "entity": "kain", "ends": true}]}
+                """#,
+                #"""
+                {"type": "event", "id": "ev_wake", "summary": "woke", "effects": [
+                 {"kind": "exists", "entity": "mara", "from": "ev_part"},
+                 {"kind": "exists", "entity": "\#(second)", "from": "ev_part"}]}
+                """#
+            )
+        }
+        let one = try starting("mara")
+        let two = try starting("kain")
+        
+        // When
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.shape(one) }
+        let canon = try sut.shape(two)
+        
+        // Then
+        #expect(refusal?.reasons.map(\.field) == ["/effects/0", "/effects/1"])
+        #expect(refusal?.reasons.map(\.problem) == [.count, .count])
+        #expect(canon.records.count == 4)
+    }
+    
     @Test("a route's branches, a learns' way and an event's others are read")
     func readsRouteBranchesWayAndOthers() throws {
         // Given
