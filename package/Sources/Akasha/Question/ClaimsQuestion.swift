@@ -3,9 +3,7 @@
 //  Akasha
 //
 
-/// The `claims` question. A stop of the claim's entity with an equal proposition gives it up in some history where it
-/// may end no earlier than the claim's event and no other such stop surely ends between them, as far as the bounds
-/// between their ends tell in world time.
+/// The `claims` question. A stop gives a claim up in some history unless a search shows that none has it so.
 struct ClaimsQuestion: Question {
     // MARK: - Property
     static let isAnsweredOnce = false
@@ -106,10 +104,8 @@ struct ClaimsQuestion: Question {
             JSONMember(name: "truth", value: .string(truth.rawValue))
         ]
         if isBelief {
-            let stops = self.stops(of: proposition, by: speaker, from: place.event, in: branch).map {
-                JSONValue.string($0)
-            }
-            members.append(JSONMember(name: "stops", value: .array(stops)))
+            let stops = self.stops(of: effect, at: place, in: branch)
+            members.append(JSONMember(name: "stops", value: .array(stops.map { .string($0) })))
             let lapses = LapseReader(world: world, branch: branch)
             members += lapses.members(of: effect, at: place.event, index: place.index)
         }
@@ -117,43 +113,30 @@ struct ClaimsQuestion: Question {
         return selection.entry(members, picked: picked)
     }
     
-    /// The events of the branch with a `believes` effect of the entity with `ends` whose proposition is equal to the
-    /// claim's that give it up in some history, in ascending code point order.
-    private func stops(of claim: Proposition, by entity: String, from event: String, in branch: String?) -> [String] {
-        let history = world.history
-        let candidates = world.canon.records.compactMap { record -> String? in
-            guard let stopping = record.event, stopping.holds(in: branch) else { return nil }
-            
-            let stops = (stopping.effects ?? []).contains { effect in
+    /// The events with a `believes` effect of the entity with `ends` whose proposition is equal to that of the claim
+    /// the effect holds, that give the claim up in some history of the branch, in ascending code point order.
+    private func stops(of effect: Effect, at place: (event: String, index: Int), in branch: String?) -> [String] {
+        guard case let .believes(entity, _, claim, _, _) = effect else { return [] }
+        
+        let candidates = world.canon.records.filter { record in
+            (record.event?.effects ?? []).contains { effect in
                 guard case let .believes(believer, _, proposition, ends, _) = effect else { return false }
                 
                 return ends && believer == entity && proposition == claim
             }
+        }
+        let stops = candidates.map(\.id).filter { stop in
+            let outcome = world.supervaluation.outcome(
+                ofEnding: effect,
+                at: place.event,
+                index: place.index,
+                in: stop,
+                branch: branch
+            )
             
-            return stops ? record.id : nil
-        }
-        guard let start = history.node(of: .event(event, .end)) else { return [] }
-        
-        let ends = candidates.compactMap { id in history.node(of: .event(id, .end)).map { (id: id, node: $0) } }
-        let reachable = ends.filter { history.mayFollow(fromNode: start, toNode: $0.node) }
-        let first = reachable.filter { stop in
-            !ends.contains { other in
-                other.id != stop.id && isSurelyBetween(other.node, from: start, to: stop.node, in: history)
-            }
+            return outcome != .empty
         }
         
-        return first.map(\.id).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-    }
-    
-    /// Whether the node lies no earlier than `start` and before `end` in every history.
-    private func isSurelyBetween(_ node: Int, from start: Int, to end: Int, in history: History) -> Bool {
-        guard
-            let after = history.distance(fromNode: start, toNode: node)?.least,
-            let before = history.distance(fromNode: node, toNode: end)?.least
-        else {
-            return false
-        }
-        
-        return after.value >= 0 && (before.value > 0 || before.value == 0 && before.isStrict)
+        return stops.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
 }

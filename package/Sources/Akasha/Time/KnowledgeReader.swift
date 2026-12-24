@@ -409,7 +409,73 @@ struct KnowledgeReader {
         }
     }
     
+    /// The cases in which a stop in the event `stop` is the first change to give up the claim of the `believes` effect
+    /// at `index` of the event: one set of constraints for each stage the effect's reference may mean and each reading
+    /// of such a stop, all of which hold in such a placement, the order of the two first; `.unknown` alone where it is
+    /// not read.
+    func endings(
+        of event: String,
+        effect index: Int,
+        by entity: String,
+        stage: String?,
+        believing claim: Proposition,
+        in stop: String
+    ) -> [[TimeConstraint]] {
+        let end = table.node(.event(event, .end))
+        let reference = EventReference(entity: entity, stage: stage, effect: index, in: event, table: table)
+        var cases: [[TimeConstraint]] = []
+        for (start, line) in stageReader.lines(of: reference, at: end) {
+            guard let line, let points = points(believing: claim, by: entity, on: line) else { return [[.unknown]] }
+            
+            for (index, point) in points.enumerated() where point.kind == .stop && point.source?.id == stop {
+                cases += point.readings.map { ending(at: $0, of: index, from: start, among: points) }
+            }
+        }
+        
+        return cases.filter { !$0.contains(where: \.isNever) }
+    }
+    
     // MARK: - Private
+    /// Where the stop at `index` of `points`, read as `stop`, is the first to give up a claim held from `start`: no
+    /// earlier than it, no other stop at or after `start` and before it, and no lapse that happens there. The lapse of
+    /// a start before `start` does not happen from there on, and that of a later one, where no stop lies before
+    /// `stop`, does unless another start lies after it and at or before the lapse.
+    private func ending(
+        at stop: PersonalPoint,
+        of index: Int,
+        from start: PersonalPoint,
+        among points: [KnowingPoint]
+    ) -> [TimeConstraint] {
+        var constraints = [compare(start, stop, isStrict: false)]
+        for (other, point) in points.enumerated() where other != index {
+            switch point.kind {
+            case .stop:
+                constraints.append(point.absent.or(some(of: point) { reading in
+                    compare(reading, start, isStrict: true).or(compare(stop, reading, isStrict: false))
+                }))
+                
+            case .start where point.lapse != nil:
+                constraints.append(point.absent.or(some(of: point) { reading in
+                    guard let lapse = point.lapse(at: reading) else { return .always }
+                    
+                    var outside = compare(reading, start, isStrict: true).or(compare(stop, lapse, isStrict: false))
+                    for (another, renewal) in points.enumerated() where renewal.kind == .start && another != other {
+                        outside = outside.or(some(of: renewal) { renewed in
+                            compare(reading, renewed, isStrict: true).and(compare(renewed, lapse, isStrict: false))
+                        })
+                    }
+                    
+                    return outside
+                }))
+                
+            case .start, .way:
+                continue
+            }
+        }
+        
+        return constraints
+    }
+    
     /// The lapse of the start at `index` of the event among the changes `points` gives on a line, in each stage the
     /// reference may mean there; the start counts where its `given` holds. `.unknown` where it is not read.
     private func lapse(

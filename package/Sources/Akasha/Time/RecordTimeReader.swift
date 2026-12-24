@@ -202,6 +202,28 @@ struct RecordTimeReader {
         return (happens: read.happens.map(map.reading), fails: read.fails.map(map.reading))
     }
     
+    /// The cases in which a stop in the event `stop` is the first change to give up the claim of the `believes` effect
+    /// at `index` of the event, read in `branch` (`KnowledgeReader.endings(of:effect:by:stage:believing:in:)`).
+    func endings(
+        of effect: Effect,
+        at event: String,
+        index: Int,
+        in stop: String,
+        branch: String?
+    ) -> [[TimeConstraint]] {
+        guard case let .believes(entity, stage, claim, false, _) = effect else { return [] }
+        
+        let cases = knowledgeReaders[branch]?.endings(
+            of: event,
+            effect: index,
+            by: entity,
+            stage: stage,
+            believing: claim,
+            in: stop
+        )
+        
+        return (cases ?? [[.unknown]]).map { $0.map(map.reading) }
+    }
     
     /// What `read` gives, the choices and positions its readings read, the rules they make and the splits of a course
     /// they read beyond the records' made for it alone: the readings of one search read one choice, one position at one
