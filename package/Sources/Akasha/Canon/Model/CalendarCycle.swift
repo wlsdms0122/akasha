@@ -23,6 +23,9 @@ struct CalendarCycle: Equatable {
         let per = reader.positiveInteger(object.required("per", in: reader))
         let date = CalendarDate(object.required("start", in: reader), reader: reader)
         object.close(in: reader)
+        if date != nil {
+            reader.add(.cycleStart(at: field.pointer.appending("start")))
+        }
         guard reader.problemCount == start, let name, let unit, let per, let date else { return nil }
         
         self.name = name

@@ -24,9 +24,9 @@ struct CalendarDate: Equatable {
     
     // MARK: - Public
     /// Its unit, the finest of its keys, where it is of `calendar`'s form: its keys besides `calendar` and `era` name
-    /// units of the chain without a gap, from the first unit but where `isPartialAllowed`, `era` names an era and
-    /// stands only with the first unit, and each number lies in its parent's count, any count its parent can have
-    /// where the date does not give the parent.
+    /// units of the chain without a gap, each holding an integer, from the first unit but where `isPartialAllowed`,
+    /// `era` names an era and stands only with the first unit, and each number lies in its parent's count, any count
+    /// its parent can have where the date does not give the parent.
     func unit(
         in calendar: WorldCalendar,
         at pointer: JSONPointer,
@@ -41,7 +41,8 @@ struct CalendarDate: Equatable {
                 reader.report(.extra, at: pointer.appending(member.name))
                 continue
             }
-            guard case let .number(number) = member.value, let integer = number.integer else { continue }
+            let field = Field(value: member.value, pointer: pointer.appending(member.name))
+            guard let integer = reader.integer(field) else { continue }
             
             numbers[index] = integer
         }

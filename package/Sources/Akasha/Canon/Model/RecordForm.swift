@@ -17,17 +17,19 @@ enum RecordForm: Equatable {
     case recurrence(Recurrence)
     
     // MARK: - Initializer
-    /// A record whose `type` is not a string has its reason from the batch applier already.
-    init?(_ record: Record, reader: FormReader) {
-        guard let type = record.type else { return nil }
-        
-        var object = FieldObject(object: record.object, pointer: JSONPointer())
-        _ = object.field("type")
-        _ = object.field("id")
-        let start = reader.problemCount
-        guard let recordType = RecordType(rawValue: type) else {
+    /// A record whose `type` names no form has that one reason, and its `id` and its other fields are not held.
+    init?(_ record: JSONObject, reader: FormReader) {
+        guard case let .string(type) = record["type"], let recordType = RecordType(rawValue: type) else {
             reader.report(.form, at: JSONPointer())
             return nil
+        }
+        
+        var object = FieldObject(object: record, pointer: JSONPointer())
+        _ = object.field("type")
+        let start = reader.problemCount
+        let id = object.required("id", in: reader)
+        if let id, let text = reader.string(id), RecordID(text) == nil {
+            reader.report(.form, at: id.pointer)
         }
         
         let form: RecordForm?

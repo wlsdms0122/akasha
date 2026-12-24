@@ -4,8 +4,8 @@
 //
 
 /// The validation phases as the record types give them: each type's form at the shape phase, then the reference,
-/// time and checks phases. The batch's own form, a record's `type` and `id`, the order of the phases and the refusal
-/// are the same for every type, held by the batch applier; it runs each phase on what the one before it made, and
+/// time and checks phases. The batch's own form, the order of the phases and the refusal are the same for every type,
+/// held by the batch applier; it runs each phase on what the one before it made, and
 /// refuses at the first that finds anything. The impact of a batch is read from the histories the phases make.
 protocol RecordValidator {
     /// The copy's records read into the forms of their types.
@@ -15,8 +15,7 @@ protocol RecordValidator {
     
     /// Holds each record of the copy to its type's form, and the copy to what the shape phase counts across records,
     /// each reason located by the copy. It runs even where the batch is not of its form, so that the refusal lists
-    /// every reason the phase finds; a record whose `type` is not a string or whose `id` is not of the id grammar has
-    /// its reason already.
+    /// every reason the phase finds.
     func shape(_ copy: WorldCopy) throws(PhaseRefusal<ShapeReason>) -> Canon
     func reference(_ canon: Canon) throws(PhaseRefusal<ReferenceReason>)
     func time(_ canon: Canon) throws(PhaseRefusal<TimeReason>) -> History

@@ -44,7 +44,12 @@ enum TimeForm: Equatable {
             }
         }
         object.close(in: reader)
-        guard reader.problemCount == start, let form else { return nil }
+        guard reader.problemCount == start, let form else {
+            if case let .at(date, _) = form {
+                reader.add(.date(date, at: field.pointer.appending("at"), isPartialAllowed: !isOrigin))
+            }
+            return nil
+        }
         
         self = form
         reader.add(.form(form, at: field.pointer, isOrigin: isOrigin))

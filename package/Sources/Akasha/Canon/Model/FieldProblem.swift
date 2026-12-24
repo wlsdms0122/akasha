@@ -16,8 +16,8 @@ struct FieldProblem: Equatable {
     }
     
     // MARK: - Public
-    func reason(about id: String, in copy: WorldCopy) -> ShapeReason {
-        copy.reason(about: id, field: pointer.text, problem: problem)
+    func reason(at place: RecordPlace, in copy: WorldCopy) -> ShapeReason {
+        copy.reason(at: place, field: pointer, problem: problem)
     }
     
     // MARK: - Private

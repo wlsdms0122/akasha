@@ -10,6 +10,8 @@ struct Batch {
     let rationale: String
     /// In order.
     let operations: [Operation]
+    /// The records put without an `id` that is a string, each with the index of its `put` in `ops`.
+    let unplaced: [(object: JSONObject, operation: Int)]
     
     /// The ids of the records it puts.
     var puts: Set<String> {
@@ -21,15 +23,19 @@ struct Batch {
     }
     
     // MARK: - Initializer
-    init(rationale: String, operations: [Operation]) {
+    init(rationale: String, operations: [Operation], unplaced: [(object: JSONObject, operation: Int)] = []) {
         self.rationale = rationale
         self.operations = operations
+        self.unplaced = unplaced
     }
     
     // MARK: - Public
     /// Applies the operations in order to `copy`, with a reason for each `delete` of an id the copy does not hold at
     /// that point.
     func apply(to copy: inout WorldCopy) -> [ShapeReason] {
+        for (object, operation) in unplaced {
+            copy.put(unplaced: object, at: operation)
+        }
         var reasons: [ShapeReason] = []
         for operation in operations {
             switch operation {

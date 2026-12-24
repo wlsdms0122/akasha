@@ -57,10 +57,9 @@ struct BatchApplier<Validator: RecordValidator> {
     func stored() throws -> Validator.History {
         let world = try world()
         let copy = WorldCopy(records: world.records)
-        let reasons = copy.records.flatMap { recordReasons(of: $0, in: copy) }
-        guard world.version < .implementation else { return validator.stored(try canon(of: copy, reasons: reasons)) }
+        guard world.version < .implementation else { return validator.stored(try canon(of: copy, reasons: [])) }
         
-        let history = try histories(of: copy, reasons: reasons)
+        let history = try histories(of: copy, reasons: [])
         do throws(PhaseRefusal<CheckReason>) {
             try validator.check(history)
         } catch {
@@ -139,15 +138,10 @@ struct BatchApplier<Validator: RecordValidator> {
         let world = copy
         var copy = copy
         reasons += batch.apply(to: &copy)
-        reasons += copy.records.flatMap { recordReasons(of: $0, in: copy) }
         let history = try histories(of: copy, reasons: reasons)
         let changed = copy
         let impact = {
-            let before = {
-                world.records.allSatisfy { recordReasons(of: $0, in: world).isEmpty }
-                    ? validator.history(of: world)
-                    : nil
-            }
+            let before = { validator.history(of: world) }
             
             return validator.impact(of: changed.changes, puts: batch.puts, before: before, after: history)
         }
@@ -193,19 +187,5 @@ struct BatchApplier<Validator: RecordValidator> {
         guard copy.hasBranches else { return reasons }
         
         return reasons.map { $0.inBranchedWorld() }
-    }
-    
-    /// A record is an object with a string `type`, its discriminator, and an `id` of the id grammar; a discriminator
-    /// that is missing or names no form has the one reason `"form"` at the record.
-    private func recordReasons(of record: Record, in copy: WorldCopy) -> [ShapeReason] {
-        var reasons: [ShapeReason] = []
-        if record.type == nil {
-            reasons.append(copy.reason(about: record.id, field: "", problem: .form))
-        }
-        if RecordID(record.id) == nil {
-            reasons.append(copy.reason(about: record.id, field: "/id", problem: .form))
-        }
-        
-        return reasons
     }
 }

@@ -20,6 +20,9 @@ struct WorldCopy {
     /// The index in `ops` of the last `put` of each record the batch put.
     private var puts: [[UInt8]: Int] = [:]
     private let isExport: Bool
+    /// The records the batch puts without an `id` that is a string, each with the index in `ops` of its `put`, which
+    /// the shape phase holds to their forms.
+    private(set) var unplaced: [(object: JSONObject, operation: Int)] = []
     
     /// In ascending code point order of their ids.
     var records: [Record] {
@@ -65,6 +68,11 @@ struct WorldCopy {
         puts[key] = operation
     }
     
+    /// Keeps a record without an `id` that is a string, as the `put` at `operation` in `ops`.
+    mutating func put(unplaced object: JSONObject, at operation: Int) {
+        unplaced.append((object: object, operation: operation))
+    }
+    
     /// Whether the copy held a record with `id`, which it no longer holds.
     mutating func delete(_ id: String) -> Bool {
         let key = Array(id.utf8)
@@ -92,6 +100,17 @@ struct WorldCopy {
         }
         
         return ShapeReason(operation: operation, id: id, file: nil, field: field, problem: problem, branch: branch)
+    }
+    
+    /// A reason at the shape phase about the record at `place`, `field` within it.
+    func reason(at place: RecordPlace, field: JSONPointer, problem: ShapeProblem) -> ShapeReason {
+        switch place {
+        case let .copy(id):
+            return reason(about: id, field: field.text, problem: problem)
+            
+        case let .operation(index):
+            return ShapeReason(operation: index, file: nil, field: "/record" + field.text, problem: problem)
+        }
     }
     
     // MARK: - Private

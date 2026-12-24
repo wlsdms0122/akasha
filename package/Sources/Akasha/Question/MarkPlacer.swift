@@ -95,13 +95,7 @@ struct MarkPlacer {
             }
         }
         let object = JSONObject(distinct: members)
-        guard
-            let record = Record(object),
-            let form = RecordForm(record, reader: reader),
-            reader.problems.isEmpty
-        else {
-            return nil
-        }
+        guard let form = RecordForm(object, reader: reader), reader.problems.isEmpty else { return nil }
         
         return CanonRecord(
             id: mark.id,
