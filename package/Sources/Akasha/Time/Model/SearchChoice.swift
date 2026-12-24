@@ -14,7 +14,7 @@ struct SearchChoice: Equatable {
     
     /// The nodes its children's atoms read.
     var nodes: [Int] {
-        disjuncts.flatMap { $0.atoms.flatMap(\.nodes) }
+        disjuncts.flatMap(\.nodes)
     }
     
     /// The choice of the ways its children are known to hold (`TimeFormula.certain`).

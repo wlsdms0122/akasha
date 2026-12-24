@@ -39,13 +39,18 @@ enum TimeFormula: Hashable, Sendable {
     
     /// Its atoms, in the order written.
     var atoms: [TimeAtom] {
-        switch self {
-        case let .atom(atom):
-            return [atom]
-            
-        case let .conjunction(children), let .disjunction(children):
-            return children.flatMap(\.atoms)
-        }
+        var atoms: [TimeAtom] = []
+        visitAtoms { atoms.append($0) }
+        
+        return atoms
+    }
+    
+    /// The nodes its atoms read, in the order written.
+    var nodes: [Int] {
+        var nodes: [Int] = []
+        visitAtoms { $0.appendNodes(to: &nodes) }
+        
+        return nodes
     }
     
     /// Whether it holds a disjunction of more than one child: a choice the search makes.
@@ -198,4 +203,16 @@ enum TimeFormula: Hashable, Sendable {
     }
     
     // MARK: - Private
+    /// Visits its atoms, in the order written.
+    private func visitAtoms(_ visit: (TimeAtom) -> Void) {
+        switch self {
+        case let .atom(atom):
+            visit(atom)
+            
+        case let .conjunction(children), let .disjunction(children):
+            for child in children {
+                child.visitAtoms(visit)
+            }
+        }
+    }
 }

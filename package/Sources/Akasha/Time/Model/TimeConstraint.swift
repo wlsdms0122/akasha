@@ -43,7 +43,7 @@ struct TimeConstraint: Hashable, Sendable {
     
     /// The nodes its atoms read.
     var nodes: [Int] {
-        formula.atoms.flatMap(\.nodes)
+        formula.nodes
     }
     
     // MARK: - Initializer

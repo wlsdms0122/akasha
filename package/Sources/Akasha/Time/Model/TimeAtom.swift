@@ -99,6 +99,18 @@ enum TimeAtom: Hashable {
     
     // MARK: - Initializer
     // MARK: - Public
+    /// Appends `nodes`, with no array made for a difference, as nearly every atom of a large formula is one.
+    func appendNodes(to nodes: inout [Int]) {
+        guard case let .difference(from, to, _) = self else {
+            nodes += self.nodes
+            
+            return
+        }
+        
+        nodes.append(from)
+        nodes.append(to)
+    }
+    
     /// The atoms of which one holds where this one does not; `.unknown` where the atoms cannot state that, as for a
     /// granule's start. `.never` is not negated: its negation holds in every placement (`TimeFormula.negation()`).
     func negation() -> [TimeAtom] {
