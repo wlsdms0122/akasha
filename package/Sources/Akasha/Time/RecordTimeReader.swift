@@ -225,6 +225,28 @@ struct RecordTimeReader {
         return (cases ?? [[.unknown]]).map { $0.map(map.reading) }
     }
     
+    /// Whether the `tells` or `uses` way at `field` of the event, read in `branch`, needs a source of the entity
+    /// knowing `knowledge` (`KnowledgeReader.needsSource(_:by:stage:at:field:selector:isLeft:)`).
+    func needsSource(
+        _ knowledge: Knowledge,
+        by entity: String,
+        stage: String?,
+        at event: String,
+        field: JSONPointer,
+        selector: EventSelector?,
+        in branch: String?,
+        isLeft: ([TimeConstraint]) -> Bool
+    ) -> Bool {
+        knowledgeReaders[branch]?.needsSource(
+            knowledge,
+            by: entity,
+            stage: stage,
+            at: event,
+            field: field,
+            selector: selector
+        ) { isLeft($0.map(map.reading)) } != false
+    }
+    
     /// What `read` gives, the choices and positions its readings read, the rules they make and the splits of a course
     /// they read beyond the records' made for it alone: the readings of one search read one choice, one position at one
     /// instant and one course, and each search starts from the records'.

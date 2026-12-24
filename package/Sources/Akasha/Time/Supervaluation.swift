@@ -245,6 +245,32 @@ struct Supervaluation {
         }
     }
     
+    /// Whether the `tells` or `uses` way at `field` of the event is there in some history of `branch`, and no one
+    /// source of the entity knowing `knowledge` gives a knowing that goes on to it in each of them
+    /// (`RecordTimeReader.needsSource`). A search that proves nothing counts as leaving a history.
+    func needsSource(
+        _ knowledge: Knowledge,
+        by entity: String,
+        stage: String?,
+        at event: String,
+        field: JSONPointer,
+        selector: EventSelector?,
+        in branch: String?
+    ) -> Bool {
+        reader.scoped {
+            reader.needsSource(
+                knowledge,
+                by: entity,
+                stage: stage,
+                at: event,
+                field: field,
+                selector: selector,
+                in: branch,
+                isLeft: hasHistory(adding:)
+            )
+        }
+    }
+    
     /// Where the stop of `entity` in `event` is that of the stage `key`, read in `branch`.
     func stopping(_ entity: String, at event: String, as key: StageKey, in branch: String?) -> TimeConstraint {
         reader.stopping(entity, at: event, as: key, in: branch)
