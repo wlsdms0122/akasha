@@ -45,7 +45,8 @@ struct CommandTests {
         ["help", ""],
         ["help", "apply", "extra"],
         ["--help", "apply"],
-        ["Help"]
+        ["Help"],
+        ["ask\nagain", "/nonexistent-akasha/a.akasha"]
     ]
     
     /// Folders that are not an export, each as its files (a path ending in `/` a folder), and the reasons it refuses
@@ -58,6 +59,10 @@ struct CommandTests {
         (
             ["akasha.json": #"{"akasha": "0.1.0"}"#],
             [["log.jsonl", "", "missing"], ["records", "", "missing"]]
+        ),
+        (
+            ["akasha.json": #"{"akasha": "0.1.0"}"#, "records/._mara.json": "{", "log.jsonl": ""],
+            [["records/._mara.json", "", "form"]]
         ),
         (
             [
@@ -287,6 +292,18 @@ struct CommandTests {
         #expect(result.status == 1)
         #expect(try parser.parse(result.standardOutput) == parser.parse(refusal))
         #expect(!FileManager.default.fileExists(atPath: path(export)))
+    }
+    
+    @Test("a path with a line break is written on one line")
+    func writesPathOnOneLine() {
+        // Given
+        let sut = Command(arguments: ["ask", path(folder.url) + "a\nb", "find"])
+        
+        // When
+        let result = sut.run { Array("{}".utf8) }
+        
+        // Then
+        #expect(result == failed("akasha: not a folder: \(path(folder.url))a\\nb"))
     }
     
     @Test("import of an export makes a world equal to the one exported, its records and its log")

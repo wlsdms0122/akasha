@@ -86,16 +86,19 @@ struct BatchApplierTests {
         #expect(refusal == .shape(PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])))
     }
     
-    @Test("the shape phase lists the records' and the validator's reasons, each where its record is from")
+    @Test("the shape phase lists the batch's and the validator's reasons, each where it is")
     func refusesShape() throws {
         // Given
         try database().execute(#"INSERT INTO records VALUES ('z', '{"id": "z"}')"#)
         let validator = RecordValidatorMock(shape: { copy throws(PhaseRefusal<ShapeReason>) in
-            throw PhaseRefusal(reasons: [copy.reason(about: "a", field: "/n", problem: .missing)])
+            throw PhaseRefusal(reasons: [
+                copy.reason(about: "a", field: "/n", problem: .missing),
+                copy.reason(about: "z", field: "", problem: .form)
+            ])
         })
         let sut = BatchApplier(bundle: bundle, validator: validator)
         let batch = """
-            {"rationale": "", "ops": [{"op": "put", "record": {"id": "c", "type": "t"}}, \
+            {"rationale": "", "x": 1, "ops": [{"op": "put", "record": {"id": "c", "type": "t"}}, \
             {"op": "put", "record": {"id": "a", "type": "t"}}]}
             """
         
@@ -104,6 +107,7 @@ struct BatchApplierTests {
         
         // Then
         #expect(refusal == .shape(PhaseRefusal(reasons: [
+            ShapeReason(file: nil, field: "/x", problem: .extra),
             ShapeReason(operation: 1, id: "a", file: nil, field: "/n", problem: .missing),
             ShapeReason(id: "z", file: "records/z", field: "", problem: .form)
         ])))

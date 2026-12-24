@@ -48,6 +48,26 @@ struct WorldCopyTests {
         ))
     }
     
+    @Test("a record put without a string id is kept apart, and a reason about it points into its put")
+    func locatesReasonsOfUnplacedRecord() throws {
+        // Given
+        var sut = WorldCopy(records: [])
+        let field = JSONPointer().appending("kind")
+        
+        // When
+        sut.put(unplaced: JSONObject(distinct: []), at: 3)
+        
+        // Then
+        #expect(sut.records.isEmpty)
+        #expect(sut.unplaced.map(\.operation) == [3])
+        #expect(sut.reason(at: .operation(3), field: field, problem: .missing) == ShapeReason(
+            operation: 3,
+            file: nil,
+            field: "/record/kind",
+            problem: .missing
+        ))
+    }
+    
     @Test("a delete removes a record the copy holds at that point and no other")
     func deletesHeldRecords() throws {
         // Given
