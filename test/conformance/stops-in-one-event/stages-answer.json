@@ -1,0 +1,32 @@
+{
+  "stages": [
+    {
+      "from": [],
+      "lived": [],
+      "start": null,
+      "stops": [
+        "ev_twin_divides"
+      ]
+    },
+    {
+      "from": [
+        "ev_twin_divides"
+      ],
+      "lived": [],
+      "start": "ev_twin_one",
+      "stops": [
+        "ev_flood"
+      ]
+    },
+    {
+      "from": [
+        "ev_twin_divides"
+      ],
+      "lived": [],
+      "start": "ev_twin_two",
+      "stops": [
+        "ev_flood"
+      ]
+    }
+  ]
+}

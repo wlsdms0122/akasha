@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"ask": "stages", "input": "stages.json", "status": 0, "answer": "stages-answer.json", "limits_reached": []},
+  {"batch": "conflict-one-stage.json", "status": 1, "phase": "time", "ids": ["ev_ivo_ends"]},
+  {"batch": "reference-two-stops.json", "status": 1, "phase": "reference", "ids": ["ev_back"]},
+  {"batch": "shape-two-starts.json", "status": 1, "phase": "shape", "reasons": "shape-two-starts-reasons.json"}
+ ]
+}

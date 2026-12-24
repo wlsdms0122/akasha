@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "label": "both bodies live until the battle",
+      "truth": "true"
+    },
+    {
+      "label": "neither lives after it",
+      "truth": "false"
+    },
+    {
+      "label": "the one in the east dies there",
+      "truth": "false"
+    },
+    {
+      "label": "the one in the west dies there",
+      "truth": "false"
+    },
+    {
+      "label": "each holds the battle",
+      "truth": "true"
+    },
+    {
+      "label": "which of the two is read after it no record says",
+      "truth": "open"
+    },
+    {
+      "label": "the twins end though no stop says which",
+      "truth": "false"
+    },
+    {
+      "label": "the first twin ends",
+      "truth": "false"
+    },
+    {
+      "label": "the second twin ends",
+      "truth": "false"
+    },
+    {
+      "label": "a reference in the flood means one of the two",
+      "truth": "open"
+    }
+  ]
+}

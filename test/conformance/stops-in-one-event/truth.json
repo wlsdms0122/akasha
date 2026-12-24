@@ -1,0 +1,107 @@
+{
+ "items": [
+  {
+   "label": "both bodies live until the battle",
+   "proposition": {
+    "exists": {
+     "entity": "saint",
+     "at": {
+      "at": {
+       "day": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "neither lives after it",
+   "proposition": {
+    "exists": {
+     "entity": "saint",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "the one in the east dies there",
+   "proposition": {
+    "exists": {
+     "entity": "saint",
+     "stage": "ev_east",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "the one in the west dies there",
+   "proposition": {
+    "exists": {
+     "entity": "saint",
+     "stage": "ev_west",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "each holds the battle",
+   "proposition": {
+    "exists": {
+     "entity": "saint",
+     "stage": "ev_east",
+     "at": "ev_battle"
+    }
+   }
+  },
+  {
+   "label": "which of the two is read after it no record says",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "saint",
+     "key": "faith",
+     "value": "lost"
+    },
+    "at": "ev_ask"
+   }
+  },
+  {
+   "label": "the twins end though no stop says which",
+   "proposition": {
+    "exists": {
+     "entity": "twin",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "the first twin ends",
+   "proposition": {
+    "exists": {
+     "entity": "twin",
+     "stage": "ev_twin_one",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "the second twin ends",
+   "proposition": {
+    "exists": {
+     "entity": "twin",
+     "stage": "ev_twin_two",
+     "at": "ev_ask"
+    }
+   }
+  },
+  {
+   "label": "a reference in the flood means one of the two",
+   "proposition": {
+    "did": {
+     "entity": "twin",
+     "stage": "ev_twin_one",
+     "event": "ev_flood"
+    }
+   }
+  }
+ ]
+}

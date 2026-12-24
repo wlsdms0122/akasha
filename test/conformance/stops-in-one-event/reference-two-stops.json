@@ -1,0 +1,29 @@
+{
+ "rationale": "A start from an event of two stops",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_back",
+    "summary": "ev_back",
+    "time": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "saint",
+      "from": "ev_battle"
+     }
+    ]
+   }
+  }
+ ]
+}
