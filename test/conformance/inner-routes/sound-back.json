@@ -1,0 +1,51 @@
+{
+ "rationale": "Teo leaves the town for the inn, through the hall",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_town",
+    "summary": "Teo is in the town",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_inn",
+    "summary": "Teo is at the inn",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 4
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "inn"
+   }
+  }
+ ]
+}

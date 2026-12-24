@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "in the hall",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "hall",
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "so in the town",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "town",
+     "at": "ev_bell"
+    }
+   }
+  },
+  {
+   "label": "not at the inn",
+   "proposition": {
+    "located": {
+     "entity": "teo",
+     "place": "inn",
+     "at": "ev_bell"
+    }
+   }
+  }
+ ]
+}

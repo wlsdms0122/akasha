@@ -1,0 +1,28 @@
+{
+ "rationale": "The ship lies in the harbour, and the launch takes an hour to her deck",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "Teo is in the harbour",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 3
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "harbour"
+   }
+  }
+ ]
+}

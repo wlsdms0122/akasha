@@ -1,0 +1,25 @@
+{
+  "questions": [
+    {
+      "entity": "teo",
+      "kind": "route",
+      "known": 5,
+      "places": [
+        "quay",
+        "town"
+      ],
+      "trips": [
+        {
+          "gap": {
+            "strict": true,
+            "value": 4
+          },
+          "stays": [
+            "ev_quay",
+            "ev_town"
+          ]
+        }
+      ]
+    }
+  ]
+}

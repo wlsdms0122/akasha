@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "sound-aboard.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "conflict-gone.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "conflict-gone-reasons.json", "limits_reached": []}
+ ]
+}

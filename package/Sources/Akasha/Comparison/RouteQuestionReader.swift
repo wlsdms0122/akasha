@@ -88,13 +88,14 @@ struct RouteQuestionReader {
         
         var times: [Bound?] = []
         for means in pair.means(in: history) {
-            for isPeriodicTaken in [false, true] {
+            for isUndecidedTaken in [false, true] {
                 times.append(shortestRouteTime(
                     between: first.place,
                     and: second.place,
                     means: means,
-                    periodic: isPeriodicTaken,
-                    travel: history.travel
+                    undecided: isUndecidedTaken,
+                    travel: history.travel,
+                    leaver: key.entity
                 ))
             }
         }
@@ -113,29 +114,62 @@ struct RouteQuestionReader {
     }
     
     /// The least total `travel` over chains of the routes for `means` that hold in the branch `travel` reads in, from
-    /// a place containing `place` but not `other` to a place containing `other` but not `place`, taking the routes
-    /// with `period` where `periodic` holds.
+    /// `place`, a place in it or one containing it but not `other` to `other`, a place in it or one containing it but
+    /// not `place`, where one of them joins two places that contain the two. Where `undecided` holds, it takes the
+    /// routes with `period` too, and the places that move into either.
     private func shortestRouteTime(
         between place: String,
         and other: String,
         means: CodePointString?,
-        periodic: Bool,
-        travel: TravelTime
+        undecided: Bool,
+        travel: TravelTime,
+        leaver: String
     ) -> Bound? {
         let edges = travel.routes.indices.compactMap { index -> (ends: [String], least: Bound)? in
             let route = travel.routes[index]
             guard
                 route.holds(in: travel.branch),
                 route.means == means,
-                periodic || route.period == nil
+                undecided || route.period == nil
             else {
                 return nil
             }
             
             return (ends: route.places, least: travel.least(ofRoute: index))
         }
-        var reached: [String: Bound] = [:]
         let starts = places.filter { containment.contains($0, place) && !containment.contains($0, other) }
+        let ends = places.filter { containment.contains($0, other) && !containment.contains($0, place) }
+        guard shortest(from: starts, to: ends, over: edges) != nil else { return nil }
+        
+        return shortest(
+            from: starts + inside(place, undecided: undecided, leaver: leaver),
+            to: ends + inside(other, undecided: undecided, leaver: leaver),
+            over: edges
+        )
+    }
+    
+    /// The places of routes in `place`, one that moves among them where `undecided` holds and some history puts it
+    /// there; none that goes along with `leaver`.
+    private func inside(_ place: String, undecided: Bool, leaver: String) -> [String] {
+        places.filter { end in
+            guard end != place else { return false }
+            guard !containment.isStatic(end) else { return containment.contains(place, end) }
+            if case .mover(leaver) = containment.climb(from: end, to: nil) {
+                return false
+            }
+            
+            return undecided && containment.possibleContainers(of: end).contains(place)
+        }
+    }
+    
+    /// The least total over chains of `edges`, each joined to the next at one place, from one of `starts` to one of
+    /// `ends` (Bellman-Ford).
+    private func shortest(
+        from starts: [String],
+        to ends: [String],
+        over edges: [(ends: [String], least: Bound)]
+    ) -> Bound? {
+        var reached: [String: Bound] = [:]
         for start in starts {
             reached[start] = Bound(0)
         }
@@ -154,7 +188,6 @@ struct RouteQuestionReader {
             }
             guard isChanged else { break }
         }
-        let ends = places.filter { containment.contains($0, other) && !containment.contains($0, place) }
         
         return ends.compactMap { reached[$0] }.min { isBelow($0, $1) }
     }

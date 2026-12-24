@@ -1,0 +1,254 @@
+{
+ "rationale": "A town reached by its hall sooner than by its road, and a village known by its barn alone",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "quay",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "village",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "barn",
+    "kind": "place",
+    "within": "village"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "teo",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "una",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "inn",
+    "b": "town",
+    "travel": {
+     "hour": 10
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_gate",
+    "a": "inn",
+    "b": "hall",
+    "travel": {
+     "hour": 2
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_lane",
+    "a": "inn",
+    "b": "barn",
+    "travel": {
+     "hour": 4
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_coast",
+    "a": "quay",
+    "b": "inn",
+    "travel": {
+     "hour": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quay",
+    "summary": "Teo and Una are on the quay",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     },
+     {
+      "entity": "una"
+     }
+    ],
+    "place": "quay"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_town",
+    "summary": "Teo is in the town",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 3
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_village",
+    "summary": "Una is in the village",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 1
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "una"
+     }
+    ],
+    "place": "village"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_quay_again",
+    "summary": "Teo is on the quay again",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "quay"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_town_again",
+    "summary": "Teo is in the town again",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "town"
+   }
+  }
+ ]
+}

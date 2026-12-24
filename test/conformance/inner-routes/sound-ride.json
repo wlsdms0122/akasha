@@ -1,0 +1,30 @@
+{
+ "rationale": "Teo rides to the town in three hours",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ride",
+    "summary": "Teo rides in",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 3
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "teo",
+      "place": "town",
+      "means": "horse"
+     }
+    ]
+   }
+  }
+ ]
+}

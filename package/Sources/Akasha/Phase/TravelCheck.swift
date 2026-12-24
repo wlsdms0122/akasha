@@ -101,8 +101,8 @@ struct TravelCheck {
         
         let travel = history.travel.reading(in: map.branch)
         let means = pair.means(in: history)
-        let routes = tripRoutes(sets, pair, means: means, travel: travel)
-        let periodic = routes.undecided.filter { travel.routes[$0].period != nil }
+        let routes = tripRoutes(sets, pair, means: means, travel: travel, in: map)
+        let periodic = routes.undecided.filter { travel.routes[$0.index].period != nil }
         guard ResourceLimits.current.allows(periodic.count, within: .periodicRoutes) else { return .fine }
         guard let reaches = reaches(of: routes, means: means, travel: travel) else { return .open }
         
@@ -236,34 +236,89 @@ struct TravelCheck {
         return TripContainers(leaving: leaving, arriving: arriving)
     }
     
-    /// The routes the trip between the two may take: those that serve it in every history taken, a route with a period
-    /// undecided, and of those that serve it in some, general or by one of `means`, the fastest
-    /// (`TravelTime.fastest`) undecided, as the places' containers `sets` give them.
+    /// The routes the trip between the two may take: those that lead on it in every history taken, a route with a
+    /// period undecided, and of those that lead on it in some, general or by one of `means`, the fastest
+    /// (`TravelTime.fastest`) undecided. A route that bounds the trip in some histories and may lead on it without
+    /// bounding it in others is held as both, each undecided. `sets` are the containers of the stays' places.
     private func tripRoutes(
         _ sets: TripContainers,
         _ pair: StayPair,
         means: [CodePointString?],
-        travel: TravelTime
+        travel: TravelTime,
+        in map: StageMap
     ) -> TripRoutes {
-        let (first, second) = (pair.first, pair.second)
-        func serves(_ index: Int, _ one: Set<String>, _ other: Set<String>) -> Bool {
-            let ends = travel.routes[index].places
+        var taken: [TripRoute] = []
+        var periodic: [TripRoute] = []
+        var unsure: [TripRoute] = []
+        for (index, route) in travel.routes.enumerated() where route.holds(in: travel.branch) {
+            let left = route.places.map { end in containing(end, pair.first.place, within: sets.leaving) }
+            let reached = route.places.map { end in containing(end, pair.second.place, within: sets.arriving) }
+            let leads = joined(
+                zip(route.places, left).map { $1.or(inside($0, pair.first.place, during: pair, in: map)) },
+                zip(route.places, reached).map { $1.or(inside($0, pair.second.place, during: pair, in: map)) }
+            )
+            guard leads.maybe else { continue }
             
-            return one.contains(ends[0]) && other.contains(ends[1]) || one.contains(ends[1]) && other.contains(ends[0])
-        }
-        let maybe = (one: sets.leaving.maybe.union([first.place]), other: sets.arriving.maybe.union([second.place]))
-        let sure = (one: sets.leaving.sure.union([first.place]), other: sets.arriving.sure.union([second.place]))
-        let serving = travel.routes.indices.filter { index in
-            travel.routes[index].holds(in: travel.branch) && serves(index, maybe.one, maybe.other)
-        }
-        let taken = serving.filter { travel.routes[$0].period == nil && serves($0, sure.one, sure.other) }
-        let periodic = serving.filter { travel.routes[$0].period != nil }
-        let unsure = serving.filter { index in
-            let route = travel.routes[index]
-            
-            return route.period == nil && !taken.contains(index) && (route.means == nil || means.contains(route.means))
+            let bounds = travel.takesNoTime(index) ? leads : joined(left, reached)
+            let read = [true, false].filter { $0 ? bounds.maybe : !bounds.sure }.map { isBounding in
+                TripRoute(index: index, isBounding: isBounding)
+            }
+            if route.period != nil {
+                periodic += read
+            } else if leads.sure, read.count == 1 {
+                taken += read
+            } else if route.means == nil || means.contains(route.means) {
+                unsure += read
+            }
         }
         
         return TripRoutes(condition: .always, taken: taken, undecided: periodic + travel.fastest(of: unsure))
+    }
+    
+    /// Whether a route joins the trip's two places either way, by whether each of its own two meets the one left and
+    /// the one reached.
+    private func joined(_ left: [Modality], _ reached: [Modality]) -> Modality {
+        left[0].and(reached[1]).or(left[1].and(reached[0]))
+    }
+    
+    /// Whether `end` is `place` or contains it over the two stays.
+    private func containing(
+        _ end: String,
+        _ place: String,
+        within containers: (sure: Set<String>, maybe: Set<String>)
+    ) -> Modality {
+        Modality(
+            sure: end == place || containers.sure.contains(end),
+            maybe: end == place || containers.maybe.contains(end)
+        )
+    }
+    
+    /// Whether `end` lies in `place` over the two stays; where that is not read, it may.
+    private func inside(_ end: String, _ place: String, during pair: StayPair, in map: StageMap) -> Modality {
+        let containment = history.travel.containment
+        guard !containment.isStatic(end) else {
+            let isInside = containment.contains(place, end)
+            
+            return Modality(sure: isInside, maybe: isInside)
+        }
+        // What goes along with the entity is in no place (`ContainmentReader.linking(without:)`).
+        let leaver = pair.first.entity
+        if case .mover(leaver) = containment.climb(from: end, to: nil) {
+            return Modality(sure: false, maybe: false)
+        }
+        
+        let read = WindowContainmentReader(history: history, map: map).containers(
+            of: end,
+            from: [pair.first.from, pair.second.from],
+            to: [pair.first.to, pair.second.to]
+        )
+        guard let read else {
+            return Modality(sure: false, maybe: containment.possibleContainers(of: end).contains(place))
+        }
+        
+        return Modality(
+            sure: read.sure.contains(place) && !read.maybe.contains(leaver),
+            maybe: read.maybe.contains(place)
+        )
     }
 }

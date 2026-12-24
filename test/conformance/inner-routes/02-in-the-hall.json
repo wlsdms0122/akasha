@@ -1,0 +1,19 @@
+{
+ "rationale": "Teo is in the hall at the bell",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_hall",
+    "holds": {
+     "located": {
+      "entity": "teo",
+      "place": "hall",
+      "at": "ev_bell"
+     }
+    }
+   }
+  }
+ ]
+}

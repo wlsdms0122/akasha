@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"batch": "sound-town.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "sound-back.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "sound-village.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "sound-ride.json", "dryRun": true, "status": 0, "limits_reached": []},
+  {"batch": "conflict-town.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "conflict-town-reasons.json", "limits_reached": []},
+  {"batch": "02-in-the-hall.json", "status": 0},
+  {"ask": "truth", "input": "truth-in-the-hall.json", "status": 0, "answer": "truth-in-the-hall-answer.json", "limits_reached": []}
+ ]
+}

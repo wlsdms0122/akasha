@@ -1,0 +1,6 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "open", "input": "open-route.json", "status": 0, "answer": "open-route-answer.json", "limits_reached": []}
+ ]
+}

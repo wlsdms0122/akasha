@@ -1,0 +1,28 @@
+{
+ "rationale": "Teo is in the village an hour on",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_village",
+    "summary": "Teo is in the village",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 1
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "teo"
+     }
+    ],
+    "place": "village"
+   }
+  }
+ ]
+}

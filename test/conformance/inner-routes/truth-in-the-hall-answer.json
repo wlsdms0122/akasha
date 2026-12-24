@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "label": "in the hall",
+      "truth": "true"
+    },
+    {
+      "label": "so in the town",
+      "truth": "true"
+    },
+    {
+      "label": "not at the inn",
+      "truth": "false"
+    }
+  ]
+}
