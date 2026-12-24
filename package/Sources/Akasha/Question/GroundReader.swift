@@ -405,13 +405,12 @@ struct GroundReader {
     
     /// The values each once, in ascending order as JSON text in the compact form.
     private func sorted(_ values: [JSONValue]) -> JSONValue {
-        let writer = JSONWriter(form: .compact)
-        var keyed: [String: JSONValue] = [:]
+        var entries = JSONEntryList()
         for value in values {
-            keyed[writer.write(value)] = value
+            entries.append(value)
         }
         
-        return .array(keyed.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }.map(\.value))
+        return .array(entries.values)
     }
     
     /// The members naming a stage: its entity, and the event of its start, `null` for a first stage with none.

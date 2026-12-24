@@ -49,7 +49,7 @@ struct ChangesQuestion: Question {
         branches.map { branch in
             let history = world.history.reading(in: branch)
             let lapses = LapseReader(world: world, branch: branch)
-            var entries: [(event: String, fluent: String, value: JSONValue)] = []
+            var entries = JSONEntryList()
             for record in world.canon.records {
                 guard let event = record.event, event.holds(in: branch) else { continue }
                 
@@ -63,9 +63,6 @@ struct ChangesQuestion: Question {
                 
                 for (index, effect, change) in matching {
                     let fluent = change.fluent.json
-                    let text = writer.write(fluent)
-                    guard !entries.contains(where: { $0.event == record.id && $0.fluent == text }) else { continue }
-                    
                     let value = entry(
                         at: record.id,
                         fluent: fluent,
@@ -80,18 +77,11 @@ struct ChangesQuestion: Question {
                         lapse: change.isStart ? lapses.members(of: effect, at: record.id, index: index) : [],
                         picked: picked
                     )
-                    entries.append((event: record.id, fluent: text, value: value))
+                    entries.append(value, orderedBy: [record.id, writer.write(fluent)])
                 }
-            }
-            let sorted = entries.sorted { first, second in
-                guard first.event == second.event else {
-                    return first.event.utf8.lexicographicallyPrecedes(second.event.utf8)
-                }
-                
-                return first.fluent.utf8.lexicographicallyPrecedes(second.fluent.utf8)
             }
             
-            return [JSONMember(name: "changes", value: .array(sorted.map(\.value)))]
+            return [JSONMember(name: "changes", value: .array(entries.values))]
         }
     }
     

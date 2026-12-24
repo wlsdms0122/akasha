@@ -27,7 +27,7 @@ struct RouteQuestionReader {
     // MARK: - Public
     func questions(in branch: String?) -> [OpenQuestionEntry] {
         let history = world.history.reading(in: branch)
-        var found: [[String]: (trips: [(stays: [String], gap: Bound)], events: [String], known: Bound)] = [:]
+        var found: [[String]: (trips: JSONEntryList, events: [String], known: Bound)] = [:]
         for entity in history.stays.entities {
             for key in history.map.stages(meant: entity, stage: nil, at: nil) {
                 for pair in history.pairs(of: key) {
@@ -35,12 +35,10 @@ struct RouteQuestionReader {
                     
                     let (first, second) = pair.stays
                     let places = sorted([first.place, second.place])
-                    let trip = (stays: sorted([first.source, second.source]), gap: gap)
-                    var entry = found[[entity] + places] ?? (trips: [], events: [], known: known)
-                    if !entry.trips.contains(where: { $0.stays == trip.stays }) {
-                        entry.trips.append(trip)
-                        entry.events += [first.event, second.event].compactMap { $0 }
-                    }
+                    let stays = sorted([first.source, second.source])
+                    var entry = found[[entity] + places] ?? (trips: JSONEntryList(), events: [], known: known)
+                    entry.trips.append(json(of: stays, gap: gap), orderedBy: stays)
+                    entry.events += [first.event, second.event].compactMap { $0 }
                     entry.known = isBelow(known, entry.known) ? known : entry.known
                     found[[entity] + places] = entry
                 }
@@ -51,36 +49,29 @@ struct RouteQuestionReader {
             OpenQuestionEntry(
                 kind: .route,
                 key: key,
-                json: json(of: key, trips: entry.trips, known: entry.known),
+                json: json(of: key, trips: entry.trips.values, known: entry.known),
                 events: entry.events
             )
         }
     }
     
     // MARK: - Private
-    private func json(of key: [String], trips: [(stays: [String], gap: Bound)], known: Bound) -> JSONValue {
-        let ordered = trips.sorted { first, second in
-            for (one, other) in zip(first.stays, second.stays) where one != other {
-                return one.utf8.lexicographicallyPrecedes(other.utf8)
-            }
-            
-            return false
-        }
-        let written = ordered.map { trip in
-            JSONValue.object(JSONObject(distinct: [
-                JSONMember(name: "stays", value: .array(trip.stays.map { .string($0) })),
-                JSONMember(name: "gap", value: .object(JSONObject(distinct: [
-                    JSONMember(name: "value", value: JSONValue(trip.gap.value)),
-                    JSONMember(name: "strict", value: .bool(trip.gap.isStrict))
-                ])))
-            ]))
-        }
-        
-        return .object(JSONObject(distinct: [
+    private func json(of stays: [String], gap: Bound) -> JSONValue {
+        .object(JSONObject(distinct: [
+            JSONMember(name: "stays", value: .array(stays.map { .string($0) })),
+            JSONMember(name: "gap", value: .object(JSONObject(distinct: [
+                JSONMember(name: "value", value: JSONValue(gap.value)),
+                JSONMember(name: "strict", value: .bool(gap.isStrict))
+            ])))
+        ]))
+    }
+    
+    private func json(of key: [String], trips: [JSONValue], known: Bound) -> JSONValue {
+        .object(JSONObject(distinct: [
             JSONMember(name: "kind", value: .string(OpenQuestionKind.route.rawValue)),
             JSONMember(name: "entity", value: .string(key[0])),
             JSONMember(name: "places", value: .array(key.dropFirst().map { .string($0) })),
-            JSONMember(name: "trips", value: .array(written)),
+            JSONMember(name: "trips", value: .array(trips)),
             JSONMember(name: "known", value: JSONValue(known.value))
         ]))
     }
