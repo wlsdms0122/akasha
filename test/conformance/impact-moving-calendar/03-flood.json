@@ -1,0 +1,26 @@
+{
+ "rationale": "A flood came on the second day of the reign.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_flood",
+    "summary": "ev_flood",
+    "time": [
+     {
+      "at": {
+       "era": "reign",
+       "day": 2
+      }
+     },
+     {
+      "at": {
+       "day": 21
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

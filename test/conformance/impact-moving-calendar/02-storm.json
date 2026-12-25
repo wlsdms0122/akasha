@@ -1,0 +1,31 @@
+{
+ "rationale": "The storm came on the first sol.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "ev_storm",
+    "time": [
+     {
+      "at": {
+       "calendar": "col",
+       "sol": 1
+      }
+     },
+     {
+      "at": {
+       "day": 11
+      }
+     }
+    ],
+    "participants": [
+     {
+      "entity": "cat"
+     }
+    ]
+   }
+  }
+ ]
+}
