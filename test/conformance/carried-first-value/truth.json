@@ -1,0 +1,85 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "Ann is red-haired there",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_ann_in"
+   }
+  },
+  {
+   "label": "Ann is black-haired there",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "black"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_ann_in"
+   }
+  },
+  {
+   "label": "Bea, red in both loops, is red",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "bea",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_bea_in"
+   }
+  },
+  {
+   "label": "Cas, red in one and black in the other, is red",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cas",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_cas_in"
+   }
+  },
+  {
+   "label": "Cas is black",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cas",
+     "key": "hair",
+     "value": "black"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_cas_in"
+   }
+  }
+ ]
+}

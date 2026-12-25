@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "Ann is red-haired there",
+   "truth": "true"
+  },
+  {
+   "label": "Ann is black-haired there",
+   "truth": "false"
+  },
+  {
+   "label": "Bea, red in both loops, is red",
+   "truth": "true"
+  },
+  {
+   "label": "Cas, red in one and black in the other, is red",
+   "truth": "false"
+  },
+  {
+   "label": "Cas is black",
+   "truth": "false"
+  }
+ ]
+}

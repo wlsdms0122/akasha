@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth-dyed.json", "with": "with-dyed.json", "status": 0, "answer": "truth-dyed-answer.json"},
+  {"batch": "with-fair.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_ann_in", "ev_dye", "st_ann", "st_fair"]}
+ ]
+}

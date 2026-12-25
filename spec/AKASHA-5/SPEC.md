@@ -146,7 +146,7 @@ In one history, a fluent at an instant *t* is read at the personal time there of
 
 - `true` when it has a start at or before *t*, and no stop after that start and at or before *t*;
 - `false` when it has a stop at or before *t*, and no start after that stop and at or before *t*;
-- otherwise, where it has no change at or before *t*, the value the history gives it before its first change ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), the event calculus's *Initially*. Of the `attribute` fluents of one entity and key, and of the `relation` fluents of one `a`, `relation` and `b`, a history makes at most one `true` before their first change, so a key has at most one value there as everywhere, and a relation holds with at most one value.
+- otherwise, where it has no change at or before *t*, the value the history gives it before its first change ([AKASHA-2](../AKASHA-2/SPEC.md#truth)), in a world with branches where its line begins ([AKASHA-9](../AKASHA-9/SPEC.md#personal-time-across-branches)), the event calculus's *Initially*. Of the `attribute` fluents of one entity and key, and of the `relation` fluents of one `a`, `relation` and `b`, a history makes at most one `true` before their first change, so a key has at most one value there as everywhere, and a relation holds with at most one value.
 
 A start and a stop of one fluent at the same personal time leave it stopped.
 

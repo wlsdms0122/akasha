@@ -113,7 +113,6 @@ struct FluentTimeReader {
         at point: StagePoint,
         isNegated: Bool
     ) -> TimeConstraint {
-        let initial = choices.initial(fluent, isNegated: isNegated)
         let (lines, agreement) = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
         guard !lines.isEmpty || stage != nil else { return .unknown }
         
@@ -121,6 +120,7 @@ struct FluentTimeReader {
         for (reading, line) in lines {
             guard let line, let changes = changes(of: fluent, on: line.stages) else { return .unknown }
             
+            let initial = initial(fluent, on: line, isNegated: isNegated)
             let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
             result = result.or(TimeConstraint(formula: reading.condition).and(value))
         }
@@ -145,7 +145,6 @@ struct FluentTimeReader {
         at moment: Moment,
         over window: StageWindow
     ) -> [TimeConstraint] {
-        let initial = choices.initial(fluent, isNegated: true)
         let forms = stageReader.failing(
             of: fluent.entity,
             stage: stage,
@@ -156,7 +155,9 @@ struct FluentTimeReader {
             let lines = map.lines(of: key) ?? []
             let read = lines.compactMap { line in
                 changes(of: fluent, on: line.stages).map { changes in
-                    (line: line, held: stretches(of: changes, initial: initial))
+                    let initial = initial(fluent, on: line, isNegated: true)
+                    
+                    return (line: line, held: stretches(of: changes, initial: initial))
                 }
             }
             
@@ -168,6 +169,17 @@ struct FluentTimeReader {
         }
         
         return [TimeConstraint(window.definitions)] + forms.flatMap(\.constraints)
+    }
+    
+    /// Where the fluent holds before its first change on the line, or where it does not: each branch the line begins in
+    /// gives it a value, and it holds where every one gives it, as a start of another value at one personal time stops
+    /// it.
+    private func initial(_ fluent: Fluent, on line: StageLine, isNegated: Bool) -> TimeConstraint {
+        map.beginningBranches(of: line).reduce(isNegated ? .never : .always) { result, branch in
+            let given = choices.reading(in: branch).initial(fluent, isNegated: isNegated)
+            
+            return isNegated ? result.or(given) : result.and(given)
+        }
     }
     
     /// The personal times at which the fluent, changing as `changes` give, holds: before its first change where it does

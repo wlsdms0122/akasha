@@ -1,0 +1,33 @@
+{
+ "rationale": "Ann dyes her hair in the second loop.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dye",
+    "summary": "ev_dye",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "hair",
+      "value": "black",
+      "stage": "ev_ann_in"
+     }
+    ]
+   }
+  }
+ ]
+}
