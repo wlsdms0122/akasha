@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "record", "input": "record-landing.json", "status": 0, "answer": "record-landing-answer.json"},
+  {"ask": "truth", "input": "truth-landing.json", "status": 0, "answer": "truth-landing-answer.json"},
+  {"ask": "truth", "input": "truth-landing.json", "with": "with-any-day.json", "status": 0, "answer": "truth-any-day-answer.json"},
+  {"batch": "with-early.json", "status": 1, "phase": "time", "ids": ["col", "ev_feast", "ev_fifth", "ev_landing"]},
+  {"batch": "with-short-road.json", "dryRun": true, "status": 0},
+  {"batch": "with-long-road.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "long-road-reasons.json"}
+ ]
+}

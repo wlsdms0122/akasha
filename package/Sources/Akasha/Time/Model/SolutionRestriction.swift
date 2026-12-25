@@ -34,9 +34,19 @@ struct SolutionRestriction {
     }
     
     // MARK: - Public
-    /// The solution under each alternative that leaves it a placement.
+    /// The solution under each alternative that leaves it a placement. It has one itself, so an alternative of no atom
+    /// leaves it as it is.
     func restricting(_ solution: SettledNetwork) -> [SettledNetwork] {
-        alternatives.compactMap { solution.unrecorded.settled($0) }
+        alternatives.compactMap { atoms in
+            let solution = solution.unrecorded
+            guard !atoms.isEmpty else { return solution }
+            guard var network = solution.settled(atoms) else { return nil }
+            
+            network.record()
+            guard !network.isRefutedOnStarts() else { return nil }
+            
+            return network.unrecorded
+        }
     }
     
     /// The restriction to one alternative of this and one of `other` together.

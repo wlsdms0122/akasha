@@ -11,6 +11,13 @@ struct DistanceRange: Hashable {
     let least: Bound?
     let most: Bound?
     
+    /// The one distance it leaves; `nil` where it leaves more.
+    var only: BigInteger? {
+        guard let least, let most, least == most, !most.isStrict else { return nil }
+        
+        return most.value
+    }
+    
     /// The members of a length as JSON.
     var members: [JSONMember] {
         [JSONMember(name: "least", value: Self.json(of: least)), JSONMember(name: "most", value: Self.json(of: most))]

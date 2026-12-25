@@ -1,0 +1,18 @@
+{
+ "rationale": "The landing may be on any day of the month.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "ev_landing",
+    "time": {
+     "at": {
+      "month": 1
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "day 1",
+   "truth": "open"
+  },
+  {
+   "label": "day 2",
+   "truth": "false"
+  },
+  {
+   "label": "day 3",
+   "truth": "false"
+  },
+  {
+   "label": "day 4",
+   "truth": "false"
+  },
+  {
+   "label": "day 5",
+   "truth": "open"
+  },
+  {
+   "label": "day 6",
+   "truth": "open"
+  },
+  {
+   "label": "day 7",
+   "truth": "false"
+  },
+  {
+   "label": "day 8",
+   "truth": "false"
+  },
+  {
+   "label": "day 9",
+   "truth": "false"
+  },
+  {
+   "label": "day 10",
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "entity": "ada",
+ "at": {
+  "event": "ev_landing",
+  "point": "start"
+ }
+}

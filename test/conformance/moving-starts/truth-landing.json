@@ -1,0 +1,174 @@
+{
+ "items": [
+  {
+   "label": "day 1",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 2",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 3",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 4",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 5",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 6",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 7",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 8",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 9",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "day 10",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 10
+      }
+     }
+    }
+   }
+  }
+ ]
+}

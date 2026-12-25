@@ -583,7 +583,7 @@ struct ComponentNetwork: Hashable {
     /// or in whole granules, meets every constraint; a fine one may leave a node between two instants where a link
     /// fails, and holding linked nodes may leave one no whole instant. Where no atom is `.unknown`, none is built for a
     /// network settled under differences and links alone, which has a real placement (`SettledNetwork.isLinear`), and
-    /// one of links and alignments or steps is placed by branch and bound.
+    /// one left open (`SettledNetwork.isOpen`) is decided on the starts.
     private func isPlaced(_ network: SettledNetwork) -> Bool {
         if holdsLinearAtoms || network.isLinear && !network.holdsDifferencesAlone && holdsKnownAtoms {
             return true
@@ -685,9 +685,8 @@ struct ComponentNetwork: Hashable {
                             }
                         }
                         let isBounded = compared.map { found.contains(bounding: $0, as: network) } ?? false
-                        let isRefuted = !isBounded && network.isOpen
-                            && network.decidedOnStarts() == .empty
-                        if !isBounded, !isRefuted, !isWitness || isAccepted(network.unrecorded) {
+                        let isLeft = !isBounded && !network.isRefutedOnStarts()
+                        if isLeft, !isWitness || isAccepted(network.unrecorded) {
                             guard isWitness || found.count + 1 <= limits[.solutions] else {
                                 stop = .solutions
                                 

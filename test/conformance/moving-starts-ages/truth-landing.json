@@ -1,0 +1,33 @@
+{
+ "items": [
+  {
+   "label": "day 51",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_landing",
+      "point": "start"
+     },
+     "time": {
+      "at": {
+       "month": 1,
+       "day": 51
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in the life",
+   "proposition": {
+    "exists": {
+     "entity": "ada",
+     "at": {
+      "event": "ev_landing",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

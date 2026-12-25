@@ -1,0 +1,48 @@
+{
+ "rationale": "Ada comes back.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dies",
+    "summary": "ev_dies",
+    "time": {
+     "at": {
+      "month": 2,
+      "day": 86
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ada",
+      "ends": true,
+      "stage": "ev_born"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_back",
+    "summary": "ev_back",
+    "time": {
+     "at": {
+      "month": 2,
+      "day": 91
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ada",
+      "from": "ev_dies"
+     }
+    ]
+   }
+  }
+ ]
+}
