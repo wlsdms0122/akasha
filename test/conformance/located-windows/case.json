@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-harbour.json", "status": 0, "answer": "truth-harbour-answer.json"},
+  {"ask": "truth", "input": "truth-harbour.json", "with": "with-longer.json", "status": 0, "answer": "truth-longer-answer.json"},
+  {"ask": "truth", "input": "truth-bay.json", "with": "with-bay.json", "status": 0, "answer": "truth-bay-answer.json"},
+  {"batch": "with-stated.json", "dryRun": true, "status": 0},
+  {"batch": "with-sixth.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_harbour", "ev_voyage", "st_never"]}
+ ]
+}

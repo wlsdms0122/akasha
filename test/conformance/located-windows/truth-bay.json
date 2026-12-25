@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "in the bay on the sixth day of some week",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "bay",
+     "at": {
+      "at": {
+       "day": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in the bay on the first day of some week",
+   "proposition": {
+    "located": {
+     "entity": "mara",
+     "place": "bay",
+     "at": {
+      "at": {
+       "day": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}

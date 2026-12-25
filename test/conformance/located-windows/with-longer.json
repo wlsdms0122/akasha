@@ -1,0 +1,31 @@
+{
+ "rationale": "Mara sails two days longer.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "ev_voyage",
+    "time": {
+     "at": {
+      "week": 1,
+      "day": 1
+     }
+    },
+    "end": {
+     "at": {
+      "week": 2,
+      "day": 3
+     }
+    },
+    "place": "ship",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

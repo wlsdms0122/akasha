@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "on the second day of week 1",
+   "truth": "false"
+  },
+  {
+   "label": "on the second day of some week",
+   "truth": "true"
+  },
+  {
+   "label": "on the sixth day of some week",
+   "truth": "true"
+  }
+ ]
+}
