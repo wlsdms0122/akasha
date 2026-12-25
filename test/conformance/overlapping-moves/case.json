@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-world.json", "status": 0, "answer": "truth-world-answer.json"},
+  {"ask": "truth", "input": "truth-swept.json", "with": "with-swept.json", "status": 0, "answer": "truth-swept-answer.json"},
+  {"ask": "truth", "input": "truth-swept-later.json", "with": "with-swept-later.json", "status": 0, "answer": "truth-swept-later-answer.json"},
+  {"ask": "truth", "input": "truth-earlier.json", "with": "with-earlier.json", "status": 0, "answer": "truth-earlier-answer.json"},
+  {"ask": "truth", "input": "truth-one-instant.json", "with": "with-one-instant.json", "status": 0, "answer": "truth-one-instant-answer.json"},
+  {"ask": "truth", "input": "truth-launched.json", "with": "with-launched.json", "status": 0, "answer": "truth-launched-answer.json"},
+  {"ask": "truth", "input": "truth-launched-at-once.json", "with": "with-launched-at-once.json", "status": 0, "answer": "truth-launched-at-once-answer.json"},
+  {"ask": "truth", "input": "truth-handed-on.json", "with": "with-handed-on.json", "status": 0, "answer": "truth-handed-on-answer.json"}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "in the harbour as the tow ends",
+   "truth": "true"
+  },
+  {
+   "label": "in the harbour at noon, while it is swept out",
+   "truth": "open"
+  },
+  {
+   "label": "at sea by night",
+   "truth": "true"
+  },
+  {
+   "label": "in the harbour by night",
+   "truth": "false"
+  },
+  {
+   "label": "at sea a year on",
+   "truth": "true"
+  }
+ ]
+}

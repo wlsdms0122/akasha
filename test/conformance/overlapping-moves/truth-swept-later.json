@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "in the harbour at noon",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "in the harbour by night",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "ev_night"
+    }
+   }
+  }
+ ]
+}

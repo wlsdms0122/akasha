@@ -1,0 +1,32 @@
+{
+ "rationale": "A voyage from day 1 has it at sea on day 2, before the tow puts it in the harbour.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "A voyage",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "sea"
+     }
+    ]
+   }
+  }
+ ]
+}

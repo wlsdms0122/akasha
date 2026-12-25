@@ -1,0 +1,83 @@
+{
+ "rationale": "A cart is brought to the hall from day 5 to 6, and the very instant it is there it is out in the town.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_brought",
+    "summary": "The cart is brought in",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "hall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_out",
+    "summary": "The cart is out",
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "town"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_after",
+    "holds": {
+     "precedes": {
+      "a": "ev_brought",
+      "b": "ev_out"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_at_once",
+    "holds": {
+     "not": {
+      "when": {
+       "point": {
+        "event": "ev_out",
+        "point": "end"
+       },
+       "time": {
+        "after": {
+         "event": "ev_brought",
+         "point": "end"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

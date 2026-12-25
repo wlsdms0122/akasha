@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "in the harbour a year on",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "ev_year"
+    }
+   }
+  },
+  {
+   "label": "at sea a year on",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "sea",
+     "at": "ev_year"
+    }
+   }
+  }
+ ]
+}
