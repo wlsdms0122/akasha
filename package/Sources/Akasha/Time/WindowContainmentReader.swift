@@ -4,8 +4,9 @@
 //
 
 /// The places that contain a place over a window of instants, in the branch of a map. The climb up `within` decides
-/// alone until it meets a mover. Past one it reads the mover's stays, and only where one of its lasting stays holds
-/// over the whole window in every history: elsewhere the mover may be between its lasting stays, anywhere.
+/// alone until it meets a mover. Past one it reads the mover's stays. A free mover is read only where one of its
+/// lasting stays holds over the whole window in every history: elsewhere it may be between its lasting stays, anywhere.
+/// Any other is where a stay puts it, and in no place while it does not exist.
 struct WindowContainmentReader {
     // MARK: - Property
     private let history: History
@@ -22,13 +23,15 @@ struct WindowContainmentReader {
     // MARK: - Public
     /// The places other than `place` that contain it from the earliest of `froms` to the latest of `tos`, `nil` among
     /// them for no bound: `sure`, those that do in every history, and `maybe`, those that do in some; `nil` where it
-    /// is not read.
+    /// is not read. With `leaver` it reads the links alone, as `ContainmentReader.linking(without:)`: a place is where
+    /// its stays put it, in none where its position alone would, and `leaver` and what is in it are in none.
     func containers(
         of place: String,
         from froms: [Int?],
-        to tos: [Int?]
+        to tos: [Int?],
+        without leaver: String? = nil
     ) -> (sure: Set<String>, maybe: Set<String>)? {
-        containers(of: place, from: froms, to: tos, climbed: [])
+        containers(of: place, from: froms, to: tos, without: leaver, climbed: [])
     }
     
     /// The places other than `place` that contain it at every instant of every history, and those that may at some
@@ -55,6 +58,7 @@ struct WindowContainmentReader {
         of place: String,
         from froms: [Int?],
         to tos: [Int?],
+        without leaver: String?,
         climbed: Set<String>
     ) -> (sure: Set<String>, maybe: Set<String>)? {
         guard !climbed.contains(place) else { return nil }
@@ -62,22 +66,25 @@ struct WindowContainmentReader {
         var sure = fixedContainers(of: place)
         guard case let .mover(mover) = containment.climb(from: place, to: nil) else { return (sure: sure, maybe: sure) }
         
+        guard mover != leaver else { return (sure: sure, maybe: sure) }
+        
         var maybe = sure
-        let keys = map.stages(meant: mover, stage: nil, at: nil)
-        guard keys.count == 1 else { return nil }
+        let stages = map.stages(meant: mover, stage: nil, at: nil).map { key in
+            history.stays.whereabouts(of: key, in: map).filter { meets($0, from: froms, to: tos) }
+        }.filter { !$0.isEmpty }
+        // Two stages that may both be there leave open which is meant.
+        let stays = stages.flatMap { $0 }
+        let held = stages.count == 1 ? stays.filter { $0.isLasting && covers($0, from: froms, to: tos) } : []
+        guard !held.isEmpty || leaver != nil || !containment.free.contains(mover) else { return nil }
         
-        let stays = history.stays.whereabouts(of: keys[0], in: map)
-        guard let held = stays.firstIndex(where: { $0.isLasting && covers($0, from: froms, to: tos) }) else {
-            return nil
-        }
-        
-        for (index, stay) in stays.enumerated() where stay.place != mover && meets(stay, from: froms, to: tos) {
+        for stay in stays where stay.place != mover {
             let climbing = climbed.union([place, mover])
-            guard let above = containers(of: stay.place, from: froms, to: tos, climbed: climbing) else { return nil }
+            let above = containers(of: stay.place, from: froms, to: tos, without: leaver, climbed: climbing)
+            guard let above else { return nil }
             
             maybe.insert(stay.place)
             maybe.formUnion(above.maybe)
-            if index == held {
+            if held.contains(where: { $0.place == stay.place }) {
                 sure.insert(stay.place)
                 sure.formUnion(above.sure)
             }
@@ -86,12 +93,14 @@ struct WindowContainmentReader {
         return (sure: sure, maybe: maybe)
     }
     
-    /// Whether the stay holds over the whole window in every history.
+    /// Whether the stay holds over the whole window in every history; it holds both its ends.
     private func covers(_ stay: Whereabout, from froms: [Int?], to tos: [Int?]) -> Bool {
         let isStarted = stay.from.map { start in
             froms.allSatisfy { $0.map { history.mustPrecede(start, $0) } ?? false }
         }
-        let isUnended = stay.to.map { end in tos.allSatisfy { $0.map { isEarlier($0, than: end) } ?? false } }
+        let isUnended = stay.to.map { end in
+            tos.allSatisfy { $0.map { history.mustPrecede($0, end) } ?? false }
+        }
         
         return (isStarted ?? true) && (isUnended ?? true)
     }

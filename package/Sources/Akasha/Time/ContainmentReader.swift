@@ -134,8 +134,9 @@ struct ContainmentReader {
         )
     }
     
-    /// Where `place` contains `other` at the instant, or, negated, where it does not, reading no position of a loose
-    /// place: `.unknown` where that alone decides it, and never where the climb meets `subject`, which `other` is in.
+    /// Where `place` contains `other` at the instant, or, negated, where it does not, past the loose and the mortal
+    /// places by `within` alone, reading no position of a loose one: `.unknown` where that alone decides it, and never
+    /// where the climb meets `subject`, which `other` is in.
     func linked(_ place: String, _ other: String, isNegated: Bool, without subject: String) -> TimeConstraint {
         switch containment.climb(from: other, to: place) {
         case .reached:
@@ -148,12 +149,17 @@ struct ContainmentReader {
             return .never
             
         case let .mover(mover):
-            guard containment.loose.contains(mover), let parent = containment.parent(of: mover) else {
+            guard containment.isWithinParent(mover), let parent = containment.parent(of: mover) else {
                 return moving(mover, in: place, isNegated: isNegated)
             }
             
+            let above = linked(place, parent, isNegated: isNegated, without: subject)
+            guard containment.loose.contains(mover) else {
+                return whileExisting(mover, above, isNegated: isNegated)
+            }
+            
             let exists = whereabouts.existing(parent, at: node)
-            let held = exists.and(linked(place, parent, isNegated: isNegated, without: subject))
+            let held = exists.and(above)
             // A place that does not exist contains nothing, nor does one what it is in.
             var unheld: TimeConstraint = isNegated ? .always : .never
             if place != parent {
@@ -208,9 +214,9 @@ struct ContainmentReader {
     }
     
     // MARK: - Private
-    /// Where the loose place `subject` does not contain `other` at the instant by the places loose places are `within`:
-    /// one on the way up from `other` does not exist, or none leads to it. A ring through another mover is ruled out by
-    /// the ranks (`WhereaboutsReader.ranked(_:of:at:)`).
+    /// Where the loose place `subject` does not contain `other` at the instant by `within` alone, past the loose and
+    /// the mortal places: one of them, or the place it is in, does not exist, or the way up does not lead to
+    /// `subject`. A ring through any other mover is ruled out by the ranks (`WhereaboutsReader.ranked(_:of:at:)`).
     private func unringed(_ subject: String, from other: String) -> TimeConstraint {
         switch containment.climb(from: other, to: subject) {
         case .reached:
@@ -220,21 +226,24 @@ struct ContainmentReader {
             return .always
             
         case let .mover(mover):
-            guard containment.loose.contains(mover), let parent = containment.parent(of: mover) else { return .always }
+            guard containment.isWithinParent(mover), let parent = containment.parent(of: mover) else { return .always }
             
             let unringed = unringed(subject, from: parent)
             guard !unringed.isAlways else { return .always }
             
-            return whereabouts.existing(parent, at: node).negation().or(unringed)
+            // The place a mortal one is in always exists; of a loose one that is what may fail.
+            let needed = containment.mortal.contains(mover) ? mover : parent
+            
+            return whereabouts.existing(needed, at: node).negation().or(unringed)
         }
     }
     
-    /// Where the loose place `subject` does not contain `place`, as `unringed(_:from:)`, and past another mover as that
-    /// one does not lie in it.
+    /// Where the loose place `subject` does not contain `place`, as `unringed(_:from:)`, or, where the climb meets a
+    /// mover that is neither loose nor mortal, where that one does not lie in it.
     private func outside(_ subject: String, _ place: String) -> TimeConstraint {
         guard
             case let .mover(mover) = containment.climb(from: place, to: subject),
-            !containment.loose.contains(mover)
+            !containment.isWithinParent(mover)
         else {
             return unringed(subject, from: place)
         }
@@ -255,12 +264,15 @@ struct ContainmentReader {
         }
     }
     
-    /// Where `located` of the mover at `place` holds at the instant, or fails: a node for each polarity, standing for
-    /// the mover's reading one mover further up.
+    /// Where `located` of the mover at `place` holds at the instant, or fails: for one that is neither loose nor mortal
+    /// a node for each polarity, standing for its reading one mover further up.
     private func moving(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
         guard mover != leaver else { return isNegated ? .always : .never }
         guard !containment.loose.contains(mover) else {
             return whereabouts.placing(loose: mover, in: place, within: self, isNegated: isNegated)
+        }
+        if containment.mortal.contains(mover), let parent = containment.parent(of: mover) {
+            return whileExisting(mover, containing(place, parent, isNegated: isNegated), isNegated: isNegated)
         }
         
         let polarity = (isLinked ? "linked " : "") + (isNegated ? "failing" : "holding")
@@ -268,5 +280,14 @@ struct ContainmentReader {
         return definitions.truth(named: [place, mover, polarity, String(node), leaver ?? ""]) {
             whereabouts.placing(mover, in: place, within: self, isNegated: isNegated)
         }
+    }
+    
+    /// Where a place contains the mortal place `mover` at the instant, or, negated, where it does not, `above` being
+    /// where it contains the one `mover` is `within`, or does not: `mover` is in that one while it exists and in none
+    /// outside that time, so no trip and no other stay of it says more.
+    private func whileExisting(_ mover: String, _ above: TimeConstraint, isNegated: Bool) -> TimeConstraint {
+        let exists = whereabouts.existing(mover, at: node)
+        
+        return isNegated ? exists.negation().or(above) : exists.and(above)
     }
 }

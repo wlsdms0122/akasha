@@ -305,21 +305,18 @@ struct TravelCheck {
         }
         // What goes along with the entity is in no place (`ContainmentReader.linking(without:)`).
         let leaver = pair.first.entity
-        if case .mover(leaver) = containment.climb(from: end, to: nil) {
-            return Modality(sure: false, maybe: false)
-        }
-        
         let read = WindowContainmentReader(history: history, map: map).containers(
             of: end,
             from: [pair.first.from, pair.second.from],
-            to: [pair.first.to, pair.second.to]
+            to: [pair.first.to, pair.second.to],
+            without: leaver
         )
         guard let read else {
             return Modality(sure: false, maybe: containment.possibleContainers(of: end).contains(place))
         }
         
         return Modality(
-            sure: read.sure.contains(place) && !read.maybe.contains(leaver),
+            sure: read.sure.contains(place),
             maybe: read.maybe.contains(place)
         )
     }

@@ -6,7 +6,8 @@
 /// The places of the world and what contains what: a place contains itself, the places `within` it, and so on down. The
 /// places are numbered from 1 in depth-first order, children in ascending code point order of their ids, so the places
 /// a place contains are one run of numbers. A **mover** is a place whose place may change: one with a stay of its own
-/// in some branch, or one `within` a place with an `exists` effect. A world with none keeps this one tree for all time.
+/// in some branch, one `within` another with an `exists` effect, which is in it only while it exists, or one
+/// `within` a place with an `exists` effect. A world with none keeps this one tree for all time.
 struct PlaceContainment {
     // MARK: - Property
     /// The places whose place may change.
@@ -17,6 +18,9 @@ struct PlaceContainment {
     /// The free movers with no stay of their own and one stage at most in each branch: each is in the place its
     /// `within` names while that one exists, and where its position puts it otherwise.
     let loose: Set<String>
+    /// The movers that are so by an `exists` effect of their own alone: each is in the place its `within` names while
+    /// it exists, and nowhere else.
+    let mortal: Set<String>
     /// By mover, the places of its participant entries.
     private let visited: [String: Set<String>]
     /// By place, the place its `within` names.
@@ -51,11 +55,15 @@ struct PlaceContainment {
         var visited: [String: Set<String>] = [:]
         var loose = Set<String>()
         var settled = Set<String>()
+        var mortal = Set<String>()
         for record in canon.records {
             guard let event = record.event else { continue }
             
             for case let .exists(entity, change) in event.effects ?? [] {
                 loose.formUnion(children[entity] ?? [])
+                if within[entity] != nil {
+                    mortal.insert(entity)
+                }
                 if case .laterStart = change {
                     settled.insert(entity)
                 }
@@ -76,6 +84,8 @@ struct PlaceContainment {
         
         settled.formUnion(movers)
         movers.formUnion(loose)
+        mortal.subtract(movers)
+        movers.formUnion(mortal)
         free.formUnion(loose)
         loose.subtract(settled)
         
@@ -122,6 +132,7 @@ struct PlaceContainment {
         self.movers = movers
         self.free = free
         self.loose = loose
+        self.mortal = mortal
         self.visited = visited
         self.parents = within
         self.containers = containers
@@ -203,6 +214,30 @@ struct PlaceContainment {
         }
         
         return .missed
+    }
+    
+    /// Whether the links that `within` gives lead from `place` to `mover` with no other mover between that an event
+    /// moves, so that `place` goes where `mover` goes.
+    func goesAlong(_ place: String, with mover: String) -> Bool {
+        guard case let .mover(found) = climb(from: place, to: nil) else { return false }
+        guard found != mover else { return true }
+        guard isWithinParent(found), let parent = parents[found] else { return false }
+        
+        return goesAlong(parent, with: mover)
+    }
+    
+    /// Whether the mover is in the place its `within` names at each instant at which both exist, as no event moves it.
+    func isWithinParent(_ mover: String) -> Bool {
+        loose.contains(mover) || mortal.contains(mover)
+    }
+    
+    /// Whether every mover on the way up the `within` chain from `place`, itself included, is in the place its own
+    /// `within` names while both exist (`isWithinParent(_:)`).
+    func isAmongUnmoved(_ place: String) -> Bool {
+        guard case let .mover(mover) = climb(from: place, to: nil) else { return true }
+        guard isWithinParent(mover), let parent = parents[mover] else { return false }
+        
+        return isAmongUnmoved(parent)
     }
     
     /// The numbered places in runs that `place` contains alike at an instant (`PlacePiece`), in the order of their

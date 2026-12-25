@@ -69,9 +69,8 @@ struct StayPair {
         return isAlone ? [means] : [nil, means]
     }
     
-    // MARK: - Private
     /// The stay that ends by the other's start in every history, and the other; `nil` where neither does.
-    private func order(in history: History) -> (earlier: Whereabout, later: Whereabout)? {
+    func order(in history: History) -> (earlier: Whereabout, later: Whereabout)? {
         [(first, second), (second, first)].first { earlier, later in
             guard isEnded(earlier, in: history), let to = earlier.to, let from = later.from else { return false }
             
@@ -81,10 +80,12 @@ struct StayPair {
     
     /// Whether the stay ends in every history: a lasting stay with a truth node of whether it ends where that node is
     /// true in every history.
-    private func isEnded(_ stay: Whereabout, in history: History) -> Bool {
+    func isEnded(_ stay: Whereabout, in history: History) -> Bool {
         guard let isCut = stay.isCut else { return stay.to != nil }
         guard let least = history.distance(fromNode: 0, toNode: isCut)?.least else { return false }
         
         return least.value > 0 || least.value == 0 && least.isStrict
     }
+    
+    // MARK: - Private
 }

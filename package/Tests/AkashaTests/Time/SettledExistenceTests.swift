@@ -20,7 +20,7 @@ struct SettledExistenceTests {
         let sut = SettledExistence()
         
         // When
-        let isSure = sut.isSure("town", at: 2, in: nil, where: Self.held)
+        let isSure = sut.isSure("town", from: 2, to: 2, in: nil, where: Self.held)
         
         // Then
         #expect(!isSure)
@@ -39,7 +39,7 @@ struct SettledExistenceTests {
         
         // When
         let found = sut.settled(by: mayMeet) {
-            [1, 2].map { _ in sut.isSure("town", at: 2, in: nil, where: Self.held) }
+            [1, 2].map { _ in sut.isSure("town", from: 2, to: 2, in: nil, where: Self.held) }
         }
         
         // Then
@@ -62,7 +62,7 @@ struct SettledExistenceTests {
         // When
         sut.place(2, by: placed)
         let isSure = sut.settled(by: mayMeet) {
-            sut.isSure("town", at: 2, in: nil, where: Self.held)
+            sut.isSure("town", from: 2, to: 2, in: nil, where: Self.held)
         }
         
         // Then
