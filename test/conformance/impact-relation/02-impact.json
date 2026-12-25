@@ -1,0 +1,35 @@
+{
+  "age": [],
+  "fluent": [
+    {
+      "event": "ev_meet",
+      "holds": {
+        "at": "ev_meet",
+        "fluent": {
+          "a": "ann",
+          "b": "bea",
+          "kind": "relation",
+          "relation": "ally"
+        }
+      },
+      "new": "true",
+      "old": "open"
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/effects"
+        }
+      ],
+      "id": "ev_oath"
+    }
+  ],
+  "truth": []
+}

@@ -1,0 +1,37 @@
+{
+ "rationale": "In the first loop she dyed her hair and learned of the fall.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dye",
+    "summary": "ev_dye",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "hair",
+      "value": "red"
+     },
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall"
+     }
+    ]
+   }
+  }
+ ]
+}

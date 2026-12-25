@@ -3,10 +3,14 @@
 //  Akasha
 //
 
-/// Gathers, from the records of one world that hold in one branch, the topics an impact's `fluent` reads of each
-/// entity. A topic is left out unless both worlds hold every record it names as its reference requires.
+/// Gathers the topics of an impact's `fluent` that the records of one world name: of each entity, in each branch, by
+/// the records that hold there and by what a record says of the branch with `in`. A topic is left out unless both
+/// worlds hold every record it names as its reference requires.
 struct FluentTopicReader {
     // MARK: - Property
+    /// By branch, by entity, each topic once, in the order found.
+    typealias Topics = [String?: [String: [FluentTopic]]]
+    
     private let world: WorldHistory
     /// The world compared with it.
     private let other: Canon
@@ -19,51 +23,60 @@ struct FluentTopicReader {
     }
     
     // MARK: - Public
-    /// By entity, each topic once, in the order the records give them; a `public` event is a topic of every entity.
-    func topics(in branch: String?) -> [String: [FluentTopic]] {
-        var gathered: [String: [FluentTopic]] = [:]
-        var publicEvents: [String] = []
+    /// By branch, by entity, each topic, but for knowing a `public` event no record names with the entity.
+    func topics() -> Topics {
+        var gathered: Topics = [:]
         for record in world.canon.records {
             if let entity = record.entity {
                 gather(entity, id: record.id, into: &gathered)
             }
-            if let statement = record.statement, statement.holds(in: branch) {
-                gather(statement.holds, written: record.object["holds"], into: &gathered)
+            if let statement = record.statement {
+                gather(
+                    statement.holds,
+                    written: record.object["holds"],
+                    in: branches.filter { statement.holds(in: $0) },
+                    into: &gathered
+                )
             }
-            guard let event = record.event, event.holds(in: branch) else { continue }
+            guard let event = record.event else { continue }
             
-            if event.isPublic {
-                publicEvents.append(record.id)
-            }
+            let held = branches.filter { event.holds(in: $0) }
             for way in wayReader.ways(of: record) {
-                gather(way, branch: branch, into: &gathered)
+                gather(way, in: held, into: &gathered)
             }
             for (index, effect) in (event.effects ?? []).enumerated() {
-                gather(effect, written: element(index, of: "effects", in: record), into: &gathered)
+                gather(effect, written: element(index, of: "effects", in: record), in: held, into: &gathered)
             }
         }
-        var topics: [String: [FluentTopic]] = [:]
-        for record in world.canon.records where record.entity != nil {
-            let own = gathered[record.id] ?? []
-            let known = publicEvents.map { FluentTopic.event($0) }.filter { !own.contains($0) }
-            topics[record.id] = (own + known).filter { isHeld($0) }
-        }
         
-        return topics
+        return gathered.mapValues { $0.mapValues { $0.filter(isHeld) } }
+    }
+    
+    /// By branch, the `public` events that hold there, which every entity knows.
+    func publicEvents() -> [String?: [String]] {
+        let events = world.canon.records.filter { $0.event?.isPublic == true && isHeld(.event($0.id)) }
+        
+        return Dictionary(uniqueKeysWithValues: branches.map { branch in
+            (branch, events.filter { $0.event?.holds(in: branch) == true }.map(\.id))
+        })
     }
     
     // MARK: - Private
-    private func add(_ topic: FluentTopic, of entity: String, into gathered: inout [String: [FluentTopic]]) {
-        guard !(gathered[entity] ?? []).contains(topic) else { return }
-        
-        gathered[entity, default: []].append(topic)
+    private var branches: [String?] {
+        world.history.map.branches
+    }
+    
+    private func add(_ topic: FluentTopic, of entity: String, in branches: [String?], into gathered: inout Topics) {
+        for branch in branches where !(gathered[branch]?[entity] ?? []).contains(topic) {
+            gathered[branch, default: [:]][entity, default: []].append(topic)
+        }
     }
     
     /// A fluent is a topic of each entity it names: an attribute's `entity`, a relation's `a` and `b`.
-    private func add(_ fluent: Fluent, into gathered: inout [String: [FluentTopic]]) {
-        add(.fluent(fluent), of: fluent.entity, into: &gathered)
+    private func add(_ fluent: Fluent, in branches: [String?], into gathered: inout Topics) {
+        add(.fluent(fluent), of: fluent.entity, in: branches, into: &gathered)
         if case let .relation(_, _, counterpart, _) = fluent {
-            add(.fluent(fluent), of: counterpart, into: &gathered)
+            add(.fluent(fluent), of: counterpart, in: branches, into: &gathered)
         }
     }
     
@@ -80,26 +93,26 @@ struct FluentTopicReader {
     }
     
     /// An entity's `attributes` and `relations`, which start their fluents before every point of world time.
-    private func gather(_ entity: Entity, id: String, into gathered: inout [String: [FluentTopic]]) {
+    private func gather(_ entity: Entity, id: String, into gathered: inout Topics) {
         for fluent in entity.fluents(of: id) {
-            add(fluent, into: &gathered)
+            add(fluent, in: branches, into: &gathered)
         }
     }
     
     /// An effect's own fluent and the believing of a `believes` effect; the propositions it holds are gathered too.
-    private func gather(_ effect: Effect, written: JSONObject?, into gathered: inout [String: [FluentTopic]]) {
+    private func gather(_ effect: Effect, written: JSONObject?, in branches: [String?], into gathered: inout Topics) {
         if let change = effect.change {
-            add(change.fluent, into: &gathered)
+            add(change.fluent, in: branches, into: &gathered)
         }
         switch effect {
         case let .says(_, _, _, claim):
-            gather(claim, written: written?["that"], into: &gathered)
+            gather(claim, written: written?["that"], in: branches, into: &gathered)
             
         case let .believes(entity, _, claim, _, _):
             if let value = written?["that"] {
-                add(.believing(claim, written: value), of: entity, into: &gathered)
+                add(.believing(claim, written: value), of: entity, in: branches, into: &gathered)
             }
-            gather(claim, written: written?["that"], into: &gathered)
+            gather(claim, written: written?["that"], in: branches, into: &gathered)
             
         case .exists, .attribute, .relation, .location, .learns:
             break
@@ -108,20 +121,22 @@ struct FluentTopicReader {
     
     /// Knowing what a way or a stop of knowing is of, and what its proposition holds: each event a selector may pick,
     /// and for a stop that a `did` of an event, that event too.
-    private func gather(_ way: KnowingWay, branch: String?, into gathered: inout [String: [FluentTopic]]) {
+    private func gather(_ way: KnowingWay, in branches: [String?], into gathered: inout Topics) {
         switch way.learning {
         case let .event(event):
-            add(.event(event), of: way.entity, into: &gathered)
+            add(.event(event), of: way.entity, in: branches, into: &gathered)
             
         case let .selected(selector):
-            for event in events(picked: selector, in: branch) {
-                add(.event(event), of: way.entity, into: &gathered)
+            for branch in branches {
+                for event in events(picked: selector, in: branch) {
+                    add(.event(event), of: way.entity, in: [branch], into: &gathered)
+                }
             }
             
         case let .proposition(proposition):
-            gather(.proposition(proposition), written: way.written, of: way.entity, into: &gathered)
+            gather(.proposition(proposition), written: way.written, of: way.entity, in: branches, into: &gathered)
             if way.isStop, case let .did(_, _, event, _) = proposition {
-                add(.event(event), of: way.entity, into: &gathered)
+                add(.event(event), of: way.entity, in: branches, into: &gathered)
             }
         }
     }
@@ -131,17 +146,18 @@ struct FluentTopicReader {
         _ knowledge: Knowledge,
         written: JSONValue?,
         of entity: String,
-        into gathered: inout [String: [FluentTopic]]
+        in branches: [String?],
+        into gathered: inout Topics
     ) {
         switch knowledge {
         case let .event(event):
-            add(.event(event), of: entity, into: &gathered)
+            add(.event(event), of: entity, in: branches, into: &gathered)
             
         case let .proposition(proposition):
             guard let written else { return }
             
-            add(.knowing(proposition, written: written), of: entity, into: &gathered)
-            gather(proposition, written: written, into: &gathered)
+            add(.knowing(proposition, written: written), of: entity, in: branches, into: &gathered)
+            gather(proposition, written: written, in: branches, into: &gathered)
         }
     }
     
@@ -150,37 +166,39 @@ struct FluentTopicReader {
     private func gather(
         _ proposition: Proposition,
         written: JSONValue?,
-        into gathered: inout [String: [FluentTopic]]
+        in branches: [String?],
+        into gathered: inout Topics
     ) {
         guard case let .object(object) = written else { return }
         
         switch proposition {
         case let .fluent(fluent, _, _):
-            add(fluent, into: &gathered)
+            add(fluent, in: branches, into: &gathered)
             
         case let .knows(entity, _, knowledge, _, _):
             let inner = member(["knows", "that"], of: object)
             if let entity {
-                gather(knowledge, written: inner, of: entity, into: &gathered)
+                gather(knowledge, written: inner, of: entity, in: branches, into: &gathered)
             } else if case let .proposition(that) = knowledge {
-                gather(that, written: inner, into: &gathered)
+                gather(that, written: inner, in: branches, into: &gathered)
             }
             
         case let .believes(entity, _, that, _, _):
             let inner = member(["believes", "that"], of: object)
             if let entity, let inner {
-                add(.believing(that, written: inner), of: entity, into: &gathered)
+                add(.believing(that, written: inner), of: entity, in: branches, into: &gathered)
             }
-            gather(that, written: inner, into: &gathered)
+            gather(that, written: inner, in: branches, into: &gathered)
             
         case let .says(_, _, that, _):
-            gather(that, written: member(["says", "that"], of: object), into: &gathered)
+            gather(that, written: member(["says", "that"], of: object), in: branches, into: &gathered)
             
         case let .not(inner):
-            gather(inner, written: object["not"], into: &gathered)
+            gather(inner, written: object["not"], in: branches, into: &gathered)
             
-        case let .holdsIn(_, inner):
-            gather(inner, written: object["holds"], into: &gathered)
+        case let .holdsIn(named, inner):
+            let said = branches.contains(named) ? branches : branches + [named]
+            gather(inner, written: object["holds"], in: said, into: &gathered)
             
         default:
             break

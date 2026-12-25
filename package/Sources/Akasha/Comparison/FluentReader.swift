@@ -3,7 +3,7 @@
 //  Akasha
 //
 
-/// Reads an impact's `fluent`, the topics of each participant given by `FluentTopicReader`. A truth is `nil` on a side
+/// Reads an impact's `fluent`, the topics of each participant given by `FluentTopicTable`. A truth is `nil` on a side
 /// whose world does not hold the event in the branch, and each proposition is read once in each world and branch,
 /// however many participants and branches of the comparison read it.
 struct FluentReader {
@@ -31,22 +31,14 @@ struct FluentReader {
     /// `nil`.
     func changes(in branches: [String?]) -> [FluentEntry] {
         let worlds = [before, after]
-        let readers = [
-            FluentTopicReader(world: before, other: after.canon),
-            FluentTopicReader(world: after, other: before.canon)
-        ]
         let events = before.events.filter { after.canon.record($0)?.event != nil }
+        let table = FluentTopicTable(before: before, after: after, branches: branches)
         // By world, before at 0, and by its own branch read.
-        var topics: [[String?: [String: [FluentTopic]]]] = [[:], [:]]
         var truths: [[String?: [String: Truth]]] = [[:], [:]]
         var changes: [FluentEntry] = []
         for branch in branches {
             let ownBranches: [String??] = worlds.map { $0.isRead(in: branch) ? .some($0.ownBranch(branch)) : nil }
-            for (index, ownBranch) in ownBranches.enumerated() {
-                guard let ownBranch, topics[index][ownBranch] == nil else { continue }
-                
-                topics[index][ownBranch] = readers[index].topics(in: ownBranch)
-            }
+            var topics: [String: [FluentTopic]] = [:]
             for event in events {
                 // The own branch of each world that holds the event in the branch.
                 let reading: [String??] = worlds.indices.map { index in
@@ -61,15 +53,16 @@ struct FluentReader {
                 }
                 guard reading.contains(where: { $0 != nil }) else { continue }
                 
+                // A relation of two participants is a topic of each.
+                var written: Set<String> = []
                 for entity in participants(of: event) {
-                    var read: [FluentTopic] = []
-                    let held = worlds.indices.flatMap { index in
-                        ownBranches[index].flatMap { topics[index][$0]?[entity] } ?? []
-                    }
-                    for topic in held where isRead(topic, at: event) && !read.contains(topic) {
-                        read.append(topic)
+                    let held = topics[entity] ?? table.topics(of: entity, in: branch)
+                    topics[entity] = held
+                    for topic in held where isRead(topic, at: event) {
                         let holds = topic.json(of: entity, at: event)
                         let key = writer.write(holds)
+                        guard written.insert(key).inserted else { continue }
+                        
                         let proposition = topic.proposition(of: entity, at: event)
                         var sides: [Truth?] = []
                         for (index, ownBranch) in reading.enumerated() {
