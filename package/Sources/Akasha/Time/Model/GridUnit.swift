@@ -29,6 +29,13 @@ enum GridUnit: Hashable {
     
     // MARK: - Initializer
     // MARK: - Public
+    /// The cycle whose granules begin `count` granules of its unit after this one's; a chain unit is itself.
+    func moved(by count: BigInteger) -> GridUnit {
+        guard case let .cycle(level, per, startIndex) = self else { return self }
+        
+        return .cycle(level: level, per: per, startIndex: startIndex + count)
+    }
+    
     /// Whether it is `unit` or a unit after it: a chain unit after `unit`'s level, or of that level where `unit` is a
     /// cycle, whose units after it are its own unit and the chain units after that.
     func isAtOrAfter(_ unit: GridUnit) -> Bool {
