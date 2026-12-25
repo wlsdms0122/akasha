@@ -1,0 +1,206 @@
+{
+ "items": [
+  {
+   "label": "february in the closing month of a quarter",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_february",
+      "point": "start"
+     },
+     "time": {
+      "part": "closing"
+     }
+    }
+   }
+  },
+  {
+   "label": "february in the middle month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_february",
+      "point": "start"
+     },
+     "time": {
+      "part": "middle"
+     }
+    }
+   }
+  },
+  {
+   "label": "march in the closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_march",
+      "point": "start"
+     },
+     "time": {
+      "part": "closing"
+     }
+    }
+   }
+  },
+  {
+   "label": "march in the ides of a closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_march",
+      "point": "start"
+     },
+     "time": {
+      "part": [
+       "closing",
+       "ides"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "february in the ides of a closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_february",
+      "point": "start"
+     },
+     "time": {
+      "part": [
+       "closing",
+       "ides"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "the end of march in the last days of a closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_march_end",
+      "point": "start"
+     },
+     "time": {
+      "part": [
+       "closing",
+       "last_days"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "the first of april in the last days of a closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_april",
+      "point": "start"
+     },
+     "time": {
+      "part": [
+       "closing",
+       "last_days"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "the first of april in the closing month",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_april",
+      "point": "start"
+     },
+     "time": {
+      "part": "closing"
+     }
+    }
+   }
+  },
+  {
+   "label": "december in the turn of two quarters",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_december",
+      "point": "start"
+     },
+     "time": {
+      "part": "turn"
+     }
+    }
+   }
+  },
+  {
+   "label": "the first of april in the turn of two quarters",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_april",
+      "point": "start"
+     },
+     "time": {
+      "part": "turn"
+     }
+    }
+   }
+  },
+  {
+   "label": "february in the turn of two quarters",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_february",
+      "point": "start"
+     },
+     "time": {
+      "part": "turn"
+     }
+    }
+   }
+  },
+  {
+   "label": "may in the closing month of its own quarter",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_may",
+      "point": "start"
+     },
+     "time": {
+      "after": "ev_may",
+      "offset": {
+       "quarter": 0
+      },
+      "part": "closing"
+     }
+    }
+   }
+  },
+  {
+   "label": "march in the latter part of the quarter before may",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_march",
+      "point": "start"
+     },
+     "time": {
+      "before": "ev_may",
+      "offset": {
+       "quarter": 1
+      },
+      "part": "latter"
+     }
+    }
+   }
+  }
+ ]
+}

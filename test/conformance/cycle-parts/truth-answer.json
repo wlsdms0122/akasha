@@ -1,0 +1,56 @@
+{
+ "items": [
+  {
+   "label": "february in the closing month of a quarter",
+   "truth": "false"
+  },
+  {
+   "label": "february in the middle month",
+   "truth": "true"
+  },
+  {
+   "label": "march in the closing month",
+   "truth": "true"
+  },
+  {
+   "label": "march in the ides of a closing month",
+   "truth": "true"
+  },
+  {
+   "label": "february in the ides of a closing month",
+   "truth": "false"
+  },
+  {
+   "label": "the end of march in the last days of a closing month",
+   "truth": "true"
+  },
+  {
+   "label": "the first of april in the last days of a closing month",
+   "truth": "true"
+  },
+  {
+   "label": "the first of april in the closing month",
+   "truth": "false"
+  },
+  {
+   "label": "december in the turn of two quarters",
+   "truth": "true"
+  },
+  {
+   "label": "the first of april in the turn of two quarters",
+   "truth": "true"
+  },
+  {
+   "label": "february in the turn of two quarters",
+   "truth": "false"
+  },
+  {
+   "label": "may in the closing month of its own quarter",
+   "truth": "false"
+  },
+  {
+   "label": "march in the latter part of the quarter before may",
+   "truth": "true"
+  }
+ ]
+}

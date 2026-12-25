@@ -1,0 +1,192 @@
+{
+ "rationale": "A civil year of quarters: fairs in February, March and December, and a rent paid over one quarter.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": [
+       31,
+       28,
+       31,
+       30,
+       31,
+       30,
+       31,
+       31,
+       30,
+       31,
+       30,
+       31
+      ]
+     }
+    ],
+    "cycles": [
+     {
+      "name": "quarter",
+      "unit": "month",
+      "per": 3,
+      "start": {
+       "year": 1,
+       "month": 1
+      }
+     },
+     {
+      "name": "watch",
+      "unit": "month",
+      "per": 5,
+      "start": {
+       "year": 1,
+       "month": 2
+      }
+     }
+    ],
+    "parts": [
+     {
+      "name": "opening",
+      "of": "quarter",
+      "from": 1,
+      "to": 1
+     },
+     {
+      "name": "middle",
+      "of": "quarter",
+      "from": 2,
+      "to": 2
+     },
+     {
+      "name": "closing",
+      "of": "quarter",
+      "from": 3,
+      "to": 3
+     },
+     {
+      "name": "latter",
+      "of": "quarter",
+      "from": 2,
+      "to": 3
+     },
+     {
+      "name": "turn",
+      "of": "quarter",
+      "from": 3,
+      "to": 1
+     },
+     {
+      "name": "ides",
+      "of": "month",
+      "from": 13,
+      "to": 15
+     },
+     {
+      "name": "last_days",
+      "of": "month",
+      "from": 27,
+      "to": 2
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_february",
+    "summary": "ev_february",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 2,
+      "day": 10
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_march",
+    "summary": "ev_march",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 14
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_march_end",
+    "summary": "ev_march_end",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 3,
+      "day": 30
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_april",
+    "summary": "ev_april",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 4,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_december",
+    "summary": "ev_december",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 12,
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_may",
+    "summary": "ev_may",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 5,
+      "day": 20
+     }
+    }
+   }
+  }
+ ]
+}

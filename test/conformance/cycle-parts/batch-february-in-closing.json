@@ -1,0 +1,25 @@
+{
+ "rationale": "A fair on the 10th of February in the closing month of its quarter.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "ev_fair",
+    "time": [
+     {
+      "at": {
+       "year": 1,
+       "month": 2,
+       "day": 10
+      }
+     },
+     {
+      "part": "closing"
+     }
+    ]
+   }
+  }
+ ]
+}
