@@ -83,9 +83,29 @@ struct SettledNetwork: Hashable {
         }
     }
     
+    /// Whether an alignment or a step is counted from an origin the bounds leave more than one instant. It then bounds
+    /// the difference of two nodes to starts, and is neither min-closed nor max-closed: the earliest places left need
+    /// not be a placement, and none need be left though rounds find nothing to tighten.
+    var holdsMovingOrigin: Bool {
+        rounded.contains { atom, _ in
+            switch atom {
+            case let .alignment(_, origin, _), let .step(_, _, origin, _):
+                return matrix.distance(from: 0, to: origin).only == nil
+                
+            case .difference, .link, .never, .unknown:
+                return false
+            }
+        }
+    }
+    
+    /// Whether its earliest places need not be a placement, so that branch and bound decides it on the starts.
+    private var needsBranching: Bool {
+        isMixed || holdsMovingOrigin
+    }
+    
     /// Whether the bounds may leave no placement on the starts though it is settled.
     var isOpen: Bool {
-        isMixed || !isLinear && isUnanchored
+        needsBranching || !isLinear && isUnanchored
     }
     
     /// The point `undo(to:)` returns to.
@@ -140,12 +160,16 @@ struct SettledNetwork: Hashable {
         hasher.combine(matrix)
     }
     
-    /// How far `to` lies after `from` over the network's placements. Without links, every node's least bound from node
-    /// 0 is a placement, and so is its most (each atom is min-closed and max-closed); every other distance is read from
-    /// the network projected onto the two nodes and those its atoms read (`DistanceProblem`), as settling it held past
-    /// an end reads the bounds between those alone.
+    /// How far `to` lies after `from` over the network's placements. Without links or a moving origin, every node's
+    /// least bound from node 0 is a placement, and so is its most (each atom is min-closed and max-closed); every other
+    /// distance is read from the network projected onto the two nodes and those its atoms read (`DistanceProblem`), as
+    /// settling it held past an end reads the bounds between those alone.
     func distance(from: Int, to: Int) -> DistanceRange {
-        guard !rounded.isEmpty, from != to, from != 0 && to != 0 || rounded.contains(where: \.atom.isLink) else {
+        guard
+            !rounded.isEmpty,
+            from != to,
+            from != 0 && to != 0 || rounded.contains(where: \.atom.isLink) || holdsMovingOrigin
+        else {
             return matrix.distance(from: from, to: to)
         }
         
@@ -160,9 +184,9 @@ struct SettledNetwork: Hashable {
     }
     
     /// How far `to` lies after `from` over the placements: the bounds between them lowered to the furthest a placement
-    /// reaches, found by settling the network held past it, as granule starts leave gaps. With links alone, it is the
-    /// optima of the linear relaxation; with links and alignments or steps, each end is drawn in from the optima to the
-    /// furthest a placement reaches, settled and decided on the starts.
+    /// reaches, found by settling the network held past it, as granule starts leave gaps, and deciding it on the starts
+    /// where it is left open (`isOpen`). With links alone, it is the optima of the linear relaxation; with links and
+    /// alignments or steps, each end is drawn in from the optima.
     func reachedDistance(from: Int, to: Int) -> DistanceRange {
         let bounds = matrix.distance(from: from, to: to)
         let links = links
@@ -343,10 +367,16 @@ struct SettledNetwork: Hashable {
         return network
     }
     
+    /// Whether it has no placement though it is settled: it is left open, and deciding it on the starts refutes it. It
+    /// is left as it was; changes must be recorded.
+    mutating func isRefutedOnStarts() -> Bool {
+        isOpen && decidedOnStarts() == .empty
+    }
+    
     /// Whether it has a placement on the starts, read over the nodes its alignments, steps and links read, each strong
-    /// component held within one period (`heldWithinPeriod(_:)`): by its earliest placement or, for a mixed network, by
-    /// branch and bound over its linear relaxation (`RelaxationBranchAndBound`). It is left as it was; changes must be
-    /// recorded.
+    /// component held within one period (`heldWithinPeriod(_:)`): by its earliest placement or, where that proves
+    /// nothing (`needsBranching`), by branch and bound over its linear relaxation (`RelaxationBranchAndBound`). It is
+    /// left as it was; changes must be recorded.
     mutating func decidedOnStarts() -> SearchOutcome {
         placedOnStarts().outcome
     }
@@ -492,7 +522,7 @@ struct SettledNetwork: Hashable {
         guard var held = network.heldWithinPeriod(components) else { return (outcome: .empty, held: []) }
         
         let atoms: [TimeAtom]
-        if isMixed {
+        if needsBranching {
             held.record()
             let (outcome, found) = RelaxationBranchAndBound(atoms: network.alignmentsAndSteps).decide(&held)
             guard outcome == .found else { return (outcome: outcome, held: []) }
@@ -596,7 +626,7 @@ struct SettledNetwork: Hashable {
         
         guard settle([.difference(from: to, to: from, most: Bound(-value, isStrict: isStrict))]) else { return false }
         
-        return !isOpen || decidedOnStarts() != .empty
+        return !isRefutedOnStarts()
     }
     
     /// Holds `nodes` as aligned to the lattice.
@@ -858,10 +888,9 @@ struct SettledNetwork: Hashable {
     ) -> Lattice? {
         var distance: BigInteger = 0
         if first.origin != second.origin {
-            let range = matrix.distance(from: first.origin, to: second.origin)
-            guard let least = range.least, let most = range.most, least == most, !most.isStrict else { return nil }
+            guard let only = matrix.distance(from: first.origin, to: second.origin).only else { return nil }
             
-            distance = most.value
+            distance = only
         }
         let phase = distance - distance.flooredDivision(by: step) * step + second.phase - first.phase
         

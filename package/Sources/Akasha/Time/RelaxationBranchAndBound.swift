@@ -86,7 +86,7 @@ struct RelaxationBranchAndBound {
                 let image = step.apply(start)
                 guard image.map({ Rational($0) }) != Self.offset(of: to, from: origin, in: model) else { continue }
                 
-                return Self.split(from, from: origin, at: start, in: step.source, image: image)
+                return Self.split(from, to, from: origin, at: start, in: step.source, image: image)
                 
             case .difference, .link, .never, .unknown:
                 continue
@@ -123,10 +123,12 @@ struct RelaxationBranchAndBound {
     }
     
     /// Where `from` lies on the start `start` of `source` but the step's `to` off its image `image`: the branches
-    /// `from - origin <= previous(start)`, `from - origin = start` and `from - origin >= next(start)`, each where
-    /// that start is admitted, and the second where `image` is.
+    /// `from - origin <= previous(start)`, `from - origin = start` with `to - origin = image`, and
+    /// `from - origin >= next(start)`, each where that start is admitted, and the second where `image` is. Each cuts
+    /// the model off by itself, whatever settling carries through the step.
     private static func split(
         _ from: Int,
+        _ to: Int,
         from origin: Int,
         at start: BigInteger,
         in source: Granularity,
@@ -136,10 +138,12 @@ struct RelaxationBranchAndBound {
         if let previous = source.previous(start) {
             branches.append([.difference(from: origin, to: from, most: Bound(previous))])
         }
-        if image != nil {
+        if let image {
             branches.append([
                 .difference(from: origin, to: from, most: Bound(start)),
-                .difference(from: from, to: origin, most: Bound(-start))
+                .difference(from: from, to: origin, most: Bound(-start)),
+                .difference(from: origin, to: to, most: Bound(image)),
+                .difference(from: to, to: origin, most: Bound(-image))
             ])
         }
         if let next = source.next(start) {
