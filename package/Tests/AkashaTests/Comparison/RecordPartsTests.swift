@@ -99,22 +99,99 @@ struct RecordPartsTests {
         #expect(reached == ["ev_a", "ev_b", "ev_c", "kael", "mara"])
     }
     
-    @Test("a change to the part of a record a calendar names reaches every record")
-    func calendarNamedPartReachesAll() throws {
+    @Test("a calendar that starts at an event joins the event and the records dated by it")
+    func movingCalendarJoinsDatedRecords() throws {
         // Given
-        let lunar = #"""
-            {"type": "calendar", "id": "lunar",
-             "units": [{"name": "season"}, {"name": "moon", "per": 2}, {"name": "sol", "per": [10, 11]}],
-             "base": {"calendar": "cal", "unit": "hour", "count": 30}, "start": "ev_a"}
-            """#
-        let canon = try fixture.canon([TimeFixture.calendar, lunar, Self.kael, Self.mara, Self.first, Self.second])
+        let dated = TimeFixture.event("ev_c", #""time": {"at": {"calendar": "lunar", "season": 1, "moon": 1}}"#)
+        let canon = try fixture.canon(
+            [TimeFixture.calendar, Self.lunar(start: #""ev_a""#), Self.kael, Self.mara, Self.first, Self.second, dated]
+        )
         let sut = RecordParts([canon, canon])
         
         // When
-        let reached = sut.records(reaching: ["kael"])
+        let reached = sut.records(reaching: ["ev_c"])
         
         // Then
-        #expect(reached == nil)
+        #expect(reached == ["ev_a", "ev_c", "kael", "lunar"])
+    }
+    
+    @Test("a calendar that starts at a date of a moving calendar moves with it")
+    func calendarOnMovingCalendarMoves() throws {
+        // Given
+        let start = #"{"calendar": "lunar", "season": 2}"#
+        let dated = TimeFixture.event("ev_c", #""time": {"at": {"calendar": "tidal", "season": 1}}"#)
+        let canon = try fixture.canon([
+            TimeFixture.calendar,
+            Self.lunar(id: "tidal", start: start),
+            Self.lunar(start: #""ev_a""#),
+            Self.kael,
+            Self.first,
+            dated
+        ])
+        let sut = RecordParts([canon, canon])
+        
+        // When
+        let reached = sut.records(reaching: ["ev_c"])
+        
+        // Then
+        #expect(reached == ["ev_a", "ev_c", "kael", "lunar", "tidal"])
+    }
+    
+    @Test("two calendars that start at dates of each other lie at no fixed instant")
+    func calendarsStartingAtEachOtherMove() throws {
+        // Given
+        let dated = TimeFixture.event("ev_c", #""time": {"at": {"calendar": "tidal", "season": 1}}"#)
+        let canon = try fixture.canon([
+            TimeFixture.calendar,
+            Self.lunar(id: "tidal", start: #"{"calendar": "lunar", "season": 1}"#),
+            Self.lunar(start: #"{"calendar": "tidal", "season": 1}"#),
+            Self.kael,
+            Self.first,
+            dated
+        ])
+        let sut = RecordParts([canon, canon])
+        
+        // When
+        let reached = sut.records(reaching: ["ev_c"])
+        
+        // Then
+        #expect(reached == ["ev_c", "lunar", "tidal"])
+    }
+    
+    @Test("a calendar that starts at a fixed date joins no record")
+    func fixedCalendarJoinsNothing() throws {
+        // Given
+        let dated = TimeFixture.event("ev_c", #""time": {"at": {"calendar": "lunar", "season": 1, "moon": 1}}"#)
+        let canon = try fixture.canon(
+            [TimeFixture.calendar, Self.lunar(start: #"{"year": 1}"#), Self.kael, Self.first, dated]
+        )
+        let sut = RecordParts([canon, canon])
+        
+        // When
+        let reached = sut.records(reaching: ["ev_c"])
+        
+        // Then
+        #expect(reached == ["ev_c"])
+    }
+    
+    @Test("an era joins the records dated by it, and no other record of its calendar")
+    func eraJoinsDatedRecords() throws {
+        // Given
+        let eras = #""eras": [{"name": "reign", "start": {"after": "ev_a"}}]"#
+        let dated = TimeFixture.event(
+            "ev_c",
+            #""time": {"at": {"calendar": "lunar", "era": "reign", "season": 1}}"#
+        )
+        let undated = TimeFixture.event("ev_d", #""time": {"at": {"calendar": "lunar", "season": 1}}"#)
+        let lunar = Self.lunar(start: #"{"year": 1}, \#(eras)"#)
+        let canon = try fixture.canon([TimeFixture.calendar, lunar, Self.kael, Self.first, dated, undated])
+        let sut = RecordParts([canon, canon])
+        
+        // When
+        let reached = sut.records(reaching: ["ev_c"])
+        
+        // Then
+        #expect(reached == ["ev_a", "ev_c", "kael", "lunar"])
     }
     
     @Test("records holding one text without truth fall in one part")
@@ -210,4 +287,12 @@ struct RecordPartsTests {
     
     // MARK: - Public
     // MARK: - Private
+    /// A calendar of thirty-hour sols on the hours of `TimeFixture.calendar`, `start` the value of its field.
+    private static func lunar(id: String = "lunar", start: String) -> String {
+        #"""
+        {"type": "calendar", "id": "\#(id)",
+         "units": [{"name": "season"}, {"name": "moon", "per": 2}, {"name": "sol", "per": [10, 11]}],
+         "base": {"calendar": "cal", "unit": "hour", "count": 30}, "start": \#(start)}
+        """#
+    }
 }
