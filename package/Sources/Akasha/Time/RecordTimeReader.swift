@@ -269,17 +269,46 @@ struct RecordTimeReader {
         }
     }
     
-    /// The constraints `constraints(of:isNegated:in:)` gives, with where each position read at an anchor no record
-    /// reads lies (`PositionBook`), and the choices they read that no record reads.
-    func noting(
-        _ proposition: Proposition,
+    /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, and
+    /// the choices, each with the branch it is read in, those the records read in `branch` and those the proposition or
+    /// its negation reads in any, the same on both sides.
+    func side(
+        of proposition: Proposition,
         isNegated: Bool,
         in branch: String?
-    ) -> (constraints: [TimeConstraint], made: [Choice]) {
-        let noted = choices.noting { book.noting { constraints(of: proposition, isNegated: isNegated, in: branch) } }
+    ) -> (constraints: [TimeConstraint], choices: [(branch: String?, choice: Choice)]) {
+        let noted = choices.noting {
+            book.noting {
+                let (holding, failing) = (
+                    constraints(of: proposition, isNegated: false, in: branch),
+                    constraints(of: proposition, isNegated: true, in: branch)
+                )
+                
+                return isNegated ? failing : holding
+            }
+        }
+        let held = choices.reading(in: branch).choices
+        let nodes = Set(held.map(\.choice.nodes))
+        let read = held + noted.read.filter { !nodes.contains($0.choice.nodes) }
         // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
         // those the records read do.
-        return (constraints: noted.result.result + noted.result.allowed.map(map.reading), made: noted.made)
+        let constraints = noted.result.result + noted.result.allowed.map(map.reading)
+        
+        return (constraints: constraints, choices: read)
+    }
+    
+    /// Where the stage took part in the event, in `role` where one is given, or where it did not, read in `branch`
+    /// (`EventPropositionReader.partaking(_:at:role:isNegated:)`); `.unknown` where it is not read.
+    func partaking(
+        _ key: StageKey,
+        at event: String,
+        role: CodePointString?,
+        isNegated: Bool,
+        in branch: String?
+    ) -> [TimeConstraint] {
+        let reader = eventReaders[branch]
+        
+        return (reader?.partaking(key, at: event, role: role, isNegated: isNegated) ?? [.unknown]).map(map.reading)
     }
     
     /// Each change of what the proposition reads, a `fluent` its fluent and a `knows` or `believes` of an entity its
@@ -291,39 +320,34 @@ struct RecordTimeReader {
         }
     }
     
-    /// Where the histories of `branch` give `instant` as one at which the entity came to know what is known through no
-    /// recorded way (`KnowledgeReader.coming(to:by:at:truth:)`).
+    /// Where the histories of the instant's branch give it as one at which the entity came to know what is known
+    /// through no recorded way (`KnowledgeReader.coming(to:by:at:truth:)`).
     func coming(
         to knowledge: Knowledge,
         by entity: String,
-        at instant: UnrecordedInstant,
-        in branch: String?
+        at instant: UnrecordedInstant
     ) -> TimeConstraint {
-        guard let reader = knowledgeReaders[branch] else { return .unknown }
+        guard let reader = knowledgeReaders[instant.branch] else { return .unknown }
         guard case let .proposition(proposition) = knowledge else {
             return map.reading(reader.coming(to: knowledge, by: entity, at: instant, truth: nil))
         }
         
-        let holding = self.proposition(proposition, isNegated: false, in: branch)
+        let holding = self.proposition(proposition, isNegated: false, in: instant.branch)
         let truth = holding.reduce(TimeConstraint.always) { $0.and($1) }
         
         return map.reading(reader.coming(to: knowledge, by: entity, at: instant, truth: truth))
     }
     
-    /// Where the histories of `branch` give `instant` as one at which the entity came to believe the proposition
+    /// Where the histories of the instant's branch give it as one at which the entity came to believe the proposition
     /// through no recorded way.
     func coming(
         believing proposition: Proposition,
         by entity: String,
-        at instant: UnrecordedInstant,
-        in branch: String?
+        at instant: UnrecordedInstant
     ) -> TimeConstraint {
-        map.reading(knowledgeReaders[branch]?.coming(believing: proposition, by: entity, at: instant) ?? .unknown)
-    }
-    
-    /// The choices the records read in `branch`.
-    func choices(in branch: String?) -> [Choice] {
-        choices.reading(in: branch).choices
+        let reader = knowledgeReaders[instant.branch]
+        
+        return map.reading(reader?.coming(believing: proposition, by: entity, at: instant) ?? .unknown)
     }
     
     /// Where the stop is that of the stage `key`, read in `branch`; `.unknown` where it is not read.
@@ -389,6 +413,13 @@ struct RecordTimeReader {
         }
     }
     
+    /// What reads knowing in the branch, with where a proposition holds in another.
+    private func knowledgeReader(in branch: String?) -> KnowledgeReader? {
+        knowledgeReaders[branch]?.reading { proposition, other in
+            DefinitionalForm(conjunction: self.proposition(proposition, isNegated: false, in: other))
+        }
+    }
+    
     /// The constraints a proposition read in `branch` makes in one history, or its negation: `not` swaps them and
     /// `in` reads its proposition in the branch it names at the same instants, as one placement of the points serves
     /// every branch. Outside a window is one of several alternatives. Each set of constraints holds in every history
@@ -441,7 +472,7 @@ struct RecordTimeReader {
             ) ?? [.unknown]
             
         case let .knows(entity, stage, knowledge, at, except):
-            guard let knowledgeReader = knowledgeReaders[branch] else { return [.unknown] }
+            guard let knowledgeReader = knowledgeReader(in: branch) else { return [.unknown] }
             
             // The known proposition's constraint combines under the reading's connectives; its definitions hold beside.
             var truth: DefinitionalForm?
@@ -560,7 +591,7 @@ struct RecordTimeReader {
         // The stage reader of any branch reads an event's stage constraints in every branch the event holds in.
         constraints += stageReaders[branches[0]]?.constraints(of: event, id: record.id) ?? []
         for branch in branches where event.holds(in: branch) {
-            guard let knowledgeReader = knowledgeReaders[branch] else { continue }
+            guard let knowledgeReader = knowledgeReader(in: branch) else { continue }
             
             constraints += knowledgeReader.constraints(of: event, id: record.id)
             for proposition in knowledgeReader.asserted(by: event) {

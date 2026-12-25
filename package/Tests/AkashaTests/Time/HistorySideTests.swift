@@ -29,7 +29,7 @@ struct HistorySideTests {
         
         // When
         let ranges = try ResourceLimits.$current.withValue(limits) {
-            let solutions = try sut.admitting(late)
+            let solutions = try sut.admitting([late])
             
             return [1, 2].map { solutions?.distance(from: 0, to: $0) }
         }
@@ -49,7 +49,7 @@ struct HistorySideTests {
         let never = TimeConstraint([.difference(from: 1, to: 0, most: Bound(-7))])
         
         // When
-        let solutions = try sut.admitting(never)
+        let solutions = try sut.admitting([never])
         
         // Then
         #expect(solutions == nil)
@@ -63,7 +63,7 @@ struct HistorySideTests {
         let late = TimeConstraint([.difference(from: 1, to: 0, most: Bound(-5))])
         
         // When
-        let read = ResourceLimits.$current.withValue(limits) { Result { try sut.admitting(late) } }
+        let read = ResourceLimits.$current.withValue(limits) { Result { try sut.admitting([late]) } }
         
         // Then
         #expect(throws: UndecidedSearch.self) { try read.get() }

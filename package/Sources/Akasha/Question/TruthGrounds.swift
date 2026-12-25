@@ -14,7 +14,8 @@ struct TruthGrounds {
         #"{"true": [<projection>], "false": [<projection>]}: for "open", what the histories in which it is true "#
             + "hold apart from those in which it is false",
         #"<projection> is {"of": <thing>, "values": <values>}: a thing whose values differ on the two sides, and "#
-            + "its values over the histories of this side. A thing, and its values, is one of:",
+            + "its values over the histories of this side. A thing that the proposition reads in another branch than "
+            + #"the item's holds "branch": <id> too. A thing, and its values, is one of:"#,
         #"  {"event": <id>, "point": "start" | "end"} or {"mark": <name>}: an event's point or a mark's; its range"#,
         #"  {"entry": {"event": <id>, "index": <integer>, "point": "from" | "to"}}: the point the from or the to of "#
             + "the event's participant entry at index, from 0, places; its range",
@@ -133,9 +134,14 @@ struct TruthGrounds {
     }
     
     /// The readings of each side, where the proposition is true and where it is false, each listed where the other
-    /// side's values of its thing differ, ordered by thing.
+    /// side's values of its thing differ, ordered by thing. An `in` is read as what it holds, in the branch it names.
     private func readings(of item: TruthItem, in branch: String?) -> JSONValue? {
-        let proposition = item.proposition
+        var proposition = item.proposition
+        var branch = branch
+        while case let .holdsIn(named, inner) = proposition {
+            proposition = inner
+            branch = named
+        }
         let reader = GroundReader(
             proposition: proposition,
             marks: marks,

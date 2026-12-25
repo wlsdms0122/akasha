@@ -161,9 +161,10 @@ struct Supervaluation {
     }
     
     /// What `read` gives over the histories in which the proposition is true, or false where negated, in `branch`: the
-    /// solutions of every record's constraints with those the proposition or its negation makes, and the choices they
-    /// make. `read` reads them while the reading's entries inside lived stretches stand, and the nodes the reading
-    /// makes keep the table's numbers, as those entries name them so.
+    /// solutions of every record's constraints with those of that side, the choices the records read in `branch`, and
+    /// those the proposition or its negation reads in any branch, the same on both sides. `read` reads them while the
+    /// reading's entries inside lived stretches stand, and the nodes the reading makes keep the table's numbers, as
+    /// those entries name them so.
     func side<Value>(
         of proposition: Proposition,
         isNegated: Bool,
@@ -171,14 +172,13 @@ struct Supervaluation {
         reading read: (HistorySide) throws -> Value
     ) throws -> Value {
         try scoped {
-            let noted = reader.noting(proposition, isNegated: isNegated, in: branch)
+            let (constraints, choices) = reader.side(of: proposition, isNegated: isNegated, in: branch)
             let network = TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
             // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
-            let constraints = noted.constraints + noted.made.flatMap(\.nodes).map { node in
+            let numbered = choices.flatMap(\.choice.nodes).map { node in
                 TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
             }
-            let side = network.adding(constraints)
-            let choices = reader.choices(in: branch) + noted.made
+            let side = network.adding(constraints + numbered)
             
             return try read(HistorySide(network: side, solutions: side.solutions(), choices: choices))
         }
@@ -297,26 +297,35 @@ struct Supervaluation {
         reader.stopping(stop, as: key, in: branch)
     }
     
-    /// Where the histories of `branch` give `instant` as one at which the entity came to know what is known through no
-    /// recorded way.
+    /// Where the stage took part in the event, in `role` where one is given, or where it did not, read in `branch`.
+    func partaking(
+        _ key: StageKey,
+        at event: String,
+        role: CodePointString?,
+        isNegated: Bool,
+        in branch: String?
+    ) -> [TimeConstraint] {
+        reader.partaking(key, at: event, role: role, isNegated: isNegated, in: branch)
+    }
+    
+    /// Where the histories of the instant's branch give it as one at which the entity came to know what is known
+    /// through no recorded way.
     func coming(
         to knowledge: Knowledge,
         by entity: String,
-        at instant: UnrecordedInstant,
-        in branch: String?
+        at instant: UnrecordedInstant
     ) -> TimeConstraint {
-        reader.coming(to: knowledge, by: entity, at: instant, in: branch)
+        reader.coming(to: knowledge, by: entity, at: instant)
     }
     
-    /// Where the histories of `branch` give `instant` as one at which the entity came to believe the proposition
+    /// Where the histories of the instant's branch give it as one at which the entity came to believe the proposition
     /// through no recorded way.
     func coming(
         believing proposition: Proposition,
         by entity: String,
-        at instant: UnrecordedInstant,
-        in branch: String?
+        at instant: UnrecordedInstant
     ) -> TimeConstraint {
-        reader.coming(believing: proposition, by: entity, at: instant, in: branch)
+        reader.coming(believing: proposition, by: entity, at: instant)
     }
     
     // MARK: - Private

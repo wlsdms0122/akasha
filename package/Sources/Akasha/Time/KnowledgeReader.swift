@@ -23,6 +23,8 @@ struct KnowledgeReader {
     private let whereabouts: WhereaboutsReader
     private let containment: PlaceContainment
     private let order: TellingOrder
+    /// Where a proposition holds in a branch, asked of what an instant of another branch than the one read in gives.
+    private var holding: (Proposition, String?) -> DefinitionalForm = { _, _ in DefinitionalForm(.unknown) }
     
     // MARK: - Initializer
     init(
@@ -60,6 +62,14 @@ struct KnowledgeReader {
     }
     
     // MARK: - Public
+    /// The same reader, asking `holding` where a proposition holds in another branch.
+    func reading(by holding: @escaping (Proposition, String?) -> DefinitionalForm) -> KnowledgeReader {
+        var reader = self
+        reader.holding = holding
+        
+        return reader
+    }
+    
     /// Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
     /// the event it names, or of each event the proposition names, but one with `way`, an explained learning, and one
     /// with `from`, which is held through the teller instead. An event selector picks only events that start no later
@@ -267,7 +277,7 @@ struct KnowledgeReader {
         at instant: UnrecordedInstant,
         truth: TimeConstraint?
     ) -> TimeConstraint {
-        guard hasInstant(knowledge) else { return .never }
+        guard hasInstant(knowledge, in: map.branch) else { return .never }
         
         let named: [String]
         switch knowledge {
@@ -861,7 +871,7 @@ struct KnowledgeReader {
                 points: points(of: knowledge, by: entity, on: line.stages, definitions: &definitions),
                 instants: choices.instants(of: knowledge, by: entity),
                 named: named,
-                hasInstant: hasInstant(knowledge),
+                given: { given(knowledge, in: $0.branch, definitions: &definitions) },
                 by: entity,
                 line: line
             )
@@ -886,7 +896,7 @@ struct KnowledgeReader {
         points: [KnowingPoint]?,
         instants comings: [UnrecordedInstant],
         named: [String],
-        hasInstant: Bool = true,
+        given: (UnrecordedInstant) -> TimeConstraint = { _ in .always },
         by entity: String,
         line: StageLine
     ) -> [PersonalStretch]? {
@@ -911,9 +921,11 @@ struct KnowledgeReader {
             
             return PersonalStretch(start: point(start), ends: stops + lapses)
         }
-        guard hasInstant else { return stretches }
         
-        return stretches + self.comings(comings, of: entity, on: line).map { coming, instants in
+        // An instant is taken to be given where the known fails in its branch too, as a history without it is one more.
+        let allowed = comings.filter { !given($0).isNever }
+        
+        return stretches + self.comings(allowed, of: entity, on: line).map { coming, instants in
             let absent = choices.truth(of: coming.truth, isNegated: true)
                 .or(instants.absent)
                 .or(bounds(of: coming, named: named).negation())
@@ -989,7 +1001,7 @@ struct KnowledgeReader {
     ) -> TimeConstraint {
         guard !lines.isEmpty else { return .unknown }
         
-        let comings = hasInstant(knowledge) ? choices.instants(of: knowledge, by: entity) : []
+        let comings = choices.instants(of: knowledge, by: entity)
         var result = TimeConstraint.never
         for (way, line) in lines {
             guard
@@ -1006,7 +1018,9 @@ struct KnowledgeReader {
                 }
             }
             for (coming, instants) in self.comings(comings, of: entity, on: line) {
-                let given = choices.truth(of: coming.truth, isNegated: false).and(bounds(of: coming, named: named))
+                let given = choices.truth(of: coming.truth, isNegated: false)
+                    .and(bounds(of: coming, named: named))
+                    .and(given(knowledge, in: coming.branch, definitions: &definitions))
                 for instant in instants.readings {
                     result = result.or(given.and(compare(instant, way, isStrict: false)))
                 }
@@ -1048,7 +1062,7 @@ struct KnowledgeReader {
                 points: points(of: knowledge, by: entity, on: line.stages, definitions: &definitions),
                 instants: choices.instants(of: knowledge, by: entity),
                 named: named,
-                hasInstant: hasInstant(knowledge),
+                given: { given(knowledge, in: $0.branch, definitions: &definitions) },
                 by: entity,
                 reading: point,
                 line: line,
@@ -1075,13 +1089,13 @@ struct KnowledgeReader {
     
     /// Where the entity's knowing or believing holds at `point`, read on `line`, or where it fails when negated; `nil`
     /// where it is not read. `points` are its changes and ways, `nil` where they are not read, `comings` the nodes of
-    /// its comings to know or believe before the first change, none of which there is where `hasInstant` is false, and
+    /// its comings to know or believe before the first change, each where `given` lets a history give it, and
     /// `named` the events whose starts those instants are not before.
     private func fluent(
         points: [KnowingPoint]?,
         instants comings: [UnrecordedInstant],
         named: [String],
-        hasInstant: Bool = true,
+        given: (UnrecordedInstant) -> TimeConstraint = { _ in .always },
         by entity: String,
         reading point: PersonalPoint,
         line: StageLine,
@@ -1093,14 +1107,17 @@ struct KnowledgeReader {
         guard !read.isEmpty, points.allSatisfy({ !$0.readings.isEmpty }) else { return nil }
         
         var initial = isNegated ? TimeConstraint.always : .never
-        for (coming, instants) in hasInstant ? read : [] {
+        for (coming, instants) in read {
+            let allowed = given(coming)
+            guard !allowed.isNever else { continue }
+            
             let exists = choices.truth(of: coming.truth, isNegated: isNegated)
             if isNegated {
                 initial = initial.and(instants.readings.reduce(exists.or(instants.absent)) { result, instant in
                     result.or(compare(point, instant, isStrict: true))
                 })
             } else {
-                let given = exists.and(bounds(of: coming, named: named))
+                let given = exists.and(bounds(of: coming, named: named)).and(allowed)
                 initial = instants.readings.reduce(initial) { result, instant in
                     result.or(given.and(compare(instant, point, isStrict: false)))
                 }
@@ -1444,21 +1461,22 @@ struct KnowledgeReader {
         at coming: UnrecordedInstant,
         on line: [String?: Set<StageKey>]
     ) -> (readings: [PersonalPoint], absent: TimeConstraint) {
-        let candidates = map.readingsOnLines(of: entity).filter { coming.key == nil || $0.key == coming.key }
+        let map = map.reading(in: coming.branch)
+        let candidates = map.readings(of: entity).filter { coming.key == nil || $0 == coming.key }
         var readings: [PersonalPoint] = []
         var absent: [TimeFormula] = []
-        for (index, (branch, key)) in candidates.enumerated() {
+        for (index, key) in candidates.enumerated() {
             let picked = candidates.count > 1
                 ? ChoiceTable.value(coming.stage, at: index, of: candidates.count)
                 : .always
-            let holding = TimeConstraint(map.holding(key, in: branch, from: coming.node, to: coming.node))
+            let holding = TimeConstraint(map.holding(key, in: map.branch, from: coming.node, to: coming.node))
             let given = picked.and(holding).formula
-            guard line[branch]?.contains(key) == true else {
+            guard line[map.branch]?.contains(key) == true else {
                 absent.append(given)
                 continue
             }
             
-            readings += map.reading(in: branch).personal(at: coming.node, in: key).map { point in
+            readings += map.personal(at: coming.node, in: key).map { point in
                 PersonalPoint(node: point.node, origin: point.origin, condition: .all([given, point.condition]))
             }
         }
@@ -1476,10 +1494,10 @@ struct KnowledgeReader {
         points: ([String?: Set<StageKey>]) -> [KnowingPoint]?
     ) -> TimeConstraint {
         var first = TimeConstraint.never
-        for (branch, key) in map.readingsOnLines(of: entity) {
-            guard let lines = map.reading(in: branch).lines(of: key) else { return .unknown }
+        for key in map.readings(of: entity) {
+            guard let lines = map.lines(of: key) else { return .unknown }
             
-            let instants = instants(of: entity, at: coming, on: [branch: [key]]).readings
+            let instants = instants(of: entity, at: coming, on: [map.branch: [key]]).readings
             for line in lines {
                 guard let changes = points(line.stages) else { return .unknown }
                 
@@ -1495,12 +1513,29 @@ struct KnowledgeReader {
         return choices.truth(of: coming.truth, isNegated: false).and(bounds(of: coming, named: named)).and(first)
     }
     
-    /// Whether a history of the branch read in may give an instant of coming to know it through no recorded way: not
-    /// for an event that does not hold there.
-    private func hasInstant(_ knowledge: Knowledge) -> Bool {
+    /// Where a history may give an instant of coming to know it through no recorded way in `branch`: not for an event
+    /// that does not hold there, nor for a proposition that does not. That one holds in the branch read in is asked
+    /// where it is read.
+    private func given(
+        _ knowledge: Knowledge,
+        in branch: String?,
+        definitions: inout [TimeConstraint]
+    ) -> TimeConstraint {
+        guard hasInstant(knowledge, in: branch) else { return .never }
+        guard case let .proposition(proposition) = knowledge, branch != map.branch else { return .always }
+        
+        let holds = holding(proposition, branch)
+        definitions += holds.definitions
+        
+        return holds.constraint
+    }
+    
+    /// Whether a history may give an instant of coming to know it through no recorded way in `branch`: not for an event
+    /// that does not hold there.
+    private func hasInstant(_ knowledge: Knowledge, in branch: String?) -> Bool {
         guard case let .event(event) = knowledge else { return true }
         
-        return map.branches(of: event).contains(map.branch)
+        return map.branches(of: event).contains(branch)
     }
     
     /// Where a `learns` effect at `id` is of what is known, and where it is not; `nil` where it never is. A `learns`

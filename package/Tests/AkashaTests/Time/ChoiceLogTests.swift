@@ -12,22 +12,25 @@ struct ChoiceLogTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("a choice read again is the one made, noted once")
+    @Test("a choice read again is the one made, noted once with the branch it is read in")
     func readsOnce() {
         // Given
         let sut = ChoiceLog()
-        sut.add(.text(CodePointString("a"), truth: 1), in: nil)
+        sut.add(.text(CodePointString("a"), truth: 1), in: "br_a")
         
         // When
         let noted = sut.noting {
-            sut.add(.text(CodePointString("b"), truth: 2), in: nil)
+            sut.add(.text(CodePointString("b"), truth: 2), in: "br_b")
+            sut.note(.text(CodePointString("c"), truth: 3), in: "br_a")
+            sut.note(.text(CodePointString("c"), truth: 3), in: "br_b")
             
             return ["b", "a", "b"].map { node(of: $0, in: sut) }
         }
         
         // Then
         #expect(noted.result == [2, 1, 2])
-        #expect(noted.made.map(\.nodes) == [[2], [1]])
+        #expect(noted.read.map(\.choice.nodes) == [[2], [3], [1]])
+        #expect(noted.read.map(\.branch) == ["br_b", "br_a", "br_a"])
     }
     
     @Test("a scope drops the choices it makes and keeps those made before")

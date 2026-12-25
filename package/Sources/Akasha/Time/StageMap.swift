@@ -469,7 +469,7 @@ struct StageMap {
     /// stages: every reading of the entity where a line is not known.
     func readingsOnLines(of entity: String) -> [(branch: String?, key: StageKey)] {
         let stages = stagesOfEntity[entity] ?? []
-        let lines = stages.filter { frame(of: $0, in: branch) != nil }.map { lines(of: $0) }
+        let lines = readings(of: entity).map { lines(of: $0) }
         let isKnown = lines.allSatisfy { $0 != nil }
         let held = lines.flatMap { $0 ?? [] }
         
@@ -481,11 +481,16 @@ struct StageMap {
         }
     }
     
+    /// The entity's stages read in `branch`, in order.
+    func readings(of entity: String) -> [StageKey] {
+        (stagesOfEntity[entity] ?? []).filter { frame(of: $0, in: branch) != nil }
+    }
+    
     /// Whether two of the entity's lines in `branch` part, as after a split, so that neither of two stages knows what
     /// the other came to know: neither line holds the other. Lines that are not known are taken as one.
     func hasPartedLines(of entity: String) -> Bool {
         var stages: [[(branch: String?, key: StageKey)]] = []
-        for key in stagesOfEntity[entity] ?? [] where frame(of: key, in: branch) != nil {
+        for key in readings(of: entity) {
             guard let lines = lines(of: key) else { return false }
             
             stages += lines.map { line in

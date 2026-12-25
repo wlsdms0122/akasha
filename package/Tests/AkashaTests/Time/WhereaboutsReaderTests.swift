@@ -85,7 +85,7 @@ struct WhereaboutsReaderTests {
         
         // When
         let admits = try sut.side(of: proposition, isNegated: true, in: "br_a") { side in
-            let position = try #require(side.choices.compactMap { choice -> Int? in
+            let position = try #require(side.choices.compactMap { _, choice -> Int? in
                 guard case let .position(_, _, node) = choice else { return nil }
                 
                 return node
