@@ -20,7 +20,7 @@ struct PeriodicUnionTests {
             granularity: Granularity(grid: try grid(), unit: .chain(level: 2)),
             start: 0,
             count: 2,
-            edges: .part(from: 21, to: 4, isToFromEnd: true)
+            edges: .part(from: 21, to: 4, closing: Granularity(grid: try grid(), unit: .chain(level: 2)))
         )
         
         // When
@@ -37,7 +37,7 @@ struct PeriodicUnionTests {
             granularity: Granularity(grid: try grid(), unit: .chain(level: 2)),
             start: 5,
             count: 2,
-            edges: .part(from: 21, to: 4, isToFromEnd: true)
+            edges: .part(from: 21, to: 4, closing: Granularity(grid: try grid(), unit: .chain(level: 2)))
         )
         
         // When
@@ -61,7 +61,7 @@ struct PeriodicUnionTests {
                 start: 5,
                 from: 21,
                 to: 4,
-                isToFromEnd: true
+                closing: Granularity(grid: grid, unit: .chain(level: 2))
             )
         )
         
@@ -73,6 +73,26 @@ struct PeriodicUnionTests {
         #expect(sut.granularities.count == 2)
     }
     
+    @Test("a part of a cycle over months of different lengths runs from its month's start to the next one's")
+    func listsWindowsOfUnevenCycle() throws {
+        // Given
+        // Two months of 31, 28 and 31 days each, the second of them from the hour 744, and the next of a later year.
+        let grid = try grid()
+        let pair = GridUnit.cycle(level: 1, per: 2, startIndex: 0)
+        let sut = PeriodicUnion(
+            granularity: Granularity(grid: grid, unit: pair.moved(by: 1)),
+            start: 0,
+            count: 1,
+            edges: .part(from: 0, to: 0, closing: Granularity(grid: grid, unit: pair.moved(by: 2)))
+        )
+        
+        // When
+        let windows = sut.windows(from: 0, to: 4320)
+        
+        // Then
+        #expect(windows.map { $0.start..<$0.end } == [744..<1416, 2160..<2904, 3576..<4320])
+    }
+    
     @Test("a stretch meets at most one window per shortest granule in it and those reaching in from before")
     func countsWindowsOverAStretch() throws {
         // Given
@@ -80,7 +100,7 @@ struct PeriodicUnionTests {
             granularity: Granularity(grid: try grid(), unit: .chain(level: 2)),
             start: 0,
             count: 2,
-            edges: .part(from: 21, to: 4, isToFromEnd: true)
+            edges: .part(from: 21, to: 4, closing: Granularity(grid: try grid(), unit: .chain(level: 2)))
         )
         
         // When
