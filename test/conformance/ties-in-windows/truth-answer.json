@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "captain at some instant between",
+   "truth": "false"
+  },
+  {
+   "label": "steward at some instant between",
+   "truth": "false"
+  },
+  {
+   "label": "clerk at some instant between",
+   "truth": "true"
+  },
+  {
+   "label": "bob knows at some instant between",
+   "truth": "open"
+  },
+  {
+   "label": "bob never does",
+   "truth": "open"
+  },
+  {
+   "label": "cat knows at some instant between",
+   "truth": "open"
+  },
+  {
+   "label": "cat never does",
+   "truth": "open"
+  },
+  {
+   "label": "dan knows at some instant between",
+   "truth": "open"
+  },
+  {
+   "label": "dan never does",
+   "truth": "open"
+  },
+  {
+   "label": "eve believes at some instant between",
+   "truth": "open"
+  }
+ ]
+}

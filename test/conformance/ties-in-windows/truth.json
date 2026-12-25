@@ -1,0 +1,188 @@
+{
+ "items": [
+  {
+   "label": "captain at some instant between",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "post",
+     "value": "captain"
+    },
+    "at": [
+     {
+      "after": "ev_fire"
+     },
+     {
+      "before": "ev_flood"
+     }
+    ]
+   }
+  },
+  {
+   "label": "steward at some instant between",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "post",
+     "value": "steward"
+    },
+    "at": [
+     {
+      "after": "ev_fire"
+     },
+     {
+      "before": "ev_flood"
+     }
+    ]
+   }
+  },
+  {
+   "label": "clerk at some instant between",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "post",
+     "value": "clerk"
+    },
+    "at": [
+     {
+      "after": "ev_fire"
+     },
+     {
+      "before": "ev_flood"
+     }
+    ]
+   }
+  },
+  {
+   "label": "bob knows at some instant between",
+   "proposition": {
+    "knows": {
+     "entity": "bob",
+     "event": "ev_fire",
+     "at": [
+      {
+       "after": "ev_fire"
+      },
+      {
+       "before": "ev_flood"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "bob never does",
+   "proposition": {
+    "not": {
+     "knows": {
+      "entity": "bob",
+      "event": "ev_fire",
+      "at": [
+       {
+        "after": "ev_fire"
+       },
+       {
+        "before": "ev_flood"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "cat knows at some instant between",
+   "proposition": {
+    "knows": {
+     "entity": "cat",
+     "event": "ev_fire",
+     "at": [
+      {
+       "after": "ev_fire"
+      },
+      {
+       "before": "ev_flood"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "cat never does",
+   "proposition": {
+    "not": {
+     "knows": {
+      "entity": "cat",
+      "event": "ev_fire",
+      "at": [
+       {
+        "after": "ev_fire"
+       },
+       {
+        "before": "ev_flood"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "dan knows at some instant between",
+   "proposition": {
+    "knows": {
+     "entity": "dan",
+     "event": "ev_fire",
+     "at": [
+      {
+       "after": "ev_fire"
+      },
+      {
+       "before": "ev_flood"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "dan never does",
+   "proposition": {
+    "not": {
+     "knows": {
+      "entity": "dan",
+      "event": "ev_fire",
+      "at": [
+       {
+        "after": "ev_fire"
+       },
+       {
+        "before": "ev_flood"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "eve believes at some instant between",
+   "proposition": {
+    "believes": {
+     "entity": "eve",
+     "that": {
+      "text": "the king lives"
+     },
+     "at": [
+      {
+       "after": "ev_fire"
+      },
+      {
+       "before": "ev_flood"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

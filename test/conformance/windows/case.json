@@ -21,7 +21,7 @@
   {"batch": "batch-believes-inside.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_omen", "ev_open", "st"]},
   {"batch": "batch-believes-late.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},
   {"batch": "batch-visits-inside.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_open", "ev_visit", "st"]},
-  {"batch": "batch-believes-while.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_omen", "ev_open", "st"]},
+  {"batch": "batch-believes-while.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_doubt", "ev_omen", "ev_open", "st"]},
   {"batch": "batch-keep-inside.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_open", "ev_q", "st", "st_a"]},
   {"batch": "batch-leaks-inside.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_leak", "ev_open", "st"]},
   {"batch": "batch-leaks-late.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},

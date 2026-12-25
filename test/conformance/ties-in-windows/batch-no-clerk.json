@@ -1,0 +1,30 @@
+{
+ "rationale": "Ann is clerk at no instant between, though she is until the posts are given.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_never",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "ann",
+       "key": "post",
+       "value": "clerk"
+      },
+      "at": [
+       {
+        "after": "ev_fire"
+       },
+       {
+        "before": "ev_flood"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
