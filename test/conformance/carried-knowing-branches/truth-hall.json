@@ -1,0 +1,29 @@
+{
+ "branch": "h1",
+ "grounds": true,
+ "items": [
+  {
+   "label": "what she knows in the second loop",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "that": {
+      "located": {
+       "entity": "bea",
+       "place": "hall",
+       "at": {
+        "event": "ev_feast",
+        "point": "start"
+       }
+      }
+     },
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

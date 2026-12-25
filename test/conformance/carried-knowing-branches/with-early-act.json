@@ -1,0 +1,98 @@
+{
+ "rationale": "Ann acts on the gate before it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_gate",
+    "summary": "ev_gate",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "participants": [
+     {
+      "entity": "bea"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_eve",
+    "summary": "ev_eve",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_after",
+    "summary": "ev_after",
+    "time": {
+     "at": {
+      "day": 7
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_act",
+    "summary": "ev_act",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "uses": [
+     {
+      "entity": "ann",
+      "stage": "ev_arrives",
+      "that": {
+       "did": {
+        "entity": "bea",
+        "event": "ev_gate"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

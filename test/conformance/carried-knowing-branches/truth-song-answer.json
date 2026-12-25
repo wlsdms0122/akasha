@@ -1,0 +1,63 @@
+{
+ "items": [
+  {
+   "label": "what she knows in the second loop",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "text": "The song is his."
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 3
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "text": "The song is his."
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "text": "The song is his."
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 8
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "text": "The song is his."
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

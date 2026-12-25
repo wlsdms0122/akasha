@@ -1,0 +1,13 @@
+{
+ "rationale": "A hall Bea may have been in at the feast.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place"
+   }
+  }
+ ]
+}

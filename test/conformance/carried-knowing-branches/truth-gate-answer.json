@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "at the gate, before it",
+   "truth": "false"
+  },
+  {
+   "label": "at the gate, after it",
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "branch": "h1",
+ "grounds": true,
+ "items": [
+  {
+   "label": "x",
+   "proposition": {
+    "not": {
+     "in": "h0",
+     "holds": {
+      "did": {
+       "entity": "bea",
+       "event": "ev_party"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

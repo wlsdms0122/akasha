@@ -88,7 +88,7 @@ struct GroundReader {
         
         let readings = try pointReadings(over: history)
             + lengthReadings(over: history)
-            + side.choices.flatMap { try readings(of: $0, over: side, history: history) }
+            + side.choices.flatMap { try readings(of: $0.choice, in: $0.branch, over: side, history: history) }
             + stageReadings(over: side, history: history)
         
         return merged(readings)
@@ -175,11 +175,17 @@ struct GroundReader {
     }
     
     /// The readings of a choice: its values over the side's histories, and for an instant of coming to know or
-    /// believe, or of being at an event, its range over those in which there is one.
-    private func readings(of choice: Choice, over side: HistorySide, history: History) throws -> [GroundReading] {
+    /// believe, or of being at an event, its range over those in which there is one. Its thing holds the branch it is
+    /// read in (`thing(_:_:in:)`), but for taking part, one choice in every branch.
+    private func readings(
+        of choice: Choice,
+        in read: String?,
+        over side: HistorySide,
+        history: History
+    ) throws -> [GroundReading] {
         switch choice {
         case let .text(text, truth):
-            let thing = object([member("text", text.text)])
+            let thing = thing("text", .string(text.text), in: read)
             
             return [GroundReading(thing: thing, values: try truths(of: truth, over: side))]
             
@@ -190,18 +196,17 @@ struct GroundReader {
                 .filter { try side.admits(ChoiceTable.value(node, at: $0, of: values.count)) }
                 .map { written(values[$0], of: key) }
             
-            return [GroundReading(thing: object([JSONMember(name: "initial", value: key.json)]), values: sorted(found))]
+            return [GroundReading(thing: thing("initial", key.json, in: read), values: sorted(found))]
             
         case let .position(key, point, node):
             guard let at = thing(of: point) else { return [] }
             
-            let thing = object([JSONMember(name: "position", value: object(
-                stage(key) + [JSONMember(name: "at", value: at)]
-            ))])
+            let position = object(stage(key) + [JSONMember(name: "at", value: at)])
+            let thing = thing("position", position, in: read)
             
             return [GroundReading(thing: thing, values: try positions(of: node, of: key.entity, over: side))]
             
-        case let .knowing(entity, knowledge, branch, instant):
+        case let .knowing(entity, knowledge, instant):
             let known: JSONValue?
             switch knowledge {
             case let .event(event):
@@ -213,56 +218,42 @@ struct GroundReader {
             guard let known else { return [] }
             
             let subject = comer(entity, at: instant) + [JSONMember(name: "knows", value: known)]
-            let came = world.supervaluation.coming(to: knowledge, by: entity, at: instant, in: branch)
+            let came = world.supervaluation.coming(to: knowledge, by: entity, at: instant)
             
-            return try coming(subject, at: instant, where: came, over: side, history: history)
+            return try coming(object(subject), at: instant, where: came, over: side, history: history)
             
-        case let .believing(entity, proposition, branch, instant):
+        case let .believing(entity, proposition, instant):
             guard let believed = written.json(of: proposition) else { return [] }
             
             let subject = comer(entity, at: instant) + [JSONMember(name: "believes", value: believed)]
-            let came = world.supervaluation.coming(believing: proposition, by: entity, at: instant, in: branch)
+            let came = world.supervaluation.coming(believing: proposition, by: entity, at: instant)
             
-            return try coming(subject, at: instant, where: came, over: side, history: history)
+            return try coming(object(subject), at: instant, where: came, over: side, history: history)
             
-        case let .participation(key, event, role, truth):
+        case let .participation(key, event, role, _):
             let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0.text)] } ?? [])
-            var readings = [GroundReading(
-                thing: object([JSONMember(name: "did", value: object(members))]),
-                values: try truths(of: truth, over: side)
-            )]
-            // A side whose reading made no instant of being there, as its stage takes part in none of its histories,
-            // still reads `present`, as `null`.
-            let isPresent = side.choices.contains { choice in
-                guard case let .presence(other, at, _, _) = choice else { return false }
-                
-                return other == key && at == event
-            }
-            if role == nil, !isPresent, try !side.admits(ChoiceTable.truth(of: truth, isNegated: false)) {
-                readings.append(GroundReading(thing: present(key, at: event), values: .null))
-            }
             
-            return readings
+            return [GroundReading(
+                thing: thing("did", object(members), in: branch),
+                values: try .array([false, true].filter { holds in
+                    try side.admits(partaking(key, at: event, role: role, isNegated: !holds, in: read))
+                }.map { .bool($0) })
+            )]
             
         case let .presence(key, event, instant, _):
-            let took = side.choices.compactMap { choice -> Int? in
-                guard case let .participation(other, at, nil, truth) = choice, other == key, at == event else {
-                    return nil
-                }
-                
-                return truth
-            }
-            let holding = took.first.map { ChoiceTable.truth(of: $0, isNegated: false) } ?? .always
-            let values = try range(of: instant, where: holding, over: side, history: history)
+            let there = partaking(key, at: event, role: nil, isNegated: false, in: read)
+            let values = try range(of: instant, where: there, over: side, history: history)
             
-            return [GroundReading(thing: present(key, at: event), values: values)]
+            let present = object(stage(key) + [member("event", event)])
+            
+            return [GroundReading(thing: thing("present", present, in: read), values: values)]
         }
     }
     
     /// `comes`, whether the entity came to know or believe through no recorded way, and `came`, the range of the
     /// instant it came so over the histories in which it did, those `came` holds in.
     private func coming(
-        _ subject: [JSONMember],
+        _ subject: JSONValue,
         at instant: UnrecordedInstant,
         where came: TimeConstraint,
         over side: HistorySide,
@@ -275,12 +266,12 @@ struct GroundReader {
         
         return [
             GroundReading(
-                thing: object([JSONMember(name: "comes", value: object(subject))]),
+                thing: thing("comes", subject, in: instant.branch),
                 values: .array(values)
             ),
             GroundReading(
-                thing: object([JSONMember(name: "came", value: object(subject))]),
-                values: try range(of: instant.node, where: came, over: side, history: history)
+                thing: thing("came", subject, in: instant.branch),
+                values: try range(of: instant.node, where: [came], over: side, history: history)
             )
         ]
     }
@@ -331,8 +322,8 @@ struct GroundReader {
         return readings
     }
     
-    /// The readings with each thing read more than once, as a choice an `in` reads in a branch beside its own, read
-    /// once: lists of values joined, other values the first.
+    /// The readings with each thing read more than once, as the stops of one entity an event holds, read once: lists of
+    /// values joined, other values the first.
     private func merged(_ readings: [GroundReading]) -> [GroundReading] {
         var merged: [GroundReading] = []
         var indices: [CodePointString: Int] = [:]
@@ -349,6 +340,16 @@ struct GroundReader {
         }
         
         return merged
+    }
+    
+    private func partaking(
+        _ key: StageKey,
+        at event: String,
+        role: CodePointString?,
+        isNegated: Bool,
+        in read: String?
+    ) -> [TimeConstraint] {
+        world.supervaluation.partaking(key, at: event, role: role, isNegated: isNegated, in: read)
     }
     
     /// `[false]`, `[true]` or both: the truth values the node names in some history of the side.
@@ -393,14 +394,14 @@ struct GroundReader {
         return sorted(found)
     }
     
-    /// The range of the node over the histories of the side in which `constraint` holds; `null` where in none.
+    /// The range of the node over the histories of the side in which each of `constraints` holds; `null` where in none.
     private func range(
         of node: Int,
-        where constraint: TimeConstraint,
+        where constraints: [TimeConstraint],
         over side: HistorySide,
         history: History
     ) throws -> JSONValue {
-        guard let solutions = try side.admitting(constraint) else { return .null }
+        guard let solutions = try side.admitting(constraints) else { return .null }
         
         return history.holding(solutions).timeRange(ofNode: node).json
     }
@@ -420,13 +421,16 @@ struct GroundReader {
         instant.key.map(stage) ?? [member("entity", entity)]
     }
     
+    /// The thing a choice read in `read` is, with that branch where it is not the item's.
+    private func thing(_ name: String, _ value: JSONValue, in read: String?) -> JSONValue {
+        let other = read == branch ? nil : read
+        
+        return object([JSONMember(name: name, value: value)] + (other.map { [member("branch", $0)] } ?? []))
+    }
+    
     /// The members naming a stage: its entity, and the event of its start, `null` for a first stage with none.
     private func stage(_ key: StageKey) -> [JSONMember] {
         [member("entity", key.entity), JSONMember(name: "stage", value: key.json)]
-    }
-    
-    private func present(_ key: StageKey, at event: String) -> JSONValue {
-        object([JSONMember(name: "present", value: object(stage(key) + [member("event", event)]))])
     }
     
     private func member(_ name: String, _ text: String) -> JSONMember {

@@ -1,0 +1,43 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "at the gate, before it",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "that": {
+      "did": {
+       "entity": "bea",
+       "event": "ev_gate"
+      }
+     },
+     "at": {
+      "event": "ev_eve",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "at the gate, after it",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "that": {
+      "did": {
+       "entity": "bea",
+       "event": "ev_gate"
+      }
+     },
+     "at": {
+      "event": "ev_after",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

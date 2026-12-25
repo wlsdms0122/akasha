@@ -10,12 +10,13 @@
 /// the entries and rules it makes (`scoped(_:)`).
 final class PositionBook {
     // MARK: - Property
-    /// A position read: its instant, the anchor whose choice it is, where it agrees with those before it and meets the
-    /// rules made before it, with the definitions those rules read, and where it lies, `.always` for one the records
-    /// read.
+    /// A position read: its instant, the anchor or the event taken part in whose choice it is, where it agrees with
+    /// those before it and meets the rules made before it, with the definitions those rules read, and where it lies,
+    /// `.always` for one the records read.
     typealias Entry = (
         instant: Int,
         anchor: TimePoint?,
+        event: String?,
         position: Int,
         agreement: DefinitionalForm,
         allowed: TimeConstraint
@@ -59,6 +60,8 @@ final class PositionBook {
         var known = read[branch]?[key] ?? known(of: key, in: choices)
         let found = anchor.map { point in known.first { $0.anchor == point } } ?? known.first { $0.instant == node }
         if let found {
+            note(found, of: key, in: choices)
+            
             return found
         }
         
@@ -70,7 +73,14 @@ final class PositionBook {
         // The records' constraints hold the positions they read where `allowing` puts them (`RecordTimeReader`).
         let allowed = allowing(position, node)
         let index = known.count
-        known.append((instant: node, anchor: anchor, position: position, agreement: agreement, allowed: allowed))
+        known.append((
+            instant: node,
+            anchor: anchor,
+            event: nil,
+            position: position,
+            agreement: agreement,
+            allowed: allowed
+        ))
         read[branch, default: [:]][key] = known
         if given == nil, anchor != nil {
             self.allowed.append(allowed)
@@ -134,6 +144,7 @@ final class PositionBook {
         // The positions the rule reads while it binds these are read after it is made, and meet it.
         var result = DefinitionalForm(ChoiceTable.truth(of: node, isNegated: false))
         for entry in known {
+            note(entry, of: key, in: choices.reading(in: branch))
             result = result.and(rule.meeting(entry.instant, entry.anchor, entry.position))
         }
         
@@ -170,16 +181,36 @@ final class PositionBook {
         containment.run(of: key.entity) == nil || containment.free.contains(key.entity)
     }
     
+    /// Notes the choice whose position it is as one the reading reads.
+    private func note(_ entry: Entry, of key: StageKey, in choices: ChoiceTable) {
+        if let anchor = entry.anchor {
+            choices.note(positionOf: key, at: anchor, node: entry.position)
+        }
+        if let event = entry.event {
+            choices.note(presenceOf: key, at: event)
+        }
+    }
+    
     /// The positions of the stage the records read, at their anchors and presences, each agreeing with those before.
     private func known(
         of key: StageKey,
         in choices: ChoiceTable
     ) -> [Entry] {
         let anchored = choices.anchors(of: key).map { anchor in
-            (instant: table.node(anchor), anchor: Optional(anchor), position: choices.position(of: key, at: anchor))
+            (
+                instant: table.node(anchor.point),
+                anchor: Optional(anchor.point),
+                event: String?.none,
+                position: anchor.position
+            )
         }
         let present = choices.presences(of: key).map { presence in
-            (instant: presence.instant, anchor: TimePoint?.none, position: presence.position)
+            (
+                instant: presence.instant,
+                anchor: TimePoint?.none,
+                event: Optional(presence.event),
+                position: presence.position
+            )
         }
         var known: [Entry] = []
         for entry in anchored + present {
@@ -190,6 +221,7 @@ final class PositionBook {
             known.append((
                 instant: entry.instant,
                 anchor: entry.anchor,
+                event: entry.event,
                 position: entry.position,
                 agreement: DefinitionalForm(agreement),
                 allowed: .always

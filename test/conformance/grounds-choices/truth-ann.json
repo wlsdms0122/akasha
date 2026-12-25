@@ -1,0 +1,24 @@
+{
+ "branch": "h0",
+ "grounds": true,
+ "items": [
+  {
+   "label": "x",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "that": {
+      "did": {
+       "entity": "bea",
+       "event": "ev_party"
+      }
+     },
+     "at": {
+      "event": "ev_late",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

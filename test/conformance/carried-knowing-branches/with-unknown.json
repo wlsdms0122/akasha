@@ -1,0 +1,28 @@
+{
+ "rationale": "Said of the second loop.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_second",
+    "branches": [
+     "h1"
+    ],
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ann",
+       "stage": "ev_arrives",
+       "event": "ev_funeral",
+       "at": {
+        "event": "ev_later",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

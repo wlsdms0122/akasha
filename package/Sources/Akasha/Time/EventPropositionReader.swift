@@ -57,6 +57,12 @@ struct EventPropositionReader {
         }
     }
     
+    /// Where the stage took part in the event, in `role` where one is given, as one none of the event's entries has,
+    /// and so was there at the event's presence of it, located at the event's place; negated, where it did not.
+    func partaking(_ key: StageKey, at event: String, role: CodePointString?, isNegated: Bool) -> [TimeConstraint] {
+        partaking(key, at: event, place: events[event]?.place, role: role, isNegated: isNegated).constraints
+    }
+    
     // MARK: - Private
     /// Some entry of the entity, in the role, means the stage: one alternative for each entry, each holding its
     /// presence; negated, every entry means another stage.
@@ -105,19 +111,31 @@ struct EventPropositionReader {
     ) -> [TimeConstraint] {
         var result = DefinitionalForm(isNegated ? .always : .never)
         for key in map.stages(meant: entity, stage: stage, at: nil) {
-            let took = choices.truth(of: choices.participation(of: key, at: id, role: nil), isNegated: isNegated)
-            let named = role.map { role in
-                choices.truth(of: choices.participation(of: key, at: id, role: role), isNegated: isNegated)
-            }
-            if isNegated {
-                result = result.and(DefinitionalForm(named.map { took.or($0) } ?? took))
-            } else {
-                let taken = DefinitionalForm(named.map { took.and($0) } ?? took)
-                result = result.or(taken.and(whereabouts.present(key, at: id, place: place)))
-            }
+            let part = partaking(key, at: id, place: place, role: role, isNegated: isNegated)
+            result = isNegated ? result.and(part) : result.or(part)
         }
         
         return result.constraints
+    }
+    
+    /// The stage took part in the event, in the role where one is given, and holds an instant of it at which it is
+    /// located at `place`; negated, it did not take part so.
+    private func partaking(
+        _ key: StageKey,
+        at event: String,
+        place: String?,
+        role: CodePointString?,
+        isNegated: Bool
+    ) -> DefinitionalForm {
+        let took = choices.truth(of: choices.participation(of: key, at: event, role: nil), isNegated: isNegated)
+        let named = role.map { role in
+            choices.truth(of: choices.participation(of: key, at: event, role: role), isNegated: isNegated)
+        }
+        guard !isNegated else { return DefinitionalForm(named.map { took.or($0) } ?? took) }
+        
+        let there = whereabouts.present(key, at: event, place: place)
+        
+        return DefinitionalForm(named.map { took.and($0) } ?? took).and(there)
     }
     
     /// Some `says` effect of the entity whose claim is equal to `that` means the stage, holding the event.

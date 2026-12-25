@@ -1,0 +1,91 @@
+{
+ "items": [
+  {
+   "label": "what she knows in the second loop",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "bea",
+          "place": "hall",
+          "at": {
+           "event": "ev_feast",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 3
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_feast",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "hall"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "bea",
+          "place": "hall",
+          "at": {
+           "event": "ev_feast",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 8
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_feast",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "hall",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

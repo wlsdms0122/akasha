@@ -88,12 +88,12 @@ struct PositionBookTests {
         
         // Then
         let chosen = try #require(noted.result)
-        guard case let .position(key, at, made)? = noted.made.first else {
+        guard case let .position(key, at, made)? = noted.read.first?.choice else {
             Issue.record("no position choice noted")
             return
         }
         
-        #expect(noted.made.count == 1)
+        #expect(noted.read.count == 1)
         #expect(key == read.ship && at == point && made == chosen.node)
         #expect(chosen.node != first.node)
         let withAnchor = agreement(node, chosen.node, read.anchored.node, read.anchored.position)

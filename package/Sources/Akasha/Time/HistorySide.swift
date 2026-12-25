@@ -9,12 +9,13 @@
 struct HistorySide {
     // MARK: - Property
     let solutions: Solutions
-    let choices: [Choice]
+    /// Each choice with the branch it is read in, one every branch shares with any.
+    let choices: [(branch: String?, choice: Choice)]
     /// The records' constraints with the side's, whose nodes number every node of `choices`.
     private let network: TimeNetwork
     
     // MARK: - Initializer
-    init(network: TimeNetwork, solutions: Solutions, choices: [Choice]) {
+    init(network: TimeNetwork, solutions: Solutions, choices: [(branch: String?, choice: Choice)]) {
         self.network = network
         self.solutions = solutions
         self.choices = choices
@@ -23,20 +24,25 @@ struct HistorySide {
     // MARK: - Public
     /// Whether some history of the side meets the constraint.
     func admits(_ constraint: TimeConstraint) throws -> Bool {
-        try held(constraint) != nil
+        try admits([constraint])
     }
     
-    /// The solutions of the side's constraints with `constraint`, the histories of the side in which it holds; `nil`
+    /// Whether some history of the side meets every one of the constraints.
+    func admits(_ constraints: [TimeConstraint]) throws -> Bool {
+        try held(constraints) != nil
+    }
+    
+    /// The solutions of the side's constraints with `constraints`, the histories of the side in which each holds; `nil`
     /// where none does.
-    func admitting(_ constraint: TimeConstraint) throws -> Solutions? {
-        try held(constraint)?.solutions()
+    func admitting(_ constraints: [TimeConstraint]) throws -> Solutions? {
+        try held(constraints)?.solutions()
     }
     
     // MARK: - Private
-    /// The side's constraints with `constraint`; `nil` where no history meets them. Throws `UndecidedSearch` where the
+    /// The side's constraints with `constraints`; `nil` where no history meets them. Throws `UndecidedSearch` where the
     /// search finds no placement it confirms, stopped or unconfirmed, as no reading of the side is exact there.
-    private func held(_ constraint: TimeConstraint) throws -> TimeNetwork? {
-        let held = network.adding([constraint])
+    private func held(_ constraints: [TimeConstraint]) throws -> TimeNetwork? {
+        let held = network.adding(constraints)
         switch held.outcome {
         case .found:
             return held

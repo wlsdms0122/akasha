@@ -1,0 +1,210 @@
+{
+ "rationale": "A party of the first loop, whose guests are not all recorded, and where Bea was not seen.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bea",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "garden",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "ev_bell",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "others": true,
+    "place": "hall",
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mourns",
+    "summary": "ev_mourns",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_late",
+    "summary": "ev_late",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bell",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bea",
+       "place": "garden",
+       "at": {
+        "event": "ev_bell",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_day",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bea",
+       "place": "garden",
+       "at": {
+        "at": {
+         "day": 5
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ann",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ann",
+       "that": {
+        "did": {
+         "entity": "bea",
+         "event": "ev_party"
+        }
+       },
+       "at": {
+        "event": "ev_mourns",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

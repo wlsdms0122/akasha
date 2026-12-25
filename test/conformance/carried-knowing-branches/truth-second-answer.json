@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "the funeral she acted on",
+   "truth": "true"
+  },
+  {
+   "label": "the feast she was said to know of",
+   "truth": "true"
+  },
+  {
+   "label": "what she was said to believe",
+   "truth": "true"
+  },
+  {
+   "label": "the flood she forgot",
+   "truth": "false"
+  },
+  {
+   "label": "the wake nothing is said of",
+   "truth": "open"
+  },
+  {
+   "label": "bea, who never crossed, the funeral",
+   "truth": "false"
+  },
+  {
+   "label": "bea, the feast",
+   "truth": "open"
+  }
+ ]
+}

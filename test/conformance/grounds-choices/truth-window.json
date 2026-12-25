@@ -1,0 +1,25 @@
+{
+ "branch": "h1",
+ "grounds": true,
+ "items": [
+  {
+   "label": "x",
+   "proposition": {
+    "not": {
+     "in": "h0",
+     "holds": {
+      "located": {
+       "entity": "bea",
+       "place": "hall",
+       "at": {
+        "at": {
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

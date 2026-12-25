@@ -1,0 +1,65 @@
+{
+ "items": [
+  {
+   "label": "the wake",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "branch": "h0",
+       "came": {
+        "entity": "ann",
+        "knows": "ev_wake"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 2
+       },
+       "latest": {
+        "day": 7
+       }
+      }
+     },
+     {
+      "of": {
+       "branch": "h0",
+       "comes": {
+        "entity": "ann",
+        "knows": "ev_wake"
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "branch": "h0",
+       "came": {
+        "entity": "ann",
+        "knows": "ev_wake"
+       }
+      },
+      "values": null
+     },
+     {
+      "of": {
+       "branch": "h0",
+       "comes": {
+        "entity": "ann",
+        "knows": "ev_wake"
+       }
+      },
+      "values": [
+       false
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
