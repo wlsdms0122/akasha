@@ -1,0 +1,117 @@
+{
+  "age": [
+    {
+      "branch": "h1",
+      "entity": "ann",
+      "event": "ev_feast",
+      "new": {
+        "least": 8,
+        "most": 12
+      },
+      "old": null,
+      "stage": "ev_in"
+    }
+  ],
+  "fluent": [
+    {
+      "branch": "h1",
+      "event": "ev_feast",
+      "holds": {
+        "at": "ev_feast",
+        "fluent": {
+          "entity": "ann",
+          "key": "hair",
+          "kind": "attribute",
+          "value": "blue"
+        }
+      },
+      "new": "true",
+      "old": "open"
+    },
+    {
+      "branch": "h1",
+      "event": "ev_feast",
+      "holds": {
+        "at": "ev_feast",
+        "fluent": {
+          "entity": "ann",
+          "key": "hair",
+          "kind": "attribute",
+          "value": "red"
+        }
+      },
+      "new": "false",
+      "old": "open"
+    },
+    {
+      "branch": "h1",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "ann",
+          "event": "ev_feast"
+        }
+      },
+      "new": "true",
+      "old": "false"
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [
+    {
+      "a": "ev_born",
+      "b": "ev_in",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_feast",
+      "b": "ev_in",
+      "new": "after",
+      "old": null
+    },
+    {
+      "a": "ev_in",
+      "b": "ev_out",
+      "new": "before",
+      "old": null
+    }
+  ],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/effects/0"
+        }
+      ],
+      "id": "ev_dye"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/participants"
+        }
+      ],
+      "id": "ev_feast"
+    },
+    {
+      "change": "added",
+      "id": "ev_in",
+      "range": {
+        "earliest": {
+          "day": 3
+        },
+        "latest": {
+          "day": 4
+        }
+      }
+    }
+  ],
+  "truth": []
+}

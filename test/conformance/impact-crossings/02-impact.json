@@ -1,0 +1,49 @@
+{
+  "age": [],
+  "fluent": [
+    {
+      "branch": "h1",
+      "event": "ev_feast",
+      "holds": {
+        "at": "ev_feast",
+        "fluent": {
+          "entity": "ann",
+          "key": "hair",
+          "kind": "attribute",
+          "value": "red"
+        }
+      },
+      "new": "true",
+      "old": "open"
+    },
+    {
+      "branch": "h1",
+      "event": "ev_feast",
+      "holds": {
+        "knows": {
+          "at": "ev_feast",
+          "entity": "ann",
+          "event": "ev_fall"
+        }
+      },
+      "new": "true",
+      "old": "open"
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "added",
+          "field": "/effects"
+        }
+      ],
+      "id": "ev_dye"
+    }
+  ],
+  "truth": []
+}

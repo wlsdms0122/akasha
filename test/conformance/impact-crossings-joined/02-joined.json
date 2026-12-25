@@ -1,0 +1,83 @@
+{
+ "rationale": "She dyed it blue, and she crossed to the feast.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dye",
+    "summary": "ev_dye",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "hair",
+      "value": "blue"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_in",
+    "summary": "ev_in",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_out"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "ev_feast",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "participants": [
+     {
+      "entity": "ann",
+      "stage": "ev_in"
+     }
+    ]
+   }
+  }
+ ]
+}

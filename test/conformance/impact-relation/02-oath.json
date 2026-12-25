@@ -1,0 +1,29 @@
+{
+ "rationale": "They swore an oath before.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_oath",
+    "summary": "ev_oath",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "relation",
+      "a": "ann",
+      "relation": "ally",
+      "b": "bea"
+     }
+    ]
+   }
+  }
+ ]
+}
