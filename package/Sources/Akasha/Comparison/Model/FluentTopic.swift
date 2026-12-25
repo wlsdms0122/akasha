@@ -33,6 +33,14 @@ enum FluentTopic: Equatable {
     }
     
     // MARK: - Public
+    /// The entity on whose line the topic of `entity` is read: a fluent's own, a relation's `a`, and for knowing and
+    /// believing `entity`.
+    func lineOwner(of entity: String) -> String {
+        guard case let .fluent(fluent) = self else { return entity }
+        
+        return fluent.entity
+    }
+    
     /// The proposition read of `entity` at the start of `event`.
     func proposition(of entity: String, at event: String) -> Proposition {
         let moment = Moment.anchor(Anchor(event: event, point: .start))
