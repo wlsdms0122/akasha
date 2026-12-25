@@ -1,0 +1,27 @@
+{
+ "rationale": "Ann and bob tell each other on a day not given.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": "bob"
+     },
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

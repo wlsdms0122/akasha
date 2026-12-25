@@ -1,0 +1,38 @@
+{
+ "rationale": "Ann, bob and cat tell it round in one event on the 5th.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": "bob"
+     },
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": "cat"
+     },
+     {
+      "kind": "learns",
+      "entity": "cat",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

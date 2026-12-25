@@ -1,0 +1,87 @@
+{
+ "rationale": "Two dans come back from the 40th, each having lived through the fall, and each speaks of it with one friend.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_twin",
+    "summary": "Another dan comes back too",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_back"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_back",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_other_talk",
+    "summary": "ev_other_talk",
+    "time": {
+     "at": {
+      "day": 13
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_twin"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_twin",
+      "of": "ev_fall",
+      "from": "bob"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "rationale": "Dan leaves on the 20th, comes back on the 3rd and tells ann on the 4th what she tells his younger self on the 6th.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_leaves",
+    "summary": "ev_dan_leaves",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "stage": "ev_dan_born",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_back",
+    "summary": "ev_dan_back",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_tells",
+    "summary": "ev_dan_tells",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_back"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ann_tells",
+    "summary": "ev_ann_tells",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_born",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

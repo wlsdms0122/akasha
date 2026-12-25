@@ -1,0 +1,36 @@
+{
+ "rationale": "Dan, back on the 10th from the 40th, and ann tell each other on the 12th: he may have seen the fall.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_back"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_back",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

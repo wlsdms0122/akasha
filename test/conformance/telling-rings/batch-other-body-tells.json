@@ -1,0 +1,80 @@
+{
+ "rationale": "One dan, back from the 40th, speaks of the fall with ann on the 12th; the other, who went on, tells bob of it on the 45th.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_twin",
+    "summary": "Another dan goes on from the same day",
+    "time": {
+     "at": {
+      "day": 41
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_back"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_back",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "ev_later",
+    "time": {
+     "at": {
+      "day": 45
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_twin"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
