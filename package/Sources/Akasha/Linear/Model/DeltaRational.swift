@@ -56,6 +56,13 @@ struct DeltaRational: Hashable, Comparable, CustomStringConvertible {
         DeltaRational(lhs.rational / rhs, delta: lhs.delta / rhs)
     }
     
+    /// The largest δ up to 1 at which `low <= high` holds as rationals, given that it holds as δ-rationals.
+    static func largestDelta(below low: DeltaRational, above high: DeltaRational) -> Rational {
+        guard low.rational < high.rational, high.delta < low.delta else { return .one }
+        
+        return min(.one, (high.rational - low.rational) / (low.delta - high.delta))
+    }
+    
     /// The rational it is where δ is `delta`.
     func value(at delta: Rational) -> Rational {
         rational + self.delta * delta

@@ -34,7 +34,7 @@ struct TrailedChoicesTests {
     func checksChangedAndNew() {
         // Given
         var sut = Self.numbered([Self.choice(1, 2), Self.choice(3, 4, 5), Self.choice(6, 7)])
-        sut.add([Self.choice(8, 9)])
+        sut.add([Self.choice(8, 9)], from: 0)
         
         // When
         let due = sut.startCheck(changed: [2, 0], checked: 9)
@@ -45,8 +45,8 @@ struct TrailedChoicesTests {
         #expect(sut.checked == 9)
     }
     
-    @Test("the choice picked is the first of the fewest children, definitions left out where they may not be")
-    func picksFirstFewest() {
+    @Test("the choice picked is the first of the fewest children, definitions left out")
+    func picksFewestChildren() {
         // Given
         let sut = Self.numbered([
             Self.choice(1, 2, 3),
@@ -56,12 +56,50 @@ struct TrailedChoicesTests {
         ])
         
         // When
-        let ordinary = sut.firstFewest(allowsDefinitions: false)
-        let any = sut.firstFewest(allowsDefinitions: true)
+        let next = sut.next()
         
         // Then
-        #expect(ordinary.map { Self.described(sut.choice(at: $0)) } == "[6, 7]")
-        #expect(any.map { Self.described(sut.choice(at: $0)) } == "[4, 5]")
+        #expect(next.map { Self.described(sut.choice(at: $0)) } == "[6, 7]")
+    }
+    
+    @Test("a choice that conflicts weighed is picked by its weight for each child, and so is one it opened")
+    func picksHeaviest() {
+        // Given
+        var sut = Self.numbered([Self.choice(1, 2), Self.choice(3, 4, 5), Self.choice(6, 7)], isWeighing: true)
+        let origin = sut.origin(at: 1)
+        
+        // When
+        sut.weigh(origin)
+        let heaviest = sut.next()
+        sut.remove(at: 1)
+        let next = sut.next()
+        sut.add([Self.choice(8, 9, 10)], from: origin)
+        let opened = sut.next()
+        
+        // Then
+        #expect(heaviest.map { Self.described(sut.choice(at: $0)) } == "[3, 4, 5]")
+        #expect(next.map { Self.described(sut.choice(at: $0)) } == "[1, 2]")
+        #expect(opened.map { Self.described(sut.choice(at: $0)) } == "[8, 9, 10]")
+    }
+    
+    @Test("a choice is derived from the branches that added it and those that ruled out its other children")
+    func derivesFromBranches() {
+        // Given
+        var sut = Self.numbered([Self.choice(1, 2)])
+        sut.add([Self.choice(3, 4, 5)], from: 0, derivedFrom: DecisionLevels(2))
+        let mark = sut.mark
+        
+        // When
+        let slot = sut.startCheck(changed: [], checked: 3)[0]
+        let kept = sut.choice(at: slot).filter { Self.node(reachedBy: $0) != 4 }
+        sut.keep(kept, number: 1, at: slot, derivedFrom: DecisionLevels(5))
+        let ruled = sut.levels(at: slot)
+        
+        // Then
+        #expect(ruled == DecisionLevels(2).union(DecisionLevels(5)))
+        #expect(sut.levels(at: 0) == .none)
+        sut.undo(to: mark)
+        #expect(sut.levels(at: slot) == DecisionLevels(2))
     }
     
     @Test("undoing to a mark restores the choices exactly: order, numbers, children, and where they were checked")
@@ -75,7 +113,7 @@ struct TrailedChoicesTests {
         let slots = sut.startCheck(changed: nil, checked: 12)
         sut.remove(at: slots[0])
         sut.keep(sut.choice(at: slots[1]).filter { Self.node(reachedBy: $0) != 4 }, number: 1, at: slots[1])
-        sut.add([Self.choice(8, 9), Self.choice(10, 11)])
+        sut.add([Self.choice(8, 9), Self.choice(10, 11)], from: 0)
         let added = sut.startCheck(changed: [], checked: 15)
         sut.keep(sut.choice(at: added[0]), number: 3, at: added[0])
         sut.keep(sut.choice(at: added[1]), number: 4, at: added[1])
@@ -102,8 +140,8 @@ struct TrailedChoicesTests {
     }
     
     /// The choices, each checked once and numbered in order from 0, where the network had recorded no change.
-    private static func numbered(_ choices: [SearchChoice]) -> TrailedChoices {
-        var choices = TrailedChoices(new: choices)
+    private static func numbered(_ choices: [SearchChoice], isWeighing: Bool = false) -> TrailedChoices {
+        var choices = TrailedChoices(new: choices, isWeighing: isWeighing)
         for (number, slot) in choices.startCheck(changed: nil, checked: 0).enumerated() {
             choices.keep(choices.choice(at: slot), number: number, at: slot)
         }

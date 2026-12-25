@@ -14,7 +14,7 @@ struct SearchChoice: Equatable {
     
     /// The nodes its children's atoms read.
     var nodes: [Int] {
-        disjuncts.flatMap { $0.atoms.flatMap(\.nodes) }
+        disjuncts.flatMap(\.nodes)
     }
     
     /// The choice of the ways its children are known to hold (`TimeFormula.certain`).
@@ -34,6 +34,14 @@ struct SearchChoice: Equatable {
     /// The choice of the children `isIncluded` keeps; a definition whose first child it drops is an ordinary choice.
     func filter(_ isIncluded: (TimeFormula) -> Bool) -> SearchChoice {
         SearchChoice(disjuncts.filter(isIncluded), isDefinition: isDefinition && isIncluded(disjuncts[0]))
+    }
+    
+    /// The choice of the children `isKept` marks at their places; a definition whose first child it drops is an
+    /// ordinary choice.
+    func keeping(_ isKept: [Bool]) -> SearchChoice {
+        let kept = zip(disjuncts, isKept).filter(\.1).map(\.0)
+        
+        return SearchChoice(kept, isDefinition: isDefinition && isKept[0])
     }
     
     /// The same children as an ordinary choice.

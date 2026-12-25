@@ -77,6 +77,9 @@ struct Rational: Hashable, Comparable, CustomStringConvertible {
     }
     
     static func + (lhs: Rational, rhs: Rational) -> Rational {
+        guard !lhs.isInteger || !rhs.isInteger else {
+            return Rational(reducedNumerator: lhs.numerator + rhs.numerator, denominator: .one)
+        }
         guard lhs.denominator != rhs.denominator else {
             return Rational(numerator: lhs.numerator + rhs.numerator, denominator: lhs.denominator)
         }

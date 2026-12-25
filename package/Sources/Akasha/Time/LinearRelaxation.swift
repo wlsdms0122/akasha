@@ -4,67 +4,112 @@
 //
 
 /// A settled network's links over its bounds projected onto node 0, the nodes the links read and the nodes asked for,
-/// as a general simplex with a variable for each of those nodes, node 0's being variable 0: each bound of the
-/// sub-matrix bounds a variable or the difference of two, and each link a term of four. Closed bounds project to their
-/// sub-matrix, so each of its real placements on those nodes extends to every node; its alignments, steps and lattices
-/// dropped, it holds every placement.
+/// as a general simplex with a variable for each. Closed bounds project to their sub-matrix, so each of its real
+/// placements on those nodes extends to every node. The bounds between two nodes neither of which is node 0 are added
+/// lazily, as the simplex's values break them: a solution of some of them that meets the rest is one of all. Read again
+/// for another network of the same nodes, it starts from the tableau and the values it was left with.
 struct LinearRelaxation {
     // MARK: - Property
-    /// The simplex variable of each node read, node 0's being variable 0.
-    private let variables: [Int: Int]
-    /// The bounds and links over those variables.
-    private var simplex: GeneralSimplex
+    /// The variable of each node read so far.
+    private var variables = [0: 0]
+    /// The nodes read of the network it holds, node 0 left out.
+    private var read: [Int] = []
+    /// Each bound between the variables of two nodes read, those after one together.
+    private var bounds: [(from: Int, to: Int, most: Bound, levels: DecisionLevels)] = []
+    /// The variables of each two nodes that had a bound between them added so far, the lower first.
+    private var pairs: [(from: Int, to: Int)] = []
+    private var simplex = GeneralSimplex(variableCount: 1)
+    /// By the identifier of each bound asserted, the branches it was derived from.
+    private var levels: [DecisionLevels] = []
+    /// Where it has no placement, the branches the bounds that leave none were derived from.
+    private(set) var conflict = DecisionLevels.none
+    
+    /// Where the simplex last put each node read of the network it holds.
+    var placement: RealPlacement {
+        RealPlacement(instants: Dictionary(uniqueKeysWithValues: read.map { node in
+            (key: node, value: simplex.value(of: variable(of: node)))
+        }))
+    }
     
     // MARK: - Initializer
+    /// The relaxation of no network.
+    init() {}
+    
     /// The relaxation of the network on node 0, the nodes its links read and `nodes`.
     init(of network: SettledNetwork, reading nodes: [Int]) {
-        let links = network.links
-        var read = [0]
-        var variables = [0: 0]
-        for node in links.flatMap({ [$0.from, $0.to, $0.baseFrom, $0.baseTo] }) + nodes where variables[node] == nil {
-            variables[node] = read.count
-            read.append(node)
-        }
-        
-        let matrix = network.matrix
-        var simplex = GeneralSimplex(variableCount: read.count)
-        for (variable, node) in read.enumerated().dropFirst() {
-            Self.assert(&simplex, variable, most: matrix.most(from: 0, to: node), back: matrix.most(from: node, to: 0))
-        }
-        for (first, from) in read.enumerated().dropFirst() {
-            for (second, to) in read.enumerated().dropFirst(first + 1) {
-                // A bound the two nodes' bounds from node 0 already give is left to them.
-                let most = Self.unimplied(matrix.most(from: from, to: to), through: matrix, from: from, to: to)
-                let back = Self.unimplied(matrix.most(from: to, to: from), through: matrix, from: to, to: from)
-                guard most != nil || back != nil else { continue }
-                
-                let row = simplex.variable(of: .difference(from: first, to: second))
-                Self.assert(&simplex, row, most: most, back: back)
-            }
-        }
-        for link in links {
-            let row = simplex.variable(of: Self.term(of: link, over: variables))
-            Self.assert(&simplex, row, most: link.range.most, back: nil)
-            if let least = link.range.least {
-                simplex.assertLower(row, atLeast: Rational(least.value), isStrict: least.isStrict, identifier: row)
-            }
-        }
-        
-        self.variables = variables
-        self.simplex = simplex
+        hold(network, reading: nodes)
     }
     
     // MARK: - Public
-    /// Whether some real placement meets it.
+    /// Holds the network, on node 0, the nodes its links read and `nodes`, in place of the one it held. A node read for
+    /// the first time is put where `start` puts it, or at the earliest instant the bounds leave it.
+    mutating func hold(
+        _ network: SettledNetwork,
+        reading nodes: [Int],
+        from start: RealPlacement = RealPlacement(instants: [:])
+    ) {
+        let links = network.derivedLinks
+        let matrix = network.matrix
+        simplex.undo(to: 0)
+        levels.removeAll(keepingCapacity: true)
+        var seen: Set<Int> = [0]
+        read = (links.flatMap(\.link.nodes) + nodes).filter { seen.insert($0).inserted }
+        for node in read where variables[node] == nil {
+            let earliest = matrix.most(from: node, to: 0).map { .zero - $0.limit } ?? DeltaRational.zero
+            variables[node] = simplex.addVariable(at: start.instants[node] ?? earliest)
+        }
+        
+        bounds.removeAll(keepingCapacity: true)
+        for from in read {
+            for to in read where from != to {
+                if let bound = bound(from: from, to: to, in: matrix) {
+                    bounds.append(bound)
+                }
+            }
+        }
+        for node in read {
+            let variable = variable(of: node)
+            assert(variable, most: matrix.most(from: 0, to: node), derivedFrom: matrix.levels(from: 0, to: node))
+            assert(variable, back: matrix.most(from: node, to: 0), derivedFrom: matrix.levels(from: node, to: 0))
+        }
+        for (link, levels) in links {
+            let row = simplex.variable(of: term(of: link))
+            assert(row, most: link.range.most, derivedFrom: levels)
+            assert(row, back: link.range.least?.negated, derivedFrom: levels)
+        }
+        let nodes = Dictionary(uniqueKeysWithValues: read.map { (variable(of: $0), $0) })
+        for (first, second) in pairs {
+            guard let from = nodes[first], let to = nodes[second] else { continue }
+            
+            for bound in [bound(from: from, to: to, in: matrix), bound(from: to, to: from, in: matrix)] {
+                bound.map { add($0) }
+            }
+        }
+    }
+    
+    /// Whether some real placement meets it; `placement` is then one.
     mutating func isFeasible() -> Bool {
-        simplex.check() == .feasible
+        while true {
+            if case let .infeasible(explanation) = simplex.check() {
+                conflict = explanation.reduce(.none) { $0.union(levels[$1]) }
+                
+                return false
+            }
+            guard addBrokenBounds() else { return true }
+        }
     }
     
     /// A real placement meeting it, as the instant of each node it reads; `nil` where it has none.
     mutating func model() -> [Int: Rational]? {
-        guard let values = simplex.model() else { return nil }
+        guard isFeasible() else { return nil }
         
-        return variables.mapValues { values[$0] }
+        var delta = simplex.largestDelta
+        for bound in bounds {
+            let distance = simplex.value(of: bound.to) - simplex.value(of: bound.from)
+            delta = min(delta, DeltaRational.largestDelta(below: distance, above: bound.most.limit))
+        }
+        
+        return placement.instants.mapValues { $0.value(at: delta) }
     }
     
     /// How far `to` lies after `from` over its real placements, each end the integer bound of its optimum
@@ -82,66 +127,112 @@ struct LinearRelaxation {
     /// How far `to` lies after `from` over its real placements; `nil` where it has none. Both nodes are among those it
     /// reads.
     mutating func range(from: Int, to: Int) -> RealRange? {
-        let term = LinearTerm.difference(from: variables[from] ?? 0, to: variables[to] ?? 0)
-        let least: DeltaRational?
-        switch simplex.minimum(of: term) {
-        case let .bounded(optimum):
-            least = optimum
-            
-        case .unbounded:
-            least = nil
-            
-        case .infeasible:
-            return nil
-        }
-        let most: DeltaRational?
-        switch simplex.maximum(of: term) {
-        case let .bounded(optimum):
-            most = optimum
-            
-        case .unbounded:
-            most = nil
-            
-        case .infeasible:
-            return nil
-        }
+        guard isFeasible() else { return nil }
         
-        return RealRange(least: least, most: most)
+        let term = LinearTerm.difference(from: variable(of: from), to: variable(of: to))
+        
+        return RealRange(
+            least: optimum { $0.minimum(of: term) },
+            most: optimum { $0.maximum(of: term) }
+        )
     }
     
     // MARK: - Private
-    /// The link's `(to - from) - (baseTo - baseFrom)` over the variable of each node, node 0's and any not in
-    /// `variables` being variable 0.
-    private static func term(of link: DifferenceLink, over variables: [Int: Int]) -> LinearTerm {
+    /// The link's `(to - from) - (baseTo - baseFrom)` over the variable of each node.
+    private func term(of link: DifferenceLink) -> LinearTerm {
         LinearTerm([
-            (variable: variables[link.to] ?? 0, coefficient: 1),
-            (variable: variables[link.from] ?? 0, coefficient: -1),
-            (variable: variables[link.baseTo] ?? 0, coefficient: -1),
-            (variable: variables[link.baseFrom] ?? 0, coefficient: 1)
+            (variable: variable(of: link.to), coefficient: 1),
+            (variable: variable(of: link.from), coefficient: -1),
+            (variable: variable(of: link.baseTo), coefficient: -1),
+            (variable: variable(of: link.baseFrom), coefficient: 1)
         ])
     }
     
-    /// Asserts the variable at most `most`, and its negation at most `back`.
-    private static func assert(_ simplex: inout GeneralSimplex, _ variable: Int, most: Bound?, back: Bound?) {
-        if let most {
-            simplex.assertUpper(variable, atMost: Rational(most.value), isStrict: most.isStrict, identifier: variable)
-        }
-        if let back {
-            simplex.assertLower(variable, atLeast: -Rational(back.value), isStrict: back.isStrict, identifier: variable)
+    /// The variable of a node read, node 0's for any other.
+    private func variable(of node: Int) -> Int {
+        variables[node] ?? 0
+    }
+    
+    /// The bound the matrix holds between the variables of two nodes; `nil` where it holds none.
+    private func bound(
+        from: Int,
+        to: Int,
+        in matrix: DistanceMatrix
+    ) -> (from: Int, to: Int, most: Bound, levels: DecisionLevels)? {
+        matrix.most(from: from, to: to).map { most in
+            (from: variable(of: from), to: variable(of: to), most: most, levels: matrix.levels(from: from, to: to))
         }
     }
     
-    /// The bound on how far `to` lies after `from`; `nil` where none is, or the path through node 0 bounds it as
-    /// tightly.
-    private static func unimplied(_ bound: Bound?, through matrix: DistanceMatrix, from: Int, to: Int) -> Bound? {
-        guard
-            let bound,
-            let head = matrix.most(from: from, to: 0),
-            let tail = matrix.most(from: 0, to: to)
-        else {
-            return bound
+    /// The optimum `read` reads, over every bound, of a relaxation that has a placement; `nil` where it is unbounded.
+    /// An optimum over some of the bounds whose placement meets the rest is one over all.
+    private mutating func optimum(_ read: (inout GeneralSimplex) -> SimplexOptimum) -> DeltaRational? {
+        while case let .bounded(optimum) = read(&simplex) {
+            guard addBrokenBounds() else { return optimum }
+        }
+        // Without a bound that stops it, no placement tells which one would, so each is added.
+        for bound in bounds {
+            add(bound)
+        }
+        guard case let .bounded(optimum) = read(&simplex) else { return nil }
+        
+        return optimum
+    }
+    
+    /// Adds, for each variable, the bound after it that the values break by the most; `false` where they break none.
+    private mutating func addBrokenBounds() -> Bool {
+        var broken: [(from: Int, to: Int, most: Bound, levels: DecisionLevels)] = []
+        var furthest = DeltaRational.zero
+        for bound in bounds {
+            let distance = simplex.value(of: bound.to) - simplex.value(of: bound.from)
+            let excess = distance - bound.most.limit
+            guard .zero < excess else { continue }
+            
+            if broken.last?.from != bound.from {
+                broken.append(bound)
+                furthest = excess
+            } else if furthest < excess {
+                broken[broken.count - 1] = bound
+                furthest = excess
+            }
+        }
+        for bound in broken {
+            add(bound)
         }
         
-        return bound.isTighter(than: head.adding(tail)) ? bound : nil
+        return !broken.isEmpty
+    }
+    
+    /// Adds the bound to the simplex, the two between a pair of variables on one row.
+    private mutating func add(_ bound: (from: Int, to: Int, most: Bound, levels: DecisionLevels)) {
+        let pair = (from: min(bound.from, bound.to), to: max(bound.from, bound.to))
+        let count = simplex.variableCount
+        let row = simplex.variable(of: .difference(from: pair.from, to: pair.to))
+        if row == count {
+            pairs.append(pair)
+        }
+        if bound.from < bound.to {
+            assert(row, most: bound.most, derivedFrom: bound.levels)
+        } else {
+            assert(row, back: bound.most, derivedFrom: bound.levels)
+        }
+    }
+    
+    /// Asserts the variable at most `most`, where it is bounded so.
+    private mutating func assert(_ variable: Int, most: Bound?, derivedFrom levels: DecisionLevels) {
+        guard let most else { return }
+        
+        let value = Rational(most.value)
+        simplex.assertUpper(variable, atMost: value, isStrict: most.isStrict, identifier: self.levels.count)
+        self.levels.append(levels)
+    }
+    
+    /// Asserts the variable's negation at most `back`, where it is bounded so.
+    private mutating func assert(_ variable: Int, back: Bound?, derivedFrom levels: DecisionLevels) {
+        guard let back else { return }
+        
+        let value = -Rational(back.value)
+        simplex.assertLower(variable, atLeast: value, isStrict: back.isStrict, identifier: self.levels.count)
+        self.levels.append(levels)
     }
 }

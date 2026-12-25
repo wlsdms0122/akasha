@@ -8,18 +8,35 @@
 /// nothing changes. Changes made in place can be recorded and undone.
 struct SettledNetwork: Hashable {
     // MARK: - Property
+    /// The rounds after which a network still tightening is asked whether it has a placement within one period, more
+    /// than most networks take to settle.
+    private static let roundsBeforeHolding = 8
+    
     /// A point `undo(to:)` returns to.
     typealias SettledMark = (
         matrix: Int,
-        rounded: [TimeAtom],
-        lattices: [BigInteger: [LatticeKey: [Int]]]
+        rounded: [DerivedAtom],
+        lattices: [LatticeGroup]
     )
+    /// An atom settled, and the branches that settled it.
+    typealias DerivedAtom = (atom: TimeAtom, levels: DecisionLevels)
+    /// A node aligned to a lattice of starts, and the branches that aligned it.
+    typealias LatticeNode = (node: Int, levels: DecisionLevels)
+    /// The nodes aligned to lattices of one step, by the lattice.
+    typealias LatticeGroup = (step: BigInteger, lattices: [(key: LatticeKey, nodes: [LatticeNode])])
     
     private(set) var matrix: DistanceMatrix
     /// The alignments, steps and links settled so far.
-    private var rounded: [TimeAtom]
+    private var rounded: [DerivedAtom]
     /// The nodes aligned to each lattice of starts, by its step and then by its origin and phase.
-    private var lattices: [BigInteger: [LatticeKey: [Int]]]
+    private var lattices: [LatticeGroup]
+    /// The last real placement its linear relaxation was found to have, whatever was settled or undone since.
+    private var realPlacement = RealPlacement(instants: [:])
+    /// The linear relaxation `realPlacement` was found by, kept for the next one to start from.
+    private var relaxation: LinearRelaxation?
+    /// Where the atoms last settled left no placement, the branches that was derived from, those made while changes
+    /// were recorded being told apart.
+    private(set) var conflict = DecisionLevels.none
     
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
@@ -28,36 +45,47 @@ struct SettledNetwork: Hashable {
     
     /// The links settled so far.
     var links: [DifferenceLink] {
-        rounded.compactMap { atom in
+        derivedLinks.map(\.link)
+    }
+    
+    /// The links settled so far, each with the branches that settled it.
+    var derivedLinks: [(link: DifferenceLink, levels: DecisionLevels)] {
+        rounded.compactMap { atom, levels in
             guard case let .link(link) = atom else { return nil }
             
-            return link
+            return (link: link, levels: levels)
         }
     }
     
     /// The alignments and steps settled so far.
     var alignmentsAndSteps: [TimeAtom] {
-        rounded.filter { !$0.isLink }
+        rounded.map(\.atom).filter { !$0.isLink }
+    }
+    
+    /// Whether it settles differences and links alone, no alignment or step: it is then its linear relaxation, which
+    /// settling leaves a real placement, and one is all it needs.
+    var isLinear: Bool {
+        rounded.allSatisfy(\.atom.isLink)
     }
     
     /// Whether it holds links and also alignments or steps, a mixed problem: its linear relaxation's real placements
     /// then need not lie on the starts, and it is decided on them by branch and bound (`RelaxationBranchAndBound`).
     var isMixed: Bool {
-        !links.isEmpty && !alignmentsAndSteps.isEmpty
+        !isLinear && rounded.contains(where: \.atom.isLink)
     }
     
     /// Whether some node its alignments, steps and links read is not bounded on both sides of node 0. Where no
     /// placement is left, rounds then find nothing to tighten or tighten without end, so whether one is left is decided
     /// with such nodes held within one period (`heldWithinPeriod(_:)`).
     var isUnanchored: Bool {
-        rounded.contains { atom in
+        rounded.contains { atom, _ in
             atom.nodes.contains { !matrix.isBounded(from: 0, to: $0) || !matrix.isBounded(from: $0, to: 0) }
         }
     }
     
     /// Whether the bounds may leave no placement on the starts though it is settled.
     var isOpen: Bool {
-        isMixed || isUnanchored
+        isMixed || !isLinear && isUnanchored
     }
     
     /// The point `undo(to:)` returns to.
@@ -69,6 +97,7 @@ struct SettledNetwork: Hashable {
     var unrecorded: SettledNetwork {
         var network = self
         network.matrix = matrix.unrecorded
+        network.relaxation = nil
         
         return network
     }
@@ -78,7 +107,7 @@ struct SettledNetwork: Hashable {
     init(count: Int) {
         self.matrix = DistanceMatrix(count: count)
         self.rounded = []
-        self.lattices = [:]
+        self.lattices = []
     }
     
     /// The networks of components that share node 0 alone, joined into one of `count` nodes as
@@ -87,14 +116,15 @@ struct SettledNetwork: Hashable {
     init(count: Int, joining parts: [(network: SettledNetwork, nodes: [Int])]) {
         self.matrix = DistanceMatrix(count: count, joining: parts.map { (matrix: $0.network.matrix, nodes: $0.nodes) })
         self.rounded = []
-        self.lattices = [:]
+        self.lattices = []
         for part in parts {
             let numbers = Dictionary(uniqueKeysWithValues: part.nodes.enumerated().map { ($0.offset, $0.element) })
-            rounded += part.network.rounded.map { $0.renumbered(numbers) }
+            rounded += part.network.rounded.map { (atom: $0.atom.renumbered(numbers), levels: $0.levels) }
             for (step, groups) in part.network.lattices {
                 for (key, nodes) in groups {
                     let renumbered = LatticeKey(origin: numbers[key.origin] ?? key.origin, phase: key.phase)
-                    lattices[step, default: [:]][renumbered, default: []] += nodes.map { numbers[$0] ?? $0 }
+                    let aligned = nodes.map { (node: numbers[$0.node] ?? $0.node, levels: $0.levels) }
+                    align(aligned, to: renumbered, onStepsOf: step)
                 }
             }
         }
@@ -103,7 +133,7 @@ struct SettledNetwork: Hashable {
     // MARK: - Public
     /// Whether both hold the same bounds and settle the same atoms, whose alignments give the lattices.
     static func == (network: SettledNetwork, other: SettledNetwork) -> Bool {
-        network.matrix == other.matrix && network.rounded == other.rounded
+        network.matrix == other.matrix && network.rounded.map(\.atom) == other.rounded.map(\.atom)
     }
     
     func hash(into hasher: inout Hasher) {
@@ -115,11 +145,11 @@ struct SettledNetwork: Hashable {
     /// the network projected onto the two nodes and those its atoms read (`DistanceProblem`), as settling it held past
     /// an end reads the bounds between those alone.
     func distance(from: Int, to: Int) -> DistanceRange {
-        guard !rounded.isEmpty, from != to, from != 0 && to != 0 || rounded.contains(where: \.isLink) else {
+        guard !rounded.isEmpty, from != to, from != 0 && to != 0 || rounded.contains(where: \.atom.isLink) else {
             return matrix.distance(from: from, to: to)
         }
         
-        let held = Set([0, from, to] + rounded.flatMap(\.nodes)).sorted()
+        let held = Set([0, from, to] + rounded.flatMap(\.atom.nodes)).sorted()
         let problem = DistanceProblem(
             network: projected(onto: held),
             from: held.firstIndex(of: from) ?? 0,
@@ -161,7 +191,8 @@ struct SettledNetwork: Hashable {
     /// Whether it rounds by the same alignments, steps and links as `other`: with the same bounds, the two then leave
     /// the same placements.
     func isRounded(like other: SettledNetwork) -> Bool {
-        rounded.count == other.rounded.count && zip(rounded.reversed(), other.rounded.reversed()).allSatisfy(==)
+        rounded.count == other.rounded.count
+            && zip(rounded.reversed(), other.rounded.reversed()).allSatisfy { $0.atom == $1.atom }
     }
     
     /// The network with the atoms settled onto it: tightened by their differences, checked by its linear relaxation
@@ -173,15 +204,22 @@ struct SettledNetwork: Hashable {
         return network.settle(atoms) ? network : nil
     }
     
+    /// Settles the atoms, derived from the branches at `levels`, onto the network as `settle(_:)` does each.
+    mutating func settle(_ atoms: [TimeAtom], derivedFrom levels: DecisionLevels = .none) -> Bool {
+        settle(atoms.map { (atom: $0, levels: levels) })
+    }
+    
     /// Settles the atoms onto the network as `settled(_:)` does; `false` where no placement is left, with the network
-    /// then part settled.
-    mutating func settle(_ atoms: [TimeAtom]) -> Bool {
+    /// then part settled and `conflict` the branches that was derived from.
+    mutating func settle(_ atoms: [DerivedAtom]) -> Bool {
         var isChanged = false
-        for atom in atoms {
+        for (atom, levels) in atoms {
             switch atom {
             case let .difference(from, to, most):
-                switch matrix.tighten(from: from, to: to, most) {
+                switch matrix.tighten(from: from, to: to, most, derivedFrom: levels) {
                 case .emptied:
+                    conflict = matrix.levels(from: from, to: from)
+                    
                     return false
                     
                 case .tightened:
@@ -192,18 +230,20 @@ struct SettledNetwork: Hashable {
                 }
                 
             case let .alignment(node, origin, granularity):
-                rounded.append(atom)
+                rounded.append((atom: atom, levels: levels))
                 if let lattice = granularity.lattice {
                     let key = LatticeKey(origin: origin, phase: lattice.phase)
-                    lattices[lattice.step, default: [:]][key, default: []].append(node)
+                    align([(node: node, levels: levels)], to: key, onStepsOf: lattice.step)
                 }
                 isChanged = true
                 
             case .step, .link:
-                rounded.append(atom)
+                rounded.append((atom: atom, levels: levels))
                 isChanged = true
                 
             case .never:
+                conflict = levels
+                
                 return false
                 
             case .unknown:
@@ -213,29 +253,33 @@ struct SettledNetwork: Hashable {
         // A settled network that no atom changed is settled still.
         guard isChanged else { return true }
         
-        if rounded.contains(where: \.isLink) {
-            var relaxation = LinearRelaxation(of: self, reading: [])
-            guard relaxation.isFeasible() else { return false }
-        }
+        guard hasRealPlacement() else { return false }
         
         // Past `tightening_rounds` rounds the network is taken as settled, its bounds still holding in every placement.
         let limits = ResourceLimits.current
         var rounds = 0
         var isTightened = true
         while isTightened {
+            // A node bounded on one side alone moves on for ever where no placement is left.
+            if rounds == min(SettledNetwork.roundsBeforeHolding, limits[.tighteningRounds]) {
+                guard !isUnanchored || hasPlacementWithinPeriod else {
+                    conflict = .all
+                    
+                    return false
+                }
+            }
             guard rounds < limits[.tighteningRounds] else {
-                // A node bounded on one side alone moves on for ever where no placement is left.
-                guard !isUnanchored || hasPlacementWithinPeriod else { return false }
-                
                 limits.record([.tighteningRounds])
                 break
             }
             
             rounds += 1
             isTightened = false
-            for atom in rounded {
-                switch SettledNetwork.tighten(&matrix, by: atom) {
+            for (atom, levels) in rounded {
+                switch SettledNetwork.tighten(&matrix, by: atom, derivedFrom: levels) {
                 case .emptied:
+                    conflict = SettledNetwork.levels(emptying: matrix, by: atom, derivedFrom: levels)
+                    
                     return false
                     
                 case .tightened:
@@ -248,6 +292,9 @@ struct SettledNetwork: Hashable {
             for (step, nodes) in lattices {
                 switch SettledNetwork.tighten(&matrix, nodes: nodes, onStepsOf: step) {
                 case .emptied:
+                    let aligned = nodes.flatMap { $0.nodes.map(\.node) }
+                    conflict = SettledNetwork.levels(emptying: matrix, among: aligned) ?? .all
+                    
                     return false
                     
                 case .tightened:
@@ -269,9 +316,7 @@ struct SettledNetwork: Hashable {
     func pinningLinkedNodes() -> SettledNetwork? {
         var network = self
         var held: Set<Int> = [0]
-        for atom in rounded {
-            guard case let .link(link) = atom else { continue }
-            
+        for link in links {
             for node in [link.from, link.to, link.baseFrom, link.baseTo] where held.insert(node).inserted {
                 let range = network.matrix.distance(from: 0, to: node)
                 let instant: BigInteger
@@ -334,12 +379,18 @@ struct SettledNetwork: Hashable {
         let numbers = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($0.element, $0.offset) })
         var network = self
         network.matrix = matrix.projected(onto: nodes)
-        network.rounded = rounded.map { $0.renumbered(numbers) }
-        network.lattices = lattices.mapValues { groups in
-            Dictionary(uniqueKeysWithValues: groups.map { key, aligned in
+        network.relaxation = nil
+        network.rounded = rounded.map { (atom: $0.atom.renumbered(numbers), levels: $0.levels) }
+        network.realPlacement = RealPlacement(instants: Dictionary(
+            uniqueKeysWithValues: realPlacement.instants.compactMap { node, instant in
+                numbers[node].map { (key: $0, value: instant) }
+            }
+        ))
+        network.lattices = lattices.map { step, lattices in
+            (step: step, lattices: lattices.map { key, aligned in
                 (
                     key: LatticeKey(origin: numbers[key.origin] ?? key.origin, phase: key.phase),
-                    value: aligned.map { numbers[$0] ?? $0 }
+                    nodes: aligned.map { (node: numbers[$0.node] ?? $0.node, levels: $0.levels) }
                 )
             })
         }
@@ -377,6 +428,29 @@ struct SettledNetwork: Hashable {
     }
     
     // MARK: - Private
+    /// Whether its linear relaxation has a real placement: the last one found where it still meets it, or one the
+    /// simplex finds from there.
+    private mutating func hasRealPlacement() -> Bool {
+        let links = links
+        guard !links.isEmpty, !realPlacement.meets(links, in: matrix) else { return true }
+        
+        // Taken out while it reads the network, so that its storage is not shared.
+        var relaxation = self.relaxation ?? LinearRelaxation()
+        self.relaxation = nil
+        defer { self.relaxation = relaxation }
+        
+        relaxation.hold(self, reading: [], from: realPlacement)
+        guard relaxation.isFeasible() else {
+            conflict = relaxation.conflict
+            
+            return false
+        }
+        
+        realPlacement = relaxation.placement
+        
+        return true
+    }
+    
     /// The network with each alignment and step it holds held as some placement of it meets them
     /// (`TimeAtom.held(at:)`): one within its bounds, with the nodes its links read held first or not, or one decided
     /// on the starts. `nil` where none is built.
@@ -412,9 +486,9 @@ struct SettledNetwork: Hashable {
         let search = RelaxationBranchAndBound(atoms: alignmentsAndSteps)
         guard isUnanchored else { return search.decide(&self) }
         
-        let nodes = Set([0] + rounded.flatMap(\.nodes)).sorted()
+        let nodes = Set([0] + rounded.flatMap(\.atom.nodes)).sorted()
         let network = projected(onto: nodes)
-        let components = StrongComponents(of: network.matrix, tying: network.rounded)
+        let components = StrongComponents(of: network.matrix, tying: network.rounded.map(\.atom))
         guard var held = network.heldWithinPeriod(components) else { return (outcome: .empty, held: []) }
         
         let atoms: [TimeAtom]
@@ -425,7 +499,7 @@ struct SettledNetwork: Hashable {
             
             atoms = found
         } else {
-            guard let placement = Placement(within: held), placement.meets(network.rounded) else {
+            guard let placement = Placement(within: held), placement.meets(network.rounded.map(\.atom)) else {
                 return (outcome: .unconfirmed, held: [])
             }
             
@@ -438,8 +512,8 @@ struct SettledNetwork: Hashable {
     
     /// The common period of the alignments and steps: each reads two instants alike that lie a multiple of it apart.
     private var period: BigInteger {
-        rounded.reduce(Periodicity(count: 1, length: 1)) { periodicity, atom in
-            switch atom {
+        rounded.reduce(Periodicity(count: 1, length: 1)) { periodicity, derived in
+            switch derived.atom {
             case let .alignment(_, _, granularity):
                 return periodicity.common(with: granularity)
                 
@@ -454,7 +528,7 @@ struct SettledNetwork: Hashable {
     
     /// Whether the network is not left with no placement when each strong component is held within one period.
     private var hasPlacementWithinPeriod: Bool {
-        let components = StrongComponents(of: matrix, tying: rounded)
+        let components = StrongComponents(of: matrix, tying: rounded.map(\.atom))
         
         return components.members.count == 1 || heldWithinPeriod(components) != nil
     }
@@ -525,17 +599,59 @@ struct SettledNetwork: Hashable {
         return !isOpen || decidedOnStarts() != .empty
     }
     
-    private static func tighten(_ matrix: inout DistanceMatrix, by atom: TimeAtom) -> Tightening {
+    /// Holds `nodes` as aligned to the lattice.
+    private mutating func align(_ nodes: [LatticeNode], to key: LatticeKey, onStepsOf step: BigInteger) {
+        guard let group = lattices.firstIndex(where: { $0.step == step }) else {
+            lattices.append((step: step, lattices: [(key: key, nodes: nodes)]))
+            
+            return
+        }
+        guard let lattice = lattices[group].lattices.firstIndex(where: { $0.key == key }) else {
+            lattices[group].lattices.append((key: key, nodes: nodes))
+            
+            return
+        }
+        
+        lattices[group].lattices[lattice].nodes += nodes
+    }
+    
+    /// The branches that a bound from one of `nodes` to itself which leaves no placement was derived from; `nil` where
+    /// each may be met.
+    private static func levels(emptying matrix: DistanceMatrix, among nodes: [Int]) -> DecisionLevels? {
+        nodes.first { matrix.most(from: $0, to: $0)?.isSatisfiable == false }.map { matrix.levels(from: $0, to: $0) }
+    }
+    
+    /// The branches the conflict of the atom, derived from those at `levels`, with the bounds between the nodes it
+    /// reads was derived from: those of a cycle it closed, or else its own and those of each bound, where no start is
+    /// left.
+    private static func levels(
+        emptying matrix: DistanceMatrix,
+        by atom: TimeAtom,
+        derivedFrom levels: DecisionLevels
+    ) -> DecisionLevels {
+        let nodes = atom.nodes
+        
+        return SettledNetwork.levels(emptying: matrix, among: nodes) ?? nodes.reduce(levels) { result, from in
+            nodes.reduce(result) { $0.union(matrix.levels(from: from, to: $1)) }
+        }
+    }
+    
+    /// Tightens the bounds by the atom, derived from the branches at `levels`.
+    private static func tighten(
+        _ matrix: inout DistanceMatrix,
+        by atom: TimeAtom,
+        derivedFrom levels: DecisionLevels
+    ) -> Tightening {
         switch atom {
         case let .alignment(node, origin, granularity):
-            return align(&matrix, node: node, origin: origin, to: granularity)
+            return align(&matrix, node: node, origin: origin, to: granularity, derivedFrom: levels)
             
         case let .step(from, to, origin, step):
-            return carry(&matrix, from: from, to: to, origin: origin, through: step)
+            return carry(&matrix, from: from, to: to, origin: origin, through: step, derivedFrom: levels)
             
         case let .link(link):
             return [link, link.crossed, link.reversed, link.crossed.reversed].reduce(.unchanged) { result, link in
-                combine(result, narrow(&matrix, by: link))
+                combine(result, narrow(&matrix, by: link, derivedFrom: levels))
             }
             
         case .difference, .never, .unknown:
@@ -548,18 +664,21 @@ struct SettledNetwork: Hashable {
         _ matrix: inout DistanceMatrix,
         node: Int,
         origin: Int,
-        to granularity: Granularity
+        to granularity: Granularity,
+        derivedFrom levels: DecisionLevels
     ) -> Tightening {
         var result = Tightening.unchanged
         if let least = earliest(of: node, from: origin, in: matrix) {
             guard let start = granularity.ceil(least.value, isStrict: least.isStrict) else { return .emptied }
             
-            result = combine(result, raise(&matrix, node: node, origin: origin, to: start))
+            let read = levels.union(matrix.levels(from: node, to: origin))
+            result = combine(result, raise(&matrix, node: node, origin: origin, to: start, derivedFrom: read))
         }
         if let most = matrix.most(from: origin, to: node) {
             guard let start = granularity.floor(most.value, isStrict: most.isStrict) else { return .emptied }
             
-            result = combine(result, matrix.tighten(from: origin, to: node, Bound(start)))
+            let read = levels.union(matrix.levels(from: origin, to: node))
+            result = combine(result, matrix.tighten(from: origin, to: node, Bound(start), derivedFrom: read))
         }
         
         return result
@@ -573,9 +692,12 @@ struct SettledNetwork: Hashable {
         from: Int,
         to: Int,
         origin: Int,
-        through step: GranuleStep
+        through step: GranuleStep,
+        derivedFrom levels: DecisionLevels
     ) -> Tightening {
         let source = step.source
+        let lower = levels.union(matrix.levels(from: from, to: origin)).union(matrix.levels(from: to, to: origin))
+        let upper = levels.union(matrix.levels(from: origin, to: from)).union(matrix.levels(from: origin, to: to))
         // Past `granule_steps` starts the bound is carried to the last start reached, which every placement keeps.
         let limits = ResourceLimits.current
         var result = Tightening.unchanged
@@ -585,7 +707,7 @@ struct SettledNetwork: Hashable {
             let start = source.ceil(bound.value, isStrict: bound.isStrict),
             let first = step.apply(start)
         {
-            result = combine(result, raise(&matrix, node: to, origin: origin, to: first))
+            result = combine(result, raise(&matrix, node: to, origin: origin, to: first, derivedFrom: lower))
             least = start
         }
         if let bound = earliest(of: to, from: origin, in: matrix) {
@@ -601,7 +723,7 @@ struct SettledNetwork: Hashable {
                 candidate = source.next(current)
             }
             if let candidate {
-                result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate))
+                result = combine(result, raise(&matrix, node: from, origin: origin, to: candidate, derivedFrom: lower))
             }
         }
         var most: BigInteger?
@@ -610,7 +732,7 @@ struct SettledNetwork: Hashable {
             let start = source.floor(bound.value, isStrict: bound.isStrict),
             let last = step.apply(start)
         {
-            result = combine(result, matrix.tighten(from: origin, to: to, Bound(last)))
+            result = combine(result, matrix.tighten(from: origin, to: to, Bound(last), derivedFrom: upper))
             most = start
         }
         if let bound = matrix.most(from: origin, to: to) {
@@ -626,7 +748,8 @@ struct SettledNetwork: Hashable {
                 candidate = source.previous(current)
             }
             if let candidate {
-                result = combine(result, matrix.tighten(from: origin, to: from, Bound(candidate)))
+                let bound = Bound(candidate)
+                result = combine(result, matrix.tighten(from: origin, to: from, bound, derivedFrom: upper))
             }
         }
         
@@ -661,36 +784,68 @@ struct SettledNetwork: Hashable {
     }
     
     /// Bounds the link's first distance by the base distance's bounds moved by its range.
-    private static func narrow(_ matrix: inout DistanceMatrix, by link: DifferenceLink) -> Tightening {
-        link.narrowings(in: matrix).reduce(.unchanged) { result, narrowing in
-            combine(result, matrix.tighten(from: narrowing.from, to: narrowing.to, narrowing.most))
+    private static func narrow(
+        _ matrix: inout DistanceMatrix,
+        by link: DifferenceLink,
+        derivedFrom levels: DecisionLevels
+    ) -> Tightening {
+        let narrowings = link.narrowings(in: matrix).map { narrowing in
+            (bound: narrowing, levels: matrix.levels(from: narrowing.base.from, to: narrowing.base.to).union(levels))
+        }
+        
+        return narrowings.reduce(.unchanged) { result, narrowing in
+            let bound = narrowing.bound
+            
+            return combine(
+                result,
+                matrix.tighten(from: bound.from, to: bound.to, bound.most, derivedFrom: narrowing.levels)
+            )
         }
     }
     
     /// Two nodes on lattices of one step lie their phases' difference apart and a multiple of the step more where
     /// their origins lie a fixed distance apart, as one origin does from itself; where the distance between the
-    /// origins varies, so does that between the nodes, and it is left to the alignments.
+    /// origins varies, so does that between the nodes, and it is left to the alignments. As many pairs as there are
+    /// nodes are closed over one at a time and the rest at once, so that they cost at most twice what one closing over
+    /// the nodes does.
     private static func tighten(
         _ matrix: inout DistanceMatrix,
-        nodes lattices: [LatticeKey: [Int]],
+        nodes lattices: [(key: LatticeKey, nodes: [LatticeNode])],
         onStepsOf step: BigInteger
     ) -> Tightening {
+        let count = lattices.reduce(0) { $0 + $1.nodes.count }
         var result = Tightening.unchanged
+        var shortened = 0
+        var rest: [(from: Int, to: Int, most: Bound, levels: DecisionLevels)] = []
         for (key, nodes) in lattices {
             for (otherKey, others) in lattices {
                 guard let lattice = difference(from: key, to: otherKey, onStepsOf: step, in: matrix) else { continue }
                 
-                for first in nodes {
-                    for second in others where first != second {
+                let origins = matrix.levels(from: key.origin, to: otherKey.origin)
+                    .union(matrix.levels(from: otherKey.origin, to: key.origin))
+                for (first, firstLevels) in nodes {
+                    for (second, secondLevels) in others where first != second {
                         guard let most = matrix.most(from: first, to: second) else { continue }
                         
-                        result = combine(result, matrix.tighten(from: first, to: second, lattice.rounded(most)))
+                        let bound = lattice.rounded(most)
+                        guard bound.isTighter(than: most) else { continue }
+                        
+                        let read = origins.union(firstLevels).union(secondLevels)
+                            .union(matrix.levels(from: first, to: second))
+                        guard shortened < count else {
+                            rest.append((from: first, to: second, most: bound, levels: read))
+                            continue
+                        }
+                        
+                        shortened += 1
+                        result = combine(result, matrix.tighten(from: first, to: second, bound, derivedFrom: read))
+                        guard result != .emptied else { return result }
                     }
                 }
             }
         }
         
-        return result
+        return combine(result, matrix.tighten(rest))
     }
     
     /// The distances a node of the lattice `second` may lie after one of `first`: the origins' fixed distance plus
@@ -722,9 +877,10 @@ struct SettledNetwork: Hashable {
         _ matrix: inout DistanceMatrix,
         node: Int,
         origin: Int,
-        to least: BigInteger
+        to least: BigInteger,
+        derivedFrom levels: DecisionLevels
     ) -> Tightening {
-        matrix.tighten(from: node, to: origin, Bound(-least))
+        matrix.tighten(from: node, to: origin, Bound(-least), derivedFrom: levels)
     }
     
     private static func combine(_ first: Tightening, _ second: Tightening) -> Tightening {
