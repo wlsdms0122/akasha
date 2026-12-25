@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "Ann in the land",
+   "truth": "true"
+  },
+  {
+   "label": "Ann in the field",
+   "truth": "false"
+  },
+  {
+   "label": "the street in the land",
+   "truth": "true"
+  },
+  {
+   "label": "the street in the house",
+   "truth": "false"
+  },
+  {
+   "label": "the house in the land once it stands",
+   "truth": "true"
+  },
+  {
+   "label": "and before",
+   "truth": "false"
+  },
+  {
+   "label": "the yard in the land with the city",
+   "truth": "true"
+  },
+  {
+   "label": "and before the city",
+   "truth": "open"
+  },
+  {
+   "label": "the street in the yard before the city",
+   "truth": "false"
+  },
+  {
+   "label": "the street in the city before it",
+   "truth": "false"
+  }
+ ]
+}

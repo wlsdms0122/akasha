@@ -1,0 +1,49 @@
+{
+ "rationale": "The hall stands from day 3.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_built",
+    "summary": "ev_built",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_town",
+    "summary": "ev_town",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "town"
+     }
+    ]
+   }
+  }
+ ]
+}

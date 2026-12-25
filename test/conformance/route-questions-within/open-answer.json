@@ -1,0 +1,46 @@
+{
+ "questions": [
+  {
+   "kind": "route",
+   "entity": "bea",
+   "places": [
+    "harbour",
+    "ship"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_harbour",
+      "ev_ship"
+     ],
+     "gap": {
+      "value": 3,
+      "strict": true
+     }
+    }
+   ],
+   "known": 8
+  },
+  {
+   "kind": "route",
+   "entity": "ship",
+   "places": [
+    "harbour",
+    "sea"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_sail",
+      "ship"
+     ],
+     "gap": {
+      "value": 1,
+      "strict": true
+     }
+    }
+   ],
+   "known": 8
+  }
+ ]
+}

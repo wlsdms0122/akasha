@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "the yard in the cell in it",
+   "truth": "false"
+  },
+  {
+   "label": "the north in the cell",
+   "truth": "false"
+  },
+  {
+   "label": "the north in the tower",
+   "truth": "open"
+  },
+  {
+   "label": "the south in the cell",
+   "truth": "open"
+  },
+  {
+   "label": "the south in the tower",
+   "truth": "false"
+  },
+  {
+   "label": "the tower in the south",
+   "truth": "true"
+  },
+  {
+   "label": "the cell in the tower",
+   "truth": "open"
+  }
+ ]
+}

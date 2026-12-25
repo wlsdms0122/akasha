@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "the hall is in the town before it is built",
+   "proposition": {
+    "located": {
+     "entity": "hall",
+     "place": "town",
+     "at": {
+      "event": "ev_six",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "and once it stands",
+   "proposition": {
+    "located": {
+     "entity": "hall",
+     "place": "town",
+     "at": {
+      "event": "ev_late",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "Ann in the town on day 6",
+   "proposition": {
+    "located": {
+     "entity": "ann",
+     "place": "town",
+     "at": {
+      "event": "ev_six",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

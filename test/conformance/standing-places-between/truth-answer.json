@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "the quarter in the cell",
+   "truth": "false"
+  },
+  {
+   "label": "the quarter in the stair",
+   "truth": "false"
+  },
+  {
+   "label": "the tower in the cell",
+   "truth": "false"
+  },
+  {
+   "label": "the quarter in the port",
+   "truth": "open"
+  },
+  {
+   "label": "the port in the cell",
+   "truth": "open"
+  },
+  {
+   "label": "the cell in the quarter",
+   "truth": "true"
+  }
+ ]
+}

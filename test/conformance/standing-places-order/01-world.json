@@ -1,0 +1,218 @@
+{
+ "rationale": "Ann was in the field and stayed in the town, in an order no record gives.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "field",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_field",
+    "a": "field",
+    "b": "inn",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_door",
+    "a": "inn",
+    "b": "hall",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_town",
+    "a": "inn",
+    "b": "town",
+    "travel": {
+     "day": 9
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_built",
+    "summary": "ev_built",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fell",
+    "summary": "ev_fell",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_stay",
+    "summary": "ev_stay",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 29
+    },
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "town"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_first",
+    "summary": "ev_first",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_last",
+    "summary": "ev_last",
+    "time": {
+     "at": {
+      "day": 36
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_near",
+    "summary": "ev_near",
+    "time": [
+     {
+      "after": "ev_first"
+     },
+     {
+      "before": "ev_last"
+     }
+    ],
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "field"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "the hall at the inn as Ann comes",
+   "proposition": {
+    "located": {
+     "entity": "hall",
+     "place": "inn",
+     "at": {
+      "event": "ev_hall",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the ship in the harbour as Cyd leaves",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": {
+      "event": "ev_deck",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "and as Bea comes",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": {
+      "event": "ev_ship",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "label": "the quarter in the shop in it",
+   "truth": "false"
+  },
+  {
+   "label": "the quarter in the room",
+   "truth": "false"
+  },
+  {
+   "label": "the shop in the room in it",
+   "truth": "false"
+  },
+  {
+   "label": "the room in the quarter",
+   "truth": "true"
+  },
+  {
+   "label": "the quarter in the empire",
+   "truth": "open"
+  },
+  {
+   "label": "the fort in the ward in it",
+   "truth": "false"
+  },
+  {
+   "label": "the fort in the village",
+   "truth": "open"
+  },
+  {
+   "label": "the village in the ward",
+   "truth": "open"
+  },
+  {
+   "label": "the ward in the fort",
+   "truth": "true"
+  }
+ ]
+}

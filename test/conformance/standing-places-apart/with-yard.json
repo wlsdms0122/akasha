@@ -1,0 +1,22 @@
+{
+ "rationale": "The yard would be in the cell that is in it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_yard",
+    "holds": {
+     "located": {
+      "entity": "yard",
+      "place": "cell",
+      "at": {
+       "event": "ev_fifth",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

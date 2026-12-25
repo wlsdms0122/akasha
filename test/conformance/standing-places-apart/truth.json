@@ -1,0 +1,95 @@
+{
+ "items": [
+  {
+   "label": "the yard in the cell in it",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "cell",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the north in the cell",
+   "proposition": {
+    "located": {
+     "entity": "north",
+     "place": "cell",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the north in the tower",
+   "proposition": {
+    "located": {
+     "entity": "north",
+     "place": "tower",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the south in the cell",
+   "proposition": {
+    "located": {
+     "entity": "south",
+     "place": "cell",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the south in the tower",
+   "proposition": {
+    "located": {
+     "entity": "south",
+     "place": "tower",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the south",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "south",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cell in the tower",
+   "proposition": {
+    "located": {
+     "entity": "cell",
+     "place": "tower",
+     "at": {
+      "event": "ev_fifth",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

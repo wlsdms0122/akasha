@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"batch": "with-town.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "reasons.json"},
+  {"batch": "with-gone.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "reasons.json"},
+  {"batch": "with-early.json", "dryRun": true, "status": 0}
+ ]
+}

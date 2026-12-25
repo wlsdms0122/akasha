@@ -1,0 +1,50 @@
+{
+ "rationale": "Ann was in the town on the day the hall fell, before it or after.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fell",
+    "summary": "ev_fell",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_town",
+    "summary": "ev_town",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "town"
+     }
+    ]
+   }
+  }
+ ]
+}

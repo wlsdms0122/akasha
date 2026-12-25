@@ -1,0 +1,49 @@
+{
+ "rationale": "Bea is in the house three days after the field.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_field",
+    "summary": "ev_field",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "bea",
+      "place": "field"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_visit",
+    "summary": "ev_visit",
+    "time": {
+     "at": {
+      "day": 11
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "bea",
+      "place": "house"
+     }
+    ]
+   }
+  }
+ ]
+}
