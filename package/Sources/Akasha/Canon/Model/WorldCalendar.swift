@@ -123,15 +123,18 @@ struct WorldCalendar: Equatable {
         return units[index + 1].name
     }
     
-    /// The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit. A
-    /// cycle's are `per` times its unit's, which bound it where its unit's granules differ in length.
+    /// The shortest and the longest granule of the unit or cycle `name`, counted in granules of the last unit.
     func lengths(of name: String) -> ClosedRange<BigInteger>? {
         if let cycle = cycle(named: name) {
-            guard let lengths = lengths(of: cycle.unit) else { return nil }
+            guard let index = unitIndex(named: cycle.unit) else { return nil }
             
-            let per = BigInteger(cycle.per)
+            var first: BigInteger = 0
+            if case let .number(number) = cycle.start.object[units[index].name], let integer = number.integer {
+                first = BigInteger(integer - units[index].first)
+            }
+            let lengths = granuleLengths(in: units.count - 1)[index]
             
-            return lengths.lowerBound * per...lengths.upperBound * per
+            return Self.lengths(ofCycleOf: BigInteger(cycle.per), from: first, over: lengths)
         }
         guard let index = unitIndex(named: name) else { return nil }
         
@@ -163,6 +166,36 @@ struct WorldCalendar: Equatable {
         }
         
         return lengths
+    }
+    
+    /// The shortest and the longest granule of a cycle of `per` granules of a unit, one of which begins at the one
+    /// numbered `first`, from 0, inside its parent: `lengths` are the unit's by that number, one where all are alike.
+    /// The cycle's granules begin at the numbers a step of `per` reaches from `first`, round and round the parent.
+    static func lengths(
+        ofCycleOf per: BigInteger,
+        from first: BigInteger,
+        over lengths: [BigInteger]
+    ) -> ClosedRange<BigInteger> {
+        let count = BigInteger(lengths.count)
+        // How long the granules before each number of a parent and the one after it are.
+        var before: [BigInteger] = [0]
+        for length in lengths + lengths {
+            before.append(before[before.count - 1] + length)
+        }
+        let whole = per.flooredDivision(by: count) * before[lengths.count]
+        let rest = Int(per - per.flooredDivision(by: count) * count)
+        let start = Int(first - first.flooredDivision(by: count) * count)
+        var number = start
+        var least = whole + before[start + rest] - before[start]
+        var most = least
+        repeat {
+            let length = whole + before[number + rest] - before[number]
+            least = min(least, length)
+            most = max(most, length)
+            number = (number + rest) % lengths.count
+        } while number != start
+        
+        return least...most
     }
     
     // MARK: - Private
