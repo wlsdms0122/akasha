@@ -94,6 +94,22 @@ struct GranularityTests {
         #expect(days.lattice == Lattice(step: 24, phase: 0))
     }
     
+    @Test("a cycle's granules are as long as the stretches it reaches, whatever its unit's shortest and longest are")
+    func measuresCycleGranules() throws {
+        // Given
+        let grid = try grid()
+        let year = Granularity(grid: grid, unit: .cycle(level: 1, per: 3, startIndex: 1))
+        let pair = Granularity(grid: grid, unit: .cycle(level: 1, per: 2, startIndex: 0))
+        let sut = Granularity(grid: grid, unit: .cycle(level: 1, per: 6, startIndex: 2))
+        
+        // When
+        let lengths = [year, pair, sut].map { $0.lengths() }
+        
+        // Then
+        // Months of 31, 28 and 31 days: three in a row are a year, and two are 59 or 62 days.
+        #expect(lengths == [2160...2160, 1416...1488, 4320...4320])
+    }
+    
     @Test("a filter searches one parent's granules, where an integer names how many parents there are")
     func searchesOneParent() throws {
         // Given

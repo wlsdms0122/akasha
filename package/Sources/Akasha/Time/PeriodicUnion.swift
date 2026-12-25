@@ -10,18 +10,19 @@ struct PeriodicUnion {
     // MARK: - Property
     /// Where a window lies in the granule starting at an instant.
     enum Edges {
-        /// From `from` past the granule's start up to `to` past its start, or past its end where `isToFromEnd`.
-        case part(from: BigInteger, to: BigInteger, isToFromEnd: Bool)
-        /// The first window of a part, from `from` past a granule of `granularity` up to `to` past it or past its end
-        /// where `isToFromEnd`, starting at or after `offset` past the granule's start; that calendar starts `start`
-        /// past the node.
+        /// From `from` past the granule's start up to `to` past it, or, where `closing` is given, past its first start
+        /// after it: the granule's end for the union's own granularity.
+        case part(from: BigInteger, to: BigInteger, closing: Granularity?)
+        /// The first window of a part, from `from` past a granule of `granularity` up to `to` past it, or past the
+        /// first start of `closing` after it, starting at or after `offset` past the granule's start; that calendar
+        /// starts `start` past the node.
         case cross(
             offset: BigInteger,
             granularity: Granularity,
             start: BigInteger,
             from: BigInteger,
             to: BigInteger,
-            isToFromEnd: Bool
+            closing: Granularity?
         )
     }
     
@@ -30,7 +31,8 @@ struct PeriodicUnion {
     let count: BigInteger
     let edges: Edges
     
-    /// The granularities whose starts place its windows.
+    /// The granularities whose starts place its windows, but for a `closing`: moved on from one of them, it repeats
+    /// after the same period.
     var granularities: [Granularity] {
         guard case let .cross(_, other, _, _, _, _) = edges else { return [granularity] }
         
@@ -86,18 +88,18 @@ struct PeriodicUnion {
     /// it reads has a next one.
     private func window(at granule: BigInteger) -> (start: BigInteger, end: BigInteger) {
         switch edges {
-        case let .part(from, to, isToFromEnd):
-            guard let end = isToFromEnd ? granularity.next(granule) : granule else {
+        case let .part(from, to, closing):
+            guard let end = closing.map({ $0.next(granule) }) ?? granule else {
                 preconditionFailure("an admitted granule has a next one")
             }
             
             return (start: start + granule + from, end: start + end + to)
             
-        case let .cross(offset, other, otherStart, from, to, isToFromEnd):
+        case let .cross(offset, other, otherStart, from, to, closing):
             let earliest = start + granule + offset - otherStart - from
             guard
                 let crossGranule = other.ceil(earliest),
-                let end = isToFromEnd ? other.next(crossGranule) : crossGranule
+                let end = closing.map({ $0.next(crossGranule) }) ?? crossGranule
             else {
                 preconditionFailure("an admitted granule has a next one")
             }

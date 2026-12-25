@@ -281,7 +281,7 @@ struct TimeFormReaderTests {
                 frame: frame,
                 count: 1,
                 range: nil,
-                edges: .part(from: 0, to: 1, isToFromEnd: false)
+                edges: .part(from: 0, to: 1, closing: nil)
             )
         }
         let limits = ResourceLimits()
@@ -353,7 +353,7 @@ struct TimeFormReaderTests {
     /// The windows of unions each one window per granule from its start, as instants from the granule's start.
     private func pieces(_ unions: [WindowUnion]) -> [Range<BigInteger>] {
         unions.compactMap { union in
-            guard case let .part(from, to, false) = union.edges else { return nil }
+            guard case let .part(from, to, nil) = union.edges else { return nil }
             
             return from..<to
         }

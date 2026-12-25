@@ -219,7 +219,7 @@ struct TimeFormReader {
                 frame: frame,
                 count: 1,
                 range: nil,
-                edges: .part(from: window.start, to: window.end, isToFromEnd: false)
+                edges: .part(from: window.start, to: window.end, closing: nil)
             )
         }
     }
@@ -437,7 +437,13 @@ struct TimeFormReader {
         let granularity = granule.granularity
         let held = following(start, in: granularity, origin: granule.frame.origin)
         
-        return window(in: held, of: granularity, part: granule.part, definitions: held.atoms)
+        return window(
+            in: held,
+            of: granularity,
+            part: granule.part,
+            origin: granule.frame.origin,
+            definitions: held.atoms
+        )
     }
     
     /// The window `granule`'s form gives in the granules of its unit from the one starting at `first` to the one
@@ -569,7 +575,7 @@ struct TimeFormReader {
         var edges = WindowUnion.Edges.part(
             from: grid.instant(offset + read.window.from),
             to: grid.instant(offset + read.window.to),
-            isToFromEnd: false
+            closing: nil
         )
         if let part, part.calendar != nil {
             reach = crossReach(part)
@@ -617,7 +623,7 @@ struct TimeFormReader {
         let known = positions.compactMap { $0 }
         let finest = coarsest + known.count - 1
         let length = frame.grid.length(finest, at: known[known.count - 1])
-        var window = PartWindow(from: 0, to: length, isToFromEnd: false)
+        var window = PartWindow(unit: .chain(level: finest), from: 0, to: length, closing: nil)
         if let part, part.calendar == nil {
             window = partWindow(part.parts, in: frame.grid, unit: .chain(level: finest), length: length)
         }
@@ -659,7 +665,13 @@ struct TimeFormReader {
             )
         }
         
-        return window(in: placed.first, of: granularity, part: part, definitions: placed.definitions)
+        return window(
+            in: placed.first,
+            of: granularity,
+            part: part,
+            origin: frame.origin,
+            definitions: placed.definitions
+        )
     }
     
     /// The granules the offset places after or before the one holding the anchor, in the order of time: from the one
@@ -690,24 +702,30 @@ struct TimeFormReader {
         in granule: HeldGranule,
         of granularity: Granularity,
         part: PartList?,
+        origin: Int,
         definitions: [TimeAtom]
     ) -> PointWindow {
         if let part, part.calendar != nil {
             return crossWindow(part, after: granule.start).adding(definitions).window
         }
         
-        let grid = granularity.grid
-        var window = PartWindow(from: 0, to: 0, isToFromEnd: true)
-        if let part {
-            window = partWindow(part.parts, in: grid, unit: granularity.unit, length: nil)
+        guard let part else {
+            return PointWindow(
+                definitions: definitions,
+                lower: WindowEdge(node: granule.start, offset: 0, isInclusive: true),
+                upper: WindowEdge(node: granule.end, offset: 0, isInclusive: false)
+            )
         }
-        let from = grid.instant(window.from)
-        let to = grid.instant(window.to)
+        
+        let grid = granularity.grid
+        let window = partWindow(part.parts, in: grid, unit: granularity.unit, length: nil)
+        let laid = laid(window.unit, in: granule, of: granularity, origin: origin)
+        let ending = ending(window, of: laid, in: grid, origin: origin)
         
         return PointWindow(
-            definitions: definitions,
-            lower: WindowEdge(node: granule.start, offset: from, isInclusive: true),
-            upper: WindowEdge(node: window.isToFromEnd ? granule.end : granule.start, offset: to, isInclusive: false)
+            definitions: definitions + laid.atoms + ending.atoms,
+            lower: WindowEdge(node: laid.start, offset: grid.instant(window.from), isInclusive: true),
+            upper: WindowEdge(node: ending.node, offset: grid.instant(window.to), isInclusive: false)
         )
     }
     
@@ -752,61 +770,132 @@ struct TimeFormReader {
         part: PartList,
         frame: CalendarFrame
     ) -> WindowUnion {
-        let shortest = granularity.lengths().lowerBound
-        let count: BigInteger
-        let edges: WindowUnion.Edges
-        if part.calendar != nil {
-            count = granuleCount(reaching: crossReach(part), shortest: shortest)
-            edges = .cross(part, offset: 0)
-        } else {
-            let grid = granularity.grid
-            let window = partWindow(part.parts, in: grid, unit: granularity.unit, length: nil)
-            let to = grid.instant(window.to)
-            count = (window.isToFromEnd ? to > 0 : to > shortest) ? 2 : 1
-            edges = .part(from: grid.instant(window.from), to: to, isToFromEnd: window.isToFromEnd)
+        guard part.calendar == nil else {
+            let shortest = granularity.lengths().lowerBound
+            
+            return WindowUnion(
+                definitions: definitions,
+                granularity: granularity,
+                frame: frame,
+                count: granuleCount(reaching: crossReach(part), shortest: shortest),
+                range: (first: first.start, last: last.start),
+                edges: .cross(part, offset: 0)
+            )
         }
         
-        return WindowUnion(
-            definitions: definitions,
-            granularity: granularity,
-            frame: frame,
-            count: count,
-            range: (first: first.start, last: last.start),
-            edges: edges
+        let window = partWindow(part.parts, in: granularity.grid, unit: granularity.unit, length: nil)
+        let ends = [first, last].map { laid(window.unit, in: $0, of: granularity, origin: frame.origin) }
+        
+        return union(
+            of: window,
+            in: frame,
+            definitions: definitions + ends.flatMap(\.atoms),
+            range: (first: ends[0].start, last: ends[1].start)
         )
     }
     
     /// The window of the part list in any granule of its unit. One that runs into the next granule reaches no further.
     private func partUnion(_ list: PartList) -> WindowUnion {
         let frame = frame(list.calendar)
-        let unit = gridUnit(of: list, in: frame.grid)
-        let granularity = Granularity(grid: frame.grid, unit: unit)
-        let window = partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
+        let window = partWindow(list.parts, in: frame.grid, unit: gridUnit(of: list, in: frame.grid), length: nil)
+        
+        return union(of: window, in: frame, definitions: [], range: nil)
+    }
+    
+    /// The window in each granule of its unit, or in those `range` holds. One that runs into the next granule reaches
+    /// no further.
+    private func union(
+        of window: PartWindow,
+        in frame: CalendarFrame,
+        definitions: [TimeAtom],
+        range: (first: Int, last: Int)?
+    ) -> WindowUnion {
+        let granularity = Granularity(grid: frame.grid, unit: window.unit)
         let to = frame.grid.instant(window.to)
-        let shortest = granularity.lengths().lowerBound
-        let isRunningOn = window.isToFromEnd || to > shortest
+        let isRunningOn = to > (window.closing == nil ? granularity.lengths().lowerBound : 0)
         
         return WindowUnion(
-            definitions: [],
+            definitions: definitions,
             granularity: granularity,
             frame: frame,
             count: isRunningOn ? 2 : 1,
-            range: nil,
-            edges: .part(from: frame.grid.instant(window.from), to: to, isToFromEnd: window.isToFromEnd)
+            range: range,
+            edges: .part(
+                from: frame.grid.instant(window.from),
+                to: to,
+                closing: window.closing
+            )
         )
+    }
+    
+    /// The granule of `unit` that starts in `granule`, one of `granularity`, with the atoms it adds: itself, or, where
+    /// `unit` is its cycle moved on, the one whose start lies in it, as one does.
+    private func laid(
+        _ unit: GridUnit,
+        in granule: HeldGranule,
+        of granularity: Granularity,
+        origin: Int
+    ) -> HeldGranule {
+        guard unit != granularity.unit else {
+            return HeldGranule(start: granule.start, end: granule.end, atoms: [])
+        }
+        
+        let moved = Granularity(grid: granularity.grid, unit: unit)
+        let start = table.makeNode()
+        let laid = following(start, in: moved, origin: origin)
+        let atoms = laid.atoms + [
+            .alignment(node: start, origin: origin, moved),
+            .difference(from: start, to: granule.start, most: Bound(0)),
+            .difference(from: granule.end, to: start, most: Bound(0, isStrict: true))
+        ]
+        
+        return HeldGranule(start: start, end: laid.end, atoms: atoms)
+    }
+    
+    /// The node `window`'s `to` lies after in `granule`, one of its unit, and the atoms that place it.
+    private func ending(
+        _ window: PartWindow,
+        of granule: HeldGranule,
+        in grid: CalendarGrid,
+        origin: Int
+    ) -> (node: Int, atoms: [TimeAtom]) {
+        guard let closing = window.closing else { return (node: granule.start, atoms: []) }
+        
+        return ending(at: closing, of: granule, ofUnit: window.unit, in: grid, origin: origin)
+    }
+    
+    /// The first start of `closing` after `granule`'s, a granule of `unit`, and the atoms that place it: its end where
+    /// the two are one unit, and otherwise a node of its own, as a unit moved on starts once in each granule of `unit`.
+    private func ending(
+        at closing: GridUnit,
+        of granule: HeldGranule,
+        ofUnit unit: GridUnit,
+        in grid: CalendarGrid,
+        origin: Int
+    ) -> (node: Int, atoms: [TimeAtom]) {
+        guard closing != unit else { return (node: granule.end, atoms: []) }
+        
+        let node = table.makeNode()
+        let atoms: [TimeAtom] = [
+            .alignment(node: node, origin: origin, Granularity(grid: grid, unit: closing)),
+            .difference(from: node, to: granule.start, most: Bound(0, isStrict: true)),
+            .difference(from: granule.end, to: node, most: Bound(0))
+        ]
+        
+        return (node: node, atoms: atoms)
     }
     
     /// The first window of a part list of another calendar that starts at or after `formStart`.
     private func crossWindow(_ list: PartList, after formStart: Int) -> WindowMember {
         let frame = frame(list.calendar)
-        let unit = gridUnit(of: list, in: frame.grid)
-        let granularity = Granularity(grid: frame.grid, unit: unit)
-        let window = partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
+        let window = partWindow(list.parts, in: frame.grid, unit: gridUnit(of: list, in: frame.grid), length: nil)
+        let granularity = Granularity(grid: frame.grid, unit: window.unit)
         let from = frame.grid.instant(window.from)
         let earlier = table.makeNode()
         let previous = following(earlier, in: granularity, origin: frame.origin)
         let granule = following(previous.end, in: granularity, origin: frame.origin)
-        let atoms = previous.atoms + granule.atoms + [
+        let ending = ending(window, of: granule, in: frame.grid, origin: frame.origin)
+        let atoms = previous.atoms + granule.atoms + ending.atoms + [
             .alignment(node: earlier, origin: frame.origin, granularity),
             .difference(from: formStart, to: earlier, most: Bound(-from, isStrict: true)),
             .difference(from: previous.end, to: formStart, most: Bound(from))
@@ -815,11 +904,7 @@ struct TimeFormReader {
         return WindowMember(
             definitions: atoms,
             lower: (node: previous.end, offset: from),
-            upper: WindowEdge(
-                node: window.isToFromEnd ? granule.end : previous.end,
-                offset: frame.grid.instant(window.to),
-                isInclusive: false
-            )
+            upper: WindowEdge(node: ending.node, offset: frame.grid.instant(window.to), isInclusive: false)
         )
     }
     
@@ -828,10 +913,9 @@ struct TimeFormReader {
     /// `formStart`.
     private func crossReach(_ list: PartList) -> BigInteger {
         let frame = frame(list.calendar)
-        let unit = gridUnit(of: list, in: frame.grid)
-        let window = partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
-        let longest = Granularity(grid: frame.grid, unit: unit).lengths().upperBound
-        let end = frame.grid.instant(window.to) + (window.isToFromEnd ? longest : 0)
+        let window = partWindow(list.parts, in: frame.grid, unit: gridUnit(of: list, in: frame.grid), length: nil)
+        let longest = Granularity(grid: frame.grid, unit: window.unit).lengths().upperBound
+        let end = frame.grid.instant(window.to) + (window.closing == nil ? 0 : longest)
         
         return longest - frame.grid.instant(window.from) + end
     }
@@ -1013,20 +1097,30 @@ struct TimeFormReader {
     private func member(of union: WindowUnion, at start: Int, end: Int?) -> WindowMember {
         var member: WindowMember
         switch union.edges {
-        case let .part(from, to, isToFromEnd):
-            var definitions: [TimeAtom] = []
-            var upper = start
-            if isToFromEnd, let end {
-                upper = end
-            } else if isToFromEnd {
-                let granule = following(start, in: union.granularity, origin: union.frame.origin)
-                definitions = granule.atoms
-                upper = granule.end
+        case let .part(from, to, closing):
+            guard let closing else {
+                member = WindowMember(
+                    definitions: [],
+                    lower: (node: start, offset: from),
+                    upper: WindowEdge(node: start, offset: to, isInclusive: false)
+                )
+                break
             }
+            
+            let origin = union.frame.origin
+            let granule = end.map { HeldGranule(start: start, end: $0, atoms: []) }
+                ?? following(start, in: union.granularity, origin: origin)
+            let ending = ending(
+                at: closing,
+                of: granule,
+                ofUnit: union.granularity.unit,
+                in: union.granularity.grid,
+                origin: origin
+            )
             member = WindowMember(
-                definitions: definitions,
+                definitions: granule.atoms + ending.atoms,
                 lower: (node: start, offset: from),
-                upper: WindowEdge(node: upper, offset: to, isInclusive: false)
+                upper: WindowEdge(node: ending.node, offset: to, isInclusive: false)
             )
             
         case let .cross(list, offset):
@@ -1070,28 +1164,29 @@ struct TimeFormReader {
     private func periodic(_ union: WindowUnion) -> (union: PeriodicUnion, roots: [String]) {
         let root = union.frame.root
         switch union.edges {
-        case let .part(from, to, isToFromEnd):
+        case let .part(from, to, closing):
+            let grid = union.granularity.grid
+            
             return (
                 union: PeriodicUnion(
                     granularity: union.granularity,
                     start: root.offset,
                     count: union.count,
-                    edges: .part(from: from, to: to, isToFromEnd: isToFromEnd)
+                    edges: .part(from: from, to: to, closing: closing.map { Granularity(grid: grid, unit: $0) })
                 ),
                 roots: [root.calendar]
             )
             
         case let .cross(list, offset):
             let frame = frame(list.calendar)
-            let unit = gridUnit(of: list, in: frame.grid)
-            let window = partWindow(list.parts, in: frame.grid, unit: unit, length: nil)
+            let window = partWindow(list.parts, in: frame.grid, unit: gridUnit(of: list, in: frame.grid), length: nil)
             let edges = PeriodicUnion.Edges.cross(
                 offset: offset,
-                granularity: Granularity(grid: frame.grid, unit: unit),
+                granularity: Granularity(grid: frame.grid, unit: window.unit),
                 start: frame.root.offset,
                 from: frame.grid.instant(window.from),
                 to: frame.grid.instant(window.to),
-                isToFromEnd: window.isToFromEnd
+                closing: window.closing.map { Granularity(grid: frame.grid, unit: $0) }
             )
             
             return (
@@ -1271,14 +1366,16 @@ struct TimeFormReader {
     
     /// The window of a part list in a granule of `unit`, `length` long where known: each part but the last narrows
     /// to one granule of its sub-unit, and the last runs from the start of its `from` to the end of its `to`, in the
-    /// next granule where `to` is less than `from`. A part of a cycle whose unit's granules differ in length has no
-    /// fixed place in the cycle's granule, so it is taken as the whole granule.
+    /// next granule where `to` is less than `from`. A part of a cycle over granules of different lengths begins with
+    /// the cycle moved on to the part's first of them and ends with the one moved on past its last.
     private func partWindow(
         _ names: [CodePointString],
         in grid: CalendarGrid,
         unit: GridUnit,
         length: BigInteger?
     ) -> PartWindow {
+        var unit = unit
+        var closing: GridUnit?
         var start: BigInteger = 0
         var level = unit.level
         var isCycle = unit != .chain(level: unit.level)
@@ -1291,14 +1388,22 @@ struct TimeFormReader {
                 preconditionFailure("\(name.text) names no part of the calendar")
             }
             
-            let subLevel = isCycle ? level : level + 1
-            let base = isCycle ? 1 : grid.calendar.units[subLevel].first
-            if isCycle, !grid.isAlike(subLevel) {
-                return PartWindow(from: 0, to: 0, isToFromEnd: true)
+            let isLast = index == names.count - 1
+            if isCycle, !grid.isAlike(level) {
+                closing = unit.moved(by: BigInteger(part.to))
+                unit = unit.moved(by: BigInteger(part.from - 1))
+                guard !isLast else {
+                    return PartWindow(unit: unit, from: 0, to: 0, closing: closing)
+                }
+                
+                isCycle = false
+                continue
             }
             
+            let subLevel = isCycle ? level : level + 1
+            let base = isCycle ? 1 : grid.calendar.units[subLevel].first
             let from = grid.offset(before: BigInteger(part.from - base), level: subLevel)
-            guard index == names.count - 1 else {
+            guard isLast else {
                 start += from
                 length = grid.length(subLevel, at: BigInteger(part.from - base))
                 level = subLevel
@@ -1308,11 +1413,13 @@ struct TimeFormReader {
             
             let to = grid.offset(before: BigInteger(part.to - base + 1), level: subLevel)
             guard part.to < part.from else {
-                return PartWindow(from: start + from, to: start + to, isToFromEnd: false)
+                return PartWindow(unit: unit, from: start + from, to: start + to, closing: nil)
             }
-            guard let length else { return PartWindow(from: from, to: to, isToFromEnd: true) }
+            guard let length else {
+                return PartWindow(unit: unit, from: from, to: to, closing: closing ?? unit)
+            }
             
-            return PartWindow(from: start + from, to: start + length + to, isToFromEnd: false)
+            return PartWindow(unit: unit, from: start + from, to: start + length + to, closing: nil)
         }
         
         preconditionFailure("a part list names a part")

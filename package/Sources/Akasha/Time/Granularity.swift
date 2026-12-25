@@ -42,12 +42,16 @@ struct Granularity: Hashable {
         hasher.combine(runs)
     }
     
-    /// The shortest and the longest of its granules, in reference granules. A cycle's are `per` times its unit's,
-    /// which bound it where its unit's granules differ.
+    /// The shortest and the longest of its granules, in reference granules.
     func lengths() -> ClosedRange<BigInteger> {
         let level = grid.lengths[unit.level]
+        guard case let .cycle(_, per, startIndex) = unit else {
+            return grid.instant(level.min() ?? 1)...grid.instant(level.max() ?? 1)
+        }
         
-        return grid.instant((level.min() ?? 1) * unit.stride)...grid.instant((level.max() ?? 1) * unit.stride)
+        let lengths = WorldCalendar.lengths(ofCycleOf: per, from: startIndex, over: level)
+        
+        return grid.instant(lengths.lowerBound)...grid.instant(lengths.upperBound)
     }
     
     /// How far apart two admitted starts lie, one the next after the other, `runs` aside: one granule, or, where a

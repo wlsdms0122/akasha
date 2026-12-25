@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"batch": "batch-february-in-closing.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fair"]},
+  {"batch": "batch-march-in-closing.json", "dryRun": true, "status": 0},
+  {"batch": "batch-rent-90.json", "dryRun": true, "status": 0},
+  {"batch": "batch-rent-short.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_rent"]},
+  {"batch": "batch-rent-long.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_rent"]}
+ ]
+}

@@ -12,8 +12,9 @@ struct WindowUnion {
     // MARK: - Property
     /// Where a window lies in the granule starting at a node.
     enum Edges {
-        /// From `from` past the granule's start up to `to` past its start, or past its end where `isToFromEnd`.
-        case part(from: BigInteger, to: BigInteger, isToFromEnd: Bool)
+        /// From `from` past the granule's start up to `to` past it, or, where `closing` is given, past the first start
+        /// of that unit after it: the granule's end for the granularity's own.
+        case part(from: BigInteger, to: BigInteger, closing: GridUnit?)
         /// The first window of a part list of another calendar starting at or after `offset` past the granule's start.
         case cross(PartList, offset: BigInteger)
     }
