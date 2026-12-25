@@ -4,16 +4,15 @@
 //
 
 /// The records of two worlds, held by part: two records share one where a chain of readings every history must meet
-/// joins them. Calendars, branches and the parts of what they name join no part, as node 0 joins no component, and
-/// reach every record; a claim that ranges over every entity joins none, and every change reaches it.
+/// joins them. Branches and calendars that start at a fixed instant join no part, as node 0 joins no component; a
+/// calendar or an era that starts at a point of the histories joins the records dated by it, each of which may narrow
+/// it. A claim that ranges over every entity joins none, and every change reaches it.
 struct RecordParts {
     // MARK: - Property
     /// For each record, a record of its part.
     private var parents: [String: String] = [:]
     /// The calendars and the branches of either world.
     private let shared: Set<String>
-    /// The parts of the records a calendar or a branch names, by root.
-    private var sharedParts: Set<String> = []
     /// The records holding a proposition with a `knows` or `believes` without `entity`.
     private var ranging: Set<String> = []
     
@@ -28,13 +27,18 @@ struct RecordParts {
         let entities = ids { $0.entity != nil }
         let places = ids { $0.entity?.isPlace == true }
         let routes = ids { $0.route != nil }
+        let moving = Self.moving(among: records)
+        let placed = moving.union(ids { $0.calendar?.eras.isEmpty == false })
+        let referenceCalendar = ids { $0.calendar != nil && $0.calendar?.base == nil }.first
         
         var texts: [CodePointString: String] = [:]
-        for record in records where !shared.contains(record.id) {
+        for record in records where !shared.contains(record.id) || placed.contains(record.id) {
             join(record.id, record.id)
-            for reference in record.references where !shared.contains(reference.target) {
+            for reference in record.references
+            where !shared.contains(reference.target) || moving.contains(reference.target) {
                 join(record.id, reference.target)
             }
+            join(record.id, Self.eraDates(of: record).compactMap { $0.calendar ?? referenceCalendar })
             if Self.selectsAnywhere(record) {
                 join(record.id, events)
             }
@@ -63,18 +67,15 @@ struct RecordParts {
                 }
             }
         }
-        
-        let named = records.filter { shared.contains($0.id) }.flatMap(\.references).map(\.target)
-        sharedParts = Set(named.filter { !shared.contains($0) }.map(root))
     }
     
     // MARK: - Public
     /// The records whose items a change of `changed` may reach: those of the parts holding them and those holding a
-    /// claim that ranges over every entity; `nil` where one is a calendar, a branch or in the part of a record either
-    /// names, as every record reads it.
+    /// claim that ranges over every entity; `nil` where one is a calendar or a branch, as every record reads it.
     func records(reaching changed: [String]) -> Set<String>? {
+        guard changed.allSatisfy({ !shared.contains($0) }) else { return nil }
+        
         let reached = Set(changed.map(root))
-        guard changed.allSatisfy({ !shared.contains($0) }), reached.isDisjoint(with: sharedParts) else { return nil }
         
         return Set(parents.keys.filter { reached.contains(root($0)) }).union(ranging)
     }
@@ -123,6 +124,43 @@ struct RecordParts {
             
         default:
             return false
+        }
+    }
+    
+    /// The calendars whose granules lie where a point of the histories does: each but the reference calendar and those
+    /// that start at a date of a calendar already fixed, counted from no era.
+    private static func moving(among records: [CanonRecord]) -> Set<String> {
+        let calendars = records.filter { $0.calendar != nil }
+        var fixed: Set<String> = []
+        func isFixed(_ record: CanonRecord) -> Bool {
+            switch record.calendar?.start {
+            case nil:
+                return true
+                
+            case .anchor, .time:
+                return false
+                
+            case let .date(date):
+                return date.object["era"] == nil && date.calendar.map(fixed.contains) != false
+            }
+        }
+        while let next = calendars.first(where: { !fixed.contains($0.id) && isFixed($0) }) {
+            fixed.insert(next.id)
+        }
+        
+        return Set(calendars.map(\.id)).subtracting(fixed)
+    }
+    
+    /// The dates of the record that count from an era's start.
+    private static func eraDates(of record: CanonRecord) -> [CalendarDate] {
+        record.calendarValues.compactMap { value in
+            switch value {
+            case let .date(date, _, _), let .form(.at(date, _), _, _):
+                return date.object["era"] == nil ? nil : date
+                
+            default:
+                return nil
+            }
         }
     }
     
