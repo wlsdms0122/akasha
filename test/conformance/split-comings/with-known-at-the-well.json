@@ -1,0 +1,75 @@
+{
+ "rationale": "Dan knows of the storm and believes the king lives as he steps into the well, and each dan acts on the storm on day 10.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_knew",
+    "holds": {
+     "knows": {
+      "entity": "dan",
+      "event": "ev_storm",
+      "at": "ev_dan_goes"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_believed",
+    "holds": {
+     "believes": {
+      "entity": "dan",
+      "that": {
+       "text": "the king lives"
+      },
+      "at": "ev_dan_goes"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one_acts",
+    "summary": "ev_one_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_one",
+      "of": "ev_storm"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two_acts",
+    "summary": "ev_two_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_two",
+      "of": "ev_storm"
+     }
+    ]
+   }
+  }
+ ]
+}

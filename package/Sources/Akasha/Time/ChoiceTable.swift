@@ -12,6 +12,7 @@ struct ChoiceTable {
     /// The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
     private(set) var branch: String?
     private let table: PointTable
+    private let map: StageMap
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
     private let texts: [String?: [CodePointString: Int]]
     /// By branch and fluent key, the node of its value before its first change; by fluent key, the values its fluents
@@ -21,9 +22,9 @@ struct ChoiceTable {
     /// By branch, stage and the anchor's point.
     private let positions: [String?: [StageKey: [TimePoint: Int]]]
     /// By branch and entity, then what is known in the order the records name it.
-    private let knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]]
+    private let knowings: [String?: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]]]
     /// By branch and entity, then what is believed in the order the records name it.
-    private let beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]]
+    private let beliefs: [String?: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each.
     private let participations: [String: [StageKey: [CodePointString?: Int]]]
@@ -45,13 +46,17 @@ struct ChoiceTable {
             choices += points.map { .position(key, at: $0.key, node: $0.value) }
         }
         for (entity, known) in knowings[branch] ?? [:] {
-            choices += known.map {
-                .knowing(entity: entity, knowledge: $0.knowledge, branch: branch, instant: $0.instant)
+            choices += known.flatMap { known in
+                known.instants.map { instant in
+                    .knowing(entity: entity, knowledge: known.knowledge, branch: branch, instant: instant)
+                }
             }
         }
         for (entity, believed) in beliefs[branch] ?? [:] {
-            choices += believed.map {
-                .believing(entity: entity, proposition: $0.proposition, branch: branch, instant: $0.instant)
+            choices += believed.flatMap { believed in
+                believed.instants.map { instant in
+                    .believing(entity: entity, proposition: believed.proposition, branch: branch, instant: instant)
+                }
             }
         }
         for (event, stages) in participations {
@@ -76,8 +81,8 @@ struct ChoiceTable {
         var keys: [String?: [FluentKey: Int]] = [:]
         var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
-        var knowings: [String?: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]]] = [:]
-        var beliefs: [String?: [String: [(proposition: Proposition, instant: UnrecordedInstant)]]] = [:]
+        var knowings: [String?: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]]] = [:]
+        var beliefs: [String?: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]]] = [:]
         var participations: [String: [StageKey: [CodePointString?: Int]]] = [:]
         var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
         for branch in map.branches {
@@ -99,6 +104,7 @@ struct ChoiceTable {
         
         self.branch = map.branches[0]
         self.table = table
+        self.map = map
         self.texts = texts
         self.keys = keys
         self.values = values
@@ -213,46 +219,35 @@ struct ChoiceTable {
         return isNegated ? holding.negation() : holding
     }
     
-    /// The instant at which the entity came to know through no recorded way.
-    func instant(of knowledge: Knowledge, by entity: String) -> UnrecordedInstant {
+    /// The instants at which the entity came to know through no recorded way: one, or one for each of its stages where
+    /// its lines part.
+    func instants(of knowledge: Knowledge, by entity: String) -> [UnrecordedInstant] {
         if let known = knowings[branch]?[entity]?.first(where: { $0.knowledge == knowledge }) {
-            return known.instant
+            return known.instants
         }
         
-        let read = log.first { _, choice -> UnrecordedInstant? in
-            guard case let .knowing(knower, known, branch, instant) = choice else { return nil }
+        return instants(of: entity) { choice in
+            guard case let .knowing(knower, known, _, instant) = choice else { return nil }
             
-            return knower == entity && known == knowledge && branch == self.branch ? instant : nil
+            return knower == entity && known == knowledge ? instant : nil
+        } making: {
+            .knowing(entity: entity, knowledge: knowledge, branch: branch, instant: $0)
         }
-        if let read {
-            return read
-        }
-        
-        let instant = UnrecordedInstant(table: table)
-        log.add(.knowing(entity: entity, knowledge: knowledge, branch: branch, instant: instant), in: branch)
-        
-        return instant
     }
     
-    /// The instant at which the entity came to believe the proposition through no recorded way.
-    func instant(believing proposition: Proposition, by entity: String) -> UnrecordedInstant {
+    /// The instants at which the entity came to believe the proposition through no recorded way, as those of knowing.
+    func instants(believing proposition: Proposition, by entity: String) -> [UnrecordedInstant] {
         if let believed = beliefs[branch]?[entity]?.first(where: { $0.proposition == proposition }) {
-            return believed.instant
+            return believed.instants
         }
         
-        let read = log.first { _, choice -> UnrecordedInstant? in
-            guard case let .believing(believer, believed, branch, instant) = choice else { return nil }
+        return instants(of: entity) { choice in
+            guard case let .believing(believer, believed, _, instant) = choice else { return nil }
             
-            return believer == entity && believed == proposition && branch == self.branch ? instant : nil
+            return believer == entity && believed == proposition ? instant : nil
+        } making: {
+            .believing(entity: entity, proposition: proposition, branch: branch, instant: $0)
         }
-        if let read {
-            return read
-        }
-        
-        let instant = UnrecordedInstant(table: table)
-        log.add(.believing(entity: entity, proposition: proposition, branch: branch, instant: instant), in: branch)
-        
-        return instant
     }
     
     /// The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
@@ -334,6 +329,42 @@ struct ChoiceTable {
     }
     
     // MARK: - Private
+    /// The instants of the entity's choices in the branch that `read` takes, for what no record reads, as `make` makes
+    /// them where none was made.
+    private func instants(
+        of entity: String,
+        _ read: (Choice) -> UnrecordedInstant?,
+        making make: (UnrecordedInstant) -> Choice
+    ) -> [UnrecordedInstant] {
+        Self.places(of: entity, map: map.reading(in: branch)).map { key in
+            let made = log.first { branch, choice -> UnrecordedInstant? in
+                guard branch == self.branch, let instant = read(choice), instant.key == key else { return nil }
+                
+                return instant
+            }
+            if let made {
+                return made
+            }
+            
+            let instant = UnrecordedInstant(in: key, table: table)
+            log.add(make(instant), in: branch)
+            
+            return instant
+        }
+    }
+    
+    /// The stage each unrecorded instant of the entity lies in; `nil` alone where one may lie in any.
+    private static func places(of entity: String, map: StageMap) -> [StageKey?] {
+        guard map.hasPartedLines(of: entity) else { return [nil] }
+        
+        var stages: [StageKey?] = []
+        for (_, key) in map.readingsOnLines(of: entity) where !stages.contains(key) {
+            stages.append(key)
+        }
+        
+        return stages
+    }
+    
     /// The node of the choice of one node in the branch that `isRead` takes, for what no record reads, as `make` makes
     /// it where none was made.
     private func made(_ isRead: (Choice) -> Bool, making make: () -> Choice) -> Int {
@@ -361,16 +392,16 @@ struct ChoiceTable {
         keys: [FluentKey: Int],
         values: [FluentKey: [JSONValue?]],
         positions: [StageKey: [TimePoint: Int]],
-        knowings: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]],
-        beliefs: [String: [(proposition: Proposition, instant: UnrecordedInstant)]],
+        knowings: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]],
+        beliefs: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]],
         presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
         var texts: [CodePointString: Int] = [:]
         var keys: [FluentKey: Int] = [:]
         var values: [FluentKey: [JSONValue?]] = [:]
         var positions: [StageKey: [TimePoint: Int]] = [:]
-        var knowings: [String: [(knowledge: Knowledge, instant: UnrecordedInstant)]] = [:]
-        var beliefs: [String: [(proposition: Proposition, instant: UnrecordedInstant)]] = [:]
+        var knowings: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]] = [:]
+        var beliefs: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]] = [:]
         var presences: [StageKey: [String: (instant: Int, position: Int)]] = [:]
         let entities = canon.records.filter { $0.entity != nil }.map(\.id)
         func noteFluent(_ fluent: Fluent) {
@@ -384,13 +415,14 @@ struct ChoiceTable {
         }
         func noteKnowing(entity: String, knowledge: Knowledge) {
             if !(knowings[entity] ?? []).contains(where: { $0.knowledge == knowledge }) {
-                knowings[entity, default: []].append((knowledge: knowledge, instant: UnrecordedInstant(table: table)))
+                let instants = places(of: entity, map: map).map { UnrecordedInstant(in: $0, table: table) }
+                knowings[entity, default: []].append((knowledge: knowledge, instants: instants))
             }
         }
         func noteBelief(entity: String, proposition: Proposition) {
             if !(beliefs[entity] ?? []).contains(where: { $0.proposition == proposition }) {
-                let instant = UnrecordedInstant(table: table)
-                beliefs[entity, default: []].append((proposition: proposition, instant: instant))
+                let instants = places(of: entity, map: map).map { UnrecordedInstant(in: $0, table: table) }
+                beliefs[entity, default: []].append((proposition: proposition, instants: instants))
             }
         }
         // Each stage of the entity read in the branch, and the one `stage` names, taking part, and in `role` where one

@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-each-acts.json", "dryRun": true, "status": 0},
+  {"batch": "batch-each-acts-on-who.json", "dryRun": true, "status": 0},
+  {"batch": "batch-each-told-apart.json", "dryRun": true, "status": 0},
+  {"batch": "batch-each-stated.json", "dryRun": true, "status": 0},
+  {"batch": "batch-one-does-not.json", "dryRun": true, "status": 0},
+  {"batch": "batch-acts-and-does-not.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_later", "ev_one", "ev_one_acts", "st_one"]},
+  {"batch": "batch-storm-parts.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dan_acts", "ev_dan_goes", "ev_later", "ev_one", "ev_two", "st_two"]},
+  {"batch": "02-one-acts.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth-known-at-the-well.json", "with": "with-known-at-the-well.json", "status": 0, "answer": "truth-known-at-the-well-answer.json"}
+ ]
+}

@@ -173,7 +173,7 @@ struct StageTimeReader {
         of entity: String,
         stage: String?,
         at node: Int
-    ) -> (readings: [(point: PersonalPoint, line: [String?: Set<StageKey>]?)], agreement: TimeConstraint) {
+    ) -> (readings: [(point: PersonalPoint, line: StageLine?)], agreement: TimeConstraint) {
         let (pick, agreement) = map.pick(of: entity, stage: stage, at: node)
         guard stage == nil, pick.stages.count > 1 else {
             return (readings: lines(of: pick.stages, at: node), agreement: agreement)
@@ -195,7 +195,7 @@ struct StageTimeReader {
     func lines(
         of reference: EventReference,
         at node: Int
-    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+    ) -> [(point: PersonalPoint, line: StageLine?)] {
         let stages = map.stages(meant: reference)
         guard isUnsettled(reference, among: stages, in: map) else { return lines(of: stages, at: node) }
         
@@ -507,7 +507,7 @@ struct StageTimeReader {
                     ends: [.own((readings: [PersonalPoint(node: old, origin: origin)], absent: .never))]
                 )
                 
-                return [(line: StageLine(condition: .always, stages: [:]), held: [aged])]
+                return [(line: StageLine(condition: .always, stages: [:], past: [:]), held: [aged])]
             } failing: { node in
                 DefinitionalForm(aging(proposition, at: StagePoint(node: node, atoms: []), isNegated: true))
             }
@@ -538,7 +538,7 @@ struct StageTimeReader {
     private func lines(
         of stages: [StageKey],
         at node: Int
-    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+    ) -> [(point: PersonalPoint, line: StageLine?)] {
         stages.flatMap { key in
             map.personal(at: node, in: key).flatMap { lines(of: key, reading: $0) }
         }
@@ -549,7 +549,7 @@ struct StageTimeReader {
     private func lines(
         of key: StageKey,
         reading point: PersonalPoint
-    ) -> [(point: PersonalPoint, line: [String?: Set<StageKey>]?)] {
+    ) -> [(point: PersonalPoint, line: StageLine?)] {
         guard let lines = map.lines(of: key) else { return [(point: point, line: nil)] }
         
         return lines.map { line in
@@ -559,7 +559,7 @@ struct StageTimeReader {
                 condition: .all([point.condition, line.condition])
             )
             
-            return (point: read, line: line.stages)
+            return (point: read, line: line)
         }
     }
     

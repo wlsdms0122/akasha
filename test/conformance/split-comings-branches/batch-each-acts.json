@@ -1,0 +1,51 @@
+{
+ "rationale": "In the second course the dan who stayed and the one who came each act on the fire.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_stayed",
+    "summary": "ev_stayed",
+    "time": {
+     "at": {
+      "day": 30
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_dan_born",
+      "of": "ev_fire"
+     }
+    ],
+    "branches": [
+     "br_two"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_came",
+    "summary": "ev_came",
+    "time": {
+     "at": {
+      "day": 31
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_dan_arrives",
+      "of": "ev_fire"
+     }
+    ],
+    "branches": [
+     "br_two"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "one knows the storm on day 20",
+   "proposition": {
+    "knows": {
+     "entity": "dan",
+     "stage": "ev_one",
+     "event": "ev_storm",
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "the other knows it",
+   "proposition": {
+    "knows": {
+     "entity": "dan",
+     "stage": "ev_two",
+     "event": "ev_storm",
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "one believes the king lives",
+   "proposition": {
+    "believes": {
+     "entity": "dan",
+     "stage": "ev_one",
+     "that": {
+      "text": "the king lives"
+     },
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "the other believes it",
+   "proposition": {
+    "believes": {
+     "entity": "dan",
+     "stage": "ev_two",
+     "that": {
+      "text": "the king lives"
+     },
+     "at": "ev_later"
+    }
+   }
+  }
+ ]
+}

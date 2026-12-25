@@ -297,16 +297,26 @@ struct Supervaluation {
         reader.stopping(stop, as: key, in: branch)
     }
     
-    /// Where the histories of `branch` give an instant at which the entity came to know what is known through no
+    /// Where the histories of `branch` give `instant` as one at which the entity came to know what is known through no
     /// recorded way.
-    func coming(to knowledge: Knowledge, by entity: String, in branch: String?) -> TimeConstraint {
-        reader.coming(to: knowledge, by: entity, in: branch)
+    func coming(
+        to knowledge: Knowledge,
+        by entity: String,
+        at instant: UnrecordedInstant,
+        in branch: String?
+    ) -> TimeConstraint {
+        reader.coming(to: knowledge, by: entity, at: instant, in: branch)
     }
     
-    /// Where the histories of `branch` give an instant at which the entity came to believe the proposition through no
-    /// recorded way.
-    func coming(believing proposition: Proposition, by entity: String, in branch: String?) -> TimeConstraint {
-        reader.coming(believing: proposition, by: entity, in: branch)
+    /// Where the histories of `branch` give `instant` as one at which the entity came to believe the proposition
+    /// through no recorded way.
+    func coming(
+        believing proposition: Proposition,
+        by entity: String,
+        at instant: UnrecordedInstant,
+        in branch: String?
+    ) -> TimeConstraint {
+        reader.coming(believing: proposition, by: entity, at: instant, in: branch)
     }
     
     // MARK: - Private

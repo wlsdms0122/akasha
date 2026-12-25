@@ -90,7 +90,7 @@ struct FluentTimeReader {
         )
         var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
-            guard let line, let changes = changes(of: fluent, on: line) else {
+            guard let line, let changes = changes(of: fluent, on: line.stages) else {
                 return (happens: [.unknown], fails: [.unknown])
             }
             
@@ -119,7 +119,7 @@ struct FluentTimeReader {
         
         var result = TimeConstraint.never
         for (reading, line) in lines {
-            guard let line, let changes = changes(of: fluent, on: line) else { return .unknown }
+            guard let line, let changes = changes(of: fluent, on: line.stages) else { return .unknown }
             
             let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
             result = result.or(TimeConstraint(formula: reading.condition).and(value))

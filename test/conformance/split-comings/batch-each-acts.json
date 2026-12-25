@@ -1,0 +1,45 @@
+{
+ "rationale": "Each dan acts on the fall on day 10, and no record says how either knows it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one_acts",
+    "summary": "ev_one_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_one",
+      "of": "ev_fall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two_acts",
+    "summary": "ev_two_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_two",
+      "of": "ev_fall"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "the one who acted knows it",
+   "truth": "true"
+  },
+  {
+   "label": "the other may",
+   "truth": "open"
+  },
+  {
+   "label": "the one knows the storm",
+   "truth": "true"
+  },
+  {
+   "label": "the other knows the storm",
+   "truth": "true"
+  },
+  {
+   "label": "the other believes the king lives",
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "one knows the storm on day 20",
+   "truth": "true"
+  },
+  {
+   "label": "the other knows it",
+   "truth": "true"
+  },
+  {
+   "label": "one believes the king lives",
+   "truth": "true"
+  },
+  {
+   "label": "the other believes it",
+   "truth": "true"
+  }
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "rationale": "Dan goes in on day 5 and comes out twice on day 6; a city falls on day 8 with cat there.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cat",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "dan",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_goes",
+    "summary": "Dan steps into the well",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one",
+    "summary": "One dan climbs out",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_goes"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two",
+    "summary": "Another dan climbs out",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_goes"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "A storm",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "The city falls",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    },
+    "participants": [
+     {
+      "entity": "cat"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "A quiet day",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    }
+   }
+  }
+ ]
+}

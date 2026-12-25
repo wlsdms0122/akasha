@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-each-acts.json", "dryRun": true, "status": 0},
+  {"ask": "truth", "input": "truth-stayed.json", "with": "with-stayed.json", "status": 0, "answer": "truth-stayed-answer.json"}
+ ]
+}

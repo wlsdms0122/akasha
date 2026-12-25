@@ -1,0 +1,28 @@
+{
+ "rationale": "The dan who stayed acts on the fire.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_stayed",
+    "summary": "ev_stayed",
+    "time": {
+     "at": {
+      "day": 30
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_dan_born",
+      "of": "ev_fire"
+     }
+    ],
+    "branches": [
+     "br_two"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "rationale": "Each dan knows the fall and believes the king lives on the quiet day.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one",
+    "holds": {
+     "knows": {
+      "entity": "dan",
+      "stage": "ev_one",
+      "event": "ev_fall",
+      "at": "ev_later"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_two",
+    "holds": {
+     "knows": {
+      "entity": "dan",
+      "stage": "ev_two",
+      "event": "ev_fall",
+      "at": "ev_later"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one_believes",
+    "holds": {
+     "believes": {
+      "entity": "dan",
+      "stage": "ev_one",
+      "that": {
+       "text": "the king lives"
+      },
+      "at": "ev_later"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_two_believes",
+    "holds": {
+     "believes": {
+      "entity": "dan",
+      "stage": "ev_two",
+      "that": {
+       "text": "the king lives"
+      },
+      "at": "ev_later"
+     }
+    }
+   }
+  }
+ ]
+}
