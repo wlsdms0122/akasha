@@ -244,7 +244,7 @@ struct StageMap {
             ).lines
             if let course {
                 linesOfEntity[entity] = course.mapValues { lines in
-                    lines.mapValues { [StageLine(condition: .always, stages: $0)] }
+                    lines.mapValues { [StageLine(condition: .always, stages: $0, past: $0)] }
                 }
             } else {
                 let graph = StageGraph(
@@ -478,6 +478,29 @@ struct StageMap {
                 frame(of: key, in: read) != nil
                     && (!isKnown || held.contains { $0.stages[read]?.contains(key) == true })
             }.map { (branch: read, key: $0) }
+        }
+    }
+    
+    /// Whether two of the entity's lines in `branch` part, as after a split, so that neither of two stages knows what
+    /// the other came to know: neither line holds the other. Lines that are not known are taken as one.
+    func hasPartedLines(of entity: String) -> Bool {
+        var stages: [[(branch: String?, key: StageKey)]] = []
+        for key in stagesOfEntity[entity] ?? [] where frame(of: key, in: branch) != nil {
+            guard let lines = lines(of: key) else { return false }
+            
+            stages += lines.map { line in
+                line.stages.flatMap { branch, keys in keys.map { (branch: branch, key: $0) } }
+            }
+        }
+        func isHeld(
+            _ line: [(branch: String?, key: StageKey)],
+            in other: [(branch: String?, key: StageKey)]
+        ) -> Bool {
+            line.allSatisfy { one in other.contains { $0 == one } }
+        }
+        
+        return stages.indices.contains { index in
+            stages[..<index].contains { !isHeld($0, in: stages[index]) && !isHeld(stages[index], in: $0) }
         }
     }
     
@@ -1196,7 +1219,11 @@ struct StageMap {
                         })
                     }
                     
-                    return StageLine(condition: lines.count == 1 ? .always : .any(ways), stages: line.stages)
+                    return StageLine(
+                        condition: lines.count == 1 ? .always : .any(ways),
+                        stages: line.stages,
+                        past: line.past
+                    )
                 }
             }
         }

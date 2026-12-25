@@ -289,24 +289,34 @@ struct RecordTimeReader {
         }
     }
     
-    /// Where the histories of `branch` give an instant at which the entity came to know what is known through no
-    /// recorded way (`KnowledgeReader.coming(to:by:truth:)`).
-    func coming(to knowledge: Knowledge, by entity: String, in branch: String?) -> TimeConstraint {
+    /// Where the histories of `branch` give `instant` as one at which the entity came to know what is known through no
+    /// recorded way (`KnowledgeReader.coming(to:by:at:truth:)`).
+    func coming(
+        to knowledge: Knowledge,
+        by entity: String,
+        at instant: UnrecordedInstant,
+        in branch: String?
+    ) -> TimeConstraint {
         guard let reader = knowledgeReaders[branch] else { return .unknown }
         guard case let .proposition(proposition) = knowledge else {
-            return map.reading(reader.coming(to: knowledge, by: entity, truth: nil))
+            return map.reading(reader.coming(to: knowledge, by: entity, at: instant, truth: nil))
         }
         
         let holding = self.proposition(proposition, isNegated: false, in: branch)
         let truth = holding.reduce(TimeConstraint.always) { $0.and($1) }
         
-        return map.reading(reader.coming(to: knowledge, by: entity, truth: truth))
+        return map.reading(reader.coming(to: knowledge, by: entity, at: instant, truth: truth))
     }
     
-    /// Where the histories of `branch` give an instant at which the entity came to believe the proposition through no
-    /// recorded way.
-    func coming(believing proposition: Proposition, by entity: String, in branch: String?) -> TimeConstraint {
-        map.reading(knowledgeReaders[branch]?.coming(believing: proposition, by: entity) ?? .unknown)
+    /// Where the histories of `branch` give `instant` as one at which the entity came to believe the proposition
+    /// through no recorded way.
+    func coming(
+        believing proposition: Proposition,
+        by entity: String,
+        at instant: UnrecordedInstant,
+        in branch: String?
+    ) -> TimeConstraint {
+        map.reading(knowledgeReaders[branch]?.coming(believing: proposition, by: entity, at: instant) ?? .unknown)
     }
     
     /// The choices the records read in `branch`.

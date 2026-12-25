@@ -9,9 +9,16 @@
 /// stop is read in is not known.
 struct StageGraph {
     // MARK: - Property
-    /// By branch and then stage, the lines of the stage's reading there, each with the choices that give it: by stop
-    /// with more than one candidate, the stage it belongs to. Absent where they are not known.
-    let lines: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[StageStop: StageKey]])]]]
+    /// A line of a reading (`StageLine`) with the choices that give it: by stop with more than one candidate, the stage
+    /// it belongs to.
+    typealias Line = (
+        stages: [String?: Set<StageKey>],
+        past: [String?: Set<StageKey>],
+        choices: [[StageStop: StageKey]]
+    )
+    
+    /// By branch and then stage, the lines of the stage's reading there. Absent where they are not known.
+    let lines: [String?: [StageKey: [Line]]]
     
     // MARK: - Initializer
     /// `stages` are the entity's stages, `froms` by later stage the stops its start is `from`, `candidates` by
@@ -59,7 +66,7 @@ struct StageGraph {
             }
         }
         
-        var found: [String?: [StageKey: [(stages: [String?: Set<StageKey>], choices: [[StageStop: StageKey]])]]] = [:]
+        var found: [String?: [StageKey: [Line]]] = [:]
         for choice in 0..<count {
             var chosen = candidates.compactMapValues { $0.count == 1 ? $0[0] : nil }
             var way: [StageStop: StageKey] = [:]
@@ -80,10 +87,10 @@ struct StageGraph {
                 guard let line = lines[reading.branch]?[reading.key] else { continue }
                 
                 var given = found[reading.branch]?[reading.key] ?? []
-                if let index = given.firstIndex(where: { $0.stages == line }) {
+                if let index = given.firstIndex(where: { $0.stages == line.stages && $0.past == line.past }) {
                     given[index].choices.append(way)
                 } else {
-                    given.append((stages: line, choices: [way]))
+                    given.append((stages: line.stages, past: line.past, choices: [way]))
                 }
                 found[reading.branch, default: [:]][reading.key] = given
             }
@@ -114,7 +121,7 @@ struct StageGraph {
         of readings: [(branch: String?, key: StageKey)],
         continued: [[(stop: StageStop, branch: String?)]],
         chosen: [StageStop: StageKey]
-    ) -> [String?: [StageKey: [String?: Set<StageKey>]]]? {
+    ) -> [String?: [StageKey: (stages: [String?: Set<StageKey>], past: [String?: Set<StageKey>])]]? {
         var numbers: [String?: [StageKey: Int]] = [:]
         for (index, reading) in readings.enumerated() {
             numbers[reading.branch, default: [:]][reading.key] = index
@@ -154,17 +161,18 @@ struct StageGraph {
         }
         guard placed == readings.count else { return nil }
         
-        var lines: [String?: [StageKey: [String?: Set<StageKey>]]] = [:]
+        var lines: [String?: [StageKey: (stages: [String?: Set<StageKey>], past: [String?: Set<StageKey>])]] = [:]
         for (index, reading) in readings.enumerated() {
-            var line: [String?: Set<StageKey>] = [reading.branch: [reading.key]]
+            var past: [String?: Set<StageKey>] = [reading.branch: [reading.key]]
             for number in ancestors[index] {
-                line[readings[number].branch, default: []].insert(readings[number].key)
+                past[readings[number].branch, default: []].insert(readings[number].key)
             }
+            var line = past
             for (other, found) in ancestors.enumerated()
             where found.contains(index) && readings[other].branch == reading.branch {
                 line[reading.branch, default: []].insert(readings[other].key)
             }
-            lines[reading.branch, default: [:]][reading.key] = line
+            lines[reading.branch, default: [:]][reading.key] = (stages: line, past: past)
         }
         
         return lines

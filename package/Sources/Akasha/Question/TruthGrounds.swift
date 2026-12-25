@@ -23,10 +23,11 @@ struct TruthGrounds {
         #"  {"calendar": <id>, "era"?: <name>} or {"recurrence": <id>}: a calendar's or an era's start, or a "#
             + "recurrence's first point; its range",
         #"  {"length": [<anchor>, <anchor>]}: the time from the first point to the second; its length"#,
-        #"  {"comes": {"entity": <id>, "knows" | "believes": <event id or proposition>}}: whether the entity came "#
-            + "to know or believe it through no recorded way; [<boolean>]",
-        #"  {"came": {"entity": <id>, "knows" | "believes": <event id or proposition>}}: the instant it came to "#
-            + "so; its range, null where it did in no history",
+        #"  {"comes": {"entity": <id>, "stage"?: <id> | null, "knows" | "believes": <event id or proposition>}}: "#
+            + "whether the entity came to know or believe it through no recorded way, or, where two of its stages "
+            + "are not on one line, each stage, with stage; [<boolean>]",
+        #"  {"came": {"entity": <id>, "stage"?: <id> | null, "knows" | "believes": <event id or proposition>}}: "#
+            + "the instant it came to so; its range, null where it did in no history",
         #"  {"position": {"entity": <id>, "stage": <id>, "at": <anchor>}}: where the stage is at the point, where "#
             + "its stays do not decide it; [<place id> | null], null for somewhere no record names",
         #"  {"initial": <fluent without value>}: the fluent's value before its first change; for an attribute "#

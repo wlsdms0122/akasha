@@ -41,7 +41,7 @@ struct LastChangeRule {
         }
         var found: [LastChange] = []
         for (reading, line) in lines {
-            guard let line, let changes = changes(line) else { return nil }
+            guard let line, let changes = changes(line.stages) else { return nil }
             
             for (change, constraints) in cases(at: reading, among: changes) {
                 guard !constraints.contains(where: \.isNever) else { continue }

@@ -212,16 +212,16 @@ struct GroundReader {
             }
             guard let known else { return [] }
             
-            let subject = [member("entity", entity), JSONMember(name: "knows", value: known)]
-            let came = world.supervaluation.coming(to: knowledge, by: entity, in: branch)
+            let subject = comer(entity, at: instant) + [JSONMember(name: "knows", value: known)]
+            let came = world.supervaluation.coming(to: knowledge, by: entity, at: instant, in: branch)
             
             return try coming(subject, at: instant, where: came, over: side, history: history)
             
         case let .believing(entity, proposition, branch, instant):
             guard let believed = written.json(of: proposition) else { return [] }
             
-            let subject = [member("entity", entity), JSONMember(name: "believes", value: believed)]
-            let came = world.supervaluation.coming(believing: proposition, by: entity, in: branch)
+            let subject = comer(entity, at: instant) + [JSONMember(name: "believes", value: believed)]
+            let came = world.supervaluation.coming(believing: proposition, by: entity, at: instant, in: branch)
             
             return try coming(subject, at: instant, where: came, over: side, history: history)
             
@@ -413,6 +413,11 @@ struct GroundReader {
         }
         
         return .array(entries.values)
+    }
+    
+    /// The entity an unrecorded instant is of, with the stage it lies in where each has its own.
+    private func comer(_ entity: String, at instant: UnrecordedInstant) -> [JSONMember] {
+        instant.key.map(stage) ?? [member("entity", entity)]
     }
     
     /// The members naming a stage: its entity, and the event of its start, `null` for a first stage with none.
