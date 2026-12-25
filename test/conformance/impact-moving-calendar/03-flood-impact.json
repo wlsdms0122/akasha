@@ -1,0 +1,157 @@
+{
+  "age": [],
+  "fluent": [],
+  "moved": [
+    {
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": null,
+          "latest": {
+            "day": 20
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      },
+      "id": "ev_crowning",
+      "put": false,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": null,
+          "latest": {
+            "day": 20
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      }
+    },
+    {
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 23
+          },
+          "latest": {
+            "day": 23
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      },
+      "id": "ev_edict",
+      "put": false,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 23
+          },
+          "latest": {
+            "day": 23
+          }
+        },
+        "old": {
+          "earliest": null,
+          "latest": null
+        }
+      }
+    }
+  ],
+  "open": [
+    {
+      "change": "closed",
+      "question": {
+        "event": "ev_edict",
+        "kind": "time"
+      }
+    },
+    {
+      "change": "closed",
+      "question": {
+        "claim": "ev_edict/0",
+        "kind": "claim"
+      }
+    }
+  ],
+  "order": [
+    {
+      "a": "ev_born",
+      "b": "ev_edict",
+      "new": "before",
+      "old": "open"
+    },
+    {
+      "a": "ev_born",
+      "b": "ev_flood",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_crowning",
+      "b": "ev_flood",
+      "new": "before",
+      "old": null
+    },
+    {
+      "a": "ev_edict",
+      "b": "ev_flood",
+      "new": "after",
+      "old": null
+    },
+    {
+      "a": "ev_edict",
+      "b": "ev_harvest",
+      "new": "after",
+      "old": "open"
+    },
+    {
+      "a": "ev_edict",
+      "b": "ev_storm",
+      "new": "after",
+      "old": "open"
+    },
+    {
+      "a": "ev_flood",
+      "b": "ev_harvest",
+      "new": "after",
+      "old": null
+    },
+    {
+      "a": "ev_flood",
+      "b": "ev_storm",
+      "new": "after",
+      "old": null
+    }
+  ],
+  "records": [
+    {
+      "change": "added",
+      "id": "ev_flood",
+      "range": {
+        "earliest": {
+          "day": 21
+        },
+        "latest": {
+          "day": 21
+        }
+      }
+    }
+  ],
+  "truth": [
+    {
+      "claim": "ev_edict/0",
+      "new": "false",
+      "old": "open"
+    }
+  ]
+}

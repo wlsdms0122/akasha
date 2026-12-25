@@ -1,0 +1,200 @@
+{
+ "rationale": "A colony counts its sols from a landing, and a court its days from a crowning, neither dated.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ],
+    "eras": [
+     {
+      "name": "reign",
+      "start": {
+       "after": "ev_crowning"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "col",
+    "units": [
+     {
+      "name": "sol"
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": "ev_landing"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cat",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "ev_landing"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_crowning",
+    "summary": "ev_crowning"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "ev_born",
+    "time": {
+     "at": {
+      "day": 1
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_harvest",
+    "summary": "ev_harvest",
+    "time": {
+     "at": {
+      "calendar": "col",
+      "sol": 5
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "ann",
+      "that": {
+       "when": {
+        "point": {
+         "event": "ev_harvest",
+         "point": "start"
+        },
+        "time": [
+         {
+          "at": {
+           "day": 30
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_edict",
+    "summary": "ev_edict",
+    "time": {
+     "at": {
+      "era": "reign",
+      "day": 4
+     }
+    },
+    "participants": [
+     {
+      "entity": "bob"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "bob",
+      "that": {
+       "when": {
+        "point": {
+         "event": "ev_edict",
+         "point": "start"
+        },
+        "time": [
+         {
+          "at": {
+           "day": 40
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_storm",
+    "summary": "ev_storm",
+    "time": {
+     "at": {
+      "day": 11
+     }
+    },
+    "participants": [
+     {
+      "entity": "cat"
+     }
+    ]
+   }
+  }
+ ]
+}

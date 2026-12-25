@@ -1,0 +1,156 @@
+{
+  "age": [
+    {
+      "entity": "ann",
+      "event": "ev_harvest",
+      "new": {
+        "least": 12,
+        "most": 15
+      },
+      "old": {
+        "least": 0,
+        "most": null
+      },
+      "stage": null
+    }
+  ],
+  "fluent": [],
+  "moved": [
+    {
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 14
+          },
+          "latest": {
+            "day": 16
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1
+          },
+          "latest": null
+        }
+      },
+      "id": "ev_harvest",
+      "put": false,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 14
+          },
+          "latest": {
+            "day": 16
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": 1
+          },
+          "latest": null
+        }
+      }
+    },
+    {
+      "end": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 10
+          },
+          "latest": null
+        },
+        "old": {
+          "earliest": {
+            "day": -4
+          },
+          "latest": null
+        }
+      },
+      "id": "ev_landing",
+      "put": false,
+      "start": {
+        "change": "narrowed",
+        "new": {
+          "earliest": {
+            "day": 10
+          },
+          "latest": {
+            "day": 11
+          }
+        },
+        "old": {
+          "earliest": {
+            "day": -4
+          },
+          "latest": null
+        }
+      }
+    }
+  ],
+  "open": [
+    {
+      "change": "closed",
+      "question": {
+        "event": "ev_harvest",
+        "kind": "time"
+      }
+    },
+    {
+      "change": "closed",
+      "question": {
+        "event": "ev_landing",
+        "kind": "time"
+      }
+    },
+    {
+      "change": "closed",
+      "question": {
+        "claim": "ev_harvest/0",
+        "kind": "claim"
+      }
+    }
+  ],
+  "order": [
+    {
+      "a": "ev_born",
+      "b": "ev_harvest",
+      "new": "before",
+      "old": "open"
+    },
+    {
+      "a": "ev_born",
+      "b": "ev_landing",
+      "new": "before",
+      "old": "open"
+    },
+    {
+      "a": "ev_harvest",
+      "b": "ev_storm",
+      "new": "after",
+      "old": "open"
+    }
+  ],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "changed",
+          "field": "/time"
+        }
+      ],
+      "id": "ev_storm"
+    }
+  ],
+  "truth": [
+    {
+      "claim": "ev_harvest/0",
+      "new": "false",
+      "old": "open"
+    }
+  ]
+}

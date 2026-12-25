@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-storm.json", "status": 0, "impact": "02-storm-impact.json"},
+  {"batch": "03-flood.json", "status": 0, "impact": "03-flood-impact.json"}
+ ]
+}
