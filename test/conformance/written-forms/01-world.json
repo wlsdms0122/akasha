@@ -1,0 +1,180 @@
+{
+ "rationale": "Two records write one belief of ann in two forms, and bob acts twice on one proposition written in two.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "A fair",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hears",
+    "summary": "ev_hears",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "ann",
+      "that": {
+       "fluent": {
+        "kind": "attribute",
+        "entity": "ann",
+        "key": "mood",
+        "value": "calm"
+       },
+       "at": "ev_fair"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hears_again",
+    "summary": "ev_hears_again",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "ann",
+      "that": {
+       "fluent": {
+        "kind": "attribute",
+        "entity": "ann",
+        "key": "mood",
+        "value": "calm"
+       },
+       "at": {
+        "event": "ev_fair",
+        "point": "start"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_acts",
+    "summary": "ev_bob_acts",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "uses": [
+     {
+      "entity": "bob",
+      "that": {
+       "fluent": {
+        "kind": "attribute",
+        "entity": "ann",
+        "key": "mood",
+        "value": "calm"
+       },
+       "at": "ev_fair"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_acts_again",
+    "summary": "ev_bob_acts_again",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "uses": [
+     {
+      "entity": "bob",
+      "that": {
+       "fluent": {
+        "kind": "attribute",
+        "entity": "ann",
+        "key": "mood",
+        "value": "calm"
+       },
+       "at": {
+        "event": "ev_fair",
+        "point": "start"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "A feast",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

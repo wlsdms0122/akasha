@@ -1,0 +1,91 @@
+{
+  "age": [],
+  "fluent": [
+    {
+      "event": "ev_feast",
+      "holds": {
+        "at": "ev_feast",
+        "fluent": {
+          "entity": "ann",
+          "key": "mood",
+          "kind": "attribute",
+          "value": "calm"
+        }
+      },
+      "new": "open",
+      "old": "true"
+    }
+  ],
+  "moved": [],
+  "open": [
+    {
+      "change": "closed",
+      "question": {
+        "by": [
+          "ev_bob_acts",
+          "ev_bob_acts_again"
+        ],
+        "entity": "bob",
+        "kind": "source",
+        "that": {
+          "at": "ev_fair",
+          "fluent": {
+            "entity": "ann",
+            "key": "mood",
+            "kind": "attribute",
+            "value": "calm"
+          }
+        }
+      }
+    },
+    {
+      "change": "opened",
+      "question": {
+        "claim": "ev_hears/0",
+        "kind": "claim"
+      }
+    },
+    {
+      "change": "opened",
+      "question": {
+        "claim": "ev_hears_again/0",
+        "kind": "claim"
+      }
+    }
+  ],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/uses"
+        }
+      ],
+      "id": "ev_bob_acts"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/uses"
+        }
+      ],
+      "id": "ev_bob_acts_again"
+    }
+  ],
+  "truth": [
+    {
+      "claim": "ev_hears/0",
+      "new": "open",
+      "old": "true"
+    },
+    {
+      "claim": "ev_hears_again/0",
+      "new": "open",
+      "old": "true"
+    }
+  ]
+}

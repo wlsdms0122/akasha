@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "open", "input": "open.json", "status": 0, "answer": "open-answer.json"},
+  {"batch": "batch-hears-nothing.json", "dryRun": true, "status": 0, "impact": "impact-hears-nothing.json"},
+  {"batch": "batch-one-acting.json", "dryRun": true, "status": 0, "impact": "impact-one-acting.json"},
+  {"batch": "batch-no-acting.json", "dryRun": true, "status": 0, "impact": "impact-no-acting.json"}
+ ]
+}

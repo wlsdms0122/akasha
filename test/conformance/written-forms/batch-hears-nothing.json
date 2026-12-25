@@ -1,0 +1,31 @@
+{
+ "rationale": "Ann hears nothing of it in either event.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hears",
+    "summary": "ev_hears",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hears_again",
+    "summary": "ev_hears_again",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    }
+   }
+  }
+ ]
+}
