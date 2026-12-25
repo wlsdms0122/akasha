@@ -481,6 +481,11 @@ struct StageMap {
         }
     }
     
+    /// The branches in which the line begins, those of its readings before the reading and its own that continue none.
+    func beginningBranches(of line: StageLine) -> [String?] {
+        branches.filter { line.past[$0]?.contains { froms[$0] == nil } == true }
+    }
+    
     /// The entity's stages read in `branch`, in order.
     func readings(of entity: String) -> [StageKey] {
         (stagesOfEntity[entity] ?? []).filter { frame(of: $0, in: branch) != nil }
