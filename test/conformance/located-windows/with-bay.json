@@ -1,0 +1,26 @@
+{
+ "rationale": "The harbour is a floating one, and is towed into the bay on the seventh day.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bay",
+    "summary": "ev_bay",
+    "time": {
+     "at": {
+      "week": 1,
+      "day": 7
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "harbour",
+      "place": "bay"
+     }
+    ]
+   }
+  }
+ ]
+}

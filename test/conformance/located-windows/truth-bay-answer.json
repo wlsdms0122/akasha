@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "in the bay on the sixth day of some week",
+   "truth": "open"
+  },
+  {
+   "label": "in the bay on the first day of some week",
+   "truth": "true"
+  }
+ ]
+}

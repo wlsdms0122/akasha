@@ -727,9 +727,8 @@ struct WhereaboutsReader {
     
     /// Where `place` contains the chain's last place at no instant the window shares with each stay of the chain: it
     /// does where it contains `mover`, the first mover that place's climb meets. Each stay of `mover` at a place
-    /// `place` may contain extends the chain, which misses where two of its intervals are apart (one-dimensional
-    /// Helly), and the mover's position fails at each instant its stage holds, a rule of the book. `missed` is where
-    /// the chain so far misses.
+    /// `place` may contain extends the chain, and the mover's position fails at each instant its stage holds, a rule of
+    /// the book. `missed` is where the chain so far misses.
     private func chained(
         _ place: String,
         over window: StageWindow,
@@ -748,7 +747,9 @@ struct WhereaboutsReader {
                 constraints += outside.definitions
                 var apart = missed.or(meaning(stay, key, isNegated: true)).or(outside.constraint)
                 for link in chain {
-                    apart = apart.or(link.interval.misses(stay.interval))
+                    let shared = misses(window, sharedBy: link, stay)
+                    constraints += shared.definitions
+                    apart = apart.or(shared.constraint)
                 }
                 guard
                     stay.place != key.entity,
@@ -1248,6 +1249,25 @@ struct WhereaboutsReader {
     /// Where no instant of the window lies in the stay.
     private func misses(_ window: StageWindow, _ stay: Whereabout) -> DefinitionalForm {
         window.misses(stay.interval, reader: reader)
+    }
+    
+    /// Where the two stays are apart, or no instant of the window lies from the start of one to the end of the other.
+    /// The instants the stays of a chain share, from the latest start to the earliest end, are one such stretch and lie
+    /// in each, so the window misses them exactly where it misses one. A window of one interval need only miss a stay,
+    /// or two stays be apart (one-dimensional Helly).
+    private func misses(
+        _ window: StageWindow,
+        sharedBy first: Whereabout,
+        _ second: Whereabout
+    ) -> DefinitionalForm {
+        let apart = DefinitionalForm(first.interval.misses(second.interval))
+        guard !window.isInterval else { return apart }
+        
+        return [(first, second), (second, first)].reduce(apart) { result, stays in
+            let stretch = StayInterval(from: stays.0.interval.from, ending: stays.1.interval.ending)
+            
+            return result.or(window.misses(stretch, reader: reader))
+        }
     }
     
     /// Where `node` lies nearer to the stay than the travel time between its place and `place`, a trip from `node` to

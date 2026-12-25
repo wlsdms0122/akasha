@@ -1,0 +1,25 @@
+{
+ "rationale": "Mara was never in the harbour on the second day of a week.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_never",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "mara",
+       "place": "harbour",
+       "at": {
+        "at": {
+         "day": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
