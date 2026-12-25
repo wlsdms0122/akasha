@@ -975,14 +975,14 @@ struct StageTimeReader {
         var guards: [TimeFormula] = []
         var bodies: [[TimeAtom]] = []
         for key in pick.stages {
+            guard let origin = map.frames[key]?.origin else { continue }
+            
             let holding = meaning(key, by: pick, at: point.node).map { TimeFormula.atom($0) }
-            for (index, personal) in map.personal(at: point.node, in: key).enumerated() {
-                let aged = aging(key, at: personal, value, count)
-                if index == 0 {
-                    definitions += aged.definitions
-                }
+            let held = reader.ageBase(of: origin, counted: count)
+            definitions += held?.atoms ?? []
+            for personal in map.personal(at: point.node, in: key) {
                 guards.append(.all(holding + [personal.condition]))
-                bodies.append(aged.atoms)
+                bodies.append(aging(from: origin, held: held, at: personal, value, count))
             }
         }
         let picked = picking(
@@ -1023,22 +1023,19 @@ struct StageTimeReader {
         return result
     }
     
-    /// The stage is `value` at the personal point as `count` counts it: its personal time is from `value` less the
-    /// first age lengths after the base, read from the stage's origin, up to, not including, one more, and, where the
-    /// base is the start of a granule holding the origin, not below 0. `definitions` place the base, and hold whether
-    /// or not the age does.
+    /// Where the stage of personal origin `origin` is `value` at the personal point as `count` counts it: its personal
+    /// time is from `value` less the first age lengths after the base, read from the origin, up to, not including, one
+    /// more, and, where the base is `held`, the granule holding the origin, not below 0.
     private func aging(
-        _ key: StageKey,
+        from origin: Int,
+        held: HeldGranule?,
         at point: PersonalPoint,
         _ value: Int,
         _ count: AgeCount
-    ) -> (atoms: [TimeAtom], definitions: [TimeAtom]) {
-        guard let origin = map.frames[key]?.origin else { return (atoms: [.unknown], definitions: []) }
+    ) -> [TimeAtom] {
+        guard let distances = count.distances(at: BigInteger(value)) else { return [.never] }
         
         let node = point.node
-        guard let distances = count.distances(at: BigInteger(value)) else { return (atoms: [.never], definitions: []) }
-        
-        let held = reader.ageBase(of: origin, counted: count)
         let base = held?.start ?? origin
         var atoms: [TimeAtom]
         if point.origin == origin {
@@ -1067,7 +1064,7 @@ struct StageTimeReader {
             atoms.append(.difference(from: node, to: point.origin, most: Bound(0)))
         }
         
-        return (atoms: atoms, definitions: held?.atoms ?? [])
+        return atoms
     }
     
     /// Personal time at `to` less that at `from`, each in a stage holding its point, lasts as long as the span: a
