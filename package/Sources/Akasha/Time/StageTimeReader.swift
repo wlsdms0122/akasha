@@ -213,20 +213,20 @@ struct StageTimeReader {
     }
     
     /// The personal times the reference may read at `node` on `line`, once for each branch its event holds in where a
-    /// stage it may mean is on the line, as the change counts in each of those readings; with where it is absent from
-    /// them: where the history picks among its stages, as `meanings(of:holding:at:in:)` gives in that branch, absent
-    /// where the pick is off the line there. `nil` where it means no stage.
+    /// stage it may mean is on the line, with that branch, as the change counts in each of those readings; and with
+    /// where it is absent from them: where the history picks among its stages, as `meanings(of:holding:at:in:)` gives
+    /// in that branch, absent where the pick is off the line there. `nil` where it means no stage.
     func readings(
         of reference: EventReference,
         at node: Int,
         on line: [String?: Set<StageKey>]
-    ) -> [(readings: [PersonalPoint], absent: TimeConstraint)]? {
+    ) -> [(branch: String?, readings: [PersonalPoint], absent: TimeConstraint)]? {
         let stages = map.stages(meant: reference)
         guard !stages.isEmpty else { return nil }
         
         let pick = map.pick(by: reference)
         let holding = { (key: StageKey) in map.holding(key, over: reference) }
-        var reads: [(readings: [PersonalPoint], absent: TimeConstraint)] = []
+        var reads: [(branch: String?, readings: [PersonalPoint], absent: TimeConstraint)] = []
         for branch in map.branches(of: reference.event) {
             let reading = map.reading(in: branch)
             let isUnsettled = isUnsettled(reference, among: stages, in: reading)
@@ -236,7 +236,8 @@ struct StageTimeReader {
             }
             guard !keys.isEmpty else { continue }
             guard isUnsettled else {
-                reads.append((readings: keys.flatMap { reading.personal(at: node, in: $0) }, absent: .never))
+                let readings = keys.flatMap { reading.personal(at: node, in: $0) }
+                reads.append((branch: branch, readings: readings, absent: .never))
                 continue
             }
             
@@ -250,7 +251,7 @@ struct StageTimeReader {
             )
             let readings = meanings.filter { keys.contains($0.key) }.map(\.point)
             let off = meanings.filter { !keys.contains($0.key) }.map(\.point.condition)
-            reads.append((readings: readings, absent: TimeConstraint(formula: .any(off))))
+            reads.append((branch: branch, readings: readings, absent: TimeConstraint(formula: .any(off))))
         }
         
         return reads

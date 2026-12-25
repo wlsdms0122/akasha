@@ -22,6 +22,7 @@ struct KnowledgeReader {
     private let reader: TimeFormReader
     private let whereabouts: WhereaboutsReader
     private let containment: PlaceContainment
+    private let order: TellingOrder
     
     // MARK: - Initializer
     init(
@@ -32,7 +33,8 @@ struct KnowledgeReader {
         table: PointTable,
         reader: TimeFormReader,
         whereabouts: WhereaboutsReader,
-        containment: PlaceContainment
+        containment: PlaceContainment,
+        order: TellingOrder
     ) {
         var events: [(id: String, event: Event)] = []
         var written: [String: JSONObject] = [:]
@@ -54,6 +56,7 @@ struct KnowledgeReader {
         self.reader = reader
         self.whereabouts = whereabouts
         self.containment = containment
+        self.order = order
     }
     
     // MARK: - Public
@@ -61,29 +64,37 @@ struct KnowledgeReader {
     /// the event it names, or of each event the proposition names, but one with `way`, an explained learning, and one
     /// with `from`, which is held through the teller instead. An event selector picks only events that start no later
     /// than that end. Each `tells` or `uses` way of the event is held to the coming to know it rests on (`resting`),
-    /// with the definitions its points read (`points(of:by:on:definitions:)`).
+    /// one with a `KnowingSupport` through its instant, with the definitions its points read.
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
         let start = table.node(.event(id, .start))
         let end = table.node(.event(id, .end))
         var known: [String] = []
-        var ways: [(reference: EventReference, knowledge: Knowledge)] = []
-        func append(_ entity: String, stage: String?, field: JSONPointer, knowledge: Knowledge) {
+        var ways: [(reference: EventReference, knowledge: Knowledge, rank: TellingRank?)] = []
+        func append(
+            _ entity: String,
+            stage: String?,
+            field: JSONPointer,
+            knowledge: Knowledge,
+            rank: TellingRank? = nil
+        ) {
             let reference = EventReference(entity: entity, stage: stage, event: id, field: field, from: start, to: end)
-            ways.append((reference: reference, knowledge: knowledge))
+            ways.append((reference: reference, knowledge: knowledge, rank: rank))
         }
         for (index, effect) in (event.effects ?? []).enumerated() {
             let field = JSONPointer().appending("effects").appending(index).appending("from")
+            let rank = order.rank(of: id, effect: index, in: map.branch)
             switch effect {
             case let .learns(_, _, .event(learned), from, way, false, _):
                 if let from {
-                    append(from.entity, stage: from.stage, field: field, knowledge: .event(learned))
+                    append(from.entity, stage: from.stage, field: field, knowledge: .event(learned), rank: rank)
                 } else if way == nil {
                     known.append(learned)
                 }
                 
             case let .learns(_, _, .proposition(proposition), from, way, false, _):
                 if let from {
-                    append(from.entity, stage: from.stage, field: field, knowledge: .proposition(proposition))
+                    let knowledge = Knowledge.proposition(proposition)
+                    append(from.entity, stage: from.stage, field: field, knowledge: knowledge, rank: rank)
                 } else if way == nil {
                     known += named(by: proposition)
                 }
@@ -104,11 +115,40 @@ struct KnowledgeReader {
         var definitions: [TimeConstraint] = []
         let rested = ways.map { way in
             let lines = stageReader.lines(of: way.reference, at: start)
+            guard let rank = way.rank, let support = rank.support, !lines.isEmpty else {
+                return resting(
+                    of: way.knowledge,
+                    by: way.reference.entity,
+                    lines: lines,
+                    rank: way.rank?.node,
+                    definitions: &definitions
+                )
+            }
             
-            return resting(of: way.knowledge, by: way.reference.entity, lines: lines, definitions: &definitions)
+            let instants = map.personal(at: support.instant, in: support.stage)
+            let supported = resting(
+                of: way.knowledge,
+                by: way.reference.entity,
+                lines: instants.map { (point: $0, line: map.lines(of: support.stage)?.first) },
+                rank: support.rank,
+                definitions: &definitions
+            )
+            let isAfter = lines.reduce(TimeConstraint.never) { result, line in
+                instants.reduce(result) { $0.or(compare($1, line.point, isStrict: false)) }
+            }
+            
+            return isAfter.and(isBefore(support.rank, rank.node)).and(supported)
         }
         
-        return bounds + rested + definitions
+        // The nodes of an order stand for no choice of a history: each is one the network defines.
+        let ordered = ways.compactMap(\.rank).map { rank in
+            TimeConstraint(
+                formula: .atom(.difference(from: rank.node, to: 0, most: Bound(0))),
+                defined: [rank.node] + (rank.support.map { [$0.instant, $0.rank] } ?? [])
+            )
+        }
+        
+        return bounds + rested + ordered + definitions
     }
     
     /// The propositions the event asserts as a statement does: that of each `learns` effect without `ends`, and of each
@@ -887,38 +927,64 @@ struct KnowledgeReader {
     }
     
     /// Where a `tells` or `uses` way at one of `lines` rests on a coming to know: a start or stop of the entity knowing
-    /// it is given on the way's line at or before the way, or, before the first change, the instant lies in a reading
-    /// of the line that holds it, at or before the way and not before the start of any event the known names. Knowing a
-    /// `did` rests on coming to know it or its event, as knowing an event is knowing each `did` of it that is true, and
-    /// the way asserts this one.
+    /// it is given on the way's line at or before the way, or an unrecorded instant lies in a reading of the line that
+    /// holds it, at or before the way and not before the start of any event the known names. Knowing a `did` rests on
+    /// coming to know it or its event, as knowing an event is knowing each `did` of it that is true, and the way
+    /// asserts this one. `rank` is that of the telling a `tells` way tells in, or of its shared support.
     private func resting(
         of knowledge: Knowledge,
         by entity: String,
         lines: [(point: PersonalPoint, line: StageLine?)],
+        rank: Int?,
         definitions: inout [TimeConstraint]
     ) -> TimeConstraint {
         switch knowledge {
         case let .event(event):
-            return resting(of: knowledge, named: [event], by: entity, lines: lines, definitions: &definitions)
+            return resting(
+                of: knowledge,
+                named: [event],
+                by: entity,
+                lines: lines,
+                rank: rank,
+                definitions: &definitions
+            )
             
         case let .proposition(proposition):
             let names = named(by: proposition)
-            let own = resting(of: knowledge, named: names, by: entity, lines: lines, definitions: &definitions)
+            let own = resting(
+                of: knowledge,
+                named: names,
+                by: entity,
+                lines: lines,
+                rank: rank,
+                definitions: &definitions
+            )
             guard case let .did(_, _, event, _) = proposition else { return own }
             
-            let known = resting(of: .event(event), named: [event], by: entity, lines: lines, definitions: &definitions)
+            // Tellings of the event rest on none of the proposition, so the two leave no ring between them.
+            let known = resting(
+                of: .event(event),
+                named: [event],
+                by: entity,
+                lines: lines,
+                rank: nil,
+                definitions: &definitions
+            )
             
             return own.or(known)
         }
     }
     
     /// Where the way rests on coming to know `knowledge`, which is not before the start of any event in `named`;
-    /// `unknown` where it is not read.
+    /// `unknown` where it is not read. A telling of `rank` rests on being told only by an earlier telling or by one
+    /// that ends at or after each such start (`earlier`). The instant counts after the first change, too, where it
+    /// changes no knowing, as coming to know again may go unrecorded.
     private func resting(
         of knowledge: Knowledge,
         named: [String],
         by entity: String,
         lines: [(point: PersonalPoint, line: StageLine?)],
+        rank: Int?,
         definitions: inout [TimeConstraint]
     ) -> TimeConstraint {
         guard !lines.isEmpty else { return .unknown }
@@ -934,8 +1000,9 @@ struct KnowledgeReader {
             }
             
             for change in points where change.kind != .way {
+                let given = change.given.and(earlier(change, than: rank, named: named))
                 for reading in change.readings {
-                    result = result.or(change.given.and(compare(reading, way, isStrict: false)))
+                    result = result.or(given.and(compare(reading, way, isStrict: false)))
                 }
             }
             for (coming, instants) in self.comings(comings, of: entity, on: line) {
@@ -947,6 +1014,23 @@ struct KnowledgeReader {
         }
         
         return result
+    }
+    
+    /// Where the change may be what a telling of `rank` rests on: where the telling that makes it is earlier, or ends
+    /// no earlier than the start of each event in `named`; always, where either has no rank.
+    private func earlier(_ change: KnowingPoint, than rank: Int?, named: [String]) -> TimeConstraint {
+        guard let rank, let told = change.rank, let source = change.source else { return .always }
+        
+        let end = table.node(.event(source.id, .end))
+        let isPast = TimeConstraint(named.map { event in
+            .difference(from: end, to: table.node(.event(event, .start)), most: Bound(0))
+        })
+        
+        return told == rank ? isPast : isPast.or(isBefore(told, rank))
+    }
+    
+    private func isBefore(_ first: Int, _ second: Int) -> TimeConstraint {
+        TimeConstraint([.difference(from: second, to: first, most: Bound(0, isStrict: true))])
     }
     
     /// Where the entity knows at `point`, read on `line`, or where it does not when negated; `nil` where it is not
@@ -1119,6 +1203,7 @@ struct KnowledgeReader {
             given: DefinitionalForm = DefinitionalForm(.always),
             absent: DefinitionalForm = DefinitionalForm(.never),
             source: RecordValue? = nil,
+            telling: (event: String, effect: Int)? = nil,
             lapse: (node: Int, lasts: RecordValue)? = nil
         ) -> Bool {
             guard let reads = stageReader.readings(of: reference, at: node, on: line) else { return false }
@@ -1131,6 +1216,7 @@ struct KnowledgeReader {
                     given: given.constraint,
                     absent: absent.constraint.or(read.absent),
                     source: source,
+                    rank: telling.flatMap { order.rank(of: $0.event, effect: $0.effect, in: read.branch)?.node },
                     lapse: lapse
                 ))
             }
@@ -1206,6 +1292,7 @@ struct KnowledgeReader {
                             given: picked.given,
                             absent: picked.absent,
                             source: source,
+                            telling: (event: id, effect: index),
                             lapse: lapse(of: source, effect: index, lasts: lasts)
                         )
                     else {

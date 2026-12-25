@@ -55,6 +55,7 @@ struct RecordTimeReader {
         var whereaboutsReaders: [String?: WhereaboutsReader] = [:]
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
         let book = PositionBook(choices: choices, table: table, containment: containment)
+        let order = TellingOrder(canon: canon, map: map, table: table)
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
             let branchChoices = choices.reading(in: branch)
@@ -103,7 +104,8 @@ struct RecordTimeReader {
                 table: table,
                 reader: reader,
                 whereabouts: whereaboutsReader,
-                containment: containment
+                containment: containment,
+                order: order
             )
         }
         
