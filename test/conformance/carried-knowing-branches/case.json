@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-second.json", "status": 0, "answer": "truth-second-answer.json"},
+  {"ask": "truth", "input": "truth-wake.json", "status": 0, "answer": "truth-wake-answer.json"},
+  {"ask": "truth", "input": "truth-wake.json", "with": "with-unaware.json", "status": 0, "answer": "truth-wake-unaware-answer.json"},
+  {"ask": "truth", "input": "truth-song.json", "status": 0, "answer": "truth-song-answer.json"},
+  {"ask": "truth", "input": "truth-song-in.json", "status": 0, "answer": "truth-song-answer.json"},
+  {"ask": "truth", "input": "truth-hall.json", "with": "with-hall.json", "status": 0, "answer": "truth-hall-answer.json"},
+  {"ask": "truth", "input": "truth-gate.json", "with": "with-gate.json", "status": 0, "answer": "truth-gate-answer.json"},
+  {"batch": "with-early-act.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_act", "ev_gate"]},
+  {"batch": "with-known.json", "dryRun": true, "status": 0},
+  {"batch": "with-unknown.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrives", "ev_later", "ev_leaves", "ev_mourns", "st_second"]}
+ ]
+}

@@ -1,0 +1,312 @@
+{
+ "rationale": "Ann acts on a funeral of the first loop with no record of how she knew, and crosses to the second.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bea",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "ev_born",
+    "time": {
+     "at": {
+      "day": 1
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann"
+     }
+    ],
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_funeral",
+    "summary": "ev_funeral",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_feast",
+    "summary": "ev_feast",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_flood",
+    "summary": "ev_flood",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake",
+    "summary": "ev_wake",
+    "time": {
+     "at": {
+      "day": 2
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_mourns",
+    "summary": "ev_mourns",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "uses": [
+     {
+      "entity": "ann",
+      "of": "ev_funeral"
+     },
+     {
+      "entity": "ann",
+      "of": "ev_flood"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forgets",
+    "summary": "ev_forgets",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_flood",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leaves",
+    "summary": "ev_leaves",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrives",
+    "summary": "ev_arrives",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "ev_later",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_feast",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_feast",
+      "at": {
+       "event": "ev_leaves",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_said",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "believes": {
+      "entity": "ann",
+      "that": {
+       "text": "The river took him.",
+       "truth": false
+      },
+      "at": {
+       "event": "ev_leaves",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

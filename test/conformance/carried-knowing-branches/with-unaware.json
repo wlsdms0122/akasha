@@ -1,0 +1,27 @@
+{
+ "rationale": "Nobody told Ann of the wake as she mourned.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_wake",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ann",
+       "event": "ev_wake",
+       "at": {
+        "event": "ev_mourns",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

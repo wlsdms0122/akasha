@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "label": "x",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "branch": "h0",
+       "present": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": null
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": [
+       false
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "branch": "h0",
+       "present": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 2
+       },
+       "latest": {
+        "day": 3
+       }
+      }
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

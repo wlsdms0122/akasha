@@ -1,0 +1,20 @@
+{
+ "branch": "h1",
+ "grounds": true,
+ "items": [
+  {
+   "label": "the wake",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "event": "ev_wake",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "items": [
+  {
+   "label": "x",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "branch": "h0",
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       null
+      ]
+     },
+     {
+      "of": {
+       "branch": "h0",
+       "present": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 3
+       },
+       "latest": {
+        "day": 3
+       }
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "branch": "h0",
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "hall",
+       null
+      ]
+     },
+     {
+      "of": {
+       "branch": "h0",
+       "present": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 2
+       },
+       "latest": {
+        "day": 3
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

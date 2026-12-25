@@ -1,0 +1,105 @@
+{
+ "items": [
+  {
+   "label": "x",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": "ev_party"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 4
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "did": {
+          "entity": "bea",
+          "event": "ev_party"
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 4
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": "ev_party"
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 2
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "did": {
+          "entity": "bea",
+          "event": "ev_party"
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 6
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bea",
+        "stage": null,
+        "event": "ev_party"
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

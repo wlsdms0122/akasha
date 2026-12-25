@@ -1,0 +1,104 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "the funeral she acted on",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "event": "ev_funeral",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the feast she was said to know of",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "event": "ev_feast",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "what she was said to believe",
+   "proposition": {
+    "believes": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "that": {
+      "text": "The river took him.",
+      "truth": false
+     },
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the flood she forgot",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "event": "ev_flood",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the wake nothing is said of",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "event": "ev_wake",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bea, who never crossed, the funeral",
+   "proposition": {
+    "knows": {
+     "entity": "bea",
+     "event": "ev_funeral",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bea, the feast",
+   "proposition": {
+    "knows": {
+     "entity": "bea",
+     "event": "ev_feast",
+     "at": {
+      "event": "ev_later",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

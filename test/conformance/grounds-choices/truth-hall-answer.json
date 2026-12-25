@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "label": "x",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "branch": "h0",
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "branch": "h0",
+       "position": {
+        "entity": "bea",
+        "stage": null,
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "hall"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
