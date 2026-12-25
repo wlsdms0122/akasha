@@ -56,16 +56,15 @@ struct FluentReader {
                 }
                 guard reading.contains(where: { $0 != nil }) else { continue }
                 
-                var read: Set<String> = []
                 for entity in participants(of: event) {
+                    var read: [FluentTopic] = []
                     let held = worlds.indices.flatMap { index in
                         ownBranches[index].flatMap { topics[index][$0]?[entity] } ?? []
                     }
-                    for topic in held where isRead(topic, at: event) {
+                    for topic in held where isRead(topic, at: event) && !read.contains(topic) {
+                        read.append(topic)
                         let holds = topic.json(of: entity, at: event)
                         let key = writer.write(holds)
-                        guard read.insert(key).inserted else { continue }
-                        
                         let proposition = topic.proposition(of: entity, at: event)
                         var sides: [Truth?] = []
                         for (index, ownBranch) in reading.enumerated() {
