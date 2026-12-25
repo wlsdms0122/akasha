@@ -505,9 +505,8 @@ struct WhereaboutsReader {
     
     /// The constraints that place the nodes at which the lasting stays of places begin and end, in the branch read
     /// (`StayTable`), for each the event gives, and each a `within` gives that the event may begin or end. A stay
-    /// begins at the later of its own start and that of its place's stage. It ends at the earliest start, at or after
-    /// its own start, of another event with a `location` effect for its stage, the end of its stage or that of its
-    /// place's, or lasts past every instant where it has none.
+    /// begins at the later of its own start and that of its place's stage, and ends as `ends(of:at:by:_:_:)` gives, or
+    /// lasts past every instant.
     func bounds(at event: String) -> [TimeConstraint] {
         var constraints: [TimeConstraint] = []
         for entity in stays.movers(boundedBy: event).sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
@@ -1172,8 +1171,10 @@ struct WhereaboutsReader {
         return (before: before, after: after)
     }
     
-    /// The lasting stay ends at the start of one of the moves that may end it, at or after its own start, at one of
-    /// `stops` or past every instant; and it ends at or before each of them, a move before its own start left out.
+    /// The lasting stay ends where one of the moves that may end it begins to run from the stay's own start on, at the
+    /// move's start or, where the move runs already, at its own; at one of `stops`; or past every instant. And it ends
+    /// at or before each of them. A move that ends as the stay starts may end it only where it follows the stay's own
+    /// event, beginning as that ends after some time, and always where no event gives the stay.
     private func ends(
         of stay: Whereabout,
         at ending: StayEnding,
@@ -1194,11 +1195,25 @@ struct WhereaboutsReader {
         var constraints: [TimeConstraint] = []
         for move in moves {
             let start = table.node(.event(move.event, .start))
-            let isAfter = TimeConstraint(stay.start.map { [.difference(from: start, to: $0, most: Bound(0))] } ?? [])
             let meant = stageReader.meaning(key, by: move, isHeld: true, isNegated: false)
             let unmeant = stageReader.meaning(key, by: move, isHeld: true, isNegated: true)
-            earliest = earliest.or(lies(at: start).and(isAfter).and(meant))
-            constraints.append(unmeant.or(isAfter.negation()).or(isBounded(by: start)))
+            guard let own = stay.start else {
+                earliest = earliest.or(lies(at: start).and(meant))
+                constraints.append(unmeant.or(isBounded(by: start)))
+                continue
+            }
+            
+            let end = table.node(.event(move.event, .end))
+            let isAfter = TimeConstraint([.difference(from: start, to: own, most: Bound(0))])
+            var mayEnd = TimeConstraint.always
+            if let giver = stay.event.map({ table.node(.event($0, .start)) }) {
+                let hasLength = TimeConstraint([.difference(from: own, to: giver, most: Bound(0, isStrict: true))])
+                mayEnd = TimeConstraint([.difference(from: end, to: own, most: Bound(0, isStrict: true))])
+                    .or(isAfter.and(hasLength))
+            }
+            let begun = lies(at: start).and(isAfter).or(lies(at: own).and(isAfter.negation()))
+            earliest = earliest.or(begun.and(mayEnd).and(meant))
+            constraints.append(unmeant.or(mayEnd.negation()).or(isBounded(by: start)).or(isBounded(by: own)))
         }
         for stop in stops {
             let lying = map.lying(stop)
