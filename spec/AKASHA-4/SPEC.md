@@ -70,13 +70,13 @@ In a world with branches ([AKASHA-9](../AKASHA-9/SPEC.md)), the ways and stops o
 
 Knowing is a fluent of *x* and *e*, held by the rule [AKASHA-5](../AKASHA-5/SPEC.md#fluents) gives fluents, in *x*'s personal order: *at or before* and *after* below compare personal times, of each way and stop in the stage it counts in, and of an instant *t* in the stage the reference to *x* means there. So a later stage knows what an earlier stage came to know, whatever their order in world time. Its **changes** are recorded: the point of each source of *x* knowing *e* is a start, and each stop of *x* knowing *e* is a stop. No change is assumed: without a recorded stop or a lapse, knowing goes on, and coming to know it again is another source.
 
-Before the first change, a history gives the value ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): one instant, in a stage of *x* that holds it, at which *x* came to know *e* through no recorded way, or none, and it gives one where a `tells` or `uses` way of *x* knowing *e* lies before the first change. In a branch *e* does not hold in, it gives none. The instant is not before the start of *e* in world time, and not after the point of any such way.
+Before the first change, a history gives the value ([AKASHA-2](../AKASHA-2/SPEC.md#truth)): for each stage of *x*, one instant the stage holds at which *x* came to know *e* there through no recorded way, or none. Where a `tells` or `uses` way of *x* knowing *e* lies before the first change, it gives one at or before the way, in the way's stage or an earlier one. In a branch *e* does not hold in, it gives none. No such instant is before the start of *e* in world time.
 
 In one history, `{"knows": {"entity": x, "event": e, "at": a}}` at an instant *t* is
 
 - `true` when *x* has a start at or before *t*, and no stop after that start and at or before *t*;
 - `false` when *x* has a stop at or before *t*, and no start after that stop and at or before *t*;
-- otherwise, where *x* has no change at or before *t*, `true` when the instant the history gives, in its stage, is at or before *t*, and `false` when it is after *t* or there is none.
+- otherwise, where *x* has no change at or before *t*, `true` when an instant the history gives, in its stage, is at or before *t*, and `false` when there is none. After a split an instant counts for its own stage and those after it alone: what a stage knew at its stop it knew before the split, whatever either body comes to know as it starts.
 
 A start and a stop at the same personal time leave it stopped.
 
@@ -84,9 +84,9 @@ Where *a* is an anchor, *t* is its point. Where *a* is a time, the proposition t
 
 So a statement that *x* knows *e* leaves only the histories in which *x* knows *e* at its point, whether a way is recorded or not, and a statement `not knows` only those in which *x* does not ([AKASHA-2](../AKASHA-2/SPEC.md)): where its `at` is an anchor, every source of *x* knowing *e* whose point is at or before that anchor's point then has a stop of *x* knowing *e* at or after its point and at or before the anchor's point, and so does every `tells` or `uses` way that lies before the first change and at or before that point. A statement that *x* does not know an event *x* surely came to know, with no stop between, leaves no history.
 
-Knowing a proposition *p* is a fluent of *x* and *p* beside the knowing of events, held by the same rule in *x*'s personal order. Its changes are recorded: the point of each `learns` way of *x* knowing *p* is a start, and each stop of *x* knowing *p* is a stop. Before the first change, a history gives one instant, in a stage of *x* that holds it, at which *x* came to know *p* through no recorded way, or none, and it gives one where a `tells` or `uses` way of *x* knowing *p* lies before the first change. It gives none where *p* is `false` in that history. The instant is not before the start of any event *p* names in world time, and not after the point of any such way.
+Knowing a proposition *p* is a fluent of *x* and *p* beside the knowing of events, held by the same rule in *x*'s personal order. Its changes are recorded: the point of each `learns` way of *x* knowing *p* is a start, and each stop of *x* knowing *p* is a stop. Before the first change, a history gives for each stage of *x* one instant the stage holds at which *x* came to know *p* there through no recorded way, or none, and one at or before each `tells` or `uses` way of *x* knowing *p* that lies before the first change, as for an event. It gives none where *p* is `false` in that history. No such instant is before the start of any event *p* names in world time.
 
-In one history, `{"knows": {"entity": x, "that": p, "at": a}}` at an instant *t* is `true` when *p* is `true` and either *x* knows at *t* an event of which *p* is a `did`, or the fluent of *x* and *p*, read by the three clauses above with its own changes and instant, is `true` at *t*. Otherwise it is `false`. *a* is read as for an event. So a statement `not knows` that *p* leaves only the histories in which *x* does not know *p* at its point, and so, where *p* is `true`, does not know there the event *p* is a `did` of.
+In one history, `{"knows": {"entity": x, "that": p, "at": a}}` at an instant *t* is `true` when *p* is `true` and either *x* knows at *t* an event of which *p* is a `did`, or the fluent of *x* and *p*, read by the three clauses above with its own changes and instants, is `true` at *t*. Otherwise it is `false`. *a* is read as for an event. So a statement `not knows` that *p* leaves only the histories in which *x* does not know *p* at its point, and so, where *p* is `true`, does not know there the event *p* is a `did` of.
 
 ### Open questions
 
@@ -132,6 +132,8 @@ Truth across histories, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md
 **Note.** Whether a character recognised someone or knows a person by face has no form yet. Round 6 recorded Bas as concerned but not present to avoid saying he knew he was seen, and Iska's recognising him as acting on a wanted poster she saw.
 
 **Note.** A `tells` or `uses` way after a stop, with no source after the stop, is accepted and raises the source question, though `knows` is `false` there in every history: a missing way of coming to know again is unrecorded, not contradictory. A statement that the entity knows the event there leaves no history, because the stop is the latest recorded change.
+
+**Note.** On one line of stages the earliest of the instants a history gives decides, so one instant would say as much. After a split it would not: neither body is on the other's line, so what the one came to know unrecorded the other does not know, and two bodies who each act on what they lived through need one each. Nor would it in a branch where an entity still lives on as it arrives from another: the one who stayed and the one who came are on two lines there.
 
 **Note.** A stop makes knowing hold in more than one region of the points, and an event selector's `place` and `during` pick events by where they lie. A statement that reads either is a disjunction whose cost the Notes of [AKASHA-8](../AKASHA-8/SPEC.md) give.
 
