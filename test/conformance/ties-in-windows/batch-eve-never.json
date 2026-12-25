@@ -1,0 +1,30 @@
+{
+ "rationale": "Eve believes it at no instant between.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_never",
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "eve",
+       "that": {
+        "text": "the king lives"
+       },
+       "at": [
+        {
+         "after": "ev_fire"
+        },
+        {
+         "before": "ev_flood"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

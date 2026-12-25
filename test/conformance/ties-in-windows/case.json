@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"batch": "batch-never-captain.json", "dryRun": true, "status": 0},
+  {"batch": "batch-bob-never.json", "dryRun": true, "status": 0},
+  {"batch": "batch-cat-never.json", "dryRun": true, "status": 0},
+  {"batch": "batch-dan-never.json", "dryRun": true, "status": 0},
+  {"batch": "batch-eve-never.json", "dryRun": true, "status": 0},
+  {"batch": "batch-no-clerk.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_captain", "ev_fire", "ev_flood", "ev_steward", "st_never"]}
+ ]
+}

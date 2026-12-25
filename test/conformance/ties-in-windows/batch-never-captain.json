@@ -1,0 +1,30 @@
+{
+ "rationale": "Ann is never captain between the two.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_never",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "ann",
+       "key": "post",
+       "value": "captain"
+      },
+      "at": [
+       {
+        "after": "ev_fire"
+       },
+       {
+        "before": "ev_flood"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

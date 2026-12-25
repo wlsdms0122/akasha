@@ -1,0 +1,330 @@
+{
+ "rationale": "A fire on day 1 and a flood on day 20; ann is given two posts at one instant of day 5, and cat sits in a trance from day 3 to 15 and lives one day of it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person",
+    "attributes": {
+     "post": "clerk"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cat",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "dan",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "eve",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fire",
+    "summary": "A fire",
+    "time": {
+     "at": {
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_flood",
+    "summary": "A flood",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_captain",
+    "summary": "ev_captain",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "post",
+      "value": "captain"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_steward",
+    "summary": "ev_steward",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "post",
+      "value": "steward"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one",
+    "holds": {
+     "precedes": {
+      "a": "ev_captain",
+      "b": "ev_steward"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_other",
+    "holds": {
+     "precedes": {
+      "a": "ev_steward",
+      "b": "ev_captain"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_hears",
+    "summary": "ev_bob_hears",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fire"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_forgets",
+    "summary": "ev_bob_forgets",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fire",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_trance",
+    "summary": "ev_trance",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "end": {
+     "at": {
+      "day": 15
+     }
+    },
+    "participants": [
+     {
+      "entity": "cat",
+      "lived": {
+       "day": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cat_hears",
+    "summary": "ev_cat_hears",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "cat",
+      "of": "ev_fire"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cat_forgets",
+    "summary": "ev_cat_forgets",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "cat",
+      "of": "ev_fire",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_hears",
+    "summary": "ev_dan_hears",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "of": "ev_fire",
+      "lasts": {
+       "day": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_eve_told",
+    "summary": "ev_eve_told",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "eve",
+      "that": {
+       "text": "the king lives"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_eve_doubts",
+    "summary": "ev_eve_doubts",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "eve",
+      "that": {
+       "text": "the king lives"
+      },
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}
