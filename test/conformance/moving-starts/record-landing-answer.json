@@ -1,0 +1,33 @@
+{
+ "record": {
+  "type": "event",
+  "id": "ev_landing",
+  "summary": "ev_landing",
+  "time": {
+   "at": {
+    "month": 1
+   },
+   "part": "middle"
+  }
+ },
+ "start": {
+  "earliest": {
+   "month": 1,
+   "day": 5
+  },
+  "latest": {
+   "month": 1,
+   "day": 6
+  }
+ },
+ "end": {
+  "earliest": {
+   "month": 1,
+   "day": 5
+  },
+  "latest": {
+   "month": 1,
+   "day": 9
+  }
+ }
+}

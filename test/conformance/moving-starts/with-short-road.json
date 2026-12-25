@@ -1,0 +1,84 @@
+{
+ "rationale": "Mara goes from the shore to the hill.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "shore",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hill",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "road",
+    "a": "shore",
+    "b": "hill",
+    "travel": {
+     "day": 5
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "ev_landing",
+    "time": {
+     "at": {
+      "month": 1
+     },
+     "part": "middle"
+    },
+    "place": "shore",
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hill",
+    "summary": "ev_hill",
+    "time": {
+     "at": {
+      "month": 1,
+      "day": 10
+     }
+    },
+    "place": "hill",
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ]
+   }
+  }
+ ]
+}

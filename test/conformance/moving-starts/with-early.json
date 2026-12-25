@@ -1,0 +1,41 @@
+{
+ "rationale": "The landing is on the second to the fourth day.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "ev_landing",
+    "time": [
+     {
+      "at": {
+       "month": 1
+      },
+      "part": "middle"
+     },
+     {
+      "before": {
+       "event": "ev_fifth",
+       "point": "start"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fifth",
+    "summary": "ev_fifth",
+    "time": {
+     "at": {
+      "month": 1,
+      "day": 4
+     }
+    }
+   }
+  }
+ ]
+}
