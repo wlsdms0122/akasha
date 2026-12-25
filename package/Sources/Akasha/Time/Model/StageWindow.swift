@@ -243,9 +243,9 @@ struct StageWindow {
             result = result.or(precedes(start, isStrict: true, reader: reader))
             for end in stretch.ends(from: index) {
                 let reached = follows(end.reading, isStrict: false, reader: reader).constraint
-                let ending = stretch.isEndedEarlier
-                    ? PersonalPoint.compare(end.reading, start).or(reached)
-                    : PersonalPoint.compare(start, end.reading).and(reached)
+                // An end at the start leaves nothing.
+                let ended = PersonalPoint.compare(end.reading, start).or(reached)
+                let ending = stretch.isEndedEarlier ? ended : PersonalPoint.compare(start, end.reading).and(ended)
                 result = result.or(DefinitionalForm(end.given.and(ending)))
             }
         }
