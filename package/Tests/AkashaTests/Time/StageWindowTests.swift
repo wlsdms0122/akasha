@@ -419,7 +419,7 @@ struct StageWindowTests {
         }
         
         // Then
-        let hours = [20, 21, 28, 30]
+        let hours = [20, 21, 25, 28, 30]
         let placements = hours.flatMap { one in
             hours.flatMap { other in hours.flatMap { ending in [0, 1].map { [one, other, ending, $0] } } }
         }
@@ -428,7 +428,7 @@ struct StageWindowTests {
             let start = values[3] == 0 ? values[0] : values[1]
             let stop = isEndedEarlier || values[2] >= start ? values[2] : nil
             let pins = zip(nodes, values + [21, 28]).flatMap { pin($0, at: $1) }
-            let isEmpty = isEndedEarlier && values[2] <= start
+            let isEmpty = isEndedEarlier ? values[2] <= start : values[2] == start
             
             return zip(missed, windows).contains { constraint, windows in
                 let isMissing = isEmpty || !Self.isMeeting(start, stop, windows)
