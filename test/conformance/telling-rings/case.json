@@ -1,0 +1,20 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-each-other.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_talk"]},
+  {"batch": "batch-three-round.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_talk"]},
+  {"batch": "batch-who-was-there.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_talk"]},
+  {"batch": "batch-younger-self.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_ann_tells", "ev_dan_leaves", "ev_dan_tells", "ev_fall"]},
+  {"batch": "batch-longer-talk.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_talk"]},
+  {"batch": "batch-explained.json", "dryRun": true, "status": 0},
+  {"batch": "batch-vision-before.json", "dryRun": true, "status": 0},
+  {"batch": "batch-lived-to-it.json", "dryRun": true, "status": 0},
+  {"batch": "batch-after-a-stop.json", "dryRun": true, "status": 0},
+  {"batch": "batch-after-the-fall.json", "dryRun": true, "status": 0},
+  {"batch": "batch-day-of-the-fall.json", "dryRun": true, "status": 0},
+  {"batch": "batch-open-day.json", "dryRun": true, "status": 0},
+  {"batch": "batch-each-body-in-a-ring.json", "dryRun": true, "status": 0},
+  {"batch": "batch-other-body-tells.json", "dryRun": true, "status": 0},
+  {"batch": "batch-body-never-lived.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dan_leaves", "ev_fall", "ev_talk"]}
+ ]
+}

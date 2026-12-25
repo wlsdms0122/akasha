@@ -1,0 +1,62 @@
+{
+ "rationale": "Two courses of one world, in both of which the city falls on the 30th.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_one",
+    "summary": "br_one"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "br_two",
+    "summary": "br_two"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "The city falls",
+    "time": {
+     "at": {
+      "day": 30
+     }
+    }
+   }
+  }
+ ]
+}

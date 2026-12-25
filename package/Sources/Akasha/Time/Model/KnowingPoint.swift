@@ -16,6 +16,8 @@ struct KnowingPoint {
     /// The value of the record that makes a start or a stop: a `participants` entry, `public`, or an effect; `nil` for
     /// a way.
     let source: RecordValue?
+    /// The rank of the telling that makes a start (`TellingOrder`); `nil` where it has none.
+    let rank: Int?
     /// The node of the lapse of a start whose effect holds `lasts`, and that `lasts`.
     private let lapsing: (node: Int, lasts: RecordValue)?
     
@@ -44,6 +46,7 @@ struct KnowingPoint {
         given: TimeConstraint = .always,
         absent: TimeConstraint = .never,
         source: RecordValue? = nil,
+        rank: Int? = nil,
         lapse: (node: Int, lasts: RecordValue)? = nil
     ) {
         self.kind = kind
@@ -51,6 +54,7 @@ struct KnowingPoint {
         self.given = given
         self.absent = absent
         self.source = source
+        self.rank = rank
         self.lapsing = lapse
     }
     

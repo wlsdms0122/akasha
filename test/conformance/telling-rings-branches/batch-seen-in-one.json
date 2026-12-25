@@ -1,0 +1,56 @@
+{
+ "rationale": "Ann sees the fall in the first course alone, and the two tell each other in both.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ann_sees",
+    "summary": "Ann sees the fall in a vision",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "branches": [
+     "br_one"
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "way": "a vision"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "Ann and bob tell each other of the fall",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": "bob"
+     },
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

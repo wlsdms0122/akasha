@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "batch-seen-in-one.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_talk"]},
+  {"batch": "batch-told-in-one.json", "dryRun": true, "status": 0},
+  {"batch": "batch-seen-by-each.json", "dryRun": true, "status": 0}
+ ]
+}

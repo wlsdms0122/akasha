@@ -1,0 +1,33 @@
+{
+ "rationale": "Bob is told by ann and shown it in a dream, in the same event.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": "bob"
+     },
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": "ann",
+      "way": "a dream shows him the same"
+     }
+    ]
+   }
+  }
+ ]
+}

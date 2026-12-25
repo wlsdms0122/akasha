@@ -1,0 +1,97 @@
+{
+ "rationale": "Dan parts on the 20th, before the fall, and one of him comes back: he and ann tell each other of it with no origin.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_leaves",
+    "summary": "ev_dan_leaves",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "stage": "ev_dan_born",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_twin",
+    "summary": "Another dan goes on",
+    "time": {
+     "at": {
+      "day": 21
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_back",
+    "summary": "ev_dan_back",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "dan",
+      "from": "ev_dan_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_dan_back"
+      }
+     },
+     {
+      "kind": "learns",
+      "entity": "dan",
+      "stage": "ev_dan_back",
+      "of": "ev_fall",
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}

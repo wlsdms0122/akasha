@@ -1,0 +1,42 @@
+{
+ "rationale": "Ann and bob tell each other on the 5th that cat is at the fall.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "that": {
+       "did": {
+        "entity": "cat",
+        "event": "ev_fall"
+       }
+      },
+      "from": "bob"
+     },
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "that": {
+       "did": {
+        "entity": "cat",
+        "event": "ev_fall"
+       }
+      },
+      "from": "ann"
+     }
+    ]
+   }
+  }
+ ]
+}
