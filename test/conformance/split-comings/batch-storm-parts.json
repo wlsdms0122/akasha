@@ -1,0 +1,41 @@
+{
+ "rationale": "Both dans were one on day 4, when he acted on the storm, so neither can not know it.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dan_acts",
+    "summary": "ev_dan_acts",
+    "time": {
+     "at": {
+      "day": 4
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "of": "ev_storm"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_two",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "dan",
+       "stage": "ev_two",
+       "event": "ev_storm",
+       "at": "ev_later"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "rationale": "Each dan acts on cat having been there.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one_acts",
+    "summary": "ev_one_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_one",
+      "that": {
+       "did": {
+        "entity": "cat",
+        "event": "ev_fall"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two_acts",
+    "summary": "ev_two_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_two",
+      "that": {
+       "did": {
+        "entity": "cat",
+        "event": "ev_fall"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

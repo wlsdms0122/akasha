@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "label": "the one who stayed knows it",
+   "proposition": {
+    "knows": {
+     "entity": "dan",
+     "stage": "ev_dan_born",
+     "event": "ev_fire",
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "the one who came may",
+   "proposition": {
+    "knows": {
+     "entity": "dan",
+     "stage": "ev_dan_arrives",
+     "event": "ev_fire",
+     "at": "ev_later"
+    }
+   }
+  }
+ ],
+ "branch": "br_two"
+}

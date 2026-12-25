@@ -1,0 +1,42 @@
+{
+ "rationale": "One dan acts on the fall on day 10 and does not know it on the quiet day.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one_acts",
+    "summary": "ev_one_acts",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "uses": [
+     {
+      "entity": "dan",
+      "stage": "ev_one",
+      "of": "ev_fall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "dan",
+       "stage": "ev_one",
+       "event": "ev_fall",
+       "at": "ev_later"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

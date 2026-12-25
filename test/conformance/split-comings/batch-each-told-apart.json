@@ -1,0 +1,53 @@
+{
+ "rationale": "Each dan tells someone of the fall on day 10.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_one_tells",
+    "summary": "ev_one_tells",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_one"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_two_tells",
+    "summary": "ev_two_tells",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_fall",
+      "from": {
+       "entity": "dan",
+       "stage": "ev_two"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
