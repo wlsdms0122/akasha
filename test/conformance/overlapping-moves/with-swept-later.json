@@ -1,0 +1,32 @@
+{
+ "rationale": "The current begins on day 5.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_current",
+    "summary": "A current sweeps the ship out",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "sea"
+     }
+    ]
+   }
+  }
+ ]
+}

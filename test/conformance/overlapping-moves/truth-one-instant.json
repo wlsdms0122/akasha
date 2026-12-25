@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "in the hall a year on",
+   "proposition": {
+    "located": {
+     "entity": "cart",
+     "place": "hall",
+     "at": "ev_year"
+    }
+   }
+  },
+  {
+   "label": "in the town a year on",
+   "proposition": {
+    "located": {
+     "entity": "cart",
+     "place": "town",
+     "at": "ev_year"
+    }
+   }
+  }
+ ]
+}

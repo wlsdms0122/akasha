@@ -1,5 +1,5 @@
 {
- "rationale": "each move starts before the other ends, so neither ends the stay the other gives, and both last",
+ "rationale": "two moves of one instant put the ship in the harbor and at the cape, nothing moves it after, and both stays last",
  "ops": [
   {
    "op": "put",
@@ -9,12 +9,9 @@
     "summary": "s",
     "time": {
      "at": {
-      "day": 1,
+      "day": 4,
       "hour": 0
      }
-    },
-    "duration": {
-     "hour": 72
     },
     "effects": [
      {
@@ -33,12 +30,9 @@
     "summary": "s",
     "time": {
      "at": {
-      "day": 2,
+      "day": 4,
       "hour": 0
      }
-    },
-    "duration": {
-     "hour": 2
     },
     "effects": [
      {
@@ -47,6 +41,32 @@
       "place": "cape"
      }
     ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one",
+    "holds": {
+     "precedes": {
+      "a": "ev_long",
+      "b": "ev_short"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_other",
+    "holds": {
+     "precedes": {
+      "a": "ev_short",
+      "b": "ev_long"
+     }
+    }
    }
   }
  ]

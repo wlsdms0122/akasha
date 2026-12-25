@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "at sea a year on",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "sea",
+     "at": "ev_year"
+    }
+   }
+  },
+  {
+   "label": "in the town a year on",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "town",
+     "at": "ev_year"
+    }
+   }
+  }
+ ]
+}

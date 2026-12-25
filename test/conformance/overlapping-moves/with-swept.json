@@ -1,0 +1,32 @@
+{
+ "rationale": "A current that began on day 2, before the tow ended, has swept the ship out to sea by day 6.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_current",
+    "summary": "A current sweeps the ship out",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "sea"
+     }
+    ]
+   }
+  }
+ ]
+}

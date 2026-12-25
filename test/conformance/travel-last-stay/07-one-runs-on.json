@@ -1,0 +1,53 @@
+{
+ "rationale": "the short move puts the ship at the cape while the long one runs, so the long one ends that stay at once and leaves the ship in the harbor",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_long",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 72
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "harbor"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_short",
+    "summary": "s",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 2
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "cape"
+     }
+    ]
+   }
+  }
+ ]
+}

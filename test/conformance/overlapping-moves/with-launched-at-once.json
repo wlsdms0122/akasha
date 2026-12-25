@@ -1,0 +1,53 @@
+{
+ "rationale": "The same, in an event of no length.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "raft",
+    "kind": "place",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_launch",
+    "summary": "The raft is launched",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "raft"
+     },
+     {
+      "kind": "location",
+      "entity": "raft",
+      "place": "sea",
+      "way": "they build it there"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_once",
+    "holds": {
+     "precedes": {
+      "a": "ev_launch",
+      "b": "ev_launch"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "rationale": "Two events of one instant put the cart in the hall and in the town around it, and nothing moves it after.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_to_hall",
+    "summary": "ev_to_hall",
+    "time": {
+     "after": "ev_noon"
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "hall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_to_town",
+    "summary": "ev_to_town",
+    "time": {
+     "after": "ev_noon"
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "town"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_one",
+    "holds": {
+     "precedes": {
+      "a": "ev_to_hall",
+      "b": "ev_to_town"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_other",
+    "holds": {
+     "precedes": {
+      "a": "ev_to_town",
+      "b": "ev_to_hall"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_before",
+    "holds": {
+     "precedes": {
+      "a": "ev_to_hall",
+      "b": "ev_year"
+     }
+    }
+   }
+  }
+ ]
+}

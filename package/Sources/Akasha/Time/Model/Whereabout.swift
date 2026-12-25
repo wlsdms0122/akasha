@@ -5,9 +5,9 @@
 
 /// A stay as `located` and the `travel` check read it: one an event gives, or a **lasting** stay of a place, which its
 /// `within` gives from the start of its stage, or a `location` effect for it from the end of its event. A lasting stay
-/// may begin before every instant and last past every one. It lasts until the earliest start of another move of its
-/// stage, and in another place only over a stage of that place, one stay for each; where two bounds may end it, or
-/// begin it, a node of its own the history places lies at the one that does.
+/// may begin before every instant and last past every one. It lasts until another move of its stage runs, and in
+/// another place only over a stage of that place, one stay for each; where two bounds may end it, or begin it, a node
+/// of its own the history places lies at the one that does.
 struct Whereabout: Equatable {
     // MARK: - Property
     let entity: String

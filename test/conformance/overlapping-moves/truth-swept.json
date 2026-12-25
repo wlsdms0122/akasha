@@ -1,0 +1,57 @@
+{
+ "items": [
+  {
+   "label": "in the harbour as the tow ends",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": {
+      "event": "ev_tow",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "in the harbour at noon, while it is swept out",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "at sea by night",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "sea",
+     "at": "ev_night"
+    }
+   }
+  },
+  {
+   "label": "in the harbour by night",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "ev_night"
+    }
+   }
+  },
+  {
+   "label": "at sea a year on",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "sea",
+     "at": "ev_year"
+    }
+   }
+  }
+ ]
+}
