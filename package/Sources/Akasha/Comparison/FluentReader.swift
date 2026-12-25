@@ -12,6 +12,8 @@ struct FluentReader {
     private let after: WorldHistory
     /// The records whose items are read; every record where `nil`.
     private let records: Set<String>?
+    /// Whether the records read hold an entity of either world.
+    private let isReadingEntity: Bool
     private let writer = JSONWriter(form: .compact)
     
     // MARK: - Initializer
@@ -19,6 +21,9 @@ struct FluentReader {
         self.before = before
         self.after = after
         self.records = records
+        self.isReadingEntity = [before, after].contains { world in
+            records?.contains { world.canon.record($0)?.entity != nil } ?? true
+        }
     }
     
     // MARK: - Public
@@ -99,12 +104,21 @@ struct FluentReader {
     
     // MARK: - Private
     /// Whether the topic is read at the event: the event is of the records read, or the topic is an event of them, as a
-    /// `public` event is a topic of every entity without being named.
+    /// `public` event is a topic of every entity without being named, or it is knowing a proposition that ranges over
+    /// every entity, whose truth the records of any of them may change, while they hold one.
     private func isRead(_ topic: FluentTopic, at event: String) -> Bool {
         guard let records, !records.contains(event) else { return true }
-        guard case let .event(known) = topic else { return false }
         
-        return records.contains(known)
+        switch topic {
+        case let .event(known):
+            return records.contains(known)
+            
+        case let .knowing(proposition, _):
+            return isReadingEntity && RecordParts.rangesOverEntities(proposition)
+            
+        case .fluent, .believing:
+            return false
+        }
     }
     
     /// The entities of the event's participants after, each once, that both worlds hold as entities.

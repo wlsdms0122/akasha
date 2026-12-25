@@ -1,0 +1,49 @@
+{
+  "age": [],
+  "fluent": [
+    {
+      "event": "ev_meet",
+      "holds": {
+        "knows": {
+          "at": "ev_meet",
+          "entity": "ada",
+          "that": {
+            "knows": {
+              "at": {
+                "event": "ev_calm",
+                "point": "end"
+              },
+              "event": "ev_fire"
+            }
+          }
+        }
+      },
+      "new": "open",
+      "old": "false"
+    }
+  ],
+  "moved": [],
+  "open": [
+    {
+      "change": "opened",
+      "question": {
+        "claim": "ev_talk/0",
+        "kind": "claim"
+      }
+    }
+  ],
+  "order": [],
+  "records": [
+    {
+      "change": "added",
+      "id": "cas"
+    }
+  ],
+  "truth": [
+    {
+      "claim": "ev_talk/0",
+      "new": "open",
+      "old": "false"
+    }
+  ]
+}

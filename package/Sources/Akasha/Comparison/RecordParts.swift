@@ -80,6 +80,12 @@ struct RecordParts {
         return Set(parents.keys.filter { reached.contains(root($0)) }).union(ranging)
     }
     
+    /// Whether the proposition, or one inside it, is a `knows` or `believes` without `entity`, and so reads every
+    /// entity.
+    static func rangesOverEntities(_ proposition: Proposition) -> Bool {
+        propositions(proposition).contains(where: ranges)
+    }
+    
     // MARK: - Private
     private mutating func join(_ record: String, _ other: String) {
         let (one, two) = (find(record), find(other))
