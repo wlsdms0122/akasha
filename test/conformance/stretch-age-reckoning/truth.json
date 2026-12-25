@@ -1,0 +1,104 @@
+{
+ "items": [
+  {
+   "label": "tam is 10 as the trance ends",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 10,
+     "at": {
+      "event": "ev_trance",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "tam is 9",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 9,
+     "at": {
+      "event": "ev_trance",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "tam is 8",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 8,
+     "at": {
+      "event": "ev_trance",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "tam is 11",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 11,
+     "at": {
+      "event": "ev_trance",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "tam is 11 a year later",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 11,
+     "at": "ev_after"
+    }
+   }
+  },
+  {
+   "label": "tam is 10 a year later",
+   "proposition": {
+    "age": {
+     "entity": "tam",
+     "value": 10,
+     "at": "ev_after"
+    }
+   }
+  },
+  {
+   "label": "tam is not 9 as it ends",
+   "proposition": {
+    "not": {
+     "age": {
+      "entity": "tam",
+      "value": 9,
+      "at": {
+       "event": "ev_trance",
+       "point": "end"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "sil is 70 as it ends",
+   "proposition": {
+    "age": {
+     "entity": "sil",
+     "value": 70,
+     "at": {
+      "event": "ev_trance",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

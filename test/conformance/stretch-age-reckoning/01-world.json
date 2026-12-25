@@ -1,0 +1,110 @@
+{
+ "rationale": "Ages count from 1 with the year. Tam, born in month 12 of year 1, sits in a trance from month 1 of year 10 to month 7 of year 70 and lives two months of it; her sister Sil lives the years as they pass.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     }
+    ],
+    "age": {
+     "unit": "year",
+     "first": 1
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "tam",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sil",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "ev_birth",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "tam"
+     },
+     {
+      "kind": "exists",
+      "entity": "sil"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_trance",
+    "summary": "ev_trance",
+    "time": {
+     "at": {
+      "year": 10,
+      "month": 1
+     }
+    },
+    "end": {
+     "at": {
+      "year": 70,
+      "month": 7
+     }
+    },
+    "participants": [
+     {
+      "entity": "tam",
+      "lived": {
+       "month": 2
+      }
+     },
+     {
+      "entity": "sil"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_after",
+    "summary": "ev_after",
+    "time": {
+     "at": {
+      "year": 71,
+      "month": 7
+     }
+    }
+   }
+  }
+ ]
+}

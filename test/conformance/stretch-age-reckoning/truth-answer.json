@@ -1,0 +1,36 @@
+{
+ "items": [
+  {
+   "label": "tam is 10 as the trance ends",
+   "truth": "true"
+  },
+  {
+   "label": "tam is 9",
+   "truth": "false"
+  },
+  {
+   "label": "tam is 8",
+   "truth": "false"
+  },
+  {
+   "label": "tam is 11",
+   "truth": "false"
+  },
+  {
+   "label": "tam is 11 a year later",
+   "truth": "true"
+  },
+  {
+   "label": "tam is 10 a year later",
+   "truth": "false"
+  },
+  {
+   "label": "tam is not 9 as it ends",
+   "truth": "true"
+  },
+  {
+   "label": "sil is 70 as it ends",
+   "truth": "true"
+  }
+ ]
+}

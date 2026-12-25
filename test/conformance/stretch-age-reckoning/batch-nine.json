@@ -1,0 +1,22 @@
+{
+ "rationale": "Tam is 9 as the trance ends.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "age": {
+      "entity": "tam",
+      "value": 9,
+      "at": {
+       "event": "ev_trance",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
