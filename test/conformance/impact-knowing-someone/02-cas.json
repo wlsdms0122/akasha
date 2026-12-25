@@ -1,0 +1,13 @@
+{
+ "rationale": "Old Cas has no birth recorded.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cas",
+    "kind": "person"
+   }
+  }
+ ]
+}

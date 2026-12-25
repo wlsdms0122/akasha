@@ -1,0 +1,153 @@
+{
+ "rationale": "Ada and Ben are born after the day it is said that someone knew of the fire.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ada",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ben",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_born",
+    "summary": "ev_born",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ada"
+     },
+     {
+      "kind": "exists",
+      "entity": "ben"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fire",
+    "summary": "ev_fire",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "public": true
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_calm",
+    "summary": "ev_calm",
+    "time": {
+     "at": {
+      "day": 7
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_meet",
+    "summary": "ev_meet",
+    "time": {
+     "at": {
+      "day": 12
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "ada"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_talk",
+    "summary": "ev_talk",
+    "time": {
+     "at": {
+      "day": 14
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "ben",
+      "that": {
+       "knows": {
+        "entity": "ada",
+        "that": {
+         "knows": {
+          "event": "ev_fire",
+          "at": {
+           "event": "ev_calm",
+           "point": "end"
+          }
+         }
+        },
+        "at": {
+         "event": "ev_meet",
+         "point": "end"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
