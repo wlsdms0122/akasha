@@ -1,0 +1,62 @@
+{
+  "age": [],
+  "fluent": [
+    {
+      "event": "ev_feast",
+      "holds": {
+        "believes": {
+          "at": "ev_feast",
+          "entity": "ann",
+          "that": {
+            "at": "ev_fair",
+            "fluent": {
+              "entity": "ann",
+              "key": "mood",
+              "kind": "attribute",
+              "value": "calm"
+            }
+          }
+        }
+      },
+      "new": "open",
+      "old": "true"
+    }
+  ],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/effects"
+        }
+      ],
+      "id": "ev_hears"
+    },
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/effects"
+        }
+      ],
+      "id": "ev_hears_again"
+    }
+  ],
+  "truth": [
+    {
+      "claim": "ev_hears/0",
+      "new": null,
+      "old": "true"
+    },
+    {
+      "claim": "ev_hears_again/0",
+      "new": null,
+      "old": "true"
+    }
+  ]
+}

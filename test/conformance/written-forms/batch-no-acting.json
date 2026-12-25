@@ -1,0 +1,31 @@
+{
+ "rationale": "Bob acts on it in neither.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_acts",
+    "summary": "ev_bob_acts",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_acts_again",
+    "summary": "ev_bob_acts_again",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    }
+   }
+  }
+ ]
+}

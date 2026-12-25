@@ -4,7 +4,8 @@
 //
 
 /// What an entry of an impact's `fluent` reads of a participant: a fluent, knowing an event or a proposition, or
-/// believing a proposition. A proposition is held with its value as a record writes it, which `holds` repeats.
+/// believing a proposition. A proposition is held with its value as a record writes it, which `holds` repeats; two
+/// topics of one proposition are one, whatever form each is written in.
 enum FluentTopic: Equatable {
     // MARK: - Property
     case fluent(Fluent)
@@ -13,6 +14,24 @@ enum FluentTopic: Equatable {
     case believing(Proposition, written: JSONValue)
     
     // MARK: - Initializer
+    // MARK: - Lifecycle
+    static func == (topic: FluentTopic, other: FluentTopic) -> Bool {
+        switch (topic, other) {
+        case let (.fluent(fluent), .fluent(otherFluent)):
+            return fluent == otherFluent
+            
+        case let (.event(event), .event(otherEvent)):
+            return event == otherEvent
+            
+        case let (.knowing(proposition, _), .knowing(otherProposition, _)),
+            let (.believing(proposition, _), .believing(otherProposition, _)):
+            return proposition == otherProposition
+            
+        default:
+            return false
+        }
+    }
+    
     // MARK: - Public
     /// The proposition read of `entity` at the start of `event`.
     func proposition(of entity: String, at event: String) -> Proposition {

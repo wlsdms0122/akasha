@@ -1,0 +1,20 @@
+{
+  "age": [],
+  "fluent": [],
+  "moved": [],
+  "open": [],
+  "order": [],
+  "records": [
+    {
+      "change": "replaced",
+      "fields": [
+        {
+          "change": "removed",
+          "field": "/uses"
+        }
+      ],
+      "id": "ev_bob_acts"
+    }
+  ],
+  "truth": []
+}

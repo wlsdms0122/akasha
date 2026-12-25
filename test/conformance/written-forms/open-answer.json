@@ -1,0 +1,21 @@
+{
+ "questions": [
+  {
+   "kind": "source",
+   "entity": "bob",
+   "that": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "mood",
+     "value": "calm"
+    },
+    "at": "ev_fair"
+   },
+   "by": [
+    "ev_bob_acts",
+    "ev_bob_acts_again"
+   ]
+  }
+ ]
+}

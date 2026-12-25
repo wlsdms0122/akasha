@@ -4,19 +4,28 @@
 //
 
 /// An open question: its kind, its key as the strings compared in turn, the elements of an array each one of them, the
-/// entry as JSON, and the events it names: a `time` question's event, a `source` question's event and the events of
+/// proposition its key ends with where it does, as two written forms of one are one question, the entry as JSON, and
+/// the events it names: a `time` question's event, a `source` question's event and the events of
 /// its tellings and actings, and the events of a `route` question's stays.
 struct OpenQuestionEntry: Equatable {
     // MARK: - Property
     let kind: OpenQuestionKind
     let key: [String]
+    let proposition: Proposition?
     let json: JSONValue
     let events: [String]
     
     // MARK: - Initializer
-    init(kind: OpenQuestionKind, key: [String], json: JSONValue, events: [String] = []) {
+    init(
+        kind: OpenQuestionKind,
+        key: [String],
+        proposition: Proposition? = nil,
+        json: JSONValue,
+        events: [String] = []
+    ) {
         self.kind = kind
         self.key = key
+        self.proposition = proposition
         self.json = json
         self.events = events
     }
@@ -24,7 +33,13 @@ struct OpenQuestionEntry: Equatable {
     // MARK: - Public
     /// Whether it has the kind and key of `other`, which makes the two one question.
     func isSame(as other: OpenQuestionEntry) -> Bool {
-        kind == other.kind && key.map(CodePointString.init) == other.key.map(CodePointString.init)
+        var (own, others) = (key.map(CodePointString.init), other.key.map(CodePointString.init))
+        if proposition != nil, other.proposition != nil {
+            own.removeLast()
+            others.removeLast()
+        }
+        
+        return kind == other.kind && own == others && proposition == other.proposition
     }
     
     /// Whether it comes before `other`: by kind in the order of the table, then by key, field by field in ascending

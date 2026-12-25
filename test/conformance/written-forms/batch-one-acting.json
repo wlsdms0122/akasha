@@ -1,0 +1,18 @@
+{
+ "rationale": "Bob acts on it once, in the event that writes it whole.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_acts",
+    "summary": "ev_bob_acts",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    }
+   }
+  }
+ ]
+}
