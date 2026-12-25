@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "Ann is red-haired there",
+   "truth": "false"
+  },
+  {
+   "label": "Ann is black-haired there",
+   "truth": "true"
+  }
+ ]
+}

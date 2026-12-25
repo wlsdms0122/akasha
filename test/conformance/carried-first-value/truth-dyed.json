@@ -1,0 +1,37 @@
+{
+ "branch": "h1",
+ "items": [
+  {
+   "label": "Ann is red-haired there",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_ann_in"
+   }
+  },
+  {
+   "label": "Ann is black-haired there",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "black"
+    },
+    "at": {
+     "event": "ev_later",
+     "point": "start"
+    },
+    "stage": "ev_ann_in"
+   }
+  }
+ ]
+}

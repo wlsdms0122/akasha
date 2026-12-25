@@ -1,0 +1,424 @@
+{
+ "rationale": "Ann crosses to the second loop red-haired, and Bea and Cas each come there from two loops at once.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h2"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bea",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cas",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ann_h0",
+    "summary": "ev_ann_h0",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ann_in",
+    "summary": "ev_ann_in",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_ann_h0"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bea_h0",
+    "summary": "ev_bea_h0",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "bea",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bea_h2",
+    "summary": "ev_bea_h2",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h2"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "bea",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bea_in",
+    "summary": "ev_bea_in",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "bea",
+      "from": [
+       "ev_bea_h0",
+       "ev_bea_h2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cas_h0",
+    "summary": "ev_cas_h0",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "cas",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cas_h2",
+    "summary": "ev_cas_h2",
+    "time": {
+     "at": {
+      "day": 6
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h2"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "cas",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cas_in",
+    "summary": "ev_cas_in",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "cas",
+      "from": [
+       "ev_cas_h0",
+       "ev_cas_h2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dye",
+    "summary": "ev_dye",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "ev_later",
+    "time": {
+     "at": {
+      "day": 8
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ann",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "hair",
+      "value": "red"
+     },
+     "at": {
+      "event": "ev_ann_h0",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bea_h0",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "bea",
+      "key": "hair",
+      "value": "red"
+     },
+     "at": {
+      "event": "ev_bea_h0",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bea_h2",
+    "branches": [
+     "h2"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "bea",
+      "key": "hair",
+      "value": "red"
+     },
+     "at": {
+      "event": "ev_bea_h2",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_cas_h0",
+    "branches": [
+     "h0"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "cas",
+      "key": "hair",
+      "value": "red"
+     },
+     "at": {
+      "event": "ev_cas_h0",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_cas_h2",
+    "branches": [
+     "h2"
+    ],
+    "holds": {
+     "fluent": {
+      "kind": "attribute",
+      "entity": "cas",
+      "key": "hair",
+      "value": "black"
+     },
+     "at": {
+      "event": "ev_cas_h2",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

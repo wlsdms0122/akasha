@@ -1,0 +1,30 @@
+{
+ "rationale": "She is not red-haired as she arrives.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_fair",
+    "branches": [
+     "h1"
+    ],
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "ann",
+       "key": "hair",
+       "value": "red"
+      },
+      "at": {
+       "event": "ev_dye",
+       "point": "start"
+      },
+      "stage": "ev_ann_in"
+     }
+    }
+   }
+  }
+ ]
+}
