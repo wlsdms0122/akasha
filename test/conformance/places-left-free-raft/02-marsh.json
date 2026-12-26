@@ -1,0 +1,22 @@
+{
+ "rationale": "The raft is in the marsh as well.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_marsh",
+    "holds": {
+     "located": {
+      "entity": "raft",
+      "place": "marsh",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

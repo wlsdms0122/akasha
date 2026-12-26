@@ -442,6 +442,34 @@ struct DeferredReadingsTests {
         #expect(outcome == .empty)
     }
     
+    @Test("what binds one position in a loose place is read with a node there, whichever position that is read for")
+    func readsBindingOfEach() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let instant = table.makeNode()
+        let truth = self.truth(sut, table, named: "yard", by: "bob", at: instant) { _ in .always }
+        sut.hold(
+            in: "yard",
+            named: ["held"],
+            by: "bob",
+            at: instant,
+            branch: nil,
+            into: TruthDefinitions(table: table)
+        ) {
+            [Self.isAtStart(instant)]
+        }
+        _ = self.truth(sut, table, named: "other", by: "carol", at: instant) { _ in .always }
+        
+        // When
+        sut.ask(out: "town", of: "carol", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+        let constraints = held(sut) + [truth]
+        
+        // Then
+        #expect(outcome(table, constraints) == .found)
+        #expect(outcome(table, constraints + [Self.isLater(instant)]) == .empty)
+    }
+    
     @Test("each scope that reads what a record put off holds all it defines")
     func definesInEachScope() throws {
         // Given

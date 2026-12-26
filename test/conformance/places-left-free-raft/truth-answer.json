@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "the raft at sea",
+   "truth": "true"
+  },
+  {
+   "label": "the raft in the marsh",
+   "truth": "false"
+  },
+  {
+   "label": "the raft in the tower",
+   "truth": "open"
+  },
+  {
+   "label": "the tower on the raft",
+   "truth": "false"
+  },
+  {
+   "label": "the skiff at sea",
+   "truth": "open"
+  }
+ ]
+}
