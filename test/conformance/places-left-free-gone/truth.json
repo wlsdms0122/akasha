@@ -1,0 +1,18 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "bob in the tower",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "rationale": "The gate is in the cellar on day 9.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_gate",
+    "holds": {
+     "located": {
+      "entity": "gate",
+      "place": "cellar",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

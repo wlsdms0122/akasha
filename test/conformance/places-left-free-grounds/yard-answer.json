@@ -1,0 +1,81 @@
+{
+ "items": [
+  {
+   "label": "the gate in the yard",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "yard"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "land",
+       "sea",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "land",
+       "sea",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "land",
+       "sea",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

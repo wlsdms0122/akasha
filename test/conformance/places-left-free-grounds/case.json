@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "fallen.json", "status": 0, "answer": "fallen-answer.json"},
+  {"batch": "with-city.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_city", "ev_now", "st_bob"]},
+  {"ask": "truth", "input": "known.json", "status": 0, "answer": "known-answer.json"},
+  {"ask": "truth", "input": "land.json", "with": "with-bob.json", "status": 0, "answer": "land-answer.json"},
+  {"ask": "truth", "input": "yard.json", "with": "with-away.json", "status": 0, "answer": "yard-answer.json"}
+ ]
+}

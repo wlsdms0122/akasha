@@ -1,0 +1,22 @@
+{
+ "rationale": "And the cellar is in the land.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_cellar",
+    "holds": {
+     "located": {
+      "entity": "cellar",
+      "place": "land",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

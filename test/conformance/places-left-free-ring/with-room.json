@@ -1,0 +1,22 @@
+{
+ "rationale": "The yard is in the room on day 9.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_yard",
+    "holds": {
+     "located": {
+      "entity": "yard",
+      "place": "room",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

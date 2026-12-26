@@ -1,0 +1,41 @@
+{
+ "rationale": "The gate would not be where the cellar it is in is.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_cellar",
+    "holds": {
+     "located": {
+      "entity": "cellar",
+      "place": "land",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_apart",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "gate",
+       "place": "land",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

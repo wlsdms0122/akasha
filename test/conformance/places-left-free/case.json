@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-city.json", "status": 0, "answer": "truth-city-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-yard.json", "status": 0, "answer": "truth-yard-answer.json"},
+  {"batch": "02-inside.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-inside-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-land.json", "status": 0, "answer": "truth-land-answer.json"},
+  {"batch": "with-ring.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_gate", "st_ring"]},
+  {"batch": "with-apart.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st_apart", "st_cellar", "st_gate"]}
+ ]
+}

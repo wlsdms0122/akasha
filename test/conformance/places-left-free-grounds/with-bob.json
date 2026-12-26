@@ -1,0 +1,22 @@
+{
+ "rationale": "Bob is in the gate on day 9.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bob",
+    "holds": {
+     "located": {
+      "entity": "bob",
+      "place": "gate",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

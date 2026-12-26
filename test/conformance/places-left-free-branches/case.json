@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-on-land.json", "status": 0},
+  {"batch": "03-ann-in-gate.json", "status": 1, "phase": "time", "ids": ["st_ann", "st_ann_sea", "st_bob", "st_land"]}
+ ]
+}

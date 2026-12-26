@@ -1,0 +1,108 @@
+{
+ "items": [
+  {
+   "label": "the yard in the shed",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "shed",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the shed in the yard",
+   "proposition": {
+    "located": {
+     "entity": "shed",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the room in the tower",
+   "proposition": {
+    "located": {
+     "entity": "room",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the room",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "room",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the yard in the room",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "room",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the yard in the tower",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the shed",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "shed",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the yard",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

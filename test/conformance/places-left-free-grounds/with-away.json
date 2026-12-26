@@ -1,0 +1,24 @@
+{
+ "rationale": "Bob is not at sea on day 9.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_away",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bob",
+       "place": "sea",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

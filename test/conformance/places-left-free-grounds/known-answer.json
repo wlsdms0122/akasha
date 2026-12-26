@@ -1,0 +1,110 @@
+{
+ "items": [
+  {
+   "label": "bea knows bob in the land",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "bea",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "land",
+          "at": {
+           "at": {
+            "day": 9
+           }
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "bea",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "land",
+          "at": {
+           "at": {
+            "day": 9
+           }
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "bea",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "land",
+          "at": {
+           "at": {
+            "day": 9
+           }
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": {
+        "day": 12,
+        "hour": 1
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "bea",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "land",
+          "at": {
+           "at": {
+            "day": 9
+           }
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

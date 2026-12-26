@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "bob in the city",
+   "truth": "false",
+   "grounds": {
+    "records": [
+     "ev_city",
+     "ev_now"
+    ]
+   }
+  }
+ ]
+}

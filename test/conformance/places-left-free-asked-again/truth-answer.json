@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "bob in the yard",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the yard, again",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the sea",
+   "truth": "true"
+  },
+  {
+   "label": "bob in the yard, once more",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the sea, again",
+   "truth": "true"
+  }
+ ]
+}
