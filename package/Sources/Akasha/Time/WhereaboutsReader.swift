@@ -391,6 +391,20 @@ struct WhereaboutsReader {
         return isNegated ? result.or(isThere.negation()) : result.and(isThere)
     }
     
+    /// Notes that a reading asks whether a position lies in `place`, or whether it does not. The second asks for the
+    /// loose places a trip from the one their `within` names may take too long to reach it: what is in such a one may
+    /// be out of `place` for that alone.
+    func ask(_ place: String, isNegated: Bool) {
+        guard isNegated else { return deferred.ask(place) }
+        
+        deferred.ask(looseKeptFrom: place, in: branch) {
+            let others = containment.loose.subtracting(containment.looseContainers(of: place))
+            let parents = Set(others.compactMap(containment.parent)).filter { travel.mayBound($0, place) }
+            
+            return others.filter { containment.parent(of: $0).map(parents.contains) ?? false }
+        }
+    }
+    
     /// Where the place exists at `node`.
     func existing(_ place: String, at node: Int) -> TimeConstraint {
         existing(place, from: node, to: node)

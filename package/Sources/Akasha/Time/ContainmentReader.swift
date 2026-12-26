@@ -7,7 +7,7 @@
 /// meets a mover; past one it reads a truth node (`TruthDefinitions`) for the mover's `located` holding, or failing,
 /// named by place, mover, polarity and instant, so a reading that comes back to a mover reads the node being defined.
 /// A node only implies what it stands for, so each polarity has a node of its own. A loose place is read in place, but
-/// where a position leads into one it is read only where a reading asks what that place contains (`DeferredReadings`).
+/// where a position leads into one it is read only where it is asked for (`DeferredReadings`).
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
@@ -164,9 +164,7 @@ struct ContainmentReader {
             return ChoiceTable.position(position, in: run, isNegated: isNegated)
         }
         
-        if !isNegated {
-            whereabouts.deferred.ask(place)
-        }
+        whereabouts.ask(place, isNegated: isNegated)
         var runs: [(run: ClosedRange<Int>, condition: TimeConstraint)] = []
         for piece in containment.pieces(of: place, excluding: excluded) {
             var condition = piece.isInside != isNegated ? TimeConstraint.always : .never
@@ -194,14 +192,13 @@ struct ContainmentReader {
     
     // MARK: - Private
     /// Where a position in what `mover` contains is in `place` at the instant, or is not, as `moving(_:in:isNegated:)`,
-    /// but past the mortal places on the way a loose one is read only where a reading asks for what is in it.
+    /// but past the mortal places on the way a loose one is read only where it is asked for (`DeferredReadings`).
     private func entering(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
         if containment.loose.contains(mover) {
-            let polarity = isNegated ? "failing" : "holding"
-            
             return whereabouts.deferred.truth(
                 in: mover,
-                named: [place, mover, polarity, String(node)],
+                named: [place, mover, String(node)],
+                isNegated: isNegated,
                 branch: whereabouts.branch,
                 into: definitions
             ) { [self] definitions in

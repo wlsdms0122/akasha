@@ -14,6 +14,9 @@ struct DeferredReading {
     let branch: String?
     /// The truth node that stands for it; `nil` for constraints held where it is asked for.
     let node: Int?
+    /// That its node is not true with one that stands for the opposite, whatever record either is read for: known
+    /// without reading either, as no history has both.
+    let exclusion: TimeConstraint
     /// Reads its constraints, with those the definitions given gain of the nodes they read.
     let read: (TruthDefinitions) -> [TimeConstraint]
     /// What `read` gave, once it was asked for.
@@ -30,12 +33,14 @@ struct DeferredReading {
         record: String?,
         branch: String?,
         node: Int?,
+        exclusion: TimeConstraint = .always,
         read: @escaping (TruthDefinitions) -> [TimeConstraint]
     ) {
         self.place = place
         self.record = record
         self.branch = branch
         self.node = node
+        self.exclusion = exclusion
         self.read = read
     }
     

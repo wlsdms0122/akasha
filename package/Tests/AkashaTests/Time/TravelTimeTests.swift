@@ -82,6 +82,36 @@ struct TravelTimeTests {
         #expect(fastest == [TripRoute(index: 0, isBounding: true), TripRoute(index: 1, isBounding: false)])
     }
     
+    @Test("a route may bound a trip where it takes time and its places may contain the ends", arguments: [
+        ("pl_a", "pl_hall", true),
+        ("pl_hall", "pl_a", true),
+        ("pl_a", "pl_village", false),
+        ("pl_mill", "pl_hall", false)
+    ])
+    func tellsWhatMayBound(place: String, other: String, expected: Bool) throws {
+        // Given
+        let sut = try TimePhase(canon: fixture.canon(Self.inner)).history().travel
+        
+        // When
+        let mayBound = sut.mayBound(place, other)
+        
+        // Then
+        #expect(mayBound == expected)
+    }
+    
+    @Test("a route with a means bounds no trip that has none")
+    func tellsNoRouteWithMeans() throws {
+        // Given
+        let canon = try fixture.canon(Self.routes.prefix(3) + [Self.route("rt_a", days: 3, means: "boat")])
+        let sut = try TimePhase(canon: canon).history().travel
+        
+        // When
+        let mayBound = sut.mayBound("pl_a", "pl_b")
+        
+        // Then
+        #expect(!mayBound)
+    }
+    
     @Test("a trip to a place takes the ways to what is in it where a route of its own or a door bounds it", arguments: [
         ("pl_a", "pl_b", 24),
         ("pl_b", "pl_a", 24),
