@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "bob on the land",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the tower",
+   "truth": "true"
+  },
+  {
+   "label": "the tower on the land",
+   "truth": "false"
+  },
+  {
+   "label": "the tower on the quay",
+   "truth": "true"
+  }
+ ]
+}

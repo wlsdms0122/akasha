@@ -1,0 +1,24 @@
+{
+ "rationale": "Bob is not on the land, so he is in the tower.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_off",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bob",
+       "place": "land",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "ann on the land",
+   "truth": "true"
+  },
+  {
+   "label": "ann off the land",
+   "truth": "false"
+  },
+  {
+   "label": "ann in a house",
+   "truth": "open"
+  },
+  {
+   "label": "bob in the second house",
+   "truth": "false"
+  },
+  {
+   "label": "bob out of the second house",
+   "truth": "true"
+  },
+  {
+   "label": "bob out of the third",
+   "truth": "open"
+  }
+ ]
+}

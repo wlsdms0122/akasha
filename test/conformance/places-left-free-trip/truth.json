@@ -1,0 +1,56 @@
+{
+ "items": [
+  {
+   "label": "bob on the land",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the tower",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower on the land",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower on the quay",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "quay",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}
