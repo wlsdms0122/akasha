@@ -56,7 +56,9 @@ struct RecordTimeReader {
         var whereaboutsReaders: [String?: WhereaboutsReader] = [:]
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
         let book = PositionBook(choices: choices, table: table, containment: containment)
-        let deferred = DeferredReadings(containment: containment, table: table)
+        let deferred = DeferredReadings(containment: containment, table: table) { read in
+            choices.scoped { book.scoped { map.scoped(read) } }
+        }
         let order = TellingOrder(canon: canon, map: map, table: table)
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
@@ -138,24 +140,37 @@ struct RecordTimeReader {
     }
     
     /// The points and constraints of each record that has any, each read through the stops (`StageMap.reading(_:)`),
-    /// with the readings the records put off and ask for themselves (`DeferredReadings.settle()`).
+    /// with the readings the records put off and ask for themselves (`DeferredReadings.settle()`), and what closes the
+    /// others in the histories of them all.
     func read(_ records: [CanonRecord]) -> [RecordTime] {
         let read = records.compactMap { record in
             deferred.reading(record: record.id) { self.read(form: record) }
         }
         let settled = deferred.settle()
-        
-        return read.map { time in
-            let deferred = settled[time.id] ?? (asked: [], closing: [])
-            
-            return RecordTime(
+        let times = read.map { time in
+            RecordTime(
                 id: time.id,
                 constrainingValues: time.constrainingValues,
                 points: time.points,
-                constraints: (time.constraints + deferred.asked).map(map.reading),
-                closing: deferred.closing
+                constraints: (time.constraints + (settled[time.id] ?? [])).map(map.reading)
             )
         }
+        // The readings put off are left open in it, so that it rules out no more than the records do.
+        lazy var search = RelaxedSearch(nodeCount: table.count, records: times)
+        let closing = deferred.closing { [map, settled = self.settled] constraints in
+            let placed = settled.placements(of: constraints.flatMap(\.nodes))
+            
+            return search.rulesOut(constraints.map(map.reading) + placed)
+        }
+        
+        return times.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
+    }
+    
+    /// The same records, closed in the histories of any of them, as a refusal reads some without the others.
+    func closing(_ records: [RecordTime]) -> [RecordTime] {
+        let closing = deferred.closing(isWhole: false)
+        
+        return records.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
     }
     
     /// The constraints of the readings put off that what is read in the scope asks for, and every other closed, to
@@ -299,7 +314,9 @@ struct RecordTimeReader {
     ) rethrows -> Result {
         try settled.settled(by: mayMeet) {
             try choices.scoped {
-                try book.scoped { try deferred.scoped(isExhaustive: isExhaustive) { try map.scoped(read) } }
+                try book.scoped {
+                    try deferred.scoped(isExhaustive: isExhaustive, isWhole: mayMeet != nil) { try map.scoped(read) }
+                }
             }
         }
     }

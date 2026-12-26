@@ -59,6 +59,15 @@ struct RelaxedSearch {
         return network.outcome(adding: (added[nil] ?? []) + constraints, by: projections)
     }
     
+    /// Whether the search over every record leaves no placement that meets the constraints. Most are ruled out by the
+    /// bounds between the nodes one of them reads, as two dates are, and need no search.
+    func rulesOut(_ constraints: [TimeConstraint]) -> Bool {
+        let bounds = network.bounds(by: projections)
+        guard constraints.allSatisfy({ ComponentNetwork.isAllowed($0.formula, in: bounds) }) else { return true }
+        
+        return outcome(adding: [nil: constraints]) == .empty
+    }
+    
     // MARK: - Private
     /// The nodes other than node 0 the constraints read.
     private static func nodes(of constraints: [TimeConstraint]) -> Set<Int> {

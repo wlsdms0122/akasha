@@ -168,7 +168,7 @@ struct TimePhase {
             return history(of: solutions)
             
         case .empty:
-            throw refusal(of: minimalConflict(of: records))
+            throw refusal(of: minimalConflict(of: reader.closing(records)))
             
         case .stopped:
             guard whole.outcome == .stopped, let prefix = conflictingPrefix() else { return history(of: solutions) }
@@ -273,6 +273,7 @@ struct TimePhase {
     
     /// The first of the prefixes of the records, each twice as long as the one before, that allows no history.
     private func conflictingPrefix() -> [RecordTime]? {
+        let records = reader.closing(records)
         var count = 1
         while count < records.count {
             let prefix = Array(records[..<count])

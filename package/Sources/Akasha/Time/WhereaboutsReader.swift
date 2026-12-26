@@ -380,7 +380,7 @@ struct WhereaboutsReader {
             // A place that does not exist contains nothing.
             result = isNegated ? result.or(exists.negation()) : result
         } else if let read = reader.position(loose: key) {
-            var positioned = reader.position(read.node, in: place, excluding: loose, isNegated: isNegated)
+            var positioned = reader.position(read.node, of: loose, in: place, excluding: loose, isNegated: isNegated)
             for refuted in refuted(key, in: place, within: reader, isNegated: !isNegated) {
                 positioned = isNegated ? positioned.or(refuted) : positioned.and(refuted)
             }
@@ -391,17 +391,37 @@ struct WhereaboutsReader {
         return isNegated ? result.or(isThere.negation()) : result.and(isThere)
     }
     
-    /// Notes that a reading asks whether a position lies in `place`, or whether it does not. The second asks for the
-    /// loose places a trip from the one their `within` names may take too long to reach it: what is in such a one may
-    /// be out of `place` for that alone.
-    func ask(_ place: String, isNegated: Bool) {
+    /// Notes that `reader` asks whether the position of `entity` lies in `place`, or whether it does not. The second
+    /// asks for the loose places a trip from the one their `within` names may take too long to reach it: where it lies
+    /// in such a one it may be out of `place` for that alone, where its stay rules that one out there.
+    func ask(_ place: String, of entity: String, within reader: ContainmentReader, isNegated: Bool) {
         guard isNegated else { return deferred.ask(place) }
         
-        deferred.ask(looseKeptFrom: place, in: branch) {
-            let others = containment.loose.subtracting(containment.looseContainers(of: place))
+        deferred.ask(out: place, of: entity, at: reader.node, in: branch) {
+            var others = containment.loose
+            if case let .mover(mover) = containment.climb(from: place, to: nil),
+                case let .loose(outer) = containment.onward(from: mover) {
+                others.remove(outer)
+            }
             let parents = Set(others.compactMap(containment.parent)).filter { travel.mayBound($0, place) }
+            let kept = others.filter { containment.parent(of: $0).map(parents.contains) ?? false }
             
-            return others.filter { containment.parent(of: $0).map(parents.contains) ?? false }
+            return (loose: kept, read: { [self] loose, node, definitions in
+                guard
+                    let parent = containment.parent(of: loose),
+                    let key = map.stages(meant: loose, stage: nil, at: nil).first
+                else {
+                    return .never
+                }
+                
+                // While the parent exists it lies there, and not by its position.
+                let isLeft = existing(parent, at: node).negation()
+                let reader = reader.reading(at: node).reading(into: definitions)
+                
+                return refuted(key, in: place, within: reader, isNegated: false)
+                    .reduce(TimeConstraint.never) { $0.or($1) }
+                    .and(isLeft)
+            })
         }
     }
     
@@ -1066,7 +1086,13 @@ struct WhereaboutsReader {
         
         let excluded = containment.movers.contains(key.entity) ? key.entity : nil
         
-        let positioned = reader.position(position, in: place, excluding: excluded, isNegated: isNegated)
+        let positioned = reader.position(
+            position,
+            of: key.entity,
+            in: place,
+            excluding: excluded,
+            isNegated: isNegated
+        )
         guard !isNegated, !stays.isEntered(place) else { return positioned }
         
         // Each way up to it ends where it exists. Said here, a place that is gone needs no way to be tried.

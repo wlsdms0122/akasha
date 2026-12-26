@@ -7,7 +7,7 @@
 /// those asked for. The bounds between any nodes of a settled network are closed, so values of those nodes that meet
 /// the bounds between them extend to every node, and constraints that read those nodes alone leave a placement of the
 /// projection exactly where they leave one of the network.
-struct ComponentProjection {
+struct ComponentProjection: DistanceBounds {
     // MARK: - Property
     /// The nodes of the network every projection of it holds, node 0 first.
     private let core: [Int]
@@ -28,6 +28,11 @@ struct ComponentProjection {
     }
     
     // MARK: - Public
+    /// The most the network's node `to` lies after its node `from`.
+    func most(from: Int, to: Int) -> Bound? {
+        matrix.most(from: from, to: to)
+    }
+    
     /// The network projected onto the nodes every projection holds and `nodes`, and its nodes by their number there.
     func component(onto nodes: [Int]) -> (nodes: [Int], component: ProjectedComponent) {
         let read = Set(nodes).subtracting(core).sorted()
