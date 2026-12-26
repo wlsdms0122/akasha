@@ -32,6 +32,9 @@ final class DeferredReadings {
     private var keptDefinitions: [String?: [TimeConstraint]] = [:]
     /// The readings put off, in the order first read.
     private var readings: [DeferredReading] = []
+    /// By record, branch, loose place and instant, those whose position is read there: what binds a position there is
+    /// read wherever a node there is, whichever of them that is read for.
+    private var entities: [[String?]: Set<String>] = [:]
     /// By record, branch and name, the reading of it.
     private var numbers: [[String?]: Int] = [:]
     /// By branch and name, the node the two sides of it share, true where the one may hold and false where the other.
@@ -58,9 +61,9 @@ final class DeferredReadings {
         return closed
     }
     
-    /// How many entities the readings are of, each counted for each of them.
+    /// How many `entities` hold, each counted wherever it is.
     private var entityCount: Int {
-        readings.reduce(0) { $0 + $1.entities.count }
+        entities.reduce(0) { $0 + $1.value.count }
     }
     
     /// The constraints of the readings read so far, and every other's node false.
@@ -123,7 +126,7 @@ final class DeferredReadings {
         let side = isNegated ? "failing" : "holding"
         guard !isExhaustive else { return definitions.truth(named: ["in", side] + name) { read(definitions) } }
         
-        let index = number(named: [side] + name, by: entity, in: branch) {
+        let index = number(named: [side] + name, by: entity, in: loose, at: instant, branch: branch) {
             let node = table.makeNode()
             let isFalse = ChoiceTable.truth(of: node, isNegated: true)
             let shared = sides[[branch] + name] ?? table.makeNode()
@@ -135,7 +138,6 @@ final class DeferredReadings {
                 record: record,
                 branch: branch,
                 instant: instant,
-                entities: [entity],
                 node: node,
                 exclusion: TimeConstraint(formula: exclusion, defined: [node, shared])
             ) { definitions in
@@ -159,15 +161,8 @@ final class DeferredReadings {
     ) {
         guard !isExhaustive else { return definitions.hold(read(), named: name) }
         
-        _ = number(named: name, by: entity, in: branch) {
-            DeferredReading(
-                place: loose,
-                record: record,
-                branch: branch,
-                instant: instant,
-                entities: [entity],
-                node: nil
-            ) { _ in read() }
+        _ = number(named: name, by: entity, in: loose, at: instant, branch: branch) {
+            DeferredReading(place: loose, record: record, branch: branch, instant: instant, node: nil) { _ in read() }
         }
     }
     
@@ -253,6 +248,7 @@ final class DeferredReadings {
         _ read: () throws -> Result
     ) rethrows -> Result {
         let outer = (readings: readings, numbers: numbers, sides: sides, isExhaustive: self.isExhaustive)
+        let outerEntities = entities
         let outerAsked = (within: asked, keepings: keepings, names: keepingNames, isWhole: self.isWhole)
         let outerKept = (read: kept, definitions: keptDefinitions, ways: ways)
         let outerDefinitions = definitions
@@ -269,6 +265,7 @@ final class DeferredReadings {
             kept = outerKept.read
             keptDefinitions = outerKept.definitions
             readings = outer.readings
+            entities = outerEntities
             numbers = outer.numbers
             sides = outer.sides
             definitions = outerDefinitions
@@ -310,18 +307,20 @@ final class DeferredReadings {
         return [TimeConstraint(formula: result.formula, defined: [node])]
     }
     
-    /// The number of the reading named `name` in `branch`, that `make` makes where there is none, with `entity` among
-    /// those read through it. Each record's are its own, as a refusal reads some records without the others.
+    /// The number of the reading named `name`, that `make` makes where there is none, with `entity` among those whose
+    /// position is read in the loose place then. Each record's are its own, as a refusal reads some records without the
+    /// others.
     private func number(
         named name: [String],
         by entity: String,
-        in branch: String?,
+        in loose: String,
+        at instant: Int,
+        branch: String?,
         _ make: () -> DeferredReading
     ) -> Int {
+        entities[[record, branch, loose, String(instant)], default: []].insert(entity)
         let name = [record, branch] + name
         if let number = numbers[name] {
-            readings[number].entities.insert(entity)
-            
             return number
         }
         
@@ -394,13 +393,14 @@ final class DeferredReadings {
     /// The numbers of those of `keepings` that may keep the reading's loose place out at the instant it reads, one for
     /// each place it is kept out of.
     private func ways(keepingOut reading: DeferredReading) -> [Int] {
-        guard reading.entities.count > 1 else {
-            return reading.entities.first.map { ways(keepingOut: reading, of: $0) } ?? []
+        let entities = entities[[reading.record, reading.branch, reading.place, String(reading.instant)]] ?? []
+        guard entities.count > 1 else {
+            return entities.first.map { ways(keepingOut: reading, of: $0) } ?? []
         }
         
         var places: Set<String> = []
         
-        return reading.entities.sorted().flatMap { entity in
+        return entities.sorted().flatMap { entity in
             ways(keepingOut: reading, of: entity).filter { places.insert(keepings[$0].place).inserted }
         }
     }
