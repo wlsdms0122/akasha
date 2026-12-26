@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"batch": "02-missed.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-missed-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-cellar.json", "status": 0, "answer": "truth-cellar-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-land.json", "status": 0, "answer": "truth-land-answer.json"},
+  {"batch": "with-gate.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_now", "ev_tell", "st_gate", "st_missed"]}
+ ]
+}

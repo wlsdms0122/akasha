@@ -1,0 +1,48 @@
+{
+ "items": [
+  {
+   "label": "ann in the yard",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "ann",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "yard"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "ann",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "cart",
+       "gate",
+       "land",
+       "sea",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

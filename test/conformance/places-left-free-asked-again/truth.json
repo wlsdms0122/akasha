@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "label": "bob in the yard",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the yard, again",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the sea",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "sea",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the yard, once more",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the sea, again",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "sea",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

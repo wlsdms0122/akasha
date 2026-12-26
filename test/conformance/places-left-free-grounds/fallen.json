@@ -1,0 +1,18 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "bob in the city",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "city",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

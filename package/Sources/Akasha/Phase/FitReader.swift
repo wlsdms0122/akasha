@@ -35,8 +35,8 @@ struct FitReader {
         // No record places the point, so nothing but the checks holds it.
         guard let node = phase.node(of: point) else { return FitAnswer(stretches: .empty, undecided: window) }
         
-        let network = phase.network()
-        var result = PointProjection(of: network, onto: node).answer(within: window)
+        let network = phase.openNetwork()
+        var result = PointProjection(of: phase.network(), onto: node).answer(within: window)
         let supervaluation = phase.supervaluation()
         for (pair, key, branch) in phase.pairs {
             guard let hull = result.possible.hull else { break }

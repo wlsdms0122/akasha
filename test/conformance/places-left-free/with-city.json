@@ -1,0 +1,24 @@
+{
+ "rationale": "The gate is not in the city that fell.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_city",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "gate",
+       "place": "city",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

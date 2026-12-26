@@ -1,0 +1,28 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "bea knows bob in the land",
+   "proposition": {
+    "knows": {
+     "entity": "bea",
+     "that": {
+      "located": {
+       "entity": "bob",
+       "place": "land",
+       "at": {
+        "at": {
+         "day": 9
+        }
+       }
+      }
+     },
+     "at": {
+      "event": "ev_death",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

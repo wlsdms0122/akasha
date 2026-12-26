@@ -20,7 +20,14 @@ struct WhereaboutsReader {
     private let table: PointTable
     /// The positions every reading reads, and the rules that bind them.
     private let book: PositionBook
+    /// What reads where a position leads into a loose place.
+    let deferred: DeferredReadings
     private let settled: SettledExistence
+    
+    /// The branch it reads in; `nil` in a world without branches.
+    var branch: String? {
+        choices.branch
+    }
     
     // MARK: - Initializer
     init(
@@ -33,6 +40,7 @@ struct WhereaboutsReader {
         reader: TimeFormReader,
         table: PointTable,
         book: PositionBook,
+        deferred: DeferredReadings,
         settled: SettledExistence
     ) {
         self.stays = stays
@@ -44,6 +52,7 @@ struct WhereaboutsReader {
         self.reader = reader
         self.table = table
         self.book = book
+        self.deferred = deferred
         self.settled = settled
     }
     
@@ -370,7 +379,7 @@ struct WhereaboutsReader {
         if reader.isLinked || place == parent {
             // A place that does not exist contains nothing.
             result = isNegated ? result.or(exists.negation()) : result
-        } else if let read = reader.position(loose: key){
+        } else if let read = reader.position(loose: key) {
             var positioned = reader.position(read.node, in: place, excluding: loose, isNegated: isNegated)
             for refuted in refuted(key, in: place, within: reader, isNegated: !isNegated) {
                 positioned = isNegated ? positioned.or(refuted) : positioned.and(refuted)
@@ -401,23 +410,27 @@ struct WhereaboutsReader {
     
     /// No history puts a place inside a place it contains: at the instant `node`, each stay of a stage of a place at a
     /// place in another mover's tree, where it is of the stage and holds `node`, ranks the place at most at that mover
-    /// (`PositionBook.rank(of:at:in:)`), and a position `ranked(_:of:at:)` reads ranks it below. Ranks of a place at
-    /// two instants agree where the instants are one (`rank(of:at:)`). A cycle with a position has no ranks, one
+    /// (`PositionBook.rank(of:at:in:)`), and a position ranks it below (`ranked(_:in:below:of:at:)`). Ranks of a place
+    /// at two instants agree where the instants are one (`rank(of:at:)`). A cycle with a position has no ranks, one
     /// without a cycle has. With the movers ranked.
     func ranking(at node: Int) -> (constraints: [TimeConstraint], ranked: Set<String>) {
         var constraints: [TimeConstraint] = []
         var ranked: Set<String> = []
+        func rank(_ mover: String, in place: String, unless unheld: @autoclosure () -> TimeConstraint) {
+            guard case let .mover(outer) = containment.climb(from: place, to: nil), outer != mover else { return }
+            
+            let rank = book.rank(of: mover, at: node, in: choices.branch).node
+            constraints.append(ranking(rank, below: outer, at: node, isStrict: false, or: unheld()))
+            ranked.formUnion([mover, outer])
+        }
         for mover in containment.movers.sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
+            if containment.isWithinParent(mover), let parent = containment.parent(of: mover) {
+                rank(mover, in: parent, unless: put(mover, in: parent, at: node).negation())
+                continue
+            }
             for key in map.stages(meant: mover, stage: nil, at: nil) {
                 for stay in stays(of: key) where stay.place != mover {
-                    guard case let .mover(outer) = containment.climb(from: stay.place, to: nil), outer != mover else {
-                        continue
-                    }
-                    
-                    let rank = book.rank(of: mover, at: node, in: choices.branch).node
-                    let unheld = meaning(stay, key, isNegated: true).or(stay.outside(node))
-                    constraints.append(ranking(rank, below: outer, at: node, isStrict: false, or: unheld))
-                    ranked.formUnion([mover, outer])
+                    rank(mover, in: stay.place, unless: meaning(stay, key, isNegated: true).or(stay.outside(node)))
                 }
             }
         }
@@ -430,46 +443,27 @@ struct WhereaboutsReader {
         book.rank(of: mover, at: node, in: choices.branch).agreement
     }
     
-    /// That the position `position` of the stage at the instant `node`, where it lies in another mover's tree and may
-    /// place the place there, ranks the place below that mover (`ranking(at:)`): where the stage holds the instant and
-    /// no lasting stay does (`placed(_:at:isNegated:)`). A position no reading reads may be nowhere with the same
-    /// truths. Past a loose place's position among unmoved places (`PlaceContainment.isAmongUnmoved(_:)`) no other is
-    /// read, so no ring is (`ContainmentReader.linked(_:_:isNegated:without:)`). With the movers ranked.
+    /// That the position `position` of the stage at the instant `node`, where it is one of the places numbered `run`,
+    /// all in the tree of the mover `outer`, and may place the place there, ranks the place below that mover
+    /// (`ranking(at:)`): where the stage holds the instant, and no lasting stay does (`placed(_:at:isNegated:)`) or, of
+    /// a loose place, the one its `within` names does not exist (`placing(loose:in:within:isNegated:)`).
     func ranked(
         _ position: Int,
+        in run: ClosedRange<Int>,
+        below outer: String,
         of key: StageKey,
         at node: Int
-    ) -> (constraints: [TimeConstraint], ranked: Set<String>) {
-        let mover = key.entity
-        let isLoose = containment.loose.contains(mover)
+    ) -> [TimeConstraint] {
+        let rank = book.rank(of: key.entity, at: node, in: choices.branch)
+        let above = book.rank(of: outer, at: node, in: choices.branch)
         let unheld = TimeConstraint(map.holding(key, from: node, to: node)).negation()
-        let unplaced = unheld.or(placed(key, at: node, isNegated: true))
-        var constraints: [TimeConstraint] = []
-        var ranked: Set<String> = []
-        var runs: [(run: ClosedRange<Int>, outer: String?)] = []
-        for (index, place) in containment.places.enumerated() {
-            let number = index + 1
-            var outer: String?
-            if place != mover, case let .mover(found) = containment.climb(from: place, to: nil), found != mover,
-                !isLoose || !containment.isAmongUnmoved(found) {
-                outer = found
-            }
-            if let last = runs.last, last.outer == outer, last.run.upperBound == number - 1 {
-                runs[runs.count - 1].run = last.run.lowerBound...number
-            } else {
-                runs.append((run: number...number, outer: outer))
-            }
-        }
-        for entry in runs {
-            guard let outer = entry.outer else { continue }
-            
-            let rank = book.rank(of: mover, at: node, in: choices.branch).node
-            let outside = unplaced.or(ChoiceTable.position(position, in: entry.run, isNegated: true))
-            constraints.append(ranking(rank, below: outer, at: node, isStrict: true, or: outside))
-            ranked.formUnion([mover, outer])
-        }
+        let parent = containment.loose.contains(key.entity) ? containment.parent(of: key.entity) : nil
+        let outside = unheld
+            .or(parent.map { put(key.entity, in: $0, at: node) } ?? placed(key, at: node, isNegated: true))
+            .or(ChoiceTable.position(position, in: run, isNegated: true))
         
-        return (constraints: constraints, ranked: ranked)
+        return [ranking(rank.node, below: outer, at: node, isStrict: true, or: outside)]
+            + rank.agreement + above.agreement
     }
     
     /// The constraints that no history puts a place inside a place it contains, for each stay of a place the event
@@ -566,6 +560,12 @@ struct WhereaboutsReader {
         }
         
         return DefinitionalForm(result.and(agreement), definitions: reader.definitions.constraints)
+    }
+    
+    /// Where the loose or mortal place `place` is in `parent`, the one its `within` names: where both exist. Where its
+    /// lasting stay ends says so too, but by constraints of other records, which a refusal may leave out.
+    private func put(_ place: String, in parent: String, at node: Int) -> TimeConstraint {
+        existing(place, at: node).and(existing(parent, at: node))
     }
     
     /// Where none of the stages holds the instant `node`.
@@ -1052,7 +1052,11 @@ struct WhereaboutsReader {
         
         let excluded = containment.movers.contains(key.entity) ? key.entity : nil
         
-        return reader.position(position, in: place, excluding: excluded, isNegated: isNegated)
+        let positioned = reader.position(position, in: place, excluding: excluded, isNegated: isNegated)
+        guard !isNegated, !stays.isEntered(place) else { return positioned }
+        
+        // Each way up to it ends where it exists. Said here, a place that is gone needs no way to be tried.
+        return positioned.and(existing(place, at: reader.node))
     }
     
     /// Where `located` of the stage at `place` fails at `position` at the instant `node`, the point of `anchor` where
@@ -1092,6 +1096,9 @@ struct WhereaboutsReader {
         isStrict: Bool,
         or other: TimeConstraint
     ) -> TimeConstraint {
+        // It reads neither rank then, so it defines none.
+        guard !other.isAlways else { return .always }
+        
         let outerRank = book.rank(of: outer, at: node, in: choices.branch).node
         let below = TimeFormula.atom(.difference(from: outerRank, to: rank, most: Bound(0, isStrict: isStrict)))
         

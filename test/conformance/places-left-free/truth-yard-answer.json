@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "the gate in the cellar",
+   "truth": "open"
+  },
+  {
+   "label": "the cellar in the gate",
+   "truth": "open"
+  },
+  {
+   "label": "the gate in the land",
+   "truth": "true"
+  },
+  {
+   "label": "the cellar in the land",
+   "truth": "open"
+  },
+  {
+   "label": "the gate in the field",
+   "truth": "false"
+  },
+  {
+   "label": "the gate in the tower",
+   "truth": "false"
+  },
+  {
+   "label": "the gate in the city",
+   "truth": "false"
+  }
+ ]
+}

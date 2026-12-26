@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "label": "bob in the tower",
+   "truth": "false",
+   "grounds": {
+    "records": [
+     "ev_now",
+     "ev_tower_falls"
+    ]
+   }
+  }
+ ]
+}

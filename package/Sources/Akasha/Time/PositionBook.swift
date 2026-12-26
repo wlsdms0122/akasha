@@ -29,8 +29,8 @@ final class PositionBook {
     private var read: [String?: [StageKey: [Entry]]] = [:]
     /// By branch and stage, each rule with the truth node where it binds.
     private var rules: [String?: [StageKey: [(node: Int, rule: PositionRule)]]] = [:]
-    /// Where each position made at an anchor lies, in the order made.
-    private var allowed: [TimeConstraint] = []
+    /// Where each position read at an anchor while noting lies, in the order first read; `nil` while not.
+    private var allowed: [(position: Int, constraint: TimeConstraint)]?
     /// By branch and place, the nodes of its rank at the instants read so far, each where it agrees with those before.
     private var ranks: [String?: [String: [(instant: Int, rank: Int, agreement: [TimeConstraint])]]] = [:]
     
@@ -82,8 +82,8 @@ final class PositionBook {
             allowed: allowed
         ))
         read[branch, default: [:]][key] = known
-        if given == nil, anchor != nil {
-            self.allowed.append(allowed)
+        if given == nil {
+            note(allowedOf: known[index])
         }
         // A rule reads positions too, which find this one, made, before it meets the rules.
         for made in rules[branch]?[key] ?? [] {
@@ -154,24 +154,27 @@ final class PositionBook {
     /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
     /// those made before.
     func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        let outer = (read: self.read, rules: rules, allowed: allowed, ranks: ranks)
+        let outer = (read: self.read, rules: rules, ranks: ranks)
         defer {
             self.read = outer.read
             rules = outer.rules
-            allowed = outer.allowed
             ranks = outer.ranks
         }
         
         return try read()
     }
     
-    /// What `read` gives, and where each position it makes at an anchor lies, as `allowing` puts it, in the order
-    /// made: such a position is a choice of the reading, read in every history of a side.
+    /// What `read` gives, and where each position it reads at an anchor lies, as `allowing` puts it, in the order first
+    /// read: such a position is a choice of the reading, read in every history of a side. None for one the records'
+    /// constraints hold there.
     func noting<Result>(_ read: () -> Result) -> (result: Result, allowed: [TimeConstraint]) {
-        let start = allowed.count
+        let outer = allowed
+        allowed = []
         let result = read()
+        let inner = allowed ?? []
+        allowed = outer
         
-        return (result: result, allowed: Array(allowed[start...]))
+        return (result: result, allowed: inner.map(\.constraint))
     }
     
     // MARK: - Private
@@ -185,10 +188,24 @@ final class PositionBook {
     private func note(_ entry: Entry, of key: StageKey, in choices: ChoiceTable) {
         if let anchor = entry.anchor {
             choices.note(positionOf: key, at: anchor, node: entry.position)
+            note(allowedOf: entry)
         }
         if let event = entry.event {
             choices.note(presenceOf: key, at: event)
         }
+    }
+    
+    /// Notes where the position lies, each once, while noting.
+    private func note(allowedOf entry: Entry) {
+        guard
+            entry.anchor != nil,
+            !entry.allowed.isAlways,
+            allowed?.contains(where: { $0.position == entry.position }) == false
+        else {
+            return
+        }
+        
+        allowed?.append((position: entry.position, constraint: entry.allowed))
     }
     
     /// The positions of the stage the records read, at their anchors and presences, each agreeing with those before.

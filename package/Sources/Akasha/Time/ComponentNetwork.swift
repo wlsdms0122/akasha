@@ -267,6 +267,11 @@ struct ComponentNetwork: Hashable {
         return solutions(of: found, stop: stop)
     }
     
+    /// The solutions with none listed, held by the network without the choices as those a cut search leaves are.
+    func unlistedSolutions() -> ComponentSolutions {
+        ComponentSolutions(found: [], network: self, cut: (outer: root.map { [$0] } ?? [], limit: .solutions))
+    }
+    
     /// The solutions, and the outcome of the search for them.
     func searched() -> (solutions: ComponentSolutions, outcome: SearchOutcome) {
         let (found, stop) = searched(isWitness: false)
@@ -289,11 +294,11 @@ struct ComponentNetwork: Hashable {
         return ComponentSolutions(found: found.all, network: self)
     }
     
-    /// How far the node `to` lies after the node `from` over every solution, each as `restriction` gives it, from
-    /// `known`, a range some solutions reach, within `outer`, one no solution passes. A witness search held past a
-    /// bound halfway between an end of each finds a network whose placements are all solutions, as the bounds meet
-    /// every choice it leaves, and the range joins what it reaches; where none is found, `outer` is drawn in to the
-    /// bound. Where a search stops, it is `outer` as drawn in so far, with the limit it stopped at.
+    /// How far `to` lies after `from` over every solution, each as `restriction` gives it, from `known`, a range some
+    /// solutions reach, within `outer`, one none passes. A witness search held past a bound, the range's own end and
+    /// halfway to the end of `outer` by turns, finds a network that holds solutions alone, as its bounds meet every
+    /// choice it leaves, and the range joins what it reaches; where it finds none, `outer` is drawn in to the bound.
+    /// Where one halfway stops, it is `outer` as drawn in so far, with the limit.
     func distance(
         from: Int,
         to: Int,
@@ -305,13 +310,16 @@ struct ComponentNetwork: Hashable {
         let ends = [(from: from, to: to), (from: to, to: from)]
         var ceilings = [outer.most, outer.least?.negated]
         var range = known
+        // Whether the next bound is the range's own end, and whether one is still held there, as none stopped there.
+        var isAtEnd = true
+        var isEndSearched = true
         while true {
             var bounds: [Bound?] = [nil, nil]
             if let range {
                 for (end, reached) in [range.most, range.least?.negated].enumerated() {
                     guard let reached, reached.isTighter(than: ceilings[end]) else { continue }
                     
-                    bounds[end] = reached.halfway(to: ceilings[end])
+                    bounds[end] = isAtEnd ? reached : reached.halfway(to: ceilings[end])
                 }
                 guard bounds.contains(where: { $0 != nil }) else { return (range: range, stop: nil) }
             }
@@ -327,6 +335,9 @@ struct ComponentNetwork: Hashable {
             }
             let choices = [restriction.choice] + (past.isEmpty ? [] : [SearchChoice(past, isDefinition: false)])
             let held = searched(isWitness: true, choosing: choices) { _ in true }
+            let wasAtEnd = range != nil && isAtEnd
+            isEndSearched = isEndSearched && !(wasAtEnd && held.stop != nil)
+            isAtEnd = isEndSearched && !wasAtEnd
             if let network = held.found.all.first {
                 let reached = network.distance(from: from, to: to)
                 range = range?.joined(with: reached) ?? reached
@@ -334,6 +345,8 @@ struct ComponentNetwork: Hashable {
                 continue
             }
             if let stop = held.stop {
+                guard !wasAtEnd else { continue }
+                
                 return (range: DistanceRange(least: ceilings[1]?.negated, most: ceilings[0]), stop: stop)
             }
             guard range != nil else { return (range: nil, stop: nil) }

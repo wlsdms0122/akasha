@@ -1,0 +1,60 @@
+{
+ "rationale": "The gate is in the land and not in the yard of it, nor in the city that fell.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_land",
+    "holds": {
+     "located": {
+      "entity": "gate",
+      "place": "land",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_yard",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "gate",
+       "place": "yard",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_city",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "gate",
+       "place": "city",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "rationale": "Ann does not know of what happened at the gate.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_missed",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ann",
+       "event": "ev_now",
+       "at": {
+        "event": "ev_tell",
+        "point": "end"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

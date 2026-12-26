@@ -1,0 +1,36 @@
+{
+ "items": [
+  {
+   "label": "the yard in the shed",
+   "truth": "false"
+  },
+  {
+   "label": "the shed in the yard",
+   "truth": "true"
+  },
+  {
+   "label": "the room in the tower",
+   "truth": "true"
+  },
+  {
+   "label": "the tower in the room",
+   "truth": "false"
+  },
+  {
+   "label": "the yard in the room",
+   "truth": "true"
+  },
+  {
+   "label": "the yard in the tower",
+   "truth": "true"
+  },
+  {
+   "label": "the tower in the shed",
+   "truth": "false"
+  },
+  {
+   "label": "the tower in the yard",
+   "truth": "false"
+  }
+ ]
+}

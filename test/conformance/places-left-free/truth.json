@@ -1,0 +1,95 @@
+{
+ "items": [
+  {
+   "label": "the gate in the cellar",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "cellar",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cellar in the gate",
+   "proposition": {
+    "located": {
+     "entity": "cellar",
+     "place": "gate",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the gate in the land",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cellar in the land",
+   "proposition": {
+    "located": {
+     "entity": "cellar",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the gate in the field",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "field",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the gate in the tower",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the gate in the city",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "city",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

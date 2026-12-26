@@ -31,6 +31,7 @@ struct RecordTimeReader {
     private let settled = SettledExistence()
     /// The positions every reading reads, in every branch.
     private let book: PositionBook
+    private let deferred: DeferredReadings
     
     /// The places of the world in the order of their numbers (`PlaceContainment`).
     var places: [String] {
@@ -55,6 +56,7 @@ struct RecordTimeReader {
         var whereaboutsReaders: [String?: WhereaboutsReader] = [:]
         var knowledgeReaders: [String?: KnowledgeReader] = [:]
         let book = PositionBook(choices: choices, table: table, containment: containment)
+        let deferred = DeferredReadings(containment: containment, table: table)
         let order = TellingOrder(canon: canon, map: map, table: table)
         for branch in map.branches {
             let branchMap = map.reading(in: branch)
@@ -75,6 +77,7 @@ struct RecordTimeReader {
                 reader: reader,
                 table: table,
                 book: book,
+                deferred: deferred,
                 settled: settled
             )
             stageReaders[branch] = stageReader
@@ -123,6 +126,7 @@ struct RecordTimeReader {
         self.whereaboutsReaders = whereaboutsReaders
         self.knowledgeReaders = knowledgeReaders
         self.book = book
+        self.deferred = deferred
     }
     
     // MARK: - Public
@@ -133,15 +137,43 @@ struct RecordTimeReader {
         containment.movers.contains(mover) ? containment.fixedRuns(of: mover) : []
     }
     
-    /// The record's points and constraints, each read through the stops (`StageMap.reading(_:)`).
-    func read(_ record: CanonRecord) -> RecordTime? {
-        read(form: record).map { time in
-            RecordTime(
+    /// The points and constraints of each record that has any, each read through the stops (`StageMap.reading(_:)`),
+    /// with the readings the records put off and ask for themselves (`DeferredReadings.settle()`).
+    func read(_ records: [CanonRecord]) -> [RecordTime] {
+        let read = records.compactMap { record in
+            deferred.reading(record: record.id) { self.read(form: record) }
+        }
+        let settled = deferred.settle()
+        
+        return read.map { time in
+            let deferred = settled[time.id] ?? (asked: [], closing: [])
+            
+            return RecordTime(
                 id: time.id,
                 constrainingValues: time.constrainingValues,
                 points: time.points,
-                constraints: time.constraints.map(map.reading)
+                constraints: (time.constraints + deferred.asked).map(map.reading),
+                closing: deferred.closing
             )
+        }
+    }
+    
+    /// The constraints of the readings put off that what is read in the scope asks for, and every other closed, to
+    /// hold beside what it read (`DeferredReadings`).
+    func deferredConstraints() -> [TimeConstraint] {
+        deferred.constraints.sorted { ($0.key ?? "") < ($1.key ?? "") }.flatMap(\.value).map(map.reading)
+    }
+    
+    /// What `search` finds with the constraints of the readings put off that what is read in the scope asks for, by the
+    /// record they are read for, read as far as the search needs them (`DeferredReadings.outcome(of:witnessedBy:)`).
+    func outcome(
+        of search: ([String?: [TimeConstraint]]) -> SearchOutcome,
+        witnessedBy witness: ([String?: [TimeConstraint]]) -> SearchOutcome
+    ) -> SearchOutcome {
+        deferred.outcome { constraints in
+            search(constraints.mapValues { $0.map(map.reading) })
+        } witnessedBy: { constraints in
+            witness(constraints.mapValues { $0.map(map.reading) })
         }
     }
     
@@ -259,13 +291,16 @@ struct RecordTimeReader {
     /// What `read` gives, the choices and positions its readings read, the rules they make and the splits of a course
     /// they read beyond the records' made for it alone: the readings of one search read one choice, one position at one
     /// instant and one course, and each search starts from the records'. What `mayMeet` rules out is settled in them
-    /// (`SettledExistence`).
+    /// (`SettledExistence`). With `isExhaustive`, no reading of a position is left out (`DeferredReadings`).
     func scoped<Result>(
         settledBy mayMeet: (([TimeConstraint]) -> Bool)?,
+        isExhaustive: Bool = false,
         _ read: () throws -> Result
     ) rethrows -> Result {
         try settled.settled(by: mayMeet) {
-            try choices.scoped { try book.scoped { try map.scoped(read) } }
+            try choices.scoped {
+                try book.scoped { try deferred.scoped(isExhaustive: isExhaustive) { try map.scoped(read) } }
+            }
         }
     }
     

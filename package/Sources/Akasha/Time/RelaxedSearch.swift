@@ -4,64 +4,64 @@
 //
 
 /// Whether some history of the records meets added constraints, searched over every record's constraints and, where
-/// that search stops, over growing parts of the records around the added constraints. Fewer constraints allow more
+/// that search stops, over growing parts of the records around those of the question. Fewer constraints allow more
 /// placements, so a part with none left proves the whole has none. Each part adds the records reading a node the
-/// records last added, or first the added constraints, read; node 0 is read by nearly every date, so it ties no record
-/// to another.
+/// records last added, or first the question's constraints, read; node 0 is read by nearly every date, so it ties no
+/// record to another. What is added for one record is in the parts that record is in.
 struct RelaxedSearch {
     // MARK: - Property
     private let nodeCount: Int
-    /// The constraints of each record.
-    private let records: [[TimeConstraint]]
-    /// The nodes other than node 0 each record's constraints read.
-    private let nodes: [Set<Int>]
-    /// The records reading each node other than node 0.
-    private let readers: [Int: [Int]]
+    private let records: [RecordTime]
     /// Every record's constraints, settled once.
     private let network: TimeNetwork
     /// The projections of its components, which the search over every record adds constraints to.
     private let projections: [ComponentProjection?]
     
     // MARK: - Initializer
-    init(nodeCount: Int, records: [[TimeConstraint]]) {
-        let nodes = records.map { constraints in Set(constraints.flatMap(\.nodes)).subtracting([0]) }
-        var readers: [Int: [Int]] = [:]
-        for (index, read) in nodes.enumerated() {
-            for node in read {
-                readers[node, default: []].append(index)
-            }
-        }
-        
-        let network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap { $0 })
+    init(nodeCount: Int, records: [RecordTime]) {
+        let network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap(\.constraints))
         
         self.nodeCount = nodeCount
         self.records = records
-        self.nodes = nodes
-        self.readers = readers
         self.network = network
         self.projections = network.projections
     }
     
     // MARK: - Public
-    /// The outcome of the search over every record, or, where it stops, `empty` where a part has none left.
-    func outcome(adding added: [TimeConstraint]) -> SearchOutcome {
-        let outcome = network.outcome(adding: added, by: projections)
+    /// The outcome of the search over every record, or, where it stops, `empty` where a part has none left. `added`
+    /// holds the constraints added for each record, those for any other left out, and at `nil` the question's.
+    func outcome(adding added: [String?: [TimeConstraint]]) -> SearchOutcome {
+        let outcome = witness(adding: added)
         guard outcome == .stopped else { return outcome }
         
+        let records = records.map { $0.constraints + (added[$0.id] ?? []) }
+        let nodes = records.map(Self.nodes)
+        let question = added[nil] ?? []
         var part: Set<Int> = []
-        var reached = Set(added.flatMap(\.nodes)).subtracting([0])
+        var reached = Self.nodes(of: question)
         while true {
-            let ring = Set(reached.flatMap { readers[$0] ?? [] }).subtracting(part)
+            let ring = nodes.indices.filter { !part.contains($0) && !nodes[$0].isDisjoint(with: reached) }
             guard !ring.isEmpty, part.count + ring.count < records.count else { return .stopped }
             
             part.formUnion(ring)
             let constraints = part.sorted().flatMap { records[$0] }
             let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints)
-            guard network.adding(added).outcome != .empty else { return .empty }
+            guard network.adding(question).outcome != .empty else { return .empty }
             
             reached = Set(ring.flatMap { nodes[$0] })
         }
     }
     
+    /// The outcome of the search over every record alone, for a search that is after a placement, as no part has one.
+    func witness(adding added: [String?: [TimeConstraint]]) -> SearchOutcome {
+        let constraints = records.flatMap { added[$0.id] ?? [] }
+        
+        return network.outcome(adding: (added[nil] ?? []) + constraints, by: projections)
+    }
+    
     // MARK: - Private
+    /// The nodes other than node 0 the constraints read.
+    private static func nodes(of constraints: [TimeConstraint]) -> Set<Int> {
+        Set(constraints.flatMap(\.nodes)).subtracting([0])
+    }
 }

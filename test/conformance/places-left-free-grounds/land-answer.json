@@ -1,0 +1,47 @@
+{
+ "items": [
+  {
+   "label": "bob in the land",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "land",
+       "yard"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "sea",
+       "yard",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
