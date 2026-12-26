@@ -12,6 +12,8 @@ struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
     private let search: RelaxedSearch
+    /// What closes the readings the records leave open, where no question asks for them (`DeferredReadings`).
+    private let closing: [String?: [TimeConstraint]]
     /// Each record that makes a constraint.
     private let records: [RecordTime]
     private let nodeCount: Int
@@ -31,7 +33,8 @@ struct Supervaluation {
     // MARK: - Initializer
     init(table: PointTable, reader: RecordTimeReader, records: [RecordTime]) {
         self.reader = reader
-        self.search = RelaxedSearch(nodeCount: table.count, records: records.map(\.constraints))
+        self.search = RelaxedSearch(nodeCount: table.count, records: records)
+        self.closing = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0.closing) })
         self.records = records
         self.nodeCount = table.count
         self.table = table
@@ -63,8 +66,7 @@ struct Supervaluation {
     /// allows every history of the world and more, so a history found over it is not one of the world, and the truth is
     /// never `open`.
     func truth(of proposition: Proposition, in branch: String?, over subset: Set<String>) -> Truth {
-        let constraints = records.filter { subset.contains($0.id) }.map(\.constraints)
-        let search = RelaxedSearch(nodeCount: nodeCount, records: constraints)
+        let search = RelaxedSearch(nodeCount: nodeCount, records: records.filter { subset.contains($0.id) })
         let truth = truth(of: proposition, in: branch, searching: search, isWhole: false)
         
         return truth == .open ? .undecided : truth
@@ -73,20 +75,20 @@ struct Supervaluation {
     /// Whether a history of the records is found: every component of their network is, as a component left unconfirmed
     /// or stopped leaves every side searched beside it at most unconfirmed (`SearchOutcome(allOf:)`).
     var isFound: Bool {
-        search.outcome(adding: []) == .found
+        search.outcome(adding: closing) == .found
     }
     
     /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search stopped at its
     /// limit that no subset of the records decides counts as having one.
     func hasHistory(adding added: [TimeConstraint]) -> Bool {
-        search.outcome(adding: added) != .empty
+        outcome(adding: added) != .empty
     }
     
     /// Whether some history of `branch` has the two stays of the stage not failing `travel`, the search for the
     /// negation of the pair's failure: where none is left, the pair fails in every history, as a truth `true` is read
     /// (`RecordTimeReader.travelling(_:of:isNegated:in:)`).
     func outcome(ofPassing pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {
-        passing(pair, of: key, in: branch, reading: search.outcome(adding:))
+        scoped { outcome(adding: reader.travelling(pair, of: key, isNegated: true, in: branch)) }
     }
     
     /// What `read` gives for the constraints under which the two stays of the stage do not fail `travel` in a history
@@ -97,7 +99,11 @@ struct Supervaluation {
         in branch: String?,
         reading read: ([TimeConstraint]) -> Value
     ) -> Value {
-        scoped { read(reader.travelling(pair, of: key, isNegated: true, in: branch)) }
+        scoped {
+            let constraints = reader.travelling(pair, of: key, isNegated: true, in: branch)
+            
+            return read(constraints + reader.deferredConstraints())
+        }
     }
     
     /// Whether some history of `branch` that also meets `added` has the two stays of the stage fail `travel`.
@@ -108,7 +114,7 @@ struct Supervaluation {
         adding added: [TimeConstraint]
     ) -> SearchOutcome {
         scoped {
-            search.outcome(adding: reader.travelling(pair, of: key, isNegated: false, in: branch) + added)
+            outcome(adding: reader.travelling(pair, of: key, isNegated: false, in: branch) + added)
         }
     }
     
@@ -123,7 +129,7 @@ struct Supervaluation {
         in branch: String?
     ) -> SearchOutcome {
         scoped {
-            search.outcome(adding: reader.putting(stay, of: key, stage: stage, in: place, at: moment, in: branch))
+            outcome(adding: reader.putting(stay, of: key, stage: stage, in: place, at: moment, in: branch))
         }
     }
     
@@ -136,14 +142,14 @@ struct Supervaluation {
     /// Whether some history of `branch` has each of the propositions false.
     func outcome(ofFailing propositions: [Proposition], in branch: String?) -> SearchOutcome {
         scoped {
-            search.outcome(adding: propositions.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) })
+            outcome(adding: propositions.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) })
         }
     }
     
     /// Whether some history of `branch` has the trip between the two stays of the stage need no route
     /// (`RecordTimeReader.explaining(_:of:in:)`).
     func outcome(ofExplaining pair: StayPair, of key: StageKey, in branch: String?) -> SearchOutcome {
-        scoped { search.outcome(adding: reader.explaining(pair, of: key, in: branch)) }
+        scoped { outcome(adding: reader.explaining(pair, of: key, in: branch)) }
     }
     
     /// Whether some history of `branch` has a trip between the two stays of the stage with a travel time of at most
@@ -156,7 +162,7 @@ struct Supervaluation {
         in branch: String?
     ) -> SearchOutcome {
         scoped {
-            search.outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch))
+            outcome(adding: reader.carrying(pair, of: key, within: most, by: route, in: branch))
         }
     }
     
@@ -171,14 +177,14 @@ struct Supervaluation {
         in branch: String?,
         reading read: (HistorySide) throws -> Value
     ) throws -> Value {
-        try scoped {
+        try scoped(isExhaustive: true) {
             let (constraints, choices) = reader.side(of: proposition, isNegated: isNegated, in: branch)
             let network = TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
             // A bound every placement meets gives each node a choice made a number, those no constraint reads free.
             let numbered = choices.flatMap(\.choice.nodes).map { node in
                 TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
             }
-            let side = network.adding(constraints + numbered)
+            let side = network.adding(constraints + numbered + reader.deferredConstraints())
             
             return try read(HistorySide(network: side, solutions: side.solutions(), choices: choices))
         }
@@ -191,11 +197,11 @@ struct Supervaluation {
         scoped {
             let held = required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
             let holds = alternatives.map { alternative in
-                search.outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
+                outcome(adding: reader.constraints(of: alternative, isNegated: false, in: branch) + held)
             }
             let failing = alternatives.flatMap { reader.constraints(of: $0, isNegated: true, in: branch) }
-            let fails = [search.outcome(adding: failing)] + required.map { proposition in
-                search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+            let fails = [outcome(adding: failing)] + required.map { proposition in
+                outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
             }
             
             return Truth(holds: SearchOutcome(anyOf: holds), fails: SearchOutcome(anyOf: fails))
@@ -216,7 +222,7 @@ struct Supervaluation {
                 let held = pick.required.flatMap { reader.constraints(of: $0, isNegated: false, in: branch) }
                 let alternatives = pick.alternatives.map { reader.constraints(of: $0, isNegated: false, in: branch) }
                 for alternative in alternatives.isEmpty ? [[]] : alternatives {
-                    holds.append(search.outcome(adding: alternative + held))
+                    holds.append(outcome(adding: alternative + held))
                 }
                 
                 // Each side's constraints combine under the disjunction; their definitions hold beside it.
@@ -229,7 +235,7 @@ struct Supervaluation {
                 failing += (missed + fails).reduce(DefinitionalForm(.never)) { $0.or($1) }.constraints
             }
             
-            return Truth(holds: SearchOutcome(anyOf: holds), fails: search.outcome(adding: failing))
+            return Truth(holds: SearchOutcome(anyOf: holds), fails: outcome(adding: failing))
         }
     }
     
@@ -239,7 +245,7 @@ struct Supervaluation {
         scoped {
             let read = reader.lapse(of: effect, at: event, index: index, knowing: knowing, in: branch)
             
-            return Truth(holds: search.outcome(adding: read.happens), fails: search.outcome(adding: read.fails))
+            return Truth(holds: outcome(adding: read.happens), fails: outcome(adding: read.fails))
         }
     }
     
@@ -256,9 +262,9 @@ struct Supervaluation {
             var outcomes: [SearchOutcome] = []
             for ending in reader.endings(of: effect, at: event, index: index, in: stop, branch: branch) {
                 // The order alone leaves most cases with no history, sooner than all of the case does.
-                guard search.outcome(adding: Array(ending.prefix(1))) != .empty else { continue }
+                guard outcome(adding: Array(ending.prefix(1))) != .empty else { continue }
                 
-                outcomes.append(search.outcome(adding: ending))
+                outcomes.append(outcome(adding: ending))
                 guard outcomes.last != .found else { break }
             }
             
@@ -330,9 +336,33 @@ struct Supervaluation {
     
     // MARK: - Private
     /// What `read` gives in a scope of its own, with what every history of the records meets taken as settled where
-    /// `isWhole`, as it is not where only some of the records are searched.
-    private func scoped<Result>(isWhole: Bool = true, _ read: () throws -> Result) rethrows -> Result {
-        try reader.scoped(settledBy: isWhole ? { search.outcome(adding: $0) != .empty } : nil, read)
+    /// `isWhole`, as it is not where only some of the records are searched. With `isExhaustive`, no reading of a
+    /// position is left out, as where it matters which histories are left and not whether one is.
+    private func scoped<Result>(
+        isWhole: Bool = true,
+        isExhaustive: Bool = false,
+        _ read: () throws -> Result
+    ) rethrows -> Result {
+        try reader.scoped(
+            settledBy: isWhole
+                ? { search.outcome(adding: closing.merging([nil: $0], uniquingKeysWith: +)) != .empty }
+                : nil,
+            isExhaustive: isExhaustive,
+            read
+        )
+    }
+    
+    /// What a search finds with what the scope read added, and the readings it asks for (`DeferredReadings`): by
+    /// `search` where only some of the records are searched.
+    private func outcome(adding added: [TimeConstraint], by search: RelaxedSearch? = nil) -> SearchOutcome {
+        let search = search ?? self.search
+        let question: [String?: [TimeConstraint]] = [nil: added]
+        
+        return reader.outcome { deferred in
+            search.outcome(adding: question.merging(deferred, uniquingKeysWith: +))
+        } witnessedBy: { deferred in
+            search.witness(adding: question.merging(deferred, uniquingKeysWith: +))
+        }
     }
     
     /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
@@ -345,8 +375,8 @@ struct Supervaluation {
     ) -> Truth {
         scoped(isWhole: isWhole) {
             Truth(
-                holds: search.outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch)),
-                fails: search.outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch))
+                holds: outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch), by: search),
+                fails: outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch), by: search)
             )
         }
     }

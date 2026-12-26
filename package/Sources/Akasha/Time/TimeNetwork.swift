@@ -88,6 +88,12 @@ struct TimeNetwork {
         return Solutions(nodes: nodes, parts: parts)
     }
     
+    /// The solutions with none listed, to read how far a few nodes lie after node 0: each distance is found by searches
+    /// of its own (`ComponentNetwork.distance`), however many the solutions are.
+    func unlistedSolutions() -> Solutions {
+        Solutions(nodes: nodes, parts: components.map { $0.unlistedSolutions() })
+    }
+    
     /// The solutions, and the outcome of the search for them.
     func searched() -> (solutions: Solutions, outcome: SearchOutcome) {
         var parts: [ComponentSolutions] = []

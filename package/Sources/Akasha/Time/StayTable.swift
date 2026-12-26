@@ -19,6 +19,8 @@ struct StayTable {
     private let lasting: [String?: [StageKey: [Whereabout]]]
     /// By event, the movers it moves, and those whose stay by `within` it may begin or end.
     private let bounded: [String: Set<String>]
+    /// The places a stay may put a place in that is there not by the existing of the two alone.
+    private let entered: Set<String>
     private let containment: PlaceContainment
     
     /// Every stay of every entity.
@@ -80,6 +82,10 @@ struct StayTable {
                 bounded[event, default: []].insert(mover)
             }
         }
+        let staying = containment.movers.subtracting(containment.loose).subtracting(containment.mortal)
+        let entered = Set(staying.flatMap { mover in
+            (stays[mover] ?? []).map(\.place) + [containment.parent(of: mover)].compactMap { $0 }
+        })
         var lasting: [String?: [StageKey: [Whereabout]]] = [:]
         let movers = containment.movers.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         for branch in map.branches {
@@ -122,6 +128,7 @@ struct StayTable {
         self.stays = stays
         self.lasting = lasting
         self.bounded = bounded
+        self.entered = entered
         self.containment = containment
     }
     
@@ -175,6 +182,11 @@ struct StayTable {
     /// The movers with a lasting stay the event may begin or end.
     func movers(boundedBy event: String) -> Set<String> {
         bounded[event] ?? []
+    }
+    
+    /// Whether a place may be in `place` by a stay, which the records that end `place` may not be read beside.
+    func isEntered(_ place: String) -> Bool {
+        entered.contains(place)
     }
     
     // MARK: - Private

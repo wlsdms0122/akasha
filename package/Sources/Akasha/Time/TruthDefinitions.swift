@@ -15,6 +15,8 @@ final class TruthDefinitions {
     private var nodes: [[String]: Int] = [:]
     /// The names of the constraints held.
     private var held: Set<[String]> = []
+    /// The constraints held.
+    private var constraintsHeld: Set<TimeConstraint> = []
     private var definitions: [TimeConstraint] = []
     /// The nodes named whose constraints are not read yet, in the order named.
     private var pending: [(node: Int, constraint: () -> TimeConstraint)] = []
@@ -69,15 +71,25 @@ final class TruthDefinitions {
     }
     
     /// Holds each of `constraints` wherever the reading holds, once for `name`, whatever their nodes stand for; read
-    /// once.
+    /// once. One held before is not held again: what a position meets holds what the positions it reads meet too.
     func hold(_ constraints: @autoclosure () -> [TimeConstraint], named name: [String]) {
         guard held.insert(name).inserted else { return }
         
-        definitions += constraints().filter { !$0.isAlways }
+        for constraint in constraints() where !constraint.isAlways && constraintsHeld.insert(constraint).inserted {
+            definitions.append(constraint)
+        }
     }
     
-    // MARK: - Private
-    private func define(_ node: Int, as constraint: TimeConstraint) {
+    /// The constraints that `define` adds, those of the nodes and of what it holds that are here already left out.
+    func constraints(addedBy define: () -> Void) -> [TimeConstraint] {
+        let count = definitions.count
+        define()
+        
+        return Array(definitions[count...])
+    }
+    
+    /// Defines the node, one made elsewhere, by the constraint it stands for.
+    func define(_ node: Int, as constraint: TimeConstraint) {
         let formula = ChoiceTable.truth(of: node, isNegated: true).or(constraint).formula
         // Where the constraint always holds, so does the definition, which is then no disjunction.
         guard case .disjunction = formula else {
@@ -88,4 +100,6 @@ final class TruthDefinitions {
         
         definitions.append(TimeConstraint(formula: formula, defined: [node]))
     }
+    
+    // MARK: - Private
 }

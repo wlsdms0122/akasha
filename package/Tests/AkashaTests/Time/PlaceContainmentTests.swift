@@ -37,6 +37,21 @@ struct PlaceContainmentTests {
         )
     ]
     
+    /// A town in a land, with a tower in its yard and a cell in that, and a shed. The town, the tower and the shed end.
+    private static let town = [
+        TimeFixture.calendar,
+        place("land", within: nil),
+        place("town", within: "land"),
+        place("yard", within: "town"),
+        place("tower", within: "yard"),
+        place("cell", within: "tower"),
+        place("shed", within: "land"),
+        TimeFixture.event(
+            "ev_fall",
+            #"\#(TimeFixture.day(5)), "effects": [\#(ends("town")), \#(ends("tower")), \#(ends("shed"))]"#
+        )
+    ]
+    
     private let fixture = TimeFixture()
     
     // MARK: - Initializer
@@ -139,8 +154,40 @@ struct PlaceContainmentTests {
         #expect(sut.free.contains(place))
     }
     
+    @Test("a position in a tower of a yard may lead on where the yard lies, as the yard outlives its town")
+    func findsPlacesPositionsMayLeadTo() throws {
+        // Given
+        let sut = PlaceContainment(canon: try fixture.canon(Self.town))
+        
+        // When
+        let onward = ["yard", "tower", "shed"].map(sut.onward)
+        
+        // Then
+        #expect(onward == [.loose("yard"), .loose("yard"), .none])
+        #expect(sut.looseContainers(of: "cell") == ["cell", "yard"])
+        #expect(sut.looseContainers(of: "shed").isEmpty)
+    }
+    
+    @Test("the runs of places a position may hold in another mover's tree leave out its own and what no mover holds")
+    func findsRunsUnderOtherMovers() throws {
+        // Given
+        let sut = PlaceContainment(canon: try fixture.canon(Self.town))
+        
+        // When
+        let runs = sut.outerRuns(for: "yard")
+        
+        // Then
+        let places = runs.map { entry in entry.run.map { sut.places[$0 - 1] } }
+        #expect(runs.map(\.outer) == ["shed", "town", "tower", "cell"])
+        #expect(places == [["shed"], ["town"], ["tower"], ["cell"]])
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    private static func ends(_ place: String) -> String {
+        #"{"kind": "exists", "entity": "\#(place)", "ends": true}"#
+    }
+    
     private static func place(_ id: String, within: String?) -> String {
         let nesting = within.map { #", "within": "\#($0)""# } ?? ""
         

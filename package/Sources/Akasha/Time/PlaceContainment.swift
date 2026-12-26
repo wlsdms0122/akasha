@@ -231,13 +231,39 @@ struct PlaceContainment {
         loose.contains(mover) || mortal.contains(mover)
     }
     
-    /// Whether every mover on the way up the `within` chain from `place`, itself included, is in the place its own
-    /// `within` names while both exist (`isWithinParent(_:)`).
-    func isAmongUnmoved(_ place: String) -> Bool {
-        guard case let .mover(mover) = climb(from: place, to: nil) else { return true }
-        guard isWithinParent(mover), let parent = parents[mover] else { return false }
+    /// The loose places on the `within` chain from `place`, itself first.
+    func looseContainers(of place: String) -> [String] {
+        ([place] + containers(of: place)).filter(loose.contains)
+    }
+    
+    /// The runs of numbers of the places a position of the place `mover` may lie at in the tree of another mover, that
+    /// `outer`, the first the climb up `within` from them meets.
+    func outerRuns(for mover: String) -> [(outer: String, run: ClosedRange<Int>)] {
+        var runs: [(outer: String, run: ClosedRange<Int>)] = []
+        for (index, place) in places.enumerated() where place != mover {
+            guard case let .mover(outer) = climb(from: place, to: nil), outer != mover else { continue }
+            
+            let number = index + 1
+            if let last = runs.last, last.outer == outer, last.run.upperBound == number - 1 {
+                runs[runs.count - 1].run = last.run.lowerBound...number
+            } else {
+                runs.append((outer: outer, run: number...number))
+            }
+        }
         
-        return isAmongUnmoved(parent)
+        return runs
+    }
+    
+    /// Where a position in what `mover` contains with no other mover between may lead on to: past the mortal places the
+    /// way up `within` meets first, the loose place it comes to, another mover, or none.
+    func onward(from mover: String) -> PlaceOnward {
+        if loose.contains(mover) {
+            return .loose(mover)
+        }
+        guard mortal.contains(mover), let parent = parents[mover] else { return .mover }
+        guard case let .mover(next) = climb(from: parent, to: nil) else { return .none }
+        
+        return onward(from: next)
     }
     
     /// The numbered places in runs that `place` contains alike at an instant (`PlacePiece`), in the order of their

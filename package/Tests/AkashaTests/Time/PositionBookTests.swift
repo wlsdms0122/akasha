@@ -280,12 +280,18 @@ struct PositionBookTests {
         #expect(described(anchored.allowed) == described(.always))
     }
     
-    @Test("a reading's notes are where each position the book makes at an anchor lies, and no other's")
-    func notesMadeAnchors() throws {
+    @Test("a reading's notes are where each position the book makes at an anchor lies, and no other's", arguments: [
+        false,
+        true
+    ])
+    func notesMadeAnchors(isMadeBefore: Bool) throws {
         // Given
         let read = try reading()
         let node = read.table.node(.event("ev_a", .start))
         let point = TimePoint.event("ev_a", .start)
+        if isMadeBefore {
+            _ = position(read.sut, read.ship, at: node, anchor: point, allowing: Self.inSecondPlace)
+        }
         
         // When
         let noted = read.sut.noting {

@@ -31,7 +31,7 @@ struct TimePhase {
     
     /// Every record's constraints.
     var constraints: [TimeConstraint] {
-        records.flatMap(\.constraints)
+        records.flatMap(\.closed)
     }
     
     /// Each pair of stays at two places that may be of one stage, in each branch: every pair `History.pairs(of:)` gives
@@ -135,7 +135,7 @@ struct TimePhase {
         }
         
         self.table = table
-        self.records = canon.records.compactMap { reader.read($0) }.filter { !$0.constraints.isEmpty }
+        self.records = reader.read(canon.records).filter { !$0.constraints.isEmpty }
         self.branches = branches
         var statements: [String: (statement: Statement, holds: JSONValue)] = [:]
         for record in canon.records {
@@ -187,6 +187,12 @@ struct TimePhase {
         network(of: records)
     }
     
+    /// The network of every record's constraints, to add those of a question to, with the readings the records leave
+    /// open for it (`DeferredReadings`).
+    func openNetwork() -> TimeNetwork {
+        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
+    }
+    
     /// The point's node; `nil` where no record places it.
     func node(of point: TimePoint) -> Int? {
         table.nodes[point]
@@ -229,7 +235,7 @@ struct TimePhase {
     private func refusal(of conflict: [RecordTime]) -> PhaseRefusal<TimeReason> {
         let reasons = conflict.indices.map { index in
             let rest = conflict.indices.filter { $0 != index }.map { conflict[$0] }
-            let history = history(of: network(of: rest).solutions())
+            let history = history(of: network(of: rest).unlistedSolutions())
             let record = conflict[index]
             let points = record.points.map { PointRange(point: $0, allows: history.timeRange(of: $0)) }
             
@@ -249,19 +255,20 @@ struct TimePhase {
     private func fluents(of record: RecordTime) -> [FluentReading]? {
         guard let (statement, holds) = statements[record.id] else { return nil }
         
-        var context: [TimeConstraint]?
+        let others = records.filter { $0.id != record.id }.flatMap(\.constraints)
         let lastChanges = LastChangeReader(reader: reader) { added in
-            let read = context ?? records.filter { $0.id != record.id }.flatMap(\.constraints)
-            context = read
+            let constraints = others + added + reader.deferredConstraints()
             
-            return TimeNetwork(nodeCount: table.count, constraints: read + added).hasHistory
+            return TimeNetwork(nodeCount: table.count, constraints: constraints).hasHistory
         }
         
-        return lastChanges.readings(
-            of: statement.holds,
-            written: holds,
-            in: reader.branches.filter { statement.holds(in: $0) }
-        )
+        return reader.scoped(settledBy: nil) {
+            lastChanges.readings(
+                of: statement.holds,
+                written: holds,
+                in: reader.branches.filter { statement.holds(in: $0) }
+            )
+        }
     }
     
     /// The first of the prefixes of the records, each twice as long as the one before, that allows no history.
@@ -306,6 +313,6 @@ struct TimePhase {
     }
     
     private func network(of records: [RecordTime]) -> TimeNetwork {
-        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.constraints))
+        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.closed))
     }
 }
