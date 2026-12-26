@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "bob at the north pier",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the tower",
+   "truth": "true"
+  },
+  {
+   "label": "the tower on the ship",
+   "truth": "false"
+  },
+  {
+   "label": "the tower at the north pier",
+   "truth": "false"
+  },
+  {
+   "label": "the tower at the east pier",
+   "truth": "true"
+  }
+ ]
+}

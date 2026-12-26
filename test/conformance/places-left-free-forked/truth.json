@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "label": "bob at the north pier",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "north_pier",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the tower",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "tower",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower on the ship",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "ship",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower at the north pier",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "north_pier",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower at the east pier",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "east_pier",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}
