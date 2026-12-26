@@ -38,6 +38,31 @@ struct ComponentProjectionTests {
         #expect(found > 80 && found < 320, "\(found) of 400 found")
     }
     
+    @Test("what the bounds between the nodes of the network rule out leaves no placement of it")
+    func rulesOutNoPlacement() throws {
+        // Given
+        let grid = CalendarGrid(calendar: try fixture.calendar(TimeFixture.calendar), tick: 1)
+        let days = Granularity(grid: grid, unit: .chain(level: 2))
+        var generator = SeededGenerator(seed: 2027)
+        let cases = (0..<400).map { _ in
+            (records: Self.records(on: days, using: &generator), added: Self.added(using: &generator))
+        }
+        
+        // When
+        let ruledOut = cases.map { records, added in
+            let whole = TimeNetwork(nodeCount: 9, constraints: records)
+            let sut = whole.bounds(by: whole.projections)
+            
+            return added.allSatisfy { ComponentNetwork.isAllowed($0.formula, in: sut) }
+                ? nil
+                : whole.adding(added).outcome
+        }.compactMap { $0 }
+        
+        // Then
+        #expect(ruledOut.allSatisfy { $0 == .empty })
+        #expect(ruledOut.count > 20, "\(ruledOut.count) of 400 ruled out")
+    }
+    
     @Test("a projection holds node 0, the nodes choices and alignments read, and those asked for")
     func holdsReadNodes() throws {
         // Given

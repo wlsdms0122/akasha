@@ -157,6 +157,11 @@ struct TimeNetwork {
         return SearchOutcome(allOf: outcomes)
     }
     
+    /// The bounds between its nodes, read from the projection of each component.
+    func bounds(by projections: [ComponentProjection?]) -> NetworkBounds {
+        NetworkBounds(nodes: nodes, projections: projections)
+    }
+    
     /// The search for a placement of the components the constraints read with them added, each component projected by
     /// its projection of `projections` onto the nodes they read. The nodes in no component are numbered after theirs,
     /// those of this network ascending and then the others in the order they are first read, as `adding(_:)` numbers

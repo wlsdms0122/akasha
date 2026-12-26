@@ -1,0 +1,45 @@
+{
+ "items": [
+  {
+   "label": "bob on the land",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob off the land",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "bob",
+      "place": "land",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in a house",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "house_3",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

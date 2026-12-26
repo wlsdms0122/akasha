@@ -154,21 +154,6 @@ struct PlaceContainmentTests {
         #expect(sut.free.contains(place))
     }
     
-    @Test("a place is adrift where it or one it is within may lie elsewhere while it exists", arguments: [
-        (town, ["yard", "tower", "cell"], ["land", "town", "shed"]),
-        (harbour, ["ship", "cabin", "dock", "raft"], ["sea", "quay"])
-    ])
-    func tellsWhatIsAdrift(records: [String], adrift: [String], fast: [String]) throws {
-        // Given
-        let sut = PlaceContainment(canon: try fixture.canon(records))
-        
-        // When
-        let found = (adrift + fast).filter(sut.isAdrift)
-        
-        // Then
-        #expect(found == adrift)
-    }
-    
     @Test("a position in a tower of a yard may lead on where the yard lies, as the yard outlives its town")
     func findsPlacesPositionsMayLeadTo() throws {
         // Given

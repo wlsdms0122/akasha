@@ -12,7 +12,7 @@ struct RecordTime {
     let points: [TimePoint]
     /// Its constraints, with the readings no record asks for left open (`DeferredReadings`).
     let constraints: [TimeConstraint]
-    /// What closes those readings where no question asks for them either.
+    /// What closes those readings where no question asks for them either, in the histories of every record, or of any.
     let closing: [TimeConstraint]
     
     /// All that the record gives beside no question.
@@ -36,5 +36,16 @@ struct RecordTime {
     }
     
     // MARK: - Public
+    /// The same with `closing`.
+    func closed(by closing: [TimeConstraint]) -> RecordTime {
+        RecordTime(
+            id: id,
+            constrainingValues: constrainingValues,
+            points: points,
+            constraints: constraints,
+            closing: closing
+        )
+    }
+    
     // MARK: - Private
 }

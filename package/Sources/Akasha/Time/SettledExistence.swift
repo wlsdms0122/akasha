@@ -27,6 +27,11 @@ final class SettledExistence {
         placed[node] = TimeConstraint(atoms)
     }
     
+    /// What places those of the nodes that a reading makes.
+    func placements(of nodes: [Int]) -> [TimeConstraint] {
+        Set(nodes).sorted().compactMap { placed[$0] }
+    }
+    
     /// Whether `place` surely exists from `start` to `end`, where `held` gives where it does; `false` where that is not
     /// proven.
     func isSure(

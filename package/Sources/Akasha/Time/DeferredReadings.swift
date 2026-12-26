@@ -3,10 +3,9 @@
 //  Akasha
 //
 
-/// What reads where a position leads into a loose place, put off until some reading asks what a place in it contains,
-/// or, beside one that asks what a place adrift contains, whether a place it may be kept from by a trip's time does not
-/// contain something. Where none does, a history that has a position there has one elsewhere to the same end, so the
-/// reading is taken as false.
+/// What reads where a position leads into a loose place, put off until some reading asks what a place in it contains.
+/// Where none does, what lies in the loose place may as well lie where that lies, but where the time of a trip keeps
+/// the loose place out of one that a reading asks to contain nothing: a position there says something then alone.
 /// Records leave theirs open for the questions beside them to ask. A class, as every reader of one world shares it.
 final class DeferredReadings {
     // MARK: - Property
@@ -14,11 +13,23 @@ final class DeferredReadings {
     private let table: PointTable
     /// The loose places some reading asks what they, or a place in them, contain.
     private var asked: Set<String> = []
-    /// Those some reading asks whether they are kept out of a place, which count where `isAdriftAsked`. What is asked
-    /// for so alone is read last, as few searches need it.
-    private var askedOut: Set<String> = []
-    /// Whether some reading asks what a place adrift contains (`PlaceContainment.isAdrift(_:)`).
-    private var isAdriftAsked = false
+    /// What may keep loose places out of a place some reading asks not to contain something, in the order first read,
+    /// each once by branch, place, entity and instant.
+    private var keepings: [LooseKeeping] = []
+    /// The names of `keepings`.
+    private var keepingNames: Set<[String?]> = []
+    /// By branch, place and instant, the loose places kept out of the place then in some history of the records. Kept
+    /// past a scope, as `mayMeet`: it is said of the records alone, and no two nodes have one number.
+    private var keptFrom: [[String?]: Set<String>] = [:]
+    /// By branch, loose place, instant and entity, the numbers of those of the entity among the first `count` of
+    /// `keepings` that may keep the loose place out then, one for each place it is kept out of.
+    private var ways: [[String?]: (count: Int, numbers: [Int])] = [:]
+    /// By two instants, whether they are one in some history of the records.
+    private var mayMeet: [[Int]: Bool] = [:]
+    /// By record, branch, loose place, place and instant, where the loose place is kept out of the place then.
+    private var kept: [[String?]: TimeConstraint] = [:]
+    /// By record, what the readings in `kept` define.
+    private var keptDefinitions: [String?: [TimeConstraint]] = [:]
     /// The readings put off, in the order first read.
     private var readings: [DeferredReading] = []
     /// By record, branch and name, the reading of it.
@@ -28,12 +39,16 @@ final class DeferredReadings {
     /// By record, `nil` for a question's, and branch, the definitions its readings there share, which name nothing by
     /// branch: those read in one scope alone, as what one adds is held there alone.
     private var definitions: [[String?]: TruthDefinitions] = [:]
-    /// By branch and place, the loose places that may be kept from it.
-    private var kept: [[String?]: Set<String>] = [:]
     /// The record whose constraints are read; `nil` for a question's.
     private var record: String?
     /// Whether every reading counts as asked, as where it matters which histories are left. None is put off then.
     private var isExhaustive = false
+    /// Whether no history of the records meets the constraints; `nil` until the records are read.
+    private var isRuledOut: (([TimeConstraint]) -> Bool)?
+    /// Whether every record is searched, so that what no history of them has need not be read.
+    private var isWhole = false
+    /// What reads apart from the reading it is in, leaving nothing behind.
+    private let apart: (() -> Void) -> Void
     
     /// The constraints of the readings asked for, those they ask for in turn among them, and every other's node false,
     /// by the record they are read for, at `nil` those of a question's.
@@ -43,45 +58,63 @@ final class DeferredReadings {
         return closed
     }
     
+    /// How many entities the readings are of, each counted for each of them.
+    private var entityCount: Int {
+        readings.reduce(0) { $0 + $1.entities.count }
+    }
+    
     /// The constraints of the readings read so far, and every other's node false.
     private var closed: [String?: [TimeConstraint]] {
         byRecord { reading in
-            reading.constraints.map { [reading.exclusion] + $0 } ?? reading.unasked
+            reading.constraints.map { [reading.exclusion] + $0 + keeping(reading) } ?? reading.unasked
         }
     }
     
     /// The constraints of the readings read so far, and the node false of every other that is not asked for.
     private var open: [String?: [TimeConstraint]] {
-        byRecord { isAsked($0) ? [$0.exclusion] + ($0.constraints ?? []) : $0.unasked }
+        byRecord { isAsked($0) ? [$0.exclusion] + ($0.constraints ?? []) + keeping($0) : $0.unasked }
     }
     
     // MARK: - Initializer
-    init(containment: PlaceContainment, table: PointTable) {
+    init(containment: PlaceContainment, table: PointTable, apart: @escaping (() -> Void) -> Void = { $0() }) {
         self.containment = containment
         self.table = table
+        self.apart = apart
     }
     
     // MARK: - Public
     /// Notes that a reading asks whether a position lies in `place`.
     func ask(_ place: String) {
         asked.formUnion(containment.looseContainers(of: place))
-        isAdriftAsked = isAdriftAsked || containment.isAdrift(place)
     }
     
-    /// Notes that a reading asks in `branch` whether a position does not lie in `place`. One moved out of a loose
-    /// place, to where that lies, keeps that true, but for the loose places `kept` gives, read once for each branch
-    /// and place: those that may be out of `place` where the place they lie at is in it.
-    func ask(looseKeptFrom place: String, in branch: String?, _ kept: () -> Set<String>) {
-        let loose = self.kept[[branch, place]] ?? kept()
-        self.kept[[branch, place]] = loose
-        askedOut.formUnion(loose)
+    /// Notes that a reading asks in `branch` whether the position of `entity` does not lie in `place` at the instant
+    /// `node`. Moved out of a loose place, to where that lies, it keeps that true, but for a loose place that is out of
+    /// `place` then though it lies in it: `keeping` gives, once for each branch, place, entity and instant, those that
+    /// may be, and reads what keeps one out.
+    func ask(
+        out place: String,
+        of entity: String,
+        at node: Int,
+        in branch: String?,
+        _ keeping: () -> (loose: Set<String>, read: (String, Int, TruthDefinitions) -> TimeConstraint)
+    ) {
+        guard keepingNames.insert([branch, place, entity, String(node)]).inserted else { return }
+        
+        let (loose, read) = keeping()
+        keepings.append(
+            LooseKeeping(place: place, entity: entity, node: node, branch: branch, loose: loose, read: read)
+        )
     }
     
     /// Where what `read` gives for a position in the loose place `loose` holds in `branch`, through a truth node, one
-    /// for `name` and side: one of `definitions`, those of the reading that comes to it, where none is put off.
+    /// for `name` and side: one of `definitions`, those of the reading that comes to it, where none is put off. It is
+    /// the position of `entity`, one of those read through the node.
     func truth(
         in loose: String,
         named name: [String],
+        by entity: String,
+        at instant: Int,
         isNegated: Bool,
         branch: String?,
         into definitions: TruthDefinitions,
@@ -90,7 +123,7 @@ final class DeferredReadings {
         let side = isNegated ? "failing" : "holding"
         guard !isExhaustive else { return definitions.truth(named: ["in", side] + name) { read(definitions) } }
         
-        let index = number(named: [side] + name, in: branch) {
+        let index = number(named: [side] + name, by: entity, in: branch) {
             let node = table.makeNode()
             let isFalse = ChoiceTable.truth(of: node, isNegated: true)
             let shared = sides[[branch] + name] ?? table.makeNode()
@@ -101,6 +134,8 @@ final class DeferredReadings {
                 place: loose,
                 record: record,
                 branch: branch,
+                instant: instant,
+                entities: [entity],
                 node: node,
                 exclusion: TimeConstraint(formula: exclusion, defined: [node, shared])
             ) { definitions in
@@ -111,19 +146,28 @@ final class DeferredReadings {
         return ChoiceTable.truth(of: readings[index].node ?? 0, isNegated: false)
     }
     
-    /// Holds what `read` gives in `branch` where a position in the loose place `loose` is asked for, once for `name`:
-    /// in `definitions`, those of the reading that comes to it, where none is put off.
+    /// Holds what `read` gives in `branch` where a position of `entity` in the loose place `loose` is asked for, once
+    /// for `name`: in `definitions`, those of the reading that comes to it, where none is put off.
     func hold(
         in loose: String,
         named name: [String],
+        by entity: String,
+        at instant: Int,
         branch: String?,
         into definitions: TruthDefinitions,
         _ read: @escaping () -> [TimeConstraint]
     ) {
         guard !isExhaustive else { return definitions.hold(read(), named: name) }
         
-        _ = number(named: name, in: branch) {
-            DeferredReading(place: loose, record: record, branch: branch, node: nil) { _ in read() }
+        _ = number(named: name, by: entity, in: branch) {
+            DeferredReading(
+                place: loose,
+                record: record,
+                branch: branch,
+                instant: instant,
+                entities: [entity],
+                node: nil
+            ) { _ in read() }
         }
     }
     
@@ -144,6 +188,7 @@ final class DeferredReadings {
     ) -> SearchOutcome {
         while true {
             readBinding()
+            readKept()
             guard readings.contains(where: isUnread) else { return search(closed) }
             
             // What stops one of these at a limit is settled by the searches after it.
@@ -155,37 +200,74 @@ final class DeferredReadings {
         }
     }
     
-    /// By record, the constraints of the readings the records themselves ask for, which are put off no longer, and
-    /// what closes the others where no question asks for them.
-    func settle() -> [String: (asked: [TimeConstraint], closing: [TimeConstraint])] {
-        readAsked()
-        var settled: [String: (asked: [TimeConstraint], closing: [TimeConstraint])] = [:]
-        for reading in readings {
-            guard let record = reading.record else { continue }
-            
-            let asked = reading.constraints.map { [reading.exclusion] + $0 }
-            settled[record, default: (asked: [], closing: [])].asked += asked ?? []
-            settled[record]?.closing += asked == nil ? reading.unasked : []
+    /// By record, the constraints of the readings the records themselves ask for by what a place contains, which are
+    /// put off no longer.
+    func settle() -> [String: [TimeConstraint]] {
+        while readings.contains(where: isUnreadWithin) {
+            readLayer()
         }
-        readings.removeAll { $0.constraints != nil }
-        numbers = [:]
-        definitions = [:]
+        let settled = readings.filter { asked.contains($0.place) }
+        let left = readings.indices.filter { !asked.contains(readings[$0].place) }
+        let moved = Dictionary(uniqueKeysWithValues: left.enumerated().map { ($0.element, $0.offset) })
+        numbers = numbers.compactMapValues { moved[$0] }
+        readings = left.map { readings[$0] }
         
-        return settled
+        return settled.reduce(into: [:]) { result, reading in
+            guard let record = reading.record else { return }
+            
+            result[record, default: []] += [reading.exclusion] + (reading.constraints ?? [])
+        }
+    }
+    
+    /// By record, what closes the readings the records leave put off where no question asks for more, in the histories
+    /// of them all. What `isRuledOut` rules out in each of these is not read, here or where a question reads.
+    func closing(rulingOut isRuledOut: @escaping ([TimeConstraint]) -> Bool) -> [String: [TimeConstraint]] {
+        self.isRuledOut = isRuledOut
+        
+        return closing(isWhole: true)
+    }
+    
+    /// By record, what closes the readings the records leave put off where no question asks for more: with `isWhole`,
+    /// in the histories of them all, and else in those of any of them alone too.
+    func closing(isWhole: Bool) -> [String: [TimeConstraint]] {
+        let outer = self.isWhole
+        defer {
+            self.isWhole = outer
+            ways = [:]
+        }
+        self.isWhole = isWhole
+        ways = [:]
+        var closing: [String: [TimeConstraint]] = [:]
+        for case let (record?, constraints) in constraints {
+            closing[record] = constraints
+        }
+        
+        return closing
     }
     
     /// What `read` gives, the readings it puts off and what it asks for forgotten after it. With `isExhaustive`, each
-    /// reading counts as asked for.
-    func scoped<Result>(isExhaustive: Bool, _ read: () throws -> Result) rethrows -> Result {
+    /// reading counts as asked for. With `isWhole`, what no history of the records has is not read.
+    func scoped<Result>(
+        isExhaustive: Bool,
+        isWhole: Bool = false,
+        _ read: () throws -> Result
+    ) rethrows -> Result {
         let outer = (readings: readings, numbers: numbers, sides: sides, isExhaustive: self.isExhaustive)
-        let outerAsked = (within: asked, out: askedOut, isAdrift: isAdriftAsked)
+        let outerAsked = (within: asked, keepings: keepings, names: keepingNames, isWhole: self.isWhole)
+        let outerKept = (read: kept, definitions: keptDefinitions, ways: ways)
         let outerDefinitions = definitions
         definitions = [:]
         self.isExhaustive = isExhaustive
+        self.isWhole = isWhole
+        ways = [:]
         defer {
             asked = outerAsked.within
-            askedOut = outerAsked.out
-            isAdriftAsked = outerAsked.isAdrift
+            self.isWhole = outerAsked.isWhole
+            ways = outerKept.ways
+            keepings = outerAsked.keepings
+            keepingNames = outerAsked.names
+            kept = outerKept.read
+            keptDefinitions = outerKept.definitions
             readings = outer.readings
             numbers = outer.numbers
             sides = outer.sides
@@ -197,16 +279,49 @@ final class DeferredReadings {
     }
     
     // MARK: - Private
-    /// What `read` gives of the readings, by the record each is read for.
-    private func byRecord(_ read: (DeferredReading) -> [TimeConstraint]) -> [String?: [TimeConstraint]] {
-        readings.reduce(into: [:]) { $0[$1.record, default: []] += read($1) }
+    /// That the two nodes are one instant.
+    private static func isSame(_ node: Int, _ other: Int) -> TimeConstraint {
+        guard node != other else { return .always }
+        
+        return TimeConstraint([
+            .difference(from: node, to: other, most: Bound(0)),
+            .difference(from: other, to: node, most: Bound(0))
+        ])
     }
     
-    /// The number of the reading named `name` in `branch`, that `make` makes where there is none. Each record's are
-    /// its own, as a refusal reads some records without the others.
-    private func number(named name: [String], in branch: String?, _ make: () -> DeferredReading) -> Int {
+    /// What `read` gives of the readings, by the record each is read for, and what those in `kept` define.
+    private func byRecord(_ read: (DeferredReading) -> [TimeConstraint]) -> [String?: [TimeConstraint]] {
+        readings.reduce(into: keptDefinitions) { $0[$1.record, default: []] += read($1) }
+    }
+    
+    /// That the node of a reading in a loose place asked for by what no place contains alone is true only where that
+    /// place is kept out of one at the instant read (`ask(out:at:in:_:)`). One asked for at another instant is read at
+    /// this one too, as it is asked for here where the two are one.
+    private func keeping(_ reading: DeferredReading) -> [TimeConstraint] {
+        guard !isExhaustive, !asked.contains(reading.place), let node = reading.node else { return [] }
+        
+        var result = ChoiceTable.truth(of: node, isNegated: true)
+        for number in ways(keepingOut: reading) {
+            guard let condition = kept[name(of: reading, keptFrom: keepings[number].place)] else { continue }
+            
+            result = result.or(condition)
+        }
+        
+        return [TimeConstraint(formula: result.formula, defined: [node])]
+    }
+    
+    /// The number of the reading named `name` in `branch`, that `make` makes where there is none, with `entity` among
+    /// those read through it. Each record's are its own, as a refusal reads some records without the others.
+    private func number(
+        named name: [String],
+        by entity: String,
+        in branch: String?,
+        _ make: () -> DeferredReading
+    ) -> Int {
         let name = [record, branch] + name
         if let number = numbers[name] {
+            readings[number].entities.insert(entity)
+            
             return number
         }
         
@@ -218,7 +333,7 @@ final class DeferredReadings {
     
     /// Whether the reading is asked for.
     private func isAsked(_ reading: DeferredReading) -> Bool {
-        isExhaustive || asked.contains(reading.place) || isAdriftAsked && askedOut.contains(reading.place)
+        isExhaustive || asked.contains(reading.place) || !ways(keepingOut: reading).isEmpty
     }
     
     /// Whether the reading is asked for and not read yet.
@@ -233,9 +348,146 @@ final class DeferredReadings {
     
     /// Reads each reading asked for and not read yet, until those ask for no other.
     private func readAsked() {
+        readKept()
         while readings.contains(where: isUnread) {
             readLayer()
+            readKept()
         }
+    }
+    
+    /// Reads what keeps out the loose place of each reading with a node that is not asked for by what a place contains,
+    /// for the record and the branch of that reading.
+    private func readKept() {
+        guard !isExhaustive else { return }
+        
+        let outer = record
+        defer { record = outer }
+        var index = 0
+        while index < readings.count {
+            let reading = readings[index]
+            index += 1
+            guard reading.node != nil, !asked.contains(reading.place) else { continue }
+            
+            for number in ways(keepingOut: reading) {
+                let name = name(of: reading, keptFrom: keepings[number].place)
+                guard kept[name] == nil else { continue }
+                
+                let shared = shared(by: [reading.record, reading.branch])
+                let known = (keepings: keepings.count, entities: entityCount)
+                var condition = TimeConstraint.never
+                record = reading.record
+                keptDefinitions[record, default: []] += shared.constraints {
+                    condition = keepings[number].read(reading.place, reading.instant, shared)
+                }
+                kept[name] = condition
+                // What it asks for may keep out the place of a reading passed before.
+                index = (keepings.count, entityCount) == known ? index : 0
+            }
+        }
+    }
+    
+    /// Names where the reading's loose place is kept out of `place` at the instant it reads.
+    private func name(of reading: DeferredReading, keptFrom place: String) -> [String?] {
+        [reading.record, reading.branch, reading.place, place, String(reading.instant)]
+    }
+    
+    /// The numbers of those of `keepings` that may keep the reading's loose place out at the instant it reads, one for
+    /// each place it is kept out of.
+    private func ways(keepingOut reading: DeferredReading) -> [Int] {
+        guard reading.entities.count > 1 else {
+            return reading.entities.first.map { ways(keepingOut: reading, of: $0) } ?? []
+        }
+        
+        var places: Set<String> = []
+        
+        return reading.entities.sorted().flatMap { entity in
+            ways(keepingOut: reading, of: entity).filter { places.insert(keepings[$0].place).inserted }
+        }
+    }
+    
+    /// Those that ask for the position of `entity`.
+    private func ways(keepingOut reading: DeferredReading, of entity: String) -> [Int] {
+        let name = [reading.branch, reading.place, String(reading.instant), entity]
+        var known = ways[name] ?? (count: 0, numbers: [])
+        guard known.count < keepings.count else { return known.numbers }
+        
+        let added = (known.count..<keepings.count).filter { number in
+            keepings[number].entity == entity
+                && keepings[number].branch == reading.branch
+                && keepings[number].loose.contains(reading.place)
+        }
+        var places = Set(known.numbers.map { keepings[$0].place })
+        // One asked for at the very instant needs no search for whether two are one.
+        for isHere in [true, false] {
+            for number in added where (keepings[number].node == reading.instant) == isHere {
+                let place = keepings[number].place
+                guard
+                    !places.contains(place),
+                    mayMeet(reading.instant, keepings[number].node),
+                    loose(keptBy: number, at: reading.instant).contains(reading.place)
+                else {
+                    continue
+                }
+                
+                places.insert(place)
+                known.numbers.append(number)
+            }
+        }
+        known.count = keepings.count
+        ways[name] = known
+        
+        return known.numbers
+    }
+    
+    /// The loose places kept out of the place of the numbered one of `keepings` at `instant` in some history of the
+    /// records.
+    private func loose(keptBy number: Int, at instant: Int) -> Set<String> {
+        let keeping = keepings[number]
+        guard isWhole, let isRuledOut else { return keeping.loose }
+        
+        let name = [keeping.branch, keeping.place, String(instant)]
+        if let known = keptFrom[name] {
+            return known
+        }
+        
+        var result: Set<String> = []
+        apart {
+            scoped(isExhaustive: false) {
+                let definitions = TruthDefinitions(table: table)
+                // Those with one stay between them are kept out alike.
+                var known: [TimeConstraint: Bool] = [:]
+                for loose in keeping.loose.sorted() {
+                    let condition = keeping.read(loose, instant, definitions)
+                    let isKept = known[condition] ?? !isRuledOut(definitions.constraints + [condition])
+                    known[condition] = isKept
+                    if isKept {
+                        result.insert(loose)
+                    }
+                }
+            }
+        }
+        keptFrom[name] = result
+        
+        return result
+    }
+    
+    /// Whether the two nodes are one instant in some history of the records.
+    private func mayMeet(_ node: Int, _ other: Int) -> Bool {
+        guard node != other, isWhole, let isRuledOut else { return true }
+        
+        let name = [node, other].sorted()
+        let mayMeet = mayMeet[name] ?? !isRuledOut([Self.isSame(node, other)])
+        self.mayMeet[name] = mayMeet
+        
+        return mayMeet
+    }
+    
+    /// The definitions the readings of a record in a branch share.
+    private func shared(by sharers: [String?]) -> TruthDefinitions {
+        let shared = definitions[sharers] ?? TruthDefinitions(table: table)
+        definitions[sharers] = shared
+        
+        return shared
     }
     
     /// Reads each reading not read yet that is there now and asked for by what a place contains, or, where there is
@@ -262,10 +514,7 @@ final class DeferredReadings {
         defer { record = outer }
         
         record = readings[index].record
-        let sharers = [record, readings[index].branch]
-        let shared = definitions[sharers] ?? TruthDefinitions(table: table)
-        definitions[sharers] = shared
-        let constraints = readings[index].read(shared)
+        let constraints = readings[index].read(shared(by: [record, readings[index].branch]))
         readings[index].constraints = constraints
     }
 }

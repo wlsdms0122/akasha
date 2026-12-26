@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "bob on the land",
+   "truth": "true"
+  },
+  {
+   "label": "bob off the land",
+   "truth": "false"
+  },
+  {
+   "label": "bob in a house",
+   "truth": "open"
+  }
+ ]
+}

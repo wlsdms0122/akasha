@@ -57,6 +57,42 @@ struct RelaxedSearchTests {
         #expect(outcomes.part == .empty)
     }
     
+    @Test("what the bounds or the search leaves no placement for is ruled out", arguments: [
+        (1, 2, 11, true),
+        (1, 2, 10, false),
+        (0, 2, 111, true),
+        (0, 2, 110, false),
+        (0, 3, 0, false)
+    ])
+    func rulesOut(from: Int, to: Int, least: Int, expected: Bool) {
+        // Given
+        let sut = RelaxedSearch(nodeCount: 6, records: Self.records)
+        
+        // When
+        let isRuledOut = sut.rulesOut([
+            TimeConstraint([.difference(from: to, to: from, most: Bound(BigInteger(-least)))])
+        ])
+        
+        // Then
+        #expect(isRuledOut == expected)
+    }
+    
+    @Test("what only the search leaves no placement for is ruled out")
+    func rulesOutBySearch() {
+        // Given
+        let sut = RelaxedSearch(nodeCount: 6, records: Self.records)
+        let isAtStart = TimeConstraint([
+            .difference(from: 0, to: 3, most: Bound(0)),
+            .difference(from: 3, to: 0, most: Bound(0))
+        ])
+        
+        // When
+        let isRuledOut = sut.rulesOut([isAtStart])
+        
+        // Then
+        #expect(isRuledOut)
+    }
+    
     @Test("a placement found over a part proves nothing, so the search stays stopped")
     func staysStopped() {
         // Given

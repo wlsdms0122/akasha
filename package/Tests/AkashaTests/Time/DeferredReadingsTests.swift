@@ -49,32 +49,84 @@ struct DeferredReadingsTests {
         #expect(outcome(table, held(sut) + [Self.isLater(instant)]) == .found)
     }
     
-    @Test("a reading that a position lies outside a place asks for what is kept from it beside a place adrift alone")
+    @Test("beside one that no position lies in a place, a reading holds where a trip keeps the loose place out then")
     func readsWhatIsKeptOut() throws {
         // Given
         let table = PointTable()
         let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
-        let instant = table.makeNode()
-        let truth = self.truth(sut, table, named: "yard") { _ in Self.isAtStart(instant) }
+        let (instant, other) = (table.makeNode(), table.makeNode())
+        let truth = self.truth(sut, table, named: "yard", at: instant) { _ in .always }
+        var read: [Int] = []
         var count = 0
-        let kept = { () -> Set<String> in
-            count += 1
+        
+        // When
+        for node in [other, other, instant] {
+            sut.ask(out: "town", of: "bob", at: node, in: nil) {
+                count += 1
+                
+                return (loose: ["yard"], read: { _, node, _ in
+                    read.append(node)
+                    
+                    return Self.isLater(node)
+                })
+            }
+        }
+        let constraints = held(sut) + [truth]
+        
+        // Then
+        #expect(count == 2)
+        #expect(read == [instant])
+        #expect(outcome(table, constraints) == .found)
+        #expect(outcome(table, constraints + [Self.isAtStart(other)]) == .found)
+        #expect(outcome(table, constraints + [Self.isAtStart(instant)]) == .empty)
+    }
+    
+    @Test("what is asked of one that is not in a place keeps the loose place out for a reading of that one alone")
+    func readsWhatIsKeptOutOfSame() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let instant = table.makeNode()
+        let truth = self.truth(sut, table, named: "yard", by: "carol", at: instant) { _ in .always }
+        
+        // When
+        sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+        let ofOther = outcome(table, held(sut) + [truth])
+        let shared = self.truth(sut, table, named: "yard", by: "bob", at: instant) { _ in .always }
+        let ofBoth = outcome(table, held(sut) + [truth])
+        
+        // Then
+        #expect(ofOther == .empty)
+        #expect(shared == truth)
+        #expect(ofBoth == .found)
+    }
+    
+    @Test("a reading a record asks for as kept out alone is closed for the record and open for a question")
+    func settlesWhatIsKeptOut() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let instant = table.makeNode()
+        let truth = sut.reading(record: "st_shed") {
+            sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .never }) }
             
-            return ["yard"]
+            return self.truth(sut, table, named: "yard", at: instant) { _ in .always }
         }
         
         // When
-        for _ in 0..<2 {
-            sut.ask(looseKeptFrom: "town", in: nil, kept)
+        let settled = sut.settle()["st_shed"] ?? []
+        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
+        let asked = sut.scoped(isExhaustive: false) {
+            sut.ask(out: "road", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+            
+            return outcome(table, held(sut) + [truth])
         }
-        sut.ask("town")
-        let besideTown = outcome(table, held(sut) + [truth])
-        sut.ask("hut")
         
         // Then
-        #expect(besideTown == .empty)
-        #expect(outcome(table, held(sut) + [truth]) == .found)
-        #expect(count == 1)
+        #expect(settled.isEmpty)
+        #expect(outcome(table, closing + [truth]) == .empty)
+        #expect(asked == .found)
+        #expect(outcome(table, held(sut) + [truth]) == .empty)
     }
     
     @Test("what a scope asks for is forgotten after it, and what the records put off stays open for the next")
@@ -90,7 +142,8 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let settled = sut.settle()["st_shed"]
+        let settled = sut.settle()["st_shed"] ?? []
+        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
         let asked = sut.scoped(isExhaustive: false) {
             sut.ask("yard")
             
@@ -99,8 +152,8 @@ struct DeferredReadingsTests {
         let whole = sut.scoped(isExhaustive: true) { outcome(table, held(sut) + [truth]) }
         
         // Then
-        #expect(settled?.asked.isEmpty == true)
-        #expect(outcome(table, (settled?.closing ?? []) + [truth]) == .empty)
+        #expect(settled.isEmpty)
+        #expect(outcome(table, closing + [truth]) == .empty)
         #expect(asked == .found)
         #expect(whole == .found)
         #expect(outcome(table, held(sut) + [truth]) == .empty)
@@ -123,13 +176,44 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let settled = sut.settle()["st_shed"]
+        let settled = sut.settle()["st_shed"] ?? []
+        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
         
         // Then
-        #expect(settled?.closing.isEmpty == true)
-        #expect(outcome(table, (settled?.asked ?? []) + [truth]) == .found)
-        #expect(outcome(table, (settled?.asked ?? []) + [truth, Self.isLater(instant)]) == .empty)
+        #expect(closing.isEmpty)
+        #expect(outcome(table, settled + [truth]) == .found)
+        #expect(outcome(table, settled + [truth, Self.isLater(instant)]) == .empty)
         #expect(sut.constraints.isEmpty)
+    }
+    
+    @Test("a reading left put off is the same one after those before it are settled")
+    func keepsReadingsLeft() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let read = { (loose: String) in
+            sut.truth(
+                in: loose,
+                named: [loose],
+                by: "bob",
+                at: 0,
+                isNegated: false,
+                branch: nil,
+                into: TruthDefinitions(table: table)
+            ) { _ in .always }
+        }
+        let truth = sut.reading(record: "st_shed") {
+            sut.ask("yard")
+            _ = read("yard")
+            
+            return read("hut")
+        }
+        
+        // When
+        _ = sut.settle()
+        
+        // Then
+        #expect(sut.reading(record: "st_shed") { read("hut") } == truth)
     }
     
     @Test("a search reads what is asked for only while neither bound decides it", arguments: [
@@ -174,10 +258,14 @@ struct DeferredReadingsTests {
         
         // When
         let (truth, constraints) = sut.scoped(isExhaustive: true) {
-            sut.hold(in: "yard", named: ["held"], branch: nil, into: definitions) { [Self.isAtStart(instant)] }
+            sut.hold(in: "yard", named: ["held"], by: "bob", at: instant, branch: nil, into: definitions) {
+                [Self.isAtStart(instant)]
+            }
             let truth = sut.truth(
                 in: "yard",
                 named: ["yard"],
+                by: "bob",
+                at: instant,
                 isNegated: false,
                 branch: nil,
                 into: definitions
@@ -244,6 +332,64 @@ struct DeferredReadingsTests {
         #expect(outcome(table, constraints + truths) == .empty)
     }
     
+    @Test("what keeps a loose place out in no history of the records is not read", arguments: [false, true])
+    func readsWhatMayKeepOut(isRuledOut: Bool) throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let instant = table.makeNode()
+        var isRead = false
+        let truth = sut.reading(record: "st_shed") {
+            sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+            
+            return self.truth(sut, table, named: "yard", at: instant) { _ in
+                isRead = true
+                
+                return .always
+            }
+        }
+        
+        // When
+        let closing = sut.closing { _ in isRuledOut }["st_shed"] ?? []
+        let isReadForAll = isRead
+        let closingOfAny = sut.closing(isWhole: false)["st_shed"] ?? []
+        
+        // Then
+        #expect(isReadForAll == !isRuledOut)
+        #expect(outcome(table, closing + [truth]) == (isRuledOut ? .empty : .found))
+        #expect(outcome(table, closingOfAny + [truth]) == .found)
+    }
+    
+    @Test("what the records rule out is searched for once, whatever scopes read it")
+    func searchesOnce() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let (instant, other) = (table.makeNode(), table.makeNode())
+        let truth = sut.reading(record: "st_shed") {
+            self.truth(sut, table, named: "yard", at: instant) { _ in .always }
+        }
+        var count = 0
+        _ = sut.closing { _ in
+            count += 1
+            
+            return false
+        }
+        
+        // When
+        let outcomes = (0..<2).map { _ in
+            sut.scoped(isExhaustive: false, isWhole: true) {
+                sut.ask(out: "town", of: "bob", at: other, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+                
+                return outcome(table, held(sut) + [truth])
+            }
+        }
+        
+        // Then
+        #expect(outcomes == [.found, .found])
+        #expect(count == 2)
+    }
+    
     @Test("a reading and its opposite are not both true, known before either is read", arguments: [nil, "here"])
     func excludesOpposite(branch: String?) throws {
         // Given
@@ -273,7 +419,14 @@ struct DeferredReadingsTests {
         let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
         let instant = table.makeNode()
         let truth = self.truth(sut, table, named: "yard") { _ in
-            sut.hold(in: "yard", named: ["held"], branch: nil, into: TruthDefinitions(table: table)) {
+            sut.hold(
+                in: "yard",
+                named: ["held"],
+                by: "bob",
+                at: instant,
+                branch: nil,
+                into: TruthDefinitions(table: table)
+            ) {
                 [Self.isAtStart(instant)]
             }
             
@@ -282,8 +435,7 @@ struct DeferredReadingsTests {
         let search = { (held: [String?: [TimeConstraint]]) in outcome(table, held.flatMap(\.value) + [truth]) }
         
         // When
-        sut.ask("hut")
-        sut.ask(looseKeptFrom: "town", in: nil) { ["yard"] }
+        sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
         let outcome = sut.outcome(of: search, witnessedBy: search)
         
         // Then
@@ -330,6 +482,8 @@ struct DeferredReadingsTests {
         _ sut: DeferredReadings,
         _ table: PointTable,
         named name: String,
+        by entity: String = "bob",
+        at instant: Int = 0,
         isNegated: Bool = false,
         branch: String? = nil,
         of read: @escaping (TruthDefinitions) -> TimeConstraint
@@ -337,6 +491,8 @@ struct DeferredReadingsTests {
         sut.truth(
             in: "yard",
             named: [name],
+            by: entity,
+            at: instant,
             isNegated: isNegated,
             branch: branch,
             into: TruthDefinitions(table: table),

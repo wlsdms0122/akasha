@@ -1,0 +1,24 @@
+{
+ "rationale": "Bob is not at the north pier, so he is in the tower on the ship.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_off",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bob",
+       "place": "north_pier",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

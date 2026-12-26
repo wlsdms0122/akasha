@@ -115,6 +115,8 @@ struct ContainmentReader {
                 whereabouts.deferred.hold(
                     in: loose,
                     named: name,
+                    by: key.entity,
+                    at: node,
                     branch: whereabouts.branch,
                     into: definitions,
                     ranked
@@ -142,6 +144,18 @@ struct ContainmentReader {
         )
     }
     
+    /// A reader at the same instant that defines its truth nodes in `definitions`.
+    func reading(into definitions: TruthDefinitions) -> ContainmentReader {
+        ContainmentReader(
+            node: node,
+            whereabouts: whereabouts,
+            containment: containment,
+            anchor: anchor,
+            definitions: definitions,
+            leaver: leaver
+        )
+    }
+    
     /// A reader of the links at the same instant, by which `leaver` and what is in it, going along, are in no place.
     func linking(without leaver: String) -> ContainmentReader {
         ContainmentReader(
@@ -154,22 +168,28 @@ struct ContainmentReader {
         )
     }
     
-    /// Where the position `position` names is a place `place` contains at the instant, or, negated, where it is not
-    /// one. The places `excluded` contains with no mover between are out: no history puts a place inside itself, and
-    /// one a mover on the way puts there is ruled out by the ranks (`WhereaboutsReader.ranked(_:in:below:of:at:)`).
-    func position(_ position: Int, in place: String, excluding excluded: String?, isNegated: Bool) -> TimeConstraint {
+    /// Where the position `position` of `entity` names a place `place` contains at the instant, or, negated, where it
+    /// names none. The places `excluded` contains with no mover between are out: no history puts a place inside itself,
+    /// and one a mover on the way puts there is ruled out by the ranks (`WhereaboutsReader.ranked(_:in:below:of:at:)`).
+    func position(
+        _ position: Int,
+        of entity: String,
+        in place: String,
+        excluding excluded: String?,
+        isNegated: Bool
+    ) -> TimeConstraint {
         guard !containment.movers.isEmpty else {
             guard let run = containment.run(of: place) else { return .unknown }
             
             return ChoiceTable.position(position, in: run, isNegated: isNegated)
         }
         
-        whereabouts.ask(place, isNegated: isNegated)
+        whereabouts.ask(place, of: entity, within: self, isNegated: isNegated)
         var runs: [(run: ClosedRange<Int>, condition: TimeConstraint)] = []
         for piece in containment.pieces(of: place, excluding: excluded) {
             var condition = piece.isInside != isNegated ? TimeConstraint.always : .never
             if let mover = piece.mover {
-                condition = entering(mover, in: place, isNegated: isNegated)
+                condition = entering(mover, by: entity, in: place, isNegated: isNegated)
             }
             if let last = runs.last, last.run.upperBound == piece.run.lowerBound - 1, last.condition == condition {
                 runs[runs.count - 1].run = last.run.lowerBound...piece.run.upperBound
@@ -191,13 +211,21 @@ struct ContainmentReader {
     }
     
     // MARK: - Private
-    /// Where a position in what `mover` contains is in `place` at the instant, or is not, as `moving(_:in:isNegated:)`,
-    /// but past the mortal places on the way a loose one is read only where it is asked for (`DeferredReadings`).
-    private func entering(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
+    /// Where a position of `entity` in what `mover` contains is in `place` at the instant, or is not, as
+    /// `moving(_:in:isNegated:)`, but past the mortal places on the way a loose one is read only where it is asked for
+    /// (`DeferredReadings`).
+    private func entering(
+        _ mover: String,
+        by entity: String,
+        in place: String,
+        isNegated: Bool
+    ) -> TimeConstraint {
         if containment.loose.contains(mover) {
             return whereabouts.deferred.truth(
                 in: mover,
                 named: [place, mover, String(node)],
+                by: entity,
+                at: node,
                 isNegated: isNegated,
                 branch: whereabouts.branch,
                 into: definitions
@@ -212,18 +240,10 @@ struct ContainmentReader {
             return whileExisting(mover, containing(place, parent, isNegated: isNegated), isNegated: isNegated)
         }
         
-        return whileExisting(mover, entering(next, in: place, isNegated: isNegated), isNegated: isNegated)
-    }
-    
-    /// A reader at the same instant that defines its truth nodes in `definitions`.
-    private func reading(into definitions: TruthDefinitions) -> ContainmentReader {
-        ContainmentReader(
-            node: node,
-            whereabouts: whereabouts,
-            containment: containment,
-            anchor: anchor,
-            definitions: definitions,
-            leaver: leaver
+        return whileExisting(
+            mover,
+            entering(next, by: entity, in: place, isNegated: isNegated),
+            isNegated: isNegated
         )
     }
     
