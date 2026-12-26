@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the hall at the inn as Ann comes",
+   "truth": "open"
+  },
+  {
+   "label": "the ship in the harbour as Cyd leaves",
+   "truth": "true"
+  },
+  {
+   "label": "and as Bea comes",
+   "truth": "false"
+  }
+ ]
+}

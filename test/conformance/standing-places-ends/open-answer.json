@@ -1,0 +1,67 @@
+{
+ "questions": [
+  {
+   "kind": "route",
+   "entity": "ann",
+   "places": [
+    "field",
+    "town"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_after",
+      "ev_fell"
+     ],
+     "gap": {
+      "value": 3,
+      "strict": true
+     }
+    }
+   ],
+   "known": 6
+  },
+  {
+   "kind": "route",
+   "entity": "bea",
+   "places": [
+    "field",
+    "ship"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_before",
+      "ev_sail"
+     ],
+     "gap": {
+      "value": 3,
+      "strict": true
+     }
+    }
+   ],
+   "known": 9
+  },
+  {
+   "kind": "route",
+   "entity": "ship",
+   "places": [
+    "harbour",
+    "sea"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_sail",
+      "ship"
+     ],
+     "gap": {
+      "value": 3,
+      "strict": true
+     }
+    }
+   ],
+   "known": 36
+  }
+ ]
+}

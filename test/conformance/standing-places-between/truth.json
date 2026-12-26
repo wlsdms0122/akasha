@@ -1,0 +1,82 @@
+{
+ "items": [
+  {
+   "label": "the quarter in the cell",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "cell",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the quarter in the stair",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "stair",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the cell",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "cell",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the quarter in the port",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "port",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the port in the cell",
+   "proposition": {
+    "located": {
+     "entity": "port",
+     "place": "cell",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cell in the quarter",
+   "proposition": {
+    "located": {
+     "entity": "cell",
+     "place": "quarter",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+ "rationale": "Ann was in the town as the hall in it fell, and Bea on board as the ship sailed.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "field",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "inn",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "town",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "within": "town"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbour",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sea",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ship",
+    "kind": "place",
+    "within": "harbour"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bea",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_field",
+    "a": "field",
+    "b": "inn",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_door",
+    "a": "inn",
+    "b": "hall",
+    "travel": {
+     "day": 3
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_town",
+    "a": "inn",
+    "b": "town",
+    "travel": {
+     "day": 9
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_harbour",
+    "a": "inn",
+    "b": "harbour",
+    "travel": {
+     "day": 6
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "ro_sea",
+    "a": "inn",
+    "b": "sea",
+    "travel": {
+     "day": 30
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_built",
+    "summary": "ev_built",
+    "time": {
+     "at": {
+      "day": 10
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fell",
+    "summary": "ev_fell",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ],
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "town"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_after",
+    "summary": "ev_after",
+    "time": {
+     "at": {
+      "day": 22
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "ann",
+      "place": "field"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_before",
+    "summary": "ev_before",
+    "time": {
+     "at": {
+      "day": 18
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "participants": [
+     {
+      "entity": "bea",
+      "place": "field"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sail",
+    "summary": "ev_sail",
+    "time": {
+     "at": {
+      "day": 20
+     }
+    },
+    "duration": {
+     "day": 2
+    },
+    "participants": [
+     {
+      "entity": "bea",
+      "place": "ship"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "ship",
+      "place": "sea"
+     }
+    ]
+   }
+  }
+ ]
+}

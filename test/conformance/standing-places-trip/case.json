@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "open", "input": "open.json", "status": 0, "answer": "open-answer.json"},
+  {"ask": "open", "input": "open.json", "with": "with-again.json", "status": 0, "answer": "open-answer.json"},
+  {"ask": "open", "input": "open.json", "with": "with-fell.json", "status": 0, "answer": "open-fell-answer.json"}
+ ]
+}

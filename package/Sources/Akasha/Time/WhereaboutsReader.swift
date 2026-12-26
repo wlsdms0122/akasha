@@ -384,11 +384,7 @@ struct WhereaboutsReader {
     
     /// Where the place exists at `node`.
     func existing(_ place: String, at node: Int) -> TimeConstraint {
-        guard !stageReader.isTimeless(place) else { return .always }
-        
-        let held = stageReader.held(place, at: node)
-        
-        return settled.isSure(place, at: node, in: map.branch, where: map.reading(held)) ? .always : held
+        existing(place, from: node, to: node)
     }
     
     /// The node of the position of the stage at the instant `node`, the point of `anchor` where it is one, where it
@@ -436,9 +432,9 @@ struct WhereaboutsReader {
     
     /// That the position `position` of the stage at the instant `node`, where it lies in another mover's tree and may
     /// place the place there, ranks the place below that mover (`ranking(at:)`): where the stage holds the instant and
-    /// the part of whether the position places it that no place decides holds (`placed(_:at:isNegated:)`). Where the
-    /// part a place decides fails for every place, no reading reads the position, and a history with it nowhere has
-    /// the same truths. A loose place's position in a loose place's tree is read in no ring. With the movers ranked.
+    /// no lasting stay does (`placed(_:at:isNegated:)`). A position no reading reads may be nowhere with the same
+    /// truths. Past a loose place's position among unmoved places (`PlaceContainment.isAmongUnmoved(_:)`) no other is
+    /// read, so no ring is (`ContainmentReader.linked(_:_:isNegated:without:)`). With the movers ranked.
     func ranked(
         _ position: Int,
         of key: StageKey,
@@ -455,7 +451,7 @@ struct WhereaboutsReader {
             let number = index + 1
             var outer: String?
             if place != mover, case let .mover(found) = containment.climb(from: place, to: nil), found != mover,
-                !isLoose || !containment.loose.contains(found) {
+                !isLoose || !containment.isAmongUnmoved(found) {
                 outer = found
             }
             if let last = runs.last, last.outer == outer, last.run.upperBound == number - 1 {
@@ -1359,34 +1355,47 @@ struct WhereaboutsReader {
         guard isStill(place, at: instants), isStill(other, at: instants) else { return false }
         
         return travel.movingEnds.allSatisfy { end in
-            if case .mover(leaver) = containment.climb(from: end, to: nil) {
-                return true
-            }
-            guard !isStill(end, at: instants) else { return true }
+            guard !containment.goesAlong(end, with: leaver), !isStill(end, at: instants) else { return true }
             
             return containment.possibleContainers(of: end).allSatisfy { $0 != place && $0 != other }
         }
     }
     
     /// Whether the place lies where its `within` chain puts it at each of `instants` in every history: no mover is on
-    /// the chain, or loose ones alone, each in a place that surely exists then.
+    /// the chain, or ones alone that are where their `within` puts them while they and that place exist, as both surely
+    /// do then.
     private func isStill(_ place: String, at instants: [Int]) -> Bool {
         guard case let .mover(mover) = containment.climb(from: place, to: nil) else { return true }
-        guard containment.loose.contains(mover), let parent = containment.parent(of: mover) else { return false }
+        guard
+            containment.isWithinParent(mover),
+            let parent = containment.parent(of: mover)
+        else {
+            return false
+        }
         
-        return instants.allSatisfy { existing(parent, at: $0).isAlways } && isStill(parent, at: instants)
+        return [mover, parent].allSatisfy { held in instants.allSatisfy { existing(held, at: $0).isAlways } }
+            && isStill(parent, at: instants)
+    }
+    
+    /// Where one stage of the place exists from `start` to `end`.
+    private func existing(_ place: String, from start: Int, to end: Int) -> TimeConstraint {
+        guard !stageReader.isTimeless(place) else { return .always }
+        
+        let held = stageReader.held(place, from: start, to: end)
+        let isSure = settled.isSure(place, from: start, to: end, in: map.branch, where: map.reading(held))
+        
+        return isSure ? .always : held
     }
     
     /// Whether the stay's place lies where its `within` chain puts it at each instant of the stay in every history, as
-    /// `isStill(_:at:)`: a place of one stage that exists at both its ends does between them.
+    /// `isStill(_:at:)`: one stage of each place on the chain is there from the stay's start to its end.
     private func isStill(over stay: Whereabout) -> Bool {
         guard let from = stay.from, let to = stay.to, stay.isCut == nil else { return false }
+        guard isStill(stay.place, at: [from, to]) else { return false }
         
-        let isWhole = containment.containers(of: stay.place).allSatisfy { container in
-            stageReader.isTimeless(container) || map.stages(meant: container, stage: nil, at: nil).count == 1
+        return ([stay.place] + containment.containers(of: stay.place)).allSatisfy { place in
+            existing(place, from: from, to: to).isAlways
         }
-        
-        return isWhole && isStill(stay.place, at: [from, to])
     }
     
     /// `nearness` where the stay's place, `place` or a place of a route in either may move. Each side's trip is read

@@ -1,0 +1,25 @@
+{
+ "questions": [
+  {
+   "kind": "route",
+   "entity": "ann",
+   "places": [
+    "field",
+    "town"
+   ],
+   "trips": [
+    {
+     "stays": [
+      "ev_after",
+      "ev_stay"
+     ],
+     "gap": {
+      "value": 3,
+      "strict": true
+     }
+    }
+   ],
+   "known": 12
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "items": [
+  {
+   "label": "Ann in the land",
+   "proposition": {
+    "located": {
+     "entity": "ann",
+     "place": "land",
+     "at": {
+      "event": "ev_home",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "Ann in the field",
+   "proposition": {
+    "located": {
+     "entity": "ann",
+     "place": "field",
+     "at": {
+      "event": "ev_home",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the street in the land",
+   "proposition": {
+    "located": {
+     "entity": "street",
+     "place": "land",
+     "at": {
+      "event": "ev_home",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the street in the house",
+   "proposition": {
+    "located": {
+     "entity": "street",
+     "place": "house",
+     "at": {
+      "event": "ev_home",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the house in the land once it stands",
+   "proposition": {
+    "located": {
+     "entity": "house",
+     "place": "land",
+     "at": {
+      "event": "ev_home",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "and before",
+   "proposition": {
+    "located": {
+     "entity": "house",
+     "place": "land",
+     "at": {
+      "event": "ev_between",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the yard in the land with the city",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "land",
+     "at": {
+      "event": "ev_between",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "and before the city",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "land",
+     "at": {
+      "event": "ev_early",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the street in the yard before the city",
+   "proposition": {
+    "located": {
+     "entity": "street",
+     "place": "yard",
+     "at": {
+      "event": "ev_early",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the street in the city before it",
+   "proposition": {
+    "located": {
+     "entity": "street",
+     "place": "city",
+     "at": {
+      "event": "ev_early",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

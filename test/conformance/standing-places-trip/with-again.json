@@ -1,0 +1,51 @@
+{
+ "rationale": "The hall fell on day 22 and was built again on day 25.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fell",
+    "summary": "ev_fell",
+    "time": {
+     "at": {
+      "day": 22
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_again",
+    "summary": "ev_again",
+    "time": {
+     "at": {
+      "day": 25
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "from": "ev_fell"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "items": [
+  {
+   "label": "the quarter in the shop in it",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "shop",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the quarter in the room",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "room",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the shop in the room in it",
+   "proposition": {
+    "located": {
+     "entity": "shop",
+     "place": "room",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the room in the quarter",
+   "proposition": {
+    "located": {
+     "entity": "room",
+     "place": "quarter",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the quarter in the empire",
+   "proposition": {
+    "located": {
+     "entity": "quarter",
+     "place": "empire",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the fort in the ward in it",
+   "proposition": {
+    "located": {
+     "entity": "fort",
+     "place": "ward",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the fort in the village",
+   "proposition": {
+    "located": {
+     "entity": "fort",
+     "place": "village",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the village in the ward",
+   "proposition": {
+    "located": {
+     "entity": "village",
+     "place": "ward",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the ward in the fort",
+   "proposition": {
+    "located": {
+     "entity": "ward",
+     "place": "fort",
+     "at": {
+      "event": "ev_seventh",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

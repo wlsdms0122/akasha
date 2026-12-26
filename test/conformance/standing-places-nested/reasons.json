@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "bea",
+  "stays": [
+   "ev_field",
+   "ev_visit"
+  ],
+  "gap": {
+   "value": 4,
+   "strict": true
+  },
+  "needed": 9,
+  "route": "ro_land"
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the hall is in the town before it is built",
+   "truth": "false"
+  },
+  {
+   "label": "and once it stands",
+   "truth": "true"
+  },
+  {
+   "label": "Ann in the town on day 6",
+   "truth": "false"
+  }
+ ]
+}

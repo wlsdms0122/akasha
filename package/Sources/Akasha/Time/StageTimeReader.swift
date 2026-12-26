@@ -104,16 +104,16 @@ struct StageTimeReader {
             // The children exclude each other, so where a position is read again its clause is left one child and
             // settled rather than branched on twice.
             let inside = ChoiceTable.position(position, in: number...number, isNegated: false)
-            result = result.and(outside.or(inside.and(Self.exclusive(held(place, at: node)))))
+            result = result.and(outside.or(inside.and(Self.exclusive(held(place, from: node, to: node)))))
         }
         
         return result
     }
     
-    /// Where a stage of the place holds `node`.
-    func held(_ place: String, at node: Int) -> TimeConstraint {
+    /// Where one stage of the place holds every instant from `start` to `end`.
+    func held(_ place: String, from start: Int, to end: Int) -> TimeConstraint {
         TimeConstraint(alternatives: map.stages(meant: place, stage: nil, at: nil).map {
-            map.holding($0, from: node, to: node)
+            map.holding($0, from: start, to: end)
         })
     }
     
