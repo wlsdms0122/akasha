@@ -14,8 +14,6 @@ struct DeferredReading {
     let branch: String?
     /// The instant read.
     let instant: Int
-    /// Those whose position is read through it.
-    var entities: Set<String>
     /// The truth node that stands for it; `nil` for constraints held where it is asked for.
     let node: Int?
     /// That its node is not true with one that stands for the opposite, whatever record either is read for: known
@@ -37,7 +35,6 @@ struct DeferredReading {
         record: String?,
         branch: String?,
         instant: Int,
-        entities: Set<String>,
         node: Int?,
         exclusion: TimeConstraint = .always,
         read: @escaping (TruthDefinitions) -> [TimeConstraint]
@@ -46,7 +43,6 @@ struct DeferredReading {
         self.record = record
         self.branch = branch
         self.instant = instant
-        self.entities = entities
         self.node = node
         self.exclusion = exclusion
         self.read = read
