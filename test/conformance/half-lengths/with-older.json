@@ -1,0 +1,23 @@
+{
+ "rationale": "The traveller is three when the leaving comes round again.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_later",
+    "holds": {
+     "age": {
+      "entity": "t",
+      "stage": "ev_come",
+      "value": 3,
+      "at": {
+       "event": "ev_go",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

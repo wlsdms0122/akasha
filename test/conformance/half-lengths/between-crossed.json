@@ -1,0 +1,10 @@
+{
+ "from": {
+  "event": "ev_come",
+  "point": "start"
+ },
+ "to": {
+  "event": "ev_go",
+  "point": "end"
+ }
+}
