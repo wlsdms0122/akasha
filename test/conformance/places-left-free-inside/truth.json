@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "label": "ann on the land",
+   "proposition": {
+    "located": {
+     "entity": "ann",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ann off the land",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "ann",
+      "place": "land",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ann in a house",
+   "proposition": {
+    "located": {
+     "entity": "ann",
+     "place": "house_1",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob in the second house",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "house_2",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob out of the second house",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "bob",
+      "place": "house_2",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "bob out of the third",
+   "proposition": {
+    "not": {
+     "located": {
+      "entity": "bob",
+      "place": "house_3",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

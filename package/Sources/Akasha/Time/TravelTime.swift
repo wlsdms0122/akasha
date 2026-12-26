@@ -52,6 +52,24 @@ struct TravelTime {
         containment.contains(place, other) || containment.contains(other, place)
     }
     
+    /// Whether a general route that takes time may bound a trip between the two places, either way, in some history of
+    /// the branch read in: one place of it may contain the one then, and its other the other.
+    func mayBound(_ place: String, _ other: String) -> Bool {
+        let (left, right) = (
+            Set([place] + containment.possibleContainers(of: place)),
+            Set([other] + containment.possibleContainers(of: other))
+        )
+        
+        return routes.indices.contains { index in
+            guard routes[index].holds(in: branch), routes[index].means == nil, !takesNoTime(index) else { return false }
+            
+            let ends = routes[index].places
+            
+            return left.contains(ends[0]) && right.contains(ends[1])
+                || left.contains(ends[1]) && right.contains(ends[0])
+        }
+    }
+    
     /// The routes that lead on a trip between the two places, either way, in the branch read in, where neither place
     /// moves nor holds a place of a route that moves, but one that goes along with the trip and so lies in neither.
     /// `isStill` tells a place of a route that does not move.

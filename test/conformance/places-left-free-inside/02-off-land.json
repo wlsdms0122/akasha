@@ -1,0 +1,24 @@
+{
+ "rationale": "Ann is off the land.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_off",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "ann",
+       "place": "land",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

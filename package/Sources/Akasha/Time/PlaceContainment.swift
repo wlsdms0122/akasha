@@ -231,6 +231,11 @@ struct PlaceContainment {
         loose.contains(mover) || mortal.contains(mover)
     }
     
+    /// Whether `place`, or one on its `within` chain, may lie elsewhere than its `within` leads while it exists.
+    func isAdrift(_ place: String) -> Bool {
+        ([place] + containers(of: place)).contains { movers.contains($0) && !mortal.contains($0) }
+    }
+    
     /// The loose places on the `within` chain from `place`, itself first.
     func looseContainers(of place: String) -> [String] {
         ([place] + containers(of: place)).filter(loose.contains)

@@ -6,8 +6,8 @@
 /// The truth of a proposition across the histories the records allow, from a search of the records' constraints with
 /// the proposition's and one with its negation's. A search left with no history proves that no history has that side,
 /// so `true` and `false` are never wrong; a search stopped at its limit proves nothing, and `RelaxedSearch` retries it
-/// over subsets of the records, which can only prove that none is left. Each truth reads its propositions in a scope of
-/// its own (`RecordTimeReader.scoped(_:)`).
+/// over subsets of the records, which can only prove that none is left. Each side of a truth is read in a scope of its
+/// own (`RecordTimeReader.scoped(_:)`).
 struct Supervaluation {
     // MARK: - Property
     private let reader: RecordTimeReader
@@ -373,11 +373,13 @@ struct Supervaluation {
         searching search: RelaxedSearch,
         isWhole: Bool = true
     ) -> Truth {
-        scoped(isWhole: isWhole) {
-            Truth(
-                holds: outcome(adding: reader.constraints(of: proposition, isNegated: false, in: branch), by: search),
-                fails: outcome(adding: reader.constraints(of: proposition, isNegated: true, in: branch), by: search)
-            )
+        // Each side in a scope of its own, so that neither search reads what the other asks for (`DeferredReadings`).
+        let outcomes = [false, true].map { isNegated in
+            scoped(isWhole: isWhole) {
+                outcome(adding: reader.constraints(of: proposition, isNegated: isNegated, in: branch), by: search)
+            }
         }
+        
+        return Truth(holds: outcomes[0], fails: outcomes[1])
     }
 }
