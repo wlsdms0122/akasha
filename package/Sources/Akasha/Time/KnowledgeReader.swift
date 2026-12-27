@@ -11,6 +11,8 @@
 struct KnowledgeReader {
     // MARK: - Property
     private let entities: [String]
+    /// The events with a `learns` or a `believes` effect or a `uses` entry, which alone tell of knowing or believing
+    /// beside the one known.
     private let events: [(id: String, event: Event)]
     private let records: [String: Event]
     /// Each event's object as its record writes it.
@@ -48,7 +50,9 @@ struct KnowledgeReader {
         }
         
         self.entities = canon.records.filter { $0.entity != nil }.map(\.id)
-        self.events = events
+        self.events = events.filter { _, event in
+            event.uses?.isEmpty == false || event.effects?.contains(where: \.isAttitude) == true
+        }
         self.records = Dictionary(events.map { ($0.id, $0.event) }) { first, _ in first }
         self.written = written
         self.stageReader = stageReader

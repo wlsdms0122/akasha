@@ -61,6 +61,17 @@ indirect enum Effect: Equatable {
         }
     }
     
+    /// Whether it starts or stops knowing or believing.
+    var isAttitude: Bool {
+        switch self {
+        case .learns, .believes:
+            return true
+            
+        case .exists, .attribute, .relation, .location, .says:
+            return false
+        }
+    }
+    
     /// The entities it names as the value of one of its own fields or an element of one, not inside its `that`.
     var named: [String] {
         switch self {
