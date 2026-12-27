@@ -107,6 +107,8 @@ A component is projected onto the nodes its choices and its atoms but difference
 
 **Proof.** It searches the records' constraints twice, once with those of the proposition and once with those of the negation. `Truth` is `true` where the second search is `empty` and the first is not, and `false` the other way round. Taking an `unknown` as met leaves more placements, never fewer, so `empty` still says that there is no history, by claims 2 and 6. `open` is given where both are `found`, which by claim 5 rests on no `unknown`. Where both are `empty` the records allow no history, and neither truth is given.
 
+*Where one search is enough.* The negation is searched first. Let that be `empty`, and let a history of the records have been `found` (`Supervaluation.isFound`). By claim 5 there is one, and as it does not have the proposition false, it has it true. So the search for the proposition would not be `empty`, and the truth is `true` whatever it gives. It is not made, and no limit it would stop at is named, as the truth is what that work done in full gives. A truth over some of the records is alike, as each history of all is one of theirs.
+
 Where a search stops, `RelaxedSearch` searches again over the constraints of some of the records, a growing part around the proposition. A reading of a position that is put off for a record ([Whereabouts](whereabouts.md#3-containment-at-an-instant)) is among the constraints of that record, and in the parts the record is in alone. The search takes from the parts only that none is left, which then holds of all the records ([facts, claims and statements](../../spec/AKASHA-2/proof/PROOF.md#3-a-truth-over-some-of-the-time-constraints-is-the-truth-in-the-world)). ∎
 
 ## 9. Where a range and a length are exact
