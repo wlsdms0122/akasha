@@ -1,0 +1,173 @@
+{
+ "items": [
+  {
+   "label": "city in land",
+   "truth": "open",
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": "ev_rebuilt"
+       }
+      },
+      "values": [
+       "land",
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 9
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": "ev_rebuilt"
+       }
+      },
+      "values": []
+     }
+    ]
+   }
+  },
+  {
+   "label": "yard in land",
+   "truth": "open",
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": "ev_rebuilt"
+       }
+      },
+      "values": [
+       null
+      ]
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": "ev_rebuilt"
+       }
+      },
+      "values": [
+       "land"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

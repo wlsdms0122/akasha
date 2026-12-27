@@ -1,0 +1,148 @@
+{
+ "rationale": "A yard torn down and built again holds a gate and lies in a city that ends at no recorded time. A statement reads where places are now, and not where the yard is. The yard is never in the gate.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "kind": "place",
+    "id": "land"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "kind": "place",
+    "id": "city",
+    "within": "land"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "kind": "place",
+    "id": "yard",
+    "within": "city"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "kind": "place",
+    "id": "gate",
+    "within": "yard"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_torn",
+    "summary": "ev_torn",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "yard",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_rebuilt",
+    "summary": "ev_rebuilt",
+    "time": {
+     "at": {
+      "day": 5
+     }
+    },
+    "duration": {
+     "day": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "yard",
+      "from": "ev_torn"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fall",
+    "summary": "ev_fall",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "city",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_now",
+    "summary": "ev_now",
+    "time": {
+     "at": {
+      "day": 9
+     }
+    },
+    "duration": {
+     "day": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_land",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "land",
+       "place": "city",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

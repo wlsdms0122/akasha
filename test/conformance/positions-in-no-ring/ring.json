@@ -1,0 +1,31 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "city in land",
+   "proposition": {
+    "located": {
+     "entity": "city",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "yard in land",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

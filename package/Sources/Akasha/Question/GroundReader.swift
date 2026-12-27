@@ -214,17 +214,19 @@ struct GroundReader {
             return [GroundReading(thing: thing("initial", key.json, in: read), values: sorted(found))]
             
         case let .position(key, point, node):
-            guard let at = thing(of: point) else { return [] }
+            guard let at = thing(of: point), case let .event(event, boundary) = point else { return [] }
             
             let position = object(stage(key) + [JSONMember(name: "at", value: at)])
-            let thing = thing("position", position, in: read)
+            let anchor = Anchor(event: event, point: boundary == .start ? .start : .end)
+            let values = try positions(
+                of: node,
+                of: key.entity,
+                containing: read == branch ? contents(of: key.entity, at: point, isNegated: isNegated) : [],
+                where: world.supervaluation.givingPosition(of: key, at: anchor, in: read),
+                over: side
+            )
             
-            let within = read == branch
-                ? try contents(of: key.entity, at: point, over: side, isNegated: isNegated, history: history)
-                : []
-            let values = try positions(of: node, of: key.entity, containing: within, over: side)
-            
-            return [GroundReading(thing: thing, values: values)]
+            return [GroundReading(thing: thing("position", position, in: read), values: values)]
             
         case let .knowing(entity, knowledge, instant):
             let known: JSONValue?
@@ -397,53 +399,46 @@ struct GroundReader {
     
     /// The runs of numbers of places the loose place `place` contains at the point in every history of the side, as
     /// what the proposition locates lies in it there: those that go along with the first mover its climb meets, which
-    /// is in `place` too. None where the one its `within` names may exist then, as its position says nothing there.
-    private func contents(
-        of place: String,
-        at point: TimePoint,
-        over side: HistorySide,
-        isNegated: Bool,
-        history: History
-    ) throws -> [ClosedRange<Int>] {
+    /// is in `place` too.
+    private func contents(of place: String, at point: TimePoint, isNegated: Bool) -> [ClosedRange<Int>] {
         guard
             let located,
             located.place == place,
             located.point == point,
             located.isNegated == isNegated,
             containment.loose.contains(place),
-            let parent = containment.parent(of: place),
-            case let .mover(mover) = containment.climb(from: located.entity, to: place),
-            let node = history.node(of: point)
+            case let .mover(mover) = containment.climb(from: located.entity, to: place)
         else {
             return []
         }
         
-        let map = history.map
-        let mayExist = try map.stages(meant: parent, stage: nil, at: nil).contains { key in
-            try side.admits(map.reading(TimeConstraint(map.holding(key, from: node, to: node))))
-        }
-        
-        return mayExist ? [] : containment.fixedRuns(of: mover)
+        return containment.fixedRuns(of: mover)
     }
     
-    /// The places the node, a position of `entity`, names in some history of the side, and `null` where it names
-    /// somewhere no record names. The places numbered `contents` lie in `entity` in each, so it is in none of them.
+    /// The places the node, a position of `entity`, names in some history of the side in which each of `given`
+    /// holds, those in which the position says where the entity is, and `null` where it names somewhere no record names
+    /// in one. The places numbered `contents` lie in `entity` in each, so it is in none of them.
     private func positions(
         of node: Int,
         of entity: String,
         containing contents: [ClosedRange<Int>],
+        where given: [TimeConstraint],
         over side: HistorySide
     ) throws -> JSONValue {
         let places = world.supervaluation.places
-        guard !places.isEmpty else { return .array([.null]) }
+        guard !places.isEmpty else { return .array(try side.admits(given) ? [.null] : []) }
         
         // A position in a place the entity contains is read as in none, which the side then admits too.
         let contained = world.supervaluation.contained(by: entity) + contents
         var found: [JSONValue] = try places.indices
             .filter { index in !contained.contains { $0.contains(index + 1) } }
-            .filter { try side.admits(ChoiceTable.position(node, in: ($0 + 1)...($0 + 1), isNegated: false)) }
+            .filter { index in
+                let named = ChoiceTable.position(node, in: (index + 1)...(index + 1), isNegated: false)
+                
+                return try side.admits(given + [named])
+            }
             .map { .string(places[$0]) }
-        if try side.admits(ChoiceTable.position(node, in: 1...places.count, isNegated: true)) {
+        if try side.admits(given + [ChoiceTable.position(node, in: 1...places.count, isNegated: true)]) {
             found.append(.null)
         }
         

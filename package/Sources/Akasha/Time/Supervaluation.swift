@@ -303,6 +303,12 @@ struct Supervaluation {
         reader.stopping(stop, as: key, in: branch)
     }
     
+    /// Where the position of the stage says where it is at the anchor, read in `branch`, with what binds it there
+    /// (`RecordTimeReader.givingPosition(of:at:in:)`).
+    func givingPosition(of key: StageKey, at anchor: Anchor, in branch: String?) -> [TimeConstraint] {
+        reader.givingPosition(of: key, at: anchor, in: branch)
+    }
+    
     /// Where the stage took part in the event, in `role` where one is given, or where it did not, read in `branch`.
     func partaking(
         _ key: StageKey,

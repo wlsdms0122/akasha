@@ -18,6 +18,7 @@ struct RecordTimeReader {
     private let reader: TimeFormReader
     private let choices: ChoiceTable
     private let containment: PlaceContainment
+    private let stays: StayTable
     private let map: StageMap
     private let recurrences: RecurrenceReader
     /// The point whose own event's `time`, `duration` and `end` place it no longer, as `fit` asks.
@@ -119,6 +120,7 @@ struct RecordTimeReader {
         self.reader = reader
         self.choices = choices
         self.containment = containment
+        self.stays = stays
         self.map = map
         self.recurrences = RecurrenceReader(canon: canon, table: table, reader: reader)
         self.released = released
@@ -347,6 +349,24 @@ struct RecordTimeReader {
         let constraints = noted.result.result + noted.result.allowed.map(map.reading)
         
         return (constraints: constraints, choices: read)
+    }
+    
+    /// Where the position of the stage says where it is at the anchor, read in `branch`: the stage holds the instant,
+    /// and no lasting stay of it does. Elsewhere nothing binds the node of the position. With what binds it there, as
+    /// the records may leave a position they read nothing of in a place that lies in the stage's own.
+    func givingPosition(of key: StageKey, at anchor: Anchor, in branch: String?) -> [TimeConstraint] {
+        guard let stageReader = stageReaders[branch], let whereaboutsReader = whereaboutsReaders[branch] else {
+            return [.unknown]
+        }
+        
+        let map = map.reading(in: branch)
+        let node = table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
+        let binding = whereaboutsReader.positioning(key.entity, at: .anchor(anchor))
+        let unheld = stays.whereabouts(of: key, in: map).filter(\.isLasting).map { stay in
+            stageReader.meaning(stay, of: key, isNegated: true).or(stay.outside(node))
+        }
+        
+        return ([TimeConstraint(map.holding(key, from: node, to: node))] + unheld + binding).map(map.reading)
     }
     
     /// Where the stage took part in the event, in `role` where one is given, or where it did not, read in `branch`

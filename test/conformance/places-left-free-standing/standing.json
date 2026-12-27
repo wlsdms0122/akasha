@@ -1,0 +1,57 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "bob in land",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "door in yard",
+   "proposition": {
+    "located": {
+     "entity": "door",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "gate in land",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "land",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "yard in gate",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "gate",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}
