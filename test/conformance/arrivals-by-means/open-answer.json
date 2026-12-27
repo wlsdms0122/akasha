@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "Mira is in the port",
+   "truth": "true"
+  },
+  {
+   "label": "Mira is on the ship",
+   "truth": "open"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "rationale": "A cart takes no time from the port to the ship.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_cart",
+    "a": "pl_port",
+    "b": "pl_ship",
+    "travel": {
+     "hour": 0
+    },
+    "means": "cart"
+   }
+  }
+ ]
+}

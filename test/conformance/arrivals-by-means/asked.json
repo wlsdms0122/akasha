@@ -1,0 +1,30 @@
+{
+ "items": [
+  {
+   "label": "Mira is in the port",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_port",
+     "at": {
+      "event": "ev_landing",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "Mira is on the ship",
+   "proposition": {
+    "located": {
+     "entity": "mira",
+     "place": "pl_ship",
+     "at": {
+      "event": "ev_landing",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

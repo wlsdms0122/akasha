@@ -1,0 +1,81 @@
+{
+ "rationale": "Mira is at the quay the instant she lands, so no means brings her from elsewhere then.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_quay",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_quay_port",
+    "a": "pl_quay",
+    "b": "pl_port",
+    "travel": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_quay_ship",
+    "a": "pl_quay",
+    "b": "pl_ship",
+    "travel": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_landing",
+    "summary": "Mira lands at the port.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mira",
+      "place": "pl_port",
+      "means": "boat"
+     }
+    ],
+    "participants": [
+     {
+      "entity": "mira",
+      "place": "pl_quay"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_landing",
+    "holds": {
+     "precedes": {
+      "a": "ev_landing",
+      "b": "ev_landing"
+     }
+    }
+   }
+  }
+ ]
+}

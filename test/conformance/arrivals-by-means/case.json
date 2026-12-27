@@ -1,0 +1,16 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "false-answer.json"},
+  {"batch": "aboard.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_landing", "ev_moored", "st_aboard"]},
+  {"batch": "leaving.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "leaving-reasons.json"},
+  {"batch": "02-cart.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "false-answer.json"},
+  {"batch": "03-boat.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "open-answer.json"},
+  {"ask": "truth", "input": "asked.json", "status": 0, "with": "quay.json", "answer": "false-answer.json"},
+  {"batch": "leaving.json", "dryRun": true, "status": 0},
+  {"batch": "04-road.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "false-answer.json"}
+ ]
+}
