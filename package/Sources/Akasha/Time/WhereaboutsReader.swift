@@ -1479,7 +1479,7 @@ struct WhereaboutsReader {
     /// where it is: the place it leaves at the instant it leaves and the place it arrives at at the instant it arrives,
     /// the stay's end or start through a reader there. It is near where neither place contains the other at either and
     /// `node` is within the reach of the routes (`reaching`). Inside the stay both are read at `node`, where the trip
-    /// holds no instant and has no means; elsewhere its means' routes count where it has one.
+    /// holds no instant; its means' routes count at the stay's start and before it, where it has one.
     private func nearness(
         moving stay: Whereabout,
         _ key: StageKey,
@@ -1489,62 +1489,136 @@ struct WhereaboutsReader {
         isNegated: Bool
     ) -> TimeConstraint {
         let node = reader.node
-        let routes = travel.routes.indices.filter { travel.routes[$0].holds(in: travel.branch) }
-        // Inside the stay the trip holds no instant and has no means, so a general route with no period that takes no
-        // time and leads on it makes the travel time 0.
-        let at = (stay: reader, place: reader)
-        let stops = routes.filter { index in
-            travel.routes[index].means == nil && travel.routes[index].period == nil && travel.takesNoTime(index)
-        }
-        let within = inside(stay, at: node, reachedBy: means)
+        let standing = standing(stay.place, place, key, within: reader, isNegated: isNegated)
+        // The start of the stay belongs to the trip to it, which may have a means.
+        let arriving = arriving(stay.place, place, key, within: reader, by: means, isNegated: isNegated)
         var result = TimeConstraint.never
         if isNegated {
-            let stopped = stops.reduce(TimeConstraint.never) { result, index in
-                result.or(joining(index, of: key, stay.place, place, on: at, isBounding: false, isNegated: false))
-            }
-            result = within.and(nesting(stay.place, place, on: at).or(stopped))
+            result = inside(stay, at: node, reachedBy: means).and(standing)
+        } else if let from = stay.from {
+            let past = TimeAtom.difference(from: node, to: from, most: Bound(0, isStrict: true))
+            result = stay.inside(node).and(standing).and(TimeConstraint([past]).or(arriving))
         } else {
-            let unstopped = stops.reduce(TimeConstraint.always) { result, index in
-                result.and(joining(index, of: key, stay.place, place, on: at, isBounding: false, isNegated: true))
-            }
-            result = within.and(apart(stay.place, place, on: at)).and(unstopped)
+            result = stay.inside(node).and(standing)
         }
         
-        var sides: [TripSide] = []
         if let ending = stay.ending {
-            sides.append(TripSide(leave: ending.node, arrive: node, means: .none, atoms: ending.atoms))
+            let side = TripSide(leave: ending.node, arrive: node, means: .none, atoms: ending.atoms)
+            result = result.or(siding(side, stay.place, place, key, within: reader, isNegated: isNegated))
         }
-        if let from = stay.from {
-            sides.append(TripSide(leave: node, arrive: from, means: means, atoms: []))
-        }
-        for side in sides {
-            let trip = (stay: reader.reading(at: side.leave == node ? side.arrive : side.leave), place: reader)
-            let after = TimeConstraint([apart(on: side)] + side.atoms)
-            let general = reaching(
-                routes.filter { travel.routes[$0].means == nil },
-                of: key,
-                stay.place,
-                place,
-                on: trip,
-                side,
-                isNegated: isNegated
-            )
-            var near = general
-            if let means = side.means.named, let condition = side.means.condition {
-                // With a means the travel time is the greater of the two kinds', so either kind's reach is near.
-                let kind = routes.filter { travel.routes[$0].means == means }
-                let byKind = reaching(kind, of: key, stay.place, place, on: trip, side, isNegated: isNegated)
-                near = isNegated ? near.and(condition.lacks.or(byKind)) : near.or(condition.has.and(byKind))
+        guard let from = stay.from else { return result }
+        
+        let side = TripSide(leave: node, arrive: from, means: means, atoms: [])
+        let sided = siding(side, stay.place, place, key, within: reader, isNegated: isNegated)
+        guard isNegated, means.named != nil else { return result.or(sided) }
+        
+        // At the start itself the routes leave it far only where the travel time is 0, and not where there is none.
+        let before = TimeAtom.difference(from: from, to: node, most: Bound(0, isStrict: true))
+        
+        return result.or(sided.and(TimeConstraint([before]).or(standing).or(arriving)))
+    }
+    
+    /// Where a trip without a means between the two places, that leaves and arrives at the reader's instant, takes
+    /// time or has no travel time: neither contains the other, and no general route makes it 0 (`stopping`). Negated,
+    /// where its travel time is 0.
+    private func standing(
+        _ stayPlace: String,
+        _ place: String,
+        _ key: StageKey,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let trip = (stay: reader, place: reader)
+        let stopped = stopping(nil, stayPlace, place, key, within: reader, isNegated: !isNegated)
+        
+        return isNegated
+            ? nesting(stayPlace, place, on: trip).or(stopped)
+            : apart(stayPlace, place, on: trip).and(stopped)
+    }
+    
+    /// Where no route with the means the trip has makes the travel time of its kind 0 at the reader's instant, or it
+    /// has none; negated, where it has one and a route with it does.
+    private func arriving(
+        _ stayPlace: String,
+        _ place: String,
+        _ key: StageKey,
+        within reader: ContainmentReader,
+        by means: TripMeans,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        guard let named = means.named, let condition = means.condition else { return isNegated ? .never : .always }
+        
+        let stopped = stopping(named, stayPlace, place, key, within: reader, isNegated: !isNegated)
+        
+        return isNegated ? condition.has.and(stopped) : condition.lacks.or(stopped)
+    }
+    
+    /// Where a route of the kind, the general ones or those with one means, takes no time and leads on a trip between
+    /// the two places that leaves and arrives at the reader's instant, so takes no route with a period; negated, where
+    /// none does.
+    private func stopping(
+        _ kind: CodePointString?,
+        _ stayPlace: String,
+        _ place: String,
+        _ key: StageKey,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let trip = (stay: reader, place: reader)
+        var result = isNegated ? TimeConstraint.always : .never
+        for index in travel.routes.indices {
+            let route = travel.routes[index]
+            guard
+                route.holds(in: travel.branch), route.means == kind, route.period == nil,
+                travel.takesNoTime(index)
+            else {
+                continue
             }
-            // Where the routes alone decide the side, where its places lie is not read.
-            if isNegated {
-                result = result.or(near.isAlways ? after : after.and(nesting(stay.place, place, on: trip).or(near)))
-            } else if !near.isNever {
-                result = result.or(after.and(apart(stay.place, place, on: trip)).and(near))
-            }
+            
+            let joins = joining(index, of: key, stayPlace, place, on: trip, isBounding: false, isNegated: isNegated)
+            result = isNegated ? result.and(joins) : result.or(joins)
         }
         
         return result
+    }
+    
+    /// Where the reader's instant is on the side of the stay and neither place contains the other at either end of the
+    /// side's trip, and within the reach of the routes the trip may take (`reaching`); negated, where it is on the side
+    /// and one contains the other or it is out of their reach.
+    private func siding(
+        _ side: TripSide,
+        _ stayPlace: String,
+        _ place: String,
+        _ key: StageKey,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        let node = reader.node
+        let routes = travel.routes.indices.filter { travel.routes[$0].holds(in: travel.branch) }
+        let trip = (stay: reader.reading(at: side.leave == node ? side.arrive : side.leave), place: reader)
+        let after = TimeConstraint([apart(on: side)] + side.atoms)
+        let general = reaching(
+            routes.filter { travel.routes[$0].means == nil },
+            of: key,
+            stayPlace,
+            place,
+            on: trip,
+            side,
+            isNegated: isNegated
+        )
+        var near = general
+        if let means = side.means.named, let condition = side.means.condition {
+            // With a means the travel time is the greater of the two kinds', so either kind's reach is near.
+            let kind = routes.filter { travel.routes[$0].means == means }
+            let byKind = reaching(kind, of: key, stayPlace, place, on: trip, side, isNegated: isNegated)
+            near = isNegated ? near.and(condition.lacks.or(byKind)) : near.or(condition.has.and(byKind))
+        }
+        // Where the routes alone decide the side, where its places lie is not read.
+        if isNegated {
+            return near.isAlways ? after : after.and(nesting(stayPlace, place, on: trip).or(near))
+        }
+        
+        return near.isNever ? .never : after.and(apart(stayPlace, place, on: trip)).and(near)
     }
     
     /// Where `arrive` lies within the reach of a route of `kind` the trip may take that bounds it, and of each that
