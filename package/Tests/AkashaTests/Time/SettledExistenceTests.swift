@@ -70,6 +70,38 @@ struct SettledExistenceTests {
         #expect(asked == [[Self.held.negation(), TimeConstraint(placed)]])
     }
     
+    @Test("what a scope took as settled is a fact of it and of those inside it, though an earlier one found it")
+    func givesFactsOfScope() {
+        // Given
+        let sut = SettledExistence()
+        let placed = TimeConstraint([.difference(from: 0, to: 3, most: Bound(5))])
+        let isSure = { (node: Int) in sut.isSure("town", from: node, to: node, in: nil, where: Self.held) }
+        sut.place(3, by: [.difference(from: 0, to: 3, most: Bound(5))])
+        
+        // When
+        let facts = (0..<2).map { _ in
+            sut.settled(by: { _ in false }) {
+                _ = [2, 2].map(isSure)
+                
+                return sut.settled(by: { _ in false }) {
+                    _ = isSure(3)
+                    
+                    return sut.facts
+                }
+            }
+        }
+        let unsure = sut.settled(by: { _ in true }) {
+            _ = isSure(4)
+            
+            return sut.facts
+        }
+        
+        // Then
+        #expect(facts == Array(repeating: [Self.held, Self.held.or(placed.negation())], count: 2))
+        #expect(unsure.isEmpty)
+        #expect(sut.facts.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

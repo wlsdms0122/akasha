@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "the town stands",
+   "truth": "true"
+  },
+  {
+   "label": "the cellar is in the inn",
+   "truth": "true"
+  },
+  {
+   "label": "the inn is in the mill",
+   "truth": "false"
+  },
+  {
+   "label": "the cellar is in the mill",
+   "truth": "false"
+  }
+ ]
+}

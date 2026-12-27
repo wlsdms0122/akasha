@@ -1,0 +1,22 @@
+{
+ "rationale": "The cellar is in the town at noon.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_town",
+    "holds": {
+     "located": {
+      "entity": "pl_cellar",
+      "place": "pl_town",
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

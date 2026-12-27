@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "before-answer.json"},
+  {"batch": "02-inside.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "after-answer.json"},
+  {"batch": "03-mill.json", "status": 1, "phase": "time", "ids": ["ev_noon", "ev_up", "st_mill", "st_town"]}
+ ]
+}

@@ -176,21 +176,28 @@ struct RecordTimeReader {
     }
     
     /// The constraints of the readings put off that what is read in the scope asks for, and every other closed, to
-    /// hold beside what it read (`DeferredReadings`).
+    /// hold beside what it read (`DeferredReadings`), with what the readings took as settled (`SettledExistence`).
     func deferredConstraints() -> [TimeConstraint] {
-        deferred.constraints.sorted { ($0.key ?? "") < ($1.key ?? "") }.flatMap(\.value).map(map.reading)
+        let constraints = deferred.constraints.sorted { ($0.key ?? "") < ($1.key ?? "") }.flatMap(\.value)
+        
+        return constraints.map(map.reading) + settled.facts
     }
     
     /// What `search` finds with the constraints of the readings put off that what is read in the scope asks for, by the
-    /// record they are read for, read as far as the search needs them (`DeferredReadings.outcome(of:witnessedBy:)`).
+    /// record they are read for, read as far as the search needs them (`DeferredReadings.outcome(of:witnessedBy:)`),
+    /// and at `nil` with what the readings took as settled (`SettledExistence`).
     func outcome(
         of search: ([String?: [TimeConstraint]]) -> SearchOutcome,
         witnessedBy witness: ([String?: [TimeConstraint]]) -> SearchOutcome
     ) -> SearchOutcome {
-        deferred.outcome { constraints in
-            search(constraints.mapValues { $0.map(map.reading) })
+        let read = { (constraints: [String?: [TimeConstraint]]) in
+            constraints.mapValues { $0.map(map.reading) }.merging([nil: settled.facts], uniquingKeysWith: +)
+        }
+        
+        return deferred.outcome { constraints in
+            search(read(constraints))
         } witnessedBy: { constraints in
-            witness(constraints.mapValues { $0.map(map.reading) })
+            witness(read(constraints))
         }
     }
     
