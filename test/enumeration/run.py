@@ -9,12 +9,14 @@ makes of them (`akasha.World`). One seed is one world, so a line names all it ta
 --count 1`. Each topic asks `--count` seeds from `--first` on, over `--jobs` processes. A world a command takes over
 `--seconds` for is counted as slow and left.
 
-There are two kinds of topics, with no part of the solver in either:
+There are three kinds of topics, with no part of the solver in any:
 
 - most work out from the rules of the spec what holds in each history of a small world of one subject, and so know
   every answer about it;
 - `crossed` and `adrift` make worlds no one counts, and hold the answers to the laws of `laws.py`. They find answers
-  that do not agree with one another, and not those of an engine that is wrong alike everywhere.
+  that do not agree with one another, and not those of an engine that is wrong alike everywhere;
+- `witness` makes one history first and records what is so in it, by the reading of the rules in `history.py`. It finds
+  an engine that is too strict in any crossing of the features, and says nothing of one that leaves too much open.
 
 With `--peer <akasha executable>` every world is made and asked with that build as well, and a refusal or a truth they
 differ in is an answer that differs. This finds what the laws do not, where one of the builds is right: the release
@@ -39,7 +41,7 @@ sys.dont_write_bytecode = True
 from akasha import World
 
 # The files here that are no topic.
-SHARED = ("run.py", "akasha.py", "laws.py")
+SHARED = ("run.py", "akasha.py", "history.py", "laws.py")
 
 TOPICS = [
     name[:-3]
