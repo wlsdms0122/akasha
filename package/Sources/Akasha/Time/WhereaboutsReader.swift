@@ -90,6 +90,25 @@ struct WhereaboutsReader {
         return located(entity, stage: stage, place: place, at: point, anchor: anchor, isNegated: isNegated).constraints
     }
     
+    /// What binds the position of each stage of the place at the anchor `moment` names, as every history does, with the
+    /// definitions of the nodes its reading makes; none for a place whose position decides nothing.
+    func positioning(_ place: String, at moment: Moment) -> [TimeConstraint] {
+        guard
+            let anchor = anchor(of: moment),
+            let point = stageReader.point(of: moment, isNegated: false),
+            containment.run(of: place) != nil
+        else {
+            return []
+        }
+        
+        let reader = reader(at: point.node, anchor: anchor)
+        let agreements = map.stages(meant: place, stage: nil, at: nil).compactMap { key in
+            reader.position(of: key)?.agreement
+        }
+        
+        return agreements + reader.definitions.constraints
+    }
+    
     /// Where the stay is what puts the entity in `place` at `moment`: the reference to the entity means the stage
     /// `key` there, the stay is of it and holds the instant, and `place` contains the stay's place then. With the
     /// definitions of the nodes the reading makes; `.unknown` where it is not read.
