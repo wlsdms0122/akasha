@@ -5,6 +5,7 @@ for any world and any two propositions:
 
 - `not` turns a truth around;
 - a proposition can be stated exactly where it is not `false`, and its `not` exactly where it is not `true`;
+- a proposition is `true` once it is stated, and `false` once its `not` is;
 - a truth is `true` or `false` where it is so both with another proposition stated and with its `not` stated, and
   `open` otherwise;
 - what is so at an instant is so at a time that holds the instant;
@@ -47,6 +48,9 @@ def walk(akasha, random, records, asked, moments, branches=()):
             with akasha(records + [said]) as other:
                 if not other.refused:
                     sides.append((said, answers(other, asked, views)))
+                    held = sides[-1][1][index, view]
+                    if held not in (str(is_so).lower(), "undecided"):
+                        yield f"{asked[index]} in {view} is {held}, once {said} is put in {records}"
                 # A check looks at the stays of what is left, which no truth does.
                 elif other.refused["phase"] != "checks":
                     yield f"refuses {said}, which is open, by {other.refused} in {records}"
