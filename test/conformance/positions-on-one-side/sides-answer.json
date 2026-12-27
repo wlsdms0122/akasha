@@ -1,0 +1,208 @@
+{
+ "items": [
+  {
+   "label": "yard in city",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 9
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "city",
+       "land",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": null
+       }
+      },
+      "values": []
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "land",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "yard",
+        "stage": null
+       }
+      },
+      "values": [
+       "land",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "bob exists",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 9
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "city",
+       "land",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": []
+     }
+    ]
+   }
+  }
+ ]
+}

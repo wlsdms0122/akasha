@@ -1,0 +1,30 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "yard in city",
+   "proposition": {
+    "located": {
+     "entity": "yard",
+     "place": "city",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob exists",
+   "proposition": {
+    "exists": {
+     "entity": "bob",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

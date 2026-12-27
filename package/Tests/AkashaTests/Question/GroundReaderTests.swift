@@ -75,6 +75,36 @@ struct GroundReaderTests {
         #expect(answer == expected)
     }
     
+    @Test("a yard in a city that may stand lists the positions it has where the city is gone, and not the city")
+    func listsPositionsOfHistoriesThatGiveOne() throws {
+        // Given
+        let world = try fixture.world([
+            TimeFixture.calendar,
+            Self.place("city"),
+            Self.place("land"),
+            Self.place("yard", within: "city"),
+            Self.place("town"),
+            Self.place("gate", within: "town"),
+            Self.fall(of: "town", day: 5),
+            Self.fall(of: "city", day: nil),
+            TimeFixture.event("ev_now", TimeFixture.day(12))
+        ])
+        let sut = TruthQuestion(try fixture.input(Self.asked, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let expected = try fixture.expected(Self.answer(
+            holding: [Self.position(of: "gate", in: #""yard""#), Self.position(of: "yard", in: #""land", null"#)],
+            failing: [
+                Self.position(of: "gate", in: #""city", "land", null"#),
+                Self.position(of: "yard", in: #""gate", "land", null"#)
+            ]
+        ))
+        #expect(answer == expected)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private static func place(_ id: String, within: String? = nil) -> String {
@@ -83,10 +113,11 @@ struct GroundReaderTests {
         return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
     }
     
-    private static func fall(of place: String, day: Int) -> String {
-        let end = #"{"kind": "exists", "entity": "\#(place)", "ends": true}"#
+    /// The end of the place on the day, at no recorded time where it is `nil`.
+    private static func fall(of place: String, day: Int?) -> String {
+        let end = #""effects": [{"kind": "exists", "entity": "\#(place)", "ends": true}]"#
         
-        return TimeFixture.event("ev_\(place)", #"\#(TimeFixture.day(day)), "effects": [\#(end)]"#)
+        return TimeFixture.event("ev_\(place)", day.map { "\(TimeFixture.day($0)), \(end)" } ?? end)
     }
     
     private static func position(of entity: String, in places: String) -> String {

@@ -1,0 +1,436 @@
+{
+ "items": [
+  {
+   "label": "bob in land",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 9
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bob",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "gate",
+       "land",
+       "yard"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_death",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bob",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "city",
+       "door",
+       "gate",
+       "yard",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "door in yard",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "yard"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "land",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "city",
+       "gate",
+       "land",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "gate",
+       "land",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "gate in land",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "land",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "land",
+       "yard"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "city",
+       "gate",
+       "land",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "yard",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "yard in gate",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 9
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "land",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "land",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "gate"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "door",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "city",
+       "gate",
+       "land",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "land",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "door",
+       "land",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
