@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "chest at the noise",
+   "proposition": {
+    "located": {
+     "entity": "pl_chest",
+     "place": "pl_harbor",
+     "at": {
+      "event": "ev_noise",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "ship at the noise",
+   "proposition": {
+    "located": {
+     "entity": "pl_ship",
+     "place": "pl_harbor",
+     "at": {
+      "event": "ev_noise",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "chest at the bell",
+   "proposition": {
+    "located": {
+     "entity": "pl_chest",
+     "place": "pl_harbor",
+     "at": {
+      "event": "ev_bell",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

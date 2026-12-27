@@ -4,9 +4,9 @@
 //
 
 /// Truth nodes that stand for constraints within one reading (Tseitin's definitional encoding, in Plaisted-Greenbaum's
-/// one-sided form): a node is defined by one constraint, the node false or the constraint it stands for, and a reading
-/// reads it true where it would read that constraint, never false. A conjunction of nodes is one alternative of atoms,
-/// not the product of what they stand for. The nodes are not choices of a history. Beside them, constraints held as
+/// one-sided form): a node is false or what it stands for holds, and a reading reads it true alone, one alternative of
+/// atoms. The nodes are not choices of a history. A **grounded** node never rests on itself: true is any number above
+/// 0, and in the constraint of another grounded node it is read below that one. Beside the nodes, constraints held as
 /// they are. A class, as every copy of one `ContainmentReader` defines into one set.
 final class TruthDefinitions {
     // MARK: - Property
@@ -19,9 +19,11 @@ final class TruthDefinitions {
     private var constraintsHeld: Set<TimeConstraint> = []
     private var definitions: [TimeConstraint] = []
     /// The nodes named whose constraints are not read yet, in the order named.
-    private var pending: [(node: Int, constraint: () -> TimeConstraint)] = []
+    private var pending: [(node: Int, isGrounded: Bool, constraint: () -> TimeConstraint)] = []
     /// Whether the constraints of the nodes named are being read.
     private var isDefining = false
+    /// The grounded node whose constraint is being read; `nil` outside one.
+    private var grounding: Int?
     
     /// The constraints that define the nodes, and those held, in the order made.
     var constraints: [TimeConstraint] {
@@ -47,27 +49,41 @@ final class TruthDefinitions {
     /// The node named `name`, made the first time it is read and standing for what `constraint` gives. The constraint
     /// is read once the reading in progress is done, so a reading of it that comes back to the node reads the node, and
     /// the readings a node leads to are read one after another, never inside each other.
-    func truth(named name: [String], of constraint: @escaping () -> TimeConstraint) -> TimeConstraint {
+    func truth(
+        named name: [String],
+        isGrounded: Bool = false,
+        of constraint: @escaping () -> TimeConstraint
+    ) -> TimeConstraint {
         if let node = nodes[name] {
-            return ChoiceTable.truth(of: node, isNegated: false)
+            return truth(of: node, isGrounded: isGrounded)
         }
         
         let node = table.makeNode()
         nodes[name] = node
-        pending.append((node: node, constraint: constraint))
-        guard !isDefining else { return ChoiceTable.truth(of: node, isNegated: false) }
+        pending.append((node: node, isGrounded: isGrounded, constraint: constraint))
+        guard !isDefining else { return truth(of: node, isGrounded: isGrounded) }
         
         isDefining = true
         var next = pending.startIndex
         while next < pending.endIndex {
             let entry = pending[next]
             next += 1
-            define(entry.node, as: entry.constraint())
+            define(entry.node, isGrounded: entry.isGrounded, as: entry.constraint)
         }
         pending.removeAll()
         isDefining = false
         
-        return ChoiceTable.truth(of: node, isNegated: false)
+        return truth(of: node, isGrounded: isGrounded)
+    }
+    
+    /// That the node is true, and, of a grounded one read in the constraint of another, that it lies below that one.
+    func truth(of node: Int, isGrounded: Bool) -> TimeConstraint {
+        let truth = ChoiceTable.truth(of: node, isNegated: false)
+        guard isGrounded, let grounding else { return truth }
+        
+        let below = TimeAtom.difference(from: grounding, to: node, most: Bound(0, isStrict: true))
+        
+        return truth.and(TimeConstraint([below]))
     }
     
     /// Holds each of `constraints` wherever the reading holds, once for `name`, whatever their nodes stand for; read
@@ -86,6 +102,16 @@ final class TruthDefinitions {
         define()
         
         return Array(definitions[count...])
+    }
+    
+    /// Defines the node by the constraint it stands for, read as that of a grounded node where it is one.
+    func define(_ node: Int, isGrounded: Bool, as constraint: () -> TimeConstraint) {
+        let outer = grounding
+        grounding = isGrounded ? node : nil
+        let constraint = constraint()
+        grounding = outer
+        
+        define(node, as: constraint)
     }
     
     /// Defines the node, one made elsewhere, by the constraint it stands for.

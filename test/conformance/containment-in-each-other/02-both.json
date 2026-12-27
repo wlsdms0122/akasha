@@ -1,0 +1,39 @@
+{
+ "rationale": "The raft was in the west with the boat, and five hours on the boat is in the east with the raft.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_west",
+    "holds": {
+     "located": {
+      "entity": "pl_raft",
+      "place": "pl_west",
+      "at": {
+       "event": "ev_first",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_east",
+    "holds": {
+     "located": {
+      "entity": "pl_boat",
+      "place": "pl_east",
+      "at": {
+       "event": "ev_second",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

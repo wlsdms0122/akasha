@@ -1,0 +1,174 @@
+{
+ "rationale": "Two boats are each aboard the other once, five hours apart, and a road joins two harbors.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_east",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_west",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_yard",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_boat",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_raft",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "pl_east",
+    "b": "pl_west",
+    "travel": {
+     "hour": 14
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_boat_goes",
+    "summary": "The boat is brought to the yard.",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_boat",
+      "place": "pl_yard"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_raft_goes",
+    "summary": "The raft is brought to the yard.",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_raft",
+      "place": "pl_yard"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_first",
+    "summary": "The boat is on the raft.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 5
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "pl_boat",
+      "place": "pl_raft"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_second",
+    "summary": "The raft is on the boat.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 10
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "pl_raft",
+      "place": "pl_boat"
+     }
+    ]
+   }
+  }
+ ]
+}

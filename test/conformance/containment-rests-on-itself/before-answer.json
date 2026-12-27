@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "chest at the noise",
+   "truth": "open"
+  },
+  {
+   "label": "ship at the noise",
+   "truth": "open"
+  },
+  {
+   "label": "chest at the bell",
+   "truth": "open"
+  }
+ ]
+}

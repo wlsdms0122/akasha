@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "raft in the west",
+   "truth": "true"
+  },
+  {
+   "label": "boat in the east",
+   "truth": "false"
+  }
+ ]
+}

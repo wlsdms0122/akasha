@@ -303,7 +303,7 @@ struct TravelCheck {
             
             return Modality(sure: isInside, maybe: isInside)
         }
-        // What goes along with the entity is in no place (`ContainmentReader.linking(without:)`).
+        // What only the entity leads on goes along, in no place (`ContainmentBasis.stayed`).
         let leaver = pair.first.entity
         let read = WindowContainmentReader(history: history, map: map).containers(
             of: end,

@@ -1,0 +1,22 @@
+{
+ "rationale": "The chest is in the harbor five hours on, for the ship's being there.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_there",
+    "holds": {
+     "located": {
+      "entity": "pl_chest",
+      "place": "pl_harbor",
+      "at": {
+       "event": "ev_noise",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

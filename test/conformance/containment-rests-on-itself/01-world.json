@@ -1,0 +1,141 @@
+{
+ "rationale": "A chest leaves a ship as both are carried off, and a road joins the ship and a harbor.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_ship",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_chest",
+    "kind": "place",
+    "within": "pl_ship"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_harbor",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_yard",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "pl_shed",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_road",
+    "a": "pl_ship",
+    "b": "pl_harbor",
+    "travel": {
+     "hour": 14
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_goes",
+    "summary": "The ship is brought to the yard and the chest to the shed.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 0
+     }
+    },
+    "end": {
+     "at": {
+      "day": 9,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "pl_ship",
+      "place": "pl_yard"
+     },
+     {
+      "kind": "location",
+      "entity": "pl_chest",
+      "place": "pl_shed"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_noise",
+    "summary": "A noise is heard.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 5
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bell",
+    "summary": "A bell rings.",
+    "time": {
+     "at": {
+      "day": 3,
+      "hour": 20
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

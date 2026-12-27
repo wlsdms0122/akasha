@@ -1,0 +1,39 @@
+{
+ "rationale": "The ship lies in the chest, at the noise and at the bell.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_noise",
+    "holds": {
+     "located": {
+      "entity": "pl_ship",
+      "place": "pl_chest",
+      "at": {
+       "event": "ev_noise",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bell",
+    "holds": {
+     "located": {
+      "entity": "pl_ship",
+      "place": "pl_chest",
+      "at": {
+       "event": "ev_bell",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -198,6 +198,7 @@ struct DeferredReadingsTests {
                 by: "bob",
                 at: 0,
                 isNegated: false,
+                isGrounded: true,
                 branch: nil,
                 into: TruthDefinitions(table: table)
             ) { _ in .always }
@@ -267,6 +268,7 @@ struct DeferredReadingsTests {
                 by: "bob",
                 at: instant,
                 isNegated: false,
+                isGrounded: true,
                 branch: nil,
                 into: definitions
             ) { _ in
@@ -522,6 +524,7 @@ struct DeferredReadingsTests {
             by: entity,
             at: instant,
             isNegated: isNegated,
+            isGrounded: !isNegated,
             branch: branch,
             into: TruthDefinitions(table: table),
             of: read

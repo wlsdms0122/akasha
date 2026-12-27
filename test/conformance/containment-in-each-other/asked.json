@@ -1,0 +1,30 @@
+{
+ "items": [
+  {
+   "label": "raft in the west",
+   "proposition": {
+    "located": {
+     "entity": "pl_raft",
+     "place": "pl_west",
+     "at": {
+      "event": "ev_first",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "boat in the east",
+   "proposition": {
+    "located": {
+     "entity": "pl_boat",
+     "place": "pl_east",
+     "at": {
+      "event": "ev_second",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

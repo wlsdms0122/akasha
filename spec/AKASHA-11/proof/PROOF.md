@@ -1,13 +1,13 @@
 # Proofs of AKASHA-11
 
-This page proves what [AKASHA-11](../SPEC.md) claims of every place, stay, trip and route and does not show in place: how places contain one another, how long a place stays where it was put, that who is in a hall is in its town, and which trips a route holds. It binds nothing and decides nothing. Where a sentence here is at odds with the spec, the sentence here is wrong.
+This page proves what [AKASHA-11](../SPEC.md) claims of every place, stay, trip and route and does not show in place: how places contain one another, how long a place stays where it was put, that who is in a hall is in its town, which trips a route holds, and that the rules give one answer. It binds nothing and decides nothing. Where a sentence here is at odds with the spec, the sentence here is wrong.
 
 ## Notation
 
 - All is read in one history and one branch. *t* is an instant. A place is read at *t* in the stage a reference to it means there.
 - At *t* a **link** leads from a place *q* to another place *r* where a stay of *q* that holds *t* is at *r*, or where the position of *q* at *t* is *r*. The first is a link **by a stay**, the second **by a position**.
 - A **move** *m* of a stage is an event with a `location` effect for it. It runs from `a(m)` to `b(m)`, both included, and `a(m) <= b(m)`.
-- `T` is the travel time of a trip.
+- `T` is the travel time of a trip. A place is **put in** another at *t* where it is that place or links lead from it to that one at *t*. By 1 (a) what a place contains is put in it.
 - The five clauses are those that give `located`, in their order.
 
 A stay of a place at itself, as of a ship that takes part in an event on it, is no link, as it puts the place in no other.
@@ -79,7 +79,7 @@ So among fixed places *lies in* and *is contained by* are one. Where *x* is a pl
 **Routes.** Let a trip lead between a place *r* and *q*, and compare the trip between *r* and *p* at the same instants, with the same means and the same periods.
 
 - *A route that leads on the trip to q leads on the one to p.* Its place that contains *q*, or lies in it, contains *p* or lies in it, by the lemma.
-- *A route that serves the trip to p serves the one to q*, as what contains *p* contains *q*.
+- *A route that serves the trip to p serves the one to q*, as what *p* is put in *q* is put in. Among fixed places put in and contained are one, by the lemma.
 - *So `T` to q is no less than `T` to p, where p does not contain r and `T` to p is above 0.* It is the least of the general routes that lead on the trip, or that of the routes with the means, whichever is greater. Take the kind it is of. No route of that kind that leads on the trip to *p* takes no time, so one that leads on it serves it. That one serves the trip to *q*, which so has a travel time by this kind. It is the least over no more routes, so it is no less. And `T` to *q* is not 0 through one place containing the other. *q* does not contain *r*, as *p* would. If *r* contained *q*, one of *r* and *p* would contain the other by the lemma, so *r* would contain *p*, and `T` to *p* would be 0.
 - *Where the two stays of a trip share an instant*, the lesser of two trips counts, both without a means. If one of them to *q* took no time by some route, so would the like one to *p*.
 
@@ -102,7 +102,7 @@ So among fixed places, and for one entity among them, containment passes on: wha
 
 **Claim (b).** So travel times need not obey the triangle inequality, and where they do not, the direct route counts.
 
-**Claim (c).** Let a trip have no means, let neither of its ends contain the other as it leaves or as it arrives, let a general route serve it, and let no place of a route that leads on it contain both its ends. Then the shortest recorded route time is no more than the travel time.
+**Claim (c).** Let a trip have no means, let neither of its ends contain the other as it leaves or as it arrives, let the places of a general route it may take contain its ends, one each, and let no place of a route that leads on it contain both its ends. Then the shortest recorded route time is no more than the travel time.
 
 Of [Routes](../SPEC.md#routes).
 
@@ -110,11 +110,11 @@ Of [Routes](../SPEC.md#routes).
 
 **Proof of (b).** Let general routes from *a* to *b* and from *b* to *c* take one hour each and one from *a* to *c* ten. One who is at *a*, two hours later at *b* and two hours later at *c* passes each step and is refused for *a* and *c*. Without the third route nothing holds *a* to *c*, and it is accepted. ∎
 
-**Proof of (c).** The route that serves the trip is a chain of one, as neither of its places contains both ends. So there is a chain, and a chain may then begin at a place that lies in the first end and end at one that lies in the last. So each route that leads on the trip is a chain of one. As neither end contains the other, the travel time is read from these routes. The shortest time is the least over all chains, and the travel time the least over these. ∎
+**Proof of (c).** That general route leads on the trip, and it is a chain of one, as neither of its places contains both ends. If it takes no time both times are 0. Else it serves the trip as well. So there is a chain, and a chain may then begin at a place that lies in the first end and end at one that lies in the last. So each route that leads on the trip is a chain of one. The shortest time is the least over all chains, so no more than the least over these, nor than the time of the general route named, which is no more than the most of those that serve the trip. As neither end contains the other, the travel time is one of the last two. ∎
 
 Where one end comes to contain the other the travel time is 0, whatever the routes say. Let a ship lie at sea until an explained move puts it in the town on day 2, let one be aboard on day 1 and in the town on day 4, and let the route from the sea to the town take nine days. The ship is in the town as the trip arrives, so the trip takes no time, and the shortest recorded time is nine days.
 
-So in an accepted world the route question is asked of a pair whose trip has no means only where in some history no route serves the trip, or a place of one that leads on it contains both ends. A pair with an end that contains the other in some history is not asked about. Otherwise some history has the two stays no closer than the travel time, and so no closer than the shortest recorded time.
+So in an accepted world the route question is asked of a pair whose trip has no means only where in some history no general route it may take has places that contain its ends, one each, or a place of one that leads on it contains both. A pair with an end that contains the other in some history is not asked about. Otherwise some history has the two stays no closer than the travel time, and so no closer than the shortest recorded time.
 
 **The shortest recorded route time obeys the triangle inequality** where no place contains another and no route has a period: a chain from *p* to *q* ends at *q*, where one from *q* to *r* begins, and the two are one chain from *p* to *r*. Where places contain others it need not. Let a town have two halls, let a route of one hour lead from *a* to the first and one of one hour from the second to *c*, and let routes of five hours lead from *a* to the town itself and from the town to *c*. The shortest time is one hour to the town and one hour from it, and from *a* to *c* it is ten. No record says what crossing the town takes.
 
@@ -130,6 +130,36 @@ Each way out is met. One who takes part in a storm that carries her from one pla
 
 The claim is of one pair, and of every history. A pair that shares an instant in some histories and not in others is accepted, and in the first of these the stage is in both places. Let one take part in an undated event at *a*, and on day 5 in one at *b*, with no route between. That she is at *a* as the second starts is `open`, and a statement of it is refused.
 
+## 7. `located` has one value at each instant
+
+Fix a history and a branch: the stages and their stays, the positions, the instants and the means of the trips. All that is left to find is what contains what. Let *S* be a set of triples *(p, q, t)* of two places and an instant. To read a clause **from** *S* is to take *p* to contain *q* at *t* where *p* is *q* or *(p, q, t)* is in *S*. Let `F(S)` be the set of the triples for which the clauses, read from *S*, make `located` of *q* at *p* at *t* `true`. The values of `located` for places meet the clauses exactly where the set of those that are `true` is a set *S* with `F(S) = S`.
+
+**Claim.**
+
+- **(a)** Where *S* lies in *S'*, `F(S)` lies in `F(S')`.
+- **(b)** There is a least set *S* with `F(S) = S`, and it lies in every other. It is what `located` is, and the clauses read from it give each entity one value at each place and instant.
+- **(c)** *(p, q, t)* is in it exactly where it can be derived in finitely many steps, each of which reads from the triples derived before it. So no containment rests on itself.
+
+Of [Whereabouts in one history](../SPEC.md#whereabouts-in-one-history), on what `located` rests on.
+
+**Proof of (a).** The first two clauses read no containment. The third makes `located` `true` where *p* contains the place of a stay, and the fifth where it contains the position. Each holds from *S'* where it holds from *S*. It is left to show that a stay that rules nothing out from *S* rules nothing out from *S'*. Let the stay be at *r*.
+
+- Where *p* contains *r* from *S*, it does from *S'*.
+- Where an explained move lies between, it does in both, as it is read from the history alone.
+- Else *t* is not nearer to the stay than `T` from *S*, or there is no `T` and the stay does not hold *t*. The trip is the same from both: it leaves and arrives at the same instants, at *t* alone where the stay holds *t*, and has the same means. If one of its ends contains the other from *S'*, `T` is 0 there, and nothing is nearer than that. Else neither does from *S* either, and `T` is what the routes give.
+
+  *One kind of routes.* Which routes the trip may take and which serve it is the same from both, as what is put in what is read from the links. So is which of their places lie in an end of the trip, as that is read from the stays, without the links of the one that goes. So a route that leads on the trip from *S* leads on it from *S'*. If one that leads on it from *S'* takes no time, the kind gives 0 from *S'*. Else none does from *S*, and the kind gives a time from both or from neither. That is the least over routes that are no fewer from *S'*, or the most over the same ones, whichever is less, so it is no more from *S'*. So what a kind gives from *S'* is no more than what it gives from *S*, and where it gives none from *S* it gives none or 0 from *S'*.
+
+  *The kinds together.* The same then holds of the greater of what two kinds give, or of the one there is. So where there is a `T` from *S*, the one from *S'* is no more, and *t* is not nearer than it. Where there is none from *S*, there is none from *S'* or it is 0, and the stay does not hold *t*. ∎
+
+**Proof of (b).** A function on the subsets of a set that keeps the order of inclusion has a least fixed point, which is the intersection of all *S* with `F(S)` in *S* (Knaster, "Un théorème sur les fonctions d'ensembles", 1928; Tarski, "A lattice-theoretical fixpoint theorem and its applications", 1955). The spec takes the values in which the fewest places contain another, and that is this set. With it given, the clauses read nothing that is left open. ∎
+
+**Proof of (c).** The clauses for *(p, q, t)* read triples at *t* and at the ends of the stays of *q*, and these read triples at *t* and at the ends of other stays. So what a question of *t* leads to is a finite set: two places, and *t* or an end of a stay. Begin with the empty set and apply `F` again and again. By (a) each set lies in the next and in every fixed point. Among finitely many triples it comes to a stand, and where it does it is a fixed point, so the least one. A triple is derived in the step in which it first appears, from those of the steps before. ∎
+
+**Where the least set matters.** Let a chest *q* and a ship *a* be in the midst of being moved. Five hours ago the chest left the ship, which was not in a harbour *p* then, and a road from the ship to *p* takes fourteen. Now the position of the ship is in the chest and that of the chest in the harbour. If *p* contains *a*, the trip of the chest takes no time and *p* contains *q*, and then *p* contains *a* as well. If *p* contains neither, fourteen hours are more than five, and it contains neither. Both sets meet the clauses, and the second is the least.
+
+**Why a route serves as things are put.** Let two ships each have been in the other, at two instants five hours apart, and let the position of each be in one of two harbours fourteen hours apart when the other was in it. Were a route to serve a trip only where its places contain the ends, the first ship would be in its harbour exactly where the second is not in the other, and round again. Two sets would meet the clauses and neither lie in the other, and with three ships none would. As the ships are put, the road serves both trips, and neither ship is in its harbour.
+
 ## What it rests on
 
 - What a place contains, routes, trips and travel times: [Event fields read here](../SPEC.md#event-fields-read-here), [Routes](../SPEC.md#routes).
@@ -140,6 +170,5 @@ The claim is of one pair, and of every history. A pair that shares an instant in
 ## Not proven
 
 - That containment passes on through every place. It does not, where a place moves (1).
-- That the clauses leave `located` one value at each instant once positions are fixed. Where two places have each been in the other, at two instants, the travel time that `located` of the one reads may rest on `located` of the other and back, and more than one set of values fits the clauses. 1 holds of each such set.
 - That stays which each fit in pairs fit together in one history. The spec says that they need not ([Notes](../SPEC.md#notes)).
 - That the travel time is the least time in which one could go. It is what the author's routes give, and a quicker way over several of them does not lower it (5).

@@ -23,8 +23,8 @@ struct WindowContainmentReader {
     // MARK: - Public
     /// The places other than `place` that contain it from the earliest of `froms` to the latest of `tos`, `nil` among
     /// them for no bound: `sure`, those that do in every history, and `maybe`, those that do in some; `nil` where it
-    /// is not read. With `leaver` it reads the links alone, as `ContainmentReader.linking(without:)`: a place is where
-    /// its stays put it, in none where its position alone would, and `leaver` and what is in it are in none.
+    /// is not read. With `leaver` it reads by the stays alone, as `ContainmentBasis.stayed` does: a place is where
+    /// its stays put it, in none where its position alone would, and the stays of `leaver` count for nothing.
     func containers(
         of place: String,
         from froms: [Int?],
