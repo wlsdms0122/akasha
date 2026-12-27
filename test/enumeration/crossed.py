@@ -145,7 +145,7 @@ def periods(scene):
     stays(scene, "ford")
     entity = random.choice(scene.people + scene.wanderers)
     there = random.choice([name for name in scene.places if name != entity])
-    window = [{"at": {"hour": random.choice([12, 15])}}, {random.choice(["after", "before"]): first}]
+    window = [{"at": {"hour": random.choice([12, 15, 18])}}, {random.choice(["after", "before"]): first}]
     scene.forms.append(lambda _: {"located": {"entity": entity, "place": there, "at": window}})
 
 
