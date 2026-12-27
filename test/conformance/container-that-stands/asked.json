@@ -1,0 +1,55 @@
+{
+ "items": [
+  {
+   "label": "the town stands",
+   "proposition": {
+    "exists": {
+     "entity": "pl_town",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cellar is in the inn",
+   "proposition": {
+    "located": {
+     "entity": "pl_cellar",
+     "place": "pl_inn",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the inn is in the mill",
+   "proposition": {
+    "located": {
+     "entity": "pl_inn",
+     "place": "pl_mill",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the cellar is in the mill",
+   "proposition": {
+    "located": {
+     "entity": "pl_cellar",
+     "place": "pl_mill",
+     "at": {
+      "event": "ev_noon",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -184,7 +184,7 @@ struct Supervaluation {
             let numbered = choices.flatMap(\.choice.nodes).map { node in
                 TimeConstraint([.difference(from: node, to: node, most: Bound(0))])
             }
-            let side = network.adding(constraints + numbered + reader.deferredConstraints())
+            let side = network.adding(constraints + numbered)
             
             return try read(HistorySide(network: side, solutions: side.solutions(), choices: choices))
         }

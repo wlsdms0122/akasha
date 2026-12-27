@@ -1,0 +1,22 @@
+{
+ "rationale": "The cellar is in the mill at noon.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mill",
+    "holds": {
+     "located": {
+      "entity": "pl_cellar",
+      "place": "pl_mill",
+      "at": {
+       "event": "ev_noon",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -176,21 +176,28 @@ struct RecordTimeReader {
     }
     
     /// The constraints of the readings put off that what is read in the scope asks for, and every other closed, to
-    /// hold beside what it read (`DeferredReadings`).
+    /// hold beside what it read (`DeferredReadings`), with what the readings took as settled (`SettledExistence`).
     func deferredConstraints() -> [TimeConstraint] {
-        deferred.constraints.sorted { ($0.key ?? "") < ($1.key ?? "") }.flatMap(\.value).map(map.reading)
+        let constraints = deferred.constraints.sorted { ($0.key ?? "") < ($1.key ?? "") }.flatMap(\.value)
+        
+        return constraints.map(map.reading) + settled.facts
     }
     
     /// What `search` finds with the constraints of the readings put off that what is read in the scope asks for, by the
-    /// record they are read for, read as far as the search needs them (`DeferredReadings.outcome(of:witnessedBy:)`).
+    /// record they are read for, read as far as the search needs them (`DeferredReadings.outcome(of:witnessedBy:)`),
+    /// and at `nil` with what the readings took as settled (`SettledExistence`).
     func outcome(
         of search: ([String?: [TimeConstraint]]) -> SearchOutcome,
         witnessedBy witness: ([String?: [TimeConstraint]]) -> SearchOutcome
     ) -> SearchOutcome {
-        deferred.outcome { constraints in
-            search(constraints.mapValues { $0.map(map.reading) })
+        let read = { (constraints: [String?: [TimeConstraint]]) in
+            constraints.mapValues { $0.map(map.reading) }.merging([nil: settled.facts], uniquingKeysWith: +)
+        }
+        
+        return deferred.outcome { constraints in
+            search(read(constraints))
         } witnessedBy: { constraints in
-            witness(constraints.mapValues { $0.map(map.reading) })
+            witness(read(constraints))
         }
     }
     
@@ -323,14 +330,15 @@ struct RecordTimeReader {
         }
     }
     
-    /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, and
-    /// the choices, each with the branch it is read in, those the records read in `branch` and those the proposition or
-    /// its negation reads in any, the same on both sides.
+    /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, with
+    /// those of the readings the records put off, and the choices, each with the branch it is read in: those the
+    /// records read in `branch` and those the proposition or its negation reads in any, the same on both sides.
     func side(
         of proposition: Proposition,
         isNegated: Bool,
         in branch: String?
     ) -> (constraints: [TimeConstraint], choices: [(branch: String?, choice: Choice)]) {
+        let held = choices.reading(in: branch).choices
         let noted = choices.noting {
             book.noting {
                 let (holding, failing) = (
@@ -341,12 +349,16 @@ struct RecordTimeReader {
                 return (isNegated ? failing : holding) + containers(in: proposition, read: branch)
             }
         }
-        let held = choices.reading(in: branch).choices
-        let nodes = Set(held.map(\.choice.nodes))
-        let read = held + noted.read.filter { !nodes.contains($0.choice.nodes) }
-        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
-        // those the records read do.
-        let constraints = noted.result.result + noted.result.allowed.map(map.reading)
+        // Those the records put off are read here, as the search of a side numbers the nodes made before it alone.
+        let left = choices.noting { book.noting(deferredConstraints) }
+        var nodes: Set<[Int]> = []
+        let read = (held + noted.read + left.read.filter { $0.branch == branch }).filter { entry in
+            nodes.insert(entry.choice.nodes).inserted
+        }
+        // The positions the reading makes at anchors lie where the rule puts them in every history of the side.
+        let constraints = [noted.result, left.result].flatMap { read in
+            read.result + read.allowed.map(map.reading)
+        }
         
         return (constraints: constraints, choices: read)
     }

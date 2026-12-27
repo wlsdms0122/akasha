@@ -10,7 +10,7 @@
 final class ChoiceLog {
     // MARK: - Property
     /// The choices made and the branch each is read in, in the order made.
-    private var made: [(branch: String?, choice: Choice)] = []
+    private(set) var made: [(branch: String?, choice: Choice)] = []
     /// The choices read while noting, each with the branch it is read in, in the order first read; `nil` while not.
     private var noted: [(branch: String?, choice: Choice)]?
     

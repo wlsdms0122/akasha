@@ -17,6 +17,7 @@ struct WhereaboutsReaderTests {
     private static let fortRebuilt = #"{"kind": "exists", "entity": "pl_fort", "from": "ev_fort_falls"}"#
     private static let sails = #"{"kind": "location", "entity": "pl_ship", "place": "pl_sea"}"#
     private static let mira = #""place": "pl_sea", "participants": [{"entity": "mira"}]"#
+    private static let townFounded = #"{"kind": "exists", "entity": "pl_town"}"#
     private static let xBorn = #"{"kind": "exists", "entity": "pr_x"}"#
     /// A harbor built only in `br_b`, a fort that falls on day 2 and is rebuilt on day 4, mira at the sea on days 5
     /// and 15, and a ship with a cabin in it that sails from the sea on day 5 and reaches it again on day 15; a look on
@@ -46,6 +47,19 @@ struct WhereaboutsReaderTests {
         TimeFixture.event("ev_meet_b", #"\#(TimeFixture.day(15)), \#(mira)"#),
         TimeFixture.event("ev_early", #""time": {"at": {"year": 1, "month": 1, "day": 3, "hour": 6}}"#),
         TimeFixture.event("ev_look", #""time": {"at": {"year": 1, "month": 1, "day": 10, "hour": 6}}"#)
+    ]
+    /// Three houses of a town founded at no recorded time, at a look the shed not in the inn nor the inn in the mill.
+    private static let town = [
+        TimeFixture.calendar,
+        #"{"type": "entity", "id": "pr_x", "kind": "person"}"#,
+        #"{"type": "entity", "id": "pl_town", "kind": "place"}"#,
+        #"{"type": "entity", "id": "pl_inn", "kind": "place", "within": "pl_town"}"#,
+        #"{"type": "entity", "id": "pl_mill", "kind": "place", "within": "pl_town"}"#,
+        #"{"type": "entity", "id": "pl_shed", "kind": "place", "within": "pl_town"}"#,
+        #"{"type": "event", "id": "ev_founding", "summary": "s", "effects": [\#(townFounded)]}"#,
+        TimeFixture.event("ev_look", TimeFixture.day(12)),
+        #"{"type": "statement", "id": "st_shed", "holds": {"not": \#(located("pl_shed", "pl_inn", at: "ev_look"))}}"#,
+        #"{"type": "statement", "id": "st_inn", "holds": {"not": \#(located("pl_inn", "pl_mill", at: "ev_look"))}}"#
     ]
     /// A proposition, the branch it is read in, and its truth there.
     private static let readings: [(String, String, Truth)] = [
@@ -100,6 +114,33 @@ struct WhereaboutsReaderTests {
         // Then
         #expect(!admits.harbor)
         #expect(admits.fort)
+    }
+    
+    @Test("a side has the positions that a reading a record put off reads, each by the node the readings read")
+    func readsPositionsRecordPutOff() throws {
+        // Given
+        let sut = TimePhase(canon: try fixture.canon(Self.town)).supervaluation()
+        let proposition = try fixture.proposition(Self.located("pr_x", "pl_town", at: "ev_look"))
+        let places = try ["pl_inn", "pl_mill"].map { try #require(sut.places.firstIndex(of: $0)) + 1 }
+        
+        // When
+        let (placed, admits) = try sut.side(of: proposition, isNegated: true, in: nil) { side in
+            let positions = side.choices.compactMap { _, choice -> (key: StageKey, node: Int)? in
+                guard case let .position(key, _, node) = choice else { return nil }
+                
+                return (key: key, node: node)
+            }
+            let shed = try #require(positions.first { $0.key.entity == "pl_shed" })
+            let given = sut.givingPosition(of: shed.key, at: Anchor(event: "ev_look", point: .start), in: nil)
+            
+            return (positions.map(\.key.entity), try places.map { place in
+                try side.admits(given + [ChoiceTable.position(shed.node, in: place...place, isNegated: false)])
+            })
+        }
+        
+        // Then
+        #expect(Set(placed) == ["pr_x", "pl_inn", "pl_mill", "pl_shed"])
+        #expect(admits == [false, true])
     }
     
     // MARK: - Public
