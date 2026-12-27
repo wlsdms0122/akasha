@@ -1,0 +1,18 @@
+{
+ "rationale": "A boat takes no time from the port to the ship.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_boat",
+    "a": "pl_port",
+    "b": "pl_ship",
+    "travel": {
+     "hour": 0
+    },
+    "means": "boat"
+   }
+  }
+ ]
+}

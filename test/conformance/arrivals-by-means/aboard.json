@@ -1,0 +1,22 @@
+{
+ "rationale": "Mira is on the ship at the instant she lands.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_aboard",
+    "holds": {
+     "located": {
+      "entity": "mira",
+      "place": "pl_ship",
+      "at": {
+       "event": "ev_landing",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

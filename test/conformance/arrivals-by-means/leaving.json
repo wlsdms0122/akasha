@@ -1,0 +1,57 @@
+{
+ "rationale": "Mira leaves the ship and is in the port at once.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_aboard",
+    "summary": "Mira is on the ship until she is in the port.",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 12
+    },
+    "place": "pl_ship",
+    "participants": [
+     {
+      "entity": "mira",
+      "to": {
+       "event": "ev_off",
+       "point": "end"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_off",
+    "summary": "Mira is in the port, by boat, as she leaves the ship.",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 9
+     }
+    },
+    "duration": {
+     "hour": 1
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mira",
+      "place": "pl_port",
+      "means": "boat"
+     }
+    ]
+   }
+  }
+ ]
+}
