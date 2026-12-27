@@ -330,14 +330,15 @@ struct RecordTimeReader {
         }
     }
     
-    /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, and
-    /// the choices, each with the branch it is read in, those the records read in `branch` and those the proposition or
-    /// its negation reads in any, the same on both sides.
+    /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, with
+    /// those of the readings the records put off, and the choices, each with the branch it is read in: those the
+    /// records read in `branch` and those the proposition or its negation reads in any, the same on both sides.
     func side(
         of proposition: Proposition,
         isNegated: Bool,
         in branch: String?
     ) -> (constraints: [TimeConstraint], choices: [(branch: String?, choice: Choice)]) {
+        let held = choices.reading(in: branch).choices
         let noted = choices.noting {
             book.noting {
                 let (holding, failing) = (
@@ -348,12 +349,16 @@ struct RecordTimeReader {
                 return (isNegated ? failing : holding) + containers(in: proposition, read: branch)
             }
         }
-        let held = choices.reading(in: branch).choices
-        let nodes = Set(held.map(\.choice.nodes))
-        let read = held + noted.read.filter { !nodes.contains($0.choice.nodes) }
-        // The positions the reading makes at anchors lie where the rule puts them in every history of the side, as
-        // those the records read do.
-        let constraints = noted.result.result + noted.result.allowed.map(map.reading)
+        // Those the records put off are read here, as the search of a side numbers the nodes made before it alone.
+        let left = choices.noting { book.noting(deferredConstraints) }
+        var nodes: Set<[Int]> = []
+        let read = (held + noted.read + left.read.filter { $0.branch == branch }).filter { entry in
+            nodes.insert(entry.choice.nodes).inserted
+        }
+        // The positions the reading makes at anchors lie where the rule puts them in every history of the side.
+        let constraints = [noted.result, left.result].flatMap { read in
+            read.result + read.allowed.map(map.reading)
+        }
         
         return (constraints: constraints, choices: read)
     }

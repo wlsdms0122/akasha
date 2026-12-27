@@ -1,0 +1,161 @@
+{
+ "items": [
+  {
+   "label": "bob in the town",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_founding",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_inn",
+       "pl_mill",
+       "pl_shed",
+       "pl_town"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_inn",
+        "stage": null
+       }
+      },
+      "values": []
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_mill",
+        "stage": null
+       }
+      },
+      "values": []
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_shed",
+        "stage": null
+       }
+      },
+      "values": []
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_founding",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_inn",
+       "pl_mill",
+       "pl_shed",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_inn",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_shed",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_mill",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_inn",
+       "pl_shed",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_noon",
+         "point": "start"
+        },
+        "entity": "pl_shed",
+        "stage": null
+       }
+      },
+      "values": [
+       "pl_mill",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

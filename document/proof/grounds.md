@@ -35,7 +35,9 @@ Stays, positions and `located` are defined by [the spec on whereabouts](../../sp
 
 *The rules on positions.* A position has a node at each anchor a `located` statement reads, for a place that may move, also where nothing reads the position. The records then hold it to a place that exists and not to the ranks. So `givingPosition` asks as well what binds a position that is read (`WhereaboutsReader.positioning`): its place exists, it is one with the other positions of the stage at that instant, and it is ranked with the places. Every history meets these, so they lose none.
 
-*A value listed is one.* It is listed where the constraints of the side, those of *G*, and the one that the node has this number are met by a placement. The placement gives a history of *S* ([the search, 8](search.md#8-a-truth-is-the-truth-over-the-histories)) with *G*. With *G* the rules asked beside it bind the node: it is nowhere or a place that exists then, and the ranks leave no ring ([whereabouts, 2 and 5](whereabouts.md#2-no-places-in-a-ring)). The position of another place that nothing reads is in none of the constraints but that its place exists, and that history has it nowhere. It is taken that no reading of the records or the question is put off where a side is read (below). So the number is the position of *s* in that history.
+*What a side reads.* No reading of a position is put off for a side: those a record put off are read with the question, before anything is asked of the side (`RecordTimeReader.side`). What they read and what the question reads takes its nodes from one table, and the search of a side keeps the number of each node made before it. So a node that is asked about later is the one the readings read. A node made after it would be given the next number that is free there, which may be another's in the table. The positions that a record reads at anchors are choices of the side as those of the question are, whether it put them off or not, and the same on both sides, as both read all that the records put off. One of a loose place may be bound only where a node that reads it is true. What binds it as a value is asked with *G* (below).
+
+*A value listed is one.* It is listed where the constraints of the side, those of *G*, and the one that the node has this number are met by a placement. The placement gives a history of *S* ([the search, 8](search.md#8-a-truth-is-the-truth-over-the-histories)) with *G*. With *G* the rules asked beside it bind the node: it is nowhere or a place that exists then, and the ranks leave no ring ([whereabouts, 2 and 5](whereabouts.md#2-no-places-in-a-ring)). The position of another place that nothing reads is in none of the constraints but that its place exists, and that history has it nowhere. So the number is the position of *s* in that history.
 
 *A value is listed.* Let *h* be in *S*, with *G* and the position *v*. The placement of *h* has the number of *v* at the node, and meets the constraints of the side and of *G*. So the search finds one.
 
@@ -64,13 +66,13 @@ These numbers would be found by the search to have no history, so leaving them o
 | assumption | kept by |
 |---|---|
 | The nodes of a lasting stay lie where it begins and ends | `StayTable`, `WhereaboutsReader`; [Whereabouts](whereabouts.md#1-the-ends-of-a-lasting-stay) |
-| Every reading of a side is made, none put off | `Supervaluation.side`, `DeferredReadings` |
+| Every reading of a side is made, none put off, before the side is searched | `RecordTimeReader.side`, `DeferredReadings` |
+| What is taken as settled holds in each history of a side | [Whereabouts, 3](whereabouts.md#3-containment-at-an-instant) |
 | A search that stops, or confirms no placement, leaves the item without grounds | `HistorySide`, `TruthGrounds` |
 | What goes along with a mover | `PlaceContainment` |
 
 ## Not proven
 
-- That no reading a side turns on is put off. A side is meant to read them all ([whereabouts, 3](whereabouts.md#3-containment-at-an-instant)), but one that a statement asks for can stay put off, as where a place that was torn down and built again lies in one that ends at no recorded time. The side then holds histories the records do not allow, and the values listed, of any thing, may be theirs.
 - A value may be a place that a stay as a participant is too far from: `located` is `false` there though the position names it.
 - That a position at the place itself is to be written as nowhere. The spec allows it, and says that it puts the place in no other.
 - That each position the truth turns on is listed. The position of a place that a recorded statement asks something to be in, and the question does not, may not be read.

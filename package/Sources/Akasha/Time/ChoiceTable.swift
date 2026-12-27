@@ -30,11 +30,11 @@ struct ChoiceTable {
     private let participations: [String: [StageKey: [CodePointString?: Int]]]
     /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
-    /// The choices made for what no record reads.
+    /// The choices made for what no record names.
     private let log = ChoiceLog()
     
     /// The choices the records read in `branch`, each once and with the branch it is read in, with the instants at
-    /// which an entity came to know or believe in each branch its lines there pass through.
+    /// which an entity came to know or believe in each branch its lines there pass through, and those made so far.
     var choices: [(branch: String?, choice: Choice)] {
         var choices: [Choice] = []
         var comings: [(branch: String?, choice: Choice)] = []
@@ -80,7 +80,7 @@ struct ChoiceTable {
             }
         }
         
-        return choices.map { (branch: branch, choice: $0) } + comings
+        return choices.map { (branch: branch, choice: $0) } + comings + log.made.filter { $0.branch == branch }
     }
     
     // MARK: - Initializer
