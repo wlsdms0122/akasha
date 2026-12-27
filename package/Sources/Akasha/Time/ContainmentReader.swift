@@ -5,9 +5,9 @@
 
 /// Reads whether a place contains another at one instant in one history. The climb up `within` decides alone until it
 /// meets a mover; past one it reads a truth node (`TruthDefinitions`) for the mover's `located` holding, or failing,
-/// named by place, mover, polarity and instant, so a reading that comes back to a mover reads the node being defined.
-/// A node only implies what it stands for, so each polarity has a node of its own. A loose place is read in place, but
-/// where a position leads into one it is read only where it is asked for (`DeferredReadings`).
+/// named by place, mover, polarity, instant and basis. A node only implies what it stands for, so each polarity has a
+/// node of its own, and one for `located` holding is grounded. A loose place is read in place, but where a position
+/// leads into one it is read only where it is asked for (`DeferredReadings`).
 struct ContainmentReader {
     // MARK: - Property
     /// The instant read.
@@ -18,13 +18,14 @@ struct ContainmentReader {
     let definitions: TruthDefinitions
     /// The anchor whose point is the instant, where the reading reads at one.
     private let anchor: TimePoint?
-    /// Where given, it reads the links alone, and the place it names and those in it are in none.
-    private let leaver: String?
+    /// What says that a place contains another.
+    let basis: ContainmentBasis
     
-    /// Whether it reads by the links alone: each place in the place its `within` or a stay that holds the instant puts
-    /// it in, and in none its position alone does.
-    var isLinked: Bool {
-        leaver != nil
+    /// Whether it reads positions: by the stays alone it reads none.
+    var readsPositions: Bool {
+        guard case .stayed = basis else { return true }
+        
+        return false
     }
     
     // MARK: - Initializer
@@ -34,14 +35,14 @@ struct ContainmentReader {
         containment: PlaceContainment,
         anchor: TimePoint?,
         definitions: TruthDefinitions,
-        leaver: String? = nil
+        basis: ContainmentBasis = .located
     ) {
         self.node = node
         self.whereabouts = whereabouts
         self.containment = containment
         self.anchor = anchor
         self.definitions = definitions
-        self.leaver = leaver
+        self.basis = basis
     }
     
     // MARK: - Public
@@ -140,7 +141,8 @@ struct ContainmentReader {
             whereabouts: whereabouts,
             containment: containment,
             anchor: nil,
-            definitions: definitions
+            definitions: definitions,
+            basis: basis
         )
     }
     
@@ -152,19 +154,19 @@ struct ContainmentReader {
             containment: containment,
             anchor: anchor,
             definitions: definitions,
-            leaver: leaver
+            basis: basis
         )
     }
     
-    /// A reader of the links at the same instant, by which `leaver` and what is in it, going along, are in no place.
-    func linking(without leaver: String) -> ContainmentReader {
+    /// A reader at the same instant by `basis`, sharing its truth nodes.
+    func reading(by basis: ContainmentBasis) -> ContainmentReader {
         ContainmentReader(
             node: node,
             whereabouts: whereabouts,
             containment: containment,
             anchor: anchor,
             definitions: definitions,
-            leaver: leaver
+            basis: basis
         )
     }
     
@@ -223,10 +225,11 @@ struct ContainmentReader {
         if containment.loose.contains(mover) {
             return whereabouts.deferred.truth(
                 in: mover,
-                named: [place, mover, String(node)],
+                named: [place, mover, String(node), basis.name],
                 by: entity,
                 at: node,
                 isNegated: isNegated,
+                isGrounded: isGrounded(isNegated: isNegated),
                 branch: whereabouts.branch,
                 into: definitions
             ) { [self] definitions in
@@ -263,7 +266,9 @@ struct ContainmentReader {
     /// Where `located` of the mover at `place` holds at the instant, or fails: for one that is neither loose nor mortal
     /// a node for each polarity, standing for its reading one mover further up.
     private func moving(_ mover: String, in place: String, isNegated: Bool) -> TimeConstraint {
-        guard mover != leaver else { return isNegated ? .always : .never }
+        if case let .stayed(leaver) = basis, mover == leaver {
+            return isNegated ? .always : .never
+        }
         guard !containment.loose.contains(mover) else {
             return whereabouts.placing(loose: mover, in: place, within: self, isNegated: isNegated)
         }
@@ -271,11 +276,20 @@ struct ContainmentReader {
             return whileExisting(mover, containing(place, parent, isNegated: isNegated), isNegated: isNegated)
         }
         
-        let polarity = (isLinked ? "linked " : "") + (isNegated ? "failing" : "holding")
+        let polarity = isNegated ? "failing" : "holding"
         
-        return definitions.truth(named: [place, mover, polarity, String(node), leaver ?? ""]) {
+        return definitions.truth(
+            named: [place, mover, polarity, String(node), basis.name],
+            isGrounded: isGrounded(isNegated: isNegated)
+        ) {
             whereabouts.placing(mover, in: place, within: self, isNegated: isNegated)
         }
+    }
+    
+    /// Whether the truth nodes read are grounded (`TruthDefinitions`): those for `located` holding, as a trip may read
+    /// at its other end what rests on it. The links alone form no ring.
+    private func isGrounded(isNegated: Bool) -> Bool {
+        basis == .located && !isNegated
     }
     
     /// Where a place contains the mortal place `mover` at the instant, or, negated, where it does not, `above` being

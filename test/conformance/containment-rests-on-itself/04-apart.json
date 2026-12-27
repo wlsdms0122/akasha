@@ -1,0 +1,41 @@
+{
+ "rationale": "The chest is in the harbor at the bell and is not.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_there",
+    "holds": {
+     "located": {
+      "entity": "pl_chest",
+      "place": "pl_harbor",
+      "at": {
+       "event": "ev_bell",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_gone",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pl_chest",
+       "place": "pl_harbor",
+       "at": {
+        "event": "ev_bell",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

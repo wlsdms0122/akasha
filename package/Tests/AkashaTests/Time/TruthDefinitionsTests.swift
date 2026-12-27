@@ -72,6 +72,34 @@ struct TruthDefinitionsTests {
         #expect(sut.constraints.count == 1)
     }
     
+    @Test("a grounded node is read below the grounded node whose constraint reads it, and alone outside one")
+    func ordersGroundedNodes() {
+        // Given
+        let table = PointTable()
+        let sut = TruthDefinitions(table: table)
+        var inner: TimeConstraint?
+        var back: TimeConstraint?
+        
+        // When
+        let read = sut.truth(named: ["pl_harbor", "pl_chest"], isGrounded: true) {
+            inner = sut.truth(named: ["pl_harbor", "pl_ship"], isGrounded: true) {
+                back = sut.truth(named: ["pl_harbor", "pl_chest"], isGrounded: true) { .never }
+                return Self.either
+            }
+            return Self.either
+        }
+        
+        // Then
+        let (chest, ship) = (table.count - 2, table.count - 1)
+        func below(_ node: Int, _ other: Int) -> TimeConstraint {
+            ChoiceTable.truth(of: node, isNegated: false)
+                .and(TimeConstraint([.difference(from: other, to: node, most: Bound(0, isStrict: true))]))
+        }
+        #expect(described(read) == described(ChoiceTable.truth(of: chest, isNegated: false)))
+        #expect(inner.map(described) == described(below(ship, chest)))
+        #expect(back.map(described) == described(below(chest, ship)))
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// The formula, as text: atoms have no equality of their own.

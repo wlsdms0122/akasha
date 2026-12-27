@@ -119,12 +119,15 @@ final class DeferredReadings {
         by entity: String,
         at instant: Int,
         isNegated: Bool,
+        isGrounded: Bool,
         branch: String?,
         into definitions: TruthDefinitions,
         of read: @escaping (TruthDefinitions) -> TimeConstraint
     ) -> TimeConstraint {
         let side = isNegated ? "failing" : "holding"
-        guard !isExhaustive else { return definitions.truth(named: ["in", side] + name) { read(definitions) } }
+        guard !isExhaustive else {
+            return definitions.truth(named: ["in", side] + name, isGrounded: isGrounded) { read(definitions) }
+        }
         
         let index = number(named: [side] + name, by: entity, in: loose, at: instant, branch: branch) {
             let node = table.makeNode()
@@ -141,11 +144,13 @@ final class DeferredReadings {
                 node: node,
                 exclusion: TimeConstraint(formula: exclusion, defined: [node, shared])
             ) { definitions in
-                definitions.constraints { definitions.define(node, as: read(definitions)) }
+                definitions.constraints {
+                    definitions.define(node, isGrounded: isGrounded) { read(definitions) }
+                }
             }
         }
         
-        return ChoiceTable.truth(of: readings[index].node ?? 0, isNegated: false)
+        return definitions.truth(of: readings[index].node ?? 0, isGrounded: isGrounded)
     }
     
     /// Holds what `read` gives in `branch` where a position of `entity` in the loose place `loose` is asked for, once

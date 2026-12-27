@@ -1,0 +1,22 @@
+{
+ "rationale": "The raft was in the west with the boat.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_west",
+    "holds": {
+     "located": {
+      "entity": "pl_raft",
+      "place": "pl_west",
+      "at": {
+       "event": "ev_first",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

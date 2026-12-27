@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "before-answer.json"},
+  {"batch": "02-inside.json", "status": 0},
+  {"ask": "truth", "input": "asked.json", "status": 0, "answer": "after-answer.json"},
+  {"batch": "03-there.json", "status": 1, "phase": "time"},
+  {"batch": "04-apart.json", "status": 1, "phase": "time"}
+ ]
+}

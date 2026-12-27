@@ -239,8 +239,9 @@ class View:
         self.found_stays = {}
         self.found_links = {}
         self.found_changes = {}
-        # Whether the stays leave a position be, by entity, stage and instant, `None` while that is being read.
-        self.agreed = {}
+        # What contains an entity in a stage at an instant, and the same while it is being worked out, from nothing up.
+        self.settled = {}
+        self.rising = None
 
     # Stages
 
@@ -365,45 +366,58 @@ class View:
             raise Unclear
         if container == name:
             return True
-        if name not in self.links(instant)[1]:
-            return False
-        self.agree(name, self.referent(name, instant), instant)
-        return container in reached(self.links(instant)[1], name)
+        return name in self.links(instant)[1] and container in self.around(name, self.referent(name, instant), instant)
+
+    def is_put(self, container, name, instant):
+        """Whether the links lead from the place to the container, whatever the time a trip takes leaves of them."""
+        if math.isinf(instant):
+            raise Unclear
+        links = self.links(instant)[1]
+        return name in links and container in reached(links, name)
 
     def around(self, entity, stage, instant):
-        """The places that hold the stage of the entity at the instant, by its stays and its position."""
-        links = self.links(instant)[1]
-        if self.entities[entity]["kind"] == "place":
-            return reached(links, entity) - {entity}
-        there = {stay.place for stay in self.stays(entity, stage) if stay.first <= instant <= stay.last}
-        plan = self.history.plans.get((self.branch, entity, self.history.stages[entity].index(stage)), [])
-        there |= {place for first, last, place in plan if first <= instant <= last and place in links}
-        return set().union(*(reached(links, place) for place in there))
+        """The places that contain the stage of the entity at the instant: the least that the rules give.
 
-    def agree(self, entity, stage, instant):
-        """Raises where a stay rules out a place the position of the entity puts it in.
-
-        Containment is read here as the links give it. That is what the rules give where none of it is ruled out. It
-        raises as well where the answer rests on itself: a chest is in a port as the ship it left is there, and the
-        ship is there as it is in the chest."""
+        What contains one may rest on what contains another, and that on the first. So it is read in rounds, from
+        nothing up, until no round adds anything: more that contains something never leaves another with less."""
         key = (entity, stage, instant)
-        if key in self.agreed:
-            if not self.agreed[key]:
-                raise Unclear
-            return
-        self.agreed[key] = None
+        if key in self.settled:
+            return self.settled[key]
+        if self.rising is not None:
+            return self.rising.setdefault(key, set())
+        self.rising = {key: set()}
         try:
-            stays = self.stays(entity, stage)
-            holding = [stay.place for stay in stays if stay.first <= instant <= stay.last]
-            for place in self.around(entity, stage, instant):
-                if any(self.contains(place, there, instant) for there in holding):
-                    continue
-                if any(self.rules_out(entity, stage, stay, place, instant) for stay in stays):
-                    raise Unclear
-        except Unclear:
-            self.agreed[key] = False
-            raise
-        self.agreed[key] = True
+            before = None
+            while before != self.rising:
+                before = dict(self.rising)
+                for read in before:
+                    self.rising[read] = self.read_around(*read)
+            self.settled.update(self.rising)
+        finally:
+            self.rising = None
+        return self.settled[key]
+
+    def read_around(self, entity, stage, instant):
+        links = self.links(instant)[1]
+
+        def above(place):
+            return {place} | self.around(place, self.referent(place, instant), instant)
+
+        stays = [stay for stay in self.stays(entity, stage) if stay.place != entity]
+        found = set()
+        for stay in stays:
+            if stay.first <= instant <= stay.last:
+                found |= above(stay.place)
+        if self.entities[entity]["kind"] == "place":
+            positions = links[entity] - self.links(instant)[0][entity]
+        else:
+            plan = self.history.plans.get((self.branch, entity, self.history.stages[entity].index(stage)), [])
+            positions = {place for first, last, place in plan if first <= instant <= last and place in links}
+        for position in positions:
+            for place in above(position) - found:
+                if not any(self.rules_out(entity, stage, stay, place, instant) for stay in stays):
+                    found.add(place)
+        return found
 
     def rules_out(self, entity, stage, stay, place, instant):
         """Whether the stay leaves no way to be at the place at the instant."""
@@ -440,19 +454,23 @@ class View:
             return 0
         times = []
         for wanted in {None, means}:
-            leading = []
+            leading, serving = [], []
             for route in self.routes:
                 if route.get("means") != wanted or not self.is_open(route, left, arrived, is_closed):
                     continue
                 for a, b in ((route["a"], route["b"]), (route["b"], route["a"])):
-                    serves = self.contains(a, start, left) and self.contains(b, end, arrived)
+                    serves = total(route["travel"]) > 0 and self.is_put(a, start, left) and self.is_put(b, end, arrived)
                     leads = (self.contains(a, start, left) or self.lies(entity, a, start, left)) and (
                         self.contains(b, end, arrived) or self.lies(entity, b, end, arrived)
                     )
                     if leads:
-                        leading.append((total(route["travel"]), serves))
-            if any(serves or time == 0 for time, serves in leading):
-                times.append(min(time for time, _ in leading))
+                        leading.append(total(route["travel"]))
+                    if serves:
+                        serving.append(total(route["travel"]))
+            if 0 in leading:
+                times.append(0)
+            elif serving:
+                times.append(min([*leading, max(serving)]))
         return max(times, default=None)
 
     def lies(self, entity, name, container, instant):
@@ -611,6 +629,10 @@ class View:
                     personal |= {(name, at + length) for name, at in personal if name == entity}
         for entity, at in personal:
             marks |= {stage.instant(at) for stage in history.stages[entity]}
+        # As far from a stay as a trip takes, whether one can be there changes.
+        for route in self.routes:
+            length = total(route["travel"])
+            marks |= {mark + way for mark in marks for way in (-length, length)}
         marks = {mark for mark in marks if not math.isinf(mark)}
         forms = time if isinstance(time, list) else [time]
         for form in forms:
@@ -670,7 +692,6 @@ class View:
             return stage.personal(instant) // DAY == inner["value"]
         if inner["entity"] == inner["place"]:
             return True
-        self.agree(inner["entity"], stage, instant)
         return inner["place"] in self.around(inner["entity"], stage, instant)
 
     def is_held(self, kind, entity, what, stage, personal):
@@ -827,9 +848,6 @@ class View:
             for stage in self.history.stages[entity]:
                 if not self.goes(entity, stage):
                     return False
-                for instant in instants:
-                    if stage.holds(instant):
-                        self.agree(entity, stage, instant)
         return all(self.is_there(*entry) for entry in self.history.unlisted if entry[0] in self.events)
 
     def is_there(self, event, entity, index, _):
@@ -839,7 +857,6 @@ class View:
         place = self.events[event].get("place")
         for instant in (start, (start + end) / 2, end):
             if stage.holds(instant):
-                self.agree(entity, stage, instant)
                 if place in (None, entity) or place in self.around(entity, stage, instant):
                     return True
         return False
