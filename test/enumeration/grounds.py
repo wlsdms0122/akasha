@@ -2,7 +2,8 @@
 
 The places are those of `places.py`, with Bob, who may be at any that stands or at none a record names. Each position
 that the grounds of an open truth list has the values given in the histories that have the proposition true, and in
-those that have it false, and they are not the same. The position of the one asked about is listed where they differ.
+those that have it false, and they are not the same. The positions of the one asked about and of the place it is asked
+to be in are listed where they differ.
 Each truth is asked twice in one question, in two orders, and answered alike."""
 
 import json
@@ -67,7 +68,7 @@ def check(akasha, random):
             given = {}
             for entry in answer.get("grounds", {}).get(str(side).lower(), []):
                 given[entry["of"].get("position", entry["of"]).get("entity")] = in_order(entry["values"])
-            is_told = pair[0] in given or pair[0] not in listed
+            is_told = all(name in given or name not in listed for name in pair)
             if not is_told or any(listed.get(name) != held for name, held in given.items()):
                 yield f"{pair[0]} in {pair[1]} is {side} by {given}, not {listed}, in {shown}"
 

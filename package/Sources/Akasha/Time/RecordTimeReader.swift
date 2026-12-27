@@ -336,7 +336,7 @@ struct RecordTimeReader {
                     constraints(of: proposition, isNegated: true, in: branch)
                 )
                 
-                return isNegated ? failing : holding
+                return (isNegated ? failing : holding) + containers(in: proposition, read: branch)
             }
         }
         let held = choices.reading(in: branch).choices
@@ -408,6 +408,23 @@ struct RecordTimeReader {
     }
     
     // MARK: - Private
+    /// What binds the position of each place the proposition asks something to be in, at the anchor it asks at.
+    private func containers(in proposition: Proposition, read branch: String?) -> [TimeConstraint] {
+        switch proposition {
+        case let .located(_, _, place, at):
+            return (whereaboutsReaders[branch]?.positioning(place, at: at) ?? []).map(map.reading)
+            
+        case let .not(inner), let .knows(_, _, .proposition(inner), _, _):
+            return containers(in: inner, read: branch)
+            
+        case let .holdsIn(named, inner):
+            return containers(in: inner, read: named)
+            
+        default:
+            return []
+        }
+    }
+    
     /// The lapse `lapse(of:at:index:knowing:in:)` reads.
     private func lapse(
         of effect: Effect,

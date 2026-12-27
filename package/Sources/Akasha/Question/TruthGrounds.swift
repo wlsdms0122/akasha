@@ -159,13 +159,13 @@ struct TruthGrounds {
                 of: proposition,
                 isNegated: false,
                 in: branch,
-                reading: reader.readings(over:)
+                reading: { try reader.readings(over: $0, isNegated: false) }
             ),
             let failing = try? supervaluation.side(
                 of: proposition,
                 isNegated: true,
                 in: branch,
-                reading: reader.readings(over:)
+                reading: { try reader.readings(over: $0, isNegated: true) }
             )
         else { return nil }
         

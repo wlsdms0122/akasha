@@ -1,0 +1,31 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "gate in yard",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "yard",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "gate in room",
+   "proposition": {
+    "located": {
+     "entity": "gate",
+     "place": "room",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

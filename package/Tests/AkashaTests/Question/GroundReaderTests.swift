@@ -1,0 +1,107 @@
+//
+//  GroundReaderTests.swift
+//  AkashaTests
+//
+
+import Testing
+@testable import Akasha
+
+/// The positions the grounds of an open `located` list for the place it asks something to be in.
+@Suite("Ground Reader Tests")
+struct GroundReaderTests {
+    // MARK: - Property
+    private static let asked = #"""
+        {"grounds": true, "items": [{"label": "a", "proposition":
+            {"located": {"entity": "gate", "place": "yard", "at": {"event": "ev_now", "point": "start"}}}}]}
+        """#
+    
+    private let fixture = QuestionFixture()
+    
+    // MARK: - Initializer
+    // MARK: - Test
+    @Test("a yard left by a city that fell is nowhere in the gate that lies in it, however many houses are left")
+    func leavesOutWhatThePlaceContains() throws {
+        // Given
+        let houses = (0..<8).map { "house_\($0)" }
+        let world = try fixture.world(
+            [TimeFixture.calendar, Self.place("city"), Self.place("land")]
+                + (["gate", "yard"] + houses).map { Self.place($0, within: "city") }
+                + [Self.fall(of: "city", day: 5), TimeFixture.event("ev_now", TimeFixture.day(12))]
+        )
+        let sut = TruthQuestion(try fixture.input(Self.asked, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let left = houses.map { #""\#($0)""# }.joined(separator: ", ")
+        let expected = try fixture.expected(Self.answer(
+            holding: [
+                Self.position(of: "gate", in: #"\#(left), "yard""#),
+                Self.position(of: "yard", in: #"\#(left), "land", null"#)
+            ],
+            failing: [
+                Self.position(of: "gate", in: #"\#(left), "land", null"#),
+                Self.position(of: "yard", in: #""gate", \#(left), "land", null"#)
+            ]
+        ))
+        #expect(answer == expected)
+    }
+    
+    @Test("a yard in a city that stands has no position to list, as it lies in the city")
+    func listsNoPositionAStayDecides() throws {
+        // Given
+        let world = try fixture.world([
+            TimeFixture.calendar,
+            Self.place("city"),
+            Self.place("land"),
+            Self.place("yard", within: "city"),
+            Self.place("town"),
+            Self.place("gate", within: "town"),
+            Self.fall(of: "town", day: 5),
+            TimeFixture.event("ev_now", TimeFixture.day(12)),
+            Self.fall(of: "city", day: 20)
+        ])
+        let sut = TruthQuestion(try fixture.input(Self.asked, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let expected = try fixture.expected(Self.answer(
+            holding: [Self.position(of: "gate", in: #""yard""#)],
+            failing: [Self.position(of: "gate", in: #""city", "land", null"#)]
+        ))
+        #expect(answer == expected)
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private static func place(_ id: String, within: String? = nil) -> String {
+        let nesting = within.map { #", "within": "\#($0)""# } ?? ""
+        
+        return #"{"type": "entity", "id": "\#(id)", "kind": "place"\#(nesting)}"#
+    }
+    
+    private static func fall(of place: String, day: Int) -> String {
+        let end = #"{"kind": "exists", "entity": "\#(place)", "ends": true}"#
+        
+        return TimeFixture.event("ev_\(place)", #"\#(TimeFixture.day(day)), "effects": [\#(end)]"#)
+    }
+    
+    private static func position(of entity: String, in places: String) -> String {
+        let at = #"{"event": "ev_now", "point": "start"}"#
+        
+        return #"""
+            {"of": {"position": {"entity": "\#(entity)", "stage": null, "at": \#(at)}}, "values": [\#(places)]}
+            """#
+    }
+    
+    private static func answer(holding: [String], failing: [String]) -> String {
+        let grounds = #"""
+            {"true": [\#(holding.joined(separator: ", "))], "false": [\#(failing.joined(separator: ", "))]}
+            """#
+        
+        return #"{"items": [{"label": "a", "truth": "open", "grounds": \#(grounds)}]}"#
+    }
+}

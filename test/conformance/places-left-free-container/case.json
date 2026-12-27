@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "yard.json", "status": 0, "answer": "yard-answer.json"},
+  {"ask": "truth", "input": "houses.json", "with": "with-houses.json", "status": 0, "answer": "houses-answer.json"}
+ ]
+}

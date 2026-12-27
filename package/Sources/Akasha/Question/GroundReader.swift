@@ -17,6 +17,9 @@ struct GroundReader {
     private let world: WorldHistory
     private let branch: String?
     private let written: WrittenPropositions
+    private let containment: PlaceContainment
+    /// The `located` whose truth the proposition's is, with whether it is the opposite; `nil` where there is none.
+    private let located: (entity: String, place: String, point: TimePoint, isNegated: Bool)?
     /// The stages a reference without `stage` at an anchor's point may mean, where it may mean more than one.
     private let referents: [(entity: String, point: TimePoint, stages: [StageKey])]
     /// The stages each stop without `stage` may belong to, where it may belong to more than one.
@@ -76,19 +79,30 @@ struct GroundReader {
         self.world = world
         self.branch = branch
         self.written = written
+        self.containment = PlaceContainment(canon: world.canon)
+        self.located = Self.located(in: proposition)
         self.referents = referents
         self.stops = stops
         self.personal = personal
     }
     
     // MARK: - Public
-    /// Each thing and its values over the histories of `side`, in no order.
-    func readings(over side: HistorySide) throws -> [GroundReading] {
+    /// Each thing and its values over the histories of `side`, those in which the proposition is false where
+    /// `isNegated`, in no order.
+    func readings(over side: HistorySide, isNegated: Bool) throws -> [GroundReading] {
         let history = world.history.reading(in: branch).holding(side.solutions)
         
         let readings = try pointReadings(over: history)
             + lengthReadings(over: history)
-            + side.choices.flatMap { try readings(of: $0.choice, in: $0.branch, over: side, history: history) }
+            + side.choices.flatMap { entry in
+                try readings(
+                    of: entry.choice,
+                    in: entry.branch,
+                    over: side,
+                    isNegated: isNegated,
+                    history: history
+                )
+            }
             + stageReadings(over: side, history: history)
         
         return merged(readings)
@@ -181,6 +195,7 @@ struct GroundReader {
         of choice: Choice,
         in read: String?,
         over side: HistorySide,
+        isNegated: Bool,
         history: History
     ) throws -> [GroundReading] {
         switch choice {
@@ -204,7 +219,12 @@ struct GroundReader {
             let position = object(stage(key) + [JSONMember(name: "at", value: at)])
             let thing = thing("position", position, in: read)
             
-            return [GroundReading(thing: thing, values: try positions(of: node, of: key.entity, over: side))]
+            let within = read == branch
+                ? try contents(of: key.entity, at: point, over: side, isNegated: isNegated, history: history)
+                : []
+            let values = try positions(of: node, of: key.entity, containing: within, over: side)
+            
+            return [GroundReading(thing: thing, values: values)]
             
         case let .knowing(entity, knowledge, instant):
             let known: JSONValue?
@@ -375,14 +395,50 @@ struct GroundReader {
         return .bool(false)
     }
     
+    /// The runs of numbers of places the loose place `place` contains at the point in every history of the side, as
+    /// what the proposition locates lies in it there: those that go along with the first mover its climb meets, which
+    /// is in `place` too. None where the one its `within` names may exist then, as its position says nothing there.
+    private func contents(
+        of place: String,
+        at point: TimePoint,
+        over side: HistorySide,
+        isNegated: Bool,
+        history: History
+    ) throws -> [ClosedRange<Int>] {
+        guard
+            let located,
+            located.place == place,
+            located.point == point,
+            located.isNegated == isNegated,
+            containment.loose.contains(place),
+            let parent = containment.parent(of: place),
+            case let .mover(mover) = containment.climb(from: located.entity, to: place),
+            let node = history.node(of: point)
+        else {
+            return []
+        }
+        
+        let map = history.map
+        let mayExist = try map.stages(meant: parent, stage: nil, at: nil).contains { key in
+            try side.admits(map.reading(TimeConstraint(map.holding(key, from: node, to: node))))
+        }
+        
+        return mayExist ? [] : containment.fixedRuns(of: mover)
+    }
+    
     /// The places the node, a position of `entity`, names in some history of the side, and `null` where it names
-    /// somewhere no record names.
-    private func positions(of node: Int, of entity: String, over side: HistorySide) throws -> JSONValue {
+    /// somewhere no record names. The places numbered `contents` lie in `entity` in each, so it is in none of them.
+    private func positions(
+        of node: Int,
+        of entity: String,
+        containing contents: [ClosedRange<Int>],
+        over side: HistorySide
+    ) throws -> JSONValue {
         let places = world.supervaluation.places
         guard !places.isEmpty else { return .array([.null]) }
         
         // A position in a place the entity contains is read as in none, which the side then admits too.
-        let contained = world.supervaluation.contained(by: entity)
+        let contained = world.supervaluation.contained(by: entity) + contents
         var found: [JSONValue] = try places.indices
             .filter { index in !contained.contains { $0.contains(index + 1) } }
             .filter { try side.admits(ChoiceTable.position(node, in: ($0 + 1)...($0 + 1), isNegated: false)) }
@@ -439,6 +495,23 @@ struct GroundReader {
     
     private func object(_ members: [JSONMember]) -> JSONValue {
         .object(JSONObject(distinct: members))
+    }
+    
+    private static func located(
+        in proposition: Proposition
+    ) -> (entity: String, place: String, point: TimePoint, isNegated: Bool)? {
+        switch proposition {
+        case let .located(entity, _, place, .anchor(anchor)):
+            return (entity: entity, place: place, point: point(of: anchor), isNegated: false)
+            
+        case let .not(inner):
+            return located(in: inner).map {
+                (entity: $0.entity, place: $0.place, point: $0.point, isNegated: !$0.isNegated)
+            }
+            
+        default:
+            return nil
+        }
     }
     
     private static func points(of proposition: Proposition) -> [TimePoint] {
