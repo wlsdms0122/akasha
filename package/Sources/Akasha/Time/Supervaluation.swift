@@ -17,6 +17,8 @@ struct Supervaluation {
     /// Each record that makes a constraint.
     private let records: [RecordTime]
     private let nodeCount: Int
+    /// The search for a history of the records.
+    private let memo = SearchMemo()
     /// The world's nodes, which number the nodes a reading makes as every reader numbers them.
     private let table: PointTable
     
@@ -75,7 +77,7 @@ struct Supervaluation {
     /// Whether a history of the records is found: every component of their network is, as a component left unconfirmed
     /// or stopped leaves every side searched beside it at most unconfirmed (`SearchOutcome(allOf:)`).
     var isFound: Bool {
-        search.outcome(adding: closing) == .found
+        memo.outcome(under: .current) { search.outcome(adding: closing) } == .found
     }
     
     /// Whether some history of the records may also meet `added`, as `truth(of:in:)` searches: a search stopped at its
@@ -371,8 +373,8 @@ struct Supervaluation {
         }
     }
     
-    /// Searches once with the proposition's constraints and once with its negation's: `true` where the second is left
-    /// with no history, `false` where the first is, and `open` where both find one.
+    /// Searches with the constraints of the proposition's negation, and then with its own: `true` where the first is
+    /// left with no history, `false` where the second is, and `open` where both find one.
     private func truth(
         of proposition: Proposition,
         in branch: String?,
@@ -380,12 +382,15 @@ struct Supervaluation {
         isWhole: Bool = true
     ) -> Truth {
         // Each side in a scope of its own, so that neither search reads what the other asks for (`DeferredReadings`).
-        let outcomes = [false, true].map { isNegated in
+        func outcome(isNegated: Bool) -> SearchOutcome {
             scoped(isWhole: isWhole) {
-                outcome(adding: reader.constraints(of: proposition, isNegated: isNegated, in: branch), by: search)
+                self.outcome(adding: reader.constraints(of: proposition, isNegated: isNegated, in: branch), by: search)
             }
         }
+        // First the side most propositions are left without: where there is a history and none has it fail, it holds.
+        let fails = outcome(isNegated: true)
+        guard fails != .empty || !isFound else { return .true }
         
-        return Truth(holds: outcomes[0], fails: outcomes[1])
+        return Truth(holds: outcome(isNegated: false), fails: fails)
     }
 }
