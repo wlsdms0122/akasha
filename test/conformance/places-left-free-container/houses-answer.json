@@ -1,0 +1,111 @@
+{
+ "items": [
+  {
+   "label": "gate in yard",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "room",
+       "yard"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "land",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "land",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "land",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
