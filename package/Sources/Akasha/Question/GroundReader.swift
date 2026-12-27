@@ -434,7 +434,7 @@ struct GroundReader {
             .filter { index in !contained.contains { $0.contains(index + 1) } }
             .filter { index in
                 let named = ChoiceTable.position(node, in: (index + 1)...(index + 1), isNegated: false)
-                
+            
                 return try side.admits(given + [named])
             }
             .map { .string(places[$0]) }
