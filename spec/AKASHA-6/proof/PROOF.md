@@ -1,6 +1,6 @@
 # Proofs of AKASHA-6
 
-This page proves what [AKASHA-6](../SPEC.md) claims of every answer: that a list has one order, that pages divide it, that a timeline is a topological order, and what a subset, marks and grounds say of a truth. It binds nothing and decides nothing. A sentence here that is at odds with the spec is wrong here.
+This page proves what [AKASHA-6](../SPEC.md) claims of every answer: that a list has one order, that pages divide it, that a timeline is a topological order, what a subset, marks and grounds say of a truth, and what `who` at a time says of someone knowing. It binds nothing and decides nothing. A sentence here that is at odds with the spec is wrong here.
 
 ## Notation
 
@@ -77,11 +77,23 @@ Let the item be `"true"`. For a subset `S` of the records that add a time constr
 
 The grounds are a set of records whose time constraints decide the item. They are read with every effect of the view, those of records outside the grounds among them. An effect recorded later may change the item though every record of its grounds stays as it was.
 
+## 6. What `who` at a time says of someone knowing
+
+Of [Knowers at a time](../SPEC.md#knowers-at-a-time): `who` with `at` reads each entity as a `knows` without `entity` does.
+
+For an entity `x` and a history `h` of `H`, let `K(x, h)` hold where, at the point of `at` or at some instant its time allows, `x` knows the event or the proposition in a stage of `x` that holds the instant. Let `T(x)` be the truth of `K(x, .)` over `H`, and `S` that of the `knows` without `entity` and without `except`, of the same thing at the same `at`.
+
+**Claim.** (a) `S` is the truth of "some `x` has `K(x, h)`". (b) `T(x)` is the truth of that `knows` with every other entity in `except`. (c) Where the answer holds an entity with `"true"`, `S` is `"true"`. (d) Where `S` is `"false"`, the answer holds no entity.
+
+**Proof.** In one history and at one instant the `knows` without `entity` is `true` exactly where some entity that `except` does not hold knows it in a stage that holds the instant ([AKASHA-2](../../AKASHA-2/SPEC.md)). At a time it is `true` exactly where it is so at some instant the time allows. "At some instant some entity" and "some entity at some instant" say the same, so its value in `h` is that some `x` out of `except` has `K(x, h)`. With no `except` this is (a), and with all entities but `x` in it, it is (b). For (c), `K(x, h)` holds in every `h`, and so does "some `x`". For (d), no `x` has `K(x, h)` in any `h`, so every `T(x)` is `"false"`, and the answer holds only entities whose truth is not. ∎
+
+The converse of (c) fails. Let a statement say that someone knew, and let no way be recorded. `S` is `"true"`, but one history may have it of Ann alone and another of Bo alone. No `T(x)` is `"true"`, and the answer is empty.
+
 ## What it rests on
 
-- [AKASHA-6](../SPEC.md): the order of lists ([Answers](../SPEC.md#answers)), `page`, `more` and `skip` ([Page](../SPEC.md#page)), the rule that lists events ([Timeline](../SPEC.md#timeline)), what a truth over a subset is ([Items](../SPEC.md#items)), the filter ([Grounds](../SPEC.md#grounds)), what marks add ([Marks](../SPEC.md#marks)).
+- [AKASHA-6](../SPEC.md): the order of lists ([Answers](../SPEC.md#answers)), `page`, `more` and `skip` ([Page](../SPEC.md#page)), the rule that lists events ([Timeline](../SPEC.md#timeline)), what a truth over a subset is ([Items](../SPEC.md#items)), the filter ([Grounds](../SPEC.md#grounds)), what marks add ([Marks](../SPEC.md#marks)), whom `who` holds at a time ([Knowers at a time](../SPEC.md#knowers-at-a-time)).
 - [AKASHA-1](../../AKASHA-1/SPEC.md#acceptance): the order of two events, and that ids are unique ([Records](../../AKASHA-1/SPEC.md#records)).
-- [AKASHA-2](../../AKASHA-2/SPEC.md#truth): truth across histories.
+- [AKASHA-2](../../AKASHA-2/SPEC.md#truth): truth across histories, and what a `knows` without `entity` says.
 - [AKASHA-7](../../AKASHA-7/SPEC.md#text-forms): the compact form.
 - [AKASHA-8](../../AKASHA-8/SPEC.md#time-forms): what `after` an event id places.
 

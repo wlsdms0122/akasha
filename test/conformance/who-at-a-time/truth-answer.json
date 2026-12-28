@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "someone knows of the theft",
+   "truth": "true"
+  },
+  {
+   "label": "someone knows of the fire before it",
+   "truth": "false"
+  },
+  {
+   "label": "eve knows of the fire",
+   "truth": "open"
+  }
+ ]
+}

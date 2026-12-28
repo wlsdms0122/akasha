@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "who", "input": "now.json", "status": 0, "answer": "now-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "now-left.json", "status": 0, "answer": "now-left-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "early-right.json", "status": 0, "answer": "early-right-answer.json", "limits_reached": []}
+ ]
+}

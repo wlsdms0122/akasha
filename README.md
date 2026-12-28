@@ -83,7 +83,7 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### Who knows what, and since when
 
-`who`, `{"event": "ev_fire"}`: who took part, who is involved, and who knows it, each knower with the `ways` they came to know and the `stops` where they stopped knowing (the answer is in section 10). For knowing at a moment ask `truth` with `knows`: Cole knows of the fire at no time before the wedding, `{"before": "ev_wedding"}` is `"false"`. `believes` asks the same of what someone holds true.
+`who`, `{"event": "ev_fire"}`: who took part, who is involved, and who knows it, each knower with the `ways` they came to know and the `stops` where they stopped knowing (the answer is in section 10). With `at`, an anchor or a time, `knowers` holds those who know it then, each with a `truth`: `"true"`, or `"open"` for one the answer without `at` holds, where the records do not settle that moment. One who is gone by then is left out, and so is anyone else whose knowing is `"open"`: one the records say nothing of, or give a way in some histories alone, may still know. For one entity at a moment ask `truth` with `knows`: Cole knows of the fire at no time before the wedding, `{"before": "ev_wedding"}` is `"false"`. `believes` asks the same of what someone holds true.
 
 ### Whether what someone said is true
 
@@ -304,7 +304,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `order` | `{"a", "b"}` (event ids) | `{"order": "before" or "after" or "open"}` |
 | `age` | `{"entity", "stage"?, "at"}` | `{"ages": <ages> or null}` |
 | `stages` | `{"entity"}` | `{"stages": [{"start", "from", "stops", "lived"}]}` |
-| `who` | `{"event"}` or `{"that": <proposition>}` | `{"participants", "involves", "knowers": [{"entity", "ways", "stops"}]}` |
+| `who` | `{"event", "at"?}` or `{"that": <proposition>, "at"?}` | `{"participants", "involves", "knowers": [{"entity", "truth"?, "ways", "stops"}]}`, `truth` where `at` is given |
 | `where` | `{"entity", "stage"?, "at"}` | `{"places": [{"place", "truth", "stays"}]}` |
 | `truth` | `{"items": [{"label", "proposition"}], "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>, "select"?}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |

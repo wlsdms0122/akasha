@@ -149,7 +149,9 @@ struct CommandHelpTests {
             #expect(index.map { Array(lines[($0 + 3)...].prefix(fields.count)) } == fields, "\(name)")
         }
         #expect(lines.contains(#"    input: {"id": <id>}"#))
-        #expect(lines.contains(#"    input: {"event": <event id>} or {"that": <proposition>}"#))
+        let who = #"    input: {"event": <event id>, "at"?: <anchor or time>} or {"that": <proposition>, "at"?: "#
+            + "<anchor or time>}"
+        #expect(lines.contains(who))
     }
     
     @Test("help of ask writes page once, with the list it cuts of each question that takes it and of no other")

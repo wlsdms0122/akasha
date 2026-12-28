@@ -1,0 +1,34 @@
+{
+ "participants": [
+  {
+   "entity": "ann"
+  }
+ ],
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "ann",
+   "truth": "true",
+   "ways": [
+    {
+     "way": "participant",
+     "event": "ev_secret",
+     "branch": "left"
+    }
+   ],
+   "stops": []
+  },
+  {
+   "entity": "bob",
+   "truth": "true",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_bob_told",
+     "branch": "left"
+    }
+   ],
+   "stops": []
+  }
+ ]
+}

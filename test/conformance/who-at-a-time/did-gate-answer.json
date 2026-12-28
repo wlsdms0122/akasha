@@ -1,0 +1,53 @@
+{
+ "knowers": [
+  {
+   "entity": "ann",
+   "truth": "true",
+   "ways": [
+    {
+     "way": "participant",
+     "event": "ev_fire",
+     "of": "ev_fire"
+    },
+    {
+     "way": "tells",
+     "event": "ev_bob_told",
+     "of": "ev_fire"
+    }
+   ],
+   "stops": []
+  },
+  {
+   "entity": "bob",
+   "truth": "open",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_bob_told",
+     "of": "ev_fire"
+    }
+   ],
+   "stops": []
+  },
+  {
+   "entity": "cid",
+   "truth": "open",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_cid_hears",
+     "of": "ev_fire"
+    }
+   ],
+   "stops": [
+    "ev_cid_forgets"
+   ]
+  },
+  {
+   "entity": "dora",
+   "truth": "true",
+   "ways": [],
+   "stops": []
+  }
+ ]
+}

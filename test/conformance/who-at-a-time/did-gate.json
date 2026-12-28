@@ -1,0 +1,9 @@
+{
+ "that": {
+  "did": {
+   "entity": "ann",
+   "event": "ev_fire"
+  }
+ },
+ "at": "ev_gate"
+}
