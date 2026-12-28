@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "label": "someone knows of the theft",
+   "proposition": {
+    "knows": {
+     "event": "ev_theft",
+     "at": "ev_gate"
+    }
+   }
+  },
+  {
+   "label": "someone knows of the fire before it",
+   "proposition": {
+    "knows": {
+     "event": "ev_fire",
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "eve knows of the fire",
+   "proposition": {
+    "knows": {
+     "entity": "eve",
+     "event": "ev_fire",
+     "at": "ev_gate"
+    }
+   }
+  }
+ ]
+}

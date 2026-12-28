@@ -1,0 +1,146 @@
+{
+ "rationale": "a secret two learn, each in one branch",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "left"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "right"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bob",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_secret",
+    "summary": "ev_secret",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_bob_told",
+    "summary": "ev_bob_told",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "left"
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "of": "ev_secret"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_ann_forgets",
+    "summary": "ev_ann_forgets",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "right"
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_secret",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_now",
+    "summary": "ev_now",
+    "time": {
+     "at": {
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

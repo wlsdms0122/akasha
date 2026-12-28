@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "who", "input": "before-the-fire.json", "status": 0, "answer": "before-the-fire-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "supper.json", "status": 0, "answer": "supper-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "gate.json", "status": 0, "answer": "gate-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "late.json", "status": 0, "answer": "late-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "window.json", "status": 0, "answer": "window-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "mark.json", "status": 0, "answer": "mark-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "did-gate.json", "status": 0, "answer": "did-gate-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "page.json", "status": 0, "answer": "page-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "someone.json", "status": 0, "answer": "someone-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json", "limits_reached": []},
+  {"ask": "who", "input": "at-form.json", "status": 1, "phase": "question", "reasons": "at-form-reasons.json"},
+  {"ask": "who", "input": "at-absent.json", "status": 1, "phase": "question", "reasons": "at-absent-reasons.json"}
+ ]
+}

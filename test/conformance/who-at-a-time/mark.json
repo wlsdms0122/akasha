@@ -1,0 +1,15 @@
+{
+ "event": "ev_fire",
+ "at": {
+  "mark": "watch"
+ },
+ "marks": {
+  "watch": {
+   "time": {
+    "at": {
+     "day": 14
+    }
+   }
+  }
+ }
+}

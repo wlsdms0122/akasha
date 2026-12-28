@@ -38,6 +38,7 @@ def check(akasha, random):
             return
         yield from differing(world, known, set(), shown)
         yield from outside(world, history, shown)
+        yield from knowing(world, telling, shown)
         left = list(known)
         random.shuffle(left)
         some = random.randint(1, 3)
@@ -51,6 +52,53 @@ def check(akasha, random):
             said |= set(indices)
             shown = f"with {records} {shown}"
             yield from differing(world, known, said, shown)
+        secret = telling.secret()
+        if secret:
+            refused, _ = world.apply([says("st_secret", *secret)])
+            shown = f"with {secret} {shown}"
+            if refused:
+                yield f"refuses it by {refused} {shown}"
+                return
+            yield from knowing(world, telling, shown, secret)
+
+
+def knowing(world, telling, shown, secret=None):
+    """What `who` at a time has wrong: beside the history, which says of each entity whether it knows, and beside the
+    truth of each, asked alone. It asks of what the `secret` has someone know, where one is given."""
+    random = telling.random
+    history = telling.history
+    view = random.choice(history.branches)
+    at = telling.at()
+    recorded = [telling.recorded() for _ in range(6)]
+    known = [held["knows"] for held in recorded if held and "knows" in held]
+    known = random.choice(known or [{"event": random.choice(list(history.points))}])
+    if secret:
+        held, view, _ = secret
+        known = held["knows"]
+        at = known["at"]
+    known = {key: value for key, value in known.items() if key in ("event", "that")}
+    seen = {**known, **({"branch": view} if view else {})}
+    whole, answer = world.ask("who", seen), world.ask("who", {**seen, "at": at})
+    ways = {entry["entity"]: entry for entry in whole.pop("knowers")}
+    listed = answer.pop("knowers")
+    found = {entry["entity"]: entry.pop("truth") for entry in listed}
+    kept = [ways.get(entry["entity"], {"entity": entry["entity"], "ways": [], "stops": []}) for entry in listed]
+    for given in (whole, answer):
+        given.pop("limits_reached", None)
+    if (whole, kept) != (answer, listed):
+        yield f"who knows {known} at {at} in {view} is {listed} beside {answer}, and {kept} beside {whole} {shown}"
+    names = [record["id"] for record in history.records if record["type"] == "entity"]
+    alone = [{"knows": {**known, "at": at, "except": [other for other in names if other != name]}} for name in names]
+    for name, held, truth in zip(names, alone, world.truths(alone, view)):
+        wanted = truth if truth in ("true", "undecided") or truth == "open" and name in ways else None
+        if found.get(name) != wanted and "undecided" not in (found.get(name), truth):
+            yield f"who knows {known} at {at} in {view} has {name} as {found.get(name)}, which is {truth}, {shown}"
+        try:
+            is_so = history.holds(held, view)
+        except Unclear:
+            continue
+        if found.get(name) == "true" and not is_so or name in ways and name not in found and is_so:
+            yield f"who knows {known} at {at} in {view} has {name} as {found.get(name)}, and {is_so} is so {shown}"
 
 
 def says(id, proposition, view, is_so):
@@ -384,6 +432,21 @@ class Telling:
             return {"believes": {"entity": entity, "that": effect["that"], "at": at}}
         known = {"event": effect["of"]} if "of" in effect else {"that": effect["that"]}
         return {"knows": {"entity": effect.get("from", entity), **known, "at": at}}
+
+    def secret(self):
+        """That someone knows an event at the start of another, having come to so with no record, as `known` holds
+        what it asks, or `None`."""
+        history = self.history
+        found = []
+        for branch, kind, name, _, event in history.came:
+            for id in history.points if kind == "event" else []:
+                proposition = {"knows": {"entity": name, "event": event, "at": id}}
+                try:
+                    if id in history.view(branch).events and history.holds(proposition, branch):
+                        found.append((proposition, branch, True))
+                except Unclear:
+                    continue
+        return self.random.choice(found) if found else None
 
     # What it may be asked
 

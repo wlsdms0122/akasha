@@ -1,0 +1,25 @@
+{
+ "participants": [
+  {
+   "entity": "ann"
+  },
+  {
+   "entity": "king"
+  }
+ ],
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "bob",
+   "truth": "true",
+   "ways": [
+    {
+     "way": "learns",
+     "event": "ev_bob_told"
+    }
+   ],
+   "stops": []
+  }
+ ],
+ "more": 1
+}
