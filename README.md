@@ -201,7 +201,7 @@ Leave out what the author has not decided. An event without `time` lies wherever
 
 ### Route
 
-Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route into a place inside another, as to a hall in a town, is a way into the outer one too. A route bounds every trip between the places it serves. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
+Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route into a place inside another, as to a hall in a town, is a way into the outer one too. A route bounds every trip between the places it serves. Routes joined one after another bound no trip: one quicker than they take together opens a `route` question and is not refused for it, so to hold a trip to a time, record a route between its two places. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
 
 ```json
 {"type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}}
@@ -263,8 +263,8 @@ A **proposition** is one of these objects. Fields with `?` are optional.
 |---|---|
 | `{"did": {"entity"?, "stage"?, "event", "role"?}}` | the entity took part in the event; without `entity`, the event happened |
 | `{"says": {"entity", "stage"?, "that", "event"}}` | the event has a `says` effect of the entity with that claim |
-| `{"knows": {"entity"?, "stage"?, "event" or "that", "at", "except"?}}` | the entity knows the event or the proposition at `at`; without `entity`, someone does |
-| `{"believes": {"entity"?, "stage"?, "that", "at", "except"?}}` | the entity believes `that` at `at` |
+| `{"knows": {"entity"?, "stage"?, "event" or "that", "at", "except"?}}` | the entity knows the event or the proposition at `at`, after its end too where no `stage` is named; without `entity`, someone who exists then does, those in `except` left out |
+| `{"believes": {"entity"?, "stage"?, "that", "at", "except"?}}` | the entity believes `that` at `at`; the rest as for `knows` |
 | `{"located": {"entity", "stage"?, "place", "at"}}` | the entity is at the place or inside it |
 | `{"exists": {"entity", "stage"?, "at"}}` | the entity is in world time there |
 | `{"age": {"entity", "stage"?, "value", "at", "calendar"?}}` | its age is `value` |
@@ -328,7 +328,7 @@ A refusal is `{"refused": {"phase", "reasons"}, "impact"?}`. The phases run in o
    `{"refused": {"phase": "shape", "reasons": [{"field": "/nmae", "file": null, "id": "dara", "op": 0, "problem": "extra"}, {"field": "/within", "file": null, "id": "dara", "op": 0, "problem": "extra"}]}}`
 2. `reference`: every id a record names exists and has the right type or kind. A reason has `id`, `field`, `target` and `problem` (`absent` or `mismatch`):
    `{"refused": {"phase": "reference", "reasons": [{"field": "/place", "id": "ev_visit", "problem": "absent", "target": "dockside"}]}}`
-3. `time`: the records allow at least one history. The reasons are a minimal conflicting set of records, each with `constraints` (the values of the record that constrain time) and `points` (the range the rest of the set allows each point). Change or drop one of them.
+3. `time`: the records allow at least one history. The reasons are a minimal conflicting set of records, each with `constraints` (the values of the record that constrain time) and `points` (the range the rest of the set allows each point, `null` on a side it does not bound). Change or drop one of them.
 4. `checks`: each check holds in some history. The only check is `travel`: a reason gives `entity`, `stays` (the two events), `gap` (the most time between them), `needed` and `route`. A checks refusal also carries the `impact` the batch would have had.
 
 An accepted batch writes its **impact**, seven arrays: `records` (added, replaced or deleted, with an added event's range and a replaced record's items that differ, each a JSON Pointer such as `/effects/0` or `/attributes/mood`), `moved` (events whose range changed), `order` (pairs of events whose order changed), `age` (participants' ages at their events), `fluent` (fluents and knowing that changed at an event), `truth` (claims and statements whose truth changed), and `open` (open questions opened or closed). Read it after every batch: a change you did not expect in `moved`, `truth` or `fluent` means the batch says more than you meant.

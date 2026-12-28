@@ -1,0 +1,155 @@
+{
+ "rationale": "a king who knows of a poisoning and dies of it, and a guard who knows nothing of it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "king",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "guard",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_king_born",
+    "summary": "ev_king_born",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "king"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_poisoning",
+    "summary": "The king drinks the wine",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "king"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "believes",
+      "entity": "king",
+      "that": {
+       "text": "the wine was safe"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_supper",
+    "summary": "The king is still at table",
+    "time": {
+     "at": {
+      "day": 11,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_king_dies",
+    "summary": "ev_king_dies",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "king",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_gate",
+    "summary": "The guard stands at the gate",
+    "time": {
+     "at": {
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "guard"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -108,8 +108,9 @@ enum RecordHelp {
         #"    {"says": {"entity": <entity id>, "that": <proposition>, "event": <event id>}}: the event has a says "#
             + "effect of the entity with that claim",
         #"    {"knows": {"entity"?: <entity id>, "event": <event id> or "that": <proposition>, "at": <anchor or "#
-            + #"time>, "except"?: [<entity id>]}}: the entity knows it, or without entity someone but except does; "#
-            + "stage only with entity, except only without",
+            + #"time>, "except"?: [<entity id>]}}: the entity knows it, or without entity someone but except who "#
+            + "exists then does; stage only with entity, except only without. An entity named without stage may know "
+            + "it after its end too",
         #"    {"believes": {"entity"?: <entity id>, "that": <proposition>, "at": <anchor or time>, "except"?: "#
             + "[<entity id>]}}: the same, of believing",
         #"    {"located": {"entity": <entity id>, "place": <place id>, "at": <anchor or time>}}: it is at the place "#

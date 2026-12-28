@@ -1,0 +1,113 @@
+{
+ "items": [
+  {
+   "label": "the king knows of it while he lives",
+   "proposition": {
+    "knows": {
+     "event": "ev_poisoning",
+     "at": "ev_supper",
+     "entity": "king"
+    }
+   }
+  },
+  {
+   "label": "someone but the guard knows of it while the king lives",
+   "proposition": {
+    "knows": {
+     "event": "ev_poisoning",
+     "at": "ev_supper",
+     "except": [
+      "guard"
+     ]
+    }
+   }
+  },
+  {
+   "label": "the king, named, knows of it after his end",
+   "proposition": {
+    "knows": {
+     "event": "ev_poisoning",
+     "at": "ev_gate",
+     "entity": "king"
+    }
+   }
+  },
+  {
+   "label": "the king in the stage that has ended knows of it",
+   "proposition": {
+    "knows": {
+     "event": "ev_poisoning",
+     "at": "ev_gate",
+     "entity": "king",
+     "stage": "ev_king_born"
+    }
+   }
+  },
+  {
+   "label": "someone but the guard knows of it after the end of the king",
+   "proposition": {
+    "knows": {
+     "event": "ev_poisoning",
+     "at": "ev_gate",
+     "except": [
+      "guard"
+     ]
+    }
+   }
+  },
+  {
+   "label": "nobody but the guard knows of it after the end of the king",
+   "proposition": {
+    "not": {
+     "knows": {
+      "event": "ev_poisoning",
+      "at": "ev_gate",
+      "except": [
+       "guard"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "the king, named, believes the wine safe after his end",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "the wine was safe"
+     },
+     "at": "ev_gate",
+     "entity": "king"
+    }
+   }
+  },
+  {
+   "label": "someone but the guard believes the wine safe while the king lives",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "the wine was safe"
+     },
+     "at": "ev_supper",
+     "except": [
+      "guard"
+     ]
+    }
+   }
+  },
+  {
+   "label": "someone but the guard believes the wine safe after the end of the king",
+   "proposition": {
+    "believes": {
+     "that": {
+      "text": "the wine was safe"
+     },
+     "at": "ev_gate",
+     "except": [
+      "guard"
+     ]
+    }
+   }
+  }
+ ]
+}
