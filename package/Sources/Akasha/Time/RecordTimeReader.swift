@@ -33,6 +33,7 @@ struct RecordTimeReader {
     /// The positions every reading reads, in every branch.
     private let book: PositionBook
     private let deferred: DeferredReadings
+    private let containerLog = ContainerLog()
     
     /// The places of the world in the order of their numbers (`PlaceContainment`).
     var places: [String] {
@@ -324,7 +325,9 @@ struct RecordTimeReader {
         try settled.settled(by: mayMeet) {
             try choices.scoped {
                 try book.scoped {
-                    try deferred.scoped(isExhaustive: isExhaustive, isWhole: mayMeet != nil) { try map.scoped(read) }
+                    try deferred.scoped(isExhaustive: isExhaustive, isWhole: mayMeet != nil) {
+                        try map.scoped { try containerLog.scoped(read) }
+                    }
                 }
             }
         }
@@ -332,25 +335,31 @@ struct RecordTimeReader {
     
     /// What one side of the proposition reads, in `branch`: the constraints `constraints(of:isNegated:in:)` gives, with
     /// those of the readings the records put off, and the choices, each with the branch it is read in: those the
-    /// records read in `branch` and those the proposition or its negation reads in any, the same on both sides.
+    /// records read in `branch` and those the proposition or its negation reads in any, the same on both sides. The
+    /// position of a place that a `located` read asks something to be in is one (`ContainerLog`).
     func side(
         of proposition: Proposition,
         isNegated: Bool,
         in branch: String?
     ) -> (constraints: [TimeConstraint], choices: [(branch: String?, choice: Choice)]) {
         let held = choices.reading(in: branch).choices
+        let asked = containerLog.read.filter { $0.branch == branch }
         let noted = choices.noting {
             book.noting {
-                let (holding, failing) = (
-                    constraints(of: proposition, isNegated: false, in: branch),
-                    constraints(of: proposition, isNegated: true, in: branch)
-                )
+                let ((holding, failing), containers) = containerLog.noting {
+                    (
+                        constraints(of: proposition, isNegated: false, in: branch),
+                        constraints(of: proposition, isNegated: true, in: branch)
+                    )
+                }
                 
-                return (isNegated ? failing : holding) + containers(in: proposition, read: branch)
+                return (isNegated ? failing : holding) + positioning(containers)
             }
         }
         // Those the records put off are read here, as the search of a side numbers the nodes made before it alone.
-        let left = choices.noting { book.noting(deferredConstraints) }
+        let left = choices.noting {
+            book.noting { deferredConstraints() + positioning(asked) }
+        }
         var nodes: Set<[Int]> = []
         let read = (held + noted.read + left.read.filter { $0.branch == branch }).filter { entry in
             nodes.insert(entry.choice.nodes).inserted
@@ -440,21 +449,12 @@ struct RecordTimeReader {
     }
     
     // MARK: - Private
-    /// What binds the position of each place the proposition asks something to be in, at the anchor it asks at.
-    private func containers(in proposition: Proposition, read branch: String?) -> [TimeConstraint] {
-        switch proposition {
-        case let .located(_, _, place, at):
-            return (whereaboutsReaders[branch]?.positioning(place, at: at) ?? []).map(map.reading)
-            
-        case let .not(inner), let .knows(_, _, .proposition(inner), _, _):
-            return containers(in: inner, read: branch)
-            
-        case let .holdsIn(named, inner):
-            return containers(in: inner, read: named)
-            
-        default:
-            return []
+    /// What binds the position of each of the places, at the anchor it is asked at.
+    private func positioning(_ containers: [ContainerLog.Container]) -> [TimeConstraint] {
+        containers.flatMap { container in
+            whereaboutsReaders[container.branch]?.positioning(container.place, at: container.moment) ?? []
         }
+        .map(map.reading)
     }
     
     /// The lapse `lapse(of:at:index:knowing:in:)` reads.
@@ -564,6 +564,8 @@ struct RecordTimeReader {
             return reader?.constraints(of: fluent, stage: stage, at: at, isNegated: isNegated) ?? [.unknown]
             
         case let .located(entity, stage, place, at):
+            containerLog.add(place, at: at, in: branch)
+            
             return whereaboutsReaders[branch]?.constraints(
                 of: entity,
                 stage: stage,
