@@ -14,8 +14,8 @@ struct TimeReason: PhaseReason {
         "branches: written only in a world with branches: the branches the record holds in",
         "constraints: each value of the record that makes a time constraint, by a JSON Pointer to it within the "
             + "record, as the record writes it",
-        "points: each point those constraints place, with allows, the range the rest of the set allows it; a "
-            + "<point> is one of:"
+        "points: each point those constraints place, with allows, the range the rest of the set allows it, null on a "
+            + "side the rest does not bound; a <point> is one of:"
     ] + TimePoint.forms.map { "  \($0)" } + [
         "fluents: written only for a statement whose proposition reads a fluent, or a named entity's knowing or "
             + "believing, itself or inside not and in, and inside what a knows knows: for each, what the records but "

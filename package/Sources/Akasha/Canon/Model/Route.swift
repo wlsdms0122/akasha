@@ -12,7 +12,9 @@ struct Route: Equatable {
         #""travel": <span>, the least time anyone takes between them"#,
         #""means"?: <string>, the means of travel it is for, such as "horse"; without it, it bounds every trip"#,
         #""period"?: <time>, it can be taken only at the instants the time allows"#,
-        #""branches"?: [<branch id>], as for an event"#
+        #""branches"?: [<branch id>], as for an event"#,
+        #"Routes joined one after another bound no trip: one quicker than they take together opens a question of kind "#
+            + #""route" and is not refused for it. To hold a trip to a time, record a route between its two places."#
     ]
     
     /// The route's `a` and `b`, which it joins either way.
