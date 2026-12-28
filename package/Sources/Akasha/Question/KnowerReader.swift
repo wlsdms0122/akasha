@@ -19,8 +19,9 @@ struct KnowerReader {
     }
     
     // MARK: - Public
-    /// Each knower `{"entity", "ways", "stops"}`, ordered by entity.
-    func knowers(of knowledge: Knowledge, in branch: String?) -> [JSONValue] {
+    /// Each knower `{"entity", "ways", "stops"}`, ordered by entity: each entity with a way or a stop, or, with
+    /// `moment`, each whose knowing there `truths(of:at:recorded:in:)` gives, with its `truth`.
+    func knowers(of knowledge: Knowledge, at moment: Moment?, in branch: String?) -> [JSONValue] {
         let history = world.history.reading(in: branch)
         var known: [(knowledge: Knowledge, of: String?)] = [(knowledge: knowledge, of: nil)]
         if case let .proposition(proposition) = knowledge, case let .did(_, _, event, _) = proposition,
@@ -60,7 +61,9 @@ struct KnowerReader {
             }
         }
         
-        let entities = Set(ways.keys).union(stops.keys).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+        let recorded = Set(ways.keys).union(stops.keys)
+        let truths = moment.map { self.truths(of: knowledge, at: $0, recorded: recorded, in: branch) }
+        let entities = (truths.map { Set($0.keys) } ?? recorded).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         
         return entities.map { entity in
             var listed = JSONEntryList()
@@ -69,15 +72,64 @@ struct KnowerReader {
             }
             let events = (stops[entity] ?? []).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
             
-            return .object(JSONObject(distinct: [
-                JSONMember(name: "entity", value: .string(entity)),
+            var members = [JSONMember(name: "entity", value: .string(entity))]
+            if let truth = truths?[entity] {
+                members.append(JSONMember(name: "truth", value: .string(truth.rawValue)))
+            }
+            members += [
                 JSONMember(name: "ways", value: .array(listed.values)),
                 JSONMember(name: "stops", value: .array(events.map { .string($0) }))
-            ]))
+            ]
+            
+            return .object(JSONObject(distinct: members))
         }
     }
     
     // MARK: - Private
+    /// By entity, whether it knows `knowledge` at `moment` in a stage that holds the instant: of the `recorded`, each
+    /// where that is not `false`, and of the others, each where it is `true` or stays undecided.
+    private func truths(
+        of knowledge: Knowledge,
+        at moment: Moment,
+        recorded: Set<String>,
+        in branch: String?
+    ) -> [String: Truth] {
+        let entities = world.canon.records.filter { $0.entity != nil }.map(\.id)
+        func knowing(among knowers: [String]) -> Proposition {
+            let others = Set(entities).subtracting(knowers).sorted()
+            
+            return .knows(entity: nil, stage: nil, knowledge: knowledge, at: moment, except: others)
+        }
+        
+        var truths: [String: Truth] = [:]
+        for entity in entities where recorded.contains(entity) {
+            let truth = world.supervaluation.truth(of: knowing(among: [entity]), in: branch)
+            truths[entity] = truth == .false ? nil : truth
+        }
+        
+        // A history in which none of a group knows it has each of them not knowing it, so none surely does. Any other
+        // group is asked by halves.
+        var groups = [entities.filter { !recorded.contains($0) }]
+        while let group = groups.popLast() {
+            guard
+                !group.isEmpty,
+                world.supervaluation.outcome(ofFailing: [knowing(among: group)], in: branch) != .found
+            else {
+                continue
+            }
+            guard group.count > 1 else {
+                let truth = world.supervaluation.truth(of: knowing(among: group), in: branch)
+                truths[group[0]] = truth == .true || truth == .undecided ? truth : nil
+                continue
+            }
+            
+            let middle = group.count / 2
+            groups += [Array(group[..<middle]), Array(group[middle...])]
+        }
+        
+        return truths
+    }
+    
     /// `lasts` and the lapse for knowing `knowledge` of a `learns` way whose effect holds `lasts`, read in the branch
     /// whose records give it; none for another way.
     private func lapse(of way: KnowingWay, knowing knowledge: Knowledge, in branch: String?) -> [JSONMember] {
