@@ -1,0 +1,124 @@
+{
+ "rationale": "In the other course Ann knows it, who may have come to know it in the one she left.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_leaves",
+    "summary": "Ann leaves.",
+    "time": {
+     "at": {
+      "day": 14,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "h0"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrives",
+    "summary": "Ann arrives in the other course.",
+    "time": {
+     "at": {
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_leaves"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "Ann is asked.",
+    "time": {
+     "at": {
+      "day": 20,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_ann",
+    "branches": [
+     "h1"
+    ],
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "that": {
+       "not": {
+        "located": {
+         "entity": "inn",
+         "place": "mill",
+         "at": {
+          "event": "ev_now",
+          "point": "start"
+         }
+        }
+       }
+      },
+      "at": {
+       "event": "ev_later",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

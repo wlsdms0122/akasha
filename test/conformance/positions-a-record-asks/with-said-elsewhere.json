@@ -1,0 +1,44 @@
+{
+ "rationale": "What was so in one course is said in the other.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_inn",
+    "branches": [
+     "h1"
+    ],
+    "holds": {
+     "in": "h0",
+     "holds": {
+      "not": {
+       "located": {
+        "entity": "inn",
+        "place": "mill",
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

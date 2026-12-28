@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "with": "with-said.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth.json", "with": "with-learned.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth-there.json", "with": "with-said-elsewhere.json", "status": 0, "answer": "truth-answer.json"},
+  {"ask": "truth", "input": "truth-there.json", "with": "with-known-across.json", "status": 0, "answer": "truth-across-answer.json"},
+  {"ask": "truth", "input": "truth-there.json", "with": "with-used-across.json", "status": 0, "answer": "truth-across-answer.json"}
+ ]
+}
