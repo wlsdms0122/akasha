@@ -61,6 +61,20 @@ These numbers would be found by the search to have no history, so leaving them o
 
 **Proof.** By claim 2 what is compared is *V* of the one side and *V* of the other. Both are lists in one order without repetition, so they are equal exactly where the sets are. Where no history of *S* has *G*, no placement meets the constraints of *S* and of *G*, so no number is listed, nor is nowhere. ∎
 
+## 5. Whose positions are read
+
+**Claim.** Let a `located` be read at an anchor, for the proposition in any branch or for a record in the item's branch. The position there of what it locates and that of the place it asks about are choices of the side, for a place that may move and for an entity that is no place.
+
+**Proof.** *What it locates.* The reading of a `located` reads the position of the entity in each stage it may mean. The choices of a side hold every one the records or the proposition read, put off or not (claim 2, *What a side reads*).
+
+*The place it asks about.* The reading does not read its position. It leaves the place in a log, with the anchor and the branch it is read in (`ContainerLog`). Every `located` is read at one place in the code, `RecordTimeReader.proposition`, in whatever it stands: a statement, what one learns or acts on, a `not`, an `in`, or a `knows`, which may read what is known in the branches its knower comes from too. So the log holds each. `RecordTimeReader.side` then reads the position of each place in it: of those the records left there, the ones of the item's branch, and all those the proposition leaves, for itself or for its negation. What it adds binds the position in every history, so it takes none from the side.
+
+*What is not read.* A `believes` and a `says` hold a proposition that need not be true, and no history is held to what it says. What one stops knowing is held to nothing either. So the place such a one asks about is not read for it.
+
+*The same on both sides.* What is read does not turn on whether the side has the proposition true. So by claim 4 each such position is listed exactly where its values differ. ∎
+
+*Why it counts as read.* No two places lie in each other. So where *p* lies in *x*, *x* is not in *p*, and the truth of `located` of *x* at *p* turns on where *p* is.
+
 ## What it rests on
 
 | assumption | kept by |
@@ -75,5 +89,4 @@ These numbers would be found by the search to have no history, so leaving them o
 
 - A value may be a place that a stay as a participant is too far from: `located` is `false` there though the position names it.
 - That a position at the place itself is to be written as nowhere. The spec allows it, and says that it puts the place in no other.
-- That each position the truth turns on is listed. The position of a place that a recorded statement asks something to be in, and the question does not, may not be read.
 - That the values of the other things are right: ranges, lengths, picks, truths and instants of coming to know.
