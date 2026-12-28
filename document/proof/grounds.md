@@ -1,6 +1,6 @@
 # Grounds
 
-The grounds of an `open` item give each thing its values over the histories of either side. This page proves which histories give a stage a position, and that the values `GroundReader` lists for one are the values it has in these. What a position is held to is [whereabouts](whereabouts.md), and what a search finds is [the search](search.md).
+The grounds of an `open` item give each thing its values over the histories of either side. This page proves which histories give a stage a position, that the values `GroundReader` lists for one are the values it has in these, and which of the things the records read an item lists. What a position is held to is [whereabouts](whereabouts.md), and what a search finds is [the search](search.md).
 
 ## Notation
 
@@ -33,7 +33,7 @@ Stays, positions and `located` are defined by [the spec on whereabouts](../../sp
 
 **Proof.** *The constraints of G.* `RecordTimeReader.givingPosition` asks that the stage holds the node of the point, and of each lasting stay of the stage that it is not of the stage, has no instant, or does not hold the node. The nodes of a stay have the values of the spec ([whereabouts, 1](whereabouts.md#1-the-ends-of-a-lasting-stay)). A placement of the records gives each a value, so these constraints hold in exactly the histories in which *G* does. A stage is read in the branch the position is read in, and so are its stays.
 
-*The rules on positions.* A position has a node at each anchor a `located` statement reads, for a place that may move, also where nothing reads the position. The records then hold it to a place that exists and not to the ranks. So `givingPosition` asks as well what binds a position that is read (`WhereaboutsReader.positioning`): its place exists, it is one with the other positions of the stage at that instant, and it is ranked with the places. Every history meets these, so they lose none.
+*The rules on positions.* A position has a node at each anchor a `located` statement reads, for a place that may move, also where nothing reads the position. The records then hold it to a place that exists and not to the ranks. So `givingPosition` asks as well what binds a position that is read (`WhereaboutsReader.positioning`): its place exists, it is one with the other positions of the stage at that instant, and it is ranked with the places. Every history meets these, so they lose none. They are asked for an entity that is no place too: a side may read its position in one of its cases alone, as "the cat does not know that Bob is in the inn" does in the case that he is not there. In the other, that the cat came to know nothing, no constraint of the side holds the position to a statement that he is not in the mill all day.
 
 *What a side reads.* No reading of a position is put off for a side: those a record put off are read with the question, before anything is asked of the side (`RecordTimeReader.side`). What they read and what the question reads takes its nodes from one table, and the search of a side keeps the number of each node made before it. So a node that is asked about later is the one the readings read. A node made after it would be given the next number that is free there, which may be another's in the table. The positions that a record reads at anchors are choices of the side as those of the question are, whether it put them off or not, and the same on both sides, as both read all that the records put off. One of a loose place may be bound only where a node that reads it is true. What binds it as a value is asked with *G* (below).
 
@@ -65,7 +65,7 @@ These numbers would be found by the search to have no history, so leaving them o
 
 **Claim.** Let a `located` be read at an anchor, for the proposition in any branch or for a record in the item's branch. The position there of what it locates and that of the place it asks about are choices of the side, for a place that may move and for an entity that is no place.
 
-**Proof.** *What it locates.* The reading of a `located` reads the position of the entity in each stage it may mean. The choices of a side hold every one the records or the proposition read, put off or not (claim 2, *What a side reads*).
+**Proof.** *What it locates.* The reading of a `located` reads the position of the entity in each stage it may mean. The choices of a side hold every one the records read in the item's branch and every one the proposition reads, put off or not (claim 2, *What a side reads*, and [claim 6](#6-what-the-records-read-in-a-branch)).
 
 *The place it asks about.* The reading does not read its position. It leaves the place in a log, with the anchor and the branch it is read in (`ContainerLog`). Every `located` is read at one place in the code, `RecordTimeReader.proposition`, in whatever it stands: a statement, what one learns or acts on, a `not`, an `in`, or a `knows`, which may read what is known in the branches its knower comes from too. So the log holds each. `RecordTimeReader.side` then reads the position of each place in it: of those the records left there, the ones of the item's branch, and all those the proposition leaves, for itself or for its negation. What it adds binds the position in every history, so it takes none from the side.
 
@@ -75,12 +75,34 @@ These numbers would be found by the search to have no history, so leaving them o
 
 *Why it counts as read.* No two places lie in each other. So where *p* lies in *x*, *x* is not in *p*, and the truth of `located` of *x* at *p* turns on where *p* is.
 
+## 6. What the records read in a branch
+
+A choice is what a history fixes: a position at an anchor, a presence at an event, whether a stage took part, an instant of coming to know or believe, a first value, a text. Let *b* be the branch of an item whose proposition reads in no other.
+
+**Where a record is read.** A record is read in each branch it holds in. What stands in it is read there too, but for an `in`, whose proposition is read in the branch it names alone, and what a `knows`, a `uses` or the `from` of a `learns` says that one knows, which is read as well in each branch the line of the one who knows passes through, as they may have come to know it there.
+
+**Claim 1.** Of the choices the records read, the item's side holds those read in *b*, those of whether a stage took part in an event of *b*, and those of an entity whose line in *b* passes through the branch they are read in, of its coming to know or believe there. It holds no other.
+
+**Proof.** The constraints of the records are read within one recording (`RecordTimeReader.read`). A reading gets the nodes of a choice from `ChoiceTable` or `PositionBook` alone, and both note it with its branch as they give them. So what is recorded is what the records read, each with its branch, and a node nothing asks for is not in it. `ChoiceTable.choices` keeps of these the three kinds of the claim. ∎
+
+*In which branch.* Whether a stage took part is one choice in every branch, but whether it could is asked where it is read: what binds it at the place of the event is of that branch. So the side holds it as read in *b* (`ChoiceTable.choices`), whichever branch a record reads it in.
+
+*Why these.* A history gives each branch its own positions, presences, first values and texts, so those of another say nothing of *b*. Whether a stage took part is one choice in every branch, and what one came to know in a branch it carries along its line.
+
+**Claim 2.** For the item, a position is read in *b* at no anchor but those a `located` of the proposition or of a record read in *b* names, and a presence at no event but those a `did` of these names.
+
+**Proof.** One that names its anchor or its event reads it as named. A proposition over a window names none: that someone is not at a place all day binds the position at each instant of the day, and so every one that has a node in *b* (`PositionBook`). These are the ones the table has there and those the proposition made. The table makes one in *b* for what a `located` or a `did` names, and at the anchor of a `located` one for each place that may move, only where a record read in *b* holds it (`ChoiceTable.read`, which goes down each proposition with the branches it is read in, as above). ∎
+
+**What follows.** Let some records hold in another branch alone, leave out no history of what *b* has, hold no `in` that names *b*, name no event of *b* in a `did`, say nothing of the knowing or believing of one whose line passes through both, and give a fluent no value that is new. Then an `open` item of *b* has the grounds it has without them. The table has the same nodes in *b*, so the item and the other records read the same choices there, and by claim 1 these records add none. By the premise the histories of either side give *b* the same values.
+
 ## What it rests on
 
 | assumption | kept by |
 |---|---|
 | The nodes of a lasting stay lie where it begins and ends | `StayTable`, `WhereaboutsReader`; [Whereabouts](whereabouts.md#1-the-ends-of-a-lasting-stay) |
 | Every reading of a side is made, none put off, before the side is searched | `RecordTimeReader.side`, `DeferredReadings` |
+| A choice's nodes are given by `ChoiceTable` and `PositionBook` alone, which note it | `ChoiceTable`, `ChoiceLog`, `PositionBook` |
+| `ChoiceTable.read` counts a record as read in each branch the readers read it in | `RecordTimeReader.proposition`, `KnowledgeReader` |
 | What is taken as settled holds in each history of a side | [Whereabouts, 3](whereabouts.md#3-containment-at-an-instant) |
 | A search that stops, or confirms no placement, leaves the item without grounds | `HistorySide`, `TruthGrounds` |
 | What goes along with a mover | `PlaceContainment` |

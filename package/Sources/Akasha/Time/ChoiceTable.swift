@@ -11,6 +11,7 @@ struct ChoiceTable {
     // MARK: - Property
     /// The branch the table reads in, as `StageMap.branch`; `nil` in a world without branches.
     private(set) var branch: String?
+    private let canon: Canon
     private let table: PointTable
     private let map: StageMap
     /// By branch, then by the UTF-8 of the string, as JSON strings are equal by their code points.
@@ -33,54 +34,30 @@ struct ChoiceTable {
     /// The choices made for what no record names.
     private let log = ChoiceLog()
     
-    /// The choices the records read in `branch`, each once and with the branch it is read in, with the instants at
-    /// which an entity came to know or believe in each branch its lines there pass through, and those made so far.
+    /// The choices the records' constraints read (`recording(_:)`) that a history of `branch` turns on, each once and
+    /// with the branch it is read in: those read there, the instants at which an entity came to know or believe in each
+    /// branch its lines there pass through, and whether a stage took part in an event of the branch, one choice in
+    /// every branch and so read in this one.
     var choices: [(branch: String?, choice: Choice)] {
-        var choices: [Choice] = []
-        var comings: [(branch: String?, choice: Choice)] = []
-        for (text, node) in texts[branch] ?? [:] {
-            choices.append(.text(text, truth: node))
-        }
-        for (key, node) in keys[branch] ?? [:] {
-            choices.append(.initial(key, values: values[key] ?? key.values, node: node))
-        }
-        for (key, points) in positions[branch] ?? [:] {
-            choices += points.map { .position(key, at: $0.key, node: $0.value) }
-        }
-        for (entity, known) in knowings[branch] ?? [:] {
-            comings += known.flatMap { known in
-                instants(of: known.knowledge, by: entity).map { instant in
-                    let choice = Choice.knowing(entity: entity, knowledge: known.knowledge, instant: instant)
-                    
-                    return (branch: instant.branch, choice: choice)
-                }
-            }
-        }
-        for (entity, believed) in beliefs[branch] ?? [:] {
-            comings += believed.flatMap { believed in
-                instants(believing: believed.proposition, by: entity).map { instant in
-                    let choice = Choice.believing(
-                        entity: entity,
-                        proposition: believed.proposition,
-                        instant: instant
-                    )
-                    
-                    return (branch: instant.branch, choice: choice)
-                }
-            }
-        }
-        for (event, stages) in participations {
-            for (key, roles) in stages where presences[branch]?[key]?[event] != nil {
-                choices += roles.map { .participation(key, event: event, role: $0.key, truth: $0.value) }
-            }
-        }
-        for (key, events) in presences[branch] ?? [:] {
-            choices += events.map {
-                .presence(key, event: $0.key, instant: $0.value.instant, position: $0.value.position)
-            }
-        }
+        var passed: [String: Set<String?>] = [:]
         
-        return choices.map { (branch: branch, choice: $0) } + comings + log.made.filter { $0.branch == branch }
+        return log.recorded.compactMap { entry in
+            switch entry.choice {
+            case let .knowing(entity, _, _), let .believing(entity, _, _):
+                let branches = passed[entity] ?? Set(self.passed(by: entity).map(\.branch))
+                passed[entity] = branches
+                
+                return branches.contains(entry.branch) ? entry : nil
+                
+            case let .participation(_, event, _, _):
+                guard canon.record(event)?.event?.holds(in: branch) == true else { return nil }
+                
+                return (branch: branch, choice: entry.choice)
+                
+            case .text, .initial, .position, .presence:
+                return entry.branch == branch ? entry : nil
+            }
+        }
     }
     
     // MARK: - Initializer
@@ -95,13 +72,15 @@ struct ChoiceTable {
         var beliefs: [String?: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]]] = [:]
         var participations: [String: [StageKey: [CodePointString?: Int]]] = [:]
         var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
+        var passed: [String: [String?: Set<String?>]] = [:]
         for branch in map.branches {
             let read = Self.read(
                 canon: canon,
                 map: map.reading(in: branch),
                 table: table,
                 movers: movers,
-                participations: &participations
+                participations: &participations,
+                passed: &passed
             )
             texts[branch] = read.texts
             keys[branch] = read.keys
@@ -113,6 +92,7 @@ struct ChoiceTable {
         }
         
         self.branch = map.branches[0]
+        self.canon = canon
         self.table = table
         self.map = map
         self.texts = texts
@@ -137,6 +117,11 @@ struct ChoiceTable {
     /// What `read` gives, and the choices it reads, each with the branch it is read in, in the order first read.
     func noting<Result>(_ read: () -> Result) -> (result: Result, read: [(branch: String?, choice: Choice)]) {
         log.noting(read)
+    }
+    
+    /// What `read` gives, reading the records' constraints: the choices it reads are those the records read.
+    func recording<Result>(_ read: () -> Result) -> Result {
+        log.recording(read)
     }
     
     /// What `read` gives, the choices it reads that no record reads made for it alone.
@@ -440,15 +425,18 @@ struct ChoiceTable {
         return choice.nodes[0]
     }
     
-    /// The nodes of one branch, made from every record over the stages `map` reads in that branch, and the choices of
-    /// taking part, which every branch shares. A `knows` or `believes` without `entity` reads the choice of every
-    /// entity but those of `except`, and a `tells` or `uses` way that of the entity it is a way of.
+    /// The nodes of one branch, made from every record over the stages `map` reads there, and the choices of taking
+    /// part, which every branch shares. A position and a taking part get nodes only where a record is read in the
+    /// branch, as a proposition over a window reads each there is. A `knows` or `believes` without `entity` reads the
+    /// choice of every entity but those of `except`, a `tells` or `uses` way that of the entity it is a way of.
+    /// `passed` holds, by entity and branch, the branches its lines there pass through.
     private static func read(
         canon: Canon,
         map: StageMap,
         table: PointTable,
         movers: Set<String>,
-        participations: inout [String: [StageKey: [CodePointString?: Int]]]
+        participations: inout [String: [StageKey: [CodePointString?: Int]]],
+        passed: inout [String: [String?: Set<String?>]]
     ) -> (
         texts: [CodePointString: Int],
         keys: [FluentKey: Int],
@@ -512,7 +500,22 @@ struct ChoiceTable {
                 }
             }
         }
-        func noteProposition(_ proposition: Proposition) {
+        // The branches of `read`, and those the lines there of one of the entities pass through, as what one knows may
+        // have come to be known in any of them.
+        func branches(_ read: Set<String?>, passedBy knowers: [String]) -> Set<String?> {
+            guard read.count < map.branches.count else { return read }
+            
+            return knowers.reduce(into: read) { branches, knower in
+                for branch in read {
+                    let known = passed[knower]?[branch]
+                        ?? Set(map.reading(in: branch).readingsOnLines(of: knower).map(\.branch))
+                    passed[knower, default: [:]][branch] = known
+                    branches.formUnion(known)
+                }
+            }
+        }
+        // Reads a proposition that is read in each branch of `read`.
+        func noteProposition(_ proposition: Proposition, in read: Set<String?>) {
             switch proposition {
             case let .text(text, nil):
                 if texts[text] == nil {
@@ -522,10 +525,10 @@ struct ChoiceTable {
             case let .fluent(fluent, _, _):
                 noteFluent(fluent)
                 
-            case let .did(.some(entity), stage, event, role):
+            case let .did(.some(entity), stage, event, role) where read.contains(map.branch):
                 noteParticipation(entity: entity, stage: stage, event: event, role: role)
                 
-            case let .located(entity, stage, _, .anchor(anchor)):
+            case let .located(entity, stage, _, .anchor(anchor)) where read.contains(map.branch):
                 let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
                 for key in map.stages(meant: entity, stage: stage, at: nil) where positions[key]?[point] == nil {
                     positions[key, default: [:]][point] = table.makeNode()
@@ -545,7 +548,7 @@ struct ChoiceTable {
                     }
                 }
                 if case let .proposition(inner) = knowledge {
-                    noteProposition(inner)
+                    noteProposition(inner, in: branches(read, passedBy: knowers))
                 }
                 
             case let .believes(entity, _, that, _, except):
@@ -554,21 +557,25 @@ struct ChoiceTable {
                     noteBelief(entity: believer, proposition: that)
                 }
                 
-            case let .not(inner), let .holdsIn(_, inner):
-                noteProposition(inner)
+            case let .not(inner):
+                noteProposition(inner, in: read)
+                
+            case let .holdsIn(named, inner):
+                noteProposition(inner, in: [named])
                 
             default:
                 break
             }
         }
         for record in canon.records {
+            let read = Set(map.branches.filter(record.holds(in:)))
             if let statement = record.statement {
-                noteProposition(statement.holds)
+                noteProposition(statement.holds, in: read)
             }
             for use in record.event?.uses ?? [] {
                 noteKnowing(entity: use.entity, knowledge: use.knowledge)
                 if case let .proposition(proposition) = use.knowledge {
-                    noteProposition(proposition)
+                    noteProposition(proposition, in: branches(read, passedBy: [use.entity]))
                 }
             }
             for effect in record.event?.effects ?? [] {
@@ -582,7 +589,7 @@ struct ChoiceTable {
                     }
                     
                 case let .learns(_, _, .proposition(proposition), from, _, _, _):
-                    noteProposition(proposition)
+                    noteProposition(proposition, in: branches(read, passedBy: from.map { [$0.entity] } ?? []))
                     if let from {
                         noteKnowing(entity: from.entity, knowledge: .proposition(proposition))
                     }

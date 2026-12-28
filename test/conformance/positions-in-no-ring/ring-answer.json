@@ -28,22 +28,6 @@
         "day": 9
        }
       }
-     },
-     {
-      "of": {
-       "position": {
-        "at": {
-         "event": "ev_now",
-         "point": "start"
-        },
-        "entity": "yard",
-        "stage": "ev_rebuilt"
-       }
-      },
-      "values": [
-       "land",
-       null
-      ]
      }
     ],
     "true": [
@@ -68,19 +52,6 @@
        "earliest": null,
        "latest": null
       }
-     },
-     {
-      "of": {
-       "position": {
-        "at": {
-         "event": "ev_now",
-         "point": "start"
-        },
-        "entity": "yard",
-        "stage": "ev_rebuilt"
-       }
-      },
-      "values": []
      }
     ]
    }

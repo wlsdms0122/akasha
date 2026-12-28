@@ -1,0 +1,63 @@
+{
+ "items": [
+  {
+   "label": "bob lives at the bell",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 13,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "event": "ev_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_dies",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 13,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "event": "ev_dies",
+       "point": "start"
+      },
+      "values": {
+       "earliest": null,
+       "latest": {
+        "day": 13,
+        "hour": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

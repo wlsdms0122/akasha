@@ -52,6 +52,38 @@ struct ChoiceLogTests {
         #expect(node(of: "b", in: sut) == nil)
     }
     
+    @Test("what is read while recording is recorded, and what is read outside is not")
+    func recordsWhatRecordsRead() {
+        // Given
+        let sut = ChoiceLog()
+        sut.add(.text(CodePointString("made"), truth: 1), in: "br_a")
+        
+        // When
+        sut.recording {
+            sut.note(.text(CodePointString("read"), truth: 2), in: "br_b")
+        }
+        _ = sut.noting { sut.note(.text(CodePointString("asked"), truth: 3), in: "br_a") }
+        
+        // Then
+        #expect(sut.recorded.map(\.choice.nodes) == [[2]])
+        #expect(sut.recorded.map(\.branch) == ["br_b"])
+    }
+    
+    @Test("a reading does not note what a scope within it reads")
+    func dropsReadsOfScope() {
+        // Given
+        let sut = ChoiceLog()
+        
+        // When
+        let noted = sut.noting {
+            sut.note(.text(CodePointString("a"), truth: 1), in: nil)
+            sut.scoped { sut.note(.text(CodePointString("b"), truth: 2), in: nil) }
+        }
+        
+        // Then
+        #expect(noted.read.map(\.choice.nodes) == [[1]])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func node(of text: String, in log: ChoiceLog) -> Int? {

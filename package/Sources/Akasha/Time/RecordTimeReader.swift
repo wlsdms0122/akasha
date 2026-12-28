@@ -144,29 +144,9 @@ struct RecordTimeReader {
     
     /// The points and constraints of each record that has any, each read through the stops (`StageMap.reading(_:)`),
     /// with the readings the records put off and ask for themselves (`DeferredReadings.settle()`), and what closes the
-    /// others in the histories of them all.
+    /// others in the histories of them all. The choices read are those the records read (`ChoiceTable.choices`).
     func read(_ records: [CanonRecord]) -> [RecordTime] {
-        let read = records.compactMap { record in
-            deferred.reading(record: record.id) { self.read(form: record) }
-        }
-        let settled = deferred.settle()
-        let times = read.map { time in
-            RecordTime(
-                id: time.id,
-                constrainingValues: time.constrainingValues,
-                points: time.points,
-                constraints: (time.constraints + (settled[time.id] ?? [])).map(map.reading)
-            )
-        }
-        // The readings put off are left open in it, so that it rules out no more than the records do.
-        lazy var search = RelaxedSearch(nodeCount: table.count, records: times)
-        let closing = deferred.closing { [map, settled = self.settled] constraints in
-            let placed = settled.placements(of: constraints.flatMap(\.nodes))
-            
-            return search.rulesOut(constraints.map(map.reading) + placed)
-        }
-        
-        return times.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
+        choices.recording { times(of: records) }
     }
     
     /// The same records, closed in the histories of any of them, as a refusal reads some without the others.
@@ -374,7 +354,8 @@ struct RecordTimeReader {
     
     /// Where the position of the stage says where it is at the anchor, read in `branch`: the stage holds the instant,
     /// and no lasting stay of it does. Elsewhere nothing binds the node of the position. With what binds it there, as
-    /// the records may leave a position they read nothing of in a place that lies in the stage's own.
+    /// the records may leave a position they read nothing of in a place that lies in the stage's own, and a side may
+    /// read one in some of its cases alone.
     func givingPosition(of key: StageKey, at anchor: Anchor, in branch: String?) -> [TimeConstraint] {
         guard let stageReader = stageReaders[branch], let whereaboutsReader = whereaboutsReaders[branch] else {
             return [.unknown]
@@ -382,7 +363,7 @@ struct RecordTimeReader {
         
         let map = map.reading(in: branch)
         let node = table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
-        let binding = whereaboutsReader.positioning(key.entity, at: .anchor(anchor))
+        let binding = whereaboutsReader.positioning(of: key, at: .anchor(anchor))
         let unheld = stays.whereabouts(of: key, in: map).filter(\.isLasting).map { stay in
             stageReader.meaning(stay, of: key, isNegated: true).or(stay.outside(node))
         }
@@ -449,6 +430,31 @@ struct RecordTimeReader {
     }
     
     // MARK: - Private
+    /// Each record that has any points or constraints, as `read(_:)` gives it.
+    private func times(of records: [CanonRecord]) -> [RecordTime] {
+        let read = records.compactMap { record in
+            deferred.reading(record: record.id) { self.read(form: record) }
+        }
+        let settled = deferred.settle()
+        let times = read.map { time in
+            RecordTime(
+                id: time.id,
+                constrainingValues: time.constrainingValues,
+                points: time.points,
+                constraints: (time.constraints + (settled[time.id] ?? [])).map(map.reading)
+            )
+        }
+        // The readings put off are left open in it, so that it rules out no more than the records do.
+        lazy var search = RelaxedSearch(nodeCount: table.count, records: times)
+        let closing = deferred.closing { [map, settled = self.settled] constraints in
+            let placed = settled.placements(of: constraints.flatMap(\.nodes))
+            
+            return search.rulesOut(constraints.map(map.reading) + placed)
+        }
+        
+        return times.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
+    }
+    
     /// What binds the position of each of the places, at the anchor it is asked at.
     private func positioning(_ containers: [ContainerLog.Container]) -> [TimeConstraint] {
         containers.flatMap { container in

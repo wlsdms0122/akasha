@@ -131,7 +131,12 @@ struct EventPropositionReader {
         let named = role.map { role in
             choices.truth(of: choices.participation(of: key, at: event, role: role), isNegated: isNegated)
         }
-        guard !isNegated else { return DefinitionalForm(named.map { took.or($0) } ?? took) }
+        guard !isNegated else {
+            // To take part is to be there, so where it was then is read as well.
+            choices.note(presenceOf: key, at: event)
+            
+            return DefinitionalForm(named.map { took.or($0) } ?? took)
+        }
         
         let there = whereabouts.present(key, at: event, place: place)
         

@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "false": [],
+    "true": []
+   },
+   "label": "mira is at standing harbor E on day 10",
+   "truth": "open"
+  }
+ ]
+}
