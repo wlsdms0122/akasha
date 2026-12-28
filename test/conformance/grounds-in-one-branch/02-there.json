@@ -1,0 +1,92 @@
+{
+ "rationale": "said in there alone",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_mill",
+    "branches": [
+     "there"
+    ],
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bob",
+       "place": "mill",
+       "at": {
+        "event": "ev_chime",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_knows",
+    "branches": [
+     "there"
+    ],
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "bob",
+       "event": "ev_feast",
+       "at": {
+        "event": "ev_bell",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_believes",
+    "branches": [
+     "there"
+    ],
+    "holds": {
+     "not": {
+      "believes": {
+       "entity": "bob",
+       "that": {
+        "text": "the sea is red"
+       },
+       "at": {
+        "event": "ev_bell",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_cook",
+    "branches": [
+     "there"
+    ],
+    "holds": {
+     "not": {
+      "did": {
+       "entity": "bob",
+       "event": "ev_feast",
+       "role": "cook"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

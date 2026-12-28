@@ -1,0 +1,18 @@
+{
+ "branch": "here",
+ "grounds": true,
+ "items": [
+  {
+   "label": "bob lives at the bell",
+   "proposition": {
+    "exists": {
+     "entity": "bob",
+     "at": {
+      "event": "ev_bell",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}
