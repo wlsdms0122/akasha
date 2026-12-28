@@ -1,0 +1,179 @@
+{
+ "items": [
+  {
+   "label": "the cat knows that bob is in the inn",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "cat",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "inn",
+          "at": {
+           "event": "ev_bell",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 13,
+        "hour": 0
+       },
+       "latest": {
+        "day": 13,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "cat",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "inn",
+          "at": {
+           "event": "ev_bell",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "inn"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "cat",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "inn",
+          "at": {
+           "event": "ev_bell",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 13,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "cat",
+        "knows": {
+         "located": {
+          "entity": "bob",
+          "place": "inn",
+          "at": {
+           "event": "ev_bell",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "hut",
+       "inn",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "bob is in the inn",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "inn"
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "position": {
+        "at": {
+         "event": "ev_bell",
+         "point": "start"
+        },
+        "entity": "bob",
+        "stage": null
+       }
+      },
+      "values": [
+       "hut",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

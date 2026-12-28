@@ -1,0 +1,40 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "the cat knows that bob is in the inn",
+   "proposition": {
+    "knows": {
+     "entity": "cat",
+     "that": {
+      "located": {
+       "entity": "bob",
+       "place": "inn",
+       "at": {
+        "event": "ev_bell",
+        "point": "start"
+       }
+      }
+     },
+     "at": {
+      "event": "ev_bell",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "bob is in the inn",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "inn",
+     "at": {
+      "event": "ev_bell",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

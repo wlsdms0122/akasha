@@ -354,7 +354,8 @@ struct RecordTimeReader {
     
     /// Where the position of the stage says where it is at the anchor, read in `branch`: the stage holds the instant,
     /// and no lasting stay of it does. Elsewhere nothing binds the node of the position. With what binds it there, as
-    /// the records may leave a position they read nothing of in a place that lies in the stage's own.
+    /// the records may leave a position they read nothing of in a place that lies in the stage's own, and a side may
+    /// read one in some of its cases alone.
     func givingPosition(of key: StageKey, at anchor: Anchor, in branch: String?) -> [TimeConstraint] {
         guard let stageReader = stageReaders[branch], let whereaboutsReader = whereaboutsReaders[branch] else {
             return [.unknown]
@@ -362,7 +363,7 @@ struct RecordTimeReader {
         
         let map = map.reading(in: branch)
         let node = table.node(.event(anchor.event, anchor.point == .start ? .start : .end))
-        let binding = whereaboutsReader.positioning(key.entity, at: .anchor(anchor))
+        let binding = whereaboutsReader.positioning(of: key, at: .anchor(anchor))
         let unheld = stays.whereabouts(of: key, in: map).filter(\.isLasting).map { stay in
             stageReader.meaning(stay, of: key, isNegated: true).or(stay.outside(node))
         }
