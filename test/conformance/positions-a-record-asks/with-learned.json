@@ -1,0 +1,40 @@
+{
+ "rationale": "Ann learns the day after that the inn was not in the mill at noon.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_letter",
+    "summary": "Ann reads a letter.",
+    "time": {
+     "at": {
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "that": {
+       "not": {
+        "located": {
+         "entity": "inn",
+         "place": "mill",
+         "at": {
+          "event": "ev_now",
+          "point": "start"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

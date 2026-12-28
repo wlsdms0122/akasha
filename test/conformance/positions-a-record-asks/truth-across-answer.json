@@ -1,0 +1,129 @@
+{
+ "items": [
+  {
+   "label": "bob in the town",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bob",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "inn",
+       "mill",
+       "town"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "inn",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": []
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "mill",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": []
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "event": "ev_fall",
+       "point": "end"
+      },
+      "values": {
+       "earliest": null,
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "bob",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "inn",
+       "mill",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "inn",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "mill",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "mill",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "inn",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

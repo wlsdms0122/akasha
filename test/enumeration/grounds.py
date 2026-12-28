@@ -4,8 +4,9 @@ The places are those of `places.py`, with Bob, who may be at any that stands or 
 at no recorded time, and Bob may, so that some histories have them now and others do not. A place has a position where it
 stands and its parent does not, and Bob where he lives. Each position that the grounds of an open truth list has the
 values it has in the histories that have the proposition true and it a position, and in those that have it false, none
-where it has a position in none of these, and they are not the same. The positions of the one asked about and of the
-place it is asked to be in are listed where they differ.
+where it has a position in none of these, and they are not the same. The positions of the one asked about, of the place
+it is asked to be in, and of both in what the records say, by a statement or by one who learned it, are listed where
+they differ. Some are asked as what a cat knows, of whom nothing is recorded: it may know what is so, and may not.
 Each truth is asked twice in one question, in two orders, and answered alike."""
 
 import itertools
@@ -62,36 +63,47 @@ def check(akasha, random):
     told = random.choice(histories)
     facts = [(pair, lies(pair, told)) for pair in random.sample(pairs, random.choice([0, 1, 1, 2, 3]))]
     kept = [history for history in histories if all(lies(pair, history) == value for pair, value in facts)]
-    asked = random.sample(pairs, min(6, len(pairs)))
+    asked = [(pair, random.random() < 0.25) for pair in random.sample(pairs, min(6, len(pairs)))]
     asked += asked[::-1]
     shown = f"{parents} {lifes} {facts}"
 
-    records = [HOURS, person("bob"), event("ev_now", NOW)] + [place(name, parent) for name, parent in parents.items()]
+    records = [HOURS, person("ann"), person("bob"), person("cat"), event("ev_now", NOW)]
+    records += [place(name, parent) for name, parent in parents.items()]
     for name, spans in lifes.items():
         records += undated(name, spans) if name in unsure else lives(name, spans, 6)
     for index, (pair, value) in enumerate(facts):
         held = located(*pair, "ev_now")
-        records.append(statement(f"st_{index}", held if value else {"not": held}))
+        held = held if value else {"not": held}
+        if random.random() < 0.7:
+            records.append(statement(f"st_{index}", held))
+        else:
+            learned = {"kind": "learns", "entity": "ann", "that": held}
+            records.append(event(f"ev_learned_{index}", NOW + 1 + index, effects=[learned]))
     with akasha(records) as world:
         if world.refused:
             yield f"refused by {world.refused} in {shown}"
             return
-        items = [{"label": str(index), "proposition": located(*pair, "ev_now")} for index, pair in enumerate(asked)]
+        items = [{"label": str(index), "proposition": asking(*each)} for index, each in enumerate(asked)]
         answers = world.ask("truth", {"grounds": True, "items": items})["items"]
 
-    for index, (pair, answer) in enumerate(zip(asked, answers)):
-        wanted = truth({lies(pair, history) for history in kept})
+    named = {name for pair, _ in facts for name in pair}
+    for index, ((pair, is_known), answer) in enumerate(zip(asked, answers)):
+        sides = {side: [history for history in kept if lies(pair, history) == side] for side in (True, False)}
+        if is_known:
+            sides[False] = kept
+        wanted = truth({side for side, histories in sides.items() if histories})
+        said = f"{'the cat knows ' if is_known else ''}{pair[0]} in {pair[1]}"
         if answer["truth"] != wanted:
-            yield f"{pair[0]} in {pair[1]} is {answer['truth']}, not {wanted}, in {shown}"
+            yield f"{said} is {answer['truth']}, not {wanted}, in {shown}"
             continue
         if answer != {**answers[-1 - index], "label": answer["label"]}:
-            yield f"{pair[0]} in {pair[1]} is answered two ways in one question, in {shown}"
+            yield f"{said} is answered two ways in one question, in {shown}"
         if wanted != "open":
             continue
         if "grounds" not in answer:
-            yield f"{pair[0]} in {pair[1]} is open with no grounds, in {shown}"
+            yield f"{said} is open with no grounds, in {shown}"
             continue
-        values = {side: positions(kept, side, lambda history: lies(pair, history)) for side in (True, False)}
+        values = {side: positions(histories) for side, histories in sides.items()}
         for side, found in values.items():
             other = values[not side]
             listed = {name: found.get(name, []) for name in {**found, **other} if found.get(name) != other.get(name)}
@@ -100,9 +112,9 @@ def check(akasha, random):
                 # When an undated life begins or ends, and which stage is meant, may differ on the two sides too.
                 if "position" in entry["of"]:
                     given[entry["of"]["position"]["entity"]] = entry["values"]
-            is_told = all(name in given or name not in listed for name in pair)
+            is_told = all(name in given or name not in listed for name in {*pair, *named})
             if not is_told or any(listed.get(name) != held for name, held in given.items()):
-                yield f"{pair[0]} in {pair[1]} is {side} by {given}, not {listed}, in {shown}"
+                yield f"{said} is {side} by {given}, not {listed}, in {shown}"
 
 
 def undated(entity, spans):
@@ -123,13 +135,17 @@ def undated(entity, spans):
     return records
 
 
-def positions(histories, side, holds):
-    """The positions each one has in the histories where the proposition has the truth; none for one that has none."""
+def asking(pair, is_known):
+    held = located(*pair, "ev_now")
+    return {"knows": {"entity": "cat", "that": held, "at": "ev_now"}} if is_known else held
+
+
+def positions(histories):
+    """The positions each one has in the histories; none for one that has none."""
     held = {}
-    for up, at in histories:
-        if holds((up, at)) == side:
-            for name, position in at.items():
-                held.setdefault(name, set()).add(position)
+    for _, at in histories:
+        for name, position in at.items():
+            held.setdefault(name, set()).add(position)
     return {name: in_order(found) for name, found in held.items()}
 
 

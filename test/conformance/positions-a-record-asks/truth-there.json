@@ -1,0 +1,19 @@
+{
+ "branch": "h0",
+ "grounds": true,
+ "items": [
+  {
+   "label": "bob in the town",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "town",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}
