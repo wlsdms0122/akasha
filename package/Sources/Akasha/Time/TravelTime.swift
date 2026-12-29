@@ -52,21 +52,42 @@ struct TravelTime {
         containment.contains(place, other) || containment.contains(other, place)
     }
     
-    /// Whether a general route that takes time may bound a trip between the two places, either way, in some history of
-    /// the branch read in: one place of it may contain the one then, and its other the other.
-    func mayBound(_ place: String, _ other: String) -> Bool {
-        let (left, right) = (
-            Set([place] + containment.possibleContainers(of: place)),
-            Set([other] + containment.possibleContainers(of: other))
-        )
+    /// The furthest an instant may lie from a stay at `place` and be too near for a trip without a means between that
+    /// and `other`, in some history of the branch read in: the most of the routes that take time and may bound the
+    /// trip, one place of each containing the one then and its other the other. Of each no more than one that leads on
+    /// the trip wherever it bounds it, and of all no more than one that leads on it in every history. `nil` where none
+    /// may bound it.
+    func longestReach(from place: String, to other: String) -> Bound? {
+        let general = routes.indices.filter { routes[$0].holds(in: branch) && routes[$0].means == nil }
+        func joining(_ left: [String], _ right: [String]) -> [Int] {
+            general.filter { index in
+                let ends = routes[index].places
+                
+                return left.contains(ends[0]) && right.contains(ends[1])
+                    || left.contains(ends[1]) && right.contains(ends[0])
+            }
+        }
+        // A route with a period may not be taken, and says nothing of the others then.
+        func capped(_ most: Bound, _ left: [String], _ right: [String]) -> Bound {
+            joining(left, right).filter { routes[$0].period == nil }.map { reach(of: leasts[$0]) }.reduce(most) {
+                $1.isTighter(than: $0) ? $1 : $0
+            }
+        }
+        let reaches = joining(
+            [place] + containment.possibleContainers(of: place),
+            [other] + containment.possibleContainers(of: other)
+        ).filter { !takesNoTime($0) }.map { index in
+            let ends = routes[index].places.map { [$0] + containment.fixedContainers(of: $0) }
+            
+            return capped(reach(of: leasts[index]), ends[0], ends[1])
+        }
         
-        return routes.indices.contains { index in
-            guard routes[index].holds(in: branch), routes[index].means == nil, !takesNoTime(index) else { return false }
-            
-            let ends = routes[index].places
-            
-            return left.contains(ends[0]) && right.contains(ends[1])
-                || left.contains(ends[1]) && right.contains(ends[0])
+        return reaches.max { $0.isTighter(than: $1) }.map { most in
+            capped(
+                most,
+                [place] + containment.containersWhileExisting(of: place),
+                [other] + containment.fixedContainers(of: other)
+            )
         }
     }
     

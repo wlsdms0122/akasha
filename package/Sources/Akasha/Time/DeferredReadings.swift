@@ -18,14 +18,12 @@ final class DeferredReadings {
     private var keepings: [LooseKeeping] = []
     /// The names of `keepings`.
     private var keepingNames: Set<[String?]> = []
-    /// By branch, place and instant, the loose places kept out of the place then in some history of the records. Kept
-    /// past a scope, as `mayMeet`: it is said of the records alone, and no two nodes have one number.
-    private var keptFrom: [[String?]: Set<String>] = [:]
     /// By branch, loose place, instant and entity, the numbers of those of the entity among the first `count` of
     /// `keepings` that may keep the loose place out then, one for each place it is kept out of.
     private var ways: [[String?]: (count: Int, numbers: [Int])] = [:]
-    /// By two instants, whether they are one in some history of the records.
-    private var mayMeet: [[Int]: Bool] = [:]
+    /// By constraint, whether some history of the records meets it. Kept past a scope: it is said of the records alone,
+    /// and no two nodes have one number.
+    private var mayHold: [TimeConstraint: Bool] = [:]
     /// By record, branch, loose place, place and instant, where the loose place is kept out of the place then.
     private var kept: [[String?]: TimeConstraint] = [:]
     /// By record, what the readings in `kept` define.
@@ -100,14 +98,24 @@ final class DeferredReadings {
         of entity: String,
         at node: Int,
         in branch: String?,
-        _ keeping: () -> (loose: Set<String>, read: (String, Int, TruthDefinitions) -> TimeConstraint)
+        _ keeping: () -> (
+            loose: Set<String>,
+            mayKeep: (String, Int) -> TimeConstraint,
+            read: (String, Int, TruthDefinitions) -> TimeConstraint
+        )
     ) {
         guard keepingNames.insert([branch, place, entity, String(node)]).inserted else { return }
         
-        let (loose, read) = keeping()
-        keepings.append(
-            LooseKeeping(place: place, entity: entity, node: node, branch: branch, loose: loose, read: read)
-        )
+        let (loose, mayKeep, read) = keeping()
+        keepings.append(LooseKeeping(
+            place: place,
+            entity: entity,
+            node: node,
+            branch: branch,
+            loose: loose,
+            mayKeep: mayKeep,
+            read: read
+        ))
     }
     
     /// Where what `read` gives for a position in the loose place `loose` holds in `branch`, through a truth node, one
@@ -440,8 +448,8 @@ final class DeferredReadings {
                 let place = keepings[number].place
                 guard
                     !places.contains(place),
-                    mayMeet(reading.instant, keepings[number].node),
-                    loose(keptBy: number, at: reading.instant).contains(reading.place)
+                    mayHold(keepings[number].mayKeep(reading.place, reading.instant)),
+                    mayHold(Self.isSame(reading.instant, keepings[number].node))
                 else {
                     continue
                 }
@@ -456,47 +464,18 @@ final class DeferredReadings {
         return known.numbers
     }
     
-    /// The loose places kept out of the place of the numbered one of `keepings` at `instant` in some history of the
-    /// records.
-    private func loose(keptBy number: Int, at instant: Int) -> Set<String> {
-        let keeping = keepings[number]
-        guard isWhole, let isRuledOut else { return keeping.loose }
+    /// Whether some history of the records meets the constraint.
+    private func mayHold(_ constraint: @autoclosure () -> TimeConstraint) -> Bool {
+        guard isWhole, let isRuledOut else { return true }
         
-        let name = [keeping.branch, keeping.place, String(instant)]
-        if let known = keptFrom[name] {
-            return known
-        }
-        
-        var result: Set<String> = []
+        var result = true
         apart {
-            scoped(isExhaustive: false) {
-                let definitions = TruthDefinitions(table: table)
-                // Those with one stay between them are kept out alike.
-                var known: [TimeConstraint: Bool] = [:]
-                for loose in keeping.loose.sorted() {
-                    let condition = keeping.read(loose, instant, definitions)
-                    let isKept = known[condition] ?? !isRuledOut(definitions.constraints + [condition])
-                    known[condition] = isKept
-                    if isKept {
-                        result.insert(loose)
-                    }
-                }
-            }
+            let constraint = constraint()
+            result = mayHold[constraint] ?? !isRuledOut([constraint])
+            mayHold[constraint] = result
         }
-        keptFrom[name] = result
         
         return result
-    }
-    
-    /// Whether the two nodes are one instant in some history of the records.
-    private func mayMeet(_ node: Int, _ other: Int) -> Bool {
-        guard node != other, isWhole, let isRuledOut else { return true }
-        
-        let name = [node, other].sorted()
-        let mayMeet = mayMeet[name] ?? !isRuledOut([Self.isSame(node, other)])
-        self.mayMeet[name] = mayMeet
-        
-        return mayMeet
     }
     
     /// The definitions the readings of a record in a branch share.

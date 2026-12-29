@@ -161,6 +161,14 @@ struct PlaceContainment {
         return chain.firstIndex(where: movers.contains).map { Array(chain[...$0]) } ?? chain
     }
     
+    /// The places that contain `place` other than itself at every instant of every history at which it exists: of a
+    /// mortal one, the place its `within` names too, which always exists.
+    func containersWhileExisting(of place: String) -> [String] {
+        guard mortal.contains(place), let parent = parents[place] else { return fixedContainers(of: place) }
+        
+        return [parent] + fixedContainers(of: parent)
+    }
+    
     /// The places that contain `place` other than itself at some instant of some history: those on its `within`
     /// chain, and past each mover on it the places of the mover's stays and what may contain them in turn. Past a
     /// free mover, whose position may lie anywhere, every other place.
