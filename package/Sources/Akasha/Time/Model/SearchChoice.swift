@@ -24,6 +24,13 @@ struct SearchChoice: Equatable {
         return SearchChoice(known.disjuncts.map(\.certain), isDefinition: known.isDefinition)
     }
     
+    /// The constraint it is the choice of, which defines the nodes its first child reads where it is a definition.
+    var constraint: TimeConstraint {
+        let defined = isDefinition ? Set(disjuncts[0].nodes).subtracting([0]).sorted() : []
+        
+        return TimeConstraint(formula: .disjunction(disjuncts), defined: defined)
+    }
+    
     // MARK: - Initializer
     init(_ disjuncts: [TimeFormula], isDefinition: Bool) {
         self.disjuncts = disjuncts
