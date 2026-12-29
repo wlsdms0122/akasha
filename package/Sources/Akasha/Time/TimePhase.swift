@@ -357,7 +357,12 @@ struct TimePhase {
         
         return ResourceLimits.current.disregarding(where: { _ in true }) {
             branches.sorted().map { branch in
-                TimeNetwork(nodeCount: table.count, constraints: records.flatMap { $0.closed(in: branch) })
+                let invariants = leftOut(of: records).flatMap { $0.invariants(in: branch) }
+                
+                return TimeNetwork(
+                    nodeCount: table.count,
+                    constraints: records.flatMap { $0.closed(in: branch) } + invariants
+                )
             }
         }
     }
@@ -367,7 +372,17 @@ struct TimePhase {
         ResourceLimits.$current.withValue(limits) { networks.contains { !$0.hasHistory } }
     }
     
+    /// The network of some of the records' constraints, with the invariants of the others.
     private func network(of records: [RecordTime]) -> TimeNetwork {
-        TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.closed))
+        let invariants = leftOut(of: records).flatMap(\.invariants)
+        
+        return TimeNetwork(nodeCount: table.count, constraints: records.flatMap(\.closed) + invariants)
+    }
+    
+    /// The records not among `records`.
+    private func leftOut(of records: [RecordTime]) -> [RecordTime] {
+        let ids = Set(records.map(\.id))
+        
+        return self.records.filter { !ids.contains($0.id) }
     }
 }
