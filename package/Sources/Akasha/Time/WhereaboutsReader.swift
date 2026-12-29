@@ -642,8 +642,33 @@ struct WhereaboutsReader {
             let meant = stageReader.meaning(key, by: pick, at: point.node)
             result = result.or(TimeConstraint(point.atoms + meant).and(body))
         }
+        if entity != place {
+            result = result.and(valued(entity, stage: stage, place: place, within: reader, isNegated: isNegated))
+        }
         
         return DefinitionalForm(result.and(agreement), definitions: reader.definitions.constraints)
+    }
+    
+    /// Holds where the value of `located` at the reader's instant, one node for every reading of it
+    /// (`PositionBook.value(ofLocated:stage:at:when:in:)`), is `true`, or, negated, `false`, so that a search tells two
+    /// readings apart without trying the ways of either. What is in `place` is in the places that contain it at every
+    /// instant (`PlaceContainment.fixedContainers(of:)`), whatever else moves. Always in a world without movers, where
+    /// each reading comes to the position itself.
+    private func valued(
+        _ entity: String,
+        stage: String?,
+        place: String,
+        within reader: ContainmentReader,
+        isNegated: Bool
+    ) -> TimeConstraint {
+        guard !containment.movers.isEmpty else { return .always }
+        
+        let places = [place] + (isNegated ? [] : containment.fixedContainers(of: place))
+        let values = places.map { place in
+            book.value(ofLocated: entity, stage: stage, at: place, when: reader.node, in: branch)
+        }
+        
+        return reader.definitions.truth(of: values, isNegated: isNegated)
     }
     
     /// Where the loose or mortal place `place` is in `parent`, the one its `within` names: where both exist. Where its

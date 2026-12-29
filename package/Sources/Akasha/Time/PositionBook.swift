@@ -6,8 +6,8 @@
 /// The positions of the stages whose position may decide `located`, which every reading reads: one node for each stage
 /// and instant, the one `ChoiceTable` keeps at an anchor, where it agrees with each other position of the stage, as a
 /// history fixes one position at an instant, the rules that bind every position of a stage, read before or after
-/// them, and where each position it makes lies in every history. A class, as every reading shares it; a search drops
-/// the entries and rules it makes (`scoped(_:)`).
+/// them, and where each position it makes lies in every history. Beside them one node for each value of `located` read,
+/// as a history gives it one. A class, as every reading shares it; a search drops what it makes (`scoped(_:)`).
 final class PositionBook {
     // MARK: - Property
     /// A position read: its instant, the anchor or the event taken part in whose choice it is, where it agrees with
@@ -33,6 +33,8 @@ final class PositionBook {
     private var allowed: [(position: Int, constraint: TimeConstraint)]?
     /// By branch and place, the nodes of its rank at the instants read so far, each where it agrees with those before.
     private var ranks: [String?: [String: [(instant: Int, rank: Int, agreement: [TimeConstraint])]]] = [:]
+    /// By branch, entity, the stage its reference names, place and instant, the node of the value of `located`.
+    private var located: [[String?]: Int] = [:]
     
     // MARK: - Initializer
     init(choices: ChoiceTable, table: PointTable, containment: PlaceContainment) {
@@ -125,6 +127,22 @@ final class PositionBook {
         return (node: rank, agreement: agreement)
     }
     
+    /// The node of the value in `branch` of `located` of the reference at `place` at the instant `node`: true where it
+    /// is `true` and false where it is `false`, whichever reading says so.
+    func value(
+        ofLocated entity: String,
+        stage: String?,
+        at place: String,
+        when node: Int,
+        in branch: String?
+    ) -> Int {
+        let name = [branch, entity, stage, place, String(node)]
+        let value = located[name] ?? table.makeNode()
+        located[name] = value
+        
+        return value
+    }
+    
     /// Makes `rule` bind every position of the stage in `branch` where a truth node of its own is true: a position
     /// read later meets it there. The constraints that the node is true and that the positions
     /// read so far meet the rule, with the definitions that reads; none for a stage whose position decides nothing
@@ -151,14 +169,15 @@ final class PositionBook {
         return result.constraints
     }
     
-    /// What `read` gives, the positions and ranks it reads and the rules it makes made for it alone: the book keeps
-    /// those made before.
+    /// What `read` gives, the positions, ranks and values it reads and the rules it makes made for it alone: the book
+    /// keeps those made before.
     func scoped<Result>(_ read: () throws -> Result) rethrows -> Result {
-        let outer = (read: self.read, rules: rules, ranks: ranks)
+        let outer = (read: self.read, rules: rules, ranks: ranks, located: located)
         defer {
             self.read = outer.read
             rules = outer.rules
             ranks = outer.ranks
+            located = outer.located
         }
         
         return try read()

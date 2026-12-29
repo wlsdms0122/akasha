@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "inn",
+   "proposition": {
+    "located": {
+     "entity": "pr_bo",
+     "place": "pl_inn",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "field",
+   "proposition": {
+    "located": {
+     "entity": "pr_bo",
+     "place": "pl_field",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "city",
+   "proposition": {
+    "located": {
+     "entity": "pr_bo",
+     "place": "pl_city",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

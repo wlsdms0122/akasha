@@ -46,6 +46,19 @@ final class TruthDefinitions {
         return ChoiceTable.truth(of: node, isNegated: false)
     }
     
+    /// A node of its own that stands for every one of `nodes`, which other readings may read too, being true, or,
+    /// negated, false. It defines them beside itself, as they stand for no choice of a history either.
+    func truth(of nodes: [Int], isNegated: Bool) -> TimeConstraint {
+        let node = table.makeNode()
+        let values = nodes.reduce(TimeConstraint.always) { result, value in
+            result.and(ChoiceTable.truth(of: value, isNegated: isNegated))
+        }
+        let formula = ChoiceTable.truth(of: node, isNegated: true).or(values).formula
+        definitions.append(TimeConstraint(formula: formula, defined: [node] + nodes))
+        
+        return ChoiceTable.truth(of: node, isNegated: false)
+    }
+    
     /// The node named `name`, made the first time it is read and standing for what `constraint` gives. The constraint
     /// is read once the reading in progress is done, so a reading of it that comes back to the node reads the node, and
     /// the readings a node leads to are read one after another, never inside each other.

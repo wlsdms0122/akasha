@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "inn",
+   "truth": "true"
+  },
+  {
+   "label": "field",
+   "truth": "open"
+  },
+  {
+   "label": "city",
+   "truth": "false"
+  }
+ ]
+}
