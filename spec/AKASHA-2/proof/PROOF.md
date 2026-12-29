@@ -7,7 +7,7 @@ This page proves what [AKASHA-2](../SPEC.md) claims of every proposition, truth 
 - `p`, `q` are propositions, `x` an entity, `t` an instant. `h` is a history, and `h(p)` the value `p` has in it, `true` or `false`. In a world with branches all is read in one branch.
 - `H` is the set of the histories the records allow. The world allows at least one, so `H` is not empty.
 - `V(p)` is the set of the values `h(p)` over `H`.
-- `P(a)` is the personal time of a change `a` of `x`, read along the line of the stage of `x` in question ([AKASHA-8](../../AKASHA-8/SPEC.md#personal-time)), and `P(t)` that of the stage at the instant `t`.
+- `P(a)` is the personal time of a change `a` of `x`, in the stage it counts in, one of the past of the stage of `x` in question ([AKASHA-8](../../AKASHA-8/SPEC.md#personal-time)), and `P(t)` that of the stage at the instant `t`.
 
 ## 1. Sameness of propositions is an equivalence, and two that are the same have one value in every history
 
@@ -53,7 +53,7 @@ Let `C` be the time constraints of the world and `D` a part of them. Let `H(D)` 
 
 Of [Claims](../SPEC.md#claims): the two readings the section gives, when an entity holds a claim and when it believes a proposition, agree.
 
-Fix a history, an entity `x`, a proposition `p`, and an instant `t` at which a stage of `x` is read. The **starts** are the ends of the events with a `believes` effect of `x` without `ends` whose claim is the same as `p`. The **stops** are the ends of the events with such an effect with `ends`, and the lapses of such effects that happen ([AKASHA-5](../../AKASHA-5/SPEC.md#lapses)). Only those on the line of the stage count.
+Fix a history, an entity `x`, a proposition `p`, and an instant `t` at which a stage of `x` is read. The **starts** are the ends of the events with a `believes` effect of `x` without `ends` whose claim is the same as `p`. The **stops** are the ends of the events with such an effect with `ends`, and the lapses of such effects that happen ([AKASHA-5](../../AKASHA-5/SPEC.md#lapses)). Only those in the past of the stage count. Which stops give a claim up in some history, as `claims` lists them ([AKASHA-6](../../AKASHA-6/SPEC.md)), is asked of the whole line.
 
 By the section `x` **holds** the claim of a start `a` at `t` exactly when `P(a) <= P(t)` and no stop `b` has `P(a) <= P(b) <= P(t)`: the first stop that is no earlier than the claim gives it up, one at the same instant among them.
 

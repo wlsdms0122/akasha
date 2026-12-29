@@ -34,7 +34,9 @@ Of [Personal time](../SPEC.md#personal-time) and of [Alternatives considered](..
 
 A value for the start of *a* keeps every instant of every stage it is `from` at or before it exactly where it is no less than each of the values at their stops, by 1. The least such value is the greatest of them. ∎
 
-In a world of one course the same goes for what an event outside a stage gives it. Where a `from` names the stop, a reference after it reads the value at the stop, and one before the start reads less than the value at the start. A lapse is not held to this. It lies at the personal time of its effect's start grown by what `lasts` gives, which may be past the stop ([AKASHA-5](../../AKASHA-5/SPEC.md#lapses)).
+So a change at an instant that a stage which continues *s* holds is never before an instant *s* holds. The two may share a personal time, where nothing is lived between, the one at the stop and the other at the start. *s* reads its past alone, so there too the later stage's change does not count for it ([the past of a stage](../SPEC.md#stages-and-personal-time)). An event before the start of the later stage may name that stage, and its personal time, run back from the start, may lie before instants *s* holds. That *s* does not read it follows from the past alone and not from the order.
+
+In a world of one course what an event outside *s* gives *s* lies no later either. Where a `from` names the stop, a reference after it reads the value at the stop, and one before the start reads less than the value at the start. A lapse is not held to this. It lies at the personal time of its effect's start grown by what `lasts` gives, which may be past the stop ([AKASHA-5](../../AKASHA-5/SPEC.md#lapses)).
 
 ## 3. Two stops of an entity in one event belong to two stages
 
