@@ -93,11 +93,19 @@ A component may have been projected onto the nodes its choices and its atoms but
 
 ## 7. Components, folding and projection
 
-**Claim.** `TimeNetwork` searches each component on its own, and an answer over all is `empty` where one is, and `found` where each is. Constraints added to a network are searched over the components they read alone. Both give what one search of all constraints would.
+**Claim.** `TimeNetwork` searches each component on its own, and an answer over all is `empty` where one is, and `found` where each is. Constraints added to a network are searched over the components they read alone. Definitions that nothing reads are left out. Each gives what one search of all constraints would.
 
 **Proof.** An atom joins the nodes it reads, and a choice those any of its atoms reads, node 0 left out. That the placements are then the product of the components' is proven beside the spec on [points in world time](../../spec/AKASHA-8/proof/PROOF.md#6-the-histories-are-the-product-of-the-components).
 
-Before joining, `ConstraintFold` takes an atom that the bounds outside every choice entail as true and one they rule out as false. Each such atom has that one value in every placement that meets the atoms outside the choices, so the placements stay the same. The bounds of parts that share node 0 alone add up over node 0, as a path from one to another passes it.
+Before joining, `ConstraintFold` takes an atom that the bounds outside every choice entail as true and one they rule out as false. Each such atom has that one value in every placement that meets the atoms outside the choices, so the placements stay the same. Where every child of a choice is so ruled out there is none, and nothing is searched. The bounds of parts that share node 0 alone add up over node 0, as a path from one to another passes it.
+
+*What nothing reads.* `DefinitionSweep` leaves constraints out before a component is made of them, and again of what folding leaves. Call a node free where a constraint defines it and no component already made holds it. A constraint is **idle** where differences that read a free node, and otherwise free nodes and node 0 alone, make it hold: those of a definition's first child, or all of one that makes no choice. Two free nodes are of one **group** where such differences of one constraint read both. A group is left out, with its idle constraints, where the differences of all of them have a placement together, and no constraint kept reads a node of it. Constraints that are not idle are kept, and so is each group whose differences have no placement together, as ranks that go round in a ring have none.
+
+Every placement that meets all constraints meets those kept. Now take one that meets those kept. None of them reads a node of a group left out, so the nodes of these may be given other values. Two groups share no node but node 0, so give each the values of a placement of its own differences. Each constraint left out then holds by its differences, whatever its other children read. So the placements are the same on every node that is not left out, and one is left exactly where one was before. An `unknown` in a child of what is left out counts for nothing, as the constraint holds without that child.
+
+Whether the differences of a group have a placement is read from the shortest paths over them, which settle within as many rounds as there are nodes exactly where no cycle is below zero (Bellman, "On a routing problem", 1958). Each strict bound takes one infinitesimal off, so a cycle of 0 with a strict bound on it is below zero.
+
+Constraints added later may read a node left out. The network keeps what it left out (`UnreadDefinitions`), and each group they read a node of, and each group read by one so taken up, is added with them and swept with them. So what is searched is always all the constraints with groups left out that nothing in it reads. What folding made of a constraint before it was left out stands, as the atoms it was folded by are in the network, or in a group left out whose nodes it no longer reads.
 
 A component is projected onto the nodes its choices and its atoms but differences read, and those the added constraints read. By claim 1 a placement of these extends to the rest, and what is added reads none of the rest. ∎
 
@@ -161,6 +169,7 @@ The set is made by a deletion filter (Chinneck and Dravnieks, "Locating minimal 
 | A step a network holds never moves back; one that may is a disjunction | `GranuleStep`, `TimeFormula`; [Granules](granules.md) |
 | A `Periodicity` moves every start and every step's image onto one alike | `Periodicity`, `PeriodicityTests` |
 | An atom that reads a defined node reads defined nodes and node 0 alone, and the first child of a definition reads the nodes it defines alone | `TruthDefinitions`, `PositionBook`, `DefinitionSearchTests` |
+| What is left out of a network is found by each node it defines | `UnreadDefinitions`, `DefinitionSweepTests` |
 | The branches a bound is derived from are carried with it | `DistanceMatrix`, `LinearRelaxation`, `ConflictLevelsTests` |
 | A check of a choice names every bound it reads | `ChoiceAgenda`, `ChoiceAgendaTests` |
 | The simplex is exact over the rationals | `GeneralSimplex`, `Rational`, `BigInteger` |
