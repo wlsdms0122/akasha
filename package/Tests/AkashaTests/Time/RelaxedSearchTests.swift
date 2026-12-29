@@ -144,6 +144,11 @@ struct RelaxedSearchTests {
     // MARK: - Public
     // MARK: - Private
     private static func record(_ id: String, _ constraints: [TimeConstraint]) -> RecordTime {
-        RecordTime(id: id, constrainingValues: JSONObject(distinct: []), points: [], constraints: constraints)
+        RecordTime(
+            id: id,
+            constrainingValues: JSONObject(distinct: []),
+            points: [],
+            constraints: constraints.map { BranchedConstraint($0) }
+        )
     }
 }

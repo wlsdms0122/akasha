@@ -155,7 +155,9 @@ struct RecordTimeReader {
     func closing(_ records: [RecordTime]) -> [RecordTime] {
         let closing = deferred.closing(isWhole: false)
         
-        return records.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
+        return records.map { record in
+            record.closed(by: (closing[record.id] ?? []).map { $0.map(map.reading) })
+        }
     }
     
     /// The constraints of the readings put off that what is read in the scope asks for, and every other closed, to
@@ -438,14 +440,7 @@ struct RecordTimeReader {
             deferred.reading(record: record.id) { self.read(form: record) }
         }
         let settled = deferred.settle()
-        let times = read.map { time in
-            RecordTime(
-                id: time.id,
-                constrainingValues: time.constrainingValues,
-                points: time.points,
-                constraints: (time.constraints + (settled[time.id] ?? [])).map(map.reading)
-            )
-        }
+        let times = read.map { $0.adding(settled[$0.id] ?? [], reading: map.reading) }
         // The readings put off are left open in it, so that it rules out no more than the records do.
         lazy var search = RelaxedSearch(nodeCount: table.count, records: times)
         let closing = deferred.closing { [map, settled = self.settled] constraints in
@@ -454,7 +449,9 @@ struct RecordTimeReader {
             return search.rulesOut(constraints.map(map.reading) + placed)
         }
         
-        return times.map { $0.closed(by: (closing[$0.id] ?? []).map(map.reading)) }
+        return times.map { time in
+            time.closed(by: (closing[time.id] ?? []).map { $0.map(map.reading) })
+        }
     }
     
     /// What binds the position of each of the places, at the anchor it is asked at.
@@ -636,7 +633,7 @@ struct RecordTimeReader {
                 id: record.id,
                 constrainingValues: constrainingValues(record, fields: ["first", "every", "until"]),
                 points: [.recurrence(record.id)],
-                constraints: recurrences.constraints(of: record.id)
+                constraints: recurrences.constraints(of: record.id).map { BranchedConstraint($0) }
             )
             
         default:
@@ -701,28 +698,33 @@ struct RecordTimeReader {
         }
         // The stage reader of any branch reads an event's stage constraints in every branch the event holds in.
         constraints += stageReaders[branches[0]]?.constraints(of: event, id: record.id) ?? []
+        var read = constraints.map { BranchedConstraint($0) }
         for branch in branches where event.holds(in: branch) {
             guard let knowledgeReader = knowledgeReader(in: branch) else { continue }
             
-            constraints += knowledgeReader.constraints(of: event, id: record.id)
+            read += knowledgeReader.constraints(of: event, id: record.id).map { BranchedConstraint($0, in: branch) }
             for proposition in knowledgeReader.asserted(by: event) {
-                constraints += self.proposition(proposition, isNegated: false, in: branch)
+                read += asserting(proposition, in: branch)
             }
         }
         // The lasting stays the event may begin or end lie between their bounds in each branch it holds in, and a move
         // of a place leaves no cycle there.
         for branch in branches where event.holds(in: branch) {
-            constraints += whereaboutsReaders[branch]?.bounds(at: record.id) ?? []
-            constraints += whereaboutsReaders[branch]?.cycles(at: record.id) ?? []
+            guard let reader = whereaboutsReaders[branch] else { continue }
+            
+            read += (reader.bounds(at: record.id) + reader.cycles(at: record.id)).map { constraint in
+                BranchedConstraint(constraint, in: branch)
+            }
         }
         // Each position the records read at the event lies at a place that exists at its instant, or somewhere no
         // record names, in each branch, read or not: a reading that makes a position of its own meets it in the book.
         for branch in branches {
             guard let stageReader = stageReaders[branch] else { continue }
             
-            constraints += choices.reading(in: branch).positions(at: record.id)
+            read += choices.reading(in: branch).positions(at: record.id)
                 .map { stageReader.allowing($0.position, at: $0.instant) }
                 .filter { !$0.isAlways }
+                .map { BranchedConstraint($0, in: branch) }
         }
         
         return RecordTime(
@@ -732,7 +734,7 @@ struct RecordTimeReader {
                 fields: ["time", "duration", "end", "occurrence_of", "place"]
             ),
             points: points,
-            constraints: constraints
+            constraints: read
         )
     }
     
@@ -765,7 +767,7 @@ struct RecordTimeReader {
             id: record.id,
             constrainingValues: constrainingValues(record, fields: ["start"]),
             points: points,
-            constraints: constraints
+            constraints: constraints.map { BranchedConstraint($0) }
         )
     }
     
@@ -776,9 +778,29 @@ struct RecordTimeReader {
             constrainingValues: constrainingValues(record, fields: ["holds"]),
             points: points(of: statement.holds),
             constraints: branches.filter { statement.holds(in: $0) }.flatMap { branch in
-                proposition(statement.holds, isNegated: false, in: branch)
+                asserting(statement.holds, in: branch)
             }
         )
+    }
+    
+    /// The constraints of a proposition a record of `branch` says is true, each in the branch it is read in: under an
+    /// `in`, itself or the `not` of one, that is the branch it names.
+    private func asserting(_ proposition: Proposition, in branch: String?) -> [BranchedConstraint] {
+        var read = (proposition: proposition, branch: branch)
+        while true {
+            switch read.proposition {
+            case let .not(inner):
+                read.proposition = inner
+                
+            case let .holdsIn(named, inner):
+                read = (proposition: inner, branch: named)
+                
+            default:
+                return self.proposition(proposition, isNegated: false, in: branch).map { constraint in
+                    BranchedConstraint(constraint, in: read.branch)
+                }
+            }
+        }
     }
     
     private func holding(_ node: Int, in windows: [PointWindow], isNegated: Bool) -> [TimeConstraint] {
