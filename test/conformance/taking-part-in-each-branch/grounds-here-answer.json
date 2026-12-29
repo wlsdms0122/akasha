@@ -1,0 +1,98 @@
+{
+ "items": [
+  {
+   "label": "bob at the feast",
+   "truth": "open",
+   "grounds": {
+    "false": [
+     {
+      "of": {
+       "present": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       },
+       "branch": "there"
+      },
+      "values": null
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       false
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": null
+     }
+    ],
+    "true": [
+     {
+      "of": {
+       "present": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       },
+       "branch": "there"
+      },
+      "values": {
+       "earliest": {
+        "day": 13,
+        "hour": 0
+       },
+       "latest": {
+        "day": 13,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "did": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "present": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 13,
+        "hour": 0
+       },
+       "latest": {
+        "day": 13,
+        "hour": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
