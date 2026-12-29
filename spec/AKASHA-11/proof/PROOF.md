@@ -32,7 +32,7 @@ Of [Event fields read here](../SPEC.md#event-fields-read-here), on what a place 
 
 **Containment need not pass on through a position.** Let *p* contain *r* and *r* contain *q*. By (a) links lead from *q* to *p*. But where the first is by a position, *p* contains *q* only if no stay of *q* rules it out. Let one route lead from a dock to a town and take 9 days. A ship and a chest are both in the midst of being moved, from day 0 to day 20, and on day 1 the chest is at the dock, in an event it takes part in. A history may have the ship in the dock as that event ends and in the town on day 3, and the chest in the ship on day 3. For the chest the dock contained the ship when the trip left, so the trip to the ship takes no time. The trip to the town takes 9 days, and two have passed. So on day 3 the town contains the ship and the ship the chest, and the town does not contain the chest.
 
-So it is the links that order the places in part at each instant. Containment is inside that order. It is all of it where every link is by a stay, by (c), and where no place moves, by 4.
+So it is the links that order the places in part at each instant. Containment is inside that order. It is all of it where every link is by a stay, by (c), as where no place moves.
 
 ## 2. A lasting stay ends at one instant, and the later of two moves ends the stay of the earlier
 
@@ -64,37 +64,30 @@ Of [the summary](../SPEC.md#summary) and of [Whereabouts in one history](../SPEC
 
 So `located` of the place at *t* is what the move gives, but for its stays as a participant, which put it elsewhere for as long as they last. One event may put a place in two by two effects, and two events that end together may, a hall and the town around it, say. Then both stays go on.
 
-## 4. Where no place moves, who is in the hall is in the town
+## 4. Who is in a hall that stays in its town is in the town
 
-Call a place **fixed** where no `location` effect and no participant entry is of it, it is in the world throughout, and so is each place its `within` leads up to.
+**Claim.** Let the `within` of a place *q* lead up to a place *p*. Let no `location` effect and no participant entry be of *q* or of a place on the way, and no `exists` effect of any of these or of *p*. *p* itself and every other place may move. In each history, `located` of any *x* at *q* is `true` at *t* only where `located` of *x* at *p* is.
 
-**Claim.** Let *x* be an entity with no stay at itself, and let every place but *x* be fixed. Let the town *p* contain the hall *q*. In each history, `located` of *x* at *q* is `true` at *t* only where `located` of *x* at *p* is.
+**Proof.** Call *q* and the places between it and *p* the way. Each of them has one stay, at the place its `within` names, and as both are in the world throughout it holds at every instant. So *p* contains each of them, by the third clause. And what contains one of them is on the way, is *p*, or contains *p*: while its stay holds, the position of a place is the stay's place, so whatever contains it, and is not it, contains the next one up.
 
-Of the [Note](../SPEC.md#notes) on a hall in a town.
+*x* is not on the way and is not *p*. Each of these is *q* or contains it, and by 1 (b) *q* contains none but itself, of which `located` at *p* is `true`.
 
-**Lemma.** Fixed places contain each other as their `within` leads up, the same at every instant, and of two that contain one place one contains the other. A fixed place has the one stay its `within` gives, which holds throughout, or none, and then it lies in no other place. So from each place one way leads up. Whatever contains it lies on that way, by 1. ∎
+What a place contains is derived in steps, each from those before (7). Suppose the claim fails, and take the first step in which *q*, or another place on the way, is found to contain an *x* at an instant *t* at which *p* does not. Let it be *q*, as the same holds of each. What earlier steps found *q* to contain, *p* contains.
 
-So among fixed places *lies in* and *is contained by* are one. Where *x* is a place, a route to *x* leads on no trip of *x* between fixed places: *x* contains none of them, and the one that goes lies nowhere for its own trip.
+*By the third clause.* A stay of *x* that holds *t* is at a place *q* contains by an earlier step. *p* contains it, and so *x*.
 
-**Routes.** Let a trip lead between a place *r* and *q*, and compare the trip between *r* and *p* at the same instants, with the same means and the same periods.
+*By the fifth clause.* The position of *x* is at a place *q* contains by an earlier step, so *p* contains it. Then `located` at *p* is `false` by the fourth clause: by a stay of *x* at some *r* that *p* does not contain at *t*, with no explained move between. *q* contained *r* at *t* in no earlier step. So the step found *t* not nearer to that stay than `T` to *q*, or no `T` and the stay not holding *t*. Compare the trip between *r* and *p* at the same instants with the same means.
 
-- *A route that leads on the trip to q leads on the one to p.* Its place that contains *q*, or lies in it, contains *p* or lies in it, by the lemma.
-- *A route that serves the trip to p serves the one to q*, as what *p* is put in *q* is put in. Among fixed places put in and contained are one, by the lemma.
-- *So `T` to q is no less than `T` to p, where p does not contain r and `T` to p is above 0.* It is the least of the general routes that lead on the trip, or that of the routes with the means, whichever is greater. Take the kind it is of. No route of that kind that leads on the trip to *p* takes no time, so one that leads on it serves it. That one serves the trip to *q*, which so has a travel time by this kind. It is the least over no more routes, so it is no less. And `T` to *q* is not 0 through one place containing the other. *q* does not contain *r*, as *p* would. If *r* contained *q*, one of *r* and *p* would contain the other by the lemma, so *r* would contain *p*, and `T` to *p* would be 0.
-- *Where the two stays of a trip share an instant*, the lesser of two trips counts, both without a means. If one of them to *q* took no time by some route, so would the like one to *p*.
+- *Where one end contains the other for q, it does for p.* If *q* contains *r* at an end of the trip by an earlier step, so does *p*. If *r* contains *q* there, *r* is on the way, is *p*, or contains *p*. So where that makes `T` to *q* 0, `T` to *p* is 0.
+- *A route that leads on the trip to q leads on the one to p.* A place of it that contains *q* is on the way, and lies in *p*, or it is *p*, or contains *p*. One that lies in *q* lies in *p*, as the records lead on from *q* to *p*, and not by way of *x*.
+- *A route that serves the trip to p serves the one to q*, as what *p* is put in *q* is put in.
+- *Where `T` to p is above 0*, take the kind of routes it is of. None of that kind that leads on the trip to *p* takes no time, so none that leads on the one to *q* does. One of the kind serves the trip to *p*, and so the one to *q*. So the kind gives `T` to *q* a time: the least over no more routes, or the most over no fewer, whichever is less, and so no less than what it gives `T` to *p*. As `T` to *q* is not 0 by one end containing the other, it is no less than `T` to *p*. *t* is nearer to the stay than `T` to *p*, and so than `T` to *q*, against the step.
+- *Where `T` to p is 0*, nothing is nearer than it, and the stay does not rule *p* out.
+- *Where there is no `T` to p*, the stay holds *t*. Then the step had a `T` to *q* of 0, by one end containing the other or by a route of no time that leads on. Either gives a `T` to *p*.
 
-**Proof.** Let `located` of *x* at *p* be `false`. It is to be shown that it is `false` at *q*. If *x* does not exist at *t*, it is. *x* is not *p*, and it is not *q*, as *p* contains *q*.
+So no stay rules *p* out, and *p* contains *x*. ∎
 
-*The third clause does not give `true` at q.* A stay that holds *t* at a place *q* contains is at a place *p* contains, and `located` at *p* would be `true`.
-
-*If the fourth clause gives `false` at p, it does at q.* Let it be by a stay at *r*. *p* does not contain *r*, so *q* does not. The explained moves between the stay and *t* are the same.
-
-- *t* is nearer to the stay than `T` to *p*. That is above 0. If the stay does not hold *t*, `T` to *q* is no less, and *t* is nearer than it too. If the stay holds *t*, it is enough that `T` to *q* is above 0, and it is.
-- There is no `T` to *p*, and the stay holds *t*. If there is none to *q*, the clause applies there alike. If there is one, it is above 0: a route of no time that leads on the trip to *q* leads on the one to *p* and gives it a travel time, and no place contains the other, as before. So *t*, in the stay, is nearer than it.
-
-*Otherwise the fifth clause gives `false` at p.* The position of *x* is in no place *p* contains, so in none *q* contains. ∎
-
-So among fixed places, and for one entity among them, containment passes on: what is in the hall is in the town and in all that is around it. The same is not so of places that move, by the chest in 1.
+Of the [Note](../SPEC.md#notes) on a hall in a town, with *q* the hall and *p* the town. The same is not so of a hall that moves, by the chest in 1.
 
 ## 5. A general route holds a trip whatever lies between
 
