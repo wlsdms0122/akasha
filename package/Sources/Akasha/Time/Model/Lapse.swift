@@ -48,10 +48,11 @@ struct Lapse {
     }
     
     /// Where the lapse happens and where it does not over the readings of its start, one of which a history has, each
-    /// read as `happening(among:)` reads it.
+    /// read as `happening(among:)` reads it; a start with no reading has no lapse.
     static func joined(
         _ readings: [(happens: [TimeConstraint], fails: TimeConstraint)]
     ) -> (happens: [TimeConstraint], fails: [TimeConstraint]) {
+        guard !readings.isEmpty else { return (happens: [.never], fails: [.always]) }
         guard readings.count != 1 else { return (happens: readings[0].happens, fails: [readings[0].fails]) }
         
         let happens = readings.reduce(TimeConstraint.never) { result, reading in

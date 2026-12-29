@@ -53,7 +53,7 @@ struct StageMap {
     /// By entity, the lines of its readings by branch and stage: each always where its stages are one course
     /// (`StageCourse`), else as `StageGraph` gives, where the stops it is read over are picked for the stages that
     /// give it.
-    private let linesOfEntity: [String: [String?: [StageKey: [StageLine]]]]
+    private var linesOfEntity: [String: [String?: [StageKey: [StageLine]]]]
     /// By event and then entry index, the lived stretch of each participant entry with `lived`.
     private var stretches: [String: [Int: LivedStretch]] = [:]
     private let interior: LivedStretchInterior
@@ -230,6 +230,7 @@ struct StageMap {
         var ranks: [String?: [StageKey: Int]] = [:]
         var stopRanks: [String?: [StageStop: Int]] = [:]
         var linesOfEntity: [String: [String?: [StageKey: [StageLine]]]] = [:]
+        var stagesOfCourse: [String: [String?: [StageKey: [String?: Set<StageKey>]]]] = [:]
         for entity in entities {
             let stages = stagesOfEntity[entity] ?? []
             let laterStages = stages.filter { froms[$0] != nil }
@@ -243,9 +244,7 @@ struct StageMap {
                 holders: holders
             ).lines
             if let course {
-                linesOfEntity[entity] = course.mapValues { lines in
-                    lines.mapValues { [StageLine(condition: .always, stages: $0, past: $0)] }
-                }
+                stagesOfCourse[entity] = course
             } else {
                 let graph = StageGraph(
                     stages: stages,
@@ -307,6 +306,10 @@ struct StageMap {
                         }
                     }
                 }
+                for (key, stages) in stagesOfCourse[entity]?[branch] ?? [:] {
+                    let line = line(of: key, in: branch, on: stages)
+                    self.linesOfEntity[entity, default: [:]][branch, default: [:]][key] = [line]
+                }
             }
         }
     }
@@ -337,8 +340,8 @@ struct StageMap {
     
     /// The stages a reference to `entity` may mean: the one `stage` names; in `event`, the one its start begins or its
     /// stop ends where it holds exactly one start or stop of the entity; otherwise any, of which the reference means
-    /// one that holds it. A reference in an event means one stage in every branch the event holds in, and a reference
-    /// read at an instant one in `branch`.
+    /// one that holds it. A reference in an event means one stage in every branch the event holds in that has a stage
+    /// of the entity, and a reference read at an instant one in `branch`.
     func stages(meant entity: String, stage: String?, at event: String?) -> [StageKey] {
         if let stage {
             return [StageKey(entity: entity, start: stage)]
@@ -352,9 +355,17 @@ struct StageMap {
         if ended.count == 1, starts[event]?[entity] == nil {
             return stages(endedBy: ended[0])
         }
-        let held = branches(of: event)
+        let held = branches(of: event).filter { !stages(of: entity, in: $0).isEmpty }
+        guard !held.isEmpty else { return [] }
         
         return (stagesOfEntity[entity] ?? []).filter { key in held.allSatisfy { frame(of: key, in: $0) != nil } }
+    }
+    
+    /// Whether the entity has stages in the branches the event holds in and no one of them in each that has one, so
+    /// that a reference there without `stage` can mean none.
+    func isApart(_ entity: String, at event: String) -> Bool {
+        stages(meant: entity, stage: nil, at: event).isEmpty
+            && branches(of: event).contains { !stages(of: entity, in: $0).isEmpty }
     }
     
     func stages(meant reference: EventReference) -> [StageKey] {
@@ -483,7 +494,7 @@ struct StageMap {
     
     /// The branches in which the line begins, those of its readings before the reading and its own that continue none.
     func beginningBranches(of line: StageLine) -> [String?] {
-        branches.filter { line.past[$0]?.contains { froms[$0] == nil } == true }
+        branches.filter { line.past[$0]?.keys.contains { froms[$0] == nil } == true }
     }
     
     /// The entity's stages read in `branch`, in order.
@@ -605,9 +616,11 @@ struct StageMap {
         return atoms
     }
     
-    /// Where the stage holds the reference's instants in every branch its event holds in.
+    /// Where the stage holds the reference's instants in every branch its event holds in that has the stage.
     func holding(_ key: StageKey, over reference: EventReference) -> [TimeAtom] {
-        branches(of: reference.event).flatMap { holding(key, in: $0, from: reference.from, to: reference.to) }
+        branches(of: reference.event)
+            .filter { frame(of: key, in: $0) != nil }
+            .flatMap { holding(key, in: $0, from: reference.from, to: reference.to) }
     }
     
     /// The lived stretch of the event's participant entry at `entry`; none where the entry has no `lived`.
@@ -869,6 +882,18 @@ struct StageMap {
         guard stops[stop]?.contains(key) == true else { return .never }
         
         return .all((stopPicks[stop]?.picking(key) ?? []).map { .atom($0) })
+    }
+    
+    /// The line of the stage's reading in `branch` among `stages`, all those of its course: the others of the branch
+    /// are in its past where they do not continue it.
+    private func line(of key: StageKey, in branch: String?, on stages: [String?: Set<StageKey>]) -> StageLine {
+        var past = stages.mapValues { $0.reduce(into: [StageKey: TimeFormula]()) { $0[$1] = .always } }
+        for later in stages[branch] ?? [] {
+            let isBefore = (predecessors[branch]?[later]?[key] ?? .never).negation()
+            past[branch]?[later] = isBefore.isNever ? nil : isBefore
+        }
+        
+        return StageLine(condition: .always, stages: stages, past: past)
     }
     
     /// The entity's stages that have a reading in `branch`.
@@ -1232,7 +1257,7 @@ struct StageMap {
                     return StageLine(
                         condition: lines.count == 1 ? .always : .any(ways),
                         stages: line.stages,
-                        past: line.past
+                        past: line.past.mapValues { $0.reduce(into: [:]) { $0[$1] = .always } }
                     )
                 }
             }

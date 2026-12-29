@@ -10,6 +10,11 @@ struct EntityReference: Equatable {
     let stage: String?
     
     // MARK: - Initializer
+    init(entity: String, stage: String?) {
+        self.entity = entity
+        self.stage = stage
+    }
+    
     /// An entity reference: an entity id, or `{"entity": <id>, "stage": <event id>}`.
     init?(_ field: Field, reader: FormReader) {
         guard case .object = field.value else {
@@ -38,11 +43,6 @@ struct EntityReference: Equatable {
         guard reader.problemCount == start, let entity else { return nil }
         
         self.init(entity: entity, stage: stage)
-    }
-    
-    private init(entity: String, stage: String?) {
-        self.entity = entity
-        self.stage = stage
     }
     
     // MARK: - Public

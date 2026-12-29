@@ -40,6 +40,11 @@ struct PersonalPoint: Hashable {
         PersonalPoint(node: node, origin: origin, condition: condition)
     }
     
+    /// The point, read where `condition` holds as well.
+    func conjoined(_ condition: TimeFormula) -> PersonalPoint {
+        PersonalPoint(node: node, origin: origin, condition: .all([self.condition, condition]))
+    }
+    
     /// Where `first`'s personal time is at most `second`'s; `nil` is before every point.
     static func compare(_ first: PersonalPoint?, _ second: PersonalPoint?) -> TimeConstraint {
         guard let first else { return .always }
