@@ -40,7 +40,7 @@ Of [Stages across branches](../SPEC.md#stages-across-branches), the sentence tha
 
 The first walk ends in *c*, so at some step it leaves *b*. At that step or before it the second case is met. So `x < (s, c)`, and the first walk goes on from *x* to `(s, c)`, so *x* is `(s, c)` or `(s, c) < x`. Either way `(s, c)` is among its own predecessors, which no history allows.
 
-A reading's line is its predecessors, itself, and readings of its own branch, so `(s, c)` is not on the line of `(s, b)`. By the same argument with *b* and *c* exchanged, `(s, b)` is not on that of `(s, c)`. A reading knows by the ways that count on its line. ∎
+A reading's line is its predecessors, itself, and readings of its own branch, so `(s, c)` is not on the line of `(s, b)`. By the same argument with *b* and *c* exchanged, `(s, b)` is not on that of `(s, c)`. A reading knows by the ways that count in its past. ∎
 
 What both stepped from, before the branches part, is on both lines.
 
@@ -87,14 +87,14 @@ Ids are also compared by their order, and there a new name may change what is sh
 
 Let `i(j, c)` be the instant a history gives the reading `(j, c)` at which *x* came to know *k* through no recorded way, where it gives one. It gives one only where *k* holds in *c*.
 
-**Claim.** Let no change of *x* knowing *k* lie on the line of a reading *r* at or before a personal time *t*. Then *x* knows *k* at *r* and *t* exactly where some `i(j, c)` with `(j, c)` on the line of *r* lies at or before *t*, after a split in *c* only one that is of *r* or a predecessor, and *k*, where it is a proposition, holds in the branch of *r*. So:
+**Claim.** Let no change of *x* knowing *k* lie in the past of a reading *r* at or before a personal time *t*. Then *x* knows *k* at *r* and *t* exactly where some `i(j, c)` with `(j, c)` in the past of *r* lies at or before *t*, and *k*, where it is a proposition, holds in the branch of *r*. So:
 
 - **(a)** Where *x* knew *k* so at the stop of a reading, each reading with that one among its predecessors gives *k* as known too, with no change between and, for a proposition, where it holds in that branch as well.
-- **(b)** Let *k* be an event that does not hold in *b*, and let no predecessor of the reading *r* of *b* be of a branch it holds in. Where no record gives a way that counts on the line of *r*, *x* does not know *k* at *r* in any history.
+- **(b)** Let *k* be an event that does not hold in *b*, and let no predecessor of the reading *r* of *b* be of a branch it holds in. Where no record gives a way that counts in the past of *r*, *x* does not know *k* at *r* in any history.
 
 Of [Knowing across branches](../SPEC.md#knowing-across-branches).
 
-**Proof.** The claim is the last clause of [Knowledge in one history](../../AKASHA-4/SPEC.md#knowledge-in-one-history), read over the line this spec gives. (a) An instant at or before the stop of a predecessor lies at or before every instant of the reading by [AKASHA-8, 2](../../AKASHA-8/proof/PROOF.md#2-what-a-stage-continues-lies-before-it-in-personal-order), read over `<`, and is on its line. (b) The line holds readings of *b* and predecessors of *r*, each in a branch *k* does not hold in, and no history gives any of them an instant. Without a way there is no source either. ∎
+**Proof.** The claim is the last clause of [Knowledge in one history](../../AKASHA-4/SPEC.md#knowledge-in-one-history), read over the past this spec gives. (a) An instant at or before the stop of a predecessor lies at or before every instant of the reading by [AKASHA-8, 2](../../AKASHA-8/proof/PROOF.md#2-what-a-stage-continues-lies-before-it-in-personal-order), read over `<`, and is in its past. (b) The past holds *r* and its predecessors, each in a branch *k* does not hold in, and no history gives any of them an instant. Without a way there is no source either. ∎
 
 By 2 the reading of the same stage in the branch she came to, where she never left, is on neither's line, so it learns nothing by this.
 
@@ -102,7 +102,7 @@ By 2 the reading of the same stage in the branch she came to, where she never le
 
 A **beginning** of a reading *r* is *r* where it has no predecessor, or a predecessor of it that has none. Let `v(b, k)` be the value a history gives the key *k* in the branch *b* before its first change, or none.
 
-**Claim.** Let no change of *k* on the line of *r* lie at or before a personal time *t*. Then a fluent of *k* with the value *u* holds at *r* and *t* exactly where `v(b, k)` is *u* for each branch *b* of a beginning of *r*. So *k* has at most one value there. Let *r* be a predecessor of *s*, both with the same beginnings, and let no change of *k* lie on the line of *r* at or before its stop, nor on that of *s* at or before *t*. Then *k* has at *s* and *t* the value it had at the stop of *r*.
+**Claim.** Let no change of *k* in the past of *r* lie at or before a personal time *t*. Then a fluent of *k* with the value *u* holds at *r* and *t* exactly where `v(b, k)` is *u* for each branch *b* of a beginning of *r*. So *k* has at most one value there. Let *r* be a predecessor of *s*, both with the same beginnings, and let no change of *k* lie in the past of *r* at or before its stop, nor in that of *s* at or before *t*. Then *k* has at *s* and *t* the value it had at the stop of *r*.
 
 Of [Personal time across branches](../SPEC.md#personal-time-across-branches), on a value before the first change.
 

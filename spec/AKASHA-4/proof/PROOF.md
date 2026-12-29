@@ -7,7 +7,7 @@ This page proves what [AKASHA-4](../SPEC.md) claims of every knower and does not
 - *x* is an entity, *k* an event *e* or a proposition *p* that may be known. All is read in one history and one branch.
 - `P(c)` is the personal time of a source, a stop or a way *c* of *x* and *k*. A **reading** is of a stage *s* of *x* at a personal time *r*.
 - The **line** of *s* is that of [AKASHA-8](../../AKASHA-8/SPEC.md#stages-and-personal-time): what *s* continues, *s*, and what continues *s*. The **past** of *s* is *s* and what it continues.
-- A **change** is a source or a stop on the line. `i(j)` is the instant at which the history has *x* come to know *k* in the stage *j* through no recorded way before the first change, where it gives one. It **counts** for *s* where *j* is on the line of *s* and, where *x* has two stages neither of which is on the other's line, only where *j* is in the past of *s*.
+- A **change** is a source or a stop in the past of *s*. `i(j)` is the instant at which the history has *x* come to know *k* in the stage *j* through no recorded way before the first change, where it gives one. It **counts** for *s* where *j* is in the past of *s*.
 
 ## 1. Knowing has one value at each instant
 
@@ -15,13 +15,13 @@ This page proves what [AKASHA-4](../SPEC.md) claims of every knower and does not
 
 Of [Knowledge in one history](../SPEC.md#knowledge-in-one-history).
 
-**Proof.** The first part is [AKASHA-5, 1](../../AKASHA-5/proof/PROOF.md#1-the-last-change-decides-a-fluent-and-each-reading-gives-one-value), as the clauses are the same. The second is the third clause, where an instant is read on the line, and after a split in its own stage and those after it alone. A `knows` that *p* is `true` where *p* is, and *x* knows an event of which *p* is a `did` or the fluent of *x* and *p* is `true`. Each of these has one value, so it has. ∎
+**Proof.** The first part is [AKASHA-5, 1](../../AKASHA-5/proof/PROOF.md#1-the-last-change-decides-a-fluent-and-each-reading-gives-one-value), as the clauses are the same. The second is the third clause, where an instant is read in the past. A `knows` that *p* is `true` where *p* is, and *x* knows an event of which *p* is a `did` or the fluent of *x* and *p* is `true`. Each of these has one value, so it has. ∎
 
 So with no change between two readings of one stage knowing never ends, and it begins only before the first change, where a history gives an instant. From the first change on, nothing but a record begins it.
 
 ## 2. A later stage knows what an earlier one came to know, with no stop between
 
-**Claim.** Let a source *c* count in the stage *j* at an instant *j* holds, and let *s* be *j* or continue it. At each reading of *s* at or after `P(c)` with no stop on the line of *s* from `P(c)` to it, *x* knows *k*. Where *s* continues *j*, every reading of *s* is at or after `P(c)`.
+**Claim.** Let a source *c* count in the stage *j* at an instant *j* holds, and let *s* be *j* or continue it. At each reading of *s* at or after `P(c)` with no stop in the past of *s* from `P(c)` to it, *x* knows *k*. Where *s* continues *j*, every reading of *s* is at or after `P(c)`.
 
 Of [Knowledge in one history](../SPEC.md#knowledge-in-one-history), on what a later stage knows.
 
@@ -34,7 +34,7 @@ World time is not read, so it holds of one who goes back to before she learned i
 
 ## 3. What a statement of knowing, or of not knowing, leaves
 
-**Claim.** *x* does not know *k* at a reading exactly where each source on the line at or before it has a stop at or after the source and at or before the reading, and, where no change lies at or before the reading, no `i(j)` that counts for *s* does. Then also each `tells` and `uses` way of *x* and *k*, in the past of *s*, at or before the reading and before the first change, has such a stop.
+**Claim.** *x* does not know *k* at a reading exactly where each source in the past at or before it has a stop at or after the source and at or before the reading, and, where no change lies at or before the reading, no `i(j)` that counts for *s* does. Then also each `tells` and `uses` way of *x* and *k*, in the past of *s*, at or before the reading and before the first change, has such a stop.
 
 Of [Knowledge in one history](../SPEC.md#knowledge-in-one-history), on a statement `not knows`.
 
@@ -97,15 +97,13 @@ A stop is a beginning whether or not anything was known before it. Let an event 
 
 Of the [Note](../SPEC.md#notes) on the earliest of the instants.
 
-**Proof.** Every stage is on the line of every other, so each `i(j)` counts for each stage. So *x* knows *k* at a reading with no change at or before it exactly where one of them lies at or before it, which is exactly where the least of them in personal order does. The least lies at or before each way that has one of them at or before it. ∎
-
-At one personal time the order of the stages is not read. So where nothing is `lived` between a stop and the next start, one who comes to know *k* so as the later stage starts knows it at the stop.
+**Proof.** The stages lie on one chain, each but the first continuing all before it. Let *j* be the first stage with an instant. Let some `i(m)` count for *s* and lie at or before a reading of *s*. Then *m* is in the past of *s*, and *m* is *j* or continues it, so *j* is in that past too. By [AKASHA-8, 2](../../AKASHA-8/proof/PROOF.md#2-what-a-stage-continues-lies-before-it-in-personal-order) `i(j)` lies at or before `i(m)`, so at or before the reading. So `i(j)` alone gives each reading what all of them give, and the same goes for a way in place of a reading. ∎
 
 After a split it fails, since neither body's past holds the other. Let both bodies act, by no recorded way, on an event that came after the split. Each needs an instant of its own.
 
 ## 7. Who is not asked how they came to know surely knows
 
-Say that a source **serves** a telling or acting *u* of *x* in a history where it lies at or before *u* on the line of *u*'s stage with no stop at or after the source and at or before *u*. Histories in which *u* is not of *k*, as where a selector does not pick it, are left out. By the section an entry lists *u* where no one source of *k* serves it in every history, nor, for a `did` of *e*, one of *e*.
+Say that a source **serves** a telling or acting *u* of *x* in a history where it lies at or before *u* in the past of *u*'s stage with no stop at or after the source and at or before *u*. Histories in which *u* is not of *k*, as where a selector does not pick it, are left out. By the section an entry lists *u* where no one source of *k* serves it in every history, nor, for a `did` of *e*, one of *e*.
 
 **Claim.** A telling or acting that no entry lists is one at which *x* knows *k* in every history. The converse does not hold.
 

@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "she knows as she leaves that she will come back",
+   "truth": "false"
+  },
+  {
+   "label": "she knows it as she arrives",
+   "truth": "true"
+  },
+  {
+   "label": "she knows of the tower as she leaves",
+   "truth": "false"
+  },
+  {
+   "label": "she knows of the tower as she arrives",
+   "truth": "true"
+  },
+  {
+   "label": "she is white-haired as she leaves",
+   "truth": "open"
+  },
+  {
+   "label": "she is white-haired as she arrives",
+   "truth": "true"
+  }
+ ]
+}

@@ -732,7 +732,8 @@ struct RecordTimeReader {
             id: record.id,
             constrainingValues: constrainingValues(
                 record,
-                fields: ["time", "duration", "end", "occurrence_of", "place"]
+                fields: ["time", "duration", "end", "occurrence_of", "place"],
+                apart: apart(event, id: record.id)
             ),
             points: points,
             constraints: read + positions,
@@ -894,27 +895,53 @@ struct RecordTimeReader {
         return TimeConstraint(atoms)
     }
     
+    /// The entries of the event's `involves` and its effects that refer to an entity without `stage` where no one stage
+    /// of it can be meant (`StageMap.isApart(_:at:)`).
+    private func apart(_ event: Event, id: String) -> [JSONPointer] {
+        func isApart(_ reference: EntityReference) -> Bool {
+            reference.stage == nil && map.isApart(reference.entity, at: id)
+        }
+        let involved = (event.involves ?? []).indices.filter { isApart((event.involves ?? [])[$0]) }
+        let changed = (event.effects ?? []).indices.filter { index in
+            (event.effects ?? [])[index].referring.contains(where: isApart)
+        }
+        
+        return involved.map { JSONPointer().appending("involves").appending($0) }
+            + changed.map { JSONPointer().appending("effects").appending($0) }
+    }
+    
     /// From a JSON Pointer within the record to the value there, for each value that makes a time constraint: the
     /// `fields` it holds, each entry of `participants` and `uses`, each `exists`, `location` and `learns` effect and
-    /// each effect with `lasts`, and each era's `start`.
-    private func constrainingValues(_ record: CanonRecord, fields: [String]) -> JSONObject {
+    /// each effect with `lasts`, each entry of `involves` and effect among `apart`, and each era's `start`.
+    private func constrainingValues(
+        _ record: CanonRecord,
+        fields: [String],
+        apart: [JSONPointer] = []
+    ) -> JSONObject {
         var members: [JSONMember] = []
         for field in fields {
             if let value = record.object[field] {
                 members.append(JSONMember(name: JSONPointer().appending(field).text, value: value))
             }
         }
-        for field in ["participants", "uses", "effects", "eras"] {
+        for field in ["participants", "involves", "uses", "effects", "eras"] {
             guard case let .array(entries) = record.object[field] else { continue }
             
             for (index, entry) in entries.enumerated() {
                 let pointer = JSONPointer().appending(field).appending(index)
                 switch field {
+                case "involves":
+                    guard apart.contains(pointer) else { continue }
+                    
+                    members.append(JSONMember(name: pointer.text, value: entry))
+                    
                 case "effects":
                         guard
                         case let .object(effect) = entry,
                         case let .string(kind) = effect["kind"],
-                        RecordTimeReader.quotedEffects.contains(kind) || effect["lasts"] != nil
+                        RecordTimeReader.quotedEffects.contains(kind)
+                            || effect["lasts"] != nil
+                            || apart.contains(pointer)
                     else {
                         continue
                     }

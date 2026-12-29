@@ -92,6 +92,24 @@ indirect enum Effect: Equatable {
         }
     }
     
+    /// The references to entities it holds: its `entity`, but of an `exists` effect, and those of its `from` or `to`.
+    var referring: [EntityReference] {
+        let own = EntityReference(entity: entity, stage: stage)
+        switch self {
+        case .exists:
+            return []
+            
+        case let .learns(_, _, _, from, _, _, _):
+            return [own] + [from].compactMap { $0 }
+            
+        case let .says(_, _, to, _):
+            return [own] + (to ?? [])
+            
+        case .attribute, .relation, .location, .believes:
+            return [own]
+        }
+    }
+    
     /// The span until its lapse, where it holds `lasts`.
     var lasts: SpanRange? {
         switch self {

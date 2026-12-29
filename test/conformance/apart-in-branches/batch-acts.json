@@ -1,0 +1,28 @@
+{
+ "rationale": "no stage of the one named is in both branches",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_acts",
+    "summary": "ev_acts",
+    "time": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "uses": [
+     {
+      "entity": "ann",
+      "of": "ev_show"
+     }
+    ]
+   }
+  }
+ ]
+}

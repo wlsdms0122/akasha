@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "the body dyed again is red past the lapse",
+   "truth": "true"
+  },
+  {
+   "label": "the other body is red before the lapse",
+   "truth": "true"
+  },
+  {
+   "label": "the other body is not red past the lapse",
+   "truth": "false"
+  },
+  {
+   "label": "Cy loses the colour before he leaves",
+   "truth": "false"
+  },
+  {
+   "label": "Cy is red once he is back",
+   "truth": "true"
+  }
+ ]
+}

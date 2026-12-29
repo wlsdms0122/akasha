@@ -102,6 +102,14 @@ struct Event: Equatable {
         return branches?.contains(branch) ?? true
     }
     
+    /// The references to entities it holds beside its `participants`, but for what an `exists` effect starts or stops.
+    var referring: [EntityReference] {
+        let users = (uses ?? []).map { EntityReference(entity: $0.entity, stage: $0.stage) }
+        let changed = (effects ?? []).flatMap(\.referring)
+        
+        return (involves ?? []) + users + changed
+    }
+    
     /// Whether the entity is a participant of it, is involved in it, or is named by one of its effects
     /// (`Effect.named`).
     func names(_ entity: String) -> Bool {

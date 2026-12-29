@@ -150,16 +150,20 @@ struct KnowerReader {
     }
     
     /// The branches whose records give the way and in which it counts for its entity read in the branch of `history`:
-    /// that branch where its event holds there, and otherwise each branch its event holds in whose readings of the
-    /// stages it may mean lie on the entity's lines.
+    /// that branch where its event holds there and a stage it may mean is there, and otherwise each branch its event
+    /// holds in whose readings of the stages it may mean lie on the entity's lines.
     private func branches(giving way: KnowingWay, in history: History) -> [String?] {
-        let held = history.map.branches(of: way.event)
-        if held.contains(history.map.branch) {
-            return [history.map.branch]
+        let map = history.map
+        let held = map.branches(of: way.event)
+        let isGivenThere = map.stages(meant: way.entity, stage: way.stage, at: way.event).contains { key in
+            map.frame(of: key, in: map.branch) != nil
+        }
+        if held.contains(map.branch), isGivenThere {
+            return [map.branch]
         }
         
         return held.filter { other in
-            let meant = history.map.reading(in: other).stages(meant: way.entity, stage: way.stage, at: way.event)
+            let meant = map.reading(in: other).stages(meant: way.entity, stage: way.stage, at: way.event)
             
             return isOnLine(meant, of: way.entity, in: other, history: history)
         }

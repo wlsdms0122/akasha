@@ -1,0 +1,184 @@
+{
+ "items": [
+  {
+   "label": "9 by cal at the start of ev_leaves",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_born",
+     "value": 9,
+     "at": {
+      "event": "ev_leaves",
+      "point": "start"
+     },
+     "calendar": "cal"
+    }
+   }
+  },
+  {
+   "label": "10 by years_begun at the start of ev_leaves",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_born",
+     "value": 10,
+     "at": {
+      "event": "ev_leaves",
+      "point": "start"
+     },
+     "calendar": "years_begun"
+    }
+   }
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_leaves",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_born",
+     "value": 11,
+     "at": {
+      "event": "ev_leaves",
+      "point": "start"
+     },
+     "calendar": "years_from_one"
+    }
+   }
+  },
+  {
+   "label": "9 by cal at the end of ev_arrives",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 9,
+     "at": {
+      "event": "ev_arrives",
+      "point": "end"
+     },
+     "calendar": "cal"
+    }
+   }
+  },
+  {
+   "label": "9 by years_begun at the end of ev_arrives",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 9,
+     "at": {
+      "event": "ev_arrives",
+      "point": "end"
+     },
+     "calendar": "years_begun"
+    }
+   }
+  },
+  {
+   "label": "10 by years_from_one at the end of ev_arrives",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 10,
+     "at": {
+      "event": "ev_arrives",
+      "point": "end"
+     },
+     "calendar": "years_from_one"
+    }
+   }
+  },
+  {
+   "label": "9 by cal at the start of ev_new_year",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 9,
+     "at": {
+      "event": "ev_new_year",
+      "point": "start"
+     },
+     "calendar": "cal"
+    }
+   }
+  },
+  {
+   "label": "10 by years_begun at the start of ev_new_year",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 10,
+     "at": {
+      "event": "ev_new_year",
+      "point": "start"
+     },
+     "calendar": "years_begun"
+    }
+   }
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_new_year",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 11,
+     "at": {
+      "event": "ev_new_year",
+      "point": "start"
+     },
+     "calendar": "years_from_one"
+    }
+   }
+  },
+  {
+   "label": "10 by cal at the start of ev_autumn",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 10,
+     "at": {
+      "event": "ev_autumn",
+      "point": "start"
+     },
+     "calendar": "cal"
+    }
+   }
+  },
+  {
+   "label": "10 by years_begun at the start of ev_autumn",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 10,
+     "at": {
+      "event": "ev_autumn",
+      "point": "start"
+     },
+     "calendar": "years_begun"
+    }
+   }
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_autumn",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "stage": "ev_arrives",
+     "value": 11,
+     "at": {
+      "event": "ev_autumn",
+      "point": "start"
+     },
+     "calendar": "years_from_one"
+    }
+   }
+  }
+ ]
+}

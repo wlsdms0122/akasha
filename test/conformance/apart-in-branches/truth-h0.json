@@ -1,0 +1,50 @@
+{
+ "items": [
+  {
+   "label": "Ann is red-haired after the fair",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "event": "ev_fair",
+     "point": "end"
+    }
+   }
+  },
+  {
+   "label": "Ann knows of the show after the fair",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_show",
+     "at": {
+      "event": "ev_fair",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "Ann believes there was a show",
+   "proposition": {
+    "believes": {
+     "entity": "ann",
+     "that": {
+      "did": {
+       "event": "ev_show"
+      }
+     },
+     "at": {
+      "event": "ev_fair",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ],
+ "branch": "h0"
+}

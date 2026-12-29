@@ -1,0 +1,33 @@
+{
+ "rationale": "what lapses for one who is not there",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dance",
+    "summary": "ev_dance",
+    "time": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "ann",
+      "key": "hair",
+      "value": "red",
+      "lasts": {
+       "day": 3
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

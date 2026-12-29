@@ -1,0 +1,8 @@
+{
+ "fluent": {
+  "kind": "attribute",
+  "entity": "ann",
+  "key": "hair"
+ },
+ "branch": "h1"
+}

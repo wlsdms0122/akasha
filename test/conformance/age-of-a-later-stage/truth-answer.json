@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "label": "9 by cal at the start of ev_leaves",
+   "truth": "true"
+  },
+  {
+   "label": "10 by years_begun at the start of ev_leaves",
+   "truth": "true"
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_leaves",
+   "truth": "true"
+  },
+  {
+   "label": "9 by cal at the end of ev_arrives",
+   "truth": "true"
+  },
+  {
+   "label": "9 by years_begun at the end of ev_arrives",
+   "truth": "true"
+  },
+  {
+   "label": "10 by years_from_one at the end of ev_arrives",
+   "truth": "true"
+  },
+  {
+   "label": "9 by cal at the start of ev_new_year",
+   "truth": "true"
+  },
+  {
+   "label": "10 by years_begun at the start of ev_new_year",
+   "truth": "true"
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_new_year",
+   "truth": "true"
+  },
+  {
+   "label": "10 by cal at the start of ev_autumn",
+   "truth": "true"
+  },
+  {
+   "label": "10 by years_begun at the start of ev_autumn",
+   "truth": "true"
+  },
+  {
+   "label": "11 by years_from_one at the start of ev_autumn",
+   "truth": "true"
+  }
+ ]
+}

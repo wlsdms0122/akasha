@@ -1,0 +1,22 @@
+{
+ "rationale": "she knew as she left",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_aware",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_fall",
+      "at": {
+       "event": "ev_in",
+       "point": "end"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

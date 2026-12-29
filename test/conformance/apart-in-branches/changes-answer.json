@@ -1,0 +1,55 @@
+{
+ "changes": [
+  {
+   "ages": null,
+   "change": "start",
+   "event": "ev_dance",
+   "fluent": {
+    "entity": "ann",
+    "key": "hair",
+    "kind": "attribute",
+    "value": "red"
+   },
+   "lapse": {
+    "range": null,
+    "truth": "false"
+   },
+   "lasts": {
+    "day": 3
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 6,
+     "hour": 0
+    },
+    "latest": {
+     "day": 6,
+     "hour": 1
+    }
+   }
+  },
+  {
+   "ages": null,
+   "change": "start",
+   "event": "ev_fair",
+   "fluent": {
+    "entity": "ann",
+    "key": "hair",
+    "kind": "attribute",
+    "value": "red"
+   },
+   "lived": null,
+   "range": {
+    "earliest": {
+     "day": 5,
+     "hour": 0
+    },
+    "latest": {
+     "day": 5,
+     "hour": 1
+    }
+   }
+  }
+ ]
+}

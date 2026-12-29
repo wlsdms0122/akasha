@@ -90,10 +90,9 @@ struct FluentTimeReader {
         )
         var reads: [(happens: [TimeConstraint], fails: TimeConstraint)] = []
         for (reading, line) in stageReader.lines(of: reference, at: end) {
-            guard let line, let changes = changes(of: fluent, on: line.stages) else {
-                return (happens: [.unknown], fails: [.unknown])
-            }
+            guard let line else { return (happens: [.unknown], fails: [.unknown]) }
             
+            let changes = changes(of: fluent, on: line.whole)
             let lapse = Lapse(start: reading, point: reading.moved(to: node))
             let happening = lapse.happening(among: changes.filter { $0.lapse != node }.map { change in
                 (readings: change.readings, given: TimeConstraint.always, absent: change.absent)
@@ -114,12 +113,12 @@ struct FluentTimeReader {
         isNegated: Bool
     ) -> TimeConstraint {
         let (lines, agreement) = stageReader.lines(of: fluent.entity, stage: stage, at: point.node)
-        guard !lines.isEmpty || stage != nil else { return .unknown }
-        
-        var result = TimeConstraint.never
+        // An entity with no stage in the branch has no fluent there.
+        var result = lines.isEmpty && isNegated ? TimeConstraint.always : .never
         for (reading, line) in lines {
-            guard let line, let changes = changes(of: fluent, on: line.stages) else { return .unknown }
+            guard let line else { return .unknown }
             
+            let changes = changes(of: fluent, on: line)
             let initial = initial(fluent, on: line, isNegated: isNegated)
             let value = value(at: reading, changes: changes, initial: initial, isNegated: isNegated)
             result = result.or(TimeConstraint(formula: reading.condition).and(value))
@@ -153,15 +152,12 @@ struct FluentTimeReader {
             isReadOutside: true
         ) { key in
             let lines = map.lines(of: key) ?? []
-            let read = lines.compactMap { line in
-                changes(of: fluent, on: line.stages).map { changes in
-                    let initial = initial(fluent, on: line, isNegated: true)
-                    
-                    return (line: line, held: stretches(of: changes, initial: initial))
-                }
-            }
             
-            return read.count == lines.count ? read : nil
+            return lines.map { line in
+                let initial = initial(fluent, on: line, isNegated: true)
+                
+                return (line: line, held: stretches(of: changes(of: fluent, on: line), initial: initial))
+            }
         } failing: { node in
             let point = StagePoint(node: node, atoms: [])
             
@@ -300,9 +296,8 @@ struct FluentTimeReader {
     }
     
     /// Its changes on the line: each effect that starts or stops it in a reading of the line, and the entity's
-    /// `attributes` or `relations`, where each start of a fluent of its key stops it unless it is the fluent itself;
-    /// `nil` where whether one counts on the line is not known.
-    private func changes(of fluent: Fluent, on line: [String?: Set<StageKey>]) -> [FluentChange]? {
+    /// `attributes` or `relations`, where each start of a fluent of its key stops it unless it is the fluent itself.
+    private func changes(of fluent: Fluent, on line: StageLine) -> [FluentChange] {
         var changes: [FluentChange] = []
         for (id, event, written) in events {
             for (index, effect) in (event.effects ?? []).enumerated() {
@@ -326,8 +321,6 @@ struct FluentTimeReader {
                     to: end,
                     hasLapse: effect.lasts != nil
                 )
-                guard let reads = stageReader.readings(of: reference, at: end, on: line) else { return nil }
-                
                 let value = written.indices.contains(index) ? written[index] : .null
                 var lapse: (node: Int, lasts: RecordValue)?
                 if isStart, effect.lasts != nil, case let .object(object) = value, let lasts = object["lasts"] {
@@ -335,7 +328,7 @@ struct FluentTimeReader {
                     lapse = (node: table.node(.lapse(id, effect: index)), lasts: source)
                 }
                 let source = RecordValue(id: id, field: pointer, value: value)
-                for read in reads where !read.readings.isEmpty {
+                for read in stageReader.readings(of: reference, at: end, on: line) where !read.readings.isEmpty {
                     changes.append(FluentChange(
                         isStart: isStart,
                         readings: read.readings,

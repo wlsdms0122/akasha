@@ -4,7 +4,7 @@ This page proves what [AKASHA-5](../SPEC.md) claims of every fluent, lapse and r
 
 ## Notation
 
-- All is read in one history, in one branch, and on one **line** of an entity's stages ([AKASHA-8](../../AKASHA-8/SPEC.md#stages-and-personal-time)). The changes on the line are those that count in its stages. They are finitely many.
+- All is read in one history, in one branch, and on one **line** of an entity's stages ([AKASHA-8](../../AKASHA-8/SPEC.md#stages-and-personal-time)). The changes read at an instant are those that count in the past of the stage read there. They are finitely many.
 - `P(c)` is the personal time of a change *c*. A **reading** is at a personal time *r*, that of the stage read at the instant asked.
 - A **key** is one entity and `key`, or one `a`, `relation` and `b`. Its **values** are those an effect may give it, and for a relation the lack of a value is one more. `F(v)` is the fluent of the key with the value *v*. Two values are one where they are equal ([AKASHA-1](../../AKASHA-1/SPEC.md#json-values)).
 - An effect that starts `F(v)` at *s* and holds `lasts` has its lapse at `L(s)`. A span lasts no less than 0, so `L(s) >= P(s)`.
@@ -39,7 +39,7 @@ Two starts of different values at one personal time leave neither. The claim is 
 
 ## 3. Nothing changes without a record
 
-**Claim.** Let no change of a fluent on the line lie after *r* and at or before *r'*, where `r <= r'`. Then the fluent has one value at both readings.
+**Claim.** Let two readings of one stage be given, and let no change of a fluent in its past lie after *r* and at or before *r'*, where `r <= r'`. Then the fluent has one value at both readings.
 
 Of [Fluents](../SPEC.md#fluents), and of [the README](../../README.md#foundations), which names the law of inertia.
 
@@ -48,7 +48,7 @@ Of [Fluents](../SPEC.md#fluents), and of [the README](../../README.md#foundation
 This is the commonsense law of inertia (Shanahan, "The event calculus explained", 1999). A stage does not go back in personal time ([AKASHA-8](../../AKASHA-8/proof/PROOF.md#1-a-stage-has-one-personal-time-at-each-instant-and-it-never-decreases)), so from an instant of a stage to a later one the claim applies as it stands. Three things it does not say:
 
 - *Across a split.* Two bodies are read on two lines, and a change on one need not be on the other.
-- *Between two instants of one personal time.* The start of a later stage has the personal time of the stop it is `from`, where nothing is `lived` between. So a change at that start is read at the stop already, however long after it the start lies in world time.
+- *From a stage to one that continues it.* The start of a later stage has the personal time of the stop it is `from`, where nothing is `lived` between. A change at that start is in the past of the later stage alone, so it is read from the start on and not at the stop.
 - *Of knowing and believing before the first change.* There a history may let one come to know between two readings with no record ([AKASHA-4](../../AKASHA-4/proof/PROOF.md#1-knowing-has-one-value-at-each-instant)).
 
 ## 4. Only the last start's length counts, and after a lapse the key has no value
