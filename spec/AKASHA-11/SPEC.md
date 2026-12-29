@@ -142,7 +142,7 @@ Truth across histories, claims and statements are [AKASHA-2](../AKASHA-2/SPEC.md
 
 **Note.** A stage of a place that starts from the stop of another ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) starts at its `within`, not where the stage it continues was. No round has met a place that splits or comes back; it is decided when one does.
 
-**Note.** Where the records put a hall in a town and no place moves, `located` of the hall is `true` only where `located` of the town is, in each history ([proof/PROOF.md](proof/PROOF.md#4-where-no-place-moves-who-is-in-the-hall-is-in-the-town)). A route that leads on a trip to the hall leads on the one to the town, and one that serves the trip to the town serves the one to the hall, so a stay too near for the town is too near for the hall.
+**Note.** Where the `within` of a hall leads up to a town, no event moves the hall or a place on the way or has one take part, and neither these nor the town have an `exists` effect, `located` at the hall is `true` only where `located` at the town is, in each history, whatever else moves ([proof/PROOF.md](proof/PROOF.md#4-who-is-in-a-hall-that-stays-in-its-town-is-in-the-town)). A route that leads on a trip to the hall leads on the one to the town, and one that serves the trip to the town serves the one to the hall, so a stay too near for the town is too near for the hall.
 
 **Note.** Because each pair of stays is judged on its own, several stays that each fit pairwise but cannot all fit together in one history are not refused. Finding that is a search over orderings, which grows exponentially with the stays of one stage. Judged this way, a reason's `gap` and `needed` show the failure it names.
 

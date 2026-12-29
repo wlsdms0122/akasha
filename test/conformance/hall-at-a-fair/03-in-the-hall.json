@@ -1,0 +1,41 @@
+{
+ "rationale": "One said to be in the hall and not in the town, while the hall is at the fair.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_in",
+    "holds": {
+     "located": {
+      "entity": "pr_x",
+      "place": "pl_hall",
+      "at": {
+       "event": "ev_look",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_out",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pr_x",
+       "place": "pl_town",
+       "at": {
+        "event": "ev_look",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

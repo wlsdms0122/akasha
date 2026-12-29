@@ -53,6 +53,27 @@ struct TruthDefinitionsTests {
         ])
     }
     
+    @Test("a node that stands for others is true only with each of them, or negated with each false, and is defined")
+    func definesNodeByOthers() {
+        // Given
+        let table = PointTable()
+        let values = [table.makeNode(), table.makeNode()]
+        let sut = TruthDefinitions(table: table)
+        
+        // When
+        let both = sut.truth(of: values, isNegated: false)
+        let neither = sut.truth(of: values, isNegated: true)
+        let last = sut.truth(of: [values[1]], isNegated: true)
+        
+        // Then
+        func outcome(_ read: [TimeConstraint]) -> SearchOutcome {
+            TimeNetwork(nodeCount: table.count, constraints: sut.constraints + read).outcome
+        }
+        #expect([[both], [neither], [neither, last]].map(outcome) == [.found, .found, .found])
+        #expect([[both, neither], [both, last]].map(outcome) == [.empty, .empty])
+        #expect(sut.constraints.map(\.defined.count) == [3, 3, 2])
+    }
+    
     @Test("a named node is made once, and a reading that comes back to it reads the node")
     func namesNode() {
         // Given

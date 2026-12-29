@@ -1,0 +1,60 @@
+{
+ "rationale": "One said to be in the hall and not in the town, the hall in no fair.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "ev_fair",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 240
+    },
+    "place": "pl_field",
+    "participants": []
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_in",
+    "holds": {
+     "located": {
+      "entity": "pr_x",
+      "place": "pl_hall",
+      "at": {
+       "event": "ev_look",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_out",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pr_x",
+       "place": "pl_town",
+       "at": {
+        "event": "ev_look",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

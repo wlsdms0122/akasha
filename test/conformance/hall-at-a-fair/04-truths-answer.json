@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "hall",
+   "truth": "true"
+  },
+  {
+   "label": "town",
+   "truth": "false"
+  },
+  {
+   "label": "hall in town",
+   "truth": "true"
+  }
+ ]
+}

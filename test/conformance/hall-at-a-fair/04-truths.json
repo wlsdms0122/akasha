@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "hall",
+   "proposition": {
+    "located": {
+     "entity": "pr_x",
+     "place": "pl_hall",
+     "at": {
+      "event": "ev_look",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "town",
+   "proposition": {
+    "located": {
+     "entity": "pr_x",
+     "place": "pl_town",
+     "at": {
+      "event": "ev_look",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "hall in town",
+   "proposition": {
+    "located": {
+     "entity": "pl_hall",
+     "place": "pl_town",
+     "at": {
+      "event": "ev_look",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

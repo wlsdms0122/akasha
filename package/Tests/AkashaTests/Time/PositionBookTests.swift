@@ -146,6 +146,28 @@ struct PositionBookTests {
         #expect(described(later.agreement) == described(TimeConstraint.always.and(withAnchor)))
     }
     
+    @Test("a value of located is one node for each place and instant, and a scope's own are dropped after it")
+    func valuesOnce() throws {
+        // Given
+        let read = try reading()
+        let (start, end) = (read.table.node(.event("ev_a", .start)), read.table.node(.event("ev_a", .end)))
+        func value(at place: String, when node: Int) -> Int {
+            read.sut.value(ofLocated: "mira", stage: nil, at: place, when: node, in: nil)
+        }
+        
+        // When
+        let first = value(at: "pl_ship", when: start)
+        let scope = read.sut.scoped {
+            (first: value(at: "pl_ship", when: start), made: value(at: "pl_ship", when: end))
+        }
+        let others = [value(at: "pl_harbor", when: start), value(at: "pl_ship", when: end)]
+        
+        // Then
+        #expect(scope.first == first)
+        #expect(value(at: "pl_ship", when: start) == first)
+        #expect(Set(others + [first, scope.made]).count == 4)
+    }
+    
     @Test("a place no location effect moves has no position in the book, and a person has one")
     func readsNoneOfFixedPlaces() throws {
         // Given

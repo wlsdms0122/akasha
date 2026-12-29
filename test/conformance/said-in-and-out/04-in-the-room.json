@@ -1,0 +1,41 @@
+{
+ "rationale": "One said to be in the room and not in the barn.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_in",
+    "holds": {
+     "located": {
+      "entity": "pr_bo",
+      "place": "pl_room",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_out",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "pr_bo",
+       "place": "pl_barn",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}
