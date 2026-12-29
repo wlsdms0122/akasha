@@ -18,8 +18,10 @@ struct RelaxedSearch {
     private let projections: [ComponentProjection?]
     
     // MARK: - Initializer
-    init(nodeCount: Int, records: [RecordTime]) {
-        let network = TimeNetwork(nodeCount: nodeCount, constraints: records.flatMap(\.constraints))
+    /// With `leftOut`, records of which the search over every record holds the `invariants` alone.
+    init(nodeCount: Int, records: [RecordTime], leftOut: [RecordTime] = []) {
+        let constraints = records.flatMap(\.constraints) + leftOut.flatMap(\.invariants)
+        let network = TimeNetwork(nodeCount: nodeCount, constraints: constraints)
         
         self.nodeCount = nodeCount
         self.records = records

@@ -1,0 +1,30 @@
+{
+ "items": [
+  {
+   "label": "the tower in the sea",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "sea",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "the tower in the city",
+   "proposition": {
+    "located": {
+     "entity": "tower",
+     "place": "city",
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  }
+ ]
+}

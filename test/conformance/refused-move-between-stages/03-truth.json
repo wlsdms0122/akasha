@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "moved on day 6",
+   "proposition": {
+    "when": {
+     "point": {
+      "event": "ev_move",
+      "point": "end"
+     },
+     "time": {
+      "at": {
+       "day": 6
+      }
+     }
+    }
+   }
+  }
+ ]
+}

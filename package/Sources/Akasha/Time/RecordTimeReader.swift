@@ -718,10 +718,11 @@ struct RecordTimeReader {
         }
         // Each position the records read at the event lies at a place that exists at its instant, or somewhere no
         // record names, in each branch, read or not: a reading that makes a position of its own meets it in the book.
+        var positions: [BranchedConstraint] = []
         for branch in branches {
             guard let stageReader = stageReaders[branch] else { continue }
             
-            read += choices.reading(in: branch).positions(at: record.id)
+            positions += choices.reading(in: branch).positions(at: record.id)
                 .map { stageReader.allowing($0.position, at: $0.instant) }
                 .filter { !$0.isAlways }
                 .map { BranchedConstraint($0, in: branch) }
@@ -734,7 +735,8 @@ struct RecordTimeReader {
                 fields: ["time", "duration", "end", "occurrence_of", "place"]
             ),
             points: points,
-            constraints: read
+            constraints: read + positions,
+            invariants: positions
         )
     }
     

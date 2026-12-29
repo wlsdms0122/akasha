@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-both.json", "status": 1, "phase": "time", "ids": ["st_ann", "st_tower"]},
+  {"batch": "03-both-on-a-day.json", "status": 1, "phase": "time", "ids": ["st_ann", "st_tower"]},
+  {"batch": "04-late.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_fall", "ev_now", "st_ann"]},
+  {"batch": "05-ann.json", "status": 0},
+  {"ask": "truth", "input": "06-truth.json", "status": 0, "answer": "06-truth-answer.json"},
+  {"ask": "truth", "input": "07-of-ann.json", "status": 0, "answer": "07-of-ann-answer.json"},
+  {"ask": "truth", "input": "08-of-now.json", "status": 0, "answer": "08-of-now-answer.json"},
+  {"ask": "truth", "input": "09-grounds.json", "status": 0, "answer": "09-grounds-answer.json"}
+ ]
+}

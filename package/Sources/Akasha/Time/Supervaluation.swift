@@ -68,7 +68,11 @@ struct Supervaluation {
     /// allows every history of the world and more, so a history found over it is not one of the world, and the truth is
     /// never `open`.
     func truth(of proposition: Proposition, in branch: String?, over subset: Set<String>) -> Truth {
-        let search = RelaxedSearch(nodeCount: nodeCount, records: records.filter { subset.contains($0.id) })
+        let search = RelaxedSearch(
+            nodeCount: nodeCount,
+            records: records.filter { subset.contains($0.id) },
+            leftOut: records.filter { !subset.contains($0.id) }
+        )
         let truth = truth(of: proposition, in: branch, searching: search, isWhole: false)
         
         return truth == .open ? .undecided : truth
