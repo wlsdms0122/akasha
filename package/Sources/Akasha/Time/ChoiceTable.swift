@@ -426,9 +426,9 @@ struct ChoiceTable {
     }
     
     /// The nodes of one branch, made from every record over the stages `map` reads there, and the choices of taking
-    /// part, which every branch shares. A position and a taking part get nodes only where a record is read in the
-    /// branch, as a proposition over a window reads each there is. A `knows` or `believes` without `entity` reads the
-    /// choice of every entity but those of `except`, a `tells` or `uses` way that of the entity it is a way of.
+    /// part. A position gets a node only where a record is read in the branch, a presence where one is read in a branch
+    /// of its event, as a proposition over a window reads each there is. A `knows` or `believes` without `entity` reads
+    /// the choice of every entity but those of `except`, a `tells` or `uses` way that of the entity it is a way of.
     /// `passed` holds, by entity and branch, the branches its lines there pass through.
     private static func read(
         canon: Canon,
@@ -476,11 +476,19 @@ struct ChoiceTable {
             }
         }
         // Each stage of the entity read in the branch, and the one `stage` names, taking part, and in `role` where one
-        // is given, where the event holds in the branch and has `others` and no participant entry of the entity.
-        func noteParticipation(entity: String, stage: String?, event id: String, role: CodePointString?) {
+        // is given, where the event has `others` and no participant entry of the entity, and holds in the branch and in
+        // one of `read`: read in any branch the event holds in, taking part asks where the stage was in each.
+        func noteParticipation(
+            entity: String,
+            stage: String?,
+            event id: String,
+            role: CodePointString?,
+            in read: Set<String?>
+        ) {
             guard
                 let event = canon.record(id)?.event,
                 event.holds(in: map.branch),
+                read.contains(where: event.holds(in:)),
                 event.hasOthers,
                 !(event.participants ?? []).contains(where: { $0.entity == entity })
             else {
@@ -525,8 +533,8 @@ struct ChoiceTable {
             case let .fluent(fluent, _, _):
                 noteFluent(fluent)
                 
-            case let .did(.some(entity), stage, event, role) where read.contains(map.branch):
-                noteParticipation(entity: entity, stage: stage, event: event, role: role)
+            case let .did(.some(entity), stage, event, role):
+                noteParticipation(entity: entity, stage: stage, event: event, role: role, in: read)
                 
             case let .located(entity, stage, _, .anchor(anchor)) where read.contains(map.branch):
                 let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)

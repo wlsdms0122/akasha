@@ -11,7 +11,8 @@ for any world and any two propositions:
 - what is so at an instant is so at a time that holds the instant;
 - one nobody knew of, said to be in a place that surely exists, changes no truth;
 - the order of the records changes no truth;
-- a truth that is `true` or `false` over the records of one branch alone is so in the branch beside the others too.
+- a truth that is `true` or `false` over the records of one branch alone is so in the branch beside the others too;
+- who took part in an event that holds in two branches is the same in both.
 
 An engine that allows a history too many everywhere obeys most of them, as its answers agree with one another. The
 strangers are for that: each makes it read where one more place is."""
@@ -30,6 +31,7 @@ def walk(akasha, random, records, asked, moments, branches=()):
         if world.refused:
             return
         truths = answers(world, asked, views)
+    yield from parted(records, asked, truths, views)
     for step in range(random.choice([1, 2, 3, 4])):
         settled = [key for key, value in truths.items() if value in TURNED]
         if settled:
@@ -63,8 +65,18 @@ def walk(akasha, random, records, asked, moments, branches=()):
                 yield f"{asked[key[0]]} in {key[1]} is {value}, {parts} by {sides[0][0]} or its not, in {records}"
         said, truths = random.choice(sides)
         records = records + [said]
+        yield from parted(records, asked, truths, views)
     for line in retold(akasha, random, records, asked, truths, moments, branches):
         yield f"{line} in {records}"
+
+
+def parted(records, asked, truths, views):
+    """What the branches say otherwise of who took part in an event that holds in each."""
+    shared = {record["id"] for record in records if record["type"] == "event" and "branches" not in record}
+    for index, proposition in enumerate(asked):
+        found = {truths[index, view] for view in views} - {"undecided"}
+        if proposition.get("did", {}).get("event") in shared and len(found) > 1:
+            yield f"{proposition} is {[truths[index, view] for view in views]} in {views}, in {records}"
 
 
 def retold(akasha, random, records, asked, truths, moments, branches):

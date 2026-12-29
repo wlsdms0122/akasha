@@ -4,8 +4,8 @@
 //
 
 /// Reads `did` and `says` in `branch`. Of an event with `others`, `did` of an entity none of its entries has is the
-/// history's choice (`ChoiceTable`), which holds only together with an instant of the event at which the stage is
-/// located at the event's place, and fails freely.
+/// history's choice (`ChoiceTable`), one in every branch, which holds only together with an instant of the event at
+/// which the stage is located at the event's place in each branch the event holds in, and fails freely.
 struct EventPropositionReader {
     // MARK: - Property
     private let events: [String: Event]
@@ -13,7 +13,8 @@ struct EventPropositionReader {
     private let stageReader: StageTimeReader
     private let map: StageMap
     private let choices: ChoiceTable
-    private let whereabouts: WhereaboutsReader
+    /// By branch.
+    private let whereabouts: [String?: WhereaboutsReader]
     private let table: PointTable
     
     // MARK: - Initializer
@@ -23,7 +24,7 @@ struct EventPropositionReader {
         stageReader: StageTimeReader,
         map: StageMap,
         choices: ChoiceTable,
-        whereabouts: WhereaboutsReader,
+        whereabouts: [String?: WhereaboutsReader],
         table: PointTable
     ) {
         var events: [String: Event] = [:]
@@ -99,8 +100,8 @@ struct EventPropositionReader {
     }
     
     /// Some stage of the entity, the one `stage` names where given, took part in the event, in the role where one is
-    /// given, and holds an instant of it at which it is located at `place`; negated, none of them took part so. With
-    /// the definitions of the nodes the readings of `place` make.
+    /// given, and was there; negated, none of them took part so. With the definitions of the nodes the readings of
+    /// `place` make.
     private func taking(
         _ entity: String,
         stage: String?,
@@ -118,8 +119,8 @@ struct EventPropositionReader {
         return result.constraints
     }
     
-    /// The stage took part in the event, in the role where one is given, and holds an instant of it at which it is
-    /// located at `place`; negated, it did not take part so.
+    /// The stage took part in the event, in the role where one is given, and in each branch the event holds in it holds
+    /// an instant of it at which it is located at `place`; negated, it did not take part so.
     private func partaking(
         _ key: StageKey,
         at event: String,
@@ -127,20 +128,28 @@ struct EventPropositionReader {
         role: CodePointString?,
         isNegated: Bool
     ) -> DefinitionalForm {
+        // One who has no stage in one of the branches was not there, and so took no part.
+        let branches = map.branches(of: event)
+        guard branches.allSatisfy({ map.frame(of: key, in: $0) != nil }) else {
+            return DefinitionalForm(isNegated ? .always : .never)
+        }
+        
         let took = choices.truth(of: choices.participation(of: key, at: event, role: nil), isNegated: isNegated)
         let named = role.map { role in
             choices.truth(of: choices.participation(of: key, at: event, role: role), isNegated: isNegated)
         }
         guard !isNegated else {
             // To take part is to be there, so where it was then is read as well.
-            choices.note(presenceOf: key, at: event)
+            for branch in branches {
+                choices.reading(in: branch).note(presenceOf: key, at: event)
+            }
             
             return DefinitionalForm(named.map { took.or($0) } ?? took)
         }
         
-        let there = whereabouts.present(key, at: event, place: place)
-        
-        return DefinitionalForm(named.map { took.and($0) } ?? took).and(there)
+        return branches.reduce(DefinitionalForm(named.map { took.and($0) } ?? took)) { result, branch in
+            result.and(whereabouts[branch]?.present(key, at: event, place: place) ?? DefinitionalForm(.unknown))
+        }
     }
     
     /// Some `says` effect of the entity whose claim is equal to `that` means the stage, holding the event.

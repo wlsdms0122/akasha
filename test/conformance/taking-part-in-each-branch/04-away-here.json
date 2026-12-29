@@ -1,0 +1,24 @@
+{
+ "rationale": "here he is not in the hall, where the feast he came to was",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_here",
+    "holds": {
+     "not": {
+      "located": {
+       "entity": "bob",
+       "place": "hall",
+       "at": "ev_feast"
+      }
+     }
+    },
+    "branches": [
+     "here"
+    ]
+   }
+  }
+ ]
+}

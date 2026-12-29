@@ -6,7 +6,8 @@
 import Testing
 @testable import Akasha
 
-/// In which branches a record gives a position a node, and which of the choices the records read bear on a branch.
+/// In which branches a record gives a position or a presence a node, and which of the choices the records read bear on
+/// a branch.
 @Suite("Choice Table Tests")
 struct ChoiceTableTests {
     // MARK: - Property
@@ -77,11 +78,28 @@ struct ChoiceTableTests {
         #expect(sut.reading(in: "br_b").choices.map(\.branch) == ["br_b", "br_b"])
     }
     
+    @Test("a taking part read in a branch of the event has a presence in each, and none for an event not in it")
+    func makesPresencesInEachBranchOfTheEvent() throws {
+        // Given
+        let bob = StageKey(entity: "bob", start: nil)
+        let sut = try choices(Self.records + [
+            Self.statement(#"{"not": {"did": {"entity": "bob", "event": "ev_feast"}}}"#),
+            TimeFixture.event("ev_wake", #"\#(TimeFixture.day(1)), "others": true, "branches": ["br_a"]"#),
+            Self.statement(#"{"not": {"did": {"entity": "bob", "event": "ev_wake"}}}"#, id: "st_wake")
+        ])
+        
+        // When
+        let events = ["br_a", "br_b"].map { sut.reading(in: $0).presences(of: bob).map(\.event) }
+        
+        // Then
+        #expect(events == [["ev_feast"], ["ev_feast"]])
+    }
+    
     // MARK: - Public
     // MARK: - Private
     /// A statement of `br_b`.
-    private static func statement(_ holds: String) -> String {
-        #"{"type": "statement", "id": "st", "branches": ["br_b"], "holds": \#(holds)}"#
+    private static func statement(_ holds: String, id: String = "st") -> String {
+        #"{"type": "statement", "id": "\#(id)", "branches": ["br_b"], "holds": \#(holds)}"#
     }
     
     /// An event of `br_b` in which one learns where Bob was.

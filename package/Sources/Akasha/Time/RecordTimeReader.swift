@@ -85,15 +85,6 @@ struct RecordTimeReader {
                 settled: settled
             )
             stageReaders[branch] = stageReader
-            eventReaders[branch] = EventPropositionReader(
-                canon: canon,
-                branch: branch,
-                stageReader: stageReader,
-                map: branchMap,
-                choices: branchChoices,
-                whereabouts: whereaboutsReader,
-                table: table
-            )
             fluentReaders[branch] = FluentTimeReader(
                 canon: canon,
                 stageReader: stageReader,
@@ -113,6 +104,17 @@ struct RecordTimeReader {
                 whereabouts: whereaboutsReader,
                 containment: containment,
                 order: order
+            )
+        }
+        for (branch, stageReader) in stageReaders {
+            eventReaders[branch] = EventPropositionReader(
+                canon: canon,
+                branch: branch,
+                stageReader: stageReader,
+                map: map.reading(in: branch),
+                choices: choices.reading(in: branch),
+                whereabouts: whereaboutsReaders,
+                table: table
             )
         }
         

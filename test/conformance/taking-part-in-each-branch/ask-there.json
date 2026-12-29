@@ -1,0 +1,52 @@
+{
+ "branch": "there",
+ "items": [
+  {
+   "label": "bob at the feast",
+   "proposition": {
+    "did": {
+     "entity": "bob",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "bob its host",
+   "proposition": {
+    "did": {
+     "entity": "bob",
+     "event": "ev_feast",
+     "role": "host"
+    }
+   }
+  },
+  {
+   "label": "bob in the hall",
+   "proposition": {
+    "located": {
+     "entity": "bob",
+     "place": "hall",
+     "at": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "carl at the feast",
+   "proposition": {
+    "did": {
+     "entity": "carl",
+     "event": "ev_feast"
+    }
+   }
+  },
+  {
+   "label": "carl at the wake",
+   "proposition": {
+    "did": {
+     "entity": "carl",
+     "event": "ev_wake"
+    }
+   }
+  }
+ ]
+}

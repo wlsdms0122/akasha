@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "ask-here.json", "status": 0, "answer": "world-here-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "ask-there.json", "status": 0, "answer": "world-there-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "grounds-here.json", "status": 0, "answer": "grounds-here-answer.json", "limits_reached": []},
+  {"batch": "02-away-there.json", "status": 0},
+  {"ask": "truth", "input": "ask-here.json", "status": 0, "answer": "away-here-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "ask-there.json", "status": 0, "answer": "away-there-answer.json", "limits_reached": []},
+  {"batch": "03-came-there.json", "status": 0},
+  {"ask": "truth", "input": "ask-here.json", "status": 0, "answer": "came-here-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "ask-there.json", "status": 0, "answer": "came-there-answer.json", "limits_reached": []},
+  {"batch": "04-away-here.json", "status": 1, "phase": "time", "ids": ["st_bob", "st_here", "st_instant"]}
+ ]
+}

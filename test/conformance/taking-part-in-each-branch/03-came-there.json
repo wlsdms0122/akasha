@@ -1,0 +1,21 @@
+{
+ "rationale": "there he is at the feast",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_bob",
+    "holds": {
+     "did": {
+      "entity": "bob",
+      "event": "ev_feast"
+     }
+    },
+    "branches": [
+     "there"
+    ]
+   }
+  }
+ ]
+}

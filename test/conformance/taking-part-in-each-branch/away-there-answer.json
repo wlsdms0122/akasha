@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "bob at the feast",
+   "truth": "false"
+  },
+  {
+   "label": "bob its host",
+   "truth": "false"
+  },
+  {
+   "label": "bob in the hall",
+   "truth": "false"
+  },
+  {
+   "label": "carl at the feast",
+   "truth": "false"
+  },
+  {
+   "label": "carl at the wake",
+   "truth": "false"
+  }
+ ]
+}

@@ -110,12 +110,37 @@ Of [Personal time across branches](../SPEC.md#personal-time-across-branches), on
 
 That a value holds only where every beginning gives it is the rule on ties of [AKASHA-5](../../AKASHA-5/SPEC.md#fluents), with each `v(b, k)` read as a start before every change: a start of one value stops every other, and a start and a stop at one personal time leave a fluent stopped. A line has several beginnings only after a start `from` several stops.
 
+## 8. Who took part in an event of several branches was there in each
+
+Let *e* be an event with `others`, *B* the branches it holds in, and *x* an entity none of its participant entries has. For a stage *s* of *x* and a branch *b* of *B*, call *s* **there** in *b*, in a history, where *s* has a reading in *b* that holds an instant of *e* at which `located` of it at the place of *e*, where *e* has one, is true in *b*.
+
+**Claim.** In every history:
+
+- **(a)** A `did` of *x* and *e*, with a `stage` and a `role` or without, has one value in all of *B*. So its truth is the same in each branch of *B*.
+- **(b)** A stage that took part in *e* was there in every branch of *B*.
+
+So:
+
+- **(c)** Where some branch of *B* has no history in which *s* was there, a `did` of *s* and *e* is `false` in every branch of *B*. That is so where *s* has no reading in one of them.
+- **(d)** Where a `did` of *s* and *e* is `true` in one branch of *B*, *s* was there in every one of them, in every history. For an event of no length, `located` of *s* at the place of *e* is then `true` at *e* in every one.
+
+Of [What holds in a branch](../SPEC.md#what-holds-in-a-branch), on an event with `others`.
+
+**Proof.** (a) Which stages took part, and in which roles, a history fixes once for all of *B*, and by [Truth](../../AKASHA-2/SPEC.md#truth) the value of the `did` is read from that alone in a branch *e* holds in. The histories of a branch are the histories of the world read in it, so what has one value in all of *B* in each history has one truth there.
+
+(b) Let *s* take part in *e* in a history, and let *b* be in *B*. Then *s* takes part in *e* as *e* is in *b*. By [Truth](../../AKASHA-2/SPEC.md#truth) it may do so only where it holds an instant of *e* at which `located` of it at the place of *e* is true, and in *b* both are read in *b*. A stage with no reading in *b* holds nothing there. So *s* was there in *b*.
+
+(c) By (b) no history has *s* take part in *e*, and by (a) that is so in each branch of *B*. (d) By (a) every history has *s* take part, and by (b) it was there. An event of no length has one instant, so that is the instant it was there at. ∎
+
+A listed participant is read so too: an entry without `stage` means one stage in every branch of *B*, and it holds the entry's presence in each.
+
 ## What it rests on
 
-- What holds in a branch, that a pick in an event of several branches is one for all of them, and the histories: [What holds in a branch](../SPEC.md#what-holds-in-a-branch), [Histories](../SPEC.md#histories).
+- What holds in a branch, that a pick in an event of several branches and who took part beyond its list are one for all of them, and the histories: [What holds in a branch](../SPEC.md#what-holds-in-a-branch), [Histories](../SPEC.md#histories).
 - Readings, predecessors and that none is among its own: [Stages across branches](../SPEC.md#stages-across-branches).
 - The line and personal time: [Personal time across branches](../SPEC.md#personal-time-across-branches), and [AKASHA-8](../../AKASHA-8/SPEC.md#personal-time) with its [proofs](../../AKASHA-8/proof/PROOF.md).
 - Knowing: [Knowing across branches](../SPEC.md#knowing-across-branches).
+- Who may take part beyond an event's list: [AKASHA-2](../../AKASHA-2/SPEC.md#truth).
 
 ## Not proven
 
