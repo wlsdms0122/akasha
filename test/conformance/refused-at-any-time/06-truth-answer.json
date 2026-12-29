@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "the tower in the sea",
+   "truth": "false"
+  },
+  {
+   "label": "the tower in the city",
+   "truth": "true"
+  }
+ ]
+}

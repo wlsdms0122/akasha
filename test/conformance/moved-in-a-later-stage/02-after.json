@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "label": "in the sea on day 10",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "sea",
+     "at": {
+      "at": {
+       "day": 10,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in the city on day 10",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "city",
+     "at": {
+      "at": {
+       "day": 10,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in the sea on day 3",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "sea",
+     "at": {
+      "at": {
+       "day": 3,
+       "hour": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "in the city on day 3",
+   "proposition": {
+    "located": {
+     "entity": "raft",
+     "place": "city",
+     "at": {
+      "at": {
+       "day": 3,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

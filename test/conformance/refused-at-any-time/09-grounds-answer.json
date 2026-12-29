@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "label": "the tower in the sea",
+   "truth": "false",
+   "grounds": {
+    "records": [
+     "st_ann"
+    ]
+   }
+  },
+  {
+   "label": "the tower in the city",
+   "truth": "true",
+   "grounds": {
+    "records": [
+     "st_ann"
+    ]
+   }
+  }
+ ]
+}

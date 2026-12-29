@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "02-after.json", "status": 0, "answer": "02-after-answer.json"},
+  {"batch": "03-still-at-sea.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_move", "ev_now", "ev_sink", "st_sea"]},
+  {"batch": "04-before.json", "status": 0},
+  {"ask": "truth", "input": "05-earlier.json", "status": 0, "answer": "05-earlier-answer.json"}
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "rationale": "The move said to be on day 6, when there is no raft: the move is what conflicts with the sinking and the raising.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_end",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_move",
+       "point": "end"
+      },
+      "time": {
+       "at": {
+        "day": 6
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_start",
+    "holds": {
+     "when": {
+      "point": {
+       "event": "ev_move",
+       "point": "start"
+      },
+      "time": {
+       "at": {
+        "day": 6
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

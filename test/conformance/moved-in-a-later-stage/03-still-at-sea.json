@@ -1,0 +1,19 @@
+{
+ "rationale": "The raft in the sea after the move.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_sea",
+    "holds": {
+     "located": {
+      "entity": "raft",
+      "place": "sea",
+      "at": "ev_now"
+     }
+    }
+   }
+  }
+ ]
+}

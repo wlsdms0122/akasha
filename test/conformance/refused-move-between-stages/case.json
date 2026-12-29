@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-on-day-6.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_move", "ev_raise", "ev_sink", "st_start"]},
+  {"ask": "truth", "input": "03-truth.json", "status": 0, "answer": "03-truth-answer.json"},
+  {"ask": "truth", "input": "04-of-the-raft.json", "status": 0, "answer": "04-of-the-raft-answer.json"},
+  {"ask": "truth", "input": "05-grounds.json", "status": 0, "answer": "05-grounds-answer.json"},
+  {"batch": "06-built-once.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_move", "ev_raise", "st_start"]}
+ ]
+}

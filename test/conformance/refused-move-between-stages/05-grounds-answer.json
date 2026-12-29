@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "grounds": {
+    "records": [
+     "ev_move",
+     "ev_raise",
+     "ev_sink"
+    ]
+   },
+   "label": "moved on day 6",
+   "truth": "false"
+  }
+ ]
+}

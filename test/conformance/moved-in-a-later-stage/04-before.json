@@ -1,0 +1,29 @@
+{
+ "rationale": "Moved on day 1 instead: the raft that is raised again is in the sea.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_move",
+    "summary": "ev_move",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "raft",
+      "place": "city"
+     }
+    ]
+   }
+  }
+ ]
+}

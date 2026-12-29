@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "in the sea on day 2",
+   "truth": "false"
+  },
+  {
+   "label": "in the city on day 2",
+   "truth": "true"
+  },
+  {
+   "label": "in the sea on day 10",
+   "truth": "true"
+  },
+  {
+   "label": "in the city on day 10",
+   "truth": "false"
+  }
+ ]
+}
