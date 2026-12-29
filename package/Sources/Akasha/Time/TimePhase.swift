@@ -9,9 +9,12 @@
 /// histories, never fewer. Where none is, it accepts.
 struct TimePhase {
     // MARK: - Property
+    /// The parts of the `visits` limit the searches of a batch and of each branch of it take turns under.
+    private static let shares = [256, 64, 16, 4]
+    
     private let table: PointTable
     /// In ascending code point order of their ids, as the canon holds them.
-    private let records: [RecordTime]
+    let records: [RecordTime]
     /// By record id, written in a world with branches only.
     private let branches: [String: [String]]
     /// By record id, each statement with its `holds` as it writes it.
@@ -216,6 +219,13 @@ struct TimePhase {
     }
     
     // MARK: - Private
+    /// The limits of the work running now, with one part in `share` of the visits.
+    private static func limits(to share: Int) -> ResourceLimits {
+        let limits = ResourceLimits.current
+        
+        return limits.lowering(.visits, to: limits[.visits] / share)
+    }
+    
     /// By personal origin, the granule ages are counted from in each reading of each stage, where `count` has a unit
     /// (`AgeCount`); none where it has none.
     private static func ageBases(
@@ -271,19 +281,23 @@ struct TimePhase {
         }
     }
     
-    /// The first of the prefixes of the records, each twice as long as the one before, that allows no history.
+    /// The first of the prefixes of the records, each twice as long as the one before, that allows no history, or all
+    /// the records where what they give in one branch allows none: the search over all of them stopped.
     private func conflictingPrefix() -> [RecordTime]? {
         let records = reader.closing(records)
         var count = 1
         while count < records.count {
             let prefix = Array(records[..<count])
-            if network(of: prefix).outcome == .empty {
+            if !mayHaveHistory(prefix) {
                 return prefix
             }
             count *= 2
         }
         
-        return nil
+        let parts = networksInEachBranch(of: records)
+        let isRefuted = Self.shares.contains { isRefuted(inOneOf: parts, under: Self.limits(to: $0)) }
+        
+        return isRefuted ? records : nil
     }
     
     /// The set a deletion filter leaves of `records`, which allow no history. The filter keeps a record exactly where
@@ -294,13 +308,13 @@ struct TimePhase {
         var kept: [RecordTime] = []
         // The kept records and the records from `start` on allow no history.
         var start = records.startIndex
-        while start < records.endIndex, network(of: kept).hasHistory {
+        while start < records.endIndex, mayHaveHistory(kept) {
             // The kept records and those from `low` on allow no history; those from `high` on allow one.
             var low = start
             var high = records.endIndex
             while high - low > 1 {
                 let middle = low + (high - low) / 2
-                if network(of: kept + records[middle...]).hasHistory {
+                if mayHaveHistory(kept + records[middle...]) {
                     high = middle
                 } else {
                     low = middle
@@ -311,6 +325,46 @@ struct TimePhase {
         }
         
         return kept
+    }
+    
+    /// Whether the records may allow a history, a search stopped at its limit counting as one. What they give in one
+    /// branch is a part of all they give, so where it allows none, that does not either, and it leaves out the choices
+    /// the other branches multiply its own by. Which of them is decided soonest is not known, so each is searched under
+    /// a growing share of the limit.
+    private func mayHaveHistory(_ records: [RecordTime]) -> Bool {
+        let whole = network(of: records)
+        let parts = networksInEachBranch(of: records)
+        for share in parts.isEmpty ? [] : Self.shares {
+            let limits = Self.limits(to: share)
+            guard ResourceLimits.$current.withValue(limits, operation: { whole.hasHistory }) else { return false }
+            guard limits.reached.contains(.visits) else {
+                ResourceLimits.current.record(limits.reached)
+                
+                return true
+            }
+            guard !isRefuted(inOneOf: parts, under: limits) else { return false }
+        }
+        
+        return ResourceLimits.current.disregarding(where: { !$0 }) { whole.hasHistory }
+    }
+    
+    /// What the records give in each branch alone, where they give something in more than one. No limit it stops at
+    /// counts: what one of them refutes is refuted, and what none does all the records decide.
+    private func networksInEachBranch(of records: [RecordTime]) -> [TimeNetwork] {
+        let branches = Set(records.flatMap(\.branches))
+        
+        guard branches.count > 1 else { return [] }
+        
+        return ResourceLimits.current.disregarding(where: { _ in true }) {
+            branches.sorted().map { branch in
+                TimeNetwork(nodeCount: table.count, constraints: records.flatMap { $0.closed(in: branch) })
+            }
+        }
+    }
+    
+    /// Whether one of the networks is left with no history by a search under `limits`.
+    private func isRefuted(inOneOf networks: [TimeNetwork], under limits: ResourceLimits) -> Bool {
+        ResourceLimits.$current.withValue(limits) { networks.contains { !$0.hasHistory } }
     }
     
     private func network(of records: [RecordTime]) -> TimeNetwork {

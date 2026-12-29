@@ -1,0 +1,313 @@
+{
+ "rationale": "a town that stands with its forge, a hall in it that fell twice, and the loft and the nook of the hall",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "here"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "there"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "east",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "forge",
+    "kind": "place",
+    "within": "east"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "hall",
+    "kind": "place",
+    "within": "forge"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "loft",
+    "kind": "place",
+    "within": "hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "nook",
+    "kind": "place",
+    "within": "hall"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "cart",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "sea",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "dale",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_east_falls_0",
+    "summary": "ev_east_falls_0",
+    "time": {
+     "at": {
+      "day": 15,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "east",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forge_falls_0",
+    "summary": "ev_forge_falls_0",
+    "time": {
+     "at": {
+      "day": 15,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "forge",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hall_falls_0",
+    "summary": "ev_hall_falls_0",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hall_stands_1",
+    "summary": "ev_hall_stands_1",
+    "time": {
+     "at": {
+      "day": 8,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "from": "ev_hall_falls_0"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_hall_falls_1",
+    "summary": "ev_hall_falls_1",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "hall",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_loft_falls_0",
+    "summary": "ev_loft_falls_0",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "loft",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_loft_stands_1",
+    "summary": "ev_loft_stands_1",
+    "time": {
+     "at": {
+      "day": 8,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "loft",
+      "from": "ev_loft_falls_0"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_loft_falls_1",
+    "summary": "ev_loft_falls_1",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 6
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "loft",
+      "ends": true
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dusk",
+    "summary": "ev_dusk",
+    "time": {
+     "at": {
+      "day": 12,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  }
+ ]
+}

@@ -86,6 +86,22 @@ struct ResourceLimitsTests {
         #expect(sut.reached == reached)
     }
     
+    @Test("a lowered limit is the least of the two and at least 1, and what stops at it stops none of the first",
+          arguments: [(4, 4), (0, 1), (100, 16)])
+    func lowersOneLimit(value: Int, lowered: Int) {
+        // Given
+        let sut = ResourceLimits([.visits: 16, .solutions: 2])
+        
+        // When
+        let limits = sut.lowering(.visits, to: value)
+        _ = limits.allows(17, within: .visits)
+        
+        // Then
+        #expect([limits[.visits], limits[.solutions]] == [lowered, 2])
+        #expect(limits.reached == [.visits])
+        #expect(sut.reached.isEmpty)
+    }
+    
     @Test("a problem is solved once under the same limits, and again under renewed ones, which record what it stops at")
     func answersOnce() {
         // Given

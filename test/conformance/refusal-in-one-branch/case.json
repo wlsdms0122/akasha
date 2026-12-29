@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0, "limits_reached": []},
+  {"batch": "02-dates-there.json", "dryRun": true, "options": ["--limit", "visits=512"], "status": 1, "phase": "time", "limits_reached": [], "ids": ["ev_cart", "ev_dusk", "st_there"]},
+  {"batch": "03-ring-said-of-there.json", "dryRun": true, "status": 1, "phase": "time", "limits_reached": [], "ids": ["ev_cart", "ev_dusk", "st_said"]},
+  {"batch": "04-ring-there.json", "status": 1, "phase": "time", "limits_reached": [], "ids": ["ev_cart", "ev_dusk", "st_nook"]}
+ ]
+}
