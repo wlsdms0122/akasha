@@ -82,34 +82,55 @@ struct TravelTimeTests {
         #expect(fastest == [TripRoute(index: 0, isBounding: true), TripRoute(index: 1, isBounding: false)])
     }
     
-    @Test("a route may bound a trip where it takes time and its places may contain the ends", arguments: [
-        ("pl_a", "pl_hall", true),
-        ("pl_hall", "pl_a", true),
-        ("pl_a", "pl_village", false),
-        ("pl_mill", "pl_hall", false)
-    ])
-    func tellsWhatMayBound(place: String, other: String, expected: Bool) throws {
+    @Test("the longest reach is that of the slowest route there may be, or of a faster one there is", arguments: [
+        ("pl_a", "pl_b", 72),
+        ("pl_a", "pl_hall", 24),
+        ("pl_hall", "pl_a", 24),
+        ("pl_a", "pl_barn", 48),
+        ("pl_a", "pl_village", nil),
+        ("pl_mill", "pl_hall", nil),
+        ("pl_a", "pl_cart", 72),
+        ("pl_cart", "pl_a", 72),
+        ("pl_mill", "pl_cart", nil),
+        ("pl_shore", "pl_cart", 24)
+    ] as [(String, String, BigInteger?)])
+    func givesLongestReach(place: String, other: String, hours: BigInteger?) throws {
         // Given
-        let sut = try TimePhase(canon: fixture.canon(Self.inner)).history().travel
+        let canon = try fixture.canon(Self.inner + [
+            #"{"type": "entity", "id": "pl_cart", "kind": "place"}"#,
+            #"{"type": "entity", "id": "pl_shore", "kind": "place"}"#,
+            #"{"type": "entity", "id": "pl_isle", "kind": "place"}"#,
+            Self.route("rt_e", from: "pl_shore", to: "pl_isle", days: 1, means: nil),
+            Self.route("rt_f", from: "pl_shore", to: "pl_isle", days: 60, means: nil),
+            TimeFixture.event(
+                "ev_moved",
+                #"\#(TimeFixture.day(5)), "effects": [{"kind": "location", "entity": "pl_cart", "place": "pl_b"}]"#
+            ),
+            TimeFixture.event(
+                "ev_burned",
+                #"\#(TimeFixture.day(6)), "effects": [{"kind": "exists", "entity": "pl_hall", "ends": true}]"#
+            )
+        ])
+        let sut = try TimePhase(canon: canon).history().travel
         
         // When
-        let mayBound = sut.mayBound(place, other)
+        let reach = sut.longestReach(from: place, to: other)
         
         // Then
-        #expect(mayBound == expected)
+        #expect(reach == hours.map { sut.reach(of: Bound($0)) })
     }
     
     @Test("a route with a means bounds no trip that has none")
-    func tellsNoRouteWithMeans() throws {
+    func givesNoReachByMeans() throws {
         // Given
         let canon = try fixture.canon(Self.routes.prefix(3) + [Self.route("rt_a", days: 3, means: "boat")])
         let sut = try TimePhase(canon: canon).history().travel
         
         // When
-        let mayBound = sut.mayBound("pl_a", "pl_b")
+        let reach = sut.longestReach(from: "pl_a", to: "pl_b")
         
         // Then
-        #expect(!mayBound)
+        #expect(reach == nil)
     }
     
     @Test("a trip to a place takes the ways to what is in it where a route of its own or a door bounds it", arguments: [

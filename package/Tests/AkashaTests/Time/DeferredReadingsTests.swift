@@ -64,11 +64,11 @@ struct DeferredReadingsTests {
             sut.ask(out: "town", of: "bob", at: node, in: nil) {
                 count += 1
                 
-                return (loose: ["yard"], read: { _, node, _ in
+                return Self.keeping { _, node, _ in
                     read.append(node)
                     
                     return Self.isLater(node)
-                })
+                }
             }
         }
         let constraints = held(sut) + [truth]
@@ -90,7 +90,7 @@ struct DeferredReadingsTests {
         let truth = self.truth(sut, table, named: "yard", by: "carol", at: instant) { _ in .always }
         
         // When
-        sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+        sut.ask(out: "town", of: "bob", at: instant, in: nil) { Self.keeping { _, _, _ in .always } }
         let ofOther = outcome(table, held(sut) + [truth])
         let shared = self.truth(sut, table, named: "yard", by: "bob", at: instant) { _ in .always }
         let ofBoth = outcome(table, held(sut) + [truth])
@@ -108,7 +108,7 @@ struct DeferredReadingsTests {
         let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
         let instant = table.makeNode()
         let truth = sut.reading(record: "st_shed") {
-            sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .never }) }
+            sut.ask(out: "town", of: "bob", at: instant, in: nil) { Self.keeping { _, _, _ in .never } }
             
             return self.truth(sut, table, named: "yard", at: instant) { _ in .always }
         }
@@ -117,7 +117,7 @@ struct DeferredReadingsTests {
         let settled = (sut.settle()["st_shed"] ?? []).map(\.constraint)
         let closing = (sut.closing(isWhole: false)["st_shed"] ?? []).map(\.constraint)
         let asked = sut.scoped(isExhaustive: false) {
-            sut.ask(out: "road", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+            sut.ask(out: "road", of: "bob", at: instant, in: nil) { Self.keeping { _, _, _ in .always } }
             
             return outcome(table, held(sut) + [truth])
         }
@@ -342,7 +342,7 @@ struct DeferredReadingsTests {
         let instant = table.makeNode()
         var isRead = false
         let truth = sut.reading(record: "st_shed") {
-            sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+            sut.ask(out: "town", of: "bob", at: instant, in: nil) { Self.keeping { _, _, _ in .always } }
             
             return self.truth(sut, table, named: "yard", at: instant) { _ in
                 isRead = true
@@ -381,7 +381,7 @@ struct DeferredReadingsTests {
         // When
         let outcomes = (0..<2).map { _ in
             sut.scoped(isExhaustive: false, isWhole: true) {
-                sut.ask(out: "town", of: "bob", at: other, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+                sut.ask(out: "town", of: "bob", at: other, in: nil) { Self.keeping { _, _, _ in .always } }
                 
                 return outcome(table, held(sut) + [truth])
             }
@@ -437,7 +437,7 @@ struct DeferredReadingsTests {
         let search = { (held: [String?: [TimeConstraint]]) in outcome(table, held.flatMap(\.value) + [truth]) }
         
         // When
-        sut.ask(out: "town", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+        sut.ask(out: "town", of: "bob", at: instant, in: nil) { Self.keeping { _, _, _ in .always } }
         let outcome = sut.outcome(of: search, witnessedBy: search)
         
         // Then
@@ -464,7 +464,7 @@ struct DeferredReadingsTests {
         _ = self.truth(sut, table, named: "other", by: "carol", at: instant) { _ in .always }
         
         // When
-        sut.ask(out: "town", of: "carol", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
+        sut.ask(out: "town", of: "carol", at: instant, in: nil) { Self.keeping { _, _, _ in .always } }
         let constraints = held(sut) + [truth]
         
         // Then
@@ -498,8 +498,44 @@ struct DeferredReadingsTests {
         #expect(outcomes == [.empty, .empty])
     }
     
+    @Test("what may keep a place out in no history of the records by its time alone is not read")
+    func readsWhatMayKeepByTime() throws {
+        // Given
+        let table = PointTable()
+        let sut = DeferredReadings(containment: PlaceContainment(canon: try fixture.canon(Self.town)), table: table)
+        let instant = table.makeNode()
+        var isRead = false
+        let truth = sut.reading(record: "st_shed") {
+            sut.ask(out: "town", of: "bob", at: instant, in: nil) {
+                (loose: ["yard"], mayKeep: { _, node in Self.isLater(node) }, read: { _, _, _ in
+                    isRead = true
+                    
+                    return .always
+                })
+            }
+            
+            return self.truth(sut, table, named: "yard", at: instant) { _ in .always }
+        }
+        
+        // When
+        let closing = (sut.closing { $0 == [Self.isLater(instant)] }["st_shed"] ?? []).map(\.constraint)
+        
+        // Then
+        #expect(!isRead)
+        #expect(outcome(table, closing + [truth]) == .empty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
+    /// What keeps the yard out where `read` says, and may at every instant.
+    private static func keeping(_ read: @escaping (String, Int, TruthDefinitions) -> TimeConstraint) -> (
+        loose: Set<String>,
+        mayKeep: (String, Int) -> TimeConstraint,
+        read: (String, Int, TruthDefinitions) -> TimeConstraint
+    ) {
+        (loose: ["yard"], mayKeep: { _, _ in .always }, read: read)
+    }
+    
     private static func isAtStart(_ node: Int) -> TimeConstraint {
         TimeConstraint([.difference(from: 0, to: node, most: Bound(0)), .difference(from: node, to: 0, most: Bound(0))])
     }

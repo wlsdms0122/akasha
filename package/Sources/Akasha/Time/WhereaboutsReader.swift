@@ -437,16 +437,32 @@ struct WhereaboutsReader {
                 case let .loose(outer) = containment.onward(from: mover) {
                 others.remove(outer)
             }
-            let parents = Set(others.compactMap(containment.parent)).filter { travel.mayBound($0, place) }
-            let kept = others.filter { containment.parent(of: $0).map(parents.contains) ?? false }
-            
-            return (loose: kept, read: { [self] loose, node, definitions in
+            var reaches: [String: Bound] = [:]
+            for parent in Set(others.compactMap(containment.parent)) {
+                reaches[parent] = travel.longestReach(from: parent, to: place)
+            }
+            var kept: [String: (key: StageKey, parent: String, reach: Bound)] = [:]
+            for loose in others {
                 guard
                     let parent = containment.parent(of: loose),
+                    let reach = reaches[parent],
                     let key = map.stages(meant: loose, stage: nil, at: nil).first
                 else {
-                    return .never
+                    continue
                 }
+                
+                kept[loose] = (key: key, parent: parent, reach: reach)
+            }
+            let mayKeep = { [self, kept] (loose: String, node: Int) in
+                guard let (key, parent, reach) = kept[loose] else { return TimeConstraint.never }
+                
+                return stays(of: key)
+                    .reduce(TimeConstraint.never) { $0.or($1.inside(node, margin: reach)) }
+                    .and(existing(parent, at: node).negation())
+            }
+            
+            return (loose: Set(kept.keys), mayKeep: mayKeep, read: { [self, kept] loose, node, definitions in
+                guard let (key, parent, _) = kept[loose] else { return .never }
                 
                 // While the parent exists it lies there, and not by its position.
                 let isLeft = existing(parent, at: node).negation()

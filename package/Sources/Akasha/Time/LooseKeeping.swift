@@ -17,6 +17,8 @@ struct LooseKeeping {
     let branch: String?
     /// The loose places that may be kept out.
     let loose: Set<String>
+    /// Reads where one of them may be kept out of the place at an instant, by how long a trip there may take alone.
+    let mayKeep: (String, Int) -> TimeConstraint
     /// Reads where one of them is kept out of the place at an instant, with the definitions given for the nodes it
     /// reads.
     let read: (String, Int, TruthDefinitions) -> TimeConstraint

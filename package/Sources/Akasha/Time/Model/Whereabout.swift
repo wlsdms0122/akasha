@@ -115,15 +115,15 @@ struct Whereabout: Equatable {
         return isNegated ? after : after.negation()
     }
     
-    /// Where the stay holds `node`.
-    func inside(_ node: Int) -> TimeConstraint {
+    /// Where the stay holds `node`, or, with a `margin`, `node` lies no further than that before or after it.
+    func inside(_ node: Int, margin: Bound = Bound(0)) -> TimeConstraint {
         var atoms: [TimeAtom] = []
         if let from {
-            atoms.append(.difference(from: node, to: from, most: Bound(0)))
+            atoms.append(.difference(from: node, to: from, most: margin))
         }
         guard let to else { return TimeConstraint(atoms) }
         
-        let ending = TimeAtom.difference(from: to, to: node, most: Bound(0))
+        let ending = TimeAtom.difference(from: to, to: node, most: margin)
         guard let isCut else { return TimeConstraint(atoms + [ending]) }
         
         return TimeConstraint(alternatives: [
