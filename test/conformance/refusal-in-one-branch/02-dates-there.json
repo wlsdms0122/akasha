@@ -1,0 +1,62 @@
+{
+ "rationale": "the cart is put in the nook in both courses: here it is said to hold the nook, there to come after dusk",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_cart",
+    "summary": "ev_cart",
+    "time": {
+     "at": {
+      "day": 11,
+      "hour": 12
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "cart",
+      "place": "nook"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_here",
+    "holds": {
+     "located": {
+      "entity": "nook",
+      "place": "cart",
+      "at": "ev_dusk"
+     }
+    },
+    "branches": [
+     "here"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_there",
+    "holds": {
+     "precedes": {
+      "a": "ev_dusk",
+      "b": "ev_cart"
+     }
+    },
+    "branches": [
+     "there"
+    ]
+   }
+  }
+ ]
+}

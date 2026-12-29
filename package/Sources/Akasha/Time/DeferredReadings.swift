@@ -29,7 +29,7 @@ final class DeferredReadings {
     /// By record, branch, loose place, place and instant, where the loose place is kept out of the place then.
     private var kept: [[String?]: TimeConstraint] = [:]
     /// By record, what the readings in `kept` define.
-    private var keptDefinitions: [String?: [TimeConstraint]] = [:]
+    private var keptDefinitions: [String?: [BranchedConstraint]] = [:]
     /// The readings put off, in the order first read.
     private var readings: [DeferredReading] = []
     /// By record, branch, loose place and instant, those whose position is read there: what binds a position there is
@@ -58,7 +58,7 @@ final class DeferredReadings {
     var constraints: [String?: [TimeConstraint]] {
         readAsked()
         
-        return closed
+        return Self.constraints(of: closed)
     }
     
     /// How many `entities` hold, each counted wherever it is.
@@ -67,14 +67,14 @@ final class DeferredReadings {
     }
     
     /// The constraints of the readings read so far, and every other's node false.
-    private var closed: [String?: [TimeConstraint]] {
+    private var closed: [String?: [BranchedConstraint]] {
         byRecord { reading in
             reading.constraints.map { [reading.exclusion] + $0 + keeping(reading) } ?? reading.unasked
         }
     }
     
     /// The constraints of the readings read so far, and the node false of every other that is not asked for.
-    private var open: [String?: [TimeConstraint]] {
+    private var open: [String?: [BranchedConstraint]] {
         byRecord { isAsked($0) ? [$0.exclusion] + ($0.constraints ?? []) + keeping($0) : $0.unasked }
     }
     
@@ -189,12 +189,14 @@ final class DeferredReadings {
         while true {
             readBinding()
             readKept()
+            let closed = Self.constraints(of: closed)
             guard readings.contains(where: isUnread) else { return search(closed) }
             
             // What stops one of these at a limit is settled by the searches after it.
             let limits = ResourceLimits.current
             guard limits.disregarding(where: { _ in true }, { witness(closed) }) != .found else { return .found }
-            guard limits.disregarding(where: { _ in true }, { search(open) }) != .empty else { return .empty }
+            let left = limits.disregarding(where: { _ in true }) { search(Self.constraints(of: open)) }
+            guard left != .empty else { return .empty }
             
             readLayer()
         }
@@ -202,7 +204,7 @@ final class DeferredReadings {
     
     /// By record, the constraints of the readings the records themselves ask for by what a place contains, which are
     /// put off no longer.
-    func settle() -> [String: [TimeConstraint]] {
+    func settle() -> [String: [BranchedConstraint]] {
         while readings.contains(where: isUnreadWithin) {
             readLayer()
         }
@@ -215,13 +217,15 @@ final class DeferredReadings {
         return settled.reduce(into: [:]) { result, reading in
             guard let record = reading.record else { return }
             
-            result[record, default: []] += [reading.exclusion] + (reading.constraints ?? [])
+            result[record, default: []] += ([reading.exclusion] + (reading.constraints ?? [])).map { constraint in
+                BranchedConstraint(constraint, in: reading.branch)
+            }
         }
     }
     
     /// By record, what closes the readings the records leave put off where no question asks for more, in the histories
     /// of them all. What `isRuledOut` rules out in each of these is not read, here or where a question reads.
-    func closing(rulingOut isRuledOut: @escaping ([TimeConstraint]) -> Bool) -> [String: [TimeConstraint]] {
+    func closing(rulingOut isRuledOut: @escaping ([TimeConstraint]) -> Bool) -> [String: [BranchedConstraint]] {
         self.isRuledOut = isRuledOut
         
         return closing(isWhole: true)
@@ -229,7 +233,7 @@ final class DeferredReadings {
     
     /// By record, what closes the readings the records leave put off where no question asks for more: with `isWhole`,
     /// in the histories of them all, and else in those of any of them alone too.
-    func closing(isWhole: Bool) -> [String: [TimeConstraint]] {
+    func closing(isWhole: Bool) -> [String: [BranchedConstraint]] {
         let outer = self.isWhole
         defer {
             self.isWhole = outer
@@ -237,8 +241,9 @@ final class DeferredReadings {
         }
         self.isWhole = isWhole
         ways = [:]
-        var closing: [String: [TimeConstraint]] = [:]
-        for case let (record?, constraints) in constraints {
+        readAsked()
+        var closing: [String: [BranchedConstraint]] = [:]
+        for case let (record?, constraints) in closed {
             closing[record] = constraints
         }
         
@@ -281,6 +286,10 @@ final class DeferredReadings {
     }
     
     // MARK: - Private
+    private static func constraints(of read: [String?: [BranchedConstraint]]) -> [String?: [TimeConstraint]] {
+        read.mapValues { $0.map(\.constraint) }
+    }
+    
     /// That the two nodes are one instant.
     private static func isSame(_ node: Int, _ other: Int) -> TimeConstraint {
         guard node != other else { return .always }
@@ -292,8 +301,10 @@ final class DeferredReadings {
     }
     
     /// What `read` gives of the readings, by the record each is read for, and what those in `kept` define.
-    private func byRecord(_ read: (DeferredReading) -> [TimeConstraint]) -> [String?: [TimeConstraint]] {
-        readings.reduce(into: keptDefinitions) { $0[$1.record, default: []] += read($1) }
+    private func byRecord(_ read: (DeferredReading) -> [TimeConstraint]) -> [String?: [BranchedConstraint]] {
+        readings.reduce(into: keptDefinitions) { result, reading in
+            result[reading.record, default: []] += read(reading).map { BranchedConstraint($0, in: reading.branch) }
+        }
     }
     
     /// That the node of a reading in a loose place asked for by what no place contains alone is true only where that
@@ -380,9 +391,10 @@ final class DeferredReadings {
                 let known = (keepings: keepings.count, entities: entityCount)
                 var condition = TimeConstraint.never
                 record = reading.record
-                keptDefinitions[record, default: []] += shared.constraints {
+                let defined = shared.constraints {
                     condition = keepings[number].read(reading.place, reading.instant, shared)
                 }
+                keptDefinitions[record, default: []] += defined.map { BranchedConstraint($0, in: reading.branch) }
                 kept[name] = condition
                 // What it asks for may keep out the place of a reading passed before.
                 index = (keepings.count, entityCount) == known ? index : 0

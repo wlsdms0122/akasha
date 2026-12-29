@@ -35,6 +35,11 @@ final class ResourceLimits: Sendable {
         ResourceLimits(values)
     }
     
+    /// The same limits, with `limit` at `value` where it is higher, and with no work stopped at any of them yet.
+    func lowering(_ limit: ResourceLimit, to value: Int) -> ResourceLimits {
+        ResourceLimits(values.merging([limit: min(self[limit], max(value, 1))]) { $1 })
+    }
+    
     /// The value of `limit`.
     subscript(_ limit: ResourceLimit) -> Int {
         values[limit] ?? limit.defaultValue

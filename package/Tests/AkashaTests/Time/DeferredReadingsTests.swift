@@ -114,8 +114,8 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let settled = sut.settle()["st_shed"] ?? []
-        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
+        let settled = (sut.settle()["st_shed"] ?? []).map(\.constraint)
+        let closing = (sut.closing(isWhole: false)["st_shed"] ?? []).map(\.constraint)
         let asked = sut.scoped(isExhaustive: false) {
             sut.ask(out: "road", of: "bob", at: instant, in: nil) { (loose: ["yard"], read: { _, _, _ in .always }) }
             
@@ -142,8 +142,8 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let settled = sut.settle()["st_shed"] ?? []
-        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
+        let settled = (sut.settle()["st_shed"] ?? []).map(\.constraint)
+        let closing = (sut.closing(isWhole: false)["st_shed"] ?? []).map(\.constraint)
         let asked = sut.scoped(isExhaustive: false) {
             sut.ask("yard")
             
@@ -176,8 +176,8 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let settled = sut.settle()["st_shed"] ?? []
-        let closing = sut.closing(isWhole: false)["st_shed"] ?? []
+        let settled = (sut.settle()["st_shed"] ?? []).map(\.constraint)
+        let closing = (sut.closing(isWhole: false)["st_shed"] ?? []).map(\.constraint)
         
         // Then
         #expect(closing.isEmpty)
@@ -352,9 +352,9 @@ struct DeferredReadingsTests {
         }
         
         // When
-        let closing = sut.closing { _ in isRuledOut }["st_shed"] ?? []
+        let closing = (sut.closing { _ in isRuledOut }["st_shed"] ?? []).map(\.constraint)
         let isReadForAll = isRead
-        let closingOfAny = sut.closing(isWhole: false)["st_shed"] ?? []
+        let closingOfAny = (sut.closing(isWhole: false)["st_shed"] ?? []).map(\.constraint)
         
         // Then
         #expect(isReadForAll == !isRuledOut)
