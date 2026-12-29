@@ -1,0 +1,24 @@
+{
+ "rationale": "she did not know as she left",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_unaware",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "ann",
+       "event": "ev_out",
+       "at": {
+        "event": "ev_in",
+        "point": "end"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

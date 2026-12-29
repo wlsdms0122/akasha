@@ -1,0 +1,92 @@
+{
+ "items": [
+  {
+   "label": "the body dyed again is red past the lapse",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "stage": "ev_one",
+    "at": {
+     "at": {
+      "day": 58,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "the other body is red before the lapse",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "stage": "ev_other",
+    "at": {
+     "at": {
+      "day": 51,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "the other body is not red past the lapse",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "red"
+    },
+    "stage": "ev_other",
+    "at": {
+     "at": {
+      "day": 58,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "Cy loses the colour before he leaves",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cy",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "at": {
+      "day": 8,
+      "hour": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "Cy is red once he is back",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "cy",
+     "key": "hair",
+     "value": "red"
+    },
+    "at": {
+     "at": {
+      "day": 31,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

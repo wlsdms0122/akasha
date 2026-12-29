@@ -1,0 +1,86 @@
+{
+ "items": [
+  {
+   "label": "she knows as she leaves that she will come back",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_out",
+     "at": {
+      "event": "ev_in",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "she knows it as she arrives",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_out",
+     "at": {
+      "event": "ev_out",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "she knows of the tower as she leaves",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_fall",
+     "at": {
+      "event": "ev_in",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "she knows of the tower as she arrives",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_fall",
+     "at": {
+      "event": "ev_out",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "she is white-haired as she leaves",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "white"
+    },
+    "at": {
+     "event": "ev_in",
+     "point": "end"
+    }
+   }
+  },
+  {
+   "label": "she is white-haired as she arrives",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "ann",
+     "key": "hair",
+     "value": "white"
+    },
+    "at": {
+     "event": "ev_out",
+     "point": "start"
+    }
+   }
+  }
+ ]
+}

@@ -273,9 +273,9 @@ class View:
         is_continued = any(stage in other.after for other in stages)
         return stage, stage.personal(stage.last if is_continued else instant)
 
-    def line(self, stage):
-        stages = self.history.stages[stage.entity]
-        return stage.before() + [stage] + [other for other in stages if stage in other.before()]
+    def past(self, stage):
+        """The stages whose changes count at an instant of the stage: a later one's come after all it holds."""
+        return stage.before() + [stage]
 
     def stands(self, name, first, last=None):
         return any(stage.holds(first, last) for stage in self.history.stages[name])
@@ -577,8 +577,8 @@ class View:
 
     def value(self, kind, entity, what, stage, personal):
         """Whether it is known, believed or so at the personal time, `None` before its first change."""
-        line = self.line(stage)
-        changes = [change for change in self.changes(kind, entity, what) if change[0] in line]
+        past = self.past(stage)
+        changes = [change for change in self.changes(kind, entity, what) if change[0] in past]
         marks = [(at, starts) for _, at, starts, _ in changes]
         for _, at, _, length in changes:
             if length is not None and not any(at < other <= at + length for _, other, _, _ in changes):

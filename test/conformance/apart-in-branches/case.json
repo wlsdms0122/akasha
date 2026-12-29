@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth-h0.json", "status": 0, "answer": "truth-h0-answer.json", "limits_reached": []},
+  {"ask": "truth", "input": "truth-h1.json", "status": 0, "answer": "truth-h1-answer.json", "limits_reached": []},
+  {"batch": "batch-dyes.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_dyes"]},
+  {"batch": "batch-learns.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_learns"]},
+  {"batch": "batch-names.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_names"]},
+  {"batch": "batch-told-by.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_told"]},
+  {"batch": "batch-told-by-unborn.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_told"]},
+  {"batch": "batch-acts.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_acts"]},
+  {"batch": "batch-dyes-in-one.json", "dryRun": true, "status": 0},
+  {"batch": "batch-ends.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_flood"]},
+  {"ask": "who", "input": "who.json", "status": 0, "answer": "who-answer.json"},
+  {"ask": "changes", "input": "changes.json", "with": "with-lasts.json", "status": 0, "answer": "changes-answer.json"}
+ ]
+}

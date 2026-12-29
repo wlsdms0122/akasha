@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "Ann is red-haired after the fair",
+   "truth": "true"
+  },
+  {
+   "label": "Ann knows of the show after the fair",
+   "truth": "true"
+  },
+  {
+   "label": "Ann believes there was a show",
+   "truth": "open"
+  }
+ ]
+}

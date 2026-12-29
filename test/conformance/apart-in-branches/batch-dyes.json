@@ -1,0 +1,30 @@
+{
+ "rationale": "no stage of the one named is in both branches",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dyes",
+    "summary": "ev_dyes",
+    "time": {
+     "at": {
+      "day": 6,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "attribute",
+      "entity": "bea",
+      "key": "hair",
+      "value": "red"
+     }
+    ]
+   }
+  }
+ ]
+}
