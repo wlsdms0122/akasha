@@ -14,6 +14,8 @@ struct TimeNetwork {
     private let nodes: ComponentNodes
     /// For each component, its network.
     private let components: [ComponentNetwork]
+    /// The definitions no constraint reads (`DefinitionSweep`), which constraints added may.
+    private let unread: UnreadDefinitions
     
     /// Whether a placement is found, none is left, the search stops before either, or the network it settles leaves
     /// no placement found, as `SearchOutcome(allOf:)` joins the components'.
@@ -45,7 +47,8 @@ struct TimeNetwork {
         let empty = TimeNetwork(
             nodeCount: nodeCount,
             nodes: ComponentNodes(members: [], nodeCount: nodeCount),
-            components: []
+            components: [],
+            unread: UnreadDefinitions()
         )
         self = empty.joining(constraints, nodeCount: nodeCount)
     }
@@ -63,14 +66,21 @@ struct TimeNetwork {
         self.init(
             nodeCount: nodeCount,
             nodes: ComponentNodes(members: members, nodeCount: nodeCount),
-            components: components
+            components: components,
+            unread: UnreadDefinitions()
         )
     }
     
-    private init(nodeCount: Int, nodes: ComponentNodes, components: [ComponentNetwork]) {
+    private init(
+        nodeCount: Int,
+        nodes: ComponentNodes,
+        components: [ComponentNetwork],
+        unread: UnreadDefinitions
+    ) {
         self.nodeCount = nodeCount
         self.nodes = nodes
         self.components = components
+        self.unread = unread
     }
     
     // MARK: - Public
@@ -140,8 +150,9 @@ struct TimeNetwork {
     /// The outcome of the network with the constraints added, searched over the components they read alone, each
     /// projected by its projection of `projections` onto the nodes they read (`PlacementProblem`), beside the outcome
     /// of every other component. Constraints that read no other node of a component leave a placement added to its
-    /// projection exactly where they leave one added to it.
+    /// projection exactly where they leave one added to it. Definitions nothing reads are left out (`DefinitionSweep`).
     func outcome(adding constraints: [TimeConstraint], by projections: [ComponentProjection?]) -> SearchOutcome {
+        let constraints = swept(constraints).kept
         let reached = nodes.components(holding: constraints.flatMap { $0.nodes + $0.defined })
         var outcomes: [SearchOutcome] = []
         for (index, component) in components.enumerated() where !reached.contains(index) {
@@ -222,12 +233,37 @@ struct TimeNetwork {
     }
     
     // MARK: - Private
+    /// The constraints with the definitions left out before that they read, swept (`DefinitionSweep`), each node of the
+    /// components counting as read.
+    private func swept(_ constraints: [TimeConstraint]) -> DefinitionSweep {
+        let isHeld = { nodes.place(of: $0) != nil }
+        let constraints = constraints + unread.definitions(readBy: constraints, isHeld: isHeld)
+        
+        return DefinitionSweep(constraints, defining: Set(constraints.flatMap(\.defined)), isHeld: isHeld)
+    }
+    
     /// The network of `count` nodes with the constraints, whose nodes are below `count`, added. Each atom and choice
     /// joins the components of the nodes it reads, and one that reads no node but node 0 the component of node 0 alone,
-    /// after what the bounds decide is folded (`folded(_:nodeCount:)`).
+    /// after what the bounds decide is folded (`folded(_:nodeCount:)`) and the definitions nothing reads are left out.
     private func joining(_ constraints: [TimeConstraint], nodeCount count: Int) -> TimeNetwork {
-        let (atoms, choices) = folded(ComponentNetwork.split(constraints), nodeCount: count)
-        let defined = constraints.flatMap(\.defined)
+        let needed = swept(constraints)
+        let defined = needed.kept.flatMap(\.defined)
+        let fold = folded(ComponentNetwork.split(needed.kept), nodeCount: count)
+        guard !fold.isRefuted else {
+            return TimeNetwork(
+                nodeCount: count,
+                nodes: ComponentNodes(members: [[0]], nodeCount: count),
+                components: [ComponentNetwork(nodeCount: 1, fixed: [.never], choices: [], defined: [])],
+                unread: UnreadDefinitions()
+            )
+        }
+        
+        // What folding leaves may read fewer definitions.
+        let left = DefinitionSweep(
+            fold.atoms.map { TimeConstraint([$0]) } + fold.choices.map(\.constraint),
+            defining: Set(defined)
+        ) { nodes.place(of: $0) != nil }
+        let (atoms, choices) = ComponentNetwork.split(left.kept)
         // Each node's representative; node 0 represents the items that read no other node, as it joins none.
         var parents = Array(0..<count)
         func root(_ node: Int) -> Int {
@@ -299,7 +335,8 @@ struct TimeNetwork {
         return TimeNetwork(
             nodeCount: count,
             nodes: ComponentNodes(members: members, nodeCount: count),
-            components: networks
+            components: networks,
+            unread: unread.adding(needed.leftOut + left.leftOut)
         )
     }
     
@@ -309,18 +346,15 @@ struct TimeNetwork {
     private func folded(
         _ split: (atoms: [TimeAtom], choices: [SearchChoice]),
         nodeCount count: Int
-    ) -> (atoms: [TimeAtom], choices: [SearchChoice]) {
-        guard !split.choices.isEmpty else { return split }
-        
+    ) -> ConstraintFold {
         let read = nodes.components(holding: split.atoms.flatMap(\.nodes) + split.choices.flatMap(\.nodes))
-        let fold = ConstraintFold(
+        
+        return ConstraintFold(
             atoms: split.atoms,
             choices: split.choices,
             nodeCount: count,
             held: read.map { (nodes: nodes.members[$0], network: components[$0].root) }
         )
-        
-        return (atoms: fold.atoms, choices: fold.choices)
     }
     
     /// The nodes the atoms and choices of a group read.

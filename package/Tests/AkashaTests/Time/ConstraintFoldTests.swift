@@ -74,7 +74,7 @@ struct ConstraintFoldTests {
         ])
     }
     
-    @Test("a choice every child of which the bounds rule out is left as it is, and the search finds no placement")
+    @Test("a choice every child of which the bounds rule out refutes the network, which has no placement")
     func failedChoice() {
         // Given
         let choice = TimeConstraint(alternatives: [
@@ -86,7 +86,7 @@ struct ConstraintFoldTests {
         let sut = Self.fold([Self.bounded, choice])
         
         // Then
-        #expect(sut.choices.count == 1)
+        #expect(sut.isRefuted)
         #expect(TimeNetwork(nodeCount: 3, constraints: [Self.bounded, choice]).outcome == .empty)
     }
     

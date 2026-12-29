@@ -13,40 +13,45 @@ struct ConstraintFold {
     let atoms: [TimeAtom]
     /// The choices left, each child folded.
     let choices: [SearchChoice]
+    /// Whether the bounds leave no placement or rule out every child of a choice.
+    let isRefuted: Bool
     
     // MARK: - Initializer
     /// The atoms and choices folded over the bounds of the networks `held` gives (`FixedBounds`) with the atoms
     /// settled onto them, until no choice is left with one child; as they are where the bounds leave no placement or
-    /// rule out every child of a choice, as the search then finds none.
+    /// rule out every child of a choice (`isRefuted`).
     init(
         atoms: [TimeAtom],
         choices: [SearchChoice],
         nodeCount: Int,
         held: [(nodes: [Int], network: SettledNetwork?)]
     ) {
-        let folded = Self.folded(atoms: atoms, choices: choices, nodeCount: nodeCount, held: held)
+        let networks = held.compactMap { part in part.network.map { (nodes: part.nodes, network: $0) } }
+        guard !choices.isEmpty, networks.count == held.count else {
+            self.atoms = atoms
+            self.choices = choices
+            self.isRefuted = false
+            
+            return
+        }
+        
+        let folded = Self.folded(atoms: atoms, choices: choices, nodeCount: nodeCount, held: networks)
         self.atoms = folded?.atoms ?? atoms
         self.choices = folded?.choices ?? choices
+        self.isRefuted = folded == nil
     }
     
     // MARK: - Public
     // MARK: - Private
-    /// The atoms and choices folded as `init(atoms:choices:nodeCount:held:)` folds them; `nil` where they are left as
-    /// they are.
+    /// The atoms and choices folded as `init(atoms:choices:nodeCount:held:)` folds them; `nil` where the bounds leave
+    /// no placement or rule out every child of a choice.
     private static func folded(
         atoms: [TimeAtom],
         choices: [SearchChoice],
         nodeCount: Int,
-        held: [(nodes: [Int], network: SettledNetwork?)]
+        held: [(nodes: [Int], network: SettledNetwork)]
     ) -> (atoms: [TimeAtom], choices: [SearchChoice])? {
-        let networks = held.compactMap { part in part.network.map { (nodes: part.nodes, network: $0) } }
-        guard
-            !choices.isEmpty,
-            networks.count == held.count,
-            var bounds = FixedBounds(nodeCount: nodeCount, held: networks, atoms: atoms)
-        else {
-            return nil
-        }
+        guard var bounds = FixedBounds(nodeCount: nodeCount, held: held, atoms: atoms) else { return nil }
         
         var fixed = atoms
         var open = choices
