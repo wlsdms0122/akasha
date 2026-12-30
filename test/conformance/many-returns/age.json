@@ -1,0 +1,9 @@
+{
+ "entity": "ann",
+ "stage": "ev_wake_8",
+ "at": {
+  "event": "ev_find_8",
+  "point": "start"
+ },
+ "branch": "loop_8"
+}

@@ -1,0 +1,1115 @@
+{
+ "rationale": "one who dies and wakes three months before, eight times, and learns something each time",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12,
+      "first": 1
+     }
+    ],
+    "age": {
+     "unit": "year"
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "ann",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_0",
+    "summary": "her life the time after 0 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_1",
+    "summary": "her life the time after 1 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_2",
+    "summary": "her life the time after 2 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_3",
+    "summary": "her life the time after 3 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_4",
+    "summary": "her life the time after 4 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_5",
+    "summary": "her life the time after 5 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_6",
+    "summary": "her life the time after 6 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_7",
+    "summary": "her life the time after 7 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "loop_8",
+    "summary": "her life the time after 8 returns"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "Ann is born",
+    "time": {
+     "at": {
+      "year": 2001,
+      "month": 6
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_0",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_0",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_0"
+     }
+    ],
+    "branches": [
+     "loop_0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_0",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true
+     }
+    ],
+    "branches": [
+     "loop_0"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_1",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_0"
+     }
+    ],
+    "branches": [
+     "loop_1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_1",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_1",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_1"
+     }
+    ],
+    "branches": [
+     "loop_1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_1",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_0",
+      "at": {
+       "event": "ev_find_1",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_1",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_1"
+     }
+    ],
+    "branches": [
+     "loop_1"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_2",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_1"
+     }
+    ],
+    "branches": [
+     "loop_2"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_2",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_2"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_2",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_2"
+     }
+    ],
+    "branches": [
+     "loop_2"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_2",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_1",
+      "at": {
+       "event": "ev_find_2",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_2"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_2",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_2"
+     }
+    ],
+    "branches": [
+     "loop_2"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_3",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_2"
+     }
+    ],
+    "branches": [
+     "loop_3"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_3",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_3"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_3",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_3"
+     }
+    ],
+    "branches": [
+     "loop_3"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_3",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_2",
+      "at": {
+       "event": "ev_find_3",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_3"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_3",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_3"
+     }
+    ],
+    "branches": [
+     "loop_3"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_4",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_3"
+     }
+    ],
+    "branches": [
+     "loop_4"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_4",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_4"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_4",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_4"
+     }
+    ],
+    "branches": [
+     "loop_4"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_4",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_3",
+      "at": {
+       "event": "ev_find_4",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_4"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_4",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_4"
+     }
+    ],
+    "branches": [
+     "loop_4"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_5",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_4"
+     }
+    ],
+    "branches": [
+     "loop_5"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_5",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_5"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_5",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_5"
+     }
+    ],
+    "branches": [
+     "loop_5"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_5",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_4",
+      "at": {
+       "event": "ev_find_5",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_5"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_5",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_5"
+     }
+    ],
+    "branches": [
+     "loop_5"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_6",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_5"
+     }
+    ],
+    "branches": [
+     "loop_6"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_6",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_6"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_6",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_6"
+     }
+    ],
+    "branches": [
+     "loop_6"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_6",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_5",
+      "at": {
+       "event": "ev_find_6",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_6"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_6",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_6"
+     }
+    ],
+    "branches": [
+     "loop_6"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_7",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_6"
+     }
+    ],
+    "branches": [
+     "loop_7"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_7",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_7"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_7",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_7"
+     }
+    ],
+    "branches": [
+     "loop_7"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_7",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_6",
+      "at": {
+       "event": "ev_find_7",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_7"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_7",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_7"
+     }
+    ],
+    "branches": [
+     "loop_7"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_wake_8",
+    "summary": "Ann wakes with the winter before her",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "from": "ev_death_7"
+     }
+    ],
+    "branches": [
+     "loop_8"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_clue_8",
+    "summary": "someone leaves a clue",
+    "time": {
+     "at": {
+      "year": 2020,
+      "month": 12
+     }
+    },
+    "branches": [
+     "loop_8"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_find_8",
+    "summary": "Ann finds the clue",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 1
+     }
+    },
+    "participants": [
+     {
+      "entity": "ann"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "ann",
+      "of": "ev_clue_8"
+     }
+    ],
+    "branches": [
+     "loop_8"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_8",
+    "holds": {
+     "knows": {
+      "entity": "ann",
+      "event": "ev_clue_7",
+      "at": {
+       "event": "ev_find_8",
+       "point": "start"
+      }
+     }
+    },
+    "branches": [
+     "loop_8"
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_death_8",
+    "summary": "Ann dies",
+    "time": {
+     "at": {
+      "year": 2021,
+      "month": 2
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "ann",
+      "ends": true,
+      "stage": "ev_wake_8"
+     }
+    ],
+    "branches": [
+     "loop_8"
+    ]
+   }
+  }
+ ]
+}

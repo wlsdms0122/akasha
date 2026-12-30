@@ -12,6 +12,11 @@ struct SolutionRestriction {
     
     private let alternatives: [[TimeAtom]]
     
+    /// The differences it holds each solution to, where it has one alternative alone.
+    var conjunction: [TimeAtom]? {
+        alternatives.count == 1 ? alternatives[0] : nil
+    }
+    
     /// The nodes its atoms read.
     var nodes: [Int] {
         alternatives.flatMap { $0.flatMap(\.nodes) }

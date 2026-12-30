@@ -35,9 +35,14 @@ struct LinearRelaxation {
     /// The relaxation of no network.
     init() {}
     
-    /// The relaxation of the network on node 0, the nodes its links read and `nodes`.
-    init(of network: SettledNetwork, reading nodes: [Int]) {
-        hold(network, reading: nodes)
+    /// The relaxation of the network on node 0, the nodes its links read and `nodes`, starting from `start`, or with
+    /// each node at the earliest instant the bounds leave it, where a granule's start is most often met.
+    init(
+        of network: SettledNetwork,
+        reading nodes: [Int],
+        from start: RealPlacement = RealPlacement(instants: [:])
+    ) {
+        hold(network, reading: nodes, from: start)
     }
     
     // MARK: - Public
@@ -110,6 +115,21 @@ struct LinearRelaxation {
         }
         
         return placement.instants.mapValues { $0.value(at: delta) }
+    }
+    
+    /// Whether each of its real placements, of which it has one, meets the link, whose nodes are among those it reads.
+    mutating func entails(_ link: DifferenceLink) -> Bool {
+        guard isFeasible() else { return false }
+        
+        let term = term(of: link)
+        if let most = link.range.most {
+            guard let optimum = optimum({ $0.maximum(of: term) }), optimum <= most.limit else { return false }
+        }
+        if let back = link.range.least?.negated {
+            guard let optimum = optimum({ $0.minimum(of: term) }), .zero - optimum <= back.limit else { return false }
+        }
+        
+        return true
     }
     
     /// How far `to` lies after `from` over its real placements, each end the integer bound of its optimum

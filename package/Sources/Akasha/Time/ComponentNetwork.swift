@@ -105,6 +105,30 @@ struct ComponentNetwork: Hashable {
         )
     }
     
+    /// The network whose placements are those of `networks`, at least one, each of `nodeCount` nodes: the one, or a
+    /// choice among them.
+    init(nodeCount: Int, joining networks: [SettledNetwork]) {
+        guard networks.count == 1 else {
+            let ways = networks.map { TimeFormula.conjunction($0.atoms.map(TimeFormula.atom)) }
+            let choice = SearchChoice(ways, isDefinition: false)
+            self.init(nodeCount: nodeCount, fixed: [], choices: [choice], defined: [])
+            
+            return
+        }
+        
+        let fixed = networks[0].rounding
+        self.init(
+            nodeCount: nodeCount,
+            base: networks[0],
+            bounds: networks[0].matrix,
+            added: (nodes: 0, atoms: []),
+            fixed: fixed,
+            choices: [],
+            defined: [],
+            holdsLinearAtoms: Self.areLinear(fixed, [])
+        )
+    }
+    
     private init(
         nodeCount: Int,
         base: SettledNetwork?,
@@ -408,6 +432,27 @@ struct ComponentNetwork: Hashable {
         }
         
         return adding(nodes: nodes, fixed: fixed, choices: choices, defined: defined)
+    }
+    
+    /// The choices the places of nodes may be read without (`ChoiceElimination`); `nil` where it leaves no placement.
+    func choiceElimination() -> ChoiceElimination? {
+        root.map { ChoiceElimination(of: choices, in: $0) }
+    }
+    
+    /// The network without the choices at `places`.
+    func leavingOut(_ places: Set<Int>) -> ComponentNetwork {
+        let choices = choices.enumerated().filter { !places.contains($0.offset) }.map(\.element)
+        
+        return ComponentNetwork(
+            nodeCount: nodeCount,
+            base: base,
+            bounds: bounds,
+            added: added,
+            fixed: fixed,
+            choices: choices,
+            defined: defined,
+            holdsLinearAtoms: Self.areLinear(fixed, choices)
+        )
     }
     
     /// The network projected onto `nodes`, each numbered by its place there, which hold `heldNodes`

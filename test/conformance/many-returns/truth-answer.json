@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "knows the first clue in her last life",
+   "truth": "true"
+  },
+  {
+   "label": "is 20 in her last life",
+   "truth": "false"
+  },
+  {
+   "label": "is 21 in her last life",
+   "truth": "open"
+  },
+  {
+   "label": "is 23 in her last life",
+   "truth": "false"
+  }
+ ]
+}

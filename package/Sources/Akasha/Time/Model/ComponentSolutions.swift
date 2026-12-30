@@ -10,16 +10,32 @@
 struct ComponentSolutions {
     // MARK: - Property
     /// The solutions found: every one where `cut` is `nil`.
-    let found: [SettledNetwork]
+    var found: [SettledNetwork] {
+        listed.value
+    }
+    
     /// The network searched.
-    let network: ComponentNetwork
+    var network: ComponentNetwork {
+        source.value
+    }
+    
     /// The restriction each of the network's solutions is given.
     let restriction: SolutionRestriction
     /// Where the search stopped before visiting every choice: networks each solution lies within, and the limit the
     /// search stopped at.
     let cut: (outer: [SettledNetwork], limit: ResourceLimit)?
     
+    /// The solutions found, listed where they are first read.
+    private let listed: Deferred<[SettledNetwork]>
+    /// The network searched, made where it is first read.
+    private let source: Deferred<ComponentNetwork>
     private let cache = DistanceCache()
+    private let eliminations = LinkEliminationCache()
+    /// The choices the network is read without, and its solutions without them, whatever restriction these are given.
+    private let elimination: Deferred<ChoiceElimination?>
+    private let searches: SolutionsCache
+    /// The solutions of `searches` under the restriction.
+    private let restricted = SolutionsCache()
     
     /// Whether no solution is held: none found where every one is, or none within the outer networks.
     var isEmpty: Bool {
@@ -29,25 +45,50 @@ struct ComponentSolutions {
     // MARK: - Initializer
     init(
         found: [SettledNetwork],
-        network: ComponentNetwork,
+        network: @autoclosure @escaping () -> ComponentNetwork,
         restriction: SolutionRestriction = .none,
         cut: (outer: [SettledNetwork], limit: ResourceLimit)? = nil
     ) {
-        self.found = found
-        self.network = network
+        let source = Deferred(network)
+        self.init(
+            listed: Deferred { found },
+            source: source,
+            restriction: restriction,
+            cut: cut,
+            elimination: Deferred { source.value.choiceElimination() },
+            searches: SolutionsCache()
+        )
+    }
+    
+    private init(
+        listed: Deferred<[SettledNetwork]>,
+        source: Deferred<ComponentNetwork>,
+        restriction: SolutionRestriction,
+        cut: (outer: [SettledNetwork], limit: ResourceLimit)?,
+        elimination: Deferred<ChoiceElimination?>,
+        searches: SolutionsCache
+    ) {
+        self.listed = listed
+        self.source = source
         self.restriction = restriction
         self.cut = cut
+        self.elimination = elimination
+        self.searches = searches
     }
     
     // MARK: - Public
-    /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. Where the found
-    /// ones do not bound it as the outer networks do and the search for the rest stops, it is the outer networks'
-    /// bound as that search drew it in, and the limit it stopped at is recorded.
+    /// How far the node `to` lies after the node `from` over every solution; `nil` where none is held. Where the search
+    /// for them was cut, it is read from those without the choices it does not need, where that search is not. Else,
+    /// where the found ones do not bound it as the outer networks do and the search for the rest stops, it is the outer
+    /// networks' bound as that search drew it in, and the limit it stopped at is recorded.
     func distance(from: Int, to: Int) -> DistanceRange? {
-        let inner = Self.distance(from: from, to: to, over: found)
-        guard let cut else { return inner }
+        guard let cut else { return distance(from: from, to: to, over: found, numberedFrom: 0) }
+        if let searched = searchedWhole(reading: [from, to]) {
+            return searched.distance(from: from, to: to)
+        }
         
-        let outer = Self.distance(from: from, to: to, over: cut.outer)
+        let inner = distance(from: from, to: to, over: found, numberedFrom: 0)
+        let outer = distance(from: from, to: to, over: cut.outer, numberedFrom: found.count)
         guard let outer, inner != outer else { return inner }
         
         let searched = cache.distance(from: from, to: to) {
@@ -63,10 +104,12 @@ struct ComponentSolutions {
     /// The solutions, and the outer networks, each under the restriction too.
     func holding(_ restriction: SolutionRestriction) -> ComponentSolutions {
         ComponentSolutions(
-            found: found.flatMap(restriction.restricting),
-            network: network,
+            listed: Deferred { found.flatMap(restriction.restricting) },
+            source: source,
             restriction: self.restriction.adding(restriction),
-            cut: cut.map { (outer: $0.outer.flatMap(restriction.restricting), limit: $0.limit) }
+            cut: cut.map { (outer: $0.outer.flatMap(restriction.restricting), limit: $0.limit) },
+            elimination: elimination,
+            searches: searches
         )
     }
     
@@ -81,13 +124,49 @@ struct ComponentSolutions {
         return added.solutions().holding(restriction)
     }
     
-    /// The solutions of components joined into `network`, each part's nodes numbered there as `numbers` gives them by
-    /// their number in the part: each solution of each part with any of every other's, under the restrictions of all.
-    /// Where a part's search stopped, or the solutions number more than the `solutions` limit, they are cut, and the
-    /// network without its choices holds them where their outer networks number more too.
+    /// The solutions, and the outer networks, each settled under `atoms`, which place nodes nothing else reads and
+    /// leave each of them a placement.
+    func placing(_ atoms: [TimeAtom]) -> ComponentSolutions {
+        ComponentSolutions(
+            found: found.compactMap { $0.settled(atoms) },
+            network: network.adding(nodes: 0, fixed: atoms, choices: [], defined: []),
+            restriction: restriction,
+            cut: cut.map { (outer: $0.outer.compactMap { $0.settled(atoms) }, limit: $0.limit) }
+        )
+    }
+    
+    /// The solutions as they place `nodes` alone, each equal to another once, and the nodes these number, which hold
+    /// node 0 and those the links and granules that bear on `nodes` read. Where the search for the solutions was cut,
+    /// they are searched for without the choices `nodes` are read without; `nil` where that is cut, too.
+    func read(at nodes: [Int]) -> (solutions: ComponentSolutions, nodes: [Int])? {
+        guard cut == nil else { return searchedWhole(reading: nodes)?.read(at: nodes) }
+        
+        let read = found.enumerated().map { index, network in
+            network.read(at: nodes, by: eliminations.elimination(of: network, numbered: index))
+        }
+        let members = read.reduce(into: Set([0] + nodes)) { $0.formUnion($1.roundedNodes) }.sorted()
+        let networks = read.reduce(into: [SettledNetwork]()) { networks, network in
+            let projected = network.projected(onto: members)
+            if !networks.contains(projected) {
+                networks.append(projected)
+            }
+        }
+        let solutions = ComponentSolutions(
+            found: networks,
+            network: ComponentNetwork(nodeCount: members.count, joining: networks)
+        )
+        
+        return (solutions: solutions, nodes: members)
+    }
+    
+    /// The solutions of components joined into `network`, of `nodeCount` nodes, each part's nodes numbered there as
+    /// `numbers` gives them by their number in the part: each solution of each part with any of every other's, under
+    /// the restrictions of all. Where a part's search stopped, or they number too many (`joined`), they are cut, and
+    /// the network without its choices holds them where their outer networks do too.
     static func joining(
         _ parts: [(solutions: ComponentSolutions, numbers: [Int])],
-        into network: ComponentNetwork
+        into network: @autoclosure @escaping () -> ComponentNetwork,
+        nodeCount: Int
     ) -> ComponentSolutions {
         let restriction = parts.reduce(SolutionRestriction.none) { joined, part in
             let numbers = Dictionary(uniqueKeysWithValues: part.numbers.enumerated().map { ($0.offset, $0.element) })
@@ -96,19 +175,20 @@ struct ComponentSolutions {
         }
         let limit = ResourceLimits.current[.solutions]
         let numbers = parts.map(\.numbers)
-        let found = joined(parts.map { $0.solutions.found }, numbers: numbers, network: network, limit: limit)
+        let found = joined(parts.map { $0.solutions.found }, numbers: numbers, nodeCount: nodeCount, limit: limit)
         let stop = parts.lazy.compactMap { $0.solutions.cut?.limit }.first ?? (found == nil ? .solutions : nil)
         guard let stop else {
-            return ComponentSolutions(found: found ?? [], network: network, restriction: restriction)
+            return ComponentSolutions(found: found ?? [], network: network(), restriction: restriction)
         }
         
         let outer = joined(
             parts.map { $0.solutions.cut?.outer ?? $0.solutions.found },
             numbers: numbers,
-            network: network,
+            nodeCount: nodeCount,
             limit: limit
         )
         
+        let network = network()
         let root = network.root.map { [$0] } ?? []
         
         return ComponentSolutions(
@@ -120,18 +200,35 @@ struct ComponentSolutions {
     }
     
     // MARK: - Private
-    /// Each way of taking one network of each list, joined into one of `network`'s nodes; `nil` where they number more
-    /// than `limit`.
+    /// The solutions of the network without the choices `nodes` are read without, which place these alone as the
+    /// network's do; `nil` where there are none such, or the search for these is cut, too.
+    private func searchedWhole(reading nodes: [Int]) -> ComponentSolutions? {
+        let unneeded = elimination.value?.unneeded(reading: Set(nodes + restriction.nodes)) ?? []
+        guard !unneeded.isEmpty else { return nil }
+        
+        let searched = searches.solutions(without: unneeded) { network.leavingOut(unneeded).solutions() }
+        guard searched.cut == nil else { return nil }
+        
+        return restricted.solutions(without: unneeded) { searched.holding(restriction) }
+    }
+    
+    /// Each way of taking one network of each list, joined into one of `nodeCount` nodes; `nil` where they number more
+    /// than `limit` and than every list, as the ways of a list joined with single networks are no more than it holds.
     private static func joined(
         _ lists: [[SettledNetwork]],
         numbers: [[Int]],
-        network: ComponentNetwork,
+        nodeCount: Int,
         limit: Int
     ) -> [SettledNetwork]? {
         var count = 1
         for list in lists {
             let product = count.multipliedReportingOverflow(by: list.count)
-            guard !product.overflow, product.partialValue <= limit else { return nil }
+            guard
+                !product.overflow,
+                count == 1 || list.count == 1 || product.partialValue <= limit
+            else {
+                return nil
+            }
             
             count = product.partialValue
         }
@@ -142,18 +239,30 @@ struct ComponentSolutions {
         }
         
         return ways.map { way in
-            SettledNetwork(count: network.nodeCount, joining: Array(zip(way, numbers)))
+            SettledNetwork(count: nodeCount, joining: Array(zip(way, numbers)))
         }
     }
     
     /// How far `to` lies after `from` over the networks' placements together; `nil` where there are none. A network
-    /// whose bounds the range so far holds widens it no further.
-    private static func distance(from: Int, to: Int, over networks: [SettledNetwork]) -> DistanceRange? {
-        networks.reduce(nil) { range, network in
-            guard let range else { return network.distance(from: from, to: to) }
-            guard range.joined(with: network.matrix.distance(from: from, to: to)) != range else { return range }
+    /// whose bounds the range so far holds widens it no further. The links each is read without are found once, by its
+    /// number, from `first` on.
+    private func distance(
+        from: Int,
+        to: Int,
+        over networks: [SettledNetwork],
+        numberedFrom first: Int
+    ) -> DistanceRange? {
+        var range: DistanceRange?
+        for (index, network) in networks.enumerated() {
+            if let range, range.joined(with: network.matrix.distance(from: from, to: to)) == range {
+                continue
+            }
             
-            return range.joined(with: network.distance(from: from, to: to))
+            let elimination = eliminations.elimination(of: network, numbered: first + index)
+            let distance = network.distance(from: from, to: to, by: elimination)
+            range = range?.joined(with: distance) ?? distance
         }
+        
+        return range
     }
 }

@@ -102,9 +102,12 @@ struct Solutions {
     }
     
     /// The solutions, each under the restriction too: the components its atoms read are joined first, as one
-    /// alternative may tie them.
+    /// alternative may tie them, but where it has one alone, none of whose atoms ties two (`holdingApart(_:)`).
     func holding(_ restriction: SolutionRestriction) -> Solutions {
         guard !isEmpty else { return self }
+        if let held = holdingApart(restriction) {
+            return held
+        }
         
         let read = restriction.nodes.filter { $0 != 0 }
         let free = Set(read.filter { nodes.place(of: $0) == nil }).sorted()
@@ -143,6 +146,39 @@ struct Solutions {
         return Solutions(nodes: held.nodes, parts: parts)
     }
     
+    /// The solutions as they place `nodes` alone, to be read at these and at nodes placed by them. A component whose
+    /// search for the solutions was cut is held whole.
+    func read(at nodes: [Int]) -> Solutions {
+        guard !isEmpty else { return self }
+        
+        var members: [[Int]] = []
+        var parts: [ComponentSolutions] = []
+        for component in self.nodes.components(holding: nodes) {
+            let held = self.nodes.members[component]
+            let places = nodes.compactMap { self.nodes.place(of: $0) }.filter { $0.component == component }
+            let read = self.parts[component].read(at: places.map(\.node))
+            members.append(read.map { read in read.nodes.map { held[$0] } } ?? held)
+            parts.append(read?.solutions ?? self.parts[component])
+        }
+        
+        return Solutions(nodes: ComponentNodes(members: members, nodeCount: self.nodes.nodeCount), parts: parts)
+    }
+    
+    /// The same solutions with nodes no constraint reads placed by `atoms`, which some placement of them meets in each.
+    func placing(_ atoms: [TimeAtom]) -> Solutions {
+        guard !isEmpty, !atoms.isEmpty else { return self }
+        
+        let read = atoms.flatMap(\.nodes).filter { $0 != 0 }
+        let held = joining(read)
+        guard let component = held.nodes.components(holding: read).first else { return self }
+        
+        let numbers = held.nodes.numbers(in: component)
+        var parts = held.parts
+        parts[component] = parts[component].placing(atoms.map { $0.renumbered(numbers) })
+        
+        return Solutions(nodes: held.nodes, parts: parts)
+    }
+    
     /// Each solution found over the components holding `nodes`, one of each component's with one of every other's, with
     /// every node numbered as in the network: every solution where no search was cut. `nil` where they number more
     /// than the `solutions` limit, which is then recorded.
@@ -164,6 +200,49 @@ struct Solutions {
     }
     
     // MARK: - Private
+    /// The solutions under a restriction of one alternative, each component held to the atoms that read it alone, and
+    /// the nodes no constraint reads, made a component, to those that read these alone, where every other atom holds in
+    /// each solution already; `nil` where one does not, and for any other restriction.
+    private func holdingApart(_ restriction: SolutionRestriction) -> Solutions? {
+        guard let atoms = restriction.conjunction else { return nil }
+        
+        var held: [Int: [TimeAtom]] = [:]
+        var free: [TimeAtom] = []
+        for atom in atoms {
+            let components = nodes.components(holding: atom.nodes)
+            let unplaced = atom.nodes.filter { $0 != 0 && nodes.place(of: $0) == nil }
+            if components.count == 1, unplaced.isEmpty {
+                held[components[0], default: []].append(atom)
+                continue
+            }
+            if components.isEmpty, !unplaced.isEmpty {
+                free.append(atom)
+                continue
+            }
+            guard
+                case let .difference(from, to, most) = atom,
+                let reached = distance(from: from, to: to)?.most,
+                !most.isTighter(than: reached)
+            else {
+                return nil
+            }
+        }
+        
+        let read = free.flatMap(\.nodes).filter { $0 != 0 }
+        let base = free.isEmpty ? self : joining(read)
+        for component in base.nodes.components(holding: read) {
+            held[component] = free
+        }
+        var parts = base.parts
+        let nodes = base.nodes
+        for (component, atoms) in held {
+            let numbers = nodes.numbers(in: component)
+            parts[component] = parts[component].holding(SolutionRestriction([atoms]).renumbered(numbers))
+        }
+        
+        return Solutions(nodes: nodes, parts: parts)
+    }
+    
     /// The same solutions with the components holding `read`, and each node of it in none, joined into one, numbered
     /// after the largest of them, whose nodes keep their numbers; a node of `read` past the count grows it.
     private func joining(_ read: [Int]) -> Solutions {
@@ -177,20 +256,21 @@ struct Solutions {
             + free
         let numbers = Dictionary(uniqueKeysWithValues: members.enumerated().map { ($0.element, $0.offset) })
         let numbering: (Int) -> [Int] = { component in self.nodes.members[component].map { numbers[$0] ?? 0 } }
-        let start = base.map { parts[$0].network }
-            ?? ComponentNetwork(nodeCount: 1, fixed: [], choices: [], defined: [])
-        let network = start.joining(
-            others.map { (network: parts[$0].network, numbers: numbering($0)) },
-            nodes: members.count - start.nodeCount,
-            fixed: [],
-            choices: [],
-            defined: []
+        let start = base.map { parts[$0] } ?? ComponentSolutions(
+            found: [SettledNetwork(count: 1)],
+            network: ComponentNetwork(nodeCount: 1, fixed: [], choices: [], defined: [])
         )
-        let own = base.map { [(solutions: parts[$0], numbers: numbering($0))] }
-            ?? [(solutions: ComponentSolutions(found: [SettledNetwork(count: 1)], network: start), numbers: [0])]
         let solutions = ComponentSolutions.joining(
-            own + others.map { (solutions: parts[$0], numbers: numbering($0)) },
-            into: network
+            [(solutions: start, numbers: base.map(numbering) ?? [0])]
+                + others.map { (solutions: parts[$0], numbers: numbering($0)) },
+            into: start.network.joining(
+                others.map { (network: parts[$0].network, numbers: numbering($0)) },
+                nodes: members.count - start.network.nodeCount,
+                fixed: [],
+                choices: [],
+                defined: []
+            ),
+            nodeCount: members.count
         )
         
         let kept = parts.indices.filter { !joined.contains($0) }

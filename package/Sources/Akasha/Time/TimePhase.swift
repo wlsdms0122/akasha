@@ -27,10 +27,8 @@ struct TimePhase {
     /// How the reference calendar counts ages, which `History` counts them as.
     private let ageCount: AgeCount?
     private let hasReferenceCalendar: Bool
-    /// By personal origin, the node of the base ages are counted from in the reference calendar, where it has `age`.
-    private let ageBases: [Int: Int]
-    /// The atoms that place `ageBases`, which hold in every placement of the records.
-    private let ageDefinitions: [TimeAtom]
+    /// By personal origin, the granule whose start ages are counted from in the reference calendar, where it has `age`.
+    private let ageBases: [Int: HeldGranule]
     
     /// Every record's constraints.
     var constraints: [TimeConstraint] {
@@ -153,18 +151,14 @@ struct TimePhase {
         self.travel = travel
         self.reader = reader
         let ageCount = formReader.ageCount(in: nil)
-        let bases = ageCount.map { Self.ageBases(of: stages, counted: $0, reader: formReader) } ?? [:]
         self.ageCount = ageCount
         self.hasReferenceCalendar = referenceID != nil
-        self.ageBases = bases.mapValues(\.start)
-        self.ageDefinitions = bases.keys.sorted().flatMap { bases[$0]?.atoms ?? [] }
+        self.ageBases = ageCount.map { Self.ageBases(of: stages, counted: $0, reader: formReader) } ?? [:]
     }
     
     // MARK: - Public
     func history() throws(PhaseRefusal<TimeReason>) -> History {
-        // The bases ages are counted from are placed in the histories alone, as they hold wherever the records do.
-        let bases = ageDefinitions.isEmpty ? [] : [TimeConstraint(ageDefinitions)]
-        let whole = TimeNetwork(nodeCount: table.count, constraints: constraints + bases)
+        let whole = TimeNetwork(nodeCount: table.count, constraints: constraints)
         let (solutions, outcome) = whole.searched()
         switch outcome {
         case .found, .unconfirmed:
@@ -201,8 +195,7 @@ struct TimePhase {
         table.nodes[point]
     }
     
-    /// The histories `solutions` hold. Its ages, where the reference calendar has `age`, are read from bases that only
-    /// `history()`'s solutions place.
+    /// The histories `solutions` hold.
     func history(of solutions: Solutions) -> History {
         History(
             solutions: solutions,
