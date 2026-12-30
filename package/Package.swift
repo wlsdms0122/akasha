@@ -12,8 +12,10 @@ let package = Package(
         .executable(name: "akasha", targets: ["AkashaCommandLine"])
     ],
     targets: [
+        .target(name: "SQLiteKit"),
         .target(name: "Akasha"),
         .executableTarget(name: "AkashaCommandLine", dependencies: ["Akasha"]),
+        .testTarget(name: "SQLiteKitTests", dependencies: ["SQLiteKit"]),
         .testTarget(name: "AkashaTests", dependencies: ["Akasha"])
     ]
 )
