@@ -25,8 +25,9 @@ struct History {
     private let ageCount: AgeCount?
     /// Whether the world holds a reference calendar, without which no age is counted.
     private let hasReferenceCalendar: Bool
-    /// By personal origin, the node of the base ages are counted from, where the reference calendar has `age`.
-    private let ageBases: [Int: Int]
+    /// By personal origin, the granule whose start ages are counted from, where the reference calendar has `age`. It is
+    /// placed in the histories where an age is read, as each of them has one that holds the origin.
+    private let ageBases: [Int: HeldGranule]
     
     /// Every point of the records, in no order.
     var points: [TimePoint] {
@@ -44,7 +45,7 @@ struct History {
         travel: TravelTime,
         ageCount: AgeCount?,
         hasReferenceCalendar: Bool,
-        ageBases: [Int: Int]
+        ageBases: [Int: HeldGranule]
     ) {
         self.map = map
         self.stays = stays
@@ -179,9 +180,12 @@ struct History {
             }
             guard let ageCount else { return nil }
             
-            let base = ageCount.granularity == nil ? origin : ageBases[origin]
-            guard let base else { return nil }
+            let granule = ageBases[origin]
+            guard ageCount.granularity == nil || granule != nil else { return nil }
             
+            let base = granule?.start ?? origin
+            let read = history.read(at: [origin, personalOrigin, node])
+            let history = granule.map { read.placing($0) } ?? read
             // The entity has an age only in the histories in which its personal time is not below 0.
             let counted: DistanceRange?
             if personalOrigin == origin || base == origin {
@@ -340,6 +344,16 @@ struct History {
     }
     
     // MARK: - Private
+    /// These histories as they place `nodes` alone, to be read at these and at nodes placed by them.
+    private func read(at nodes: [Int]) -> History {
+        holding(solutions.read(at: nodes))
+    }
+    
+    /// These histories with the granule placed, as each of them has one placement of it.
+    private func placing(_ granule: HeldGranule) -> History {
+        holding(solutions.placing(granule.atoms))
+    }
+    
     /// How far `node` lies after `base`, from which ages are counted, in the histories in which the personal time from
     /// `origin`, `personalTime` over all of them, is not below 0; `nil` where in none. The base lies at the origin or
     /// starts the granule that holds it. So where personal time is below 0 the count is at most the first age, and the
@@ -410,7 +424,7 @@ struct History {
             range: DistanceRange(least: Bound(0), most: Bound(0))
         )
         
-        return holding(solutions.adding([TimeConstraint([.link(link)])])).distance(fromNode: base, toNode: reached)
+        return holding(solutions.placing([.link(link)])).distance(fromNode: base, toNode: reached)
     }
     
     /// The range of a node that lies `range` after node 0, as `timeRange(of:)` writes a point's range.

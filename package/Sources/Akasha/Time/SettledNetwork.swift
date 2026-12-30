@@ -31,7 +31,7 @@ struct SettledNetwork: Hashable {
     /// The nodes aligned to each lattice of starts, by its step and then by its origin and phase.
     private var lattices: [LatticeGroup]
     /// The last real placement its linear relaxation was found to have, whatever was settled or undone since.
-    private var realPlacement = RealPlacement(instants: [:])
+    private(set) var realPlacement = RealPlacement(instants: [:])
     /// The linear relaxation `realPlacement` was found by, kept for the next one to start from.
     private var relaxation: LinearRelaxation?
     /// Where the atoms last settled left no placement, the branches that was derived from, those made while changes
@@ -41,6 +41,21 @@ struct SettledNetwork: Hashable {
     /// Whether it holds differences alone, so that tightening a bound rounds no other.
     var holdsDifferencesAlone: Bool {
         rounded.isEmpty
+    }
+    
+    /// The alignments, steps and links settled so far.
+    var rounding: [TimeAtom] {
+        rounded.map(\.atom)
+    }
+    
+    /// The differences its bounds stand for, and its alignments, steps and links.
+    var atoms: [TimeAtom] {
+        matrix.differences + rounding
+    }
+    
+    /// The nodes its alignments, steps and links read.
+    var roundedNodes: Set<Int> {
+        Set(rounded.flatMap(\.atom.nodes))
     }
     
     /// The links settled so far.
@@ -137,8 +152,12 @@ struct SettledNetwork: Hashable {
         self.matrix = DistanceMatrix(count: count, joining: parts.map { (matrix: $0.network.matrix, nodes: $0.nodes) })
         self.rounded = []
         self.lattices = []
+        var instants: [Int: DeltaRational] = [:]
         for part in parts {
             let numbers = Dictionary(uniqueKeysWithValues: part.nodes.enumerated().map { ($0.offset, $0.element) })
+            for (node, instant) in part.network.realPlacement.instants {
+                instants[numbers[node] ?? node] = instant
+            }
             rounded += part.network.rounded.map { (atom: $0.atom.renumbered(numbers), levels: $0.levels) }
             for (step, groups) in part.network.lattices {
                 for (key, nodes) in groups {
@@ -148,6 +167,7 @@ struct SettledNetwork: Hashable {
                 }
             }
         }
+        self.realPlacement = RealPlacement(instants: instants)
     }
     
     // MARK: - Public
@@ -183,6 +203,31 @@ struct SettledNetwork: Hashable {
         return ResourceLimits.current.answer(to: problem)
     }
     
+    /// How the links that distances may be read without are found (`LinkElimination`); `nil` where it holds no link.
+    func linkElimination() -> LinkElimination? {
+        guard rounded.contains(where: \.atom.isLink) else { return nil }
+        
+        return LinkElimination(of: rounding, in: matrix)
+    }
+    
+    /// How far `to` lies after `from` over the network's placements, read without the links `elimination`, its own,
+    /// leaves out for the two.
+    func distance(from: Int, to: Int, by elimination: LinkElimination?) -> DistanceRange {
+        read(at: [from, to], by: elimination).distance(from: from, to: to)
+    }
+    
+    /// The network without the links `elimination`, its own, leaves out where `nodes` are read: its placements put
+    /// these where this one's do.
+    func read(at nodes: [Int], by elimination: LinkElimination?) -> SettledNetwork {
+        let unneeded = elimination?.unneeded(reading: nodes) ?? []
+        guard !unneeded.isEmpty else { return self }
+        
+        var network = self
+        network.rounded = rounded.enumerated().filter { !unneeded.contains($0.offset) }.map(\.element)
+        
+        return network
+    }
+    
     /// How far `to` lies after `from` over the placements: the bounds between them lowered to the furthest a placement
     /// reaches, found by settling the network held past it, as granule starts leave gaps, and deciding it on the starts
     /// where it is left open (`isOpen`). With links alone, it is the optima of the linear relaxation; with links and
@@ -192,7 +237,7 @@ struct SettledNetwork: Hashable {
         let links = links
         var optimum: DistanceRange?
         if !links.isEmpty {
-            var relaxation = LinearRelaxation(of: self, reading: [from, to])
+            var relaxation = LinearRelaxation(of: self, reading: [from, to], from: realPlacement)
             optimum = relaxation.distance(from: from, to: to)
         }
         if let optimum, links.count == rounded.count {
