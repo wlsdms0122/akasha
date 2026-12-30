@@ -111,6 +111,51 @@ struct SolutionsTests {
         #expect(sut.distance(from: 0, to: 2) == DistanceRange(least: Bound(10), most: Bound(11)))
     }
     
+    @Test("a restriction none of whose atoms ties two components holds each component to its own")
+    func restrictionHoldsApart() throws {
+        // Given
+        let solutions = TimeNetwork(nodeCount: 4, constraints: [Self.first, Self.second]).solutions()
+        // Node 2 lies past node 1 in every solution, so that ties neither to the other; no constraint reads node 3.
+        let order = TimeAtom.difference(from: 2, to: 1, most: Bound(0))
+        let restriction = SolutionRestriction([
+            Self.within(1, 5, 9) + Self.within(2, 0, 10) + [order] + Self.within(3, 7, 7)
+        ])
+        let none = SolutionRestriction([Self.within(1, 5, 9) + Self.within(2, 12, 19)])
+        
+        // When
+        let sut = solutions.holding(restriction)
+        
+        // Then
+        #expect(sut.distance(from: 1, to: 2) == DistanceRange(least: Bound(4), most: Bound(5)))
+        #expect(sut.distance(from: 3, to: 2) == DistanceRange(least: Bound(3), most: Bound(3)))
+        #expect(solutions.holding(none).isEmpty)
+    }
+    
+    @Test("a list of solutions joined with single ones is kept whole past the limit, and two that multiply past it cut")
+    func joinsWithinLimit() throws {
+        // Given
+        let networks = [1, 3, 5].compactMap { SettledNetwork(count: 2).settled(Self.within(1, $0, $0 + 1)) }
+        let network = ComponentNetwork(nodeCount: 2, fixed: [], choices: [], defined: [])
+        let list = ComponentSolutions(found: networks, network: network)
+        let single = ComponentSolutions(found: [networks[0]], network: network)
+        func joined(_ first: ComponentSolutions, _ second: ComponentSolutions) -> ComponentSolutions {
+            ResourceLimits.$current.withValue(ResourceLimits([.solutions: 2])) {
+                ComponentSolutions.joining(
+                    [(solutions: first, numbers: [0, 1]), (solutions: second, numbers: [0, 2])],
+                    into: ComponentNetwork(nodeCount: 3, fixed: [], choices: [], defined: []),
+                    nodeCount: 3
+                )
+            }
+        }
+        
+        // When
+        let sut = [joined(list, single), joined(single, list), joined(list, list)]
+        
+        // Then
+        #expect(sut.map(\.found.count) == [3, 3, 0])
+        #expect(sut.map { $0.cut == nil } == [true, true, false])
+    }
+    
     @Test("a node reaches within a length of another only in a solution that has it not before a third")
     func reachesNotBefore() throws {
         // Given

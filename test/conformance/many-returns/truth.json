@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "label": "knows the first clue in her last life",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "event": "ev_clue_0",
+     "at": {
+      "event": "ev_find_8",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "is 20 in her last life",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "value": 20,
+     "at": {
+      "event": "ev_find_8",
+      "point": "start"
+     },
+     "stage": "ev_wake_8"
+    }
+   }
+  },
+  {
+   "label": "is 21 in her last life",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "value": 21,
+     "at": {
+      "event": "ev_find_8",
+      "point": "start"
+     },
+     "stage": "ev_wake_8"
+    }
+   }
+  },
+  {
+   "label": "is 23 in her last life",
+   "proposition": {
+    "age": {
+     "entity": "ann",
+     "value": 23,
+     "at": {
+      "event": "ev_find_8",
+      "point": "start"
+     },
+     "stage": "ev_wake_8"
+    }
+   }
+  }
+ ],
+ "branch": "loop_8"
+}
