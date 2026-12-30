@@ -132,15 +132,12 @@ public struct Command {
         case (.notFileName?, _):
             return .file("a record's id cannot name a file of the export")
             
-        default:
-            break
-        }
-        
-        if case let .failure(_, message) = error as? DatabaseError {
+        case let (.database(message)?, _):
             return .file("the world's database: \(message)")
+            
+        default:
+            return .file(error.localizedDescription)
         }
-        
-        return .file(error.localizedDescription)
     }
     
     private func exists(_ url: URL) -> Bool {

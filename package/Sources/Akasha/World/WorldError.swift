@@ -11,6 +11,8 @@ enum WorldError: Error, Equatable {
     case notFolder
     /// A record's id that an export cannot name a file after.
     case notFileName
+    /// The world's database cannot be read or written, for what SQLite says.
+    case database(message: String)
     
     // MARK: - Initializer
     // MARK: - Public

@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SQLiteKit
 import Testing
 @testable import Akasha
 
@@ -13,6 +14,7 @@ struct BatchApplierTests {
     private let folder: TemporaryFolder
     private let bundle: WorldBundle
     private let parser = JSONParser()
+    private let empty = AcceptedBatch(rationale: "", operations: [], added: [], replaced: [], deleted: [])
     
     private let first = """
         {"rationale": "the twins", "ops": [{"op": "put", "record": {"id": "a", "type": "event", "participants": []}}, \
@@ -62,13 +64,11 @@ struct BatchApplierTests {
         // Given
         let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
         _ = try sut.apply(bytes(first))
-        let lock = try bundle.lock()
         
         // When
-        let result = Result { try sut.dryRun(bytes(second)) }
+        let result = try bundle.write { _ in (batch: empty, result: Result { try sut.dryRun(bytes(second)) }) }
         
         // Then
-        try lock.release()
         #expect(throws: Never.self) { try result.get() }
     }
     
@@ -76,20 +76,22 @@ struct BatchApplierTests {
     func refusesLocked() throws {
         // Given
         let sut = BatchApplier(bundle: bundle, validator: RecordValidatorMock())
-        let lock = try bundle.lock()
         
         // When
-        let refusal = #expect(throws: Refusal.self) { try sut.apply(bytes(first)) }
+        let refusal = try bundle.write { _ in
+            (batch: empty, result: #expect(throws: Refusal.self) { try sut.apply(bytes(first)) })
+        }
         
         // Then
-        try lock.release()
         #expect(refusal == .shape(PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])))
     }
     
     @Test("the shape phase lists the batch's and the validator's reasons, each where it is")
     func refusesShape() throws {
         // Given
-        try database().execute(#"INSERT INTO records VALUES ('z', '{"id": "z"}')"#)
+        try Connection(path: bundle.url.appending(path: "world.db").path(percentEncoded: false)).write { database in
+            try database.execute(#"INSERT INTO records VALUES ('z', '{"id": "z"}')"#)
+        }
         let validator = RecordValidatorMock(shape: { copy throws(PhaseRefusal<ShapeReason>) in
             throw PhaseRefusal(reasons: [
                 copy.reason(about: "a", field: "/n", problem: .missing),
@@ -146,17 +148,12 @@ struct BatchApplierTests {
         // Then
         #expect(validator.phases == ["shape", "reference", "time", "checks"])
         #expect(try bundle.read() == World(version: .implementation, records: [], log: []))
-        let next = try bundle.lock()
-        try next.release()
+        #expect(throws: Never.self) { try bundle.write { _ in (batch: empty, result: ()) } }
     }
     
     // MARK: - Public
     // MARK: - Private
     private func bytes(_ text: String) -> [UInt8] {
         Array(text.utf8)
-    }
-    
-    private func database() throws -> Database {
-        try Database(path: bundle.url.appending(path: "world.db").path(percentEncoded: false), creating: false)
     }
 }
