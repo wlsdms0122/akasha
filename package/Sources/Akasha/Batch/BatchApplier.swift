@@ -21,15 +21,16 @@ struct BatchApplier<Validator: RecordValidator> {
     
     // MARK: - Public
     /// Takes the world's write lock before it reads the world, and reads the world before the batch; holds the lock
-    /// until the batch is written. A refusal drops the lock, and closing its connection rolls back what it holds, so
-    /// nothing is written.
+    /// until the batch is written. A refusal writes nothing.
     func apply(_ text: [UInt8]) throws -> Impact {
-        let lock = try writeLock()
-        let value = try batch(text)
-        let acceptance = try accept(value, copy: WorldCopy(records: lock.world.records))
-        try lock.write(acceptance.batch)
-        
-        return acceptance.impact
+        try refusingShape {
+            try bundle.write { world in
+                let value = try batch(text)
+                let acceptance = try accept(value, copy: WorldCopy(records: world.records))
+                
+                return (batch: acceptance.batch, result: acceptance.impact)
+            }
+        }
     }
     
     /// Applies and validates the batch as `apply` does and reports the same refusal or impact, but takes no write
@@ -103,17 +104,14 @@ struct BatchApplier<Validator: RecordValidator> {
         return value
     }
     
-    private func writeLock() throws -> WriteLock {
-        do {
-            return try bundle.lock()
-        } catch let refusal as PhaseRefusal<ShapeReason> {
-            throw Refusal.shape(refusal)
-        }
+    private func world() throws -> World {
+        try refusingShape { try bundle.read() }
     }
     
-    private func world() throws -> World {
+    /// A bundle that is not a world refuses at the shape phase.
+    private func refusingShape<Result>(_ body: () throws -> Result) throws -> Result {
         do {
-            return try bundle.read()
+            return try body()
         } catch let refusal as PhaseRefusal<ShapeReason> {
             throw Refusal.shape(refusal)
         }

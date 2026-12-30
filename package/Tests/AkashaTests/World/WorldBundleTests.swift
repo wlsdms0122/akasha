@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SQLiteKit
 import Testing
 @testable import Akasha
 
@@ -87,9 +88,9 @@ struct WorldBundleTests {
         
         // Then
         #expect(try sut.read() == World(version: .implementation, records: [], log: []))
-        let tables = try database().execute("SELECT sql FROM sqlite_master WHERE type = 'table' ORDER BY name")
-        #expect(tables == declarations.map { [DatabaseValue($0)] })
-        #expect(try database().execute("PRAGMA encoding") == [[DatabaseValue("UTF-8")]])
+        let tables = try fetch("SELECT sql FROM sqlite_master WHERE type = 'table' ORDER BY name")
+        #expect(tables == declarations.map { [Value($0)] })
+        #expect(try fetch("PRAGMA encoding") == [[Value("UTF-8")]])
     }
     
     @Test("create refuses a bundle that already exists, and leaves it as it was")
@@ -147,8 +148,8 @@ struct WorldBundleTests {
     func refusesLaterVersion() throws {
         // Given
         try sut.create()
-        try database().execute("UPDATE akasha SET version = '0.10.0'")
-        try database().execute("DROP TABLE log")
+        try execute("UPDATE akasha SET version = '0.10.0'")
+        try execute("DROP TABLE log")
         
         // When
         let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { try sut.read() }
@@ -163,7 +164,7 @@ struct WorldBundleTests {
         // Given
         try sut.create()
         for statement in statements {
-            try database().execute(statement)
+            try execute(statement)
         }
         
         // When
@@ -179,7 +180,7 @@ struct WorldBundleTests {
         // Given
         try sut.create()
         for statement in statements {
-            try database().execute(statement)
+            try execute(statement)
         }
         
         // When
@@ -202,7 +203,7 @@ struct WorldBundleTests {
             "CREATE TABLE cache (key TEXT)"
         ]
         for statement in statements {
-            try database().execute(statement)
+            try execute(statement)
         }
         try Data("kept".utf8).write(to: sut.url.appending(path: "notes.txt"))
         
@@ -229,9 +230,9 @@ struct WorldBundleTests {
     func readsNamesInAnyCase() throws {
         // Given
         try sut.create()
-        try database().execute("DROP TABLE akasha")
-        try database().execute("CREATE TABLE Akasha (VERSION TEXT)")
-        try database().execute("INSERT INTO Akasha VALUES ('0.1.0')")
+        try execute("DROP TABLE akasha")
+        try execute("CREATE TABLE Akasha (VERSION TEXT)")
+        try execute("INSERT INTO Akasha VALUES ('0.1.0')")
         
         // When
         let world = try sut.read()
@@ -240,21 +241,75 @@ struct WorldBundleTests {
         #expect(world.version == .implementation)
     }
     
-    @Test("lock takes the write lock and reads the world under it, refusing a world that is not one")
-    func readsUnderLock() throws {
+    @Test("a write reads the world before it asks for a batch, refusing a world that is not one")
+    func readsBeforeWriting() throws {
         // Given
         try sut.create()
-        try database().execute("UPDATE akasha SET version = '1.0.0'")
+        try execute("UPDATE akasha SET version = '1.0.0'")
         
         // When
-        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { _ = try sut.lock() }
+        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) {
+            try sut.write { _ in (batch: batch("never"), result: Issue.record("the world was not refused")) }
+        }
         
         // Then
         #expect(refusal == PhaseRefusal(reasons: [ShapeReason(file: "akasha", field: "/version", problem: .version)]))
-        try database().execute("UPDATE akasha SET version = '0.1.0'")
-        let lock = try sut.lock()
-        #expect(lock.world == World(version: .implementation, records: [], log: []))
-        try lock.release()
+        try execute("UPDATE akasha SET version = '0.1.0'")
+        let world = try sut.write { world in (batch: batch("after"), result: world) }
+        #expect(world == World(version: .implementation, records: [], log: []))
+        #expect(try sut.read().log.map(\.rationale) == ["after"])
+    }
+    
+    @Test("a second write refuses with locked while one holds the world, and reading does not wait for it")
+    func refusesSecondWrite() throws {
+        // Given
+        try sut.create()
+        
+        // When
+        let (refusal, world) = try sut.write { _ in
+            let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) {
+                try sut.write { _ in (batch: batch("second"), result: ()) }
+            }
+            
+            return (batch: batch("first"), result: (refusal, try sut.read()))
+        }
+        
+        // Then
+        #expect(refusal == PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
+        #expect(world == World(version: .implementation, records: [], log: []))
+        #expect(try sut.read().log.map(\.rationale) == ["first"])
+    }
+    
+    @Test("a write whose body throws leaves the world as it was and lets go of it")
+    func failedWriteLeavesWorld() throws {
+        // Given
+        try sut.create()
+        let before = try Data(contentsOf: sut.url.appending(path: "world.db"))
+        
+        // When
+        let error = #expect(throws: CancellationError.self) { try sut.write { _ -> (AcceptedBatch, Void) in
+            throw CancellationError()
+        } }
+        
+        // Then
+        #expect(error != nil)
+        #expect(try Data(contentsOf: sut.url.appending(path: "world.db")) == before)
+        try sut.write { _ in (batch: batch("next"), result: ()) }
+        #expect(try sut.read().log.map(\.rationale) == ["next"])
+    }
+    
+    @Test("a batch SQLite cannot write stops the command with what SQLite says, and is no refusal")
+    func stopsAtFailedWrite() throws {
+        // Given
+        try sut.create()
+        try execute("CREATE TRIGGER stop BEFORE INSERT ON log BEGIN SELECT RAISE(ABORT, 'stopped'); END")
+        
+        // When
+        let error = #expect(throws: WorldError.self) { try sut.write { _ in (batch: batch("lost"), result: ()) } }
+        
+        // Then
+        #expect(error == .database(message: "stopped"))
+        #expect(try sut.read().log.isEmpty)
     }
     
     // MARK: - Public
@@ -263,7 +318,19 @@ struct WorldBundleTests {
         ShapeReason(file: file, field: field, problem: problem)
     }
     
-    private func database() throws -> Database {
-        try Database(path: sut.url.appending(path: "world.db").path(percentEncoded: false), creating: false)
+    private func batch(_ rationale: String) -> AcceptedBatch {
+        AcceptedBatch(rationale: rationale, operations: [], added: [], replaced: [], deleted: [])
+    }
+    
+    private func connection() throws -> Connection {
+        try Connection(path: sut.url.appending(path: "world.db").path(percentEncoded: false))
+    }
+    
+    private func execute(_ statement: String) throws {
+        try connection().write { try $0.execute(statement) }
+    }
+    
+    private func fetch(_ statement: String) throws -> [[Value]] {
+        try connection().read { try $0.fetch(statement).map(\.values) }
     }
 }

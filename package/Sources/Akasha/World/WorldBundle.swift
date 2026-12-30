@@ -4,17 +4,15 @@
 //
 
 import Foundation
+import enum SQLiteKit.DatabaseError
 
+/// A world's bundle: the folder, and the database in it that holds the world.
 struct WorldBundle {
     // MARK: - Property
     let url: URL
     
-    private var databaseURL: URL {
-        url.appending(path: "world.db")
-    }
-    
-    private var notWorld: PhaseRefusal<ShapeReason> {
-        PhaseRefusal(reasons: [ShapeReason(file: "", field: "", problem: .form)])
+    private var path: String {
+        url.appending(path: "world.db").path(percentEncoded: false)
     }
     
     // MARK: - Initializer
@@ -34,107 +32,85 @@ struct WorldBundle {
         
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
         do {
-            try makeTables(records: records, log: log)
+            try SQLiteStorage(path: path).create { transaction in
+                let world = World(version: .implementation, records: records, log: log)
+                try WorldWriter(transaction: transaction).write(world)
+            }
         } catch {
             // Making a world leaves nothing of it where it fails.
             try? FileManager.default.removeItem(at: url)
-            throw error
+            throw stopped(error)
         }
     }
     
     /// Reads the world within one transaction, so never part of a batch.
     func read() throws -> World {
+        let storage = try storage()
         do {
-            let database = try open()
-            try database.execute("BEGIN")
-            let world = try WorldReader(database: database).read()
-            try database.execute("COMMIT")
-            
-            return world
-        } catch DatabaseError.notDatabase {
-            throw notWorld
+            return try storage.read { transaction in try WorldReader(transaction: transaction).read() }
+        } catch {
+            throw refused(error)
         }
     }
     
-    /// Takes the write lock, then reads the world under it.
-    func lock() throws -> WriteLock {
+    /// Takes the write lock, reads the world under it, and holds it while `body` makes a batch against that world. The
+    /// batch is written before the lock is let go; a body that throws writes nothing.
+    func write<Result>(_ body: (World) throws -> (batch: AcceptedBatch, result: Result)) throws -> Result {
+        let storage = try storage()
+        var isRead = false
         do {
-            let database = try open()
-            // Another command's write lock refuses rather than waits; every other lock is waited for.
-            database.waitsWhenBusy = false
-            try database.execute("BEGIN IMMEDIATE")
-            database.waitsWhenBusy = true
-            let world = try WorldReader(database: database).read()
-            
-            return WriteLock(database: database, world: world)
-        } catch DatabaseError.busy {
-            throw PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)])
-        } catch DatabaseError.notDatabase {
-            throw notWorld
+            return try storage.write { transaction in
+                let world = try WorldReader(transaction: transaction).read()
+                isRead = true
+                let (batch, result) = try body(world)
+                try WorldWriter(transaction: transaction).write(batch, over: world)
+                
+                return result
+            }
+        } catch {
+            throw isRead ? stopped(error) : refused(error)
         }
     }
     
     // MARK: - Private
-    private func open() throws -> Database {
+    /// The database of a bundle that is a folder and holds a file for it.
+    private func storage() throws -> SQLiteStorage {
         var isFolder: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder),
             isFolder.boolValue
         else {
             throw WorldError.notFolder
         }
-        guard FileManager.default.fileExists(atPath: databaseURL.path(percentEncoded: false), isDirectory: &isFolder),
-            !isFolder.boolValue
-        else {
-            throw notWorld
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), !isFolder.boolValue else {
+            throw refusal(field: "", problem: .form)
         }
         
-        let database = try Database(path: databaseURL.path(percentEncoded: false), creating: false)
-        try configure(database)
+        return SQLiteStorage(path: path)
+    }
+    
+    /// What an error of the database says of a world until it is read: that it is none, or that another command holds
+    /// its write lock.
+    private func refused(_ error: any Error) -> any Error {
+        switch error as? DatabaseError {
+        case .notDatabase:
+            return refusal(field: "", problem: .form)
+            
+        case .busy:
+            return refusal(field: nil, problem: .locked)
+            
+        default:
+            return stopped(error)
+        }
+    }
+    
+    /// An error of the database that says nothing of the world stops the command.
+    private func stopped(_ error: any Error) -> any Error {
+        guard let error = error as? DatabaseError else { return error }
         
-        return database
+        return WorldError.database(message: error.message)
     }
     
-    private func makeTables(records: [Record], log: [LogEntry]) throws {
-        let database = try Database(path: databaseURL.path(percentEncoded: false), creating: true)
-        try configure(database)
-        try database.execute("PRAGMA encoding = 'UTF-8'")
-        try database.execute("BEGIN IMMEDIATE")
-        try database.execute("CREATE TABLE akasha (version TEXT NOT NULL)")
-        try database.execute("CREATE TABLE records (id TEXT NOT NULL PRIMARY KEY, record TEXT NOT NULL)")
-        try database.execute(
-            """
-            CREATE TABLE log (batch INTEGER NOT NULL PRIMARY KEY, rationale TEXT NOT NULL, ops TEXT NOT NULL, \
-            added TEXT NOT NULL, replaced TEXT NOT NULL, deleted TEXT NOT NULL)
-            """
-        )
-        try database.execute("INSERT INTO akasha (version) VALUES (?1)", [DatabaseValue(Version.implementation.text)])
-        let writer = JSONWriter(form: .compact)
-        for record in records {
-            try database.execute(
-                "INSERT INTO records (id, record) VALUES (?1, ?2)",
-                [DatabaseValue(record.id), DatabaseValue(writer.write(.object(record.object)))]
-            )
-        }
-        for entry in log {
-            try database.execute(
-                "INSERT INTO log (batch, rationale, ops, added, replaced, deleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                [
-                    .integer(Int64(entry.batch)),
-                    DatabaseValue(entry.rationale),
-                    DatabaseValue(writer.write(.array(entry.operations))),
-                    DatabaseValue(writer.write(.array(entry.added.map { .string($0) }))),
-                    DatabaseValue(writer.write(.array(entry.replaced.map { .string($0) }))),
-                    DatabaseValue(writer.write(.array(entry.deleted.map { .string($0) })))
-                ]
-            )
-        }
-        try database.execute("COMMIT")
-    }
-    
-    /// A commit is written out to the storage device before it returns: `FULL` syncs at each commit, and on macOS
-    /// only `fullfsync` makes the device write out its cache.
-    private func configure(_ database: Database) throws {
-        try database.execute("PRAGMA synchronous = FULL")
-        try database.execute("PRAGMA fullfsync = ON")
+    private func refusal(field: String?, problem: ShapeProblem) -> PhaseRefusal<ShapeReason> {
+        PhaseRefusal(reasons: [ShapeReason(file: "", field: field, problem: problem)])
     }
 }

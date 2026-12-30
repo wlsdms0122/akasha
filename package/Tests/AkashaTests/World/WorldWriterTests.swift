@@ -1,18 +1,23 @@
 //
-//  WriteLockTests.swift
+//  WorldWriterTests.swift
 //  AkashaTests
 //
 
 import Foundation
+import SQLiteKit
 import Testing
 @testable import Akasha
 
-@Suite("Write Lock Tests")
-struct WriteLockTests {
+@Suite("World Writer Tests")
+struct WorldWriterTests {
     // MARK: - Property
     private let folder: TemporaryFolder
     private let bundle: WorldBundle
     private let parser = JSONParser()
+    
+    private var path: String {
+        bundle.url.appending(path: "world.db").path(percentEncoded: false)
+    }
     
     // MARK: - Initializer
     init() throws {
@@ -41,10 +46,10 @@ struct WriteLockTests {
         )
         
         // When
-        let sut = try bundle.lock()
-        try sut.write(first)
-        let other = try bundle.lock()
-        try other.write(second)
+        try write { sut, world in
+            try sut.write(first, over: world)
+            try sut.write(second, over: world)
+        }
         
         // Then
         let world = try bundle.read()
@@ -74,36 +79,18 @@ struct WriteLockTests {
         )
         
         // When
-        let sut = try bundle.lock()
-        try sut.write(batch)
+        try write { sut, world in try sut.write(batch, over: world) }
         
         // Then
-        let records = try database().execute("SELECT record FROM records")
-        let log = try database().execute("SELECT ops, added, replaced, deleted FROM log")
-        #expect(records == [[DatabaseValue("{\"b\":[1.5,\"\u{E9}\"],\"id\":\"a\"}")]])
+        let records = try fetch("SELECT record FROM records")
+        let log = try fetch("SELECT ops, added, replaced, deleted FROM log")
+        #expect(records == [[Value("{\"b\":[1.5,\"\u{E9}\"],\"id\":\"a\"}")]])
         #expect(log == [[
-            DatabaseValue("[{\"put\":{\"b\":[1.5,\"\u{E9}\"],\"id\":\"a\"}}]"),
-            DatabaseValue("[\"a\"]"),
-            DatabaseValue("[]"),
-            DatabaseValue("[]")
+            Value("[{\"put\":{\"b\":[1.5,\"\u{E9}\"],\"id\":\"a\"}}]"),
+            Value("[\"a\"]"),
+            Value("[]"),
+            Value("[]")
         ]])
-    }
-    
-    @Test("a second write lock refuses with locked while the first is held, and reading does not wait for it")
-    func refusesSecondLock() throws {
-        // Given
-        let sut = try bundle.lock()
-        
-        // When
-        let refusal = #expect(throws: PhaseRefusal<ShapeReason>.self) { _ = try bundle.lock() }
-        let world = try bundle.read()
-        try sut.release()
-        
-        // Then
-        #expect(refusal == PhaseRefusal(reasons: [ShapeReason(file: "", field: nil, problem: .locked)]))
-        #expect(world == World(version: .implementation, records: [], log: []))
-        let next = try bundle.lock()
-        try next.release()
     }
     
     @Test("a batch that fails to be written leaves nothing of it")
@@ -123,21 +110,15 @@ struct WriteLockTests {
             replaced: [],
             deleted: []
         )
-        let earlier = try bundle.lock()
-        try earlier.write(first)
+        try write { sut, world in try sut.write(first, over: world) }
         
         // When
-        let sut = try bundle.lock()
-        let result: Result<Void, DatabaseError>
-        do {
-            try sut.write(clashing)
-            result = .success(())
-        } catch {
-            result = .failure(error)
+        let error = #expect(throws: DatabaseError.self) {
+            try write { sut, world in try sut.write(clashing, over: world) }
         }
         
         // Then
-        #expect((try? result.get()) == nil)
+        #expect(error?.message == "UNIQUE constraint failed: records.id")
         let world = try bundle.read()
         #expect(world.records.map(\.id) == ["a"])
         #expect(world.log.map(\.batch) == [1])
@@ -146,13 +127,14 @@ struct WriteLockTests {
     @Test("a batch written to a world of an earlier version writes the implementation's version")
     func raisesEarlierVersion() throws {
         // Given
-        try database().execute("UPDATE akasha SET version = '0.0.0'")
+        try Connection(path: path).write { try $0.execute("UPDATE akasha SET version = '0.0.0'") }
         let batch = AcceptedBatch(rationale: "", operations: [], added: [], replaced: [], deleted: [])
         
         // When
-        let sut = try bundle.lock()
-        let earlier = sut.world.version
-        try sut.write(batch)
+        let earlier = try write { sut, world in
+            try sut.write(batch, over: world)
+            return world.version
+        }
         
         // Then
         #expect(earlier == Version(major: 0, minor: 0, patch: 0))
@@ -167,7 +149,13 @@ struct WriteLockTests {
         return try #require(Record(object))
     }
     
-    private func database() throws -> Database {
-        try Database(path: bundle.url.appending(path: "world.db").path(percentEncoded: false), creating: false)
+    private func write<Result>(_ body: (WorldWriter, World) throws -> Result) throws -> Result {
+        try SQLiteStorage(path: path).write { transaction in
+            try body(WorldWriter(transaction: transaction), try WorldReader(transaction: transaction).read())
+        }
+    }
+    
+    private func fetch(_ statement: String) throws -> [[Value]] {
+        try Connection(path: path).read { try $0.fetch(statement).map(\.values) }
     }
 }
