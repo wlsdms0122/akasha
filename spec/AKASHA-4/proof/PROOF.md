@@ -61,7 +61,7 @@ Of [Ways of knowing](../SPEC.md#ways-of-knowing), on a `did` of an event.
 
 Another `did` *q* of *e* that *x* knew through *e* alone is not known through it after *c*. It is then what its own fluent gives. With no change of that fluent this is what the history gives, so mostly `open`. Where *x* had learned *q* by itself, *x* still knows it.
 
-In a branch *e* does not hold in, no `did` of *e* is `true`. So one who crosses knows *e* there and no `did` of it there. What she knows of it is a proposition with `in` ([AKASHA-9](../../AKASHA-9/SPEC.md#knowing-across-branches)).
+In a branch *e* does not hold in, no `did` of *e* read there is `true`. So one who crosses knows *e* there and none of these. An `in` that names a branch of *e* and holds a `did` of it is a `did` of *e* as well, and it may be `true`, so by (a) she knows that one ([AKASHA-9](../../AKASHA-9/SPEC.md#knowing-across-branches)).
 
 ## 5. Tellings ahead have an order exactly where each leads back to a beginning
 

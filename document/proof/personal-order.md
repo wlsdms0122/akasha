@@ -115,6 +115,8 @@ A history may give an entity an instant at which it came to know something throu
 
 **Proof.** A way rests on a start or a stop at or before it in its past, or on an unrecorded instant at or before it that is not before the start of what is known. For a `did`, a start or a stop of knowing the event serves as well. This much is asked of every way.
 
+*Where the way lies.* `instants(ofWayIn:of:)` gives the start of the telling's event *l*, where no event the known names starts inside *l*, and the start of each such event, where it lies inside *l* and no other starts later inside it, the first counting of two that start together. In a history exactly one of these holds, and it is the point the rule gives. So where each way is read at each of them under its condition, one reading of it holds, at its point. A selector tells each event it may pick, and each is held to what it rests on where it is picked.
+
 *The order.* `TellingOrder` gives tellings of one thing known ranks. A telling with a rank rests on another with a rank only where that one ends no earlier than the start of each event known, or has the lower rank. It rests on anything else as before.
 
 *From an order to ranks.* Let the tellings ahead have an order as the rule asks. Give each its place as its rank, and all others one rank above. A telling ahead rests on a beginning, or on one of lower rank. One that is not ahead may rest on any that is, as its rank is above, and on one that is not, as that ends late enough.

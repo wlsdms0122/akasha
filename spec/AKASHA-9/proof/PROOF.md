@@ -112,31 +112,31 @@ That a value holds only where every beginning gives it is the rule on ties of [A
 
 ## 8. Who took part in an event of several branches was there in each
 
-Let *e* be an event with `others`, *B* the branches it holds in, and *x* an entity none of its participant entries has. For a stage *s* of *x* and a branch *b* of *B*, call *s* **there** in *b*, in a history, where *s* has a reading in *b* that holds an instant of *e* at which `located` of it at the place of *e*, where *e* has one, is true in *b*.
+Let *e* be an event with `others`, *B* the branches it holds in, and *x* an entity. In a branch *b* of *B* a stage *s* of *x* is **beside the list** where no entry of `participants` of *e* means it in *b*. Call *s* **there** in *b*, in a history, where *s* has a reading in *b* that holds an instant of *e* at which `located` of it at the place of *e*, where *e* has one, is true in *b*.
 
 **Claim.** In every history:
 
-- **(a)** A `did` of *x* and *e*, with a `stage` and a `role` or without, has one value in all of *B*. So its truth is the same in each branch of *B*.
-- **(b)** A stage that took part in *e* was there in every branch of *B*.
+- **(a)** A `did` of *x* and *e* without `stage`, with a `role` or without, has one value in all of *B*. So its truth is the same in each branch of *B*.
+- **(b)** Where *x* took part in *e* beyond its entries, in every branch of *B* some stage of *x* beside the list was there.
 
 So:
 
-- **(c)** Where some branch of *B* has no history in which *s* was there, a `did` of *s* and *e* is `false` in every branch of *B*. That is so where *s* has no reading in one of them.
-- **(d)** Where a `did` of *s* and *e* is `true` in one branch of *B*, *s* was there in every one of them, in every history. For an event of no length, `located` of *s* at the place of *e* is then `true` at *e* in every one.
+- **(c)** Where some branch of *B* has no history in which a stage of *x* beside the list was there, a `did` of *x* and *e* is what the entries say in every branch of *B*. That is so where *x* has no reading in one of them, and it is then `false` where no entry has *x*.
+- **(d)** Let no entry of *e* have *x*. Where a `did` of *x* and *e* is `true` in one branch of *B*, some stage of *x* was there in every one of them, in every history.
 
 Of [What holds in a branch](../SPEC.md#what-holds-in-a-branch), on an event with `others`.
 
-**Proof.** (a) Which stages took part, and in which roles, a history fixes once for all of *B*, and by [Truth](../../AKASHA-2/SPEC.md#truth) the value of the `did` is read from that alone in a branch *e* holds in. The histories of a branch are the histories of the world read in it, so what has one value in all of *B* in each history has one truth there.
+**Proof.** (a) The entries are the same in all of *B*. Whether *x* took part beyond them, and in which roles, is so too, by the section, and by [Truth](../../AKASHA-2/SPEC.md#truth) the value of the `did` is read from these alone in a branch *e* holds in. The histories of a branch are the histories of the world read in it, so what has one value in all of *B* in each history has one truth there.
 
-(b) Let *s* take part in *e* in a history, and let *b* be in *B*. Then *s* takes part in *e* as *e* is in *b*. By [Truth](../../AKASHA-2/SPEC.md#truth) it may do so only where it holds an instant of *e* at which `located` of it at the place of *e* is true, and in *b* both are read in *b*. A stage with no reading in *b* holds nothing there. So *s* was there in *b*.
+(b) Let *x* take part in *e* beyond its entries in a history, and let *b* be in *B*. Then *x* does so as *e* is in *b*, in a stage of *b* that no entry means there. By [Truth](../../AKASHA-2/SPEC.md#truth) a stage may take part only where it holds an instant of *e* at which `located` of it at the place of *e* is true, and in *b* both are read in *b*. So it was there.
 
-(c) By (b) no history has *s* take part in *e*, and by (a) that is so in each branch of *B*. (d) By (a) every history has *s* take part, and by (b) it was there. An event of no length has one instant, so that is the instant it was there at. ∎
+(c) By (b) no history has *x* take part beyond its entries. (d) By (a) every history has *x* take part in every branch of *B*, and with no entry it is beyond them, so (b) gives the stage. ∎
 
-A listed participant is read so too: an entry without `stage` means one stage in every branch of *B*, and it holds the entry's presence in each.
+A `did` with `stage` may differ from branch to branch. One who lives the day anew in each is there in each in another stage.
 
 ## What it rests on
 
-- What holds in a branch, that a pick in an event of several branches and who took part beyond its list are one for all of them, and the histories: [What holds in a branch](../SPEC.md#what-holds-in-a-branch), [Histories](../SPEC.md#histories).
+- What holds in a branch, that a pick in an event of several branches is made in each and who took part beyond its list is the same in all of them, and the histories: [What holds in a branch](../SPEC.md#what-holds-in-a-branch), [Histories](../SPEC.md#histories).
 - Readings, predecessors and that none is among its own: [Stages across branches](../SPEC.md#stages-across-branches).
 - The line and personal time: [Personal time across branches](../SPEC.md#personal-time-across-branches), and [AKASHA-8](../../AKASHA-8/SPEC.md#personal-time) with its [proofs](../../AKASHA-8/proof/PROOF.md).
 - Knowing: [Knowing across branches](../SPEC.md#knowing-across-branches).

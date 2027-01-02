@@ -20,21 +20,23 @@ What a reference means is given by [the spec on points](../../spec/AKASHA-8/SPEC
 
 ## 2. A reference in an event
 
-**Claim.** `StageMap` gives a reference in an event the stages the rule allows, and a history of the solver gives it one of these in every branch the event holds in.
+**Claim.** `StageMap` gives a reference in an event the stages the rule allows, and a history of the solver gives it one of these in each branch the event holds in.
 
-**Proof.** With `stage` the reference means that stage. Without it, in an event with exactly one start or stop of the entity, it means the stage begun, or the one the stop belongs to, whose node it then reads. Otherwise the stages are those with a reading in each branch the event holds in, as one stage is meant in all of them. The one named is asked to hold the event, or the presence of the entry, in each of those branches. For an entry of `participants` and for a `location` effect this is a constraint of the record, so where none can there is no history.
+**Proof.** With `stage` the reference means that stage. Without it, in an event with exactly one start or stop of the entity, it means the stage begun, or the one the stop belongs to, whose node it then reads. Otherwise the stages are those with a reading in the branch. The one named is asked to hold what the reference is read at there: the presence of an entry of `participants`, the end of the event for an effect, the point of its way for a `uses` entry and a `from` (`EventReference`). For an entry of `participants` and for a `location` effect this is a constraint of the record, so where none can there is no history.
 
-For any other reference the solver adds the case that none of these stages holds the event. The entity is then read out of world time (claim 5), in each branch on its own, by a pick of its own there. The two cases exclude each other. A pick that names a stage that does not hold the event, while another does, meets neither, as no history has it. ∎
+For any other reference the solver adds the case that none of these stages holds that instant. The entity is then read out of world time (claim 5), by a pick of its own. The two cases exclude each other. A pick that names a stage that does not hold the instant, while another does, meets neither, as no history has it.
 
-Each entry and each effect has a node of its own, by the place its record writes it at. So two entries of one entity in one event may mean two stages, as the rule says.
+*Where the event gives the stage.* The stage is read as if `stage` named it. One that the event begins and that stops before its end is read past its stop, as claim 5 gives. One that the event ends may start inside it, and is then read at an earlier instant run back from its start, which is its personal time there with the one origin the stage has. Its stop is the event's end, so nothing of the event is read past it. ∎
+
+Each entry and each effect has a node of its own in each branch, by the place its record writes it at. So two entries of one entity in one event may mean two stages, and one entry may mean one stage here and another there, as the rules say.
 
 ## 3. The stage a stop belongs to
 
-**Claim.** The constraints of the stops hold exactly where each belongs to one stage, in every branch its event holds in, that holds its event, and no stage has two stops in one branch.
+**Claim.** The constraints of the stops hold exactly where each, in each branch its event holds in, belongs to one stage there that holds the end of its event, and no stage has two stops in one branch.
 
-**Proof.** The stages a stop may belong to are the one its `stage` names, or else all that are in each branch of its event, less two kinds: one that a stop of a shared branch names, as it would have two, and one started `from` this very stop, as it would continue itself. So none of those left out is lost.
+**Proof.** A stop is read in each branch on its own (`StageStop`). The stages it may belong to there are the one its `stage` names, or else all in the branch, less two kinds: one that another stop of the branch names, as it would have two, and one started there `from` this very stop, as it would continue itself. So none of those left out is lost.
 
-Stops that share a branch and may belong to one stage are taken together, and the ways to give each a stage are listed, without those that give one stage two stops in a shared branch. The constraint of a stop reads the ways of the stops before it and of itself alone. So the constraints of any part of the records say nothing of a record left out, and all together leave the ways of the whole. In each way the stage holds the event, and its stop node lies at the event's end.
+Stops of one branch that may belong to one stage are taken together, and the ways to give each a stage are listed, without those that give one stage two stops. The constraint of a stop reads the ways of the stops before it and of itself alone. So the constraints of any part of the records say nothing of a record left out, and all together leave the ways of the whole. In each way the stage holds the event's end, and its stop node lies there.
 
 *A stage that no stop is picked for* reaches on without end, but it has a stop node where some stop may belong to it. `PickedStopTable` reads each atom over such a node in two cases: as written where a stop is picked for the stage, and else as it holds with the node past every instant. A distance that grows with the node is then above every bound: an upper bound fails and a lower one holds. Where the node is on both sides, or a granule is asked for that holds it, the second case is an `unknown`. ∎
 
@@ -118,7 +120,6 @@ With two such stages that share an instant, each reads the other as an `unknown`
 
 ## Not proven
 
-- *A stage that an event begins and that stops before the event ends.* The rule gives a reference without `stage` there the stage begun, though that stage does not hold the event's end. The solver reads its personal time at the end as if it had not stopped, also where another stage goes on from the stop. With `stage` it reads the value at the stop, by claim 5. Let a birth take ten days, let the child leave on the fifth, and let the birth's effect give it a mood. On its return on day 20 the mood is `open`, and `true` where the effect names the stage. The rules do not say which personal time the reference without `stage` has.
 - *Two stages with lived stretches that share an instant of a window.* What is asked there is an `unknown`, so a truth may be `undecided` with no limit named.
 - *Times whose instants are not read as a window.* Where calendars start at points that move against each other, the windows two unions share may not be found. The proposition's failing is then an `unknown`.
 - *That few choices are enough.* The choices are the product of the stages of every entity read together, and of the sets of windows. Past `stage_choices` nothing is read of them, and the limit is named.
