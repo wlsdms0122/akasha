@@ -1,0 +1,35 @@
+{
+ "rationale": "05-told-by-a-selector",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 18
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": {
+       "entity": "mara"
+      },
+      "from": "mara"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 5,
+      "hour": 23
+     }
+    }
+   }
+  }
+ ]
+}

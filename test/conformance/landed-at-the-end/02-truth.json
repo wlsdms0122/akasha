@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "label": "baby ashore at the end",
+   "proposition": {
+    "located": {
+     "entity": "baby",
+     "place": "harbour",
+     "at": {
+      "event": "ev_voyage",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "baby anywhere before its birth",
+   "proposition": {
+    "located": {
+     "entity": "baby",
+     "place": "harbour",
+     "at": "ev_before"
+    }
+   }
+  }
+ ]
+}

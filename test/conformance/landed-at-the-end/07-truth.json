@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "label": "alive in the siege",
+   "proposition": {
+    "exists": {
+     "entity": "baby",
+     "at": "ev_after"
+    }
+   }
+  },
+  {
+   "label": "not born as it began",
+   "proposition": {
+    "exists": {
+     "entity": "baby",
+     "at": "ev_siege"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "items": [
+  {
+   "label": "girl",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "stage": "ev_born"
+    }
+   }
+  },
+  {
+   "label": "woman",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "stage": "ev_back"
+    }
+   }
+  },
+  {
+   "label": "mira",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair"
+    }
+   }
+  },
+  {
+   "label": "girl as the thief",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "role": "thief",
+     "stage": "ev_born"
+    }
+   }
+  },
+  {
+   "label": "mira as the thief",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "role": "thief"
+    }
+   }
+  },
+  {
+   "label": "osric",
+   "proposition": {
+    "did": {
+     "entity": "osric",
+     "event": "ev_fair"
+    }
+   }
+  }
+ ]
+}

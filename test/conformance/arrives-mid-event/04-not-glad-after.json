@@ -1,0 +1,23 @@
+{
+ "rationale": "04-not-glad-after",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dull",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mira",
+       "key": "mood",
+       "value": "glad"
+      },
+      "at": "ev_later"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -31,12 +31,7 @@
        "point": "start"
       },
       "values": {
-       "earliest": {
-        "year": 1,
-        "month": 1,
-        "day": 6,
-        "hour": 0
-       },
+       "earliest": null,
        "latest": {
         "year": 1,
         "month": 1,
@@ -53,30 +48,6 @@
          "point": "end"
         },
         {
-         "event": "ev_end",
-         "point": "start"
-        }
-       ]
-      },
-      "values": {
-       "least": {
-        "value": 0,
-        "strict": false
-       },
-       "most": {
-        "value": 0,
-        "strict": false
-       }
-      }
-     },
-     {
-      "of": {
-       "length": [
-        {
-         "event": "ev_end",
-         "point": "end"
-        },
-        {
          "event": "ev_return",
          "point": "end"
         }
@@ -135,10 +106,7 @@
         "value": 0,
         "strict": false
        },
-       "most": {
-        "value": 24,
-        "strict": true
-       }
+       "most": null
       }
      },
      {
@@ -159,10 +127,7 @@
         "value": 0,
         "strict": false
        },
-       "most": {
-        "value": 0,
-        "strict": false
-       }
+       "most": null
       }
      }
     ],
@@ -188,12 +153,7 @@
        "point": "start"
       },
       "values": {
-       "earliest": {
-        "year": 1,
-        "month": 1,
-        "day": 6,
-        "hour": 0
-       },
+       "earliest": null,
        "latest": null
       }
      },
@@ -205,27 +165,6 @@
          "point": "end"
         },
         {
-         "event": "ev_end",
-         "point": "start"
-        }
-       ]
-      },
-      "values": {
-       "least": null,
-       "most": {
-        "value": 0,
-        "strict": false
-       }
-      }
-     },
-     {
-      "of": {
-       "length": [
-        {
-         "event": "ev_end",
-         "point": "end"
-        },
-        {
          "event": "ev_return",
          "point": "end"
         }
@@ -275,10 +214,7 @@
       },
       "values": {
        "least": null,
-       "most": {
-        "value": 24,
-        "strict": true
-       }
+       "most": null
       }
      },
      {
@@ -296,10 +232,7 @@
       },
       "values": {
        "least": null,
-       "most": {
-        "value": 0,
-        "strict": false
-       }
+       "most": null
       }
      }
     ]

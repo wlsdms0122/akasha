@@ -1,0 +1,140 @@
+{
+ "rationale": "landed",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "mara",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "baby",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "harbour",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "ev_birth",
+    "time": {
+     "at": {
+      "day": 10,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "baby"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_before",
+    "summary": "ev_before",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_after",
+    "summary": "ev_after",
+    "time": {
+     "at": {
+      "day": 31,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "ev_voyage",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "harbour"
+     },
+     {
+      "kind": "location",
+      "entity": "baby",
+      "place": "harbour"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 30,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

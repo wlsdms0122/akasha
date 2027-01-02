@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "knows it happened there",
+   "truth": "false"
+  },
+  {
+   "label": "knows the event",
+   "truth": "false"
+  }
+ ]
+}

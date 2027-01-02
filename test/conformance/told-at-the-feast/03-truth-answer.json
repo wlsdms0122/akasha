@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "mara before it broke",
+   "truth": "false"
+  },
+  {
+   "label": "mara as it broke",
+   "truth": "true"
+  },
+  {
+   "label": "kael before the end",
+   "truth": "open"
+  },
+  {
+   "label": "kael after",
+   "truth": "true"
+  }
+ ]
+}

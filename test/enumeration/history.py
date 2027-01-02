@@ -90,7 +90,8 @@ class History:
         self.points = {}
         self.presences = {}
         self.stages = {}
-        # The stage a reference means, by event, field and index, where it is not the entity's only one.
+        # The stage a reference means, by event, field and index, where it is not the entity's only one; by branch
+        # before these where the two read another.
         self.meant = {}
         # Which stage a proposition means at an instant several hold: the first of them, or the last.
         self.picks = {}
@@ -103,7 +104,7 @@ class History:
         # The fluents before their first change, and the texts.
         self.initial = {}
         self.texts = {}
-        # Who took part beyond the lists: event, entity, index of the stage and role.
+        # Who took part beyond the lists: event, entity, the index of the stage in each branch, and role.
         self.unlisted = []
         self.reset()
 
@@ -224,6 +225,13 @@ def named(value):
             yield from named(inner)
 
 
+def happened(proposition):
+    """The event a proposition is a `did` of, itself or in a branch it names, or `None`."""
+    while "in" in proposition:
+        proposition = proposition["holds"]
+    return proposition["did"]["event"] if "did" in proposition else None
+
+
 class View:
     """The history read in one branch, over the records that hold there."""
 
@@ -247,8 +255,8 @@ class View:
 
     def stage(self, event, field, index, entity):
         """The stage a reference in an event means."""
-        stages = self.history.stages[entity]
-        return stages[self.history.meant.get((event, field, index), 0)]
+        stages, meant = self.history.stages[entity], self.history.meant
+        return stages[meant.get((self.branch, event, field, index), meant.get((event, field, index), 0))]
 
     def referent(self, entity, instant, start=None):
         """The stage that holds the instant and a proposition means there, or `None`."""
@@ -557,8 +565,7 @@ class View:
             if kind == "event" and "of" in effect:
                 is_same = effect["of"] == what
             elif kind == "event":
-                did = effect["that"].get("did")
-                is_same = bool(did) and did["event"] == what and bool(effect.get("ends"))
+                is_same = happened(effect["that"]) == what and bool(effect.get("ends"))
             else:
                 is_same = "that" in effect and as_key(effect["that"]) == as_key(what)
             return not effect.get("ends") if is_same else None
@@ -605,8 +612,8 @@ class View:
         value = self.value(kind, entity, what, stage, personal)
         if value is None:
             value = self.came(kind, entity, what, stage, personal)
-        did = what.get("did") if kind == "that" else None
-        return value or bool(did) and self.knows(entity, "event", did["event"], stage, personal)
+        event = happened(what) if kind == "that" else None
+        return value or bool(event) and self.knows(entity, "event", event, stage, personal)
 
     # Propositions
 
@@ -710,9 +717,9 @@ class View:
             for index, entry in enumerate(self.events[event].get("participants", []))
             if entry["entity"] == entity
         ]
-        for id, name, index, held in self.history.unlisted:
+        for id, name, indices, held in self.history.unlisted:
             if (id, name) == (event, entity):
-                took.append((self.history.stages[entity][index], held))
+                took.append((self.history.stages[entity][indices[self.branch]], held))
         return any(stage in (None, by.start) and role in (None, held) for by, held in took)
 
     def says(self, entity, that, event):
@@ -783,9 +790,9 @@ class View:
                 return False
         for index, effect in enumerate(event.get("effects", [])):
             entity = effect.get("entity", effect.get("a"))
-            if effect["kind"] != "exists" and not self.stage(id, "effects", index, entity).holds(start, end):
+            if effect["kind"] != "exists" and not self.stage(id, "effects", index, entity).holds(end):
                 return False
-            if effect["kind"] == "location" and not self.stands(effect["place"], start, end):
+            if effect["kind"] == "location" and not self.stands(effect["place"], end):
                 return False
         return True
 
@@ -797,7 +804,7 @@ class View:
 
     def is_learned(self, id, event):
         """Whether what the event says is known, or comes to be, can be."""
-        start, end = self.history.points[id]
+        _, end = self.history.points[id]
         for index, effect in enumerate(event.get("effects", [])):
             if effect["kind"] != "learns" or effect.get("ends"):
                 continue
@@ -809,16 +816,25 @@ class View:
             if "from" in effect:
                 teller = effect["from"]
                 stage = self.stage(id, "from", index, teller)
-                if not stage.holds(start, end) or not self.is_past(kind, what, start):
+                at = self.acting(id, kind, what)
+                if not stage.holds(at) or not self.is_past(kind, what, at):
                     return False
-                if not self.knows(teller, kind, what, stage, stage.personal(start)):
+                if not self.knows(teller, kind, what, stage, stage.personal(at)):
                     return False
         for index, use in enumerate(event.get("uses", [])):
             kind, what = ("event", use["of"]) if "of" in use else ("that", use["that"])
             stage = self.stage(id, "uses", index, use["entity"])
-            if not stage.holds(start, end) or not self.is_known(use["entity"], kind, what, stage, start):
+            at = self.acting(id, kind, what)
+            if not stage.holds(at) or not self.is_known(use["entity"], kind, what, stage, at):
                 return False
         return True
+
+    def acting(self, id, kind, what):
+        """The instant at which one who tells it or acts on it in the event knows it: the event's start, or the latest
+        start of what is known, or of an event it names, inside the event."""
+        start, end = self.history.points[id]
+        begun = [self.history.points[event][0] for event in ([what] if kind == "event" else named(what))]
+        return max([start, *(instant for instant in begun if start < instant <= end)])
 
     def is_known(self, entity, kind, what, stage, instant):
         """Whether the entity knows it, by itself and not by an event it is a `did` of."""
@@ -850,9 +866,12 @@ class View:
                     return False
         return all(self.is_there(*entry) for entry in self.history.unlisted if entry[0] in self.events)
 
-    def is_there(self, event, entity, index, _):
-        """Whether one the event does not list was where it happened at some instant of it."""
-        stage = self.history.stages[entity][index]
+    def is_there(self, event, entity, indices, _):
+        """Whether one the event does not list in that stage was where it happened at some instant of it."""
+        stage = self.history.stages[entity][indices[self.branch]]
+        for at, entry in enumerate(self.events[event].get("participants", [])):
+            if entry["entity"] == entity and self.stage(event, "participants", at, entity) is stage:
+                return False
         start, end = self.history.points[event]
         place = self.events[event].get("place")
         for instant in (start, (start + end) / 2, end):

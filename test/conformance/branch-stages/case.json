@@ -7,7 +7,7 @@
   {"batch": "sound-crossed.json", "dryRun": true, "status": 0},
   {"batch": "sound-newcomer.json", "dryRun": true, "status": 0},
   {"batch": "sound-own-choices.json", "dryRun": true, "status": 0},
-  {"batch": "conflict-crossed.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_die", "ev_meet", "ev_vanish"]},
+  {"batch": "sound-met-in-each.json", "dryRun": true, "status": 0},
   {"batch": "conflict-after-stop.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_after", "ev_fire"], "reasons": "conflict-after-stop-reasons.json"},
   {"batch": "conflict-newcomer.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["ev_arrive", "ev_early"]},
   {"batch": "conflict-did-elsewhere.json", "dryRun": true, "status": 1, "phase": "time", "ids": ["st"]},

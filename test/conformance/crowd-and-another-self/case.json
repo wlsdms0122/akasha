@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "02-truth.json", "status": 0, "answer": "02-truth-answer.json"},
+  {"batch": "03-woman-the-thief.json", "status": 0},
+  {"ask": "truth", "input": "04-truth.json", "status": 0, "answer": "04-truth-answer.json"},
+  {"batch": "05-girl-the-thief.json", "status": 1, "dryRun": true, "phase": "time", "ids": ["st_girl"]}
+ ]
+}

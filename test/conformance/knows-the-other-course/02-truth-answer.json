@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "knows it happened there",
+   "truth": "true"
+  },
+  {
+   "label": "knows she was there",
+   "truth": "true"
+  },
+  {
+   "label": "knows it happened here",
+   "truth": "false"
+  },
+  {
+   "label": "the friend",
+   "truth": "open"
+  }
+ ]
+}

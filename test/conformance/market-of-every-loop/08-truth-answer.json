@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "was there",
+   "truth": "true"
+  },
+  {
+   "label": "in town",
+   "truth": "true"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "items": [
+  {
+   "label": "was there",
+   "proposition": {
+    "did": {
+     "entity": "reg",
+     "event": "ev_market"
+    }
+   }
+  },
+  {
+   "label": "as the one of this loop",
+   "proposition": {
+    "did": {
+     "entity": "reg",
+     "event": "ev_market",
+     "stage": "ev_born"
+    }
+   }
+  },
+  {
+   "label": "as the other",
+   "proposition": {
+    "did": {
+     "entity": "reg",
+     "event": "ev_market",
+     "stage": "ev_wakes"
+    }
+   }
+  },
+  {
+   "label": "glad",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "reg",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_noon"
+   }
+  },
+  {
+   "label": "in town",
+   "proposition": {
+    "located": {
+     "entity": "reg",
+     "place": "town",
+     "at": "ev_market"
+    }
+   }
+  }
+ ],
+ "branch": "l1"
+}

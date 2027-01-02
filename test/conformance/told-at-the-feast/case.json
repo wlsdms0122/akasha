@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-told.json", "status": 0},
+  {"ask": "truth", "input": "03-truth.json", "status": 0, "answer": "03-truth-answer.json"},
+  {"batch": "04-told-by-one-who-came-after.json", "status": 0, "dryRun": true},
+  {"batch": "05-told-by-a-selector.json", "status": 0},
+  {"ask": "truth", "input": "06-truth.json", "status": 0, "answer": "06-truth-answer.json"},
+  {"batch": "07-told-that.json", "status": 0, "dryRun": true},
+  {"batch": "08-acts.json", "status": 0, "dryRun": true},
+  {"batch": "09-told-of-the-next-day.json", "status": 1, "dryRun": true, "phase": "time", "ids": ["ev_next", "ev_party"]}
+ ]
+}

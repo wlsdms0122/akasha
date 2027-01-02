@@ -1,0 +1,50 @@
+{
+ "items": [
+  {
+   "label": "mara before it broke",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "event": "ev_glass",
+     "at": "ev_early"
+    }
+   }
+  },
+  {
+   "label": "mara as it broke",
+   "proposition": {
+    "knows": {
+     "entity": "mara",
+     "event": "ev_glass",
+     "at": {
+      "event": "ev_glass",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "kael before the end",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_glass",
+     "at": {
+      "event": "ev_glass",
+      "point": "end"
+     }
+    }
+   }
+  },
+  {
+   "label": "kael after",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_glass",
+     "at": "ev_next"
+    }
+   }
+  }
+ ]
+}

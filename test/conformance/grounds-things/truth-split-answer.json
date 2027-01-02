@@ -31,12 +31,7 @@
        "point": "start"
       },
       "values": {
-       "earliest": {
-        "year": 1,
-        "month": 1,
-        "day": 4,
-        "hour": 0
-       },
+       "earliest": null,
        "latest": {
         "year": 1,
         "month": 1,
@@ -83,10 +78,7 @@
        ]
       },
       "values": {
-       "least": {
-        "value": -72,
-        "strict": true
-       },
+       "least": null,
        "most": {
         "value": 0,
         "strict": false
@@ -131,34 +123,7 @@
        ]
       },
       "values": {
-       "least": {
-        "value": -72,
-        "strict": true
-       },
-       "most": {
-        "value": 0,
-        "strict": false
-       }
-      }
-     },
-     {
-      "of": {
-       "length": [
-        {
-         "event": "ev_end",
-         "point": "end"
-        },
-        {
-         "event": "ev_end",
-         "point": "start"
-        }
-       ]
-      },
-      "values": {
-       "least": {
-        "value": -72,
-        "strict": true
-       },
+       "least": null,
        "most": {
         "value": 0,
         "strict": false
@@ -199,12 +164,7 @@
        "point": "start"
       },
       "values": {
-       "earliest": {
-        "year": 1,
-        "month": 1,
-        "day": 4,
-        "hour": 0
-       },
+       "earliest": null,
        "latest": null
       }
      },
@@ -243,10 +203,7 @@
        ]
       },
       "values": {
-       "least": {
-        "value": -72,
-        "strict": true
-       },
+       "least": null,
        "most": null
       }
      },
@@ -277,27 +234,6 @@
         {
          "event": "ev_c",
          "point": "start"
-        },
-        {
-         "event": "ev_end",
-         "point": "start"
-        }
-       ]
-      },
-      "values": {
-       "least": {
-        "value": -72,
-        "strict": true
-       },
-       "most": null
-      }
-     },
-     {
-      "of": {
-       "length": [
-        {
-         "event": "ev_end",
-         "point": "end"
         },
         {
          "event": "ev_end",
@@ -307,10 +243,7 @@
       },
       "values": {
        "least": null,
-       "most": {
-        "value": 0,
-        "strict": false
-       }
+       "most": null
       }
      },
      {

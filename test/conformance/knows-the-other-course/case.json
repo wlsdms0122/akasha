@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "02-truth.json", "status": 0, "answer": "02-truth-answer.json"},
+  {"batch": "03-does-not-know.json", "status": 1, "dryRun": true, "phase": "time", "ids": ["ev_arrives", "ev_fire", "ev_leaves", "ev_noon", "st_no"]},
+  {"batch": "04-forgets-it.json", "status": 0},
+  {"ask": "truth", "input": "05-truth.json", "status": 0, "answer": "05-truth-answer.json"}
+ ]
+}

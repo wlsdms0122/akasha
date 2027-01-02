@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "was there",
+   "truth": "true"
+  },
+  {
+   "label": "as the one of this loop",
+   "truth": "true"
+  },
+  {
+   "label": "as the other",
+   "truth": "false"
+  },
+  {
+   "label": "glad",
+   "truth": "true"
+  },
+  {
+   "label": "in town",
+   "truth": "true"
+  }
+ ]
+}

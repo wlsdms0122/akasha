@@ -1,0 +1,26 @@
+{
+ "rationale": "03-not-so-there",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dull",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "oren",
+       "key": "mood",
+       "value": "glad"
+      },
+      "at": "ev_noon"
+     }
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  }
+ ]
+}

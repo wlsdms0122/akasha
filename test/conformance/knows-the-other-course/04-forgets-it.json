@@ -1,0 +1,41 @@
+{
+ "rationale": "04-forgets-it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_forgets",
+    "summary": "ev_forgets",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "h1"
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "girl",
+      "that": {
+       "in": "h0",
+       "holds": {
+        "did": {
+         "event": "ev_fire"
+        }
+       }
+      },
+      "ends": true,
+      "stage": "ev_arrives"
+     }
+    ]
+   }
+  }
+ ]
+}

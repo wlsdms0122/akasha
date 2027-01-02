@@ -1,0 +1,28 @@
+{
+ "rationale": "04-landed-before-its-birth",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_birth",
+    "summary": "ev_birth",
+    "time": {
+     "at": {
+      "day": 40,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "baby"
+     }
+    ]
+   }
+  }
+ ]
+}

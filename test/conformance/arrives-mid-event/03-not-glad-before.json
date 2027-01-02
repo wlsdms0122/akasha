@@ -1,0 +1,23 @@
+{
+ "rationale": "03-not-glad-before",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_dull",
+    "holds": {
+     "not": {
+      "fluent": {
+       "kind": "attribute",
+       "entity": "mira",
+       "key": "mood",
+       "value": "glad"
+      },
+      "at": "ev_mid"
+     }
+    }
+   }
+  }
+ ]
+}

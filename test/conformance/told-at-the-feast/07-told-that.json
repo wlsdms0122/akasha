@@ -1,0 +1,38 @@
+{
+ "rationale": "07-told-that",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 18
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "that": {
+       "did": {
+        "entity": "mara",
+        "event": "ev_glass"
+       }
+      },
+      "from": "mara"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 5,
+      "hour": 23
+     }
+    }
+   }
+  }
+ ]
+}

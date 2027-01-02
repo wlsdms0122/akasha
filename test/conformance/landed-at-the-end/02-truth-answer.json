@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "baby ashore at the end",
+   "truth": "true"
+  },
+  {
+   "label": "baby anywhere before its birth",
+   "truth": "false"
+  }
+ ]
+}

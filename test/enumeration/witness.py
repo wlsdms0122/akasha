@@ -228,7 +228,7 @@ class Telling:
                 effect = ends(name)
                 if stage.start and random.random() < 0.5:
                     effect["stage"] = stage.start
-                begun = max(stage.first, stage.last - self.length())
+                begun = stage.last - self.length()
                 records.append(self.event(stage.stop, begun, stage.last, effects=[effect]))
                 self.history.meant[stage.stop, "effects", 0] = index
         return records
@@ -333,6 +333,12 @@ class Telling:
             record["branches"] = [random.choice(views)]
         history.meant.update({(id, *key): index for key, index in dict(meant).items()})
         held = record.get("branches", views)
+        # In the one branch a reference may mean one stage, and in the other another.
+        for field, place in dict(meant) if len(held) > 1 else []:
+            entry = record["effects" if field == "from" else field][place]
+            name = entry["from"] if field == "from" else entry.get("entity", entry.get("a"))
+            if random.random() < 0.3 and (field == "from" or "stage" not in entry):
+                history.meant[random.choice(views), id, field, place] = random.randrange(len(history.stages[name]))
         come = {}
         for name in self.people:
             for index, stage in enumerate(history.stages[name]):
@@ -349,9 +355,10 @@ class Telling:
             # No one comes to know an event so in a branch it does not hold in.
             for branch in held if field == "that" else [view for view in held if what in history.view(view).events]:
                 key = (branch, "event" if field == "of" else "that", name, index, as_key(what))
-                if key not in history.came and first <= history.points[id][0]:
+                acting = history.view(branch).acting(id, "event" if field == "of" else "that", what)
+                if key not in history.came and first <= acting:
                     begun = max(first, 0)
-                    come[key] = random.choice([history.points[id][0], begun, (begun + history.points[id][0]) / 2])
+                    come[key] = random.choice([acting, begun, (begun + acting) / 2])
         history.came.update(come)
         if history.put(record):
             return True
@@ -386,6 +393,9 @@ class Telling:
             return None
         start, end = inside
         end = min(end, start + 60)
+        # What happens to one who came during it happens at its end.
+        if stage.first != NEVER and self.random.random() < 0.3:
+            start = max(min(start, stage.first - self.random.choice([1, 8, 30])), 0)
         starts = {"stage": stage.start} if stage.start and self.random.random() < 0.5 else {}
         return start, end, {"entity": name, **starts}
 
@@ -499,9 +509,11 @@ class Telling:
                 {"says": {"entity": name, "that": self.saying(), "event": event}},
                 {"not": self.proposition(is_flat=True)},
             ]
-            if len(self.history.branches) > 1:
-                branch = random.choice(self.history.branches)
-                forms.append({"in": branch, "holds": self.proposition(is_flat=True)})
+        if len(self.history.branches) > 1:
+            branch = random.choice(self.history.branches)
+            did = {"did": {"event": event, **random.choice([{}, entity])}}
+            held = did if is_flat else self.proposition(is_flat=True)
+            forms.append({"in": branch, "holds": held})
         return random.choice(forms)
 
     def elapsed(self, a, b):
@@ -561,10 +573,25 @@ def visits(telling):
         meant["participants", len(entries)] = index
         entries.append(entry)
     where = {"place": there}
+    kept = list(history.unlisted)
+    if random.random() < 0.3:
+        where["others"] = True
+        history.unlisted += beyond(telling, id, random.choice([name, random.choice(list(telling.people))]))
     if random.random() < 0.2:
         entries[0]["place"] = there
-        where = random.choice([{}, {"place": random.choice(list(telling.places))}])
-    telling.put(id, telling.event(id, start, end, participants=entries, **where), meant)
+        del where["place"]
+        where |= random.choice([{}, {"place": random.choice(list(telling.places))}])
+    if not telling.put(id, telling.event(id, start, end, participants=entries, **where), meant):
+        history.unlisted = kept
+
+
+def beyond(telling, id, name):
+    """That someone took part in an event beyond its list, in one of their stages in each branch."""
+    random = telling.random
+    stages = range(len(telling.history.stages[name]))
+    index = random.choice(stages)
+    indices = {branch: index if random.random() < 0.7 else random.choice(stages) for branch in telling.history.branches}
+    return [(id, name, indices, random.choice([None, "host"]))]
 
 
 def arrives(telling):
@@ -638,7 +665,7 @@ def feasts(telling):
     kept = list(history.unlisted)
     is_open = random.random() < 0.7
     if is_open and random.random() < 0.7:
-        history.unlisted.append((id, name, index, random.choice([None, "host"])))
+        history.unlisted += beyond(telling, id, name)
     more = {"others": True} if is_open else {"public": True}
     if not telling.put(id, telling.event(id, start, end, place=there, **more)):
         history.unlisted = kept
@@ -662,7 +689,7 @@ def learns(telling):
     if random.random() < 0.6 and "ends" not in how and "way" not in how:
         teller, other, _ = telling.one()
         if teller != name:
-            known = telling.known(start)
+            known = telling.known(random.choice([start, end]))
             how["from"] = teller
             meant["from", 0] = other
             knower = (teller, other, known)
@@ -677,7 +704,7 @@ def uses(telling):
     if happens:
         start, end, entity = happens
         id = telling.name("uses")
-        known = telling.known(start)
+        known = telling.known(telling.random.choice([start, end]))
         event = telling.event(id, start, end, uses=[{**entity, **known}])
         telling.put(id, event, {("uses", 0): index}, (name, index, known))
 

@@ -1,0 +1,43 @@
+{
+ "rationale": "03-named",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_voyage",
+    "summary": "ev_voyage",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "mara",
+      "place": "harbour"
+     },
+     {
+      "kind": "location",
+      "entity": "baby",
+      "place": "harbour",
+      "stage": "ev_birth"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 30,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

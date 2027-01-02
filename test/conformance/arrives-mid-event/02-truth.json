@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "label": "glad before the end",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_mid"
+   }
+  },
+  {
+   "label": "glad after it",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_later"
+   }
+  },
+  {
+   "label": "knows before the fight",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_fight",
+     "at": "ev_mid"
+    }
+   }
+  },
+  {
+   "label": "knows after the fair",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_fight",
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "glad as she left",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "mira",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_leave"
+   }
+  }
+ ]
+}
