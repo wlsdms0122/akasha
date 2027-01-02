@@ -10,7 +10,8 @@ struct TruthGrounds {
     /// The forms of grounds and what they hold, as help gives them, a line inside another indented by two more spaces.
     static let forms = [
         #"{"records": [<id>]}: for "true" or "false", records whose time constraints "#
-            + "alone give the item that truth",
+            + "alone give the item that truth, with every effect of the world read, so the event whose effect "
+            + "made it so may not be among them",
         #"{"true": [<projection>], "false": [<projection>]}: for "open", what the histories in which it is true "#
             + "hold apart from those in which it is false",
         #"<projection> is {"of": <thing>, "values": <values>}: a thing whose values differ on the two sides, and "#

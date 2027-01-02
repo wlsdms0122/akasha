@@ -81,7 +81,9 @@ enum RecordHelp {
             + "only without ends",
         #"    {"kind": "location", "entity": <entity id>, "place": <place id>, "way"?: <string>, "means"?: "#
             + "<string>}: it is at the place at the event's end; way says how it got there, means what it came by, "
-            + "at most one of them",
+            + "at most one of them. means is that of the trip from its stay before: give it on an event of the "
+            + "journey, for where it takes part in the event at that place it is there already and no trip has "
+            + "the means",
         #"    {"kind": "learns", "entity": <entity id>, "of": <event id> or <event selector>, "from"?: <entity "#
             + #"reference>, "way"?: <string>, "ends"?: true, "lasts"?: <span>}: it comes to know the events of "#
             + #"picks, or with "that": <proposition> in place of of, the proposition; with ends it no longer knows, "#

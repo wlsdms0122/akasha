@@ -9,8 +9,10 @@ struct Route: Equatable {
     /// Its fields besides `type` and `id`, as help lists them, `"name"?:` an optional one, and lines that say more.
     static let fields = [
         #""a": <place id>, "b": <place id>, the two places it joins, either way"#,
-        #""travel": <span>, the least time anyone takes between them"#,
-        #""means"?: <string>, the means of travel it is for, such as "horse"; without it, it bounds every trip"#,
+        #""travel": <span>, the least time anyone, or anyone by its means, takes between them"#,
+        #""means"?: <string>, the means of travel it is for, such as "horse": it then bounds only the trips whose "#
+            + "location effect names that means, and no trip that names none; without it, it bounds every trip, "
+            + "whatever its means",
         #""period"?: <time>, it can be taken only at the instants the time allows"#,
         #""branches"?: [<branch id>], as for an event"#,
         #"Routes joined one after another bound no trip: one quicker than they take together opens a question of kind "#
