@@ -1,0 +1,36 @@
+{
+ "rationale": "He takes part in the council over the pass three days later, and the means is on the council, where he is already.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_council",
+    "summary": "ev_council",
+    "time": {
+     "at": {
+      "day": 4,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "highkeep",
+    "participants": [
+     {
+      "entity": "bram"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "bram",
+      "place": "highkeep",
+      "means": "foot"
+     }
+    ]
+   }
+  }
+ ]
+}

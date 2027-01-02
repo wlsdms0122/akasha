@@ -10,7 +10,7 @@ import Testing
 @Suite("Command Help Tests")
 struct CommandHelpTests {
     // MARK: - Property
-    private let commands = ["init", "apply", "ask", "export", "import", "help"]
+    private let commands = ["init", "apply", "ask", "export", "import", "help", "--version"]
     
     // MARK: - Initializer
     // MARK: - Test
@@ -47,6 +47,7 @@ struct CommandHelpTests {
         #expect(lines.contains { $0.hasPrefix("export <world> <folder> ") })
         #expect(lines.contains { $0.hasPrefix("import <folder> <world> ") })
         #expect(lines.contains { $0.hasPrefix("help [<command>] ") })
+        #expect(lines.contains { $0.hasPrefix("--version ") && $0.contains("input: none; ") })
         let questions = "Questions for ask: record, find, search, timeline, between, order, age, stages, who, where, "
             + "truth, changes, claims, open, fit."
         #expect(lines.contains(questions))
@@ -103,7 +104,7 @@ struct CommandHelpTests {
             let lines = result.standardOutput.split(separator: "\n", omittingEmptySubsequences: false)
             #expect(result.status == 0)
             #expect(result.standardError.isEmpty)
-            #expect(lines.first?.hasPrefix("Usage: akasha \(command) ") == true)
+            #expect(lines.first?.hasPrefix("Usage: akasha \(command)") == true)
             #expect(lines.contains { $0.hasPrefix("Input: ") })
             #expect(lines.contains { $0.hasPrefix("Output: ") })
         }

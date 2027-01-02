@@ -14,7 +14,8 @@ struct FitQuestion: Question {
     static let input = #"{"event": <event id>, "point": "start" | "end", "from"?: <date>, "to"?: <date>}"#
     static let answer = #"{"stretches": [<stretch>], "undecided": [<stretch>]}"#
     static let answerFields = [
-        "stretches: where the point can lie with every other record kept and every check met, in time order",
+        "stretches: where the point can lie were the event's own time, duration and end to say nothing of it, with "
+            + "every other record kept and every check met, in time order",
         "undecided: where this implementation has not decided whether it can lie, empty where it decided all",
         #"<stretch> is {"from": <end> | null, "to": <end> | null}, null for an unbounded side, and <end> is "#
             + #"{"date": <date>, "strict": <boolean>}: the instant at the start of the date's granule of the "#

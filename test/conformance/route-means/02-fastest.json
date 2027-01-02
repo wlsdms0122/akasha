@@ -1,0 +1,17 @@
+{
+ "rationale": "No one crosses the pass in less than the two days a rider takes.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_pass",
+    "a": "millford",
+    "b": "highkeep",
+    "travel": {
+     "day": 2
+    }
+   }
+  }
+ ]
+}

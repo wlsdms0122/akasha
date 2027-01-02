@@ -1,0 +1,95 @@
+{
+ "rationale": "Two towns joined by a pass, with its time on foot and on horseback alone.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "millford",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "highkeep",
+    "kind": "place"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "bram",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_pass_horse",
+    "a": "millford",
+    "b": "highkeep",
+    "travel": {
+     "day": 2
+    },
+    "means": "horse"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "route",
+    "id": "rt_pass_foot",
+    "a": "millford",
+    "b": "highkeep",
+    "travel": {
+     "day": 4
+    },
+    "means": "foot"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_fair",
+    "summary": "ev_fair",
+    "time": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "millford",
+    "participants": [
+     {
+      "entity": "bram"
+     }
+    ]
+   }
+  }
+ ]
+}

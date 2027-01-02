@@ -1,0 +1,16 @@
+[
+ {
+  "check": "travel",
+  "entity": "bram",
+  "gap": {
+   "strict": true,
+   "value": 25
+  },
+  "needed": 48,
+  "route": "rt_pass",
+  "stays": [
+   "ev_council",
+   "ev_fair"
+  ]
+ }
+]

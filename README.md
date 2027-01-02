@@ -10,16 +10,20 @@ Akasha keeps the records of one fictional world, the **canon**, and answers ques
 - The records allow one or more histories, each a model of the records (a solution of their constraints); branching-time logic's "history" is what Akasha calls a branch. A proposition is `"true"` when it holds in every history, `"false"` when it holds in none, and `"open"` otherwise, supervaluation's indeterminate value.
 - Akasha does the arithmetic: dates, ages, elapsed time, travel, who knows what and when. You state what was said and compute nothing.
 
-## 2. Build and run
+## 2. Install and run
+
+Akasha runs on macOS 15 or later and is built from source with Swift 6 (tested with 6.4).
 
 ```
-cd package
+git clone https://github.com/wlsdms0122/akasha.git
+cd akasha/package
 swift build -c release
 ```
 
-The binary is `package/.build/release/akasha`. The examples below call it `akasha`.
+The binary is `package/.build/release/akasha`, one file that needs nothing beside it. Copy it into a folder on your `PATH`, such as `/usr/local/bin`; the examples below call it `akasha`. The files of the worked example (section 10) are in the repository, in `test/conformance/guide`.
 
 ```
+akasha --version       # the release, and the version of the specification its worlds are written with
 akasha help            # every command, the question names and the exit statuses
 akasha help apply      # one command
 akasha help ask        # every question with the form of its input
@@ -49,7 +53,7 @@ Writing records is half the work. The other half is asking. Each use below says 
 - `record`, `{"id": "ev_bram_tells"}`: the record and the range of each of its points. The telling's `start` runs from the 10th of month 6 of year 320 with no latest date (`"latest": null`), and its `end` from the 14th: the statement that Cole knew nothing at the wedding leaves only histories in which the telling ends after the wedding begins.
 - `between`, `{"from": "ev_fire", "to": "ev_wedding"}`: `{"least": {"strict": true, "value": 3}, "most": {"strict": true, "value": 5}}`, more than three and less than five days from the start of the fire to the start of the wedding. A length counts the calendar's last unit, and an event id alone is the event's start here (section 7).
 - `order`, `{"a": "ev_bram_tells", "b": "ev_wedding"}`: `"before"`, `"after"`, or `"open"` as here.
-- `fit`, `{"event": "ev_bram_tells", "point": "start"}`: where the point can lie, counting everything the records say, travel included. The telling starts on the 13th at the earliest: Bram was at the fire in Millford on the 10th, and the road to Saltharbour, where he tells Cole, takes three days.
+- `fit`, `{"event": "ev_bram_tells", "point": "start"}`: where you could move the point, all else staying as it is. It sets aside what the event's own `time`, `duration` and `end` say of that point and keeps everything else the records say, travel included. Where the point lies now, its own `time` counted, is the range `record` gives. The telling could start on the 13th at the earliest: Bram was at the fire in Millford on the 10th, and the road to Saltharbour, where he tells Cole, takes three days.
 
 ### How old someone was
 
@@ -91,11 +95,13 @@ No question lists every value at a moment. Ask for the fluents you need, or use 
 
 ### What is still undecided
 
-`open`, `{}` or `{"select": {"type": "time"}}`: the questions the records leave open, the `question` records the author wrote, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. Here the telling has no settled time: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
+`open`, `{}` or `{"select": {"type": "time"}}`: the questions the records leave open, the `question` records the author wrote, events whose start has no earliest or no latest date, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"`. An event known to lie within a month is not listed, though its day is not decided; `record` gives its range. Here the telling has no latest date: `{"questions": [{"event": "ev_bram_tells", "kind": "time"}]}`.
 
-### Why an answer is open
+### Why an answer is what it is
 
-`truth` with `"grounds": true` says what decides each item. For an `"open"` item it lists what the histories in which it is true hold apart from those in which it is false, under `true` and `false`. Two common cases:
+`truth` with `"grounds": true` says what decides each item. For a `"true"` or `"false"` item it lists `records`, a set of records whose times alone decide it. They are read with every effect of the world, so the event whose effect made it so may not be among them: what someone believes after a council may rest on the date of a later event alone, the one at which they stop believing it.
+
+For an `"open"` item it lists what the histories in which it is true hold apart from those in which it is false, under `true` and `false`. Two common cases:
 
 - A value before its first change. "Ada and Cole are married in year 319" is open, with `{"of": {"initial": {"kind": "relation", "a": "ada", "b": "cole", "relation": "spouse"}}, "values": [true]}` under `true` and `[false]` under `false`: nothing says whether they were married before the wedding. A statement or Ada's `relations` decides it (section 6).
 - An event with no end. "Cole knows of the fire on the 20th" is open: under `true` the telling's end is from the 14th, under `false` from the 21st. The telling's end is unbounded, and so is what it changes. A bound on its end decides it.
@@ -136,6 +142,7 @@ Akasha answers from what is written and nothing more. These rules explain most s
 - **A form places one point.** An event's `time` places its start, and its end too only when it has neither `duration` nor `end`. Ten days that end before the war are `"duration": {"day": 10}, "end": {"before": "ev_war"}`. With the same form as `time`, they would only begin before it. "Through the 12th" is `"end": {"at": <the 12th>}`.
 - **Spans count calendar units.** `{"day": 3}` lasts at least three days and less than four. An offset counts granules: `{"after": "ev_fire", "offset": {"day": 1}}` is any time on the day after the one the fire ended in. With `"ordinal": true` the granule of the anchor counts as the first, so "the fifth day of the funeral" is `{"after": {"event": "ev_funeral", "point": "start"}, "offset": {"day": 5}, "ordinal": true}`. A length known only within bounds is a range of spans (section 6).
 - **What is not written is open.** A value before its first change is open unless the entity's `attributes` or `relations` give it, or a statement does. An event with `"others": true` leaves who else was there open, so a `did` of someone not listed in it is `"open"`, not `"false"`.
+- **Knowing that someone did it is less than knowing the event.** Whoever knows an event knows who took part in it. Whoever learned only `"that": {"did": {"entity": "bram", "event": "ev_fire"}}` knows that much and not the event, so `who` with `"event"` leaves them out and `who` with that `"that"` lists both. To say nobody knew who did it, deny the `that` form: it rules out knowing the event as well, and denying the event alone leaves the `that` form open.
 - **A state can have a length.** `lasts` on an effect says how long what it starts holds when nothing else changes it: `{"kind": "attribute", "entity": "ada", "key": "mood", "value": "angry", "lasts": {"day": 7}}`. A later change ends it sooner, and the answers name the lapse.
 - **One record gives a key one value at one point.** Two values of one key in one event, or a start and an `ends` of the same fluent there, refuse.
 - **Statements are the canon's, claims are someone's.** A statement narrows the histories and can refuse a later batch. A `says` or `believes` claim never refuses anything, and Akasha computes its truth.
@@ -201,10 +208,27 @@ Leave out what the author has not decided. An event without `time` lies wherever
 
 ### Route
 
-Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (such as `"horse"`; without it the route bounds every trip), `period` (a time when it can be taken), `branches`. A route into a place inside another, as to a hall in a town, is a way into the outer one too. A route bounds every trip between the places it serves. Routes joined one after another bound no trip: one quicker than they take together opens a `route` question and is not refused for it, so to hold a trip to a time, record a route between its two places. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
+Fields: `a`, `b` (place ids), `travel` (a span: the least time between them), and optional `means` (the means of travel it is for, such as `"horse"`), `period` (a time when it can be taken), `branches`. A route into a place inside another, as to a hall in a town, is a way into the outer one too. A route without `means` bounds every trip between the places it serves. A route with `means` bounds only the trips that name it. Routes joined one after another bound no trip: one quicker than they take together opens a `route` question and is not refused for it, so to hold a trip to a time, record a route between its two places. Two stays of one entity that no history leaves far enough apart refuse at the checks phase, unless a `location` effect with `way` between them explains the move.
 
 ```json
 {"type": "route", "id": "rt_coast_road", "a": "millford", "b": "saltharbour", "travel": {"day": 3}}
+```
+
+Where the time depends on how one travels, record a route for each means, and one without `means` for the fastest of them. Without that last one, nothing bounds a trip that names no means: a traveller could cross in a day a pass that takes a rider two.
+
+```json
+{"type": "entity", "id": "highkeep", "kind": "place", "name": "Highkeep"}
+{"type": "route", "id": "rt_pass", "a": "saltharbour", "b": "highkeep", "travel": {"day": 2}}
+{"type": "route", "id": "rt_pass_horse", "a": "saltharbour", "b": "highkeep", "travel": {"day": 2}, "means": "horse"}
+{"type": "route", "id": "rt_pass_foot", "a": "saltharbour", "b": "highkeep", "travel": {"day": 4}, "means": "foot"}
+```
+
+A trip names its means in the `location` effect at its end, `"means": "foot"`. Give it on an event for the journey, one with no `place`, before the first event the entity takes part in there. On an event that happens at that place it holds the trip to nothing: taking part has put the entity there already, when the trip was over. The means holds the trip from the last event before it, so where an event with an open date may fall in between, the trip is not surely too short and is not refused: date the events around a journey that has to be held.
+
+```json
+{"type": "event", "id": "ev_bram_walks", "summary": "Bram walks from the wedding over the pass to Highkeep",
+ "time": {"after": "ev_wedding"},
+ "participants": [{"entity": "bram"}], "effects": [{"kind": "location", "entity": "bram", "place": "highkeep", "means": "foot"}]}
 ```
 
 ### Statement and claims
@@ -238,7 +262,7 @@ Akasha does not read a rule's text. A world with branch records has branches: an
 ```json
 {"type": "event", "id": "ev_bram_returns", "summary": "Bram rides home to Millford",
  "branches": ["br_leaves"],
- "time": [{"after": "ev_wedding"}, {"after": "ev_wedding", "offset": {"least": {"day": 0}, "most": {"day": 5}}}], "place": "millford",
+ "time": [{"after": "ev_wedding"}, {"after": "ev_wedding", "offset": {"least": {"day": 0}, "most": {"day": 5}}}],
  "participants": [{"entity": "bram"}], "effects": [{"kind": "location", "entity": "bram", "place": "millford", "means": "horse"}]}
 ```
 
@@ -309,7 +333,7 @@ Every question takes a JSON object on standard input and answers a JSON object. 
 | `truth` | `{"items": [{"label", "proposition"}], "subset"?, "grounds"?}` | `{"items": [{"label", "truth", "grounds"?}]}` |
 | `changes` | `{"fluent": <fluent pattern>, "select"?}` | `{"changes": [{"event", "fluent", "change", "range", "ages", "lived"}]}` |
 | `claims` | `{"entity"?, "select"?}` | `{"claims": [{"claim", "entity", "truth", "stops"?}]}` |
-| `open` | `{"select"?}` | `{"questions": [{"kind", ...}]}`, of `select`'s `type` alone where given: `question` records, events with no settled time, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
+| `open` | `{"select"?}` | `{"questions": [{"kind", ...}]}`, of `select`'s `type` alone where given: `question` records, events whose start is unbounded on a side, knowledge that needs a source, trips that need a route, and claims whose truth is `"open"` |
 | `fit` | `{"event", "point": "start" or "end", "from"?, "to"?}` | `{"stretches", "undecided"}`: where that point can lie |
 
 `select` is `{"type"?, "entity"?, "place"?, "during"?}` with at least one: the entries every field picks, `type` by a record's type for `find` and `search` or an open question's kind for `open`, and the others by the events an entry rests on, as a `learns` effect's event selector picks events. With `place` or `during`, each entry holds `"picked": "true"` or `"open"`, and an id of `find` becomes `{"id", "picked"}`.
@@ -464,7 +488,7 @@ The rest of it gives `order` `"before"` for each pair of the three events, and i
 }
 ```
 
-Accepted. The impact shows the claim `ev_bram_tells/0` is false (Ada took no part in the fire), the statement holds, Cole's knowing at the wedding went from open to false, and the telling has no settled time yet:
+Accepted. The impact shows the claim `ev_bram_tells/0` is false (Ada took no part in the fire), the statement holds, Cole's knowing at the wedding went from open to false, and the telling has no latest date yet:
 
 ```json
 {
