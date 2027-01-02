@@ -7,8 +7,8 @@ import Foundation
 
 /// Reads an export in any formatting as a world: its version, its records in ascending code point order of their ids,
 /// and its log, each line's `batch` its index plus 1. A folder that is not an export refuses at the shape phase with
-/// one reason for each fault, and an export later than the implementation with one reason. Its records are not held to
-/// the phases here.
+/// one reason for each fault, and one of a later version with one reason, whatever else it holds. Its records are not
+/// held to the phases here.
 struct ExportReader {
     // MARK: - Property
     let url: URL
@@ -26,12 +26,14 @@ struct ExportReader {
         
         var reasons: [ShapeReason] = []
         let version = try self.version(reasons: &reasons)
+        // Read before the rest, as a later version may have changed the forms of it.
+        if let version, version > .implementation {
+            throw PhaseRefusal(reasons: [ShapeReason(file: "akasha.json", field: "/akasha", problem: .version)])
+        }
+        
         let records = try self.records(reasons: &reasons)
         let log = try self.log(reasons: &reasons)
         guard reasons.isEmpty, let version, let records, let log else { throw PhaseRefusal(reasons: reasons) }
-        guard version <= .implementation else {
-            throw PhaseRefusal(reasons: [ShapeReason(file: "akasha.json", field: "/akasha", problem: .version)])
-        }
         
         return World(version: version, records: records, log: log)
     }
