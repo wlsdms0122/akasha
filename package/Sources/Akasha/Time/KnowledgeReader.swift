@@ -165,24 +165,6 @@ struct KnowledgeReader {
         return bounds + rested + ordered + definitions
     }
     
-    /// The propositions the event asserts as a statement does: that of each `learns` effect without `ends`, and of each
-    /// `uses` entry.
-    func asserted(by event: Event) -> [Proposition] {
-        var asserted: [Proposition] = []
-        for effect in event.effects ?? [] {
-            if case let .learns(_, _, .proposition(proposition), _, _, false, _) = effect {
-                asserted.append(proposition)
-            }
-        }
-        for use in event.uses ?? [] {
-            if case let .proposition(proposition) = use.knowledge {
-                asserted.append(proposition)
-            }
-        }
-        
-        return asserted
-    }
-    
     /// Where the entity knows what is known at `moment`, or, negated, where it does not; without an entity, where some
     /// entity but those of `except` does, or none does. `truth` is where the known proposition holds, or where it fails
     /// when negated, and `nil` for an event. `.unknown` where it is not read. With the definitions its points read.
