@@ -1,0 +1,28 @@
+{
+ "rationale": "He is over the pass a day later, and how he went is not said.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_council",
+    "summary": "ev_council",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "place": "highkeep",
+    "participants": [
+     {
+      "entity": "bram"
+     }
+    ]
+   }
+  }
+ ]
+}

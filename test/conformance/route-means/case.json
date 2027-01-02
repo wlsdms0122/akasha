@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "unnamed-day.json", "dryRun": true, "status": 0},
+  {"batch": "02-fastest.json", "status": 0},
+  {"batch": "unnamed-day.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "day-reasons.json"},
+  {"batch": "unnamed-two.json", "dryRun": true, "status": 0},
+  {"batch": "foot-three.json", "dryRun": true, "status": 1, "phase": "checks", "reasons": "foot-reasons.json"},
+  {"batch": "foot-four.json", "dryRun": true, "status": 0},
+  {"batch": "horse-three.json", "dryRun": true, "status": 0},
+  {"batch": "council-three.json", "dryRun": true, "status": 0}
+ ]
+}

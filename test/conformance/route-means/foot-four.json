@@ -1,0 +1,35 @@
+{
+ "rationale": "He comes over the pass on foot four days later.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_arrive",
+    "summary": "ev_arrive",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "participants": [
+     {
+      "entity": "bram"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "location",
+      "entity": "bram",
+      "place": "highkeep",
+      "means": "foot"
+     }
+    ]
+   }
+  }
+ ]
+}
