@@ -1,0 +1,21 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "delete",
+   "id": "z03"
+  },
+  {
+   "op": "delete",
+   "id": "z13"
+  },
+  {
+   "op": "delete",
+   "id": "z23"
+  },
+  {
+   "op": "delete",
+   "id": "x3"
+  }
+ ]
+}

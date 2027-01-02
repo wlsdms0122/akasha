@@ -1,0 +1,30 @@
+{
+ "marks": {
+  "m": {
+   "time": {
+    "at": {
+     "day": 11
+    }
+   },
+   "occurrence_of": "rec"
+  }
+ },
+ "items": [
+  {
+   "label": "a",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "m"
+     },
+     "time": {
+      "at": {
+       "day": 11,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

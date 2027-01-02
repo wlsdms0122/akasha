@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "label": "picnic",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_picnic",
+     "at": "ev_noon",
+     "stage": "ev_back"
+    }
+   }
+  },
+  {
+   "label": "funeral",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_funeral",
+     "at": "ev_noon",
+     "stage": "ev_back"
+    }
+   }
+  }
+ ]
+}

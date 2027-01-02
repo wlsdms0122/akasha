@@ -44,7 +44,9 @@
        "text": "t"
       },
       "at": "ev",
-      "except": []
+      "except": [
+       "x"
+      ]
      }
     }
    }

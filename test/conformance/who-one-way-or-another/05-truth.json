@@ -1,0 +1,17 @@
+{
+ "items": [
+  {
+   "label": "y",
+   "proposition": {
+    "knows": {
+     "entity": "y",
+     "event": "ev_e",
+     "at": {
+      "event": "l2",
+      "point": "end"
+     }
+    }
+   }
+  }
+ ]
+}

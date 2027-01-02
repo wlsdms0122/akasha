@@ -1,0 +1,102 @@
+{
+ "rationale": "events whose one time names many granules, with neither duration nor end",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ],
+    "parts": [
+     {
+      "name": "night",
+      "of": "day",
+      "from": 21,
+      "to": 3
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_a",
+    "summary": "ev_a",
+    "time": {
+     "at": {
+      "year": 1,
+      "month": 1,
+      "day": 1
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_july",
+    "summary": "ev_july",
+    "time": {
+     "at": {
+      "month": 7
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_night",
+    "summary": "ev_night",
+    "time": [
+     {
+      "after": "ev_a"
+     },
+     {
+      "part": "night"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_within",
+    "summary": "ev_within",
+    "time": {
+     "after": "ev_a",
+     "offset": {
+      "least": {
+       "day": 1
+      },
+      "most": {
+       "day": 9
+      }
+     },
+     "part": "night"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "branches": [
+  {
+   "branch": "h0",
+   "items": [
+    {
+     "label": "a",
+     "truth": "true"
+    }
+   ]
+  },
+  {
+   "branch": "h1",
+   "items": [
+    {
+     "label": "a",
+     "truth": "true"
+    }
+   ]
+  }
+ ]
+}

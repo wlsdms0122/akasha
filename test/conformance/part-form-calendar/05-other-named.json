@@ -1,0 +1,19 @@
+{
+ "rationale": "a part form other-named",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "ev_e",
+    "time": {
+     "part": {
+      "calendar": "lun",
+      "part": "waning"
+     }
+    }
+   }
+  }
+ ]
+}

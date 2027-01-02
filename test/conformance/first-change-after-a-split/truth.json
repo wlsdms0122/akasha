@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "label": "right at act",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_theft",
+     "at": "ev_act",
+     "stage": "ev_right"
+    }
+   }
+  },
+  {
+   "label": "left at act",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_theft",
+     "at": "ev_act",
+     "stage": "ev_left"
+    }
+   }
+  }
+ ]
+}

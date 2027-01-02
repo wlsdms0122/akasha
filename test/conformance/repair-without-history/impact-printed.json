@@ -1,0 +1,26 @@
+{
+ "age": [],
+ "fluent": [],
+ "moved": [],
+ "open": [],
+ "order": [],
+ "records": [
+  {
+   "change": "deleted",
+   "id": "x3"
+  },
+  {
+   "change": "deleted",
+   "id": "z03"
+  },
+  {
+   "change": "deleted",
+   "id": "z13"
+  },
+  {
+   "change": "deleted",
+   "id": "z23"
+  }
+ ],
+ "truth": []
+}

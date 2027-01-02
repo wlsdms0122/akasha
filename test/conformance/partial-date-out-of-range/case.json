@@ -1,0 +1,6 @@
+{
+ "steps": [
+  {"batch": "01-feb-30.json", "status": 1, "dryRun": true, "phase": "shape", "ids": ["ev_e"]},
+  {"batch": "02-day-30.json", "status": 0, "dryRun": true}
+ ]
+}

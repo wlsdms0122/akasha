@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "truth.json", "status": 0, "answer": "truth-answer.json"},
+  {"batch": "knows-the-event.json", "status": 1, "dryRun": true, "phase": "time"},
+  {"batch": "knows-he-did.json", "status": 0, "dryRun": true},
+  {"batch": "02-acted-on-it.json", "status": 0},
+  {"ask": "truth", "input": "truth-after-acting.json", "status": 0, "answer": "truth-after-acting-answer.json"}
+ ]
+}

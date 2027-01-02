@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "five-in-three-years.json", "dryRun": true, "status": 1, "phase": "time", "limits_reached": []},
+  {"batch": "five-in-three-years.json", "dryRun": true, "options": ["--limit", "visits=45"], "status": 1, "phase": "time"},
+  {"batch": "five-in-three-years.json", "dryRun": true, "options": ["--limit", "visits=1"], "status": 0, "limits_reached": ["visits"]}
+ ]
+}

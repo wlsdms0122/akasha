@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "picnic",
+   "truth": "false"
+  },
+  {
+   "label": "funeral",
+   "truth": "false"
+  }
+ ]
+}

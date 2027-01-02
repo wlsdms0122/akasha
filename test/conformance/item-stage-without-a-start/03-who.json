@@ -1,0 +1,9 @@
+{
+ "that": {
+  "did": {
+   "entity": "x",
+   "stage": "ev_b",
+   "event": "ev_a"
+  }
+ }
+}

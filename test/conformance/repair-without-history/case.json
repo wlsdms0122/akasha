@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "options": ["--limit", "visits=1"], "status": 0, "limits_reached": ["visits"]},
+  {"ask": "claims", "input": "empty.json", "status": 1, "phase": "time"},
+  {"batch": "repair.json", "dryRun": true, "status": 0, "impact": "impact-printed.json"}
+ ]
+}

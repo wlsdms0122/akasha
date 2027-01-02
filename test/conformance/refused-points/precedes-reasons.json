@@ -1,0 +1,123 @@
+[
+ {
+  "constraints": {
+   "/holds": {
+    "precedes": {
+     "a": "y",
+     "b": "x"
+    }
+   }
+  },
+  "id": "s",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 1,
+      "month": 1,
+      "year": 1
+     },
+     "latest": {
+      "day": 30,
+      "month": 12,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "x",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": {
+      "day": 1,
+      "month": 1,
+      "year": 3
+     },
+     "latest": {
+      "day": 30,
+      "month": 12,
+      "year": 3
+     }
+    },
+    "point": {
+     "event": "y",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 1
+    }
+   }
+  },
+  "id": "x",
+  "points": [
+   {
+    "allows": {
+     "earliest": {
+      "day": 1,
+      "month": 1,
+      "year": 3
+     },
+     "latest": null
+    },
+    "point": {
+     "event": "x",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "x",
+     "point": "end"
+    }
+   }
+  ]
+ },
+ {
+  "constraints": {
+   "/time": {
+    "at": {
+     "year": 3
+    }
+   }
+  },
+  "id": "y",
+  "points": [
+   {
+    "allows": {
+     "earliest": null,
+     "latest": null
+    },
+    "point": {
+     "event": "y",
+     "point": "start"
+    }
+   },
+   {
+    "allows": {
+     "earliest": null,
+     "latest": {
+      "day": 30,
+      "month": 12,
+      "year": 1
+     }
+    },
+    "point": {
+     "event": "y",
+     "point": "end"
+    }
+   }
+  ]
+ }
+]

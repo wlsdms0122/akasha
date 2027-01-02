@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "label": "the event",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "event": "ev_fire",
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "that it happened",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "that": {
+      "did": {
+       "event": "ev_fire"
+      }
+     },
+     "at": "ev_later"
+    }
+   }
+  },
+  {
+   "label": "that he took part",
+   "proposition": {
+    "knows": {
+     "entity": "kael",
+     "that": {
+      "did": {
+       "event": "ev_fire",
+       "entity": "kael"
+      }
+     },
+     "at": "ev_later"
+    }
+   }
+  }
+ ]
+}

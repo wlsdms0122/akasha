@@ -1,0 +1,23 @@
+{
+ "rationale": "someone-knows-through-one-of-two-stages: nobody",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_nobody",
+    "holds": {
+     "not": {
+      "knows": {
+       "event": "ev_theft",
+       "at": "ev_noon",
+       "except": [
+        "osric"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

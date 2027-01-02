@@ -1,0 +1,41 @@
+{
+ "rationale": "the younger's stage given",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_dies",
+    "summary": "ev_dies",
+    "time": {
+     "at": {
+      "year": 2010,
+      "month": 1,
+      "day": 1
+     }
+    },
+    "place": "hall",
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "mira",
+      "ends": true,
+      "stage": "ev_arrive"
+     }
+    ],
+    "participants": [
+     {
+      "entity": "mira",
+      "role": "elder"
+     },
+     {
+      "entity": "mira",
+      "role": "younger",
+      "place": "yard",
+      "stage": "ev_born"
+     }
+    ]
+   }
+  }
+ ]
+}

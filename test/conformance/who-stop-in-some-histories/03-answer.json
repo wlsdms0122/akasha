@@ -1,0 +1,21 @@
+{
+ "involves": [],
+ "knowers": [
+  {
+   "entity": "x",
+   "stops": [],
+   "truth": "open",
+   "ways": [
+    {
+     "event": "ev_e",
+     "way": "participant"
+    }
+   ]
+  }
+ ],
+ "participants": [
+  {
+   "entity": "x"
+  }
+ ]
+}
