@@ -19,6 +19,8 @@ enum CommandForm: Equatable {
     /// `akasha help` or `akasha --help`, or with a command's name, `akasha help <command>` or
     /// `akasha <command> ... --help`.
     case help(command: String?)
+    /// `akasha --version`.
+    case version
     
     /// The resource limits the command line sets; `nil` for a command that takes none.
     var limits: [ResourceLimit: Int]? {
@@ -26,7 +28,7 @@ enum CommandForm: Equatable {
         case let .apply(_, _, limits), let .import(_, _, limits), let .ask(_, _, _, limits):
             return limits
             
-        case .initialize, .export, .help:
+        case .initialize, .export, .help, .version:
             return nil
         }
     }
@@ -48,6 +50,9 @@ enum CommandForm: Equatable {
             
         case "help" where operands.count == 1 && CommandHelp.names.contains(operands[0]):
             self = .help(command: operands[0])
+            
+        case "--version" where operands.isEmpty:
+            self = .version
             
         case "init" where operands.count == 1:
             self = .initialize(world: Self.path(operands[0]))

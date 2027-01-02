@@ -46,6 +46,9 @@ struct CommandTests {
         ["help", "apply", "extra"],
         ["--help", "apply"],
         ["Help"],
+        ["version"],
+        ["--version", "extra"],
+        ["init", "/nonexistent-akasha/a.akasha", "--version"],
         ["ask\nagain", "/nonexistent-akasha/a.akasha"]
     ]
     
@@ -104,6 +107,26 @@ struct CommandTests {
     }
     
     // MARK: - Test
+    @Test("--version writes the release and the specification's version, and reads no input")
+    func versionWritesVersions() throws {
+        // Given
+        let sut = Command(arguments: ["--version"])
+        
+        // When
+        let result = sut.run { throw CocoaError(.fileReadUnknown) }
+        
+        // Then
+        #expect(result.status == 0)
+        #expect(result.standardError.isEmpty)
+        #expect(result.standardOutput == """
+            {
+              "specification": "\(Version.implementation.text)",
+              "version": "\(Version.release.text)"
+            }
+            
+            """)
+    }
+    
     @Test("init makes an empty world of the implementation's version and outputs an empty object")
     func initMakesWorld() throws {
         // Given

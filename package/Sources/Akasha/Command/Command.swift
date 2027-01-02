@@ -11,6 +11,10 @@ public struct Command {
     private let arguments: [String]
     private let environment: [String: String]
     private let empty = JSONValue.object(JSONObject(distinct: []))
+    private let version = JSONValue.object(JSONObject(distinct: [
+        JSONMember(name: "version", value: .string(Version.release.text)),
+        JSONMember(name: "specification", value: .string(Version.implementation.text))
+    ]))
     
     // MARK: - Initializer
     /// `arguments` are the command line's after the program's name; `environment` places the config file, and without
@@ -55,6 +59,9 @@ public struct Command {
         switch form {
         case let .help(command):
             return CommandHelp().text(of: command)
+            
+        case .version:
+            return text(version)
             
         case let .initialize(world):
             try WorldBundle(url: world).create()

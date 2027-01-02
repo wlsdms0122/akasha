@@ -104,6 +104,18 @@ struct CommandHelp {
                 details: [
                     "akasha --help is the same as akasha help."
                 ]
+            ),
+            CommandUsage(
+                name: "--version",
+                arguments: "",
+                input: "none",
+                output: #"{"version", "specification"}, the versions of this akasha"#,
+                details: [
+                    "version: this akasha's release",
+                    "specification: the version of the specification it is written to, which it writes into the "
+                        + "worlds it makes and changes, and export into akasha.json; a world of a later one is "
+                        + "refused with the problem \"version\""
+                ]
             )
         ]
     }
@@ -258,6 +270,6 @@ struct CommandHelp {
     }
     
     private func synopsis(of usage: CommandUsage) -> String {
-        "\(usage.name) \(usage.arguments)"
+        usage.arguments.isEmpty ? usage.name : "\(usage.name) \(usage.arguments)"
     }
 }
