@@ -39,7 +39,7 @@ version = number "." number "." number
 number  = "0" | [1-9] [0-9]*
 ```
 
-The three numbers are the major, the minor and the patch version, in decimal. Versions are compared by major, then minor, then patch, each as a number.
+The three numbers are the major, the minor and the patch version, in decimal. Versions are compared by major, then minor, then patch, each as a number. The **implementation's version**, below, is the version of this specification the implementation is written to, which two of its releases may share.
 
 A value is text or an integer by its SQLite storage class, `TEXT` or `INTEGER`, whatever its column is declared as. A table of the world holds exactly the columns above, by name, however it is declared. `init` and `import` make a database whose text encoding is UTF-8, with the tables declared as:
 
