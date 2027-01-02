@@ -58,10 +58,13 @@ struct EventPropositionReader {
         }
     }
     
-    /// Where the stage took part in the event, in `role` where one is given, as one none of the event's entries has,
-    /// and so was there at the event's presence of it, located at the event's place; negated, where it did not.
+    /// Where the stage took part in the event, in `role` where one is given, as one none of the event's entries means,
+    /// and so was there at the event's presence of it, located at the event's place, as a stage of its entity was in
+    /// each other branch the event holds in; negated, where it did not.
     func partaking(_ key: StageKey, at event: String, role: CodePointString?, isNegated: Bool) -> [TimeConstraint] {
-        partaking(key, at: event, place: events[event]?.place, role: role, isNegated: isNegated).constraints
+        guard let read = events[event] else { return [.unknown] }
+        
+        return partaking(key, at: event, read, role: role, isNegated: isNegated).constraints
     }
     
     // MARK: - Private
@@ -78,13 +81,8 @@ struct EventPropositionReader {
         guard event.holds(in: branch) else { return [constant(false, isNegated: isNegated)] }
         guard let entity else { return [constant(true, isNegated: isNegated)] }
         
-        let participants = event.participants ?? []
-        if event.hasOthers, !participants.contains(where: { $0.entity == entity }) {
-            return taking(entity, stage: stage, event: id, place: event.place, role: role, isNegated: isNegated)
-        }
-        
         var means: [TimeConstraint] = []
-        for (index, participant) in participants.enumerated() {
+        for (index, participant) in (event.participants ?? []).enumerated() {
             guard participant.entity == entity, role == nil || participant.role == role else { continue }
             guard let stage else { return [constant(true, isNegated: isNegated)] }
             
@@ -96,60 +94,79 @@ struct EventPropositionReader {
             ))
         }
         
-        return [combining(means, isNegated: isNegated)]
-    }
-    
-    /// Some stage of the entity, the one `stage` names where given, took part in the event, in the role where one is
-    /// given, and was there; negated, none of them took part so. With the definitions of the nodes the readings of
-    /// `place` make.
-    private func taking(
-        _ entity: String,
-        stage: String?,
-        event id: String,
-        place: String?,
-        role: CodePointString?,
-        isNegated: Bool
-    ) -> [TimeConstraint] {
-        var result = DefinitionalForm(isNegated ? .always : .never)
-        for key in map.stages(meant: entity, stage: stage, at: nil) {
-            let part = partaking(key, at: id, place: place, role: role, isNegated: isNegated)
-            result = isNegated ? result.and(part) : result.or(part)
-        }
+        let meant = DefinitionalForm(combining(means, isNegated: isNegated))
+        guard event.hasOthers else { return meant.constraints }
         
-        return result.constraints
+        return map.stages(meant: entity, stage: stage, at: nil).reduce(meant) { result, key in
+            let part = partaking(key, at: id, event, role: role, isNegated: isNegated)
+            
+            return isNegated ? result.and(part) : result.or(part)
+        }.constraints
     }
     
-    /// The stage took part in the event, in the role where one is given, and in each branch the event holds in it holds
-    /// an instant of it at which it is located at `place`; negated, it did not take part so.
+    /// Where the stage took part in the event, in the role where one is given, in the reader's branch, as one none of
+    /// the event's entries means there, and in each other branch the event holds in some stage of its entity did;
+    /// negated, where it did not take part so here.
     private func partaking(
         _ key: StageKey,
-        at event: String,
-        place: String?,
+        at id: String,
+        _ event: Event,
         role: CodePointString?,
         isNegated: Bool
     ) -> DefinitionalForm {
-        // One who has no stage in one of the branches was not there, and so took no part.
-        let branches = map.branches(of: event)
-        guard branches.allSatisfy({ map.frame(of: key, in: $0) != nil }) else {
+        let own = partaking(key, at: id, event, role: role, in: branch, isNegated: isNegated)
+        
+        return map.branches(of: id).filter { $0 != branch }.reduce(own) { result, other in
+            // A failing side reads the choices of the other branches as well, which bear on this one.
+            let others = map.reading(in: other).readings(of: key.entity).map { stage in
+                partaking(stage, at: id, event, role: role, in: other, isNegated: isNegated)
+            }
+            
+            return isNegated ? result : result.and(others.reduce(DefinitionalForm(.never)) { $0.or($1) })
+        }
+    }
+    
+    /// The same in `read` alone, where the stage holds an instant of the event at which it is located at its place;
+    /// with the definitions of the nodes the readings of the place make.
+    private func partaking(
+        _ key: StageKey,
+        at id: String,
+        _ event: Event,
+        role: CodePointString?,
+        in read: String?,
+        isNegated: Bool
+    ) -> DefinitionalForm {
+        guard map.frame(of: key, in: read) != nil, let whereabouts = whereabouts[read] else {
             return DefinitionalForm(isNegated ? .always : .never)
         }
         
-        let took = choices.truth(of: choices.participation(of: key, at: event, role: nil), isNegated: isNegated)
-        let named = role.map { role in
-            choices.truth(of: choices.participation(of: key, at: event, role: role), isNegated: isNegated)
+        let choices = choices.reading(in: read)
+        let entries = (event.participants ?? []).enumerated().filter { $0.element.entity == key.entity }
+        let meant = entries.map { index, participant in
+            whereabouts.meaning(
+                key,
+                by: EventReference(participant, at: index, in: id, table: table),
+                isNegated: !isNegated
+            )
+        }
+        // One an entry means is no one beside the list.
+        guard !meant.contains(where: { isNegated ? $0.isAlways : $0.isNever }) else {
+            return DefinitionalForm(isNegated ? .always : .never)
+        }
+        
+        let took = ([nil] + (role.map { [$0] } ?? [])).map { role in
+            choices.truth(of: choices.participation(of: key, at: id, role: role), isNegated: isNegated)
+        }
+        let result = (meant + took).reduce(isNegated ? TimeConstraint.never : .always) { result, part in
+            isNegated ? result.or(part) : result.and(part)
         }
         guard !isNegated else {
             // To take part is to be there, so where it was then is read as well.
-            for branch in branches {
-                choices.reading(in: branch).note(presenceOf: key, at: event)
-            }
+            choices.note(presenceOf: key, at: id)
             
-            return DefinitionalForm(named.map { took.or($0) } ?? took)
+            return DefinitionalForm(result)
         }
-        
-        return branches.reduce(DefinitionalForm(named.map { took.and($0) } ?? took)) { result, branch in
-            result.and(whereabouts[branch]?.present(key, at: event, place: place) ?? DefinitionalForm(.unknown))
-        }
+        return DefinitionalForm(result).and(whereabouts.present(key, at: id, place: event.place))
     }
     
     /// Some `says` effect of the entity whose claim is equal to `that` means the stage, holding the event.

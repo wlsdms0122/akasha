@@ -317,8 +317,7 @@ struct FluentTimeReader {
                     stage: effect.stage,
                     event: id,
                     field: pointer,
-                    from: table.node(.event(id, .start)),
-                    to: end,
+                    at: end,
                     hasLapse: effect.lasts != nil
                 )
                 let value = written.indices.contains(index) ? written[index] : .null

@@ -250,5 +250,19 @@ indirect enum Proposition: Equatable {
     }
     
     // MARK: - Public
+    /// The event it is a `did` of, itself or as what an `in` holds; `nil` for any other proposition.
+    var happened: String? {
+        switch self {
+        case let .did(_, _, event, _):
+            return event
+            
+        case let .holdsIn(_, inner):
+            return inner.happened
+            
+        default:
+            return nil
+        }
+    }
+    
     // MARK: - Private
 }

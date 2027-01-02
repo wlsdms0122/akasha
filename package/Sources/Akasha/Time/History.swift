@@ -277,9 +277,9 @@ struct History {
     
     /// Whether a stop the event holds belongs to the stage in some history.
     func mayStop(_ key: StageKey, at event: String) -> Bool {
-        guard let start = nodes[.event(event, .start)], let end = nodes[.event(event, .end)] else { return false }
+        guard let end = nodes[.event(event, .end)] else { return false }
         
-        let held = map.branches(of: event).flatMap { map.holding(key, in: $0, from: start, to: end) }
+        let held = map.holding(key, from: end, to: end)
         
         return map.stops(of: key.entity, at: event).contains { stop in
             map.stages(endedBy: stop).contains(key) && holding((map.pick(of: stop)?.picking(key) ?? []) + held) != nil

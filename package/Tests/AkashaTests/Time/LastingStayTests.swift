@@ -43,7 +43,7 @@ struct LastingStayTests {
         #expect(constraints.count == 10)
         #expect(nodes == 14)
         #expect(
-            Self.fingerprint(of: constraints.map { Self.alternatives(of: $0.formula) }) == 14_644_027_322_019_773_441
+            Self.fingerprint(of: constraints.map { Self.alternatives(of: $0.formula) }) == 1_768_892_927_863_124_298
         )
     }
     

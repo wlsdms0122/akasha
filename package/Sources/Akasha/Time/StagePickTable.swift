@@ -3,16 +3,16 @@
 //  Akasha
 //
 
-/// The pick node of each reference that may mean more than one stage, made when first read, so every reading of the
-/// reference reads one node: of a reference in an event, by the event and where its record writes it, and of the
-/// references read at an instant, one for the entity there, which meets each rule of a proposition that fails over a
-/// window, made before or after it. A class, as every reader of one world adds to one table; a search drops the picks
-/// at instants and the rules it makes (`scoped(_:)`).
+/// The pick node in each branch of each reference that may mean more than one stage, made when first read, so every
+/// reading of the reference there reads one node: of a reference in an event, by the event and where its record writes
+/// it, and of the references read at an instant, one for the entity there, which meets each rule of a proposition that
+/// fails over a window, made before or after it. A class, as every reader of one world adds to one table; a search
+/// drops the picks at instants and the rules it makes (`scoped(_:)`).
 final class StagePickTable {
     // MARK: - Property
     private let table: PointTable
-    /// By event and then the reference's JSON Pointer in the event's record.
-    private var nodes: [String: [String: Int]] = [:]
+    /// By branch, event and then the reference's JSON Pointer in the event's record.
+    private var nodes: [String?: [String: [String: Int]]] = [:]
     /// By branch, event and then the reference's JSON Pointer in the event's record, the pick of the stage it reads out
     /// of world time.
     private var outsideNodes: [String?: [String: [String: Int]]] = [:]
@@ -28,13 +28,14 @@ final class StagePickTable {
     }
     
     // MARK: - Public
-    func node(at event: String, field: JSONPointer) -> Int {
-        if let node = nodes[event]?[field.text] {
+    /// The node of the stage the reference in the event means in `branch`.
+    func node(at event: String, field: JSONPointer, in branch: String?) -> Int {
+        if let node = nodes[branch]?[event]?[field.text] {
             return node
         }
         
         let node = table.makeNode()
-        nodes[event, default: [:]][field.text] = node
+        nodes[branch, default: [:]][event, default: [:]][field.text] = node
         
         return node
     }

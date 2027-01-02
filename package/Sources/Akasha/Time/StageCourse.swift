@@ -15,39 +15,25 @@ struct StageCourse {
     let lines: [String?: [StageKey: [String?: Set<StageKey>]]]?
     
     // MARK: - Initializer
-    /// `stages` are the entity's stages, `froms` by later stage the stops its start is `from`, `candidates` by
-    /// stop of the entity the stages it may belong to, and `holders` by event the branches it holds in.
+    /// `stages` are the entity's stages, `froms` by branch and then later stage the stops its start there is `from`,
+    /// `candidates` by stop of the entity the stages it may belong to, and `holders` by event the branches it holds in.
     init(
         stages: [StageKey],
         branches: [String?],
-        froms: [StageKey: [StageStop]],
+        froms: [String?: [StageKey: [StageStop]]],
         candidates: [StageStop: [StageKey]],
         holders: [String: [String?]]
     ) {
-        // The first stop the reading's start is `from`, the branch it is read in and the stages it may belong to; none
-        // where the branch is not known.
+        // The branch of the first stop the reading's start is `from` and the stages the stop may belong to.
         func predecessor(of key: StageKey, in branch: String?) -> (branch: String?, stages: [StageKey])? {
-            guard let stop = froms[key]?.first else { return nil }
-            
-            let held = holders[stop.event] ?? []
-            if held.contains(branch) {
-                return (branch: branch, stages: candidates[stop] ?? [])
-            }
-            
-            return held.count == 1 ? (branch: held[0], stages: candidates[stop] ?? []) : (branch: branch, stages: [])
+            froms[branch]?[key]?.first.map { (branch: $0.branch, stages: candidates[$0] ?? []) }
         }
         
-        var continuing: [StageStop: [[String?]]] = [:]
-        for (key, stops) in froms {
-            for stop in stops {
-                continuing[stop, default: []].append(key.start.flatMap { holders[$0] } ?? [])
-            }
-        }
-        let mayMerge = froms.values.contains { $0.count > 1 }
-        let maySplit = continuing.values.contains { held in
-            held.indices.contains { index in
-                held[(index + 1)...].contains { other in other.contains { held[index].contains($0) } }
-            }
+        let mayMerge = froms.values.contains { $0.values.contains { $0.count > 1 } }
+        let maySplit = froms.values.contains { starts in
+            let stops = starts.values.flatMap { $0 }
+            
+            return Set(stops).count < stops.count
         }
         guard
             !mayMerge,

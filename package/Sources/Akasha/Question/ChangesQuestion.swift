@@ -134,7 +134,7 @@ struct ChangesQuestion: Question {
             let earlier = map.stages(endedBy: stop)
             
             return !earlier.isEmpty && earlier.allSatisfy {
-                hasRecordedStart($0, in: map, visited: visited.union([key]))
+                hasRecordedStart($0, in: map.reading(in: stop.branch), visited: visited.union([key]))
             }
         }
     }

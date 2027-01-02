@@ -135,7 +135,7 @@ struct FluentTopicReader {
             
         case let .proposition(proposition):
             gather(.proposition(proposition), written: way.written, of: way.entity, in: branches, into: &gathered)
-            if way.isStop, case let .did(_, _, event, _) = proposition {
+            if way.isStop, let event = proposition.happened {
                 add(.event(event), of: way.entity, in: branches, into: &gathered)
             }
         }

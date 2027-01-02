@@ -54,7 +54,7 @@ struct GroundReader {
                 lying += Self.lying(where: statement.holds)
             }
             if let event = record.event, event.holds(in: branch) {
-                lying += event.asserted.flatMap { Self.lying(where: $0) }
+                lying += event.asserted(where: { !map.readings(of: $0).isEmpty }).flatMap { Self.lying(where: $0) }
             }
         }
         var referents: [(entity: String, point: TimePoint, stages: [StageKey])] = []
@@ -76,7 +76,7 @@ struct GroundReader {
             guard let event = record.event, event.holds(in: branch) else { continue }
             
             for (index, effect) in (event.effects ?? []).enumerated() {
-                let stop = StageStop(event: record.id, effect: index)
+                let stop = StageStop(event: record.id, effect: index, branch: branch)
                 if case let .exists(entity, .stop(nil)) = effect, map.stages(endedBy: stop).count > 1 {
                     stops.append((entity: entity, stop: stop))
                 }
@@ -200,7 +200,7 @@ struct GroundReader {
     
     /// The readings of a choice: its values over the side's histories, and for an instant of coming to know or
     /// believe, or of being at an event, its range over those in which there is one. Its thing holds the branch it is
-    /// read in (`thing(_:_:in:)`), but for taking part, one choice in every branch.
+    /// read in (`thing(_:_:in:)`).
     private func readings(
         of choice: Choice,
         in read: String?,
@@ -266,7 +266,7 @@ struct GroundReader {
             let members = stage(key) + [member("event", event)] + (role.map { [member("role", $0.text)] } ?? [])
             
             return [GroundReading(
-                thing: thing("did", object(members), in: branch),
+                thing: thing("did", object(members), in: read),
                 values: try .array([false, true].filter { holds in
                     try side.admits(partaking(key, at: event, role: role, isNegated: !holds, in: read))
                 }.map { .bool($0) })

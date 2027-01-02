@@ -126,7 +126,7 @@ struct LastChangeReader {
             var read = entity == nil ? [] : [(proposition, knows, branch)]
             guard case let .proposition(known) = knowledge else { return read }
             
-            if entity != nil, case let .did(_, _, event, _) = known {
+            if entity != nil, let event = known.happened {
                 let knowing = Proposition.knows(
                     entity: entity,
                     stage: stage,
