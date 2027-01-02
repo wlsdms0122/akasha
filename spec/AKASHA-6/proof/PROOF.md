@@ -99,7 +99,7 @@ The converse of (c) fails. Let a statement say that someone knew, and let no way
 
 ## Not proven
 
-- That two implementations give equal answers in every field. The written form of a proposition that one record writes in more than one, and how a `fit` cuts its instants into stretches, are given by no rule ([Answers](../SPEC.md#answers)). For `search` nothing is claimed.
+- That two implementations give equal answers in every field. How a `fit` cuts its instants into stretches is given by no rule ([Answers](../SPEC.md#answers)). For `search` nothing is claimed.
 - That pages of `search` divide its hits. They do where the hits come in one order each time, and no rule asks that.
 - That the `timeline` of a narrower `select` lists its events in the order a wider one gives them. It need not. Let `ev_a` come after `ev_z` and `ev_b` lie anywhere. All three are listed `ev_b`, `ev_z`, `ev_a`, and without `ev_z` the list is `ev_a`, `ev_b`.
 - That grounds are the smallest set that decides an item, or the only one.

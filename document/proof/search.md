@@ -163,9 +163,11 @@ Now let *U* be the nodes with no bound below. The network has a placement: held 
 
 ## 11. The time phase refuses only what allows no history
 
-**Claim.** `TimePhase` refuses a batch only where its records allow no history. The set of records it names allows none. Where no search stopped, each record of the set is needed: the others allow a network that is not refuted.
+**Claim.** `TimePhase` refuses a batch only where its records allow no history. The set of records it names allows none. A batch it accepts naming no limit is accepted under every larger one. Where no search stopped, each record of the set is needed: the others allow a network that is not refuted.
 
-**Proof.** It refuses where the search over every record is `empty`, or where that search stops and the search over some of the records is `empty`. Fewer records allow no fewer histories, so in both cases there is none.
+**Proof.** Two searches run over every record: one for all the networks it leaves, and, where that stops, one for a single network, which visits fewer choices. It refuses where either is `empty`, or where both stop and the search over some of the records is `empty`. Fewer records allow no fewer histories, so in each case there is none.
+
+*An acceptance that names no limit.* Let it accept. Where the first search is done, it is done the same under a larger limit. Where it stops, so that no limit is named yet, the second is not `empty`. If it stops, it names its limit. Else it settled a network *N* that is not refuted. A choice it did not branch on in *N* has a child *N*'s bounds already meet, so the first search, done under a larger limit, comes to *N* under that child, and is not `empty`. Where it still stops there, the second settles *N* again.
 
 *The branches beside the whole.* In a world with branches each constraint holds the branch it is read in, or none where it is read in no branch by itself, as an event's place in time is (`BranchedConstraint`). Those of one branch, with those of none, are a part of all the constraints. So where a search over them is `empty`, no placement meets them all, and the records are refuted. A branch so marked may be another than the one a part of the constraint is about, and the claim stands, as only that it is a part is asked. Two branches may contradict each other only over an instant or a choice they share, so where no branch is refuted alone, only the search over all of them decides.
 

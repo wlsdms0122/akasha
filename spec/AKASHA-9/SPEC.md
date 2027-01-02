@@ -8,7 +8,7 @@ A world may hold more than one course of its history: the past a time traveller 
 
 ## Motivation
 
-In round 13 a woman went back to 2009 twice. On the first trip her mother died in the fire as before; on the second she fitted an alarm, and her mother lived to 73. Both pasts are the story's: the woman remembers the funeral, and she has her mother's birthday dinner in 2041. One history cannot hold a mother who died in 2009 and a mother who is 73 in 2041, so the recorder split the woman and her mother into an entity per course, which switched off every check between the selves and gave two people for one in `find` (round 13 #11 to #15). In round 12 a regressor lived the same months again and remembered the loop before; the recorder gave each loop its own calendar, which counts the same world time and so cannot hold two courses (#10 to #12). In round 16 a campaign ran two courses side by side from a vote in 1950, with a door between them in 2024.
+A woman goes back to 2009 twice. On the first trip her mother dies in the fire as before; on the second she fits an alarm, and her mother lives to 73. Both pasts are the story's: the woman remembers the funeral, and she has her mother's birthday dinner in 2041. One history cannot hold a mother who died in 2009 and a mother who is 73 in 2041, so the woman and her mother would have to be split into an entity per course, which switches off every check between the selves and gives two people for one in `find`. A regressor lives the same months again and remembers the loop before. A calendar for each loop counts the same world time, and so cannot hold two courses. And a story may run two courses side by side from a vote in 1950, with a door between them in 2024.
 
 Akasha computes ages, knowing, whereabouts and truth, so it has to say which course each is read in. Without a rule two implementations would disagree on whether an event recorded once happens in both courses, on whether the one who crossed knows what she saw in the other, and on what a line about the other course means.
 
@@ -79,7 +79,7 @@ A proposition known in a branch ([AKASHA-4](../AKASHA-4/SPEC.md#ways-of-knowing)
 
 ### Existing only in some branches
 
-An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. Where it has no stage in a branch at all, an `age`, `lived`, `located`, fluent, `knows` or `believes` of it is `false` there. So does a place, whatever the places around it do there.
+An entity's first stage whose start is not recorded reaches back without end ([AKASHA-8](../AKASHA-8/SPEC.md#stages-and-personal-time)) only where no branch holds a start of a first stage of it. An entity whose first stage has a start in some branch has no first stage in a branch where no such start holds: it began in another branch, and exists in this one only in stages started `from` a stop. Where it has no stage in a branch at all, an `age`, `lived`, `located`, fluent, `knows` or `believes` of it is `false` there. A place is no exception, whatever the places around it do there.
 
 ### Questions
 
@@ -87,7 +87,7 @@ How a question names a branch and what it answers in a world with branches is [A
 
 ## Interactions
 
-The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing, `public` and event selectors are [AKASHA-4](../AKASHA-4/SPEC.md). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
+The `branch` record and the `branches` field are of the forms of [AKASHA-5](../AKASHA-5/SPEC.md). Stages, references, the line and personal time are [AKASHA-8](../AKASHA-8/SPEC.md), read in each branch as above. Truth in a branch, the `in` proposition and `did` of an event are [AKASHA-2](../AKASHA-2/SPEC.md). Ways of knowing and `public` are [AKASHA-4](../AKASHA-4/SPEC.md), and event selectors [AKASHA-5](../AKASHA-5/SPEC.md#effects). Validation, refusal reasons and the impact per branch are [AKASHA-1](../AKASHA-1/SPEC.md), and questions per branch [AKASHA-6](../AKASHA-6/SPEC.md).
 
 ## Alternatives considered
 
@@ -99,19 +99,19 @@ The `branch` record and the `branches` field are of the forms of [AKASHA-5](../A
 
 **An order of versions, a branch replacing another**, as in hypertime. Nothing would be computed from it, and the order a story needs, what the one who crossed lived first, is her personal time.
 
-**Separate entities per branch**, as round 13 recorded the traveller and her mother. It switches off every check between the selves (round 13 #14) and splits one person in `find`.
+**Separate entities per branch**, one for the traveller and one for her mother in each. It switches off every check between the selves and splits one person in `find`.
 
-**A calendar per loop**, as round 12 recorded the loops. A calendar counts the same world time as every other, so it cannot hold two courses.
+**A calendar per loop.** A calendar counts the same world time as every other, so it cannot hold two courses.
 
-**An event of another branch known nowhere else but along predecessors.** An event of one branch would then be unknowable in another even when the one who crossed tells it. In round 16 a mother learned in one course that her daughter had come through the door, an event of the other course, and the record said so with a `learns` (#7).
+**An event of another branch known nowhere else but along predecessors.** An event of one branch would then be unknowable in another even when the one who crossed tells it. A mother may learn in one course that her daughter came through the door, an event of the other course, and a `learns` says so.
 
-**A line about the other course as text.** In round 16 a woman who crossed said, truly, "over there the water never rose", and a reporter wrote what happened in the other course; read in their own course every such line came out a lie (#8, #19). `in` names the course a proposition is read in.
+**A line about the other course as text.** A woman who crossed says, truly, "over there the water never rose", and a reporter writes what happened in the other course. Read in their own course every such line is false. `in` names the course a proposition is read in.
 
-**Every entity in world time in every branch, but where `exists` stops it.** A diary made in one course and carried into the other always existed in the second, at age 0 in 2020 (round 16 #9).
+**Every entity in world time in every branch, but where `exists` stops it.** A diary made in one course and carried into the other always existed in the second, at age 0 in 2020.
 
 ## Notes
 
-**Note.** A changed past. The arrival of the second trip and what then happens differently go in the new branch, and what the old course had after it and the new one lacks goes in the old branch; everything earlier in world time, and whatever happens the same in both, holds no `branches`. The crosser's own past that lies later on the world clock, such as the 2041 morning before her second trip, holds in the branch whose course has it. An event that starts before the change and goes on differently is two events, one per branch: the night's sleep, broken by the knock in the new branch. Round 13's chapter 3 in this shape:
+**Note.** A changed past. The arrival of the second trip and what then happens differently go in the new branch, and what the old course had after it and the new one lacks goes in the old branch; everything earlier in world time, and whatever happens the same in both, holds no `branches`. The crosser's own past that lies later on the world clock, such as the 2041 morning before her second trip, holds in the branch whose course has it. An event that starts before the change and goes on differently is two events, one per branch: the night's sleep, broken by the knock in the new branch. The woman who goes back, in this shape:
 
 ```
 {"type": "branch", "id": "h0", "summary": "The fire kills the mother; the daughter travels twice in 2041"}
@@ -123,7 +123,7 @@ The `branch` record and the `branches` field are of the forms of [AKASHA-5](../A
 
 `ev_arrive_2` holds in `h1` only and `ev_depart_2` in `h0` only, so the arriving stage continues the departure as read in `h0`. The mother, one entity, is dead in `h0` and 73 in `h1` in 2041.
 
-**Note.** Regression. Each loop is a branch, and the world before the loop, with what happens the same in every loop (the market day, the collapse), holds no `branches`. The regressor's start in loop *n* + 1 is `from` his stop in loop *n*: in round 12, his waking in `l2` is `from` his death in `l1`, so he knows the first loop, and the girl who lives both loops knows only the one she is read in. Which shape a story has is the author's choice: the same records in one course read as a traveller going back, with two of him that morning, and only what others remember tells the two apart.
+**Note.** Regression. Each loop is a branch, and the world before the loop, with what happens the same in every loop (the market day, the collapse), holds no `branches`. The regressor's start in loop *n* + 1 is `from` his stop in loop *n*: his waking in `l2` is `from` his death in `l1`, so he knows the first loop, and the girl who lives both loops knows only the one she is read in. Which shape a story has is the author's choice: the same records in one course read as a traveller going back, with two of him that morning, and only what others remember tells the two apart.
 
 **Note.** Remembering both presents. Where the traveller becomes the self of the new branch, the new branch's first stage stops at her return, her arriving stage continues, and a `learns` of every event that names her gives her the new branch's life:
 
@@ -138,20 +138,18 @@ The return holds a start and a stop of one entity, so every reference to her in 
 
 **Note.** Routes of a fork: a branch per route, with the common route holding no `branches`.
 
-**Note.** In the probes the design rests on, round 13's chapter 3 and round 12's loops were recorded again with one traveller, one mother and the loops as branches: 115 of 125 checks, all 14 questions and 12 of 13 refusal probes came out as expected, and of the rest none was a gap of this design. Round 16, recorded again on its rules, had every batch accepted at the first try and 86 of 87 checks as expected, the one left being the change the author meant; ten `learns` written by hand to give the crossers what they had seen were no longer needed. These were runs of one prototype, not cases.
-
-**Note.** Tagging the old course after the fact is a put of each of its records again with `branches` added: 14 records in the probe of round 13. A batch operation that changes one field would serve every record type, not only branches, and is left until a round asks for it.
+**Note.** Tagging the old course after the fact is a put of each of its records again with `branches` added. A batch operation that changes one field would serve every record type, not only branches, and is no part of this spec.
 
 **Note.** Adding a branch puts every event without `branches` in it, so what the new course lacks has to be tagged to the old one. A contradiction refuses and names its records; an old event that contradicts nothing, such as a funeral, stays in the new branch until it is tagged, and shows in that branch's answers.
 
 **Note.** Checking grows with the number of branches times the records each holds, since every check, stage and way of knowing is read in each branch, while the time network stays one and grows only with the records.
 
-**Note.** Nothing protects the shared past. Akasha has no branch point, so an event tagged to one branch at a date before the courses parted is accepted (round 16 #20). Listing a branch's events before a date shows such a slip.
+**Note.** Nothing protects the shared past. Akasha has no branch point, so an event tagged to one branch at a date before the courses parted is accepted. Listing a branch's events before a date shows such a slip.
 
-**Note.** A thing carried across, such as a diary taken through a door, is a participant of the crossing, not in its `involves`: `involves` does not ask its entity to exist, as a funeral involves the dead, so only a participant entry holds the thing's stage to the event and puts it where it is carried (round 16).
+**Note.** A thing carried across, such as a diary taken through a door, is a participant of the crossing, not in its `involves`: `involves` does not ask its entity to exist, as a funeral involves the dead, so only a participant entry holds the thing's stage to the event and puts it where it is carried.
 
 **Note.** A `tells` or a `uses` of an event in a branch it does not hold in rests on a coming to know that only a predecessor or a recorded way there can give, since no history gives a reading of that branch one through no recorded way; without either, the records leave no history.
 
 **Note.** A `lived` proposition whose two anchors lie in readings of different branches, such as "his own time includes the first loop", has no form yet. It is said from a point both readings share.
 
-**Note.** A place that lies in another place in one course only is moved there by an event of that course ([AKASHA-11](../AKASHA-11/SPEC.md#whereabouts-in-one-history)). A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. No round has met it; it is decided when one does.
+**Note.** A place that lies in another place in one course only is moved there by an event of that course ([AKASHA-11](../AKASHA-11/SPEC.md#whereabouts-in-one-history)). A route's `period` anchored on an event of one branch reads that event's instant on the one world clock, and so allows the route in every branch from then. A route of one course alone holds `branches`.
