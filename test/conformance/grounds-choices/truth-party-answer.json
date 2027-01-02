@@ -8,35 +8,49 @@
      {
       "of": {
        "branch": "h0",
-       "present": {
-        "entity": "bea",
-        "stage": null,
-        "event": "ev_party"
-       }
-      },
-      "values": null
-     },
-     {
-      "of": {
        "did": {
         "entity": "bea",
-        "stage": null,
-        "event": "ev_party"
+        "event": "ev_party",
+        "stage": null
        }
       },
       "values": [
        false
       ]
+     },
+     {
+      "of": {
+       "branch": "h0",
+       "present": {
+        "entity": "bea",
+        "event": "ev_party",
+        "stage": null
+       }
+      },
+      "values": null
      }
     ],
     "false": [
      {
       "of": {
        "branch": "h0",
+       "did": {
+        "entity": "bea",
+        "event": "ev_party",
+        "stage": null
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "branch": "h0",
        "present": {
         "entity": "bea",
-        "stage": null,
-        "event": "ev_party"
+        "event": "ev_party",
+        "stage": null
        }
       },
       "values": {
@@ -47,18 +61,6 @@
         "day": 3
        }
       }
-     },
-     {
-      "of": {
-       "did": {
-        "entity": "bea",
-        "stage": null,
-        "event": "ev_party"
-       }
-      },
-      "values": [
-       true
-      ]
      }
     ]
    }

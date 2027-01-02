@@ -14,8 +14,8 @@ struct StageGraphTests {
     private static let half = StageKey(entity: "tova", start: "ev_a")
     private static let other = StageKey(entity: "tova", start: "ev_b")
     private static let later = StageKey(entity: "tova", start: "ev_c")
-    private static let parting = StageStop(event: "ev_part", effect: 0)
-    private static let going = StageStop(event: "ev_gone", effect: 0)
+    private static let parting = StageStop(event: "ev_part", effect: 0, branch: nil)
+    private static let going = StageStop(event: "ev_gone", effect: 0, branch: nil)
     
     // MARK: - Initializer
     // MARK: - Test
@@ -57,7 +57,7 @@ struct StageGraphTests {
         StageGraph(
             stages: [Self.born, Self.half, Self.other, Self.later],
             branches: [nil],
-            froms: [Self.half: [Self.parting], Self.other: [Self.parting], Self.later: [Self.going]],
+            froms: [nil: [Self.half: [Self.parting], Self.other: [Self.parting], Self.later: [Self.going]]],
             candidates: [Self.parting: [Self.born], Self.going: [Self.half, Self.other]],
             holders: ["ev_born": [nil], "ev_part": [nil], "ev_a": [nil], "ev_b": [nil], "ev_gone": [nil], "ev_c": [nil]]
         )

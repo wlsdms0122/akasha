@@ -3,10 +3,10 @@
 //  Akasha
 //
 
-/// A reference to an entity in an event: an entry of `participants`, `involves` or `uses`, an effect's entity, a
-/// `learns` effect's `from`. Without `stage`, where the event holds no single start or stop of the entity, it means a
-/// stage that holds the event, or for a `participants` entry its presence, `from` to `to`. `field` is the JSON Pointer
-/// of the reference in the event's record, which names the stage it means where it may mean more than one.
+/// A reference to an entity in an event: an entry of `participants` or `uses`, an effect's entity, a `learns` effect's
+/// `from`. Without `stage`, where the event holds no single start or stop of the entity, it means a stage that holds
+/// what it is read at, `from` to `to`: the presence of a `participants` entry, or one instant. `field` is the JSON
+/// Pointer of the reference in the event's record, which names the stage it means where it may mean more than one.
 struct EventReference: Equatable {
     // MARK: - Property
     let entity: String
@@ -49,7 +49,7 @@ struct EventReference: Equatable {
         )
     }
     
-    /// The reference to the entity of the event's effect at `index`, over the event.
+    /// The reference to the entity of the event's effect at `index`, read at the event's end.
     init(
         entity: String,
         stage: String?,
@@ -63,10 +63,21 @@ struct EventReference: Equatable {
             stage: stage,
             event: event,
             field: JSONPointer().appending("effects").appending(index),
-            from: table.node(.event(event, .start)),
-            to: table.node(.event(event, .end)),
+            at: table.node(.event(event, .end)),
             hasLapse: hasLapse
         )
+    }
+    
+    /// The reference at `field` of the event's record, read at the instant `node`.
+    init(
+        entity: String,
+        stage: String?,
+        event: String,
+        field: JSONPointer,
+        at node: Int,
+        hasLapse: Bool = false
+    ) {
+        self.init(entity: entity, stage: stage, event: event, field: field, from: node, to: node, hasLapse: hasLapse)
     }
     
     // MARK: - Public

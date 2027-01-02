@@ -233,7 +233,7 @@ struct StageTimeReaderTests {
         #expect(fused == .true)
     }
     
-    @Test("a change counts on a line where the stage the history picks for it is on it in any branch")
+    @Test("a change of both branches counts on a line by the stage each branch picks for it, and by no other")
     func readsChangeUnderPickInEachBranchOfLine() throws {
         // Given
         let sut = TimePhase(canon: try fixture.canon(Self.merged)).supervaluation()
@@ -243,7 +243,7 @@ struct StageTimeReaderTests {
         let half = sut.truth(of: try fixture.proposition(Self.scarred(stage: "ev_b", year: 4)), in: "h1")
         
         // Then
-        #expect(merged == .true)
+        #expect(merged == .open)
         #expect(half == .open)
     }
     

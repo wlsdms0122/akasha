@@ -1,0 +1,35 @@
+{
+ "items": [
+  {
+   "label": "woman",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "stage": "ev_back"
+    }
+   }
+  },
+  {
+   "label": "mira as the thief",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "role": "thief"
+    }
+   }
+  },
+  {
+   "label": "girl as the thief",
+   "proposition": {
+    "did": {
+     "entity": "mira",
+     "event": "ev_fair",
+     "role": "thief",
+     "stage": "ev_born"
+    }
+   }
+  }
+ ]
+}

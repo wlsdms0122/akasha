@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "woman",
+   "truth": "true"
+  },
+  {
+   "label": "mira as the thief",
+   "truth": "true"
+  },
+  {
+   "label": "girl as the thief",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "items": [
+  {
+   "label": "alive before",
+   "proposition": {
+    "exists": {
+     "entity": "x",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "this stage before",
+   "proposition": {
+    "exists": {
+     "entity": "x",
+     "stage": "ev_back",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "alive after",
+   "proposition": {
+    "exists": {
+     "entity": "x",
+     "at": "ev_after"
+    }
+   }
+  }
+ ],
+ "branch": "h0"
+}

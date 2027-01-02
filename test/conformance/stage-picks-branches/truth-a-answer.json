@@ -2,11 +2,11 @@
   "items": [
     {
       "label": "the later stage at the feast",
-      "truth": "true"
+      "truth": "open"
     },
     {
       "label": "the first stage at the feast",
-      "truth": "false"
+      "truth": "open"
     },
     {
       "label": "mira is 13 at noon",

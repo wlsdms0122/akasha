@@ -24,7 +24,7 @@ struct KnowerReader {
     func knowers(of knowledge: Knowledge, at moment: Moment?, in branch: String?) -> [JSONValue] {
         let history = world.history.reading(in: branch)
         var known: [(knowledge: Knowledge, of: String?)] = [(knowledge: knowledge, of: nil)]
-        if case let .proposition(proposition) = knowledge, case let .did(_, _, event, _) = proposition,
+        if case let .proposition(proposition) = knowledge, let event = proposition.happened,
             world.supervaluation.truth(of: proposition, in: branch) != .false {
             known.append((knowledge: .event(event), of: event))
         }
@@ -191,8 +191,8 @@ struct KnowerReader {
         case let (.proposition(learned), .proposition(known)):
             return learned == known ? way.isStop : nil
             
-        case let (.proposition(.did(_, _, learned, _)), .event(known)):
-            return way.isStop && learned == known ? true : nil
+        case let (.proposition(learned), .event(known)):
+            return way.isStop && learned.happened == known ? true : nil
             
         case let (.selected(selector), .event(known)):
             return picks(selector, known, by: way, in: branch) ? way.isStop : nil

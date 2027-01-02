@@ -1,0 +1,14 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "truth", "input": "02-truth-l1.json", "status": 0, "answer": "02-truth-l1-answer.json"},
+  {"ask": "truth", "input": "02-truth-l2.json", "status": 0, "answer": "02-truth-l2-answer.json"},
+  {"ask": "changes", "input": "03-changes.json", "status": 0, "answer": "03-changes-answer.json"},
+  {"batch": "04-sinks.json", "status": 0, "dryRun": true},
+  {"batch": "05-a-crowd.json", "status": 0},
+  {"ask": "truth", "input": "06-truth-l1.json", "status": 0, "answer": "06-truth-l1-answer.json"},
+  {"ask": "truth", "input": "06-truth-l2.json", "status": 0, "answer": "06-truth-l2-answer.json"},
+  {"batch": "07-he-was.json", "status": 0},
+  {"ask": "truth", "input": "08-truth.json", "status": 0, "answer": "08-truth-answer.json"}
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "rationale": "07-he-was",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_was",
+    "holds": {
+     "did": {
+      "entity": "reg",
+      "event": "ev_market"
+     }
+    },
+    "branches": [
+     "l2"
+    ]
+   }
+  }
+ ]
+}

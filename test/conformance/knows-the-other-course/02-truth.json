@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "label": "knows it happened there",
+   "proposition": {
+    "knows": {
+     "entity": "girl",
+     "that": {
+      "in": "h0",
+      "holds": {
+       "did": {
+        "event": "ev_fire"
+       }
+      }
+     },
+     "at": "ev_noon",
+     "stage": "ev_arrives"
+    }
+   }
+  },
+  {
+   "label": "knows she was there",
+   "proposition": {
+    "knows": {
+     "entity": "girl",
+     "that": {
+      "in": "h0",
+      "holds": {
+       "did": {
+        "entity": "girl",
+        "event": "ev_fire"
+       }
+      }
+     },
+     "at": "ev_noon",
+     "stage": "ev_arrives"
+    }
+   }
+  },
+  {
+   "label": "knows it happened here",
+   "proposition": {
+    "knows": {
+     "entity": "girl",
+     "that": {
+      "did": {
+       "event": "ev_fire"
+      }
+     },
+     "at": "ev_noon",
+     "stage": "ev_arrives"
+    }
+   }
+  },
+  {
+   "label": "the friend",
+   "proposition": {
+    "knows": {
+     "entity": "friend",
+     "that": {
+      "in": "h0",
+      "holds": {
+       "did": {
+        "event": "ev_fire"
+       }
+      }
+     },
+     "at": "ev_noon"
+    }
+   }
+  }
+ ],
+ "branch": "h1"
+}

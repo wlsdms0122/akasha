@@ -7,12 +7,25 @@
     "false": [
      {
       "of": {
+       "branch": "there",
+       "did": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       false
+      ]
+     },
+     {
+      "of": {
+       "branch": "there",
        "present": {
         "entity": "bob",
         "event": "ev_feast",
         "stage": null
-       },
-       "branch": "there"
+       }
       },
       "values": null
      },
@@ -42,12 +55,25 @@
     "true": [
      {
       "of": {
+       "branch": "there",
+       "did": {
+        "entity": "bob",
+        "event": "ev_feast",
+        "stage": null
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "branch": "there",
        "present": {
         "entity": "bob",
         "event": "ev_feast",
         "stage": null
-       },
-       "branch": "there"
+       }
       },
       "values": {
        "earliest": {

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "label": "glad before the end",
+   "truth": "open"
+  },
+  {
+   "label": "glad after it",
+   "truth": "true"
+  },
+  {
+   "label": "knows before the fight",
+   "truth": "false"
+  },
+  {
+   "label": "knows after the fair",
+   "truth": "true"
+  },
+  {
+   "label": "glad as she left",
+   "truth": "open"
+  }
+ ]
+}

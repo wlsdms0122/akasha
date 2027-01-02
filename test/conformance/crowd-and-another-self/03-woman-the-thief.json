@@ -1,0 +1,20 @@
+{
+ "rationale": "03-woman-the-thief",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "did": {
+      "entity": "mira",
+      "event": "ev_fair",
+      "role": "thief",
+      "stage": "ev_back"
+     }
+    }
+   }
+  }
+ ]
+}

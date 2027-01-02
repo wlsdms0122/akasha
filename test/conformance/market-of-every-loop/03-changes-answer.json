@@ -1,0 +1,82 @@
+{
+ "branches": [
+  {
+   "branch": "l1",
+   "changes": [
+    {
+     "ages": {
+      "least": 3,
+      "most": 4
+     },
+     "change": "start",
+     "event": "ev_market",
+     "fluent": {
+      "entity": "reg",
+      "key": "mood",
+      "kind": "attribute",
+      "value": "glad"
+     },
+     "lived": {
+      "least": {
+       "strict": true,
+       "value": 95
+      },
+      "most": {
+       "strict": true,
+       "value": 98
+      }
+     },
+     "range": {
+      "earliest": {
+       "day": 5,
+       "hour": 0
+      },
+      "latest": {
+       "day": 5,
+       "hour": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "branch": "l2",
+   "changes": [
+    {
+     "ages": {
+      "least": 9,
+      "most": 10
+     },
+     "change": "start",
+     "event": "ev_market",
+     "fluent": {
+      "entity": "reg",
+      "key": "mood",
+      "kind": "attribute",
+      "value": "glad"
+     },
+     "lived": {
+      "least": {
+       "strict": true,
+       "value": 238
+      },
+      "most": {
+       "strict": true,
+       "value": 244
+      }
+     },
+     "range": {
+      "earliest": {
+       "day": 5,
+       "hour": 0
+      },
+      "latest": {
+       "day": 5,
+       "hour": 1
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

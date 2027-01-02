@@ -22,7 +22,7 @@ struct StageCourseTests {
         let sut = StageCourse(
             stages: [born, first, second],
             branches: [nil],
-            froms: [first: [Self.stop("ev_gone1")], second: [Self.stop("ev_gone2")]],
+            froms: [nil: [first: [Self.stop("ev_gone1")], second: [Self.stop("ev_gone2")]]],
             candidates: [Self.stop("ev_gone1"): [born, second], Self.stop("ev_gone2"): [born, first]],
             holders: ["ev_born": [nil], "ev_back1": [nil], "ev_back2": [nil], "ev_gone1": [nil], "ev_gone2": [nil]]
         )
@@ -44,7 +44,7 @@ struct StageCourseTests {
         let sut = StageCourse(
             stages: [born, arrived, back],
             branches: [nil],
-            froms: [back: [Self.stop("ev_gone")]],
+            froms: [nil: [back: [Self.stop("ev_gone")]]],
             candidates: [Self.stop("ev_gone"): [born, arrived]],
             holders: ["ev_born": [nil], "ev_arrive": [nil], "ev_back": [nil], "ev_gone": [nil]]
         )
@@ -64,7 +64,7 @@ struct StageCourseTests {
         let sut = StageCourse(
             stages: [born, back],
             branches: [nil],
-            froms: [back: [Self.stop("ev_gone"), Self.stop("ev_lost")]],
+            froms: [nil: [back: [Self.stop("ev_gone"), Self.stop("ev_lost")]]],
             candidates: [Self.stop("ev_gone"): [born], Self.stop("ev_lost"): [born]],
             holders: ["ev_born": [nil], "ev_back": [nil], "ev_gone": [nil], "ev_lost": [nil]]
         )
@@ -80,6 +80,6 @@ struct StageCourseTests {
     // MARK: - Private
     /// The stop the event's only effect makes.
     private static func stop(_ event: String) -> StageStop {
-        StageStop(event: event, effect: 0)
+        StageStop(event: event, effect: 0, branch: nil)
     }
 }

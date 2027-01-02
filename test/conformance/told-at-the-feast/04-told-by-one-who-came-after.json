@@ -1,0 +1,47 @@
+{
+ "rationale": "04-told-by-one-who-came-after",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 18
+     }
+    },
+    "participants": [
+     {
+      "entity": "mara",
+      "from": {
+       "at": {
+        "day": 5,
+        "hour": 21
+       }
+      }
+     },
+     {
+      "entity": "kael"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_glass",
+      "from": "mara"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 5,
+      "hour": 23
+     }
+    }
+   }
+  }
+ ]
+}

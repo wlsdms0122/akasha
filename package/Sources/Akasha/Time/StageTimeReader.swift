@@ -5,8 +5,8 @@
 
 /// Reads the time constraints of stages and personal time, the places an event names among the references. A reference
 /// that may mean more than one stage is one alternative for each. A time `at` on its failing side is read over its
-/// instants (`window(of:)`), and adds nothing where they have no window. An event's constraints hold in every branch
-/// it holds in, a reference meaning one stage in all; a proposition is read in the map's branch.
+/// instants (`window(of:)`), and adds nothing where they have no window. An event and a proposition are read in the
+/// map's branch.
 struct StageTimeReader {
     // MARK: - Property
     private let map: StageMap
@@ -28,15 +28,13 @@ struct StageTimeReader {
         let end = table.node(.event(id, .end))
         var constraints: [TimeConstraint] = []
         if let place = event.place {
-            constraints += [held(place, stage: nil, at: id, from: start, to: end)].compactMap { $0 }
+            constraints.append(held(place, stage: nil, at: id, from: start, to: end))
         }
         for (index, effect) in (event.effects ?? []).enumerated() {
             if case let .location(entity, stage, place, _, _) = effect {
-                constraints += [held(place, stage: nil, at: id, from: start, to: end)].compactMap { $0 }
+                constraints.append(held(place, stage: nil, at: id, from: end, to: end))
                 constraints += cycling(entity, at: place)
-                if let constraint = held(entity, stage: stage, at: id, from: start, to: end) {
-                    constraints.append(constraint)
-                }
+                constraints.append(held(entity, stage: stage, at: id, from: end, to: end))
             }
             guard case let .exists(entity, change) = effect else { continue }
             
@@ -45,37 +43,34 @@ struct StageTimeReader {
                 break
                 
             case .stop:
-                constraints.append(stopping(StageStop(event: id, effect: index)))
+                constraints.append(stopping(StageStop(event: id, effect: index, branch: map.branch)))
                 
             case let .laterStart(_, lived):
                 let key = StageKey(entity: entity, start: id)
-                constraints += continuing(key, at: id, lived: lived)
-                let ordering = map.branches(of: id).flatMap { map.ordering(ofStartOf: key, in: $0) }
+                constraints += continuing(key, lived: lived)
+                let ordering = map.ordering(ofStartOf: key)
                 if !ordering.isEmpty {
                     constraints.append(TimeConstraint(ordering))
                 }
             }
-        }
-        if event.referring.contains(where: { $0.stage == nil && map.isApart($0.entity, at: id) }) {
-            constraints.append(.never)
         }
         for (index, participant) in (event.participants ?? []).enumerated() {
             let from = participant.from == nil ? start : table.node(.entry(id, index: index, .start))
             let to = participant.to == nil ? end : table.node(.entry(id, index: index, .end))
             if let stretch = map.stretch(at: id, entry: index) {
                 constraints += stretching(stretch)
-            } else if let constraint = held(participant.entity, stage: participant.stage, at: id, from: from, to: to) {
-                constraints.append(constraint)
+            } else {
+                constraints.append(held(participant.entity, stage: participant.stage, at: id, from: from, to: to))
             }
             if let place = participant.place {
-                constraints += [held(place, stage: nil, at: id, from: from, to: to)].compactMap { $0 }
+                constraints.append(held(place, stage: nil, at: id, from: from, to: to))
             }
             if let place = participant.place ?? event.place {
                 constraints += cycling(participant.entity, at: place)
             }
         }
         
-        return constraints
+        return constraints.filter { !$0.isAlways }
     }
     
     /// The constraint a time proposition of stages makes, or its negation; `.unknown` where this stage cannot state it.
@@ -143,7 +138,7 @@ struct StageTimeReader {
         let stages = map.stages(meant: reference)
         guard stages.contains(stage) else { return isNegated ? .always : .never }
         
-        let isHeld = isHeld || reference.stage != nil || map.fixesStage(of: reference.entity, at: reference.event)
+        let isHeld = isHeld || isGiven(reference, in: map)
         guard stages.count > 1 || !isHeld else { return isNegated ? .never : .always }
         
         let pick = map.pick(by: reference)
@@ -206,7 +201,7 @@ struct StageTimeReader {
         let meanings = meanings(
             of: pick,
             outside: map.outsidePick(by: reference),
-            holding: { map.holding($0, over: reference) },
+            holding: { holding($0, by: reference, in: map) },
             at: node,
             in: map,
             hasLapse: reference.hasLapse
@@ -224,14 +219,10 @@ struct StageTimeReader {
         at node: Int,
         on line: StageLine
     ) -> [(branch: String?, readings: [PersonalPoint], absent: TimeConstraint)] {
-        let stages = map.stages(meant: reference)
-        guard !stages.isEmpty else { return [] }
-        
-        let pick = map.pick(by: reference)
-        let holding = { (key: StageKey) in map.holding(key, over: reference) }
         var reads: [(branch: String?, readings: [PersonalPoint], absent: TimeConstraint)] = []
         for branch in map.branches(of: reference.event) {
             let reading = map.reading(in: branch)
+            let stages = reading.stages(meant: reference)
             let isUnsettled = isUnsettled(reference, among: stages, in: reading)
             let outside = isUnsettled ? reading.outsidePick(by: reference) : StagePick(stages: [], node: nil)
             let read = (line.past[branch] ?? [:]).filter { key, _ in
@@ -248,9 +239,9 @@ struct StageTimeReader {
             }
             
             let meanings = meanings(
-                of: pick,
+                of: reading.pick(by: reference),
                 outside: outside,
-                holding: holding,
+                holding: { holding($0, by: reference, in: reading) },
                 at: node,
                 in: reading,
                 hasLapse: reference.hasLapse
@@ -528,19 +519,11 @@ struct StageTimeReader {
         }
     }
     
-    /// A stage the reference may mean holds `from` to `to` in every branch `event` holds in, the same stage in each;
-    /// none where a stage that reaches both ways without end there holds every span.
-    private func held(_ entity: String, stage: String?, at event: String, from: Int, to: Int) -> TimeConstraint? {
-        let branches = map.branches(of: event)
-        var alternatives: [[TimeAtom]] = []
-        for key in map.stages(meant: entity, stage: stage, at: event) {
-            let atoms = branches.flatMap { map.holding(key, in: $0, from: from, to: to) }
-            guard !atoms.isEmpty else { return nil }
-            
-            alternatives.append(atoms)
-        }
-        
-        return TimeConstraint(alternatives: alternatives)
+    /// A stage the reference in `event` may mean holds `from` to `to`.
+    private func held(_ entity: String, stage: String?, at event: String, from: Int, to: Int) -> TimeConstraint {
+        TimeConstraint(alternatives: map.stages(meant: entity, stage: stage, at: event).map { key in
+            map.holding(key, from: from, to: to)
+        })
     }
     
     /// The personal times a reference meaning one of `stages` reads at `node`, in each, with the line of its reading.
@@ -574,19 +557,28 @@ struct StageTimeReader {
     
     /// Whether what the reference reads at its event, in the branch `map` reads, is not one stage's personal time run
     /// on with world time: the history picks the stage, or the stage goes on in another there, so from its stop on its
-    /// personal time stays. An event that holds the entity's start or stop alone holds an instant of the stage it
-    /// begins or ends at its end.
+    /// personal time stays. No instant of the event lies past the stop of a stage it ends.
     private func isUnsettled(_ reference: EventReference, among stages: [StageKey], in map: StageMap) -> Bool {
-        guard reference.stage == nil else {
-            let isAtEdge = map.stops(of: reference.entity, at: reference.event).contains { stop in
-                map.stages(endedBy: stop) == stages
-            }
-            
-            return !isAtEdge && stages.contains { !map.continued($0).isNever }
-        }
-        guard !map.fixesStage(of: reference.entity, at: reference.event) else { return stages.count > 1 }
+        guard stages.count == 1, isGiven(reference, in: map) else { return stages.count > 1 }
         
-        return map.stages(meant: reference.entity, stage: nil, at: nil).count > 1
+        let isAtEdge = map.stops(of: reference.entity, at: reference.event).contains { stop in
+            map.stages(endedBy: stop) == stages
+        }
+        
+        return !isAtEdge && !map.continued(stages[0]).isNever
+    }
+    
+    /// Whether the reference or its event gives the stage it means, whatever that stage holds.
+    private func isGiven(_ reference: EventReference, in map: StageMap) -> Bool {
+        reference.stage != nil || map.fixesStage(of: reference.entity, at: reference.event)
+    }
+    
+    /// Where the stage, if the reference means it, is not read out of world time: where it holds what the reference is
+    /// read at, and always where the event ends it, as no instant of the event lies past its stop.
+    private func holding(_ key: StageKey, by reference: EventReference, in map: StageMap) -> [TimeAtom] {
+        map.stopPick(meant: reference.entity, stage: reference.stage, at: reference.event) == nil
+            ? map.holding(key, over: reference)
+            : []
     }
     
     /// What a reference that may mean any of the pick's stages reads at `node`, in the branch `map` reads, each
@@ -819,120 +811,82 @@ struct StageTimeReader {
         }))
     }
     
-    /// Where the stop is that of the stage `key`: its pick names the stage, the stage holds the
-    /// event in each branch the event holds in, the stop of its reading there is the event's end, and the rank there is
-    /// the stop's (`StageMap`).
-    /// The stop's origin there is the reading's, in `atoms`, or, where the reading may hold a lived stretch, the one
-    /// after its stretches (`StageMap.lastOrigins(of:in:)`), in `lags`.
+    /// Where the stop is that of the stage `key`: its pick names the stage, the stage holds the event's end, which is
+    /// the stop of its reading, and its rank is the stop's (`StageMap`). The stop's origin is the reading's, in
+    /// `atoms`, or, where the reading may hold a lived stretch, the one after its stretches
+    /// (`StageMap.lastOrigins(of:in:)`), in `lags`.
     private func stopParts(_ stop: StageStop, as key: StageKey) -> (atoms: [TimeAtom], lags: [TimeFormula]) {
-        let start = table.node(.event(stop.event, .start))
         let end = table.node(.event(stop.event, .end))
+        var atoms = (map.pick(of: stop)?.picking(key) ?? []) + map.holding(key, in: stop.branch, from: end, to: end)
+        guard let frame = map.frame(of: key, in: stop.branch), let node = frame.stop else {
+            return (atoms: atoms, lags: [])
+        }
+        
+        atoms += equal(node, end) + map.ordering(of: stop, as: key)
         var lags: [TimeFormula] = []
-        let picking = map.pick(of: stop)?.picking(key) ?? []
-        let atoms = picking + map.branches(of: stop.event).flatMap { branch in
-            var atoms = map.holding(key, in: branch, from: start, to: end)
-            guard let frame = map.frame(of: key, in: branch), let node = frame.stop else { return atoms }
-            
-            atoms += equal(node, end)
-            if let lag = map.lag(of: stop, in: branch) {
-                if frame.stretches.isEmpty {
-                    atoms += equal(lag, frame.origin)
-                } else {
-                    lags.append(.any(map.lastOrigins(of: key, in: branch).map { last in
-                        .all(equal(lag, last.origin).map { .atom($0) } + [last.condition])
-                    }))
-                }
+        if let lag = map.lag(of: stop) {
+            if frame.stretches.isEmpty {
+                atoms += equal(lag, frame.origin)
+            } else {
+                lags.append(.any(map.lastOrigins(of: key, in: stop.branch).map { last in
+                    .all(equal(lag, last.origin).map { .atom($0) } + [last.condition])
+                }))
             }
-            
-            return atoms + map.ordering(of: stop, as: key, in: branch)
         }
         
         return (atoms: atoms, lags: lags)
     }
     
     /// The participant entry's stage holds its lived stretch, the stage its `stage` names or, where it may mean more
-    /// than one, the one its pick names, in every branch its event holds in; and in each reading of a stage it may
-    /// mean, personal time grows over it as `StageMap.stretching(_:in:at:lasting:)` gives.
+    /// than one, the one its pick names; and in the reading of each stage it may mean, personal time grows over it as
+    /// `StageMap.stretching(_:in:at:lasting:)` gives.
     private func stretching(_ stretch: LivedStretch) -> [TimeConstraint] {
-        let branches = map.branches(of: stretch.event)
-        var constraints = [TimeConstraint(alternatives: stretch.pick.stages.map { key in
-            stretch.pick.picking(key) + branches.flatMap {
-                map.holding(key, in: $0, from: stretch.start, to: stretch.end)
-            }
-        })]
+        let held = TimeConstraint(alternatives: stretch.pick.stages.map { key in
+            stretch.pick.picking(key) + map.holding(key, from: stretch.start, to: stretch.end)
+        })
         let range = reader.lasting(stretch.span)
-        for branch in branches {
-            for key in stretch.pick.stages {
-                guard let index = map.frame(of: key, in: branch)?.stretches.firstIndex(where: { $0.stretch == stretch })
-                else {
-                    continue
-                }
-                
-                constraints.append(map.stretching(key, in: branch, at: index, lasting: range))
+        
+        return [held] + stretch.pick.stages.compactMap { key in
+            map.frames[key]?.stretches.firstIndex { $0.stretch == stretch }.map { index in
+                map.stretching(key, in: map.branch, at: index, lasting: range)
             }
         }
-        
-        return constraints
     }
     
-    /// In each branch the later start holds in, personal time at it is the greatest of those at the stops it continues,
+    /// Personal time at the later start is the greatest of those at the stops it continues,
     /// grown by as long as `lived` lasts; `unknown` where it is not read. With `lived` lasting from l to m, each stop
     /// gets a link of at least l and one alternative for each stop a link of at most m, so the constraint holds exactly
     /// where the greatest stop's personal time, so grown, is the start's.
-    private func continuing(
-        _ key: StageKey,
-        at event: String,
-        lived: SpanRange?
-    ) -> [TimeConstraint] {
-        let stops = map.stops(continuedBy: key)
+    private func continuing(_ key: StageKey, lived: SpanRange?) -> [TimeConstraint] {
         let range = lived.map { reader.lasting($0) } ?? DistanceRange(least: Bound(0), most: Bound(0))
-        var atoms: [TimeAtom] = []
-        var greatest: [TimeConstraint] = []
-        for branch in map.branches(of: event) {
-            guard let frame = map.frame(of: key, in: branch), let start = frame.start else {
-                atoms.append(.unknown)
-                continue
-            }
-            
-            var links: [DifferenceLink] = []
-            for stop in stops {
-                guard
-                    let read = map.readBranch(ofStop: stop.event, from: branch).first,
-                    let lag = map.lag(of: stop, in: read)
-                else {
-                    break
-                }
-                
-                links.append(DifferenceLink(
+        guard let frame = map.frames[key], let start = frame.start else { return [.unknown] }
+        
+        let stops = map.stops(continuedBy: key)
+        let links = stops.compactMap { stop in
+            map.lag(of: stop).map { lag in
+                DifferenceLink(
                     from: frame.origin,
                     to: start,
                     baseFrom: lag,
                     baseTo: table.node(.event(stop.event, .end)),
                     range: range
-                ))
+                )
             }
-            guard links.count == stops.count else {
-                atoms.append(.unknown)
-                continue
-            }
-            guard links.count > 1 else {
-                atoms += links.map { .link($0) }
-                continue
-            }
-            
-            for link in links {
-                atoms.append(.link(DifferenceLink(
-                    from: link.from,
-                    to: link.to,
-                    baseFrom: link.baseFrom,
-                    baseTo: link.baseTo,
-                    range: DistanceRange(least: range.least, most: nil)
-                )))
-            }
-            greatest.append(TimeConstraint(alternatives: links.map { [.link($0)] }))
+        }
+        guard links.count == stops.count else { return [.unknown] }
+        guard links.count > 1 else { return [TimeConstraint(links.map { .link($0) })] }
+        
+        let least = links.map { link in
+            TimeAtom.link(DifferenceLink(
+                from: link.from,
+                to: link.to,
+                baseFrom: link.baseFrom,
+                baseTo: link.baseTo,
+                range: DistanceRange(least: range.least, most: nil)
+            ))
         }
         
-        return (atoms.isEmpty ? [] : [TimeConstraint(atoms)]) + greatest
+        return [TimeConstraint(least), TimeConstraint(alternatives: links.map { [.link($0)] })]
     }
     
     /// A reference without `stage` means one of the stages that hold the point, as the history picks at that instant,

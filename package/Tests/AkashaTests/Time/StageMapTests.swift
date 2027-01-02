@@ -195,7 +195,7 @@ struct StageMapTests {
         // Given
         let canon = try fixture.canon(Self.course)
         let sut = StageMap(canon: canon, table: PointTable()).reading(in: "br_a")
-        let pick = try #require(sut.pick(of: StageStop(event: "ev_go", effect: 0)))
+        let pick = try #require(sut.pick(of: StageStop(event: "ev_go", effect: 0, branch: "br_a")))
         let stages = ["ev_born", "ev_back", "ev_next"].map { StageKey(entity: "mara", start: $0) }
         
         // When
@@ -241,7 +241,7 @@ struct StageMapTests {
         let meant = sut.stages(meant: "mara", stage: nil, at: "ev_die").map(\.start)
         
         // Then
-        #expect(stops == [StageStop(event: "ev_die", effect: 0), StageStop(event: "ev_die", effect: 1)])
+        #expect(stops == [0, 1].map { StageStop(event: "ev_die", effect: $0, branch: nil) })
         #expect(ended == [["ev_b"], ["ev_a"]])
         #expect(!isFixed)
         #expect(meant == ["ev_born", "ev_a", "ev_b"])

@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"batch": "01-landed.json", "status": 0},
+  {"ask": "truth", "input": "02-truth.json", "status": 0, "answer": "02-truth-answer.json"},
+  {"batch": "03-named.json", "status": 0, "dryRun": true},
+  {"batch": "04-landed-before-its-birth.json", "status": 1, "dryRun": true, "phase": "time", "ids": ["ev_birth", "ev_voyage"]},
+  {"batch": "05-dies.json", "status": 1, "dryRun": true, "phase": "time", "ids": ["ev_siege", "ev_voyage"]},
+  {"batch": "06-dies-later.json", "status": 0},
+  {"ask": "truth", "input": "07-truth.json", "status": 0, "answer": "07-truth-answer.json"}
+ ]
+}

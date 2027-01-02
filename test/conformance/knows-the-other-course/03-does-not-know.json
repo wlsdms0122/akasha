@@ -1,0 +1,32 @@
+{
+ "rationale": "03-does-not-know",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_no",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "girl",
+       "that": {
+        "in": "h0",
+        "holds": {
+         "did": {
+          "event": "ev_fire"
+         }
+        }
+       },
+       "at": "ev_noon",
+       "stage": "ev_arrives"
+      }
+     }
+    },
+    "branches": [
+     "h1"
+    ]
+   }
+  }
+ ]
+}

@@ -75,51 +75,52 @@ struct KnowledgeReader {
     }
     
     /// Each source a `learns` effect of the event gives puts its point, the event's end, no earlier than the start of
-    /// the event it names, or of each event the proposition names, but one with `way`, an explained learning, and one
-    /// with `from`, which is held through the teller instead. An event selector picks only events that start no later
-    /// than that end. Each `tells` or `uses` way of the event is held to the coming to know it rests on (`resting`),
-    /// one with a `KnowingSupport` through its instant, with the definitions its points read.
+    /// each event it names, but one with `way`, an explained learning, one with `from`, which is held through the
+    /// teller, and one of a selector, which picks no later event. Each `tells` or `uses` way of the event is held to
+    /// the coming to know it rests on (`resting`), a selector's for each event it picks, with the definitions its
+    /// points read.
     func constraints(of event: Event, id: String) -> [TimeConstraint] {
-        let start = table.node(.event(id, .start))
+        typealias Way = (entity: String, stage: String?, field: JSONPointer, knowledge: Knowledge, rank: TellingRank?)
         let end = table.node(.event(id, .end))
         var known: [String] = []
-        var ways: [(reference: EventReference, knowledge: Knowledge, rank: TellingRank?)] = []
-        func append(
-            _ entity: String,
-            stage: String?,
-            field: JSONPointer,
-            knowledge: Knowledge,
-            rank: TellingRank? = nil
-        ) {
-            let reference = EventReference(entity: entity, stage: stage, event: id, field: field, from: start, to: end)
-            ways.append((reference: reference, knowledge: knowledge, rank: rank))
-        }
+        var ways: [Way] = []
+        var selecting: [(way: Way, absent: DefinitionalForm)] = []
         for (index, effect) in (event.effects ?? []).enumerated() {
-            let field = JSONPointer().appending("effects").appending(index).appending("from")
-            let rank = order.rank(of: id, effect: index, in: map.branch)
-            switch effect {
-            case let .learns(_, _, .event(learned), from, way, false, _):
-                if let from {
-                    append(from.entity, stage: from.stage, field: field, knowledge: .event(learned), rank: rank)
-                } else if way == nil {
-                    known.append(learned)
-                }
-                
-            case let .learns(_, _, .proposition(proposition), from, way, false, _):
-                if let from {
-                    let knowledge = Knowledge.proposition(proposition)
-                    append(from.entity, stage: from.stage, field: field, knowledge: knowledge, rank: rank)
-                } else if way == nil {
-                    known += named(by: proposition)
-                }
-                
-            default:
+            guard case let .learns(_, _, learning, from, way, false, _) = effect, from != nil || way == nil else {
                 continue
             }
+            
+            let knowledge: Knowledge
+            switch learning {
+            case let .event(learned):
+                knowledge = .event(learned)
+                
+            case let .proposition(proposition):
+                knowledge = .proposition(proposition)
+                
+            case let .selected(selector):
+                guard let from, mayLeave(from.entity) else { continue }
+                
+                let field = JSONPointer().appending("effects").appending(index).appending("from")
+                for picked in records.keys.sorted() where map.branches(of: picked).contains(map.branch) {
+                    guard let absent = selection(selector, picks: picked, at: id, ends: false)?.absent else { continue }
+                    
+                    let way = (from.entity, from.stage, field, Knowledge.event(picked), TellingRank?.none)
+                    selecting.append((way: way, absent: absent))
+                }
+                continue
+            }
+            guard let from else {
+                known += named(by: knowledge)
+                continue
+            }
+            
+            let field = JSONPointer().appending("effects").appending(index).appending("from")
+            ways.append((from.entity, from.stage, field, knowledge, order.rank(of: id, effect: index, in: map.branch)))
         }
         for (index, use) in (event.uses ?? []).enumerated() {
             let field = JSONPointer().appending("uses").appending(index)
-            append(use.entity, stage: use.stage, field: field, knowledge: use.knowledge)
+            ways.append((use.entity, use.stage, field, use.knowledge, nil))
         }
         
         let bounds = known.map { learned in
@@ -127,31 +128,31 @@ struct KnowledgeReader {
         }
         
         var definitions: [TimeConstraint] = []
-        let rested = ways.map { way in
-            let lines = stageReader.lines(of: way.reference, at: start)
-            guard let rank = way.rank, let support = rank.support, !lines.isEmpty else {
-                return resting(
+        func rested(_ way: Way) -> TimeConstraint {
+            instants(ofWayIn: id, of: way.knowledge).reduce(.never) { result, instant in
+                let reference = EventReference(
+                    entity: way.entity,
+                    stage: way.stage,
+                    event: id,
+                    field: way.field,
+                    at: instant.node
+                )
+                let lines = stageReader.lines(of: reference, at: instant.node)
+                let resting = resting(
                     of: way.knowledge,
-                    by: way.reference.entity,
+                    by: way.entity,
                     lines: lines,
-                    rank: way.rank?.node,
+                    telling: way.rank,
                     definitions: &definitions
                 )
+                
+                return result.or(instant.given.and(resting))
             }
+        }
+        let rested = ways.map(rested) + selecting.map { way, absent in
+            definitions += absent.definitions
             
-            let instants = map.personal(at: support.instant, in: support.stage)
-            let supported = resting(
-                of: way.knowledge,
-                by: way.reference.entity,
-                lines: instants.map { (point: $0, line: map.lines(of: support.stage)?.first) },
-                rank: support.rank,
-                definitions: &definitions
-            )
-            let isAfter = lines.reduce(TimeConstraint.never) { result, line in
-                instants.reduce(result) { $0.or(compare($1, line.point, isStrict: false)) }
-            }
-            
-            return isAfter.and(isBefore(support.rank, rank.node)).and(supported)
+            return absent.constraint.or(rested(way))
         }
         
         // The nodes of an order stand for no choice of a history: each is one the network defines.
@@ -508,15 +509,17 @@ struct KnowledgeReader {
             given = picked.given
         }
         var known = [knowledge]
-        if case let .proposition(.did(_, _, event, _)) = knowledge {
+        if case let .proposition(proposition) = knowledge, let event = proposition.happened {
             known.append(.event(event))
         }
         
-        let start = table.node(.event(event, .start))
-        let end = table.node(.event(event, .end))
-        let reference = EventReference(entity: entity, stage: stage, event: event, field: field, from: start, to: end)
+        let ways = instants(ofWayIn: event, of: knowledge).flatMap { instant in
+            let reference = EventReference(entity: entity, stage: stage, event: event, field: field, at: instant.node)
+            
+            return stageReader.lines(of: reference, at: instant.node).map { (instant: instant, read: $0) }
+        }
         var cases: [(way: PersonalPoint, there: [TimeConstraint], points: [[KnowingPoint]])] = []
-        for (way, line) in stageReader.lines(of: reference, at: start) {
+        for (instant, (way, line)) in ways {
             guard let line else { return true }
             
             var definitions = given.definitions
@@ -530,7 +533,8 @@ struct KnowledgeReader {
                 
                 points.append(read)
             }
-            let there = [TimeConstraint(formula: way.condition), given.constraint].filter { !$0.isAlways }
+            let there = [TimeConstraint(formula: way.condition), instant.given, given.constraint]
+                .filter { !$0.isAlways }
             cases.append((way: way, there: there + definitions, points: points))
         }
         
@@ -559,6 +563,69 @@ struct KnowledgeReader {
     }
     
     // MARK: - Private
+    private func named(by knowledge: Knowledge) -> [String] {
+        switch knowledge {
+        case let .event(event):
+            return [event]
+            
+        case let .proposition(proposition):
+            return named(by: proposition)
+        }
+    }
+    
+    /// The instants at which a `tells` or `uses` way of the event `id` may lie, each where it lies there, `given`, and
+    /// where it does not, `absent`: the latest start of an event the known names that starts inside `id`, after its
+    /// start and no later than its end, and where none does, the start of `id`.
+    private func instants(
+        ofWayIn id: String,
+        of knowledge: Knowledge
+    ) -> [(node: Int, given: TimeConstraint, absent: TimeConstraint)] {
+        let start = table.node(.event(id, .start))
+        let end = table.node(.event(id, .end))
+        let starts = named(by: knowledge).filter { $0 != id }.map { table.node(.event($0, .start)) }
+        func isInside(_ node: Int) -> TimeConstraint {
+            TimeConstraint([
+                .difference(from: node, to: start, most: Bound(0, isStrict: true)),
+                .difference(from: end, to: node, most: Bound(0))
+            ])
+        }
+        func isOutside(_ node: Int) -> TimeConstraint {
+            TimeConstraint(alternatives: [
+                [.difference(from: start, to: node, most: Bound(0))],
+                [.difference(from: node, to: end, most: Bound(0, isStrict: true))]
+            ])
+        }
+        func isBefore(_ first: Int, _ second: Int, isStrict: Bool) -> TimeConstraint {
+            TimeConstraint([.difference(from: second, to: first, most: Bound(0, isStrict: isStrict))])
+        }
+        
+        let own = (
+            node: start,
+            given: starts.reduce(TimeConstraint.always) { $0.and(isOutside($1)) },
+            absent: starts.reduce(TimeConstraint.never) { $0.or(isInside($1)) }
+        )
+        
+        return [own] + starts.enumerated().map { index, node in
+            // Of two that start together the first counts.
+            let others = starts.enumerated().filter { $0.offset != index }
+            let given = others.reduce(isInside(node)) { given, other in
+                given.and(isOutside(other.element).or(isBefore(other.element, node, isStrict: other.offset < index)))
+            }
+            let absent = others.reduce(isOutside(node)) { absent, other in
+                absent.or(isInside(other.element).and(isBefore(node, other.element, isStrict: other.offset > index)))
+            }
+            
+            return (node: node, given: given, absent: absent)
+        }
+    }
+    
+    /// Whether the entity has a stage in the branch that starts or stops there.
+    private func mayLeave(_ entity: String) -> Bool {
+        map.readings(of: entity).contains { key in
+            map.frames[key].map { $0.start != nil || $0.stop != nil } ?? false
+        }
+    }
+    
     /// Where no knowing that `source` starts goes on to `way`, `points` being the changes on the line: at each of its
     /// readings it is absent, lies after the way, or a stop, or, where `isLapsing`, a lapse that happens, lies at or
     /// after it and at or before the way. The lapse of a start before the source does not happen from there on, and
@@ -866,7 +933,7 @@ struct KnowledgeReader {
             
         case let .proposition(proposition):
             guard let own = reading(knowledge, named: named(by: proposition)) else { return nil }
-            guard case let .did(_, _, event, _) = proposition else { return own }
+            guard let event = proposition.happened else { return own }
             
             return reading(.event(event), named: [event]).map { own + $0 }
         }
@@ -922,6 +989,34 @@ struct KnowledgeReader {
         }
     }
     
+    /// Where a `tells` or `uses` way at one of `lines` rests on a coming to know, one that tells in `telling` through
+    /// its support where it has one (`KnowingSupport`).
+    private func resting(
+        of knowledge: Knowledge,
+        by entity: String,
+        lines: [(point: PersonalPoint, line: StageLine?)],
+        telling: TellingRank?,
+        definitions: inout [TimeConstraint]
+    ) -> TimeConstraint {
+        guard let telling, let support = telling.support, !lines.isEmpty else {
+            return resting(of: knowledge, by: entity, lines: lines, rank: telling?.node, definitions: &definitions)
+        }
+        
+        let instants = map.personal(at: support.instant, in: support.stage)
+        let supported = resting(
+            of: knowledge,
+            by: entity,
+            lines: instants.map { (point: $0, line: map.lines(of: support.stage)?.first) },
+            rank: support.rank,
+            definitions: &definitions
+        )
+        let isAfter = lines.reduce(TimeConstraint.never) { result, line in
+            instants.reduce(result) { $0.or(compare($1, line.point, isStrict: false)) }
+        }
+        
+        return isAfter.and(isBefore(support.rank, telling.node)).and(supported)
+    }
+    
     /// Where a `tells` or `uses` way at one of `lines` rests on a coming to know: a start or stop of the entity knowing
     /// it is given on the way's line at or before the way, or an unrecorded instant lies in a reading of the line that
     /// holds it, at or before the way and not before the start of any event the known names. Knowing a `did` rests on
@@ -955,7 +1050,7 @@ struct KnowledgeReader {
                 rank: rank,
                 definitions: &definitions
             )
-            guard case let .did(_, _, event, _) = proposition else { return own }
+            guard let event = proposition.happened else { return own }
             
             // Tellings of the event rest on none of the proposition, so the two leave no ring between them.
             let known = resting(
@@ -1057,7 +1152,7 @@ struct KnowledgeReader {
             
         case let .proposition(proposition):
             let own = reading(knowledge, named: named(by: proposition))
-            guard case let .did(_, _, event, _) = proposition else { return own }
+            guard let event = proposition.happened else { return own }
             
             let known = reading(.event(event), named: [event])
             guard own != nil || known != nil else { return nil }
@@ -1253,7 +1348,6 @@ struct KnowledgeReader {
             }
         }
         for (id, event) in events {
-            let start = table.node(.event(id, .start))
             let end = table.node(.event(id, .end))
             for (index, effect) in (event.effects ?? []).enumerated() {
                 guard
@@ -1293,37 +1387,46 @@ struct KnowledgeReader {
                     )
                 }
                 if let from, from.entity == entity {
-                    let reference = EventReference(
-                        entity: entity,
-                        stage: from.stage,
-                        event: id,
-                        field: field.appending("from"),
-                        from: start,
-                        to: end
-                    )
-                    note(
-                        .way,
-                        reference,
-                        at: start,
-                        on: branches,
-                        given: picked.given,
-                        absent: picked.absent
-                    )
+                    for instant in instants(ofWayIn: id, of: knowledge) {
+                        let reference = EventReference(
+                            entity: entity,
+                            stage: from.stage,
+                            event: id,
+                            field: field.appending("from"),
+                            at: instant.node
+                        )
+                        note(
+                            .way,
+                            reference,
+                            at: instant.node,
+                            on: branches,
+                            given: picked.given.and(DefinitionalForm(instant.given)),
+                            absent: picked.absent.or(DefinitionalForm(instant.absent))
+                        )
+                    }
                 }
             }
             for (index, use) in (event.uses ?? []).enumerated() {
                 guard use.entity == entity, use.knowledge == knowledge else { continue }
                 
                 let field = JSONPointer().appending("uses").appending(index)
-                let reference = EventReference(
-                    entity: entity,
-                    stage: use.stage,
-                    event: id,
-                    field: field,
-                    from: start,
-                    to: end
-                )
-                note(.way, reference, at: start, on: line)
+                for instant in instants(ofWayIn: id, of: knowledge) {
+                    let reference = EventReference(
+                        entity: entity,
+                        stage: use.stage,
+                        event: id,
+                        field: field,
+                        at: instant.node
+                    )
+                    note(
+                        .way,
+                        reference,
+                        at: instant.node,
+                        on: line,
+                        given: DefinitionalForm(instant.given),
+                        absent: DefinitionalForm(instant.absent)
+                    )
+                }
             }
         }
         
@@ -1526,8 +1629,8 @@ struct KnowledgeReader {
         case let (.proposition(learned), .proposition(known)):
             return learned == known ? picked : nil
             
-        case let (.proposition(.did(_, _, learned, _)), .event(known)):
-            return ends && learned == known ? picked : nil
+        case let (.proposition(learned), .event(known)):
+            return ends && learned.happened == known ? picked : nil
             
         case let (.selected(selector), .event(known)):
             return selection(selector, picks: known, at: id, ends: ends)

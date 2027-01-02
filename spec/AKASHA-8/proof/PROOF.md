@@ -40,11 +40,11 @@ In a world of one course what an event outside *s* gives *s* lies no later eithe
 
 ## 3. Two stops of an entity in one event belong to two stages
 
-**Claim.** Let an event hold *n* stops of an entity. In every history they belong to *n* stages, each of which holds the event. Where fewer stages can hold it, there is no history.
+**Claim.** Let an event hold *n* stops of an entity. In every history they belong to *n* stages, each of which holds the event's end. Where fewer stages can hold it, there is no history.
 
 Of [Stages and personal time](../SPEC.md#stages-and-personal-time).
 
-**Proof.** Each `exists` effect with `ends` is a stop, so the event's stops are as many as those effects. Each belongs to one stage that holds its event, and a stage has at most one stop, so no two belong to one stage. The rules that say so are time constraints, so where they cannot be met no history is left. ∎
+**Proof.** Each `exists` effect with `ends` is a stop, so the event's stops are as many as those effects. Each belongs to one stage that holds its event's end, and a stage has at most one stop, so no two belong to one stage. The rules that say so are time constraints, so where they cannot be met no history is left. ∎
 
 A `from` never has to say which stop of an event it means, as an event it names holds exactly one stop of the entity.
 
@@ -68,11 +68,11 @@ Of [Personal time](../SPEC.md#personal-time), the sentence on an honour given to
 
 **Proof.** Let *t* be the instant the reference reads.
 
-- *S holds t.* Without `stage` the reference means a stage that holds the event, and *S* is the only one there is. Both read `P(S, t)`.
+- *S holds t.* Without `stage` the reference means a stage that holds *t*, and *S* is the only one there is. Both read `P(S, t)`.
 - *t is after the stop of S.* Without `stage` it reads the stage ended by then that none of the others continues, which is *S*. With `stage` it reads *S* as if the entity had no other, which is so. Both read the value at the stop, grown by the length since where no `from` names the stop.
 - *t is before the start of S.* No stop is that early, so without `stage` the first stage is read, which is *S*, run back from its start. With `stage` the same is read.
 
-An entry of `participants` and a `location` effect ask that the stage they mean holds the entry's presence or the event. With one stage that is the same constraint on *S* either way. ∎
+An entry of `participants` and a `location` effect ask that the stage they mean holds the entry's presence or the event's end. With one stage that is the same constraint on *S* either way. ∎
 
 In a proposition the two may differ. There a `stage` that does not hold the instant makes an `age`, `lived`, `located`, fluent, `knows` or `believes` `false`. Without it, `knows` read after a death reads what the dead knew.
 

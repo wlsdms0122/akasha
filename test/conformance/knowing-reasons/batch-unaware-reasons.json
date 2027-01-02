@@ -63,11 +63,7 @@
   "points": [
    {
     "allows": {
-     "earliest": {
-      "day": 5,
-      "month": 1,
-      "year": 1
-     },
+     "earliest": null,
      "latest": null
     },
     "point": {

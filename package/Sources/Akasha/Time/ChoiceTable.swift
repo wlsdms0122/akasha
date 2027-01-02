@@ -28,7 +28,7 @@ struct ChoiceTable {
     private let beliefs: [String?: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]]]
     /// By event, stage and role, whether the stage took part, in the role where one is given: one choice in every
     /// branch the event holds in, whose participants are the same in each.
-    private let participations: [String: [StageKey: [CodePointString?: Int]]]
+    private let participations: [String?: [String: [StageKey: [CodePointString?: Int]]]]
     /// By branch, stage and event, an instant at which the stage took part and its position then.
     private let presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]]
     /// The choices made for what no record names.
@@ -70,7 +70,7 @@ struct ChoiceTable {
         var positions: [String?: [StageKey: [TimePoint: Int]]] = [:]
         var knowings: [String?: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]]] = [:]
         var beliefs: [String?: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]]] = [:]
-        var participations: [String: [StageKey: [CodePointString?: Int]]] = [:]
+        var participations: [String?: [String: [StageKey: [CodePointString?: Int]]]] = [:]
         var presences: [String?: [StageKey: [String: (instant: Int, position: Int)]]] = [:]
         var passed: [String: [String?: Set<String?>]] = [:]
         for branch in map.branches {
@@ -79,7 +79,6 @@ struct ChoiceTable {
                 map: map.reading(in: branch),
                 table: table,
                 movers: movers,
-                participations: &participations,
                 passed: &passed
             )
             texts[branch] = read.texts
@@ -88,6 +87,7 @@ struct ChoiceTable {
             positions[branch] = read.positions
             knowings[branch] = read.knowings
             beliefs[branch] = read.beliefs
+            participations[branch] = read.participations
             presences[branch] = read.presences
         }
         
@@ -239,17 +239,16 @@ struct ChoiceTable {
     }
     
     /// The node of whether the stage took part in the event, in `role` where one is given, as one none of the event's
-    /// participant entries has.
+    /// participant entries means.
     func participation(of stage: StageKey, at event: String, role: CodePointString?) -> Int {
-        if let node = participations[event]?[stage]?[role] {
+        if let node = participations[branch]?[event]?[stage]?[role] {
             log.note(.participation(stage, event: event, role: role, truth: node), in: branch)
             
             return node
         }
         
-        // Every branch shares the choice.
-        let read = log.first { _, choice -> Int? in
-            guard case let .participation(key, at, named, truth) = choice else { return nil }
+        let read = log.first { branch, choice -> Int? in
+            guard case let .participation(key, at, named, truth) = choice, branch == self.branch else { return nil }
             
             return key == stage && at == event && named == role ? truth : nil
         }
@@ -435,7 +434,6 @@ struct ChoiceTable {
         map: StageMap,
         table: PointTable,
         movers: Set<String>,
-        participations: inout [String: [StageKey: [CodePointString?: Int]]],
         passed: inout [String: [String?: Set<String?>]]
     ) -> (
         texts: [CodePointString: Int],
@@ -444,6 +442,7 @@ struct ChoiceTable {
         positions: [StageKey: [TimePoint: Int]],
         knowings: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]],
         beliefs: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]],
+        participations: [String: [StageKey: [CodePointString?: Int]]],
         presences: [StageKey: [String: (instant: Int, position: Int)]]
     ) {
         var texts: [CodePointString: Int] = [:]
@@ -452,6 +451,7 @@ struct ChoiceTable {
         var positions: [StageKey: [TimePoint: Int]] = [:]
         var knowings: [String: [(knowledge: Knowledge, instants: [UnrecordedInstant])]] = [:]
         var beliefs: [String: [(proposition: Proposition, instants: [UnrecordedInstant])]] = [:]
+        var participations: [String: [StageKey: [CodePointString?: Int]]] = [:]
         var presences: [StageKey: [String: (instant: Int, position: Int)]] = [:]
         let entities = canon.records.filter { $0.entity != nil }.map(\.id)
         func noteFluent(_ fluent: Fluent) {
@@ -475,31 +475,22 @@ struct ChoiceTable {
                 beliefs[entity, default: []].append((proposition: proposition, instants: instants))
             }
         }
-        // Each stage of the entity read in the branch, and the one `stage` names, taking part, and in `role` where one
-        // is given, where the event has `others` and no participant entry of the entity, and holds in the branch and in
-        // one of `read`: read in any branch the event holds in, taking part asks where the stage was in each.
-        func noteParticipation(
-            entity: String,
-            stage: String?,
-            event id: String,
-            role: CodePointString?,
-            in read: Set<String?>
-        ) {
+        // Each stage of the entity read in the branch taking part, and in `role` where one is given, but one an entry
+        // surely means, where the event has `others` and holds in the branch and in one of `read`: read in any branch
+        // the event holds in, taking part asks which stage did in each.
+        func noteParticipation(entity: String, event id: String, role: CodePointString?, in read: Set<String?>) {
             guard
                 let event = canon.record(id)?.event,
                 event.holds(in: map.branch),
                 read.contains(where: event.holds(in:)),
-                event.hasOthers,
-                !(event.participants ?? []).contains(where: { $0.entity == entity })
+                event.hasOthers
             else {
                 return
             }
             
-            var stages = map.stages(meant: entity, stage: nil, at: nil)
-            if let stage, !stages.contains(StageKey(entity: entity, start: stage)) {
-                stages.append(StageKey(entity: entity, start: stage))
-            }
-            for key in stages {
+            let listed = (event.participants ?? []).enumerated().filter { $0.element.entity == entity }
+                .map { map.stages(meant: EventReference($0.element, at: $0.offset, in: id, table: table)) }
+            for key in map.readings(of: entity) where !listed.contains([key]) {
                 for named in [nil, role] where participations[id]?[key]?[named] == nil {
                     participations[id, default: [:]][key, default: [:]][named] = table.makeNode()
                 }
@@ -533,8 +524,8 @@ struct ChoiceTable {
             case let .fluent(fluent, _, _):
                 noteFluent(fluent)
                 
-            case let .did(.some(entity), stage, event, role):
-                noteParticipation(entity: entity, stage: stage, event: event, role: role, in: read)
+            case let .did(.some(entity), _, event, role):
+                noteParticipation(entity: entity, event: event, role: role, in: read)
                 
             case let .located(entity, stage, _, .anchor(anchor)) where read.contains(map.branch):
                 let point = TimePoint.event(anchor.event, anchor.point == .start ? .start : .end)
@@ -551,7 +542,7 @@ struct ChoiceTable {
                 let knowers = entity.map { [$0] } ?? entities.filter { !(except ?? []).contains($0) }
                 for knower in knowers {
                     noteKnowing(entity: knower, knowledge: knowledge)
-                    if case let .proposition(.did(_, _, event, _)) = knowledge {
+                    if case let .proposition(proposition) = knowledge, let event = proposition.happened {
                         noteKnowing(entity: knower, knowledge: .event(event))
                     }
                 }
@@ -615,6 +606,7 @@ struct ChoiceTable {
             positions: positions,
             knowings: knowings,
             beliefs: beliefs,
+            participations: participations,
             presences: presences
         )
     }

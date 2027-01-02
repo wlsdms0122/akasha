@@ -1,12 +1,12 @@
 """Who took part in an event with others than those it lists, where the world has two branches.
 
 Bob is at a feast, or at two at one instant, only where he is at its place then, in every branch it holds in: a feast is
-one event in each. In each branch he is where the histories there have him at that instant, and at whatever places in
+one event in each, and he may be there in another of his stages. In each branch he is where the histories there have him at that instant, and at whatever places in
 the rest of its hour. He may be born, die, or die and come back, in one branch or in both, on a day before the feast or
 after it. What is said, by a statement or by what Ann learned, is said in one branch or in both.
 
-What a statement says of who took part in a feast of both branches it may say in either: the answers are the same, and
-so is what decides an open one."""
+What a statement says of who took part in a feast of both branches, in whatever stage, it may say in either: the answers
+are the same, and so is what decides an open one."""
 
 import itertools
 
@@ -73,7 +73,7 @@ def check(akasha, random):
         held = proposition(form) if value else {"not": proposition(form)}
         if random.random() < 0.6:
             records.append(statement(f"st_{index}", held, **where(views)))
-            if form[0] == "did" and len(views) == 1 and feasts[form[1]][1] == BRANCHES:
+            if form[0] == "did" and form[2] != "again" and len(views) == 1 and feasts[form[1]][1] == BRANCHES:
                 turned.append(statement(f"st_{index}", held, branches=[view for view in BRANCHES if view not in views]))
         else:
             learned = {"kind": "learns", "entity": "ann", "that": held}
@@ -135,11 +135,10 @@ def whereabouts(is_alive):
 
 
 def may_come(feast, stages, stays):
-    """Whether he may have taken part: one stage of his is at the place in each branch the feast holds in."""
+    """Whether he may have taken part: a stage of his is at the place in each branch the feast holds in."""
     there, views = feast
-    held = [(stages[branch], stay) for branch, stay in zip(BRANCHES, stays) if branch in views]
-    is_one = held[0][0] is not None and len({stage for stage, _ in held}) == 1
-    return is_one and all(there is None or there in AROUND[at] for _, (at, _) in held)
+    held = [(stages[branch], at) for branch, (at, _) in zip(BRANCHES, stays) if branch in views]
+    return all(stage is not None and (there is None or there in AROUND[at]) for stage, at in held)
 
 
 def proposition(form):

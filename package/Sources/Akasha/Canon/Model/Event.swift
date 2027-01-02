@@ -102,19 +102,16 @@ struct Event: Equatable {
         return branches?.contains(branch) ?? true
     }
     
-    /// The references to entities it holds beside its `participants`, but for what an `exists` effect starts or stops.
-    var referring: [EntityReference] {
-        let users = (uses ?? []).map { EntityReference(entity: $0.entity, stage: $0.stage) }
-        let changed = (effects ?? []).flatMap(\.referring)
-        
-        return (involves ?? []) + users + changed
-    }
-    
-    /// The propositions it asserts as a statement does: that of each `learns` effect without `ends`, and of each `uses`
-    /// entry.
-    var asserted: [Proposition] {
+    /// The propositions it asserts, as a statement does, in a branch where each entity of `existing` has a stage: that
+    /// of each `learns` effect without `ends` of one of them, and of each `uses` entry.
+    func asserted(where existing: (String) -> Bool) -> [Proposition] {
         let learned: [Proposition] = (effects ?? []).compactMap { effect in
-            guard case let .learns(_, _, .proposition(proposition), _, _, false, _) = effect else { return nil }
+            guard
+                case let .learns(entity, _, .proposition(proposition), _, _, false, _) = effect,
+                existing(entity)
+            else {
+                return nil
+            }
             
             return proposition
         }

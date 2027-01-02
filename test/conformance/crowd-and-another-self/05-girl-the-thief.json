@@ -1,0 +1,20 @@
+{
+ "rationale": "05-girl-the-thief",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_girl",
+    "holds": {
+     "did": {
+      "entity": "mira",
+      "event": "ev_fair",
+      "role": "thief",
+      "stage": "ev_born"
+     }
+    }
+   }
+  }
+ ]
+}

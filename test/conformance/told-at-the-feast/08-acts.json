@@ -1,0 +1,31 @@
+{
+ "rationale": "08-acts",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 18
+     }
+    },
+    "uses": [
+     {
+      "entity": "mara",
+      "of": "ev_glass"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 5,
+      "hour": 23
+     }
+    }
+   }
+  }
+ ]
+}

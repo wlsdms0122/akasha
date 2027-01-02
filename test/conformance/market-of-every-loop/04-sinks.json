@@ -1,0 +1,32 @@
+{
+ "rationale": "the town sinks",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_sinks",
+    "summary": "ev_sinks",
+    "time": {
+     "at": {
+      "day": 7,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "branches": [
+     "l2"
+    ],
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "reg",
+      "ends": true
+     }
+    ]
+   }
+  }
+ ]
+}

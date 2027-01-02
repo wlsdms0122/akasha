@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "label": "girl",
+   "truth": "true"
+  },
+  {
+   "label": "woman",
+   "truth": "open"
+  },
+  {
+   "label": "mira",
+   "truth": "true"
+  },
+  {
+   "label": "girl as the thief",
+   "truth": "false"
+  },
+  {
+   "label": "mira as the thief",
+   "truth": "open"
+  },
+  {
+   "label": "osric",
+   "truth": "open"
+  }
+ ]
+}

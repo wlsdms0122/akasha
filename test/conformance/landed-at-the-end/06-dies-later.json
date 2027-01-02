@@ -1,0 +1,32 @@
+{
+ "rationale": "dies later",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_siege",
+    "summary": "ev_siege",
+    "time": {
+     "at": {
+      "day": 2,
+      "hour": 0
+     }
+    },
+    "effects": [
+     {
+      "kind": "exists",
+      "entity": "baby",
+      "ends": true
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 40,
+      "hour": 0
+     }
+    }
+   }
+  }
+ ]
+}

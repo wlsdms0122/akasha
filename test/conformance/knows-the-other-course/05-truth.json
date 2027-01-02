@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "label": "knows it happened there",
+   "proposition": {
+    "knows": {
+     "entity": "girl",
+     "that": {
+      "in": "h0",
+      "holds": {
+       "did": {
+        "event": "ev_fire"
+       }
+      }
+     },
+     "at": "ev_noon",
+     "stage": "ev_arrives"
+    }
+   }
+  },
+  {
+   "label": "knows the event",
+   "proposition": {
+    "knows": {
+     "entity": "girl",
+     "event": "ev_fire",
+     "at": "ev_noon",
+     "stage": "ev_arrives"
+    }
+   }
+  }
+ ],
+ "branch": "h1"
+}

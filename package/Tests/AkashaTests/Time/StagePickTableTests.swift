@@ -20,10 +20,10 @@ struct StagePickTableTests {
         let participant = JSONPointer().appending("participants").appending(0)
         
         // When
-        let first = sut.node(at: "ev_cut", field: effect)
-        let again = sut.node(at: "ev_cut", field: effect)
-        let other = sut.node(at: "ev_cut", field: participant)
-        let elsewhere = sut.node(at: "ev_heal", field: effect)
+        let first = sut.node(at: "ev_cut", field: effect, in: nil)
+        let again = sut.node(at: "ev_cut", field: effect, in: nil)
+        let other = sut.node(at: "ev_cut", field: participant, in: nil)
+        let elsewhere = sut.node(at: "ev_heal", field: effect, in: nil)
         
         // Then
         #expect(first == again)

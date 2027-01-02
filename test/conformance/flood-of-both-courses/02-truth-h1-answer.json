@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "alive before",
+   "truth": "true"
+  },
+  {
+   "label": "this stage before",
+   "truth": "true"
+  },
+  {
+   "label": "alive after",
+   "truth": "false"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "glad when back",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "child",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_noon"
+   }
+  }
+ ]
+}

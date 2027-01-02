@@ -1,0 +1,24 @@
+{
+ "rationale": "05-a-crowd",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_market",
+    "summary": "ev_market",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "others": true,
+    "place": "town"
+   }
+  }
+ ]
+}

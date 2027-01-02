@@ -5,8 +5,7 @@
 
 /// The lines of each reading of one entity's stages where they may split or merge. Each choice of a stage for every
 /// stop a start is `from` is read on its own, leaving out one that gives a reading two stops or makes one continue
-/// itself, as no history makes it. None past `stage_choices` choices, where no choice is left, or where the branch a
-/// stop is read in is not known.
+/// itself, as no history makes it. None past `stage_choices` choices, or where no choice is left.
 struct StageGraph {
     // MARK: - Property
     /// A line of a reading (`StageLine`) with the choices that give it: by stop with more than one candidate, the stage
@@ -21,12 +20,12 @@ struct StageGraph {
     let lines: [String?: [StageKey: [Line]]]
     
     // MARK: - Initializer
-    /// `stages` are the entity's stages, `froms` by later stage the stops its start is `from`, `candidates` by
-    /// stop of the entity the stages it may belong to, and `holders` by event the branches it holds in.
+    /// `stages` are the entity's stages, `froms` by branch and then later stage the stops its start there is `from`,
+    /// `candidates` by stop of the entity the stages it may belong to, and `holders` by event the branches it holds in.
     init(
         stages: [StageKey],
         branches: [String?],
-        froms: [StageKey: [StageStop]],
+        froms: [String?: [StageKey: [StageStop]]],
         candidates: [StageStop: [StageKey]],
         holders: [String: [String?]]
     ) {
@@ -36,25 +35,9 @@ struct StageGraph {
                 readings.append((branch: branch, key: key))
             }
         }
-        // By reading, the stops its start is `from`, each with the branch it is read in.
-        var continued: [[(stop: StageStop, branch: String?)]] = []
-        for reading in readings {
-            var stops: [(stop: StageStop, branch: String?)] = []
-            for stop in froms[reading.key] ?? [] {
-                let held = holders[stop.event] ?? []
-                if held.contains(reading.branch) {
-                    stops.append((stop: stop, branch: reading.branch))
-                } else if held.count == 1 {
-                    stops.append((stop: stop, branch: held[0]))
-                } else {
-                    self.lines = [:]
-                    return
-                }
-            }
-            continued.append(stops)
-        }
-        
-        let named = Set(froms.values.flatMap { $0 })
+        // By reading, the stops its start is `from`.
+        let continued = readings.map { froms[$0.branch]?[$0.key] ?? [] }
+        let named = Set(continued.joined())
         let open = candidates.filter { named.contains($0.key) && $0.value.count > 1 }.sorted { $0.key < $1.key }
         let limits = ResourceLimits.current
         var count = 1
@@ -77,7 +60,7 @@ struct StageGraph {
             }
             chosen.merge(way) { _, open in open }
             guard
-                !Self.holdsTwoStops(chosen, holders: holders),
+                !Self.holdsTwoStops(chosen),
                 let lines = Self.lines(of: readings, continued: continued, chosen: chosen)
             else {
                 continue
@@ -100,26 +83,18 @@ struct StageGraph {
     
     // MARK: - Public
     // MARK: - Private
-    /// Whether two stops that hold in a shared branch belong to one stage.
-    private static func holdsTwoStops(_ chosen: [StageStop: StageKey], holders: [String: [String?]]) -> Bool {
-        let stops = chosen.sorted { $0.key < $1.key }
-        for (index, stop) in stops.enumerated() {
-            let held = holders[stop.key.event] ?? []
-            for other in stops[(index + 1)...] where other.value == stop.value {
-                if holders[other.key.event]?.contains(where: { held.contains($0) }) == true {
-                    return true
-                }
-            }
-        }
+    /// Whether two stops of one branch belong to one stage.
+    private static func holdsTwoStops(_ chosen: [StageStop: StageKey]) -> Bool {
+        var stopped: [String?: Set<StageKey>] = [:]
         
-        return false
+        return chosen.contains { stop, stage in !stopped[stop.branch, default: []].insert(stage).inserted }
     }
     
     /// The line of each reading where the stops belong to the stages `chosen` gives; `nil` where a reading continues
     /// itself or continues a stop no stage is chosen for.
     private static func lines(
         of readings: [(branch: String?, key: StageKey)],
-        continued: [[(stop: StageStop, branch: String?)]],
+        continued: [[StageStop]],
         chosen: [StageStop: StageKey]
     ) -> [String?: [StageKey: (stages: [String?: Set<StageKey>], past: [String?: Set<StageKey>])]]? {
         var numbers: [String?: [StageKey: Int]] = [:]
@@ -130,7 +105,7 @@ struct StageGraph {
         for stops in continued {
             var numbered: [Int] = []
             for stop in stops {
-                guard let stage = chosen[stop.stop], let number = numbers[stop.branch]?[stage] else { return nil }
+                guard let stage = chosen[stop], let number = numbers[stop.branch]?[stage] else { return nil }
                 
                 numbered.append(number)
             }

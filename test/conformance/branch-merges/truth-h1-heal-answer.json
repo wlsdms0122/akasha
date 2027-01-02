@@ -18,11 +18,11 @@
   },
   {
    "label": "Ren's merged stage is scarred in year 7",
-   "truth": "true"
+   "truth": "open"
   },
   {
    "label": "Ren's merged stage is not scarred in year 7",
-   "truth": "false"
+   "truth": "open"
   },
   {
    "label": "Ren's half b is scarred in year 4",

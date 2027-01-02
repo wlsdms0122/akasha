@@ -201,6 +201,11 @@ struct WhereaboutsReader {
         return DefinitionalForm(result, definitions: reader.definitions.constraints)
     }
     
+    /// Where the participant entry `reference` means the stage, or, negated, where it means another.
+    func meaning(_ key: StageKey, by reference: EventReference, isNegated: Bool) -> TimeConstraint {
+        stageReader.meaning(key, by: reference, isHeld: true, isNegated: isNegated)
+    }
+    
     /// Where the two stays of the stage fail `travel` in one history, or, negated, where they do not. In each order,
     /// the earlier ending by the later's start, the later rules out the stage at the earlier's place at its end as it
     /// rules out `located` (`nearness`), the trip having the later's means where no other stay lies between; where

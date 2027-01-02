@@ -1,0 +1,33 @@
+{
+ "rationale": "09-told-of-the-next-day",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_party",
+    "summary": "ev_party",
+    "time": {
+     "at": {
+      "day": 5,
+      "hour": 18
+     }
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "kael",
+      "of": "ev_next",
+      "from": "mara"
+     }
+    ],
+    "end": {
+     "at": {
+      "day": 5,
+      "hour": 23
+     }
+    }
+   }
+  }
+ ]
+}

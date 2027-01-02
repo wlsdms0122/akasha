@@ -1,0 +1,17 @@
+{
+ "items": [
+  {
+   "label": "so",
+   "proposition": {
+    "fluent": {
+     "kind": "attribute",
+     "entity": "oren",
+     "key": "mood",
+     "value": "glad"
+    },
+    "at": "ev_noon"
+   }
+  }
+ ],
+ "branch": "h0"
+}
