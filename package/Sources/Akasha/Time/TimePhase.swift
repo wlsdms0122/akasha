@@ -4,9 +4,9 @@
 //
 
 /// The time phase: one placement meets the constraints of every branch at once. Where the search over every record
-/// stops at its limit, the phase refuses only where it proves no history: with the set the deletion filter leaves
-/// within the first of the doubling prefixes of the records that is left with none, as fewer records allow more
-/// histories, never fewer. Where none is, it accepts.
+/// stops at its limit, the phase refuses only where it proves no history: by a search for one history, or with the set
+/// the deletion filter leaves within the first of the doubling prefixes of the records that is left with none, as fewer
+/// records allow more histories, never fewer. Where none is, it accepts.
 struct TimePhase {
     // MARK: - Property
     /// The parts of the `visits` limit the searches of a batch and of each branch of it take turns under.
@@ -168,9 +168,19 @@ struct TimePhase {
             throw refusal(of: minimalConflict(of: reader.closing(records)))
             
         case .stopped:
-            guard whole.outcome == .stopped, let prefix = conflictingPrefix() else { return history(of: solutions) }
-            
-            throw refusal(of: minimalConflict(of: prefix))
+            // A search for one history visits fewer choices, so it may be done where the search for all is not.
+            switch whole.outcome {
+            case .found, .unconfirmed:
+                return history(of: solutions)
+                
+            case .empty:
+                throw refusal(of: minimalConflict(of: reader.closing(records)))
+                
+            case .stopped:
+                guard let prefix = conflictingPrefix() else { return history(of: solutions) }
+                
+                throw refusal(of: minimalConflict(of: prefix))
+            }
         }
     }
     
