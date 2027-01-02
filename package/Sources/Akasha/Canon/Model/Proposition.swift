@@ -166,7 +166,7 @@ indirect enum Proposition: Equatable {
         let knowledge = key == "knows" ? Knowledge(&object, eventName: "event", reader: reader) : nil
         let that = key == "believes" ? Proposition(object.required("that", in: reader), reader: reader) : nil
         let at = Moment(object.required("at", in: reader), reader: reader)
-        let except = reader.ids(object.field("except"), of: .entity)
+        let except = reader.distinctIds(object.field("except"), of: .entity)
         // Not of its form: one with `entity` and `except`, or with `stage` and no `entity`.
         let hasEntity = object.holds("entity")
         if hasEntity && object.holds("except") || !hasEntity && object.holds("stage") {

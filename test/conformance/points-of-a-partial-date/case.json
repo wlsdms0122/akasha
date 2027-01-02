@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"ask": "between", "input": "02-ev_july.json", "status": 0, "answer": "02-ev_july-answer.json"},
+  {"ask": "between", "input": "03-ev_night.json", "status": 0, "answer": "03-ev_night-answer.json"},
+  {"ask": "between", "input": "04-ev_within.json", "status": 0, "answer": "04-ev_within-answer.json"}
+ ]
+}

@@ -1530,7 +1530,7 @@ struct KnowledgeReader {
             return ends && learned == known ? picked : nil
             
         case let (.selected(selector), .event(known)):
-            return selection(selector, picks: known, at: id)
+            return selection(selector, picks: known, at: id, ends: ends)
             
         default:
             return nil
@@ -1539,12 +1539,14 @@ struct KnowledgeReader {
     
     /// Where the selector of a `learns` effect at `id` picks the event, and where it does not, each field's given side
     /// joined with `and` and its absent side with `or`: among the events that start no later than the effect's event
-    /// ends, `entity` and, where the records decide it, `place` (`EventPicker`), each whose start `during` allows, and,
-    /// past a mover, each with a place reference whose `located` in `place` holds.
+    /// ends, or among all where it `ends` a knowing, `entity` and, where the records decide it, `place`
+    /// (`EventPicker`), each whose start `during` allows, and, past a mover, each with a place reference whose
+    /// `located` in `place` holds.
     private func selection(
         _ selector: EventSelector,
         picks known: String,
-        at id: String
+        at id: String,
+        ends: Bool
     ) -> (given: DefinitionalForm, absent: DefinitionalForm)? {
         guard
             let event = records[known],
@@ -1555,8 +1557,8 @@ struct KnowledgeReader {
         
         let start = table.node(.event(known, .start))
         let end = table.node(.event(id, .end))
-        var holding = [TimeAtom.difference(from: end, to: start, most: Bound(0))]
-        var failing = [[TimeAtom.difference(from: start, to: end, most: Bound(0, isStrict: true))]]
+        var holding = ends ? [] : [TimeAtom.difference(from: end, to: start, most: Bound(0))]
+        var failing = ends ? [] : [[TimeAtom.difference(from: start, to: end, most: Bound(0, isStrict: true))]]
         if let time = pick.during {
             let windows = reader.windows(of: time, for: start)
             holding += windows.flatMap { $0.membership(of: start) }

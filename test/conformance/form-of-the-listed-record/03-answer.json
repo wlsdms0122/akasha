@@ -1,0 +1,14 @@
+{
+ "knowers": [
+  {
+   "entity": "x",
+   "stops": [],
+   "ways": [
+    {
+     "event": "ev_b",
+     "way": "uses"
+    }
+   ]
+  }
+ ]
+}

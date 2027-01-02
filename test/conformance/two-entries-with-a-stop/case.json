@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-neither-named.json", "status": 1, "dryRun": true, "phase": "checks", "ids": [null]},
+  {"batch": "03-younger-named.json", "status": 0, "dryRun": true}
+ ]
+}

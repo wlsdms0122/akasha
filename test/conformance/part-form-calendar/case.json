@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "02-without-calendar.json", "status": 0, "dryRun": true},
+  {"batch": "03-reference-named.json", "status": 1, "dryRun": true, "phase": "shape", "ids": ["ev_e"]},
+  {"batch": "04-other-without-calendar.json", "status": 1, "dryRun": true, "phase": "shape", "ids": ["ev_e"]},
+  {"batch": "05-other-named.json", "status": 0, "dryRun": true},
+  {"batch": "06-reference-named-beside-a-date.json", "status": 1, "dryRun": true, "phase": "shape", "ids": ["ev_e"]}
+ ]
+}

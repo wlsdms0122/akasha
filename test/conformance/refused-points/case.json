@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-world.json", "status": 0},
+  {"batch": "precedes.json", "dryRun": true, "status": 1, "phase": "time", "reasons": "precedes-reasons.json"},
+  {"batch": "when.json", "dryRun": true, "status": 1, "phase": "time", "reasons": "when-reasons.json"}
+ ]
+}

@@ -13,6 +13,11 @@
   {"batch": "batch-duplicate-name.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-duplicate-name-reasons.json"},
   {"batch": "batch-not-utf8.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-not-utf8-reasons.json"},
   {"batch": "batch-not-integer.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-not-integer-reasons.json"},
-  {"batch": "batch-bad-ids.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-bad-ids-reasons.json"}
+  {"batch": "batch-bad-ids.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "batch-bad-ids-reasons.json"},
+  {"batch": "nested-at-bound.json", "dryRun": true, "status": 0},
+  {"batch": "nested-past-bound.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "nested-past-bound-reasons.json"},
+  {"batch": "number-past-bound.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "number-past-bound-reasons.json"},
+  {"batch": "byte-order-mark.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "byte-order-mark-reasons.json"},
+  {"batch": "put-beside-fault.json", "dryRun": true, "status": 1, "phase": "shape", "reasons": "put-beside-fault-reasons.json"}
  ]
 }

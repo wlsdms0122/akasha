@@ -1,0 +1,12 @@
+{
+ "items": [
+  {
+   "label": "right at act",
+   "truth": "true"
+  },
+  {
+   "label": "left at act",
+   "truth": "true"
+  }
+ ]
+}

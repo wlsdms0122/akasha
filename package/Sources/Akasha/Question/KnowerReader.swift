@@ -195,18 +195,20 @@ struct KnowerReader {
             return way.isStop && learned == known ? true : nil
             
         case let (.selected(selector), .event(known)):
-            return picks(selector, known, at: way.event, in: branch) ? way.isStop : nil
+            return picks(selector, known, by: way, in: branch) ? way.isStop : nil
             
         default:
             return nil
         }
     }
     
-    /// Whether the selector of a `learns` effect of the event `learning` picks `known` in every history of `branch`:
-    /// it starts no later than `learning` ends, and the selector picks it there (`PickReader`).
-    private func picks(_ selector: EventSelector, _ known: String, at learning: String, in branch: String?) -> Bool {
-        let distance = world.history.distance(from: .event(known, .start), to: .event(learning, .end))
-        guard let least = distance?.least, least.value >= 0 else { return false }
+    /// Whether the selector of the way picks `known` in every history of `branch`: the selector picks it there
+    /// (`PickReader`), and it starts no later than the way's event ends, which a stop does not ask.
+    private func picks(_ selector: EventSelector, _ known: String, by way: KnowingWay, in branch: String?) -> Bool {
+        if !way.isStop {
+            let distance = world.history.distance(from: .event(known, .start), to: .event(way.event, .end))
+            guard let least = distance?.least, least.value >= 0 else { return false }
+        }
         
         let reader = PickReader(selector: selector, world: world, containment: containment)
         

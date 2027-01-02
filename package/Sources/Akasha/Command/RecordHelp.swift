@@ -97,7 +97,8 @@ enum RecordHelp {
             + "the events every field it holds picks. entity picks the events the entity takes part in, is involved "
             + "in, or is named by an effect's own field in, not inside its that; place those with a place, a "
             + "participant's place or a location effect's place within the place; during those whose start the time "
-            + "allows. place and during may pick an event in some histories and not in others.",
+            + "allows. place and during may pick an event in some histories and not in others. Without ends it picks "
+            + "only events that start no later than the effect's own event ends.",
         #"  <fluent> is {"kind": "attribute", "entity": <entity id>, "key": <string>, "value": <value>} or "#
             + #"{"kind": "relation", "a": <entity id>, "relation": <string>, "b": <entity id>, "value"?: <value but "#
             + "null>}.",

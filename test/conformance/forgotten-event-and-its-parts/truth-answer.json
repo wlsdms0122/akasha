@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "label": "the event",
+   "truth": "false"
+  },
+  {
+   "label": "that it happened",
+   "truth": "open"
+  },
+  {
+   "label": "that he took part",
+   "truth": "open"
+  }
+ ]
+}

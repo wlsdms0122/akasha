@@ -1,0 +1,282 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "m0",
+    "summary": "m0",
+    "time": {
+     "at": {
+      "year": 0,
+      "month": 6
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "hi3",
+    "summary": "hi3",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 6
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "m",
+    "kind": "person"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "t",
+    "summary": "t",
+    "participants": [
+     {
+      "entity": "m"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "says",
+      "entity": "m",
+      "that": {
+       "precedes": {
+        "a": "m0",
+        "b": "hi3"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "x0",
+    "summary": "x0",
+    "time": [
+     {
+      "at": {
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "after": "m0"
+     },
+     {
+      "before": "hi3"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "x1",
+    "summary": "x1",
+    "time": [
+     {
+      "at": {
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "after": "m0"
+     },
+     {
+      "before": "hi3"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "x2",
+    "summary": "x2",
+    "time": [
+     {
+      "at": {
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "after": "m0"
+     },
+     {
+      "before": "hi3"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "x3",
+    "summary": "x3",
+    "time": [
+     {
+      "at": {
+       "month": 1,
+       "day": 1
+      }
+     },
+     {
+      "after": "m0"
+     },
+     {
+      "before": "hi3"
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z01",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x0",
+       "to": "x1",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z02",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x0",
+       "to": "x2",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z03",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x0",
+       "to": "x3",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z12",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x1",
+       "to": "x2",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z13",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x1",
+       "to": "x3",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "z23",
+    "holds": {
+     "not": {
+      "elapsed": {
+       "from": "x2",
+       "to": "x3",
+       "value": {
+        "year": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

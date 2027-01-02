@@ -1,0 +1,69 @@
+{
+ "events": [
+  {
+   "id": "y0",
+   "range": {
+    "earliest": {
+     "day": 1,
+     "hour": 0
+    },
+    "latest": {
+     "day": 1,
+     "hour": 1
+    }
+   }
+  },
+  {
+   "id": "c_from_id",
+   "range": {
+    "earliest": {
+     "day": 3,
+     "hour": 0
+    },
+    "latest": {
+     "day": 3,
+     "hour": 1
+    }
+   }
+  },
+  {
+   "id": "d_from_ref",
+   "range": {
+    "earliest": {
+     "day": 3,
+     "hour": 0
+    },
+    "latest": {
+     "day": 3,
+     "hour": 1
+    }
+   }
+  },
+  {
+   "id": "e_to_ref",
+   "range": {
+    "earliest": {
+     "day": 4,
+     "hour": 0
+    },
+    "latest": {
+     "day": 4,
+     "hour": 1
+    }
+   }
+  },
+  {
+   "id": "f_to_id",
+   "range": {
+    "earliest": {
+     "day": 4,
+     "hour": 0
+    },
+    "latest": {
+     "day": 4,
+     "hour": 1
+    }
+   }
+  }
+ ]
+}

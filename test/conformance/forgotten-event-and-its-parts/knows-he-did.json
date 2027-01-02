@@ -1,0 +1,24 @@
+{
+ "rationale": "forgotten-event-and-its-dids: knows-he-did",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "knows": {
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_fire",
+        "entity": "kael"
+       }
+      },
+      "at": "ev_later"
+     }
+    }
+   }
+  }
+ ]
+}

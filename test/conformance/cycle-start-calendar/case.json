@@ -1,0 +1,8 @@
+{
+ "steps": [
+  {"batch": "01-without-calendar.json", "status": 0, "dryRun": true},
+  {"batch": "02-own-calendar.json", "status": 1, "dryRun": true, "phase": "shape", "ids": ["lun"]},
+  {"batch": "03-era.json", "status": 0},
+  {"ask": "record", "input": "04-era-year-one.json", "status": 0, "answer": "04-era-year-one-answer.json"}
+ ]
+}

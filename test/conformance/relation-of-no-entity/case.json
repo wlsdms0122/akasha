@@ -1,0 +1,5 @@
+{
+ "steps": [
+  {"batch": "01-batch.json", "status": 1, "phase": "reference"}
+ ]
+}

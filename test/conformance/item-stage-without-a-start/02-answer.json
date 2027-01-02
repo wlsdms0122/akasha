@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "no start",
+   "truth": "not-in-canon"
+  },
+  {
+   "label": "another's start",
+   "truth": "not-in-canon"
+  },
+  {
+   "label": "did",
+   "truth": "not-in-canon"
+  },
+  {
+   "label": "place as event",
+   "truth": "not-in-canon"
+  }
+ ]
+}

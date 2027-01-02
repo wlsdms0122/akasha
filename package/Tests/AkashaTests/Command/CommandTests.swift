@@ -381,10 +381,10 @@ struct CommandTests {
         #expect(!FileManager.default.fileExists(atPath: path(world)))
     }
     
-    @Test("import of an export later than the implementation refuses with version and makes nothing")
+    @Test("import of an export later than the implementation refuses with version, whatever the form of the rest")
     func importRefusesLaterVersion() throws {
         // Given
-        let export = try exportFolder(["akasha.json": #"{"akasha": "0.10.0"}"#, "records/": "", "log.jsonl": ""])
+        let export = try exportFolder(["akasha.json": #"{"akasha": "0.10.0"}"#, "log.jsonl": "{}"])
         let sut = Command(arguments: ["import", path(export), path(world)])
         
         // When

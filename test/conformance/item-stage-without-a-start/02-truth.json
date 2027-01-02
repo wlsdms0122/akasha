@@ -1,0 +1,42 @@
+{
+ "items": [
+  {
+   "label": "no start",
+   "proposition": {
+    "exists": {
+     "entity": "x",
+     "stage": "ev_a",
+     "at": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "another's start",
+   "proposition": {
+    "exists": {
+     "entity": "x",
+     "stage": "ev_b",
+     "at": "ev_b"
+    }
+   }
+  },
+  {
+   "label": "did",
+   "proposition": {
+    "did": {
+     "entity": "x",
+     "stage": "ev_b",
+     "event": "ev_a"
+    }
+   }
+  },
+  {
+   "label": "place as event",
+   "proposition": {
+    "did": {
+     "event": "x"
+    }
+   }
+  }
+ ]
+}

@@ -267,12 +267,9 @@
      {
       "entity": "mara",
       "from": {
-       "part": {
-        "calendar": "cal",
-        "part": [
-         "dawn"
-        ]
-       }
+       "part": [
+        "dawn"
+       ]
       }
      }
     ],

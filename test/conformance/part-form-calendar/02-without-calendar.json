@@ -1,0 +1,16 @@
+{
+ "rationale": "a part form without-calendar",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_e",
+    "summary": "ev_e",
+    "time": {
+     "part": "night"
+    }
+   }
+  }
+ ]
+}

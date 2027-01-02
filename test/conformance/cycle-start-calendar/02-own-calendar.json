@@ -1,0 +1,68 @@
+{
+ "rationale": "with calendar lun",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "lun",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 10
+     },
+     {
+      "name": "day",
+      "per": 20
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "year": 5,
+     "month": 1,
+     "day": 1
+    },
+    "cycles": [
+     {
+      "name": "dek",
+      "unit": "day",
+      "per": 10,
+      "start": {
+       "calendar": "lun",
+       "year": 1,
+       "month": 1,
+       "day": 3
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

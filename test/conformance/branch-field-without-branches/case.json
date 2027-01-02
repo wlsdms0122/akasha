@@ -1,0 +1,7 @@
+{
+ "steps": [
+  {"batch": "01-batch.json", "status": 0},
+  {"ask": "age", "input": "02-age.json", "status": 1, "phase": "question", "reasons": "02-reasons.json"},
+  {"ask": "age", "input": "03-age.json", "status": 1, "phase": "question", "reasons": "03-reasons.json"}
+ ]
+}

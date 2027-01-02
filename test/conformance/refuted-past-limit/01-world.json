@@ -1,0 +1,53 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "year"
+     },
+     {
+      "name": "month",
+      "per": 12
+     },
+     {
+      "name": "day",
+      "per": 30
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "m0",
+    "summary": "m0",
+    "time": {
+     "at": {
+      "year": 0,
+      "month": 6
+     }
+    }
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "hi3",
+    "summary": "hi3",
+    "time": {
+     "at": {
+      "year": 3,
+      "month": 6
+     }
+    }
+   }
+  }
+ ]
+}

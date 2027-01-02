@@ -1,0 +1,44 @@
+{
+ "items": [
+  {
+   "label": "0",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "e0"
+    }
+   }
+  },
+  {
+   "label": "1",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "e3"
+    }
+   }
+  },
+  {
+   "label": "2",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "sea",
+     "at": "e3"
+    }
+   }
+  },
+  {
+   "label": "3",
+   "proposition": {
+    "located": {
+     "entity": "ship",
+     "place": "harbour",
+     "at": "e9"
+    }
+   }
+  }
+ ]
+}

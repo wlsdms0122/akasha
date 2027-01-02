@@ -1,0 +1,28 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "c2",
+    "units": [
+     {
+      "name": "y"
+     }
+    ],
+    "base": {
+     "calendar": "cal",
+     "unit": "day",
+     "count": 1
+    },
+    "start": {
+     "event": "e",
+     "at": {
+      "year": 1
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "questions": [
+  {
+   "by": [
+    "ev_b"
+   ],
+   "entity": "x",
+   "kind": "source",
+   "that": {
+    "located": {
+     "at": "ev_a",
+     "entity": "y",
+     "place": "inn"
+    }
+   }
+  }
+ ]
+}

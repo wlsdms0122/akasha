@@ -1,0 +1,24 @@
+{
+ "rationale": "nobody else knows",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_nobody",
+    "holds": {
+     "not": {
+      "knows": {
+       "event": "ev_theft",
+       "at": "ev_theft",
+       "except": [
+        "mara",
+        "osric"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

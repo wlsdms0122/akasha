@@ -4,11 +4,13 @@ Status: draft
 
 ## Summary
 
-Whoever works with a world, an author or an LLM session, does so through one command line, `akasha`, whose commands are the batch of [AKASHA-1](../AKASHA-1/SPEC.md), the questions of [AKASHA-6](../AKASHA-6/SPEC.md), the making, export and import of the world [AKASHA-7](../AKASHA-7/SPEC.md) keeps, and a help for the reader. Every command but `help` reads its input as JSON and writes its answer as JSON, so a program can act on it without parsing prose.
+Whoever works with a world, an author or an LLM session, does so through one command line, `akasha`, whose commands are the batch of [AKASHA-1](../AKASHA-1/SPEC.md), the questions of [AKASHA-6](../AKASHA-6/SPEC.md), the making, export and import of the world [AKASHA-7](../AKASHA-7/SPEC.md) keeps, and a help for the reader. Every command but `help` reads what input it takes as JSON and writes its answer as JSON, so a program can act on it without parsing prose.
 
 ## Motivation
 
 A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs before it say what a world holds and answers. What reaches them is a separate matter: the forms of the command line, what each command reads and writes, and how it ends. The store changes when what a world holds changes, and every implementation must read a world another wrote. The command line changes when the way a world is worked with changes, as when a help was added for a reader who had never seen Akasha. Each command here is one line, its arguments, its input and its output; what it means is the spec its output row names.
+
+How far an implementation searches before it leaves a question undecided is a matter of the machine, and the one who waits decides how long is worth it. So the bounds are set here, beside the command that works under them: by a file for every run and by an option for one, and never in the world, which says the same whoever reads it.
 
 ## Rules
 
@@ -29,18 +31,18 @@ A world is kept in one store ([AKASHA-7](../AKASHA-7/SPEC.md)), and the specs be
 
 `apply`, `ask` and `import` also take `--limit <name>=<value>`, which sets a resource limit (Resource limits). A command's options, `--dry-run`, `--with <batch file>` and `--limit <name>=<value>` where it takes them, follow its other arguments in any order, `--dry-run` and `--with` each at most once.
 
-A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for the caller and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
+A command line whose first argument names a command and any later argument is `--help` is that command's help, whatever its other arguments. `help` writes text, for the caller and in English, and exits 0; its wording is the implementation's. Every other command writes one JSON value to standard output, in the indented form of [AKASHA-7](../AKASHA-7/SPEC.md#text-forms) followed by one line break and of the form the spec its output row names gives, and exits 0 when it answers, the batch is accepted or what it makes is made, and 1 when it refuses. It exits 2, writes nothing to standard output and writes one line to standard error saying which of these it met, when:
 
-- its command-line arguments are not of the forms above;
+- its command-line arguments are not of the forms above, a `<question>` that [AKASHA-6](../AKASHA-6/SPEC.md#questions) does not name among them;
 - the `<world>` of `init` or `import`, or the `<folder>` of `export`, already exists;
 - the `<world>` of another command is not a folder, or the `<folder>` of `import` is not a folder;
 - a file it must read cannot be opened, or a file or folder it must make cannot be made.
 
-A command that exits 2 leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape phase with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
+A command that meets one of these exits 2 whatever it would refuse. It leaves nothing it began to make. Standard input or a `--with` file that is not JSON ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)) is input not of its form: a batch refuses at the shape phase with one reason, `field` `""`, `problem` `"form"` and every other field `null`, and a question as [AKASHA-6](../AKASHA-6/SPEC.md) gives.
 
 ### Resource limits
 
-Deciding a truth, or whether the records allow a history, can take work that grows exponentially with the time constraints that have more than one way to hold, so an implementation bounds its work ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Each bound is a **resource limit**: a count of one kind of the implementation's work, such as the branches one search for a history visits, the solutions it collects to read ranges from or the rounds it tightens a network for, past which that work stops. An implementation names each resource limit it puts on its work by what it counts, in lower-case words joined by `_`, and sets each on its own, so that none moves with another. Which limits an implementation has and their defaults are its own, being bounds of the machine and not facts of a world, and `help` lists each with its default and what it counts. A bound on what the input may be, such as how deep JSON nests or how large a number is, is not a resource limit.
+Deciding a truth, or whether the records allow a history, can take work that grows exponentially with the time constraints that have more than one way to hold, so an implementation bounds its work ([AKASHA-2](../AKASHA-2/SPEC.md#truth)). Each bound is a **resource limit**: a count of one kind of the implementation's work, such as the branches one search for a history visits, the solutions it collects to read ranges from or the rounds it tightens a network for, past which that work stops. An implementation names each resource limit it puts on its work by what it counts, in lower-case words joined by `_`, and sets each on its own, so that none moves with another. Which limits an implementation has and their defaults are its own, being bounds of the machine and not facts of a world, and `help` lists each with its default and what it counts. A bound on what the input may be, such as how deep JSON nests or how large a number is ([AKASHA-1](../AKASHA-1/SPEC.md#json-values)), is not a resource limit.
 
 A limit's value is a positive integer of at most 2^53 - 1. From the lowest precedence to the highest, it is:
 
@@ -50,7 +52,18 @@ A limit's value is a positive integer of at most 2^53 - 1. From the lowest prece
 
 `apply`, `ask` and `import` take `--limit` any number of times, each name at most once. A `--limit` that names no limit of the implementation, names one a second time or gives a value of any other form is a command line not of the forms above.
 
-The **config file** is `akasha/config.toml` in the folder `XDG_CONFIG_HOME` names where that is an absolute path, and otherwise `.config/akasha/config.toml` in the folder `HOME` names. Where there is no file, it gives no limit a value. It is written in a subset of TOML (TOML v1.0.0): each line is blank, a comment from `#` to the end of the line, the table header `[limits]`, or `<name> = <value>` within that table, with `<name>` a limit's name and `<value>` a TOML decimal integer without a sign, such as `1_000_000`; a comment may also follow a header or a value.
+The **config file** is `akasha/config.toml` in the folder `XDG_CONFIG_HOME` names where that is an absolute path, and otherwise `.config/akasha/config.toml` in the folder `HOME` names. Where there is no file, it gives no limit a value. It is UTF-8 text in a subset of TOML (TOML v1.0.0). Each of its lines, which end at U+000A or at U+000D U+000A, is of this grammar:
+
+```
+line    = blank [ header | setting ] blank [ comment ]
+header  = "[" blank "limits" blank "]"
+setting = name blank "=" blank value
+value   = digit { [ "_" ] digit }
+blank   = { U+0020 | U+0009 }
+comment = "#" { any character but a line break }
+```
+
+A `name` is a limit's name, a `digit` is `0` to `9`, a `value` is read without its `_` and does not begin with `0`, and every setting follows the header.
 
 ```toml
 # Decide more, at the cost of time.
@@ -70,11 +83,13 @@ Resource limits change how much is decided, never what is decided. Raising any o
 An output of `apply`, `ask` or `import` **reached a limit** where some of the work that made it stopped at a resource limit: a search for a history, or any reading or search behind the output, that stopped before it was done. Work that stopped does not count where what the output takes from it is shown to be what that work done in full gives: a range read from a search for histories that stopped is exact where a second search, which passes over the histories that lie within the range found so far, is done. An output that reached a limit holds `limits_reached` as a member of its top-level object, beside the members its form gives: an array of the names of the limits that stopped some of its work, each once, in ascending order as JSON text, such as `"limits_reached": ["solutions", "visits"]`. An output that reached no limit does not hold `limits_reached`. In an output that reached a limit:
 
 - a truth `"undecided"` may be one that raising the limits `limits_reached` names decides, where in an output that reached no limit it is one the implementation leaves undecided under any limits;
+- a time refusal names a set of records that allows no history, which may hold more than a minimal one or be another than larger limits find ([AKASHA-1](../AKASHA-1/SPEC.md#validation));
 - a range, length or age ([AKASHA-8](../AKASHA-8/SPEC.md#ranges-lengths-and-ages)) is an outer bound: every history the records allow lies within it, and it may be wider than the exact one, and so may the entries an impact lists as moved ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance));
 - a list read from where points may lie, such as the `by` of a refusal's `fluents` ([AKASHA-1](../AKASHA-1/SPEC.md#refusals)), may hold more than the exact one;
+- an order `"open"` ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), and the order of a `timeline`, may be one that larger limits settle;
 - an acceptance may be one that larger limits refuse.
 
-The impact of a batch compares the world before and the world after, each read under the command's resource limits ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed was changed by the batch and not by the limits. `ask` does not hold a stored world to the phases again ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)). It finds the histories the world's records allow, under its own resource limits, only where the question reads them. A question without marks that reads none finds none, so no work stops in finding them: `record` of a record that is no event, `find` and `search` whose `select` holds neither `place` nor `during`, and `fit`, which places its point by the records alone. A world accepted under some limits may have no history under larger ones, and a question that reads its histories then refuses with the time phase's refusal.
+The impact of a batch compares the world before and the world after, each read under the command's resource limits ([AKASHA-1](../AKASHA-1/SPEC.md#acceptance)), so a truth it lists as changed between two of `"true"`, `"false"` and `"open"` was changed by the batch and not by the limits. One that is `"undecided"` on either side may differ by the limits alone, as the batch may have left more to search. `ask` does not hold a stored world to the phases again ([AKASHA-7](../AKASHA-7/SPEC.md#reading-and-changing-the-world)). It finds the histories the world's records allow, under its own resource limits, only where the question reads them. A question without marks that reads none finds none, so no work stops in finding them: `record` of a record that is no event, `find` and `search` whose `select` holds neither `place` nor `during`, and `fit`, which places its point by the records alone. A world accepted under some limits may have no history under larger ones, and a question that reads its histories then refuses with the time phase's refusal.
 
 ## Interactions
 

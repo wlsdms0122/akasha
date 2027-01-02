@@ -1,0 +1,56 @@
+{
+ "rationale": "a mark with occurrence_of a recurrence that does not hold in the branch asked",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "calendar",
+    "id": "cal",
+    "units": [
+     {
+      "name": "day"
+     },
+     {
+      "name": "hour",
+      "per": 24,
+      "first": 0
+     }
+    ]
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h0"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "branch",
+    "id": "h1"
+   }
+  },
+  {
+   "op": "put",
+   "record": {
+    "type": "recurrence",
+    "id": "rec",
+    "summary": "r",
+    "first": {
+     "at": {
+      "day": 1,
+      "hour": 0
+     }
+    },
+    "every": {
+     "day": 10
+    },
+    "branches": [
+     "h0"
+    ]
+   }
+  }
+ ]
+}

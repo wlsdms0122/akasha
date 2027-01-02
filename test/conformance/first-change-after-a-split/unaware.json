@@ -1,0 +1,22 @@
+{
+ "rationale": "first-change-of-another-body: unaware",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st",
+    "holds": {
+     "not": {
+      "knows": {
+       "entity": "mira",
+       "event": "ev_theft",
+       "at": "ev_act",
+       "stage": "ev_right"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

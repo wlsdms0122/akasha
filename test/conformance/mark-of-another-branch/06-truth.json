@@ -1,0 +1,30 @@
+{
+ "branch": "h1",
+ "marks": {
+  "m": {
+   "time": [
+    {
+     "after": "ev_none"
+    }
+   ]
+  }
+ },
+ "items": [
+  {
+   "label": "a",
+   "proposition": {
+    "when": {
+     "point": {
+      "mark": "m"
+     },
+     "time": {
+      "at": {
+       "day": 11,
+       "hour": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

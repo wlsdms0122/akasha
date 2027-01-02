@@ -1,0 +1,18 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "entity",
+    "id": "a",
+    "kind": "object"
+   },
+   "extra": 1
+  },
+  {
+   "op": "delete",
+   "id": "a"
+  }
+ ]
+}

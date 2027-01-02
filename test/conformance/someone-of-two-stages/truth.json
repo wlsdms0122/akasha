@@ -1,0 +1,48 @@
+{
+ "items": [
+  {
+   "label": "girl",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_theft",
+     "at": "ev_noon",
+     "stage": "ev_born"
+    }
+   }
+  },
+  {
+   "label": "woman",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_theft",
+     "at": "ev_noon",
+     "stage": "ev_back"
+    }
+   }
+  },
+  {
+   "label": "mira",
+   "proposition": {
+    "knows": {
+     "entity": "mira",
+     "event": "ev_theft",
+     "at": "ev_noon"
+    }
+   }
+  },
+  {
+   "label": "someone",
+   "proposition": {
+    "knows": {
+     "event": "ev_theft",
+     "at": "ev_noon",
+     "except": [
+      "osric"
+     ]
+    }
+   }
+  }
+ ]
+}

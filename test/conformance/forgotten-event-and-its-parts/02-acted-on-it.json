@@ -1,0 +1,29 @@
+{
+ "rationale": "forgotten-event-and-its-dids: 02-acted-on-it",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_act",
+    "summary": "ev_act",
+    "time": {
+     "at": {
+      "day": 3
+     }
+    },
+    "uses": [
+     {
+      "entity": "kael",
+      "that": {
+       "did": {
+        "event": "ev_fire",
+        "entity": "kael"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "rationale": "r",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "s",
+    "holds": {
+     "precedes": {
+      "a": "y",
+      "b": "x"
+     }
+    }
+   }
+  }
+ ]
+}

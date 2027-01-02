@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "label": "girl",
+   "truth": "false"
+  },
+  {
+   "label": "woman",
+   "truth": "true"
+  },
+  {
+   "label": "mira",
+   "truth": "open"
+  },
+  {
+   "label": "someone",
+   "truth": "true"
+  }
+ ]
+}
