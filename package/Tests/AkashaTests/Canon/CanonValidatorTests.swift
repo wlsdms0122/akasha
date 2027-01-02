@@ -74,7 +74,7 @@ struct CanonValidatorTests {
              "participants": [
                {"entity": "mara", "stage": "ev_birth", "role": "host", "place": "city", "from": {"after": "ev_birth"},
                 "to": "ev_birth", "lived": {"hour": 1}, "knows": false},
-               {"entity": "mara", "from": {"part": {"calendar": "cal", "part": ["dawn"]}}}],
+               {"entity": "mara", "from": {"part": ["dawn"]}}],
              "involves": [{"entity": "guild"}],
              "uses": [{"entity": "mara", "of": "ev_birth"}, {"entity": "mara", "that": {"text": "x"}}],
              "occurrence_of": "rec", "branches": ["br_a"],

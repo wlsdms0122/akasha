@@ -237,7 +237,7 @@ struct CalendarConformance {
             break
             
         case let .part(list):
-            // A part form has no date or span, so its list may name any calendar.
+            // A part form has no date or span, so its list is of any unit.
             hold(list, at: pointer.appending("part"), formCalendar: nil, formUnit: nil, reader: reader)
         }
     }
@@ -269,9 +269,9 @@ struct CalendarConformance {
         }
     }
     
-    /// A part list without `calendar` is of the form's calendar and has the form's unit; one naming the form's
-    /// calendar is not of its form, and one of another calendar has a unit none of whose granules is longer than the
-    /// form's unit's shortest.
+    /// A part list without `calendar` is of the form's calendar, or the reference calendar where the form has none, and
+    /// has the form's unit; one naming that calendar is not of its form, and one of another has a unit none of whose
+    /// granules is longer than the form's unit's shortest.
     private func hold(
         _ list: PartList,
         at pointer: JSONPointer,
@@ -279,7 +279,7 @@ struct CalendarConformance {
         formUnit: String?,
         reader: FormReader
     ) {
-        if let named = list.calendar, named == formCalendar {
+        if let named = list.calendar, named == formCalendar ?? reference {
             reader.report(.form, at: pointer)
             return
         }
