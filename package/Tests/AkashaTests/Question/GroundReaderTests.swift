@@ -6,7 +6,7 @@
 import Testing
 @testable import Akasha
 
-/// The positions the grounds of an open `located` list for the place it asks something to be in.
+/// The positions the grounds of an `open` item list for the place a `located` of it asks something to be in.
 @Suite("Ground Reader Tests")
 struct GroundReaderTests {
     // MARK: - Property
@@ -43,6 +43,46 @@ struct GroundReaderTests {
             failing: [
                 Self.position(of: "gate", in: #"\#(left), "land", null"#),
                 Self.position(of: "yard", in: #""gate", \#(left), "land", null"#)
+            ]
+        ))
+        #expect(answer == expected)
+    }
+    
+    @Test("a yard is nowhere in the gate one knows to lie in it, and may be where one does not know")
+    func leavesOutWhatIsKnownToLieThere() throws {
+        // Given
+        let houses = (0..<8).map { "house_\($0)" }
+        let now = #""time": {"at": {"year": 1, "month": 1, "day": 12, "hour": 0}}, "duration": {"hour": 0}"#
+        let world = try fixture.world(
+            [TimeFixture.calendar, #"{"type": "entity", "id": "ann", "kind": "person"}"#, Self.place("city")]
+                + (["gate", "yard"] + houses).map { Self.place($0, within: "city") }
+                + [Self.fall(of: "city", day: 5), TimeFixture.event("ev_now", now)]
+        )
+        let gate = #"{"located": {"entity": "gate", "place": "yard", "at": {"event": "ev_now", "point": "start"}}}"#
+        let sut = TruthQuestion(try fixture.input(#"""
+            {"grounds": true, "items": [{"label": "a", "proposition":
+                {"knows": {"entity": "ann", "that": \#(gate), "at": {"event": "ev_now", "point": "start"}}}}]}
+            """#, in: world))
+        
+        // When
+        let answer = try fixture.answer(of: sut)
+        
+        // Then
+        let left = houses.map { #""\#($0)""# }.joined(separator: ", ")
+        let midnight = #"{"year": 1, "month": 1, "day": 12, "hour": 0}"#
+        let coming = #"{"entity": "ann", "knows": \#(gate)}"#
+        let expected = try fixture.expected(Self.answer(
+            holding: [
+                #"{"of": {"came": \#(coming)}, "values": {"earliest": \#(midnight), "latest": \#(midnight)}}"#,
+                #"{"of": {"comes": \#(coming)}, "values": [true]}"#,
+                Self.position(of: "gate", in: #"\#(left), "yard""#),
+                Self.position(of: "yard", in: #"\#(left), null"#)
+            ],
+            failing: [
+                #"{"of": {"came": \#(coming)}, "values": {"earliest": \#(midnight), "latest": null}}"#,
+                #"{"of": {"comes": \#(coming)}, "values": [false, true]}"#,
+                Self.position(of: "gate", in: #"\#(left), "yard", null"#),
+                Self.position(of: "yard", in: #""gate", \#(left), null"#)
             ]
         ))
         #expect(answer == expected)

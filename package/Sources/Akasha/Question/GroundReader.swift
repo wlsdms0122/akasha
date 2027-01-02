@@ -10,6 +10,9 @@
 /// not differ and it is not read.
 struct GroundReader {
     // MARK: - Property
+    /// A thing that lies in a place at a point.
+    private typealias Lying = (entity: String, stage: String?, place: String, point: TimePoint)
+    
     /// The names of the marks, by the ids of their events.
     private let marks: [String: String]
     /// The points of the anchors and events the proposition names, its inner propositions' included, each once.
@@ -18,8 +21,9 @@ struct GroundReader {
     private let branch: String?
     private let written: WrittenPropositions
     private let containment: PlaceContainment
-    /// The `located` whose truth the proposition's is, with whether it is the opposite; `nil` where there is none.
-    private let located: (entity: String, place: String, point: TimePoint, isNegated: Bool)?
+    private let proposition: Proposition
+    /// What lies where in every history of the records.
+    private let lying: [Lying]
     /// The stages a reference without `stage` at an anchor's point may mean, where it may mean more than one.
     private let referents: [(entity: String, point: TimePoint, stages: [StageKey])]
     /// The stages each stop without `stage` may belong to, where it may belong to more than one.
@@ -43,9 +47,14 @@ struct GroundReader {
         }
         let map = world.history.map.reading(in: branch)
         var propositions = [proposition]
+        var lying: [Lying] = []
         for record in world.canon.records {
             if let statement = record.statement, statement.holds(in: branch) {
                 propositions.append(statement.holds)
+                lying += Self.lying(where: statement.holds)
+            }
+            if let event = record.event, event.holds(in: branch) {
+                lying += event.asserted.flatMap { Self.lying(where: $0) }
             }
         }
         var referents: [(entity: String, point: TimePoint, stages: [StageKey])] = []
@@ -80,7 +89,8 @@ struct GroundReader {
         self.branch = branch
         self.written = written
         self.containment = PlaceContainment(canon: world.canon)
-        self.located = Self.located(in: proposition)
+        self.proposition = proposition
+        self.lying = lying
         self.referents = referents
         self.stops = stops
         self.personal = personal
@@ -397,22 +407,27 @@ struct GroundReader {
         return .bool(false)
     }
     
-    /// The runs of numbers of places the loose place `place` contains at the point in every history of the side, as
-    /// what the proposition locates lies in it there: those that go along with the first mover its climb meets, which
-    /// is in `place` too.
+    /// The runs of numbers of places the loose place `place` contains at the point in every history of the side, as the
+    /// proposition or a record has something lie in it there: those that go along with the first mover the climb of
+    /// such a thing meets, which is in `place` too.
     private func contents(of place: String, at point: TimePoint, isNegated: Bool) -> [ClosedRange<Int>] {
-        guard
-            let located,
-            located.place == place,
-            located.point == point,
-            located.isNegated == isNegated,
-            containment.loose.contains(place),
-            case let .mover(mover) = containment.climb(from: located.entity, to: place)
-        else {
-            return []
-        }
+        guard containment.loose.contains(place) else { return [] }
         
-        return containment.fixedRuns(of: mover)
+        let map = world.history.map.reading(in: branch)
+        
+        return (lying + Self.lying(where: proposition, isNegated: isNegated)).flatMap { held -> [ClosedRange<Int>] in
+            guard
+                held.place == place,
+                held.point == point,
+                // A place is read in the stage a reference without `stage` means, which may be another than the named.
+                held.stage == nil || map.stages(meant: held.entity, stage: nil, at: nil).count == 1,
+                case let .mover(mover) = containment.climb(from: held.entity, to: place)
+            else {
+                return []
+            }
+            
+            return containment.fixedRuns(of: mover)
+        }
     }
     
     /// The places the node, a position of `entity`, names in some history of the side in which each of `given`
@@ -492,20 +507,21 @@ struct GroundReader {
         .object(JSONObject(distinct: members))
     }
     
-    private static func located(
-        in proposition: Proposition
-    ) -> (entity: String, place: String, point: TimePoint, isNegated: Bool)? {
+    /// What lies where in each history in which the proposition is true, or false where `isNegated`: what is known is
+    /// so, and of what is not known nothing follows.
+    private static func lying(where proposition: Proposition, isNegated: Bool = false) -> [Lying] {
         switch proposition {
-        case let .located(entity, _, place, .anchor(anchor)):
-            return (entity: entity, place: place, point: point(of: anchor), isNegated: false)
+        case let .located(entity, stage, place, .anchor(anchor)) where !isNegated:
+            return [(entity: entity, stage: stage, place: place, point: point(of: anchor))]
+            
+        case let .knows(_, _, .proposition(known), _, _) where !isNegated:
+            return lying(where: known)
             
         case let .not(inner):
-            return located(in: inner).map {
-                (entity: $0.entity, place: $0.place, point: $0.point, isNegated: !$0.isNegated)
-            }
+            return lying(where: inner, isNegated: !isNegated)
             
         default:
-            return nil
+            return []
         }
     }
     

@@ -1,0 +1,396 @@
+{
+ "items": [
+  {
+   "label": "known",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "yard"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       null
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "not known",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "yard",
+       null
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "gate",
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       null
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "gate",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       "yard"
+      ]
+     },
+     {
+      "of": {
+       "position": {
+        "entity": "yard",
+        "stage": null,
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "values": [
+       "house_0",
+       "house_1",
+       "house_2",
+       "house_3",
+       "house_4",
+       "house_5",
+       "house_6",
+       "house_7",
+       null
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

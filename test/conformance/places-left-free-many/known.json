@@ -1,0 +1,51 @@
+{
+ "grounds": true,
+ "items": [
+  {
+   "label": "known",
+   "proposition": {
+    "knows": {
+     "entity": "ann",
+     "that": {
+      "located": {
+       "entity": "gate",
+       "place": "yard",
+       "at": {
+        "event": "ev_now",
+        "point": "start"
+       }
+      }
+     },
+     "at": {
+      "event": "ev_now",
+      "point": "start"
+     }
+    }
+   }
+  },
+  {
+   "label": "not known",
+   "proposition": {
+    "not": {
+     "knows": {
+      "entity": "ann",
+      "that": {
+       "located": {
+        "entity": "gate",
+        "place": "yard",
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      },
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
