@@ -110,6 +110,23 @@ struct Event: Equatable {
         return (involves ?? []) + users + changed
     }
     
+    /// The propositions it asserts as a statement does: that of each `learns` effect without `ends`, and of each `uses`
+    /// entry.
+    var asserted: [Proposition] {
+        let learned: [Proposition] = (effects ?? []).compactMap { effect in
+            guard case let .learns(_, _, .proposition(proposition), _, _, false, _) = effect else { return nil }
+            
+            return proposition
+        }
+        let used: [Proposition] = (uses ?? []).compactMap { use in
+            guard case let .proposition(proposition) = use.knowledge else { return nil }
+            
+            return proposition
+        }
+        
+        return learned + used
+    }
+    
     /// Whether the entity is a participant of it, is involved in it, or is named by one of its effects
     /// (`Effect.named`).
     func names(_ entity: String) -> Bool {

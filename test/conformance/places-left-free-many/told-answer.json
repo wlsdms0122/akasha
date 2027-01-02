@@ -1,0 +1,208 @@
+{
+ "items": [
+  {
+   "label": "known",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "not known",
+   "truth": "open",
+   "grounds": {
+    "true": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": null
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       false,
+       true
+      ]
+     }
+    ],
+    "false": [
+     {
+      "of": {
+       "came": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": {
+       "earliest": {
+        "day": 12,
+        "hour": 0
+       },
+       "latest": {
+        "day": 12,
+        "hour": 0
+       }
+      }
+     },
+     {
+      "of": {
+       "comes": {
+        "entity": "ann",
+        "knows": {
+         "located": {
+          "entity": "gate",
+          "place": "yard",
+          "at": {
+           "event": "ev_now",
+           "point": "start"
+          }
+         }
+        }
+       }
+      },
+      "values": [
+       true
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

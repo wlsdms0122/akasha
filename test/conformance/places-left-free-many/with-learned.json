@@ -1,0 +1,38 @@
+{
+ "rationale": "Bob learns that the gate was in the yard.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "event",
+    "id": "ev_later",
+    "summary": "ev_later",
+    "time": {
+     "at": {
+      "day": 13,
+      "hour": 0
+     }
+    },
+    "duration": {
+     "hour": 0
+    },
+    "effects": [
+     {
+      "kind": "learns",
+      "entity": "bob",
+      "that": {
+       "located": {
+        "entity": "gate",
+        "place": "yard",
+        "at": {
+         "event": "ev_now",
+         "point": "start"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

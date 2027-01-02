@@ -1,0 +1,22 @@
+{
+ "rationale": "The gate is said to be in the yard.",
+ "ops": [
+  {
+   "op": "put",
+   "record": {
+    "type": "statement",
+    "id": "st_gate",
+    "holds": {
+     "located": {
+      "entity": "gate",
+      "place": "yard",
+      "at": {
+       "event": "ev_now",
+       "point": "start"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

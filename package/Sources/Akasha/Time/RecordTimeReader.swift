@@ -703,7 +703,7 @@ struct RecordTimeReader {
             guard let knowledgeReader = knowledgeReader(in: branch) else { continue }
             
             read += knowledgeReader.constraints(of: event, id: record.id).map { BranchedConstraint($0, in: branch) }
-            for proposition in knowledgeReader.asserted(by: event) {
+            for proposition in event.asserted {
                 read += asserting(proposition, in: branch)
             }
         }

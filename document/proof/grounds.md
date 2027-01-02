@@ -47,11 +47,19 @@ Stays, positions and `located` are defined by [the spec on whereabouts](../../sp
 
 ## 3. Places left out unasked
 
-**Claim.** Let the proposition be `located` of *y* at *p*, *p* a loose place, and let the climb from *y* up `within` meet a mover *m* and not *p*. In no history of the side in which *y* is in *p* does *p* have a position in what goes along with *m*, where *G* holds of *p*.
+Say that a side **has** *y* in *p* where `located` of *y* at *p*, read at the anchor's point in the item's branch, is `true` in each of its histories.
+
+**Claim 1.** Let a side have *y* in *p*, *p* a loose place, and let the climb from *y* up `within` meet a mover *m* and not *p*. In no history of the side does *p* have a position in what goes along with *m*, where *G* holds of *p*.
 
 **Proof.** *y* goes along with *m*. Where `located` of *y* at *p* is `true`, links lead from *y* to *p* ([claim (a) beside the spec](../../spec/AKASHA-11/proof/PROOF.md#1-containment-follows-where-places-are-put-and-no-two-places-contain-each-other)). Each place on the way from *y* to *m* but *m* itself is no mover, so its one link is the one to the place its `within` names. *p* is a mover and is not *m*, as the climb would have met it. So the way passes *m*, and links lead from *m* to *p*.
 
 Let the position of *p* be a place *q* that goes along with *m*. With *G* the position is a link from *p* to *q*, and links lead from *q* to *m*. Together with those from *m* to *p* they are a ring, which no history has. ∎
+
+**Claim 2.** A side has what these give (`GroundReader.lying`): the proposition where it is true on the side, its opposite where it is false, and each proposition a record of the branch asserts. Of these, a `located` gives itself where it is true. A `knows` gives what is known where it is true, and nothing where it is false. A `not` gives what its proposition does on the other side.
+
+**Proof.** The side is the histories in which the proposition is true, or those in which it is false, and every history has what a statement holds and what a `learns` without `ends` or a `uses` asserts ([AKASHA-4](../../spec/AKASHA-4/SPEC.md#ways-of-knowing)). What is known is true, whoever knows it, and is read in the branch of the `knows` ([AKASHA-9](../../spec/AKASHA-9/SPEC.md#knowing-across-branches)). Where one does not know it, it may be true or not. ∎
+
+*In which stage.* The links of claim 1 are those of each place in the stage a reference without `stage` means at the point. A `located` that names the stage of *y* may be true of another stage of it, one that is there at the same instant. So it counts only where *y* has one stage in the branch. *p* is loose and has one.
 
 These numbers would be found by the search to have no history, so leaving them out changes no answer. It spares the search a proof over every order of the places left. Without *G* the claim is false of the node, which nothing binds then. With *G* asked beside each number no more need be known of the place the `within` of *p* names.
 
